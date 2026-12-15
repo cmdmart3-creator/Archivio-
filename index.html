@@ -215,6 +215,13 @@ function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t
   if(t.startsWith('text/')||['txt','md','markdown','csv','json','log'].includes(e))return'text';
   return'doc'}
 
+/* ---------- feedback aptico ---------- */
+// Android: vibrate(). iPhone (iOS 18+): un interruttore nascosto in stile iOS vibra quando cambia stato.
+const hpL=document.createElement('label');hpL.setAttribute('aria-hidden','true');hpL.style.display='none';
+const hpI=document.createElement('input');hpI.type='checkbox';hpI.setAttribute('switch','');hpI.tabIndex=-1;hpL.append(hpI);document.body.append(hpL);
+function haptic(){try{if(navigator.vibrate&&navigator.vibrate(8))return;hpL.click()}catch(e){}}
+document.addEventListener('click',e=>{if(e.target.closest('button'))haptic()},true);
+
 /* ---------- archivio sul dispositivo (IndexedDB) ---------- */
 let db;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('archivio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
