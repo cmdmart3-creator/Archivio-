@@ -29,16 +29,30 @@ svg{display:block}
 
 /* pulsanti in vetro */
 .cb,.pill,.seg{background:rgba(60,60,66,.55);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 0 0 1px rgba(255,255,255,.05),0 8px 24px rgba(0,0,0,.35)}
-.cb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none;transition:transform .2s}
+.cb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;flex:none}
 .cb.sm{width:46px;height:46px}
-.pill{height:56px;border-radius:28px;display:grid;place-items:center;transition:transform .2s}
-.cb:active,.pill:active{transform:scale(.92)}
+.pill{height:56px;border-radius:28px;display:grid;place-items:center}
+
+/* ---- vetro liquido: reazione al tocco ---- */
+.cb,.pill{position:relative;touch-action:manipulation;--px:50%;--py:50%;--sx:1;--sy:1;--tx:0px;--ty:0px;transform:translate3d(var(--tx),var(--ty),0) scale(var(--sx),var(--sy));transition:transform .6s cubic-bezier(.3,1.6,.5,1),background-color .35s,box-shadow .35s}
+.cb::after,.pill::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--px) var(--py),rgba(255,255,255,.38),rgba(255,255,255,.1) 32%,transparent 66%);opacity:0;transition:opacity .4s}
+.cb::before,.pill::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;background:linear-gradient(calc(var(--ang,135) * 1deg),rgba(255,255,255,.55),rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,.25));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;opacity:.5;transition:opacity .4s}
+.cb svg,.pill svg{position:relative;z-index:1}
+.lg-on{transition:transform .22s cubic-bezier(.2,.9,.3,1),background-color .2s,box-shadow .2s;background-color:rgba(96,96,104,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.45)}
+.lg-on::after,.lg-on::before{opacity:1}
+.seg{position:relative;touch-action:pan-y}
+.seg .lens{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:20px;pointer-events:none;background:rgba(28,28,30,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.35);transform:translate3d(calc(var(--i,0) * 100%),0,0) scale(var(--ls,1),var(--lsy,1));transition:transform .55s cubic-bezier(.3,1.5,.5,1),background-color .3s,box-shadow .3s}
+.seg .lens::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.3),transparent 70%);opacity:0;transition:opacity .3s}
+.seg.drag .lens{transition:transform .14s cubic-bezier(.2,.9,.3,1),background-color .2s;--ls:1.14;--lsy:1.12;background:rgba(80,80,88,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 26px rgba(0,0,0,.45)}
+.seg.drag .lens::after{opacity:1}
+.seg button{position:relative;z-index:1;transition:color .25s}
+@media (prefers-reduced-motion:reduce){.cb,.pill,.seg .lens{transition:none!important}}
 
 /* testata */
 .top{position:sticky;top:0;z-index:8;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto;background:linear-gradient(var(--bg) 55%,transparent)}
 .seg{flex:1;display:grid;grid-template-columns:repeat(4,1fr);border-radius:24px;padding:4px;height:48px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.05)}
 .seg button{border-radius:20px;font-size:15px;font-weight:500;color:rgba(255,255,255,.82)}
-.seg button[aria-selected=true]{background:rgba(28,28,30,.9);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 2px 8px rgba(0,0,0,.35)}
+.seg button[aria-selected=true]{color:#fff}
 
 /* contenuto */
 main{max-width:720px;margin:0 auto;padding:0 16px}
@@ -124,7 +138,7 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 <div class="bg"></div>
 
 <header class="top">
-  <div class="seg" role="tablist" aria-label="Filtro">
+  <div class="seg" role="tablist" aria-label="Filtro"><span class="lens" aria-hidden="true"></span>
     <button role="tab" data-f="all" aria-selected="true">Tutto</button>
     <button role="tab" data-f="media" aria-selected="false">Foto</button>
     <button role="tab" data-f="file" aria-selected="false">File</button>
@@ -246,7 +260,7 @@ function row(i){
   return '<button class="row" data-id="'+esc(i.id)+'"><span class="ic">'+(t?'<img src="'+t+'" alt="">':(extOf(i.name)||ico('doc',18)))+'</span><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc((KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+fmtDate(i.addedAt))+'</small></span>'+ico('chev',16).replace('<svg','<svg class="chev"')+'</button>';
 }
 function render(){
-  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===filter?'true':'false'));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.f===filter?'true':'false'));if(!document.querySelector('.seg.drag'))document.querySelector('.seg').style.setProperty('--i',['all','media','file','note'].indexOf(filter));
   const all=[...items.values()];
   if(!all.length){$('#list').innerHTML='<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file,<br>o la matita per scrivere una nota.</p>';return}
   const list=all.filter(i=>filter==='all'||(filter==='media'&&isMedia(i))||(filter==='file'&&isFile(i))||(filter==='note'&&i.kind==='note')).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
@@ -263,6 +277,32 @@ document.addEventListener('click',e=>{
   if(t.closest('#search'))closeSearch();
   if(t.dataset.id)openViewer(t.dataset.id);else openNote(t.dataset.note);
 });
+
+
+/* ---------- vetro liquido: tocco ---------- */
+const FILTERS=['all','media','file','note'];
+function lgBind(el){
+  const big=el.classList.contains('pill')?1.07:1.16;let on=false,r=null;
+  const set=(k,v)=>el.style.setProperty(k,v);
+  const move=e=>{if(!on||!r)return;const nx=Math.max(-1.6,Math.min(1.6,(e.clientX-(r.left+r.width/2))/(r.width/2))),ny=Math.max(-1.6,Math.min(1.6,(e.clientY-(r.top+r.height/2))/(r.height/2)));
+    set('--px',((e.clientX-r.left)/r.width*100)+'%');set('--py',((e.clientY-r.top)/r.height*100)+'%');
+    set('--tx',(nx*4).toFixed(2)+'px');set('--ty',(ny*4).toFixed(2)+'px');
+    set('--sx',(big*(1+.05*Math.abs(nx)-.03*Math.abs(ny))).toFixed(3));set('--sy',(big*(1+.05*Math.abs(ny)-.03*Math.abs(nx))).toFixed(3));
+    set('--ang',(Math.atan2(ny,nx)*180/Math.PI+180).toFixed(0))};
+  const end=()=>{if(!on)return;on=false;el.classList.remove('lg-on');['--tx','--ty'].forEach(k=>set(k,'0px'));set('--sx',1);set('--sy',1)};
+  el.addEventListener('pointerdown',e=>{on=true;r=el.getBoundingClientRect();el.classList.add('lg-on');set('--sx',big);set('--sy',big);move(e)},{passive:true});
+  el.addEventListener('pointermove',move,{passive:true});
+  ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(t=>el.addEventListener(t,end,{passive:true}));
+}
+document.querySelectorAll('.cb,.pill').forEach(lgBind);
+const seg=document.querySelector('.seg');
+let segDrag=null;
+function segIdx(x){const r=seg.getBoundingClientRect(),w=(r.width-8)/4;return Math.max(0,Math.min(3,(x-r.left-4-w/2)/w))}
+seg.addEventListener('pointerdown',e=>{segDrag={x0:e.clientX,moved:false};seg.classList.add('drag');seg.style.setProperty('--i',segIdx(e.clientX).toFixed(3))},{passive:true});
+seg.addEventListener('pointermove',e=>{if(!segDrag)return;if(Math.abs(e.clientX-segDrag.x0)>4)segDrag.moved=true;seg.style.setProperty('--i',segIdx(e.clientX).toFixed(3))},{passive:true});
+function segEnd(e){if(!segDrag)return;const i=Math.round(segIdx(e.clientX));segDrag=null;seg.classList.remove('drag');seg.style.setProperty('--i',i);if(FILTERS[i]!==filter){filter=FILTERS[i];render();window.scrollTo({top:0})}}
+seg.addEventListener('pointerup',segEnd,{passive:true});
+seg.addEventListener('pointercancel',()=>{segDrag=null;seg.classList.remove('drag');seg.style.setProperty('--i',FILTERS.indexOf(filter))},{passive:true});
 
 /* ---------- avviso ---------- */
 let tT;
