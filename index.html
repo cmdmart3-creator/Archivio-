@@ -195,6 +195,7 @@ body.editing .top,body.editing main,body.editing .bar{display:none}
       <div class="row"><i data-i="stack"></i><span class="rt"><b>Elementi</b></span><span class="val" id="vCount">–</span></div>
     </div>
     <p class="fn">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
+    <p class="fn" id="vVer" style="text-align:center;margin-top:30px"></p>
   </div>
 </section>
 
@@ -253,7 +254,12 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const VERSION=7;let pendingReload=false;
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const hadCtl=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
+  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||done)return;done=true;if(document.body.classList.contains('editing'))pendingReload=true;else location.reload()});
+}
 
 /* ---------- elenco ---------- */
 function tile(i){const t=thumbs.get(i.id);return '<button class="tile" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
@@ -386,7 +392,7 @@ function openSheet(el){$('#scrim').classList.add('on');el.classList.add('on');do
 function closeSheet(el){el.classList.remove('on');$('#scrim').classList.remove('on');document.documentElement.style.overflow=''}
 let listY=0;
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
-function showNotePage(on){const pg=$('#note');if(on){listY=window.scrollY;document.body.classList.add('editing');pg.hidden=false;window.scrollTo(0,0)}else{pg.hidden=true;document.body.classList.remove('editing');window.scrollTo(0,listY)}}
+function showNotePage(on){const pg=$('#note');if(on){listY=window.scrollY;document.body.classList.add('editing');pg.hidden=false;window.scrollTo(0,0)}else{pg.hidden=true;document.body.classList.remove('editing');window.scrollTo(0,listY);if(pendingReload)location.reload()}}
 function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?'Modificata '+new Date(n.updatedAt||n.addedAt).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);growNote();if(!id)ta.focus({preventScroll:true})}
 async function saveNote(){
   clearTimeout(nT);const body=$('#nbody').value;
@@ -423,7 +429,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitKb);visual
 fitKb();
 
 /* ---------- impostazioni e backup ---------- */
-$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));$('#vCount').textContent=items.size;try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
+$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));$('#vCount').textContent=items.size;$('#vVer').textContent='Archivio · versione '+VERSION;try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
