@@ -40,7 +40,7 @@ svg{display:block}
 .cb svg,.pill svg{position:relative;z-index:1}
 .lg-on{transition:transform .22s cubic-bezier(.2,.9,.3,1),background-color .2s,box-shadow .2s;background-color:rgba(96,96,104,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.08),0 14px 34px rgba(0,0,0,.45)}
 .lg-on::after,.lg-on::before{opacity:1}
-.seg{position:relative;touch-action:pan-y}
+.seg{position:relative;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .seg .lens{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / 4);border-radius:20px;pointer-events:none;background:rgba(28,28,30,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 2px 8px rgba(0,0,0,.35);transform:translate3d(calc(var(--i,0) * 100%),0,0) scale(var(--ls,1),var(--lsy,1));transition:transform .55s cubic-bezier(.3,1.5,.5,1),background-color .3s,box-shadow .3s}
 .seg .lens::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 0%,rgba(255,255,255,.3),transparent 70%);opacity:0;transition:opacity .3s}
 .seg.drag .lens{transition:transform .14s cubic-bezier(.2,.9,.3,1),background-color .2s;--ls:1.14;--lsy:1.12;background:rgba(80,80,88,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 26px rgba(0,0,0,.45)}
@@ -254,7 +254,7 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=7;let pendingReload=false;
+const VERSION=8;let pendingReload=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
@@ -307,11 +307,13 @@ document.querySelectorAll('.cb,.pill').forEach(lgBind);
 const seg=document.querySelector('.seg');
 let segDrag=null;
 function segIdx(x){const r=seg.getBoundingClientRect(),w=(r.width-8)/4;return Math.max(0,Math.min(3,(x-r.left-4-w/2)/w))}
-seg.addEventListener('pointerdown',e=>{segDrag={x0:e.clientX,moved:false};seg.classList.add('drag');seg.style.setProperty('--i',segIdx(e.clientX).toFixed(3))},{passive:true});
-seg.addEventListener('pointermove',e=>{if(!segDrag)return;if(Math.abs(e.clientX-segDrag.x0)>4)segDrag.moved=true;seg.style.setProperty('--i',segIdx(e.clientX).toFixed(3))},{passive:true});
-function segEnd(e){if(!segDrag)return;const i=Math.round(segIdx(e.clientX));segDrag=null;seg.classList.remove('drag');seg.style.setProperty('--i',i);if(FILTERS[i]!==filter){filter=FILTERS[i];render();window.scrollTo({top:0})}}
-seg.addEventListener('pointerup',segEnd,{passive:true});
-seg.addEventListener('pointercancel',()=>{segDrag=null;seg.classList.remove('drag');seg.style.setProperty('--i',FILTERS.indexOf(filter))},{passive:true});
+function segPick(i){segDrag=null;seg.classList.remove('drag');seg.style.setProperty('--i',i);if(FILTERS[i]!==filter){filter=FILTERS[i];render();window.scrollTo({top:0})}}
+seg.addEventListener('pointerdown',e=>{try{seg.setPointerCapture(e.pointerId)}catch(err){}const i=segIdx(e.clientX);segDrag={last:i};seg.classList.add('drag');seg.style.setProperty('--i',i.toFixed(3))});
+seg.addEventListener('pointermove',e=>{if(!segDrag)return;const i=segIdx(e.clientX);segDrag.last=i;seg.style.setProperty('--i',i.toFixed(3))});
+seg.addEventListener('pointerup',e=>{if(segDrag)segPick(Math.round(segIdx(e.clientX)))});
+seg.addEventListener('pointercancel',()=>{if(segDrag)segPick(Math.round(segDrag.last))});
+seg.addEventListener('lostpointercapture',()=>{if(segDrag)segPick(Math.round(segDrag.last))});
+seg.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 /* ---------- avviso ---------- */
 let tT;
