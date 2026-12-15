@@ -102,9 +102,11 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 .grp .row+.row::before{left:58px}
 .val{color:var(--mute);flex:none}
 .fn{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 18px 24px}
-#note{top:calc(var(--vvt,0px) + var(--sat) + 12px);bottom:auto;height:calc(var(--vvh,100vh) - var(--sat) - 12px)}
-#note .sh-b{display:flex;flex-direction:column;padding-bottom:var(--nbp,calc(var(--sab) + 16px))}
-#nbody{flex:1;min-height:0;width:100%;background:var(--g2);border:0;border-radius:26px;padding:18px;font-size:17px;line-height:1.45;resize:none;outline:0}
+.npage{max-width:720px;margin:0 auto;min-height:100vh;padding:0 16px calc(var(--sab) + 40px)}
+.npage .sh-h{position:sticky;top:0;z-index:5;padding:calc(var(--sat) + 10px) 0 12px;background:linear-gradient(var(--bg) 70%,rgba(14,14,16,0))}
+.npage .when{color:var(--mute);font-size:13px;text-align:center;margin:-4px 0 10px}
+#nbody{display:block;width:100%;min-height:55vh;overflow:hidden;background:var(--g2);border:0;border-radius:26px;padding:18px;font-size:17px;line-height:1.45;resize:none;outline:0}
+body.editing .top,body.editing main,body.editing .bar{display:none}
 
 /* ricerca */
 .ov{position:fixed;inset:0;z-index:45}
@@ -169,13 +171,14 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 <div class="scrim" id="scrim"></div>
 
 <!-- nota -->
-<section class="sheet" id="note" aria-label="Nota">
+<section class="npage" id="note" aria-label="Nota" hidden>
   <div class="sh-h">
     <div class="side"><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button></div>
     <h2>Nota</h2>
     <div class="side r"><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button></div>
   </div>
-  <div class="sh-b"><textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea></div>
+  <div class="when" id="nwhen"></div>
+  <textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
 </section>
 
 <!-- impostazioni -->
@@ -381,21 +384,24 @@ async function removeItem(id){
 let nId=null,nT=null;
 function openSheet(el){$('#scrim').classList.add('on');el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){el.classList.remove('on');$('#scrim').classList.remove('on');document.documentElement.style.overflow=''}
-function openNote(id){nId=id||null;const ta=$('#nbody');ta.value=id&&items.get(id)?items.get(id).body:'';fitKb();openSheet($('#note'));if(!id)ta.focus()}
+let listY=0;
+function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
+function showNotePage(on){const pg=$('#note');if(on){listY=window.scrollY;document.body.classList.add('editing');pg.hidden=false;window.scrollTo(0,0)}else{pg.hidden=true;document.body.classList.remove('editing');window.scrollTo(0,listY)}}
+function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?'Modificata '+new Date(n.updatedAt||n.addedAt).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);growNote();if(!id)ta.focus({preventScroll:true})}
 async function saveNote(){
   clearTimeout(nT);const body=$('#nbody').value;
   if(!nId){if(!body.trim())return;const now=Date.now();const n={id:uid(),kind:'note',body,addedAt:now,updatedAt:now};nId=n.id;items.set(n.id,n);await put('items',n);return}
   const n=items.get(nId);if(!n||n.body===body)return;n.body=body;n.updatedAt=Date.now();await put('items',n);
 }
 async function closeNote(){
-  await saveNote();const n=nId&&items.get(nId);closeSheet($('#note'));$('#nbody').blur();
+  await saveNote();const n=nId&&items.get(nId);$('#nbody').blur();showNotePage(false);
   if(n&&!n.body.trim()){await del('items',n.id);items.delete(n.id)}
   nId=null;render();
 }
 $('#bNote').addEventListener('click',()=>openNote(null));
-$('#nbody').addEventListener('input',()=>{clearTimeout(nT);nT=setTimeout(saveNote,500)});
+$('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
-$('#nDel').addEventListener('click',async()=>{await saveNote();const id=nId;closeSheet($('#note'));nId=null;if(id)removeItem(id);else render()});
+$('#nDel').addEventListener('click',async()=>{await saveNote();const id=nId;$('#nbody').blur();showNotePage(false);nId=null;if(id)removeItem(id);else render()});
 $('#nShare').addEventListener('click',async()=>{const t=$('#nbody').value;if(!t.trim())return;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copiata')}catch(e){}}});
 
 /* ---------- ricerca ---------- */
@@ -415,13 +421,11 @@ function runSearch(){
 function fitKb(){const vv=window.visualViewport;if(!vv)return;const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);const open=kb>40;const r=document.documentElement.style;r.setProperty('--kb',open?(kb+8)+'px':'calc(var(--sab) + 8px)');r.setProperty('--vh',vv.height+'px');r.setProperty('--vvh',(open?vv.height:window.innerHeight)+'px');r.setProperty('--vvt',(open?vv.offsetTop:0)+'px');r.setProperty('--nbp',open?'10px':'calc(var(--sab) + 16px)')}
 if(window.visualViewport){visualViewport.addEventListener('resize',fitKb);visualViewport.addEventListener('scroll',fitKb)}
 fitKb();
-$('#nbody').addEventListener('focus',()=>{setTimeout(fitKb,50);setTimeout(fitKb,350)});
-$('#nbody').addEventListener('blur',()=>{window.scrollTo(0,0);setTimeout(fitKb,50);setTimeout(fitKb,400)});
 
 /* ---------- impostazioni e backup ---------- */
 $('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));$('#vCount').textContent=items.size;try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
-$('#scrim').addEventListener('click',()=>{if($('#note').classList.contains('on'))closeNote();else closeSheet($('#settings'))});
+$('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
 function jszip(){if(!zipP)zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(s)});return zipP}
 $('#bExport').addEventListener('click',async()=>{
@@ -442,7 +446,7 @@ $('#zin').addEventListener('change',async e=>{
     render();$('#vCount').textContent=items.size;toast(n?'Importati '+n+' elementi':'Niente di nuovo da importare');
   }catch(err){toast('Questo non è un backup di Archivio')}
 });
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#viewer').hidden)closeViewer();else if(!$('#search').hidden)closeSearch();else if($('#note').classList.contains('on'))closeNote();else closeSheet($('#settings'))});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#viewer').hidden)closeViewer();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
 }
 </script>
 </body>
