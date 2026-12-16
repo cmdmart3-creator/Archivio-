@@ -215,7 +215,17 @@ body.f-note .bar .pill{flex-basis:100%}
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
 /* nota: modalità lettura */
 #nClose,#nEdit,#nview{display:none}
-.nss.ro #nClose,.nss.ro #nEdit{display:grid}
+.nss.ro .nhead .cb{display:none}
+.nss.ro .nhead{min-height:30px}
+.nbar{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:46;display:none;align-items:center;gap:12px;padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left));max-width:560px;margin:0 auto}
+.nss.ro~.nbar{display:flex;animation:nvin .25s ease-out}
+.nbar .cb{background:#141416;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 10px 26px rgba(0,0,0,.5)}
+.nbar .nbedit{flex:1;height:56px;border:0;border-radius:28px;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px -apple-system,system-ui,sans-serif;box-shadow:0 10px 26px rgba(255,255,255,.12);transition:transform .15s}
+.nbar .cb:active,.nbar .nbedit:active{transform:scale(.94)}
+#nbRem.on{background:#e2ff3d;color:#0b0b0b}
+.ss.full.nss.ro{max-height:calc(100vh - var(--sat) - var(--sab) - 100px)}
+.nss.ro #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 190px)}
+.nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 330px)}
 .nss.ro #nDel,.nss.ro #nAtt,.nss.ro #nDone,.nss.ro #nbody,.nss.ro .ach .ax{display:none}
 .nss.ro #nview{display:block;animation:nvin .25s ease-out}
 @keyframes nvin{from{opacity:0;transform:translateY(4px)}}
@@ -323,8 +333,11 @@ body.f-note .bar .pill{flex-basis:100%}
 
 /* visore */
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
-.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
 .vtitle{text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtw{min-width:0}.vsp{width:52px}
+.vinfo{text-align:center;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbot .cb{background:rgba(17,17,19,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .vbody.doc{justify-content:flex-start;gap:10px;padding-left:10px;padding-right:10px}
@@ -411,6 +424,7 @@ body.selecting #mainbar{display:none}
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
+  <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
 <!-- impostazioni -->
@@ -439,10 +453,10 @@ body.selecting #mainbar{display:none}
 
 <!-- visore -->
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtitle" id="vTitle"></div><button class="cb sm" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb sm" id="vShare" aria-label="Condividi"><i data-i="share"></i></button></div>
+  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
-  <div class="vbot"><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><div class="pill" id="vInfo"></div><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
+  <div class="vbot"><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
 </div>
 
 <input type="file" id="fin" multiple hidden>
@@ -530,7 +544,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=37;
+const VERSION=38;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1085,7 +1099,7 @@ $('#rOk').addEventListener('click',async()=>{
 });
 function syncRemBtns(){
   const n=nId&&items.get(nId),v=vId&&items.get(vId);
-  $('#nRem').classList.toggle('on',!!(n&&n.rem&&!n.rem.done));$('#vRem').classList.toggle('on',!!(v&&v.rem&&!v.rem.done));
+  $('#nRem').classList.toggle('on',!!(n&&n.rem&&!n.rem.done));$('#nbRem').classList.toggle('on',!!(n&&n.rem&&!n.rem.done));$('#vRem').classList.toggle('on',!!(v&&v.rem&&!v.rem.done));
 }
 $('#nRem').addEventListener('click',()=>{if(nId)editRem(nId)});
 $('#vRem').addEventListener('click',()=>{if(vId)editRem(vId)});
@@ -1137,6 +1151,7 @@ function setNoteMode(ro){
   else{growNote();ta.focus({preventScroll:true});const l=ta.value.length;try{ta.setSelectionRange(l,l)}catch(e){}}
 }
 $('#nEdit').addEventListener('click',()=>setNoteMode(false));
+document.querySelector('.nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(b)$('#'+b.dataset.nb).click()});
 $('#nClose').addEventListener('click',()=>closeNote());
 function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 async function saveNote(){
