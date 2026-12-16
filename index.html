@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Archivio">
-<meta name="theme-color" content="#0e0e10">
+<meta name="theme-color" content="#050506">
 <title>Archivio</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Doto:wght@800;900&display=swap" rel="stylesheet">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <style>
 :root{color-scheme:dark;--bg:#0e0e10;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);--ink:#fff;--mute:#8e8e93;--fill:rgba(118,118,128,.24);--green:#30d158;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -361,7 +361,7 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=16;
+const VERSION=17;
 (function(){let t='new';try{t=localStorage.getItem('archivio.theme')||'new'}catch(e){}if(t==='new')document.body.classList.add('t2')})();let pendingReload=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
