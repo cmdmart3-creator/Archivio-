@@ -166,7 +166,7 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 .tgx:empty{display:none}
 .tgb{display:flex;gap:8px}
 .tgbtn{flex:1;height:46px;border:0;border-radius:23px;background:#fff;color:#0b0b0b;font:600 16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;transition:transform .15s}
-.tgbtn:active{transform:scale(.96)}.tgbtn.sec{background:rgba(255,255,255,.1);color:#fff}.tgbtn[hidden]{display:none}
+.tgbtn:active{transform:scale(.96)}#tgFull{flex:none}.tgbtn.sec{background:rgba(255,255,255,.1);color:#fff}.tgbtn[hidden]{display:none}
 .tgp .rmsg{background:rgba(255,255,255,.07)}
 #bExport.ready{background:rgba(255,255,255,.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
@@ -529,6 +529,8 @@ body.selecting #mainbar{display:none}
         <div id="tgOn" hidden>
           <p class="tgx" id="tgInfo"></p>
           <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
+          <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
+          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Dopo puoi cancellare i messaggi precedenti nella chat.</p>
         </div>
       </div>
     </div>
@@ -653,7 +655,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=51;
+const VERSION=52;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1448,7 +1450,7 @@ function tgUI(){
   sm.textContent=TGRUN?TGRUN.msg:!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
   if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva il file dalla chat in File e usa «Importa backup».';
-  $('#tgNow').disabled=!!TGRUN;
+  $('#tgNow').disabled=$('#tgFull').disabled=!!TGRUN;
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});
 const tgMsg=m=>{$('#tgMsg').textContent=m};
@@ -1475,6 +1477,7 @@ async function tgLinkDo(){
 }
 $('#tgOff2').addEventListener('click',async()=>{if(!await ask({title:'Scollega Telegram',n:null,sub:'i backup già inviati restano nella chat',ok:'Scollega'}))return;['archivio.tg','archivio.tgKey','archivio.tgSent','archivio.tgLast'].forEach(k=>LS.set(k,''));TGERR='';tgUI()});
 $('#tgNow').addEventListener('click',()=>tgRun(true));
+$('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({title:'Nuovo backup completo',n:liveItems().length,sub:'elementi da inviare di nuovo · può richiedere qualche minuto',ok:'Invia'}))return;tgRun(true,true)});
 function tgAuto(){if(!tgCfg()||TGRUN||!db||document.hidden||PEND.length||NP.length||navigator.onLine===false)return;tgRun(false)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TG_LIM=44*1048576,TG_CH=40*1048576;  // Telegram accetta file fino a 50 MB dai bot
@@ -1491,13 +1494,14 @@ async function tgSend(c,blob,name,caption){
     throw new Error(j.description||('errore '+r.status));
   }
 }
-async function tgRun(manual){
+async function tgRun(manual,full){
   const c=tgCfg();if(!c||TGRUN||!db)return;
   let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')||{}}catch(e){}
   if(LS.get('archivio.tgV')!=='3'){for(const i of items.values())if((i.size||0)>45*1048576)delete sent[i.id];LS.set('archivio.tgSent',JSON.stringify(sent));LS.set('archivio.tgV','3')}   // la v45 saltava i file sopra i 45 MB: ora si mandano a pezzi
+  if(full)sent={};   // completo: si riparte da zero, ogni file viene rimandato
   const live=liveItems(),ids=new Set(live.map(i=>i.id));
   const ch=live.filter(i=>sent[i.id]!==sig(i)),del=Object.keys(sent).filter(id=>!ids.has(id));
-  if(!ch.length&&!del.length){if(manual)toast('Niente di nuovo da inviare');tgUI();return}
+  if(!ch.length&&!del.length){if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
   TGRUN={msg:'Preparo il backup…'};tgUI();
   let k=0,nf=0,lost=0;
   try{
@@ -1513,7 +1517,7 @@ async function tgRun(manual){
       zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined}));
       TGRUN.msg=one?'Invio il backup…':'Invio parte '+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
-      await tgSend(c,enc,'Archivio '+stamp+(one?'':' parte '+k)+'.arcv','🔒 Backup Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')));
+      await tgSend(c,enc,'Archivio '+stamp+(full?' completo':'')+(one?'':' parte '+k)+'.arcv','🔒 '+(full?'Backup completo':'Backup')+' Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')));
       for(const [id,sg] of done)sent[id]=sg;if(final)del.forEach(id=>delete sent[id]);LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
     };
     const room=async n=>{if(bytes&&bytes+n>TG_LIM)await flush(false)};
@@ -1543,7 +1547,8 @@ async function tgRun(manual){
     await flush(true);
     if(!k){TGRUN=null;TGERR=lost+(lost===1?' file non leggibile':' file non leggibili');tgUI();if(manual)toast('Backup non inviato · '+TGERR,null,4000);return}
     LS.set('archivio.tgLast',Date.now());LS.set('archivio.lastBackup',Date.now());TGRUN=null;TGERR=lost?lost+(lost===1?' file non leggibile':' file non leggibili')+': riprovo al prossimo invio':'';tgUI();lastLabel();render();
-    if(manual||lost)toast(lost?'Backup inviato · '+lost+(lost===1?' file non letto':' file non letti'):k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
+    if(full){LS.set('archivio.tgFullAt',Date.now());toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Ora puoi cancellare i messaggi precedenti nella chat',null,6000)}
+    else if(manual||lost)toast(lost?'Backup inviato · '+lost+(lost===1?' file non letto':' file non letti'):k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
     TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(k?' · inviate '+k+' parti, riprende da lì':'');tgUI();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
