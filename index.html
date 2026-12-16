@@ -65,7 +65,14 @@ body.t2 .vbot .pill{background:rgba(17,17,19,.85);color:rgba(255,255,255,.75);bo
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
 .dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12);min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
-.dcard::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 70% at var(--gx,30%) 118%,var(--g1) 0%,var(--g2) 38%,transparent 72%),radial-gradient(60% 45% at 100% 105%,var(--g1),transparent 70%),linear-gradient(180deg,transparent 45%,var(--g3,transparent));opacity:1;transition:opacity .25s}
+.dcard::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60% 45% at 100% 105%,var(--g1),transparent 70%),linear-gradient(180deg,transparent 45%,var(--g3,transparent));opacity:1;transition:opacity .25s;animation:breathe var(--gd,10s) ease-in-out infinite alternate;animation-delay:var(--gdl,0s)}
+.dcard::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-18%;z-index:-1;pointer-events:none;background:radial-gradient(62% 60% at calc(var(--gx,40%) * .6 + 20%) 100%,var(--g1) 0%,var(--g2) 40%,transparent 76%);transform-origin:50% 100%;animation:glow var(--gd,10s) ease-in-out infinite alternate;animation-delay:var(--gdl,0s);will-change:transform;transition:opacity .25s}
+@keyframes glow{0%{transform:translate3d(-11%,5%,0) scale(1,.9)}45%{transform:translate3d(2%,-2%,0) scale(1.1,1.08)}100%{transform:translate3d(12%,4%,0) scale(.95,.94)}}
+@keyframes breathe{0%{opacity:.55}100%{opacity:1}}
+.d-all{--gd:13s;--gdl:-4s}.d-media{--gd:9s;--gdl:-2s}.d-file{--gd:11s;--gdl:-7s}.d-note{--gd:10s;--gdl:-5s}
+@media (prefers-reduced-motion:reduce){.dcard::before,.dcard::after{animation:none}}
+.icin{animation:icin .34s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes icin{from{transform:scale(.3) rotate(-70deg);opacity:0}}
 .dcard.wide{grid-column:1/-1;min-height:178px;padding:18px 20px}
 .dcard .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .dcard .lbl{font-size:15px;font-weight:500;line-height:1.2}
@@ -77,7 +84,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10p
 .badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
-.dash.picked .dcard:not(.on):not(.wide)::before{opacity:.45}
+.dash.picked .dcard:not(.on):not(.wide)::before,.dash.picked .dcard:not(.on):not(.wide)::after{opacity:.45}
 .dcard:active{transform:scale(.97)}
 .d-all{--g1:rgba(80,255,190,.95);--g2:rgba(14,140,110,.55);--g3:rgba(20,90,70,.35);--gx:22%}
 .d-media{--g1:rgba(150,120,255,1);--g2:rgba(70,50,220,.6);--g3:rgba(60,40,180,.35)}
@@ -410,7 +417,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=27;
+const VERSION=28;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -450,9 +457,9 @@ let ARCH=false,TRASH=false;
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<div class="trashbar"><span>'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+'<br>Spariscono dopo '+TRASH_DAYS+' giorni</span><button data-act="empty">Svuota</button></div>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
 function render(){
-  document.body.classList.toggle('f-note',addMode()==='note');$('#bNote').tabIndex=addMode()==='note'?-1:0;
+  document.body.classList.toggle('f-note',addMode()==='note');{const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}$('#bNote').tabIndex=addMode()==='note'?-1:0;
   $('#bAdd').setAttribute('aria-label',{media:'Aggiungi foto o video',file:'Aggiungi documenti',note:'Nuova nota'}[addMode()]||'Aggiungi file');
-  $('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH?'x':'archive';if($('#bArc').dataset.ic!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22)}
+  $('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
   const top=()=>TRASH?trashBar():ARCH?'':dash();
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
