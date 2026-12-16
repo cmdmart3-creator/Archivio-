@@ -152,15 +152,13 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 @keyframes pop{0%{transform:scale(.82);opacity:0;filter:blur(6px)}60%{transform:scale(1.03);opacity:1;filter:none}100%{transform:none}}
 .toast.prog{padding-bottom:6px}
 /* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
-@property --ai{syntax:'<angle>';inherits:true;initial-value:0deg}
-@keyframes aispin{to{--ai:360deg}}
-.air{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .45s ease;animation:aispin 3.4s linear infinite;animation-play-state:paused}
-.ai-on>.air,.toast.prog>.air{opacity:1;animation-play-state:running}
-.air::before,.air::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ai),#64d2ff,#5e5ce6,#bf5af2,#ff6482,#ffb340,#e2ff3d,#30d158,#64d2ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
-.air::after{inset:-4px;padding:6px;filter:blur(10px);opacity:.7}
-.toast.prog{min-height:58px;background:radial-gradient(90% 170% at 50% 135%,rgba(40,150,180,.42),transparent 66%),#0b0d10!important;box-shadow:0 14px 40px -12px rgba(60,170,210,.45)!important}
-#search .ss.ai-on{background:radial-gradient(80% 50% at 50% 0%,rgba(40,150,180,.14),transparent 70%),rgba(13,14,17,.97)}
-.grp.aig{position:relative;overflow:visible}
+.air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;transition:opacity .45s ease;animation:aihue 14s linear infinite;animation-play-state:paused}
+.ai-on>.air,.toast.prog>.air{opacity:1;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
+.air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
+.air::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}.air::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
+@keyframes aihue{to{filter:hue-rotate(360deg)}}
+.toast.prog{min-height:58px;background:#0b0d10!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 40px -16px rgba(0,0,0,.8)!important}
+.grp.aig{position:relative}
 #bExport.ready #bxT{color:#fff}
 .tgp{display:flex;flex-direction:column;gap:10px;padding:2px 16px 16px}
 .tgp[hidden]{display:none}#tgOff,#tgOn{display:flex;flex-direction:column;gap:10px}#tgOff[hidden],#tgOn[hidden]{display:none}
@@ -172,7 +170,6 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 .tgp .rmsg{background:rgba(255,255,255,.07)}
 #bExport.ready{background:rgba(255,255,255,.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
-.grp.aig.ai-on{background:radial-gradient(90% 160% at 50% 130%,rgba(40,150,180,.3),transparent 66%),#101215}
 .toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
 
 /* testata */
@@ -652,7 +649,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=48;
+const VERSION=49;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
