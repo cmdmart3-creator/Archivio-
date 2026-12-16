@@ -209,6 +209,18 @@ body.f-note .bar .pill{flex-basis:100%}
 #nbody{display:block;width:100%;min-height:110px;max-height:calc(56vh - var(--sat) - 84px);overflow-y:auto;background:rgba(118,118,128,.2);border:0;border-radius:24px;padding:14px 18px;font-size:17px;line-height:1.45;resize:none;outline:0;-webkit-overflow-scrolling:touch;transition:max-height .3s ease}
 .ss.full #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 110px)}
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
+/* nota: modalità lettura */
+#nClose,#nEdit,#nview{display:none}
+.nss.ro #nClose,.nss.ro #nEdit{display:grid}
+.nss.ro #nDel,.nss.ro #nAtt,.nss.ro #nDone,.nss.ro #nbody,.nss.ro .ach .ax{display:none}
+.nss.ro #nview{display:block;animation:nvin .25s ease-out}
+@keyframes nvin{from{opacity:0;transform:translateY(4px)}}
+.nss:not(.ro) #nbody{animation:nvin .25s ease-out}
+#nview{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);border-radius:26px;padding:14px 18px;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - var(--sat) - var(--sab) - 110px);-webkit-user-select:text;user-select:text}
+.nss.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
+#nview a,#nview .tag{color:#e2ff3d}
+#nview .nv-empty{color:var(--mute)}
+#nEdit{background:#fff;color:#000}
 .ss.full.nss.has-att #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
 .natt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .natt:empty{display:none}.natt::-webkit-scrollbar{display:none}
@@ -309,8 +321,9 @@ body.selecting #mainbar{display:none}
 <div class="ov" id="note" hidden aria-label="Nota">
   <div class="ov-bg" id="nbg"></div>
   <div class="ss nss">
-    <div class="nhead"><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button class="cb sm" id="nAtt" aria-label="Allega foto o file"><i data-i="clip"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button></div>
+    <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button class="cb sm" id="nAtt" aria-label="Allega foto o file"><i data-i="clip"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
     <textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
+    <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
 </div>
@@ -417,7 +430,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=28;
+const VERSION=29;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -870,7 +883,19 @@ $('#nAtt').addEventListener('click',async()=>{
   $('#ain').dataset.note=nId;$('#ain').click();
 });
 $('#ain').addEventListener('change',e=>{const nid=e.target.dataset.note;const f=[...e.target.files];e.target.value='';if(f.length&&nid&&items.has(nid))addFiles(f,nid)});
-function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?'Modificata '+new Date(n.updatedAt||n.addedAt).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();if(!id)ta.focus({preventScroll:true})}
+function noteHTML(t){
+  if(!String(t||'').trim())return '<span class="nv-empty">Nessun testo</span>';
+  return esc(t).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
+}
+// le note esistenti si aprono in lettura; si modificano solo con la matita
+function setNoteMode(ro){
+  const ss=$('.nss'),ta=$('#nbody');ss.classList.toggle('ro',ro);
+  if(ro){ta.blur();$('#nview').innerHTML=noteHTML(ta.value);$('#nview').scrollTop=0}
+  else{growNote();ta.focus({preventScroll:true});const l=ta.value.length;try{ta.setSelectionRange(l,l)}catch(e){}}
+}
+$('#nEdit').addEventListener('click',()=>setNoteMode(false));
+$('#nClose').addEventListener('click',()=>closeNote());
+function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?'Modificata '+new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 async function saveNote(){
   clearTimeout(nT);const body=$('#nbody').value;
   try{
