@@ -74,7 +74,7 @@ body.t2 .ss{background:rgba(17,17,19,.96);box-shadow:inset 0 0 0 1px rgba(255,25
 body.t2 .toast{background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 body.t2 .sheet{background:#0b0b0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 body.t2 .grp{background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-body.t2 #nbody{background:#0e0e10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+body.t2 #nbody{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 body.t2 .vbot .pill{background:rgba(17,17,19,.85);color:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px}
@@ -152,11 +152,12 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 .grp .row+.row::before{left:58px}
 .val{color:var(--mute);flex:none}
 .fn{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 18px 24px}
-.npage{max-width:720px;margin:0 auto;min-height:100vh;padding:0 16px calc(var(--sab) + 40px)}
-.npage .sh-h{position:sticky;top:0;z-index:5;padding:calc(var(--sat) + 10px) 0 12px;background:linear-gradient(var(--bg) 70%,rgba(14,14,16,0))}
-.npage .when{color:var(--mute);font-size:13px;text-align:center;margin:-4px 0 10px}
-#nbody{display:block;width:100%;min-height:55vh;overflow:hidden;background:var(--g2);border:0;border-radius:26px;padding:18px;font-size:17px;line-height:1.45;resize:none;outline:0}
-body.editing .top,body.editing main,body.editing .bar{display:none}
+.nss{gap:6px}
+.nhead{display:flex;align-items:center;gap:8px}
+.nhead .when{flex:1;text-align:center;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nbody{display:block;width:100%;min-height:110px;max-height:calc(56vh - var(--sat) - 84px);overflow-y:auto;background:rgba(118,118,128,.2);border:0;border-radius:24px;padding:14px 18px;font-size:17px;line-height:1.45;resize:none;outline:0;-webkit-overflow-scrolling:touch;transition:max-height .3s ease}
+.ss.full #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 110px)}
+#nbody::placeholder{color:rgba(235,235,245,.45)}
 
 /* ricerca */
 .ov{position:fixed;inset:0;z-index:45}
@@ -251,15 +252,13 @@ body.selecting #mainbar{display:none}
 <div class="scrim" id="scrim"></div>
 
 <!-- nota -->
-<section class="npage" id="note" aria-label="Nota" hidden>
-  <div class="sh-h">
-    <div class="side"><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button></div>
-    <h2>Nota</h2>
-    <div class="side r"><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button></div>
+<div class="ov" id="note" hidden aria-label="Nota">
+  <div class="ov-bg" id="nbg"></div>
+  <div class="ss nss">
+    <div class="nhead"><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button></div>
+    <textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
   </div>
-  <div class="when" id="nwhen"></div>
-  <textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
-</section>
+</div>
 
 <!-- impostazioni -->
 <section class="sheet" id="settings" aria-label="Impostazioni">
@@ -336,7 +335,7 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=12;
+const VERSION=13;
 (function(){let t='new';try{t=localStorage.getItem('archivio.theme')||'new'}catch(e){}if(t==='new')document.body.classList.add('t2')})();let pendingReload=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
@@ -587,8 +586,8 @@ let nId=null,nT=null;
 function openSheet(el){$('#scrim').classList.add('on');el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){el.classList.remove('on');$('#scrim').classList.remove('on');document.documentElement.style.overflow=''}
 let listY=0;
-function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=ta.scrollHeight+'px'}
-function showNotePage(on){const pg=$('#note');if(on){listY=window.scrollY;document.body.classList.add('editing');pg.hidden=false;window.scrollTo(0,0)}else{pg.hidden=true;document.body.classList.remove('editing');window.scrollTo(0,listY);if(pendingReload)location.reload()}}
+function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
+function showNotePage(on){const pg=$('#note');if(on){document.body.classList.add('editing');pg.querySelector('.ss').classList.add('full');pg.hidden=false;document.documentElement.style.overflow='hidden'}else{pg.hidden=true;document.body.classList.remove('editing');document.documentElement.style.overflow='';if(pendingReload)location.reload()}}
 function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?'Modificata '+new Date(n.updatedAt||n.addedAt).toLocaleString('it-IT',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);growNote();if(!id)ta.focus({preventScroll:true})}
 async function saveNote(){
   clearTimeout(nT);const body=$('#nbody').value;
@@ -601,6 +600,9 @@ async function closeNote(){
   nId=null;render();
 }
 $('#bNote').addEventListener('click',()=>openNote(null));
+$('#nbody').addEventListener('focus',()=>$('.nss').classList.remove('full'));
+$('#nbody').addEventListener('blur',()=>{$('.nss').classList.add('full')});
+$('#nbg').addEventListener('click',()=>closeNote());
 $('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
 $('#nDel').addEventListener('click',async()=>{await saveNote();const id=nId;$('#nbody').blur();showNotePage(false);nId=null;if(id)removeItem(id);else render()});
