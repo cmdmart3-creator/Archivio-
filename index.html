@@ -349,7 +349,7 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=22;
+const VERSION=23;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!!PDEL||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -725,22 +725,38 @@ function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.flo
 $('#bExport').addEventListener('click',()=>doBackup());
 async function doBackup(){
   if(!items.size){toast('Niente da salvare');return}
-  try{toast('Preparo il backup…',null,0);const Z=await jszip();const zip=new Z();const list=[...items.values()];zip.file('archivio.json',JSON.stringify({v:1,items:list}));
-    for(const it of list){if(it.kind==='note')continue;const b=await get('blobs',it.id);if(b)zip.file('files/'+it.id,b);const t=await get('thumbs',it.id);if(t)zip.file('thumbs/'+it.id,t)}
-    const out=await zip.generateAsync({type:'blob'});const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
+  try{toast('Preparo il backup…',null,0);const Z=await jszip();const zip=new Z();const list=[...items.values()];
+    // struttura leggibile: Foto e video / File / Note (+ Archiviati/…), nomi veri; l'indice per reimportare sta in _archivio/
+    const used=new Set(),clean=n=>String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
+    const uniq=(dir,name)=>{const d=name.lastIndexOf('.'),b=d>0?name.slice(0,d):name,e=d>0?name.slice(d):'';let path=dir+'/'+name,k=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(k++)+')'+e;used.add(path.toLowerCase());return path};
+    const meta=[];let nf=0,nn=0,bad=0,i=0;
+    for(const it of list){i++;tprog(i/list.length);$('#tm').textContent='Preparo il backup… '+i+' di '+list.length;
+      const dir=(it.archived?'Archiviati/':'')+(it.kind==='note'?'Note':isMedia(it)?'Foto e video':'File'),date=new Date(it.updatedAt||it.addedAt||Date.now());
+      if(it.kind==='note'){const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim();const path=uniq(dir,(clean(first).slice(0,50)||'Nota')+'.txt');zip.file(path,String(it.body||''),{date});meta.push({...it,zipPath:path});nn++;continue}
+      let data=null;try{const b=await get('blobs',it.id);if(b)data=await b.arrayBuffer()}catch(e){}
+      if(!data){bad++;continue}
+      let name=clean(it.name)||'file';if(!/\.[a-z0-9]{1,5}$/i.test(name)){const ex={'image/jpeg':'.jpg','image/png':'.png','image/heic':'.heic','video/mp4':'.mp4','video/quicktime':'.mov','application/pdf':'.pdf','text/plain':'.txt'}[it.type];if(ex)name+=ex}
+      const path=uniq(dir,name);zip.file(path,data,{date,binary:true});nf++;
+      try{const t=await get('thumbs',it.id);if(t)zip.file('_archivio/anteprime/'+it.id+'.jpg',await t.arrayBuffer(),{binary:true})}catch(e){}
+      meta.push({...it,zipPath:path})}
+    zip.file('_archivio/archivio.json',JSON.stringify({v:2,items:meta}));
+    $('#toast').classList.add('prog');
+    const out=await zip.generateAsync({type:'blob',compression:'STORE'});$('#toast').classList.remove('prog');const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
     // la condivisione deve partire da un tocco: con file grandi il permesso del primo tocco scade
-    toast('Backup pronto ('+fmtSize(out.size)+')',async()=>{if(await shareBlob(out,name,'application/zip')){LS.set('archivio.lastBackup',Date.now());render();lastLabel();toast('Salvalo in File o su iCloud Drive')}},60000,'Salva');
-  }catch(e){toast(e&&e.message==='zip'?'Backup non riuscito: serve la connessione la prima volta':'Backup non riuscito: memoria insufficiente?',null,5000)}
+    const what=[nf?nf+(nf===1?' file':' file'):'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
+    toast((bad?'Attenzione: '+bad+' file illeggibili. ':'')+'Backup pronto: '+what+' · '+fmtSize(out.size),async()=>{if(await shareBlob(out,name,'application/zip')){LS.set('archivio.lastBackup',Date.now());render();lastLabel();toast('Salvalo in File o su iCloud Drive')}},60000,'Salva');
+  }catch(e){$('#toast').classList.remove('prog');toast(e&&e.message==='zip'?'Backup non riuscito: serve la connessione la prima volta':'Backup non riuscito: memoria insufficiente?',null,5000)}
 }
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':a===0?'Oggi':a===1?'Ieri':a+' giorni fa'}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 $('#zin').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;flushDel();
   let n=0,stage='read';
-  try{toast('Importo…',null,0);const Z=await jszip();const zip=await Z.loadAsync(f);const meta=zip.file('archivio.json');if(!meta)throw 0;const j=JSON.parse(await meta.async('string'));stage='write';
+  try{toast('Importo…',null,0);const Z=await jszip();const zip=await Z.loadAsync(f);const meta=zip.file('_archivio/archivio.json')||zip.file('archivio.json');if(!meta)throw 0;const j=JSON.parse(await meta.async('string'));stage='write';
     for(const it of (j.items||[])){if(!it||typeof it.id!=='string'||items.has(it.id)||!['image','video','pdf','text','doc','note'].includes(it.kind))continue;
       delete it.deletedAt;
-      if(it.kind!=='note'){const fb=zip.file('files/'+it.id);if(!fb)continue;const blob=new Blob([await fb.async('arraybuffer')],{type:it.type||''});const tb=zip.file('thumbs/'+it.id);const t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
+      const zp=it.zipPath;delete it.zipPath;
+      if(it.kind!=='note'){const fb=(zp&&zip.file(zp))||zip.file('files/'+it.id);if(!fb)continue;const blob=new Blob([await fb.async('arraybuffer')],{type:it.type||''});const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id);const t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
         await tx(['items','blobs','thumbs'],'readwrite',x=>{x.objectStore('blobs').put(blob,it.id);if(t)x.objectStore('thumbs').put(t,it.id);x.objectStore('items').put(it)});
         if(t)thumbs.set(it.id,URL.createObjectURL(t))}
       else await put('items',it);
