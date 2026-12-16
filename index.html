@@ -246,6 +246,8 @@ body.f-note .bar .pill{flex-basis:100%}
 .rsec{font-size:15px;font-weight:600;margin:6px 6px 10px;text-transform:capitalize}
 .rsec.late{color:#ff6961}
 .rlist{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.rrow.gone{animation:rgone .34s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+@keyframes rgone{0%{opacity:1;transform:none;max-height:90px}60%{opacity:0;transform:translateX(40px) scale(.97)}100%{opacity:0;transform:translateX(40px) scale(.97);max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px}}
 .rrow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:24px;background:#0e0e10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:nvin .25s ease-out}
 .rchk{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(255,255,255,.4);background:none;color:#0b0b0b;display:grid;place-items:center;padding:0;transition:background-color .2s,transform .15s}
 .rchk:active{transform:scale(.85)}
@@ -528,7 +530,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=36;
+const VERSION=37;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -569,7 +571,7 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+
 const keyDate=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);
 const endToday=()=>{const d=new Date();d.setHours(23,59,59,999);return +d};
 const itemTitle=i=>i.kind==='note'?(String(i.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):i.name;
-const remItems=()=>liveItems().filter(i=>i.rem&&i.rem.at);
+const remItems=()=>liveItems().filter(i=>i.rem&&i.rem.at&&!i.rem.arch);
 const dueRems=()=>remItems().filter(i=>!i.rem.done&&i.rem.at<=endToday()).sort((a,b)=>a.rem.at-b.rem.at);
 const fmtWhen=t=>{const d=new Date(t),k=dayKey(t),today=dayKey(Date.now()),tom=dayKey(Date.now()+864e5),h=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});return (k===today?'Oggi':k===tom?'Domani':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))+', '+h};
 function remRow(i){
@@ -992,10 +994,31 @@ $('#bCal').addEventListener('click',()=>{CAL=!CAL;if(CAL){TRASH=false;ARCH=false
 document.addEventListener('click',async e=>{
   const c=e.target.closest('[data-cal]');if(c){CALM=new Date(CALM.getFullYear(),CALM.getMonth()+(+c.dataset.cal),1);render();return}
   const d=e.target.closest('[data-day]');if(d){CALD=+d.dataset.day;render();return}
-  const k=e.target.closest('[data-rdone]');if(k){const it=items.get(k.dataset.rdone);if(!it||!it.rem)return;const up={...it,rem:{...it.rem,done:!it.rem.done}};try{await put('items',up);items.set(up.id,up)}catch(err){toast('Non riesco a salvare: riprova');return}render();if(up.rem.done)toast('Fatto',async()=>{const b={...up,rem:{...up.rem,done:false}};await put('items',b);items.set(b.id,b);render()});return}
+  const k=e.target.closest('[data-rdone]');if(k){
+    const id=k.dataset.rdone,it=items.get(id);if(!it||!it.rem)return;const done=!it.rem.done,up={...it,rem:{...it.rem,done}};
+    try{await put('items',up);items.set(id,up)}catch(err){toast('Non riesco a salvare: riprova');return}
+    clearTimeout(DONE_T.get(id));DONE_T.delete(id);
+    if(done){
+      // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
+      document.querySelectorAll('[data-rdone="'+id+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.setAttribute('aria-label','Segna da fare')});
+      DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));
+      toast('Fatto · si archivia tra 3 secondi',()=>undoDone(id),3000);
+    }else render();
+    return}
   const o=e.target.closest('[data-ropen]');if(o){openRem(o.dataset.ropen);return}
   const r=e.target.closest('[data-redit]');if(r){editRem(r.dataset.redit);return}
 });
+const DONE_T=new Map();
+async function undoDone(id){clearTimeout(DONE_T.get(id));DONE_T.delete(id);const it=items.get(id);if(!it||!it.rem)return;const up={...it,rem:{...it.rem,done:false}};try{await put('items',up);items.set(id,up)}catch(e){}render()}
+async function archiveRem(id){
+  DONE_T.delete(id);const it=items.get(id);if(!it||!it.rem||!it.rem.done)return;
+  document.querySelectorAll('[data-rdone="'+id+'"]').forEach(b=>b.closest('.rrow').classList.add('gone'));
+  await new Promise(r=>setTimeout(r,340));
+  const up={...it,rem:{...it.rem,arch:true}};if(it.rem.solo)up.archived=true;
+  try{await put('items',up);items.set(id,up)}catch(e){render();return}
+  render();syncRemBtns();
+  toast(it.rem.solo?'Promemoria in Archiviati':'Promemoria archiviato',async()=>{const b={...items.get(id)};b.rem={...b.rem};delete b.rem.arch;if(it.rem.solo)b.archived=false;try{await put('items',b);items.set(id,b)}catch(e){}showBack([b])});
+}
 function openRem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')openNote(id);else openViewer(id,[id])}
 const pad=n=>String(n).padStart(2,'0');
 const dateVal=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),timeVal=d=>pad(d.getHours())+':'+pad(d.getMinutes());
@@ -1050,8 +1073,8 @@ $('#rOk').addEventListener('click',async()=>{
   if(!RD.id&&!msg){toast('Scrivi cosa ricordare');$('#rMsg').focus();return}
   const out=OUT;LS.set('archivio.remOut',out);
   const now=Date.now();let up;
-  if(RD.id){const it=items.get(RD.id);if(!it){closeRem();return}up={...it,rem:{at,done:false,msg:msg||undefined}}}
-  else up={id:uid(),kind:'note',body:msg,addedAt:now,updatedAt:now,rem:{at,done:false}};
+  if(RD.id){const it=items.get(RD.id);if(!it){closeRem();return}up={...it,rem:{at,done:false,msg:msg||undefined,solo:it.rem&&it.rem.solo||undefined}};if(!up.rem.solo)delete up.rem.solo}
+  else up={id:uid(),kind:'note',body:msg,addedAt:now,updatedAt:now,rem:{at,done:false,solo:true}};
   if(!up.rem.msg)delete up.rem.msg;
   if(out==='cal')sendIcs(up);else if(out==='rem')sendShortcut(up);   // prima di ogni attesa: serve il tocco
   try{await put('items',up);items.set(up.id,up)}catch(e){toast('Non riesco a salvare: riprova');return}
