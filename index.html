@@ -425,16 +425,22 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .vbot .cb{background:rgba(17,17,19,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
-.vbody.doc{justify-content:flex-start;gap:10px;padding-left:10px;padding-right:10px}
+.vbody.doc{justify-content:flex-start;padding:0}
+.vdoc{flex:none;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px);transform-origin:0 0}
+.vbody.ifr{padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px)}
 .vbody canvas{width:100%;max-width:900px;height:auto;border-radius:6px;background:#fff}
 .vbody iframe{width:100%;flex:1;border:0;background:#fff}
 .vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
 .docph{text-align:center;color:var(--mute);padding:0 30px}
 .docph b{display:block;font-size:44px;color:var(--ink);margin-bottom:10px}
 .viewer{transition:background-color .25s}
-.vbody{touch-action:none;will-change:transform}
+.vbody{touch-action:none;will-change:transform;position:relative}
 .vbody.doc,.vbody.vid{touch-action:pan-y}
-.vbody img{transform-origin:center;will-change:transform;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* zoom: .pic = foto (niente scroll nativo); .zm = documento in modalità zoom (scroll via transform); .zg = gesto in corso */
+.vbody.pic{overflow:hidden}
+.vbody.zm{overflow:hidden;touch-action:none}
+.vbody img{transform-origin:0 0;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vbody.zg img,.vbody.zg .vdoc{will-change:transform}
 .vtop,.vbot{transition:opacity .25s}
 .viewer.bare .vtop,.viewer.bare .vbot{opacity:0;pointer-events:none}
 .tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -455,7 +461,8 @@ body.selecting #mainbar{display:none}
   .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
   .vbot{bottom:calc(var(--sab) + 8px);padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-  .vbody.doc{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
+  .vbody.doc{padding:0}
+  .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
   .vbody.vid{padding:56px env(safe-area-inset-right) 72px env(safe-area-inset-left)}
   .vexif{bottom:calc(var(--sab) + 70px)}
   .top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
@@ -738,7 +745,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=55;
+const VERSION=56;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1023,7 +1030,7 @@ async function addFiles(list,nid){
 }
 
 /* ---------- visore ---------- */
-let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0;
+let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0,vPdf=null,hrTok=0,zT=0;
 const vb=$('#vBody'),vw=$('#viewer');
 async function openViewer(id,list){
   if(vw._ct)teardownViewer();
@@ -1034,78 +1041,153 @@ async function openViewer(id,list){
 async function loadViewer(id){
   const it=items.get(id);if(!it)return false;const blob=await get('blobs',id);if(!blob){toast('File non trovato');return false}
   vb.querySelectorAll('video').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);
-  vId=id;vSeq++;vURL=URL.createObjectURL(blob);Z={s:1,x:0,y:0};
+  vId=id;vSeq++;vURL=URL.createObjectURL(blob);zReset();pdfFree();
   const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
   vb.className='vbody';vb.innerHTML='';vb.scrollTop=0;
-  if(it.kind==='image'){const im=new Image();im.alt=it.name;im.draggable=false;im.src=vURL;vb.append(im)}
+  if(it.kind==='image'){vb.classList.add('pic');const im=new Image();im.alt=it.name;im.draggable=false;im.src=vURL;vb.append(im)}
   else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
-  else if(it.kind==='pdf'){vb.classList.add('doc');showPdf(blob,vb,vSeq)}
-  else if(it.kind==='text'){vb.classList.add('doc');const pre=document.createElement('pre');pre.textContent=(await blob.text()).slice(0,300000);vb.append(pre)}
+  else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq)}
+  else if(it.kind==='text'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';const pre=document.createElement('pre');pre.textContent=(await blob.text()).slice(0,300000);d.append(pre);vb.append(d)}
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
   return true;
 }
 async function showPdf(blob,b,seq){
-  let doc=null;
-  try{const L=await withTimeout(pdfjs(),15000);doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
-    const w=Math.min(900,b.clientWidth-20)*(window.devicePixelRatio||1);
-    for(let n=1;n<=Math.min(doc.numPages,80);n++){if(vSeq!==seq)return;const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:w/v1.width});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);b.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
-  }catch(e){if(vSeq!==seq)return;b.innerHTML='';const f=document.createElement('iframe');f.src=vURL;f.title='PDF';b.append(f)}
-  finally{if(doc)doc.destroy()}
+  try{const L=await withTimeout(pdfjs(),15000);const doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+    if(vSeq!==seq){doc.destroy();return}
+    vPdf=doc;const w=Math.min(900,vb.clientWidth-20)*(window.devicePixelRatio||1);
+    for(let n=1;n<=Math.min(doc.numPages,80);n++){if(vSeq!==seq)return;const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:w/v1.width});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c._n=n;c._bw=w;b.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+  }catch(e){if(vSeq!==seq)return;pdfFree();zReset();vb.innerHTML='';vb.classList.add('ifr');const f=document.createElement('iframe');f.src=vURL;f.title='PDF';vb.append(f)}
 }
+function pdfFree(){hrTok++;if(vPdf){try{vPdf.destroy()}catch(_){}vPdf=null}}
 function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
-function teardownViewer(){clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;document.documentElement.style.overflow=''}
+function teardownViewer(){clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();document.documentElement.style.overflow=''}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
-window.addEventListener('resize',()=>{if(!vw.hidden&&Z.s!==1){Z={s:1,x:0,y:0};applyZ(0)}});
-function applyZ(ms){const im=vb.querySelector('img');if(!im)return;im.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';im.style.transform='translate3d('+Z.x+'px,'+Z.y+'px,0) scale('+Z.s+')'}
-function clampZ(){const im=vb.querySelector('img');if(!im)return;const mx=Math.max(0,(im.offsetWidth*Z.s-vb.clientWidth)/2),my=Math.max(0,(im.offsetHeight*Z.s-vb.clientHeight)/2);Z.x=Math.max(-mx,Math.min(mx,Z.x));Z.y=Math.max(-Math.max(my,(im.offsetHeight*(Z.s-1))/2),Math.min(Math.max(my,(im.offsetHeight*(Z.s-1))/2),Z.y));applyZ(300)}
-function toggleZoom(x,y){const im=vb.querySelector('img');if(!im)return;if(Z.s>1.01){Z={s:1,x:0,y:0};applyZ(300);return}const r=im.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;Z.s=2.5;Z.x=(cx-x)*(Z.s-1);Z.y=(cy-y)*(Z.s-1);clampZ()}
+window.addEventListener('resize',()=>{if(!vw.hidden&&(Z.s!==1||vb.classList.contains('zm')))zReset()});
+/* ZOOM — Z={s,x,y}: translate+scale (origine 0 0) sull'immagine (.pic) o sul contenitore .vdoc dei documenti.
+   Nei documenti, da fermi vale lo scroll nativo; durante lo zoom (.zm) lo scroll diventa un translate. */
+const ZMAX=5;
+function zEl(){return vb.classList.contains('doc')?vb.querySelector('.vdoc'):vb.classList.contains('pic')?vb.querySelector('img'):null}
+function zGeo(){const el=zEl();if(!el)return null;const r=vb.getBoundingClientRect();return{el,doc:vb.classList.contains('doc'),W:vb.clientWidth,H:vb.clientHeight,ew:el.offsetWidth,eh:el.offsetHeight,vl:r.left,vt:r.top,L:r.left+el.offsetLeft,T:r.top+el.offsetTop}}
+function applyZ(ms){const el=zEl();if(!el)return;el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform='translate3d('+Z.x+'px,'+Z.y+'px,0) scale('+Z.s+')'}
+/* limiti di traslazione per la scala s: l'elemento non esce dallo schermo (se è più piccolo resta centrato / in alto) */
+function zRange(g,s){const w=g.ew*s,h=g.eh*s;let x0,x1,y0,y1;
+  if(w<=g.W)x0=x1=(g.ew-w)/2;else{x0=g.vl+g.W-w-g.L;x1=g.vl-g.L}
+  if(g.doc){y0=Math.min(0,g.H-h);y1=0}else if(h<=g.H)y0=y1=(g.eh-h)/2;else{y0=g.vt+g.H-h-g.T;y1=g.vt-g.T}
+  return[x0,x1,y0,y1]}
+/* imposta x,y limitandoli; soft=true lascia un po' di elasticità oltre i bordi */
+function zFit(g,s,x,y,soft){const[x0,x1,y0,y1]=zRange(g,s),f=(v,a,b)=>{const c=Math.max(a,Math.min(b,v));return soft?c+(v-c)*.35:c};Z.s=s;Z.x=f(x,x0,x1);Z.y=f(y,y0,y1)}
+const zRub=s=>s<1?Math.max(.6,1-(1-s)*.4):s>ZMAX?Math.min(6.5,ZMAX+(s-ZMAX)*.25):s;
+/* inizio gesto: nei documenti passa da scroll nativo a translate (stessa posizione a schermo) */
+function zBegin(){clearTimeout(zT);hrTok++;const el=zEl();if(!el)return;
+  if(vb.classList.contains('doc')&&!vb.classList.contains('zm')){Z={s:1,x:0,y:-Math.max(0,vb.scrollTop)};vb.classList.add('zm');vb.scrollTop=0}
+  vb.classList.add('zg');applyZ(0);void el.offsetWidth}
+/* porta la scala in [1,ZMAX] mantenendo fermo il punto (mx,my) e rientra nei bordi con animazione */
+function zSettle(mx,my,ms){const g=zGeo();if(!g)return;const s=Math.max(1,Math.min(ZMAX,Z.s));let x=Z.x,y=Z.y;
+  if(s!==Z.s){const k=s/Z.s;x=mx-g.L-(mx-g.L-x)*k;y=my-g.T-(my-g.T-y)*k}
+  zFit(g,s,x,y,false);applyZ(ms==null?300:ms);zAfter()}
+function zoomTo(s,mx,my){const g=zGeo();if(!g)return;const k=s/Z.s;zFit(g,s,mx-g.L-(mx-g.L-Z.x)*k,my-g.T-(my-g.T-Z.y)*k,false);applyZ(300);zAfter()}
+function zEnd(mx,my){if(Z.s<1.03)zoomTo(1,mx,my);else zSettle(mx,my)}
+function zAfter(){clearTimeout(zT);zT=setTimeout(zIdle,340)}
+/* a gesto concluso: torna allo scroll nativo se la scala è 1, altrimenti rinfresca la nitidezza */
+function zIdle(){vb.classList.remove('zg');const el=zEl();if(!el)return;
+  if(Z.s<=1.01){const st=-Z.y,zm=vb.classList.contains('zm');Z={s:1,x:0,y:0};el.style.transition='none';el.style.transform='';vb.classList.remove('zm');if(zm)vb.scrollTop=Math.max(0,st);zLo()}
+  else zHi()}
+function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
+function toggleZoom(x,y){if(!zEl())return;if(Z.s>1.01){zoomTo(1,x,y);return}zBegin();zoomTo(2.5,x,y)}
+/* PDF: ridisegna le pagine visibili a risoluzione maggiore (max 4096px sul lato lungo, 16M pixel) e libera memoria quando si torna a 1x */
+async function pdfRender(c,tw,seq,tok){const pg=await vPdf.getPage(c._n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:tw/v1.width});
+  const o=document.createElement('canvas');o.width=Math.ceil(vp.width);o.height=Math.ceil(vp.height);
+  await pg.render({canvasContext:o.getContext('2d'),viewport:vp}).promise;
+  if(vSeq!==seq||hrTok!==tok){o.width=o.height=0;return false}
+  c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);o.width=o.height=0;return true}
+async function zHi(){if(!vPdf||Z.s<1.3)return;const seq=vSeq,tok=++hrTok,vr=vb.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  for(const c of [...vb.querySelectorAll('.vdoc canvas')]){
+    if(vSeq!==seq||hrTok!==tok)return;const r=c.getBoundingClientRect();if(r.bottom<vr.top-60||r.top>vr.bottom+60)continue;
+    let tw=c.clientWidth*Z.s*dpr;const th=tw*c.height/c.width;tw*=Math.min(1,4096/Math.max(tw,th),Math.sqrt(16e6/(tw*th)));
+    if(tw<=c.width*1.05)continue;
+    try{if(await pdfRender(c,tw,seq,tok))c._hi=1}catch(e){return}}}
+async function zLo(){if(!vPdf)return;const seq=vSeq,tok=++hrTok;
+  for(const c of [...vb.querySelectorAll('.vdoc canvas')]){if(!c._hi)continue;if(vSeq!==seq||hrTok!==tok)return;try{if(await pdfRender(c,c._bw,seq,tok))c._hi=0}catch(e){return}}}
+/* Safari iOS: gesti nativi di pinch sulla pagina */
+['gesturestart','gesturechange','gestureend'].forEach(t=>vw.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 async function slideTo(n,dir){const w=vb.clientWidth||innerWidth;setT(vb,'translate3d('+(-dir*w)+'px,0,0)',220);await new Promise(r=>setTimeout(r,200));if(!await loadViewer(vList[n])){setT(vb,'',300);return}setT(vb,'translate3d('+(dir*w*.5)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',320)}
 function dismiss(){setT(vb,'translate3d(0,'+innerHeight+'px,0) scale(.7)',260);vw.style.backgroundColor='rgba(0,0,0,0)';setTimeout(closeViewer,250)}
-const PT=new Map();let G=null,lastTap=0,ltx=0,lty=0;
+const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
+function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
 vb.addEventListener('pointerdown',e=>{
   if(e.target.closest('video'))return;
+  if(e.isPrimary)PT.clear();
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const im=vb.querySelector('img');if(im){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
-  if(PT.size===2&&im){const [a,c]=[...PT.values()];G={t:'pinch',d0:Math.max(1,Math.hypot(a.x-c.x,a.y-c.y)),s0:Z.s,x0:Z.x,y0:Z.y,mx:(a.x+c.x)/2,my:(a.y+c.y)/2};return}
+  const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
+  if(PT.size===2){
+    if(G&&(G.t==='swipe'||G.t==='down'))vReset();
+    if(pic){zBegin();const [a,c]=[...PT.values()],m={x:(a.x+c.x)/2,y:(a.y+c.y)/2};G={t:'pinch',d0:Math.max(1,Math.hypot(a.x-c.x,a.y-c.y)),s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()}}
+    else G={t:'none'};   // sui documenti il pinch passa dagli eventi touch
+    return}
   if(PT.size===1)G={t:'wait',x0:e.clientX,y0:e.clientY,t0:performance.now(),zx:Z.x,zy:Z.y};
 });
 vb.addEventListener('pointermove',e=>{
   if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!G)return;
-  const im=vb.querySelector('img');
-  if(G.t==='pinch'){if(PT.size<2||!im)return;const [a,c]=[...PT.values()];const d=Math.hypot(a.x-c.x,a.y-c.y);Z.s=Math.max(.8,Math.min(5,G.s0*d/G.d0));Z.x=G.x0+((a.x+c.x)/2-G.mx);Z.y=G.y0+((a.y+c.y)/2-G.my);applyZ(0);return}
+  const pic=vb.classList.contains('pic');
+  if(G.t==='pinch'){if(PT.size<2)return;const [a,c]=[...PT.values()],m={x:(a.x+c.x)/2,y:(a.y+c.y)/2},g=G.g,s=zRub(G.s0*Math.hypot(a.x-c.x,a.y-c.y)/G.d0),k=s/G.s0;G.lm=m;
+    zFit(g,s,m.x-g.L-(G.mx-g.L-G.x0)*k,m.y-g.T-(G.my-g.T-G.y0)*k,true);applyZ(0);return}
   const dx=e.clientX-G.x0,dy=e.clientY-G.y0;
   if(G.t==='wait'){if(Math.hypot(dx,dy)<8)return;
-    if(Z.s>1.01&&im)G.t='pan';
+    if(Z.s>1.01){if(pic){G.t='pan';G.g=zGeo();zBegin()}else{G.t='none';return}}   // zoomato: niente swipe né chiusura
     else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1)G.t='swipe';
     else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc'))G.t='down';
     else{G.t='none';return}}
-  if(G.t==='pan'){Z.x=G.zx+dx;Z.y=G.zy+dy;applyZ(0)}
+  if(G.t==='pan'){zFit(G.g,Z.s,G.zx+dx,G.zy+dy,true);applyZ(0)}
   else if(G.t==='swipe'){const n=vList.indexOf(vId);const edge=(dx>0&&n<=0)||(dx<0&&n>=vList.length-1);setT(vb,'translate3d('+(edge?dx*.3:dx)+'px,0,0)',0)}
   else if(G.t==='down'){const y=Math.max(0,dy);setT(vb,'translate3d('+(dx*.4)+'px,'+y+'px,0) scale('+Math.max(.75,1-y/1200)+')',0);vw.style.backgroundColor='rgba(0,0,0,'+Math.max(.25,1-y/500)+')';vw.classList.add('bare')}
 });
 function vUp(e){
   if(!PT.has(e.pointerId))return;PT.delete(e.pointerId);if(!G)return;const g=G;
-  if(g.t==='pinch'){if(PT.size<2){if(Z.s<1.03){Z={s:1,x:0,y:0};applyZ(300)}else clampZ();G=null}return}
+  if(g.t==='pinch'){if(PT.size<2){const m=g.lm;zEnd(m.x,m.y);
+    const r=[...PT.values()][0];G=r&&Z.s>=1.03?{t:'pan',x0:r.x,y0:r.y,zx:Z.x,zy:Z.y,g:zGeo()}:null}   // un dito rimasto: continua a trascinare
+    return}
   if(PT.size)return;G=null;
   const dx=e.clientX-g.x0,dy=e.clientY-g.y0,dt=Math.max(1,performance.now()-g.t0);
   if(g.t==='swipe'){const n=vList.indexOf(vId),dir=dx<0?1:-1,tgt=n+dir;if((Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45)&&tgt>=0&&tgt<vList.length)slideTo(tgt,dir);else setT(vb,'translate3d(0,0,0)',350)}
-  else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else{setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}}
-  else if(g.t==='pan')clampZ();
-  else if(g.t==='wait'){const now=performance.now();if(vb.querySelector('img')&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;vw.classList.toggle('bare')}}
+  else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
+  else if(g.t==='pan')zSettle(e.clientX,e.clientY);
+  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;vw.classList.toggle('bare')}}
 }
-function vCancel(e){PT.delete(e.pointerId);if(!G)return;if(G.t==='swipe'||G.t==='down'){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}if(G.t==='pinch'&&Z.s<1.03){Z={s:1,x:0,y:0};applyZ(300)}G=null}
+function vCancel(e){PT.delete(e.pointerId);if(!G)return;const g=G;
+  if(g.t==='swipe'||g.t==='down')vReset();
+  else if(g.t==='pinch'){if(PT.size<2){zEnd(g.lm.x,g.lm.y);G=null}return}
+  else if(g.t==='pan')zSettle(vb.clientWidth/2,vb.clientHeight/2);
+  G=null}
 vb.addEventListener('pointerup',vUp);vb.addEventListener('pointercancel',vCancel);
-/* trascina in basso per chiudere anche documenti e video (Safari altrimenti usa il gesto per scorrere) */
+/* documenti/video: scroll nativo; qui gestiamo con eventi touch il trascinamento in basso per chiudere (Safari altrimenti usa il gesto per scorrere)
+   e, sui documenti, il pinch / pan / zoom (DG) */
 let TD=null;
-vb.addEventListener('touchstart',e=>{if(vb.querySelector('img')||e.touches.length!==1){TD=null;return}const t=e.touches[0];TD={x0:t.clientX,y0:t.clientY,t0:performance.now(),top:vb.scrollTop<=0,on:false}},{passive:true});
+const tMid=e=>{const a=e.touches[0],c=e.touches[1];return{x:(a.clientX+c.clientX)/2,y:(a.clientY+c.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-c.clientX,a.clientY-c.clientY))}};
+vb.addEventListener('touchstart',e=>{
+  const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
+  if(doc&&e.touches.length===2){if(TD&&TD.on)vReset();TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
+  if(doc&&Z.s>1.01&&e.touches.length===1){TD=null;zBegin();const t=e.touches[0];DG={t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()};return}
+  if(vb.classList.contains('pic')||vb.classList.contains('zm')||e.touches.length!==1){TD=null;return}
+  const t=e.touches[0];TD={x0:t.clientX,y0:t.clientY,t0:performance.now(),top:vb.scrollTop<=0,on:false}},{passive:true});
 vb.addEventListener('touchmove',e=>{
+  if(DG){e.preventDefault();
+    if(DG.t==='pinch'){if(e.touches.length<2)return;const m=tMid(e),g=DG.g,s=zRub(DG.s0*m.d/DG.d0),k=s/DG.s0;DG.lm=m;
+      zFit(g,s,m.x-g.L-(DG.mx-g.L-DG.x0)*k,m.y-g.T-(DG.my-g.T-DG.y0)*k,true);applyZ(0)}
+    else{const t=e.touches[0];zFit(DG.g,Z.s,DG.zx+t.clientX-DG.x0,DG.zy+t.clientY-DG.y0,true);applyZ(0)}
+    return}
+  if(vb.classList.contains('pic')){e.preventDefault();return}
   if(!TD)return;if(e.touches.length!==1){TD=null;return}
   const t=e.touches[0],dx=t.clientX-TD.x0,dy=t.clientY-TD.y0;
   if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null}else{TD=null;return}}
   e.preventDefault();const y=Math.max(0,dy);TD.dy=y;TD.dx=dx;
   setT(vb,'translate3d('+(dx*.4)+'px,'+y+'px,0) scale('+Math.max(.75,1-y/1200)+')',0);vw.style.backgroundColor='rgba(0,0,0,'+Math.max(.25,1-y/500)+')';vw.classList.add('bare');
 },{passive:false});
-function tdEnd(){if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(dy>110||(dy>40&&dy/dt>.5))dismiss();else{setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}}
+function tdEnd(e){
+  if(DG){const d=DG;
+    if(d.t==='pinch'&&e.touches.length<2){zEnd(d.lm.x,d.lm.y);const t=e.touches[0];DG=t&&Z.s>=1.03?{t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()}:null}
+    else if(d.t==='pan'&&!e.touches.length){zSettle(vb.clientWidth/2,vb.clientHeight/2);DG=null}
+    return}
+  if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
 vb.addEventListener('touchend',tdEnd);vb.addEventListener('touchcancel',tdEnd);
 document.addEventListener('keydown',e=>{if(vw.hidden||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
 $('#vClose').addEventListener('click',closeViewer);
