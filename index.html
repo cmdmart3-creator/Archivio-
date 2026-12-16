@@ -152,8 +152,8 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 @keyframes pop{0%{transform:scale(.82);opacity:0;filter:blur(6px)}60%{transform:scale(1.03);opacity:1;filter:none}100%{transform:none}}
 .toast.prog{padding-bottom:6px}
 /* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
-.air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;mix-blend-mode:screen;transition:opacity .45s ease;animation:aihue 14s linear infinite;animation-play-state:paused}
-.ai-on>.air,.toast.prog>.air{opacity:1;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
+.air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
+.ai-on>.air,.toast.prog>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
 .air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
 .air::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}.air::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
@@ -649,7 +649,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=49;
+const VERSION=50;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1381,18 +1381,20 @@ async function saveBackup(){ // parte dal tocco su "Salva backup"
   if(!BK)return;if(await shareBlob(BK.blob,BK.name,'application/zip')){BK=null;LS.set('archivio.lastBackup',Date.now());bkUI();lastLabel();render();toast('Backup salvato')}
 }
 $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()});
+/* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
+const zclean=n=>String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
+const znamer=()=>{const used=new Set();return (dir,name)=>{const q=name.lastIndexOf('.'),b=q>0?name.slice(0,q):name,e=q>0?name.slice(q):'';let path=dir+'/'+name,n=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(n++)+')'+e;used.add(path.toLowerCase());return path}};
+const zdir=it=>{const par=it.note&&items.get(it.note);return par?(par.archived?'Archiviati/':'')+'Note/'+(zclean(noteTitle(it.note)).slice(0,50)||'Nota')+' - allegati':(it.archived?'Archiviati/':'')+(it.kind==='note'?'Note':isMedia(it)?'Foto e video':'File')};
 async function doBackup(){
   if(!$('#settings').classList.contains('on'))$('#bSet').click();
   if(BKRUN||BK)return;
   if(!liveItems().length){toast('Niente da salvare');return}
   try{BKRUN={msg:''};bkUI();const Z=await jszip();const zip=new Z();const list=liveItems();
     // struttura leggibile: Foto e video / File / Note (+ Archiviati/…), nomi veri; l'indice per reimportare sta in _archivio/
-    const used=new Set(),clean=n=>String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
-    const uniq=(dir,name)=>{const d=name.lastIndexOf('.'),b=d>0?name.slice(0,d):name,e=d>0?name.slice(d):'';let path=dir+'/'+name,k=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(k++)+')'+e;used.add(path.toLowerCase());return path};
+    const clean=zclean,uniq=znamer();
     const meta=[];let nf=0,nn=0,bad=0,i=0;
     for(const it of list){i++;BKRUN.msg=i+' di '+list.length;bkUI();
-      const par=it.note&&items.get(it.note);
-      const dir=par?(par.archived?'Archiviati/':'')+'Note/'+(clean(noteTitle(it.note)).slice(0,50)||'Nota')+' - allegati':(it.archived?'Archiviati/':'')+(it.kind==='note'?'Note':isMedia(it)?'Foto e video':'File'),date=new Date(it.updatedAt||it.addedAt||Date.now());
+      const dir=zdir(it),date=new Date(it.updatedAt||it.addedAt||Date.now());
       if(it.kind==='note'){const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim();const path=uniq(dir,(clean(first).slice(0,50)||'Nota')+'.txt');zip.file(path,String(it.body||''),{date});meta.push({...it,zipPath:path});nn++;continue}
       let data=null;try{const b=await get('blobs',it.id);if(b)data=await b.arrayBuffer()}catch(e){}
       if(!data){bad++;continue}
@@ -1419,7 +1421,13 @@ async function deriveRaw(pass,salt){const base=await crypto.subtle.importKey('ra
 const aesKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 async function encBuf(buf,key,salt){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf);return new Blob([new TextEncoder().encode(MAGIC),salt,iv,new Uint8Array(ct)],{type:'application/octet-stream'})}
 const isEnc=buf=>buf.byteLength>33&&new TextDecoder().decode(new Uint8Array(buf,0,5))===MAGIC;
-async function decBuf(buf,pass){const u=new Uint8Array(buf),salt=u.slice(5,21),iv=u.slice(21,33);const key=await aesKey(await deriveRaw(pass,salt));return crypto.subtle.decrypt({name:'AES-GCM',iv},key,u.slice(33))}
+const KEYS=new Map(),kid=(buf,pass)=>b64e(new Uint8Array(buf,5,16))+'|'+pass;
+async function decBuf(buf,pass){ // errore 'danneggiato' se la stessa password ha già aperto un file con lo stesso sale
+  const u=new Uint8Array(buf),k=kid(buf,pass);let key=KEYS.get(k);const known=!!key;
+  if(!key)key=await aesKey(await deriveRaw(pass,u.slice(5,21)));
+  try{const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(21,33)},key,u.subarray(33));KEYS.set(k,key);return out}
+  catch(e){throw new Error(known?'danneggiato':'password')}
+}
 let TGRUN=null,TGERR='';
 function tgUI(){
   const c=tgCfg(),sm=$('#tgS');if(!sm)return;$('#tgGrp').classList.toggle('ai-on',!!TGRUN);
@@ -1431,7 +1439,8 @@ function tgUI(){
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});
 const tgMsg=m=>{$('#tgMsg').textContent=m};
-$('#tgLink').addEventListener('click',async()=>{
+$('#tgLink').addEventListener('click',async()=>{const b=$('#tgLink');if(b.disabled)return;b.disabled=true;try{await tgLinkDo()}finally{b.disabled=false}});
+async function tgLinkDo(){
   const tok=$('#tgTok').value.trim(),p1=$('#tgP1').value,p2=$('#tgP2').value;
   if(!/^\d{5,}:[\w-]{20,}$/.test(tok)){tgMsg('Il codice non sembra giusto: è del tipo 123456789:AAE…');return}
   if(p1.length<8){tgMsg('La password deve avere almeno 8 caratteri');return}
@@ -1444,59 +1453,86 @@ $('#tgLink').addEventListener('click',async()=>{
     if(!m){const o=$('#tgOpen');o.href='https://t.me/'+me.result.username;o.hidden=false;tgMsg('Ora apri @'+me.result.username+', tocca «Avvia» e poi di nuovo Collega.');return}
     tgMsg('Preparo la cifratura…');
     const salt=crypto.getRandomValues(new Uint8Array(16)),raw=await deriveRaw(p1,salt);
-    LS.set('archivio.tgKey',b64e(raw));LS.set('archivio.tg',JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)}));LS.set('archivio.tgSent','{}');
-    await fetch(TGAPI(tok)+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:m.chat.id,text:'✅ Archivio collegato. Qui arriveranno i backup cifrati.'})});
+    const sm=await (await fetch(TGAPI(tok)+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:m.chat.id,text:'✅ Archivio collegato. Qui arriveranno i backup cifrati.'})})).json().catch(()=>({}));
+    if(!sm.ok){tgMsg('Il bot non riesce a scriverti ('+(sm.description||'errore')+'). Riprova.');return}
+    // si salva solo a collegamento riuscito
+    LS.set('archivio.tgKey',b64e(raw));LS.set('archivio.tg',JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)}));LS.set('archivio.tgSent','{}');LS.set('archivio.tgV','3');LS.set('archivio.tgErrAt','');
     ['#tgTok','#tgP1','#tgP2'].forEach(k=>$(k).value='');$('#tgOpen').hidden=true;tgMsg('');TGERR='';tgUI();tgRun(true);
   }catch(e){tgMsg('Non riesco a raggiungere Telegram da qui ('+(e&&e.message||e)+'). Controlla la connessione.')}
-});
+}
 $('#tgOff2').addEventListener('click',async()=>{if(!await ask({title:'Scollega Telegram',n:null,sub:'i backup già inviati restano nella chat',ok:'Scollega'}))return;['archivio.tg','archivio.tgKey','archivio.tgSent','archivio.tgLast'].forEach(k=>LS.set(k,''));TGERR='';tgUI()});
 $('#tgNow').addEventListener('click',()=>tgRun(true));
 function tgAuto(){if(!tgCfg()||TGRUN||!db||document.hidden||PEND.length||NP.length||navigator.onLine===false)return;tgRun(false)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const TG_LIM=44*1048576,TG_CH=40*1048576;  // Telegram accetta file fino a 50 MB dai bot
+async function tgSend(c,blob,name,caption){
+  for(let a=0;;a++){
+    const fd=new FormData();fd.append('chat_id',String(c.chat));fd.append('disable_notification','true');fd.append('caption',caption);fd.append('document',blob,name);
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),Math.max(9e4,blob.size/40));  // al minimo ~40 KB/s
+    let r=null,j={};
+    try{r=await fetch(TGAPI(c.token)+'/sendDocument',{method:'POST',body:fd,signal:ac.signal});j=await r.json().catch(()=>({}))}
+    catch(e){clearTimeout(tm);if(a<2&&navigator.onLine!==false&&!document.hidden){await wait(3e3*(a+1));continue}throw e.name==='AbortError'?new Error('rete troppo lenta'):e}
+    clearTimeout(tm);if(j.ok)return;
+    const ra=j.parameters&&j.parameters.retry_after;if(ra&&a<3){await wait((ra+1)*1e3);continue}   // troppi invii ravvicinati
+    if(r.status>=500&&a<2){await wait(4e3);continue}
+    throw new Error(j.description||('errore '+r.status));
+  }
+}
 async function tgRun(manual){
   const c=tgCfg();if(!c||TGRUN||!db)return;
-  let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')}catch(e){}
+  let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')||{}}catch(e){}
+  if(LS.get('archivio.tgV')!=='3'){for(const i of items.values())if((i.size||0)>45*1048576)delete sent[i.id];LS.set('archivio.tgSent',JSON.stringify(sent));LS.set('archivio.tgV','3')}   // la v45 saltava i file sopra i 45 MB: ora si mandano a pezzi
   const live=liveItems(),ids=new Set(live.map(i=>i.id));
   const ch=live.filter(i=>sent[i.id]!==sig(i)),del=Object.keys(sent).filter(id=>!ids.has(id));
   if(!ch.length&&!del.length){if(manual)toast('Niente di nuovo da inviare');tgUI();return}
   TGRUN={msg:'Preparo il backup…'};tgUI();
+  let k=0,nf=0,lost=0;
   try{
-    const Z=await jszip(),key=await aesKey(b64d(LS.get('archivio.tgKey'))),salt=b64d(c.salt),LIM=45*1048576;
-    const parts=[],big=[];let cur=[],sz=0;
-    for(const it of ch){const need=it.kind!=='note'&&!(it.id in sent),s=need?(it.size||0):0;if(s>LIM){big.push(it);continue}if(cur.length&&sz+s>LIM){parts.push(cur);cur=[];sz=0}cur.push({it,need});sz+=s}
-    if(cur.length||!parts.length)parts.push(cur);
-    const clean=n=>String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
+    const Z=await jszip(),key=await aesKey(b64d(LS.get('archivio.tgKey'))),salt=b64d(c.salt);
     const d=new Date(),stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+'.'+pad(d.getMinutes())+'.'+pad(d.getSeconds());
-    let nf=0,nn=0;
-    for(let k=0;k<parts.length;k++){
-      TGRUN.msg=parts.length>1?'Invio parte '+(k+1)+' di '+parts.length+'…':'Invio il backup…';tgUI();
-      const zip=new Z(),used=new Set(),meta=[];
-      const uniq=(dir,name)=>{const q=name.lastIndexOf('.'),b=q>0?name.slice(0,q):name,e=q>0?name.slice(q):'';let path=dir+'/'+name,n=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(n++)+')'+e;used.add(path.toLowerCase());return path};
-      for(const {it,need} of parts[k]){
-        const par=it.note&&items.get(it.note),date=new Date(it.updatedAt||it.addedAt||Date.now());
-        const dir=par?(par.archived?'Archiviati/':'')+'Note/'+(clean(noteTitle(it.note)).slice(0,50)||'Nota')+' - allegati':(it.archived?'Archiviati/':'')+(it.kind==='note'?'Note':isMedia(it)?'Foto e video':'File');
-        if(it.kind==='note'){const path=uniq(dir,(clean(itemTitle(it)).slice(0,50)||'Nota')+'.txt');zip.file(path,String(it.body||''),{date});meta.push({...it,zipPath:path});nn++;continue}
-        if(!need){meta.push({...it,metaOnly:true});continue}
-        let data=null;try{const b=await get('blobs',it.id);if(b)data=await b.arrayBuffer()}catch(e){}
-        if(!data){meta.push({...it,metaOnly:true});continue}
-        const path=uniq(dir,clean(it.name)||'file');zip.file(path,data,{date,binary:true});nf++;
-        try{const t=await get('thumbs',it.id);if(t)zip.file('_archivio/anteprime/'+it.id+'.jpg',await t.arrayBuffer(),{binary:true})}catch(e){}
-        meta.push({...it,zipPath:path});
-      }
-      const last=k===parts.length-1;
-      zip.file('_archivio/archivio.json',JSON.stringify({v:2,delta:true,at:Date.now(),part:k+1,parts:parts.length,items:meta,deleted:last?del:[]}));
+    const when=d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const clean=zclean;let zip,uniq,meta,bytes,done;
+    const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();
+    // le parti si chiudono quando la prossima cosa non ci sta più; ogni parte inviata è subito segnata, così un'interruzione riparte da lì
+    const flush=async final=>{
+      if(!bytes&&!(final&&del.length))return;
+      k++;const one=final&&k===1;
+      zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined}));
+      TGRUN.msg=one?'Invio il backup…':'Invio parte '+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
-      const fd=new FormData();fd.append('chat_id',String(c.chat));fd.append('disable_notification','true');
-      fd.append('caption','🔒 Backup Archivio · '+d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+(parts.length>1?' · parte '+(k+1)+' di '+parts.length:''));
-      fd.append('document',enc,'Archivio '+stamp+(parts.length>1?' parte '+(k+1)+' di '+parts.length:'')+'.arcv');
-      const r=await fetch(TGAPI(c.token)+'/sendDocument',{method:'POST',body:fd});const j=await r.json().catch(()=>({}));
-      if(!j.ok)throw new Error(j.description||('errore '+r.status));
-      for(const {it} of parts[k])sent[it.id]=sig(it);if(last)del.forEach(id=>delete sent[id]);LS.set('archivio.tgSent',JSON.stringify(sent));
+      await tgSend(c,enc,'Archivio '+stamp+(one?'':' parte '+k)+'.arcv','🔒 Backup Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')));
+      for(const [id,sg] of done)sent[id]=sg;if(final)del.forEach(id=>delete sent[id]);LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
+    };
+    const room=async n=>{if(bytes&&bytes+n>TG_LIM)await flush(false)};
+    for(const it of ch){
+      const sg=sig(it),mj=JSON.stringify(it).length+256,date=new Date(it.updatedAt||it.addedAt||Date.now());
+      const dir=zdir(it);
+      if(it.kind==='note'){const body=String(it.body||''),n=body.length*3+mj;await room(n);
+        const path=uniq(dir,(clean(itemTitle(it)).slice(0,50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
+      if(it.id in sent){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
+      let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
+      if(!blob){lost++;continue}   // non segnato: si riprova al prossimo invio
+      try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
+      const tn=th?th.byteLength:0,name=clean(it.name)||'file';
+      if(blob.size<=TG_CH){
+        const data=await blob.arrayBuffer(),n=data.byteLength+tn+mj;await room(n);
+        const path=uniq(dir,name);zip.file(path,data,{date,binary:true});if(th)zip.file('_archivio/anteprime/'+it.id+'.jpg',th,{binary:true});
+        meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;nf++;
+      }else{   // file grandi (video lunghi): spezzati in pezzi da 40 MB, ricomposti all'importazione
+        const nch=Math.ceil(blob.size/TG_CH);
+        for(let q=0;q<nch;q++){
+          const data=await blob.slice(q*TG_CH,Math.min(blob.size,(q+1)*TG_CH)).arrayBuffer(),lastc=q===nch-1,n=data.byteLength+(lastc?tn+mj:0);await room(n);
+          zip.file('_archivio/pezzi/'+it.id+'/'+q,data,{binary:true});bytes+=n;
+          if(lastc){if(th)zip.file('_archivio/anteprime/'+it.id+'.jpg',th,{binary:true});meta.push({...it,chunks:nch});done.push([it.id,sg]);nf++}
+        }
+      }
     }
-    for(const it of big)sent[it.id]=sig(it);LS.set('archivio.tgSent',JSON.stringify(sent));
-    LS.set('archivio.tgLast',Date.now());LS.set('archivio.lastBackup',Date.now());TGRUN=null;TGERR='';tgUI();lastLabel();render();
-    toast(big.length?'Backup inviato su Telegram · '+big.length+(big.length===1?' file oltre 45 MB escluso':' file oltre 45 MB esclusi'):'Backup inviato su Telegram');
+    await flush(true);
+    if(!k){TGRUN=null;TGERR=lost+(lost===1?' file non leggibile':' file non leggibili');tgUI();if(manual)toast('Backup non inviato · '+TGERR,null,4000);return}
+    LS.set('archivio.tgLast',Date.now());LS.set('archivio.lastBackup',Date.now());TGRUN=null;TGERR=lost?lost+(lost===1?' file non leggibile':' file non leggibili')+': riprovo al prossimo invio':'';tgUI();lastLabel();render();
+    if(manual||lost)toast(lost?'Backup inviato · '+lost+(lost===1?' file non letto':' file non letti'):k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
-    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg;tgUI();
+    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(k?' · inviate '+k+' parti, riprende da lì':'');tgUI();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
   }
 }
@@ -1510,38 +1546,55 @@ function askPass(msg){return new Promise(res=>{
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':a===0?'Oggi':a===1?'Ieri':a+' giorni fa'}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 $('#zin').addEventListener('change',async e=>{
-  const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
-  let n=0,upd=0,gone=0,pass=null,stage='read';
+  // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
+  const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
+  let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast');
+  const ok=it=>it&&typeof it.id==='string'&&/^[\w-]{1,80}$/.test(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
+  const stamp=i=>i.updatedAt||i.addedAt||0;
   try{
-    toast('Importo…',null,0);const Z=await jszip();
-    for(const f of fs){
-      stage='read';let buf=await f.arrayBuffer();
+    toast('Importo…',null,0);T.classList.add('prog');tprog(0);const Z=await jszip();
+    for(let fi=0;fi<fs.length;fi++){
+      const f=fs[fi];$('#tm').textContent=fs.length>1?'Importo '+(fi+1)+' di '+fs.length+'…':'Importo…';tprog(fi/fs.length);
+      let buf;try{buf=await f.arrayBuffer()}catch(err){bad.push(f.name);continue}
       if(isEnc(buf)){
-        let ok=false;
-        for(let t=0;t<3&&!ok;t++){
-          if(pass===null||t>0){pass=await askPass(t?'Password sbagliata: riprova.':'«'+f.name+'» è cifrato: scrivi la password dei backup.');if(pass===null)throw new Error('annullato')}
-          try{buf=await decBuf(buf,pass);ok=true}catch(err){pass=null}
+        let out=null;
+        while(!out){
+          if(pass===null){pass=await askPass(tries?'Password sbagliata: riprova.':'I backup sono cifrati: scrivi la password.');if(pass===null)throw new Error('annullato');T.classList.add('on')}
+          try{out=await decBuf(buf,pass)}
+          catch(err){if(err.message==='danneggiato'){bad.push(f.name);break}pass=null;if(++tries>=3)throw new Error('password')}
         }
-        if(!ok)throw new Error('password');toast('Importo…',null,0);
+        if(!out)continue;buf=out;tries=0;
       }
-      const zip=await Z.loadAsync(buf);const meta=zip.file('_archivio/archivio.json')||zip.file('archivio.json');if(!meta)throw 0;const j=JSON.parse(await meta.async('string'));stage='write';
-      for(const it of (j.items||[])){
-        if(!it||typeof it.id!=='string'||!['image','video','pdf','text','doc','note'].includes(it.kind))continue;
-        delete it.deletedAt;delete it.trashedAt;const zp=it.zipPath,mo=it.metaOnly;delete it.zipPath;delete it.metaOnly;
-        if(items.has(it.id)){if(j.delta){await put('items',it);items.set(it.id,it);upd++}continue}   // backup incrementale: aggiorna i dati
-        if(it.kind!=='note'){
-          const fb=!mo&&((zp&&zip.file(zp))||zip.file('files/'+it.id));if(!fb)continue;
-          const blob=new Blob([await fb.async('arraybuffer')],{type:it.type||''});const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id);const t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
-          await tx(['items','blobs','thumbs'],'readwrite',x=>{x.objectStore('blobs').put(blob,it.id);if(t)x.objectStore('thumbs').put(t,it.id);x.objectStore('items').put(it)});
-          if(t)thumbs.set(it.id,URL.createObjectURL(t))}
-        else await put('items',it);
-        items.set(it.id,it);n++}
-      for(const id of (j.deleted||[])){const it=items.get(id);if(it&&!it.trashedAt){const up={...it,trashedAt:Date.now()};await put('items',up);items.set(id,up);gone++}}
+      let zip,j;
+      try{zip=await Z.loadAsync(buf);buf=null;const mf=zip.file('_archivio/archivio.json')||zip.file('archivio.json');j=JSON.parse(await mf.async('string'));if(!Array.isArray(j.items))throw 0}
+      catch(err){bad.push(f.name);continue}
+      // pezzi dei file grandi: messi da parte finché non arrivano tutti
+      for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){const m=ze.name.split('/');await put('blobs',new Blob([await ze.async('arraybuffer')]),'__c:'+m[2]+':'+m[3]);wrote=true}
+      for(const it of j.items){
+        if(!ok(it))continue;
+        const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
+        const cur=items.get(it.id);
+        if(cur){if(j.delta&&stamp(cur)<=stamp(it)){await put('items',it);items.set(it.id,it);upd++;wrote=true}continue}   // non sovrascrive modifiche più recenti fatte qui
+        if(it.kind==='note'){await put('items',it);items.set(it.id,it);n++;wrote=true;continue}
+        let blob=null,keys=null;
+        if(nch){keys=[...Array(nch).keys()].map(q=>'__c:'+it.id+':'+q);const ps=await Promise.all(keys.map(x=>get('blobs',x)));if(ps.every(Boolean))blob=new Blob(ps,{type:it.type||''})}
+        else if(!mo){const fb=(zp&&zip.file(zp))||zip.file('files/'+it.id);if(fb)blob=new Blob([await fb.async('arraybuffer')],{type:it.type||''})}
+        if(!blob){miss++;continue}
+        const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id),t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
+        await tx(['items','blobs','thumbs'],'readwrite',x=>{x.objectStore('blobs').put(blob,it.id);if(t)x.objectStore('thumbs').put(t,it.id);x.objectStore('items').put(it)});
+        if(keys)await tx('blobs','readwrite',x=>{keys.forEach(y=>x.delete(y))});   // dopo, a file già salvato
+        if(t)thumbs.set(it.id,URL.createObjectURL(t));items.set(it.id,it);n++;wrote=true;
+      }
+      if(Array.isArray(j.all)&&(!man||j.at>=man.at))man={at:j.at,ids:j.all};
+      for(const id of (Array.isArray(j.deleted)?j.deleted:[])){const it=items.get(id);if(it&&!it.trashedAt){const up={...it,trashedAt:Date.now()};await put('items',up);items.set(id,up);gone++;wrote=true}}
+      part++;
     }
-    render();$('#vCount').textContent=liveItems().length;
-    toast(n||upd||gone?'Importati '+n+' elementi'+(upd?' · '+upd+' aggiornati':'')+(gone?' · '+gone+' nel cestino':''):'Niente di nuovo da importare');
-  }catch(err){render();$('#vCount').textContent=liveItems().length;
-    const m=err&&err.message;toast(m==='annullato'?'Importazione annullata':m==='password'?'Password sbagliata: importazione interrotta':stage==='read'?'Questo non è un backup di Archivio':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
+    T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
+    if(man){const m=man.ids.filter(id=>!items.has(id)).length;if(m>miss)miss=m}   // l'ultimo backup sa cosa c'era: segnala quello che manca
+    const s=[n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+': importa anche i backup precedenti':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi'):''].filter(Boolean);
+    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
+  }catch(err){T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
+    const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Per importare serve la connessione la prima volta':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 });
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#dlg').hidden)return;if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
 }
