@@ -276,6 +276,12 @@ body.f-note .bar .pill{flex-basis:100%}
 .rdt input{height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:500 17px -apple-system,system-ui,sans-serif;padding:0 12px;width:100%;min-width:0;color-scheme:dark;-webkit-appearance:none;appearance:none}
 .rcal{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;line-height:1.3;color:rgba(255,255,255,.78)}
 .rcal input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
+.rout{display:flex;flex-direction:column;gap:8px;font-size:14px;color:rgba(255,255,255,.78)}
+.rseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:rgba(255,255,255,.08)}
+.rseg button{height:36px;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.75);font:600 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
+.rseg button[aria-checked=true]{background:#fff;color:#0b0b0b}
+.rout small{font-size:12px;line-height:1.35;color:rgba(255,255,255,.55)}
+.rout small:empty{display:none}
 .rok{background:#e2ff3d!important;color:#0b0b0b!important;box-shadow:0 10px 30px -10px rgba(226,255,61,.7)!important}
 .rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}
 .ss.full.nss.has-att #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
@@ -449,7 +455,7 @@ body.selecting #mainbar{display:none}
       <input class="rin" id="rMsg" placeholder="Cosa ricordare?" autocomplete="off" enterkeyhint="done">
       <div class="rquick" id="rQuick"><button data-q="tonight">Stasera 20:00</button><button data-q="tomorrow">Domani 9:00</button><button data-q="weekend">Sabato 10:00</button><button data-q="monday">Lunedì 9:00</button></div>
       <div class="rdt"><input type="date" id="rDate" aria-label="Giorno"><input type="time" id="rTime" aria-label="Ora"></div>
-      <label class="rcal" for="rIcs"><span>Aggiungi anche al Calendario dell'iPhone, per ricevere l'avviso</span><input type="checkbox" switch id="rIcs" class="sw"></label>
+      <div class="rout"><span>Avviso sull'iPhone</span><div class="rseg" id="rOut" role="radiogroup"><button data-o="none" role="radio">Nessuno</button><button data-o="rem" role="radio">Promemoria</button><button data-o="cal" role="radio">Calendario</button></div><small id="rHint"></small></div>
     </div>
     <div class="dlg-b"><button class="dlg-no" id="rNo">Annulla</button><button class="dlg-ok rok" id="rOk">Salva</button></div>
     <button class="rdel" id="rDel" hidden>Rimuovi promemoria</button>
@@ -522,7 +528,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=35;
+const VERSION=36;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1011,13 +1017,24 @@ function sendIcs(it){ // deve partire dal tocco su Salva
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='Promemoria.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
 }
 let RD=null;  // promemoria in modifica
+// "Promemoria": l'app avvia il comando rapido «Archivio Promemoria», che crea il promemoria nell'app Promemoria
+const SC_NAME='Archivio Promemoria';
+let OUT='none';
+function setOut(o){OUT=o;$('#rOut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.o===o?'true':'false'));
+  $('#rHint').textContent=o==='rem'?'Usa il comando rapido «'+SC_NAME+'» (da creare una volta sola in Comandi).':o==='cal'?'Crea un evento con avviso: tocca Calendario nel menu che si apre.':''}
+$('#rOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
+function sendShortcut(it){
+  const d=new Date(it.rem.at),title=it.kind==='note'?itemTitle(it):(it.rem.msg||it.name);
+  const when=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
+  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(title+'\n'+when);
+}
 function editRem(id,day){
   const it=id&&items.get(id),r=it&&it.rem,dl=$('#rdlg');
   let at;if(r&&r.at)at=new Date(r.at);else if(day){at=keyDate(day);at.setHours(9,0,0,0);if(at<Date.now()){at=new Date();at.setMinutes(0,0,0);at.setHours(at.getHours()+1)}}else at=quickDate('tomorrow');
   RD={id:id||null};
   $('#rT').textContent=it?(r?'Promemoria · ':'Ricordami · ')+itemTitle(it).slice(0,40):'Nuovo promemoria';
   $('#rMsg').value=r&&r.msg||'';$('#rMsg').placeholder=it?'Nota per il promemoria (facoltativa)':'Cosa ricordare?';
-  $('#rDate').value=dateVal(at);$('#rTime').value=timeVal(at);$('#rIcs').checked=LS.get('archivio.remIcs')==='1';$('#rDel').hidden=!r;
+  $('#rDate').value=dateVal(at);$('#rTime').value=timeVal(at);setOut(LS.get('archivio.remOut')||(LS.get('archivio.remIcs')==='1'?'cal':'none'));$('#rDel').hidden=!r;
   dl.hidden=false;dl.classList.remove('out');void dl.offsetWidth;dl.classList.add('in');
   if(!it)setTimeout(()=>$('#rMsg').focus(),60);
 }
@@ -1031,12 +1048,12 @@ $('#rOk').addEventListener('click',async()=>{
   if(!dv){toast('Scegli un giorno');return}
   const at=+new Date(dv+'T'+tv);if(isNaN(at)){toast('Data non valida');return}
   if(!RD.id&&!msg){toast('Scrivi cosa ricordare');$('#rMsg').focus();return}
-  const ics=$('#rIcs').checked;LS.set('archivio.remIcs',ics?'1':'0');
+  const out=OUT;LS.set('archivio.remOut',out);
   const now=Date.now();let up;
   if(RD.id){const it=items.get(RD.id);if(!it){closeRem();return}up={...it,rem:{at,done:false,msg:msg||undefined}}}
   else up={id:uid(),kind:'note',body:msg,addedAt:now,updatedAt:now,rem:{at,done:false}};
   if(!up.rem.msg)delete up.rem.msg;
-  if(ics)sendIcs(up);                       // prima di ogni attesa: serve il tocco
+  if(out==='cal')sendIcs(up);else if(out==='rem')sendShortcut(up);   // prima di ogni attesa: serve il tocco
   try{await put('items',up);items.set(up.id,up)}catch(e){toast('Non riesco a salvare: riprova');return}
   ALERTED.delete(up.id);closeRem();
   if(CAL)CALD=dayKey(at);
