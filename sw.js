@@ -1,13 +1,14 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v21';
+const C = 'archivio-v22';
+const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => c.put(u, r)).catch(() => {})))));
-  self.skipWaiting();
+  // se una parte essenziale non si scarica, l'installazione fallisce e resta la versione precedente
+  e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== LIB).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -18,6 +19,9 @@ self.addEventListener('fetch', e => {
       .then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; })
       .catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))));
   } else if (u.hostname === 'cdnjs.cloudflare.com' || u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); return res; })));
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(LIB).then(c => c.put(r, cp)); }   // niente errori in cache
+      return res;
+    })));
   }
 });
