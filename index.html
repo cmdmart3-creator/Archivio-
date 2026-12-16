@@ -168,7 +168,10 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 
 /* barra in basso */
 .bar{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px;max-width:560px;margin:0 auto}
-.bar .pill{flex:0 1 190px}
+.bar .pill{flex:0 1 190px;transition:flex-basis .32s cubic-bezier(.2,.8,.3,1),transform .15s ease,background-color .15s}
+#bNote{transition:width .32s cubic-bezier(.2,.8,.3,1),margin .32s cubic-bezier(.2,.8,.3,1),opacity .2s,transform .32s cubic-bezier(.2,.8,.3,1)}
+body.f-note #bNote{width:0;margin-right:-14px;opacity:0;transform:scale(.4);pointer-events:none;overflow:hidden}
+body.f-note .bar .pill{flex-basis:100%}
 
 /* avviso */
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 86px);z-index:60;transform:translate(-50%,14px);opacity:0;pointer-events:none;transition:.25s;display:flex;align-items:center;gap:18px;height:52px;padding:0 24px;border-radius:26px;background:rgba(70,62,70,.6);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.13);white-space:nowrap;max-width:calc(100% - 32px)}
@@ -390,7 +393,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=25;
+const VERSION=26;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -430,6 +433,7 @@ let ARCH=false,TRASH=false;
 function trashBar(){const t=[...items.values()].filter(i=>i.trashedAt);return '<div class="trashbar"><span>'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(t.reduce((a,i)=>a+(i.size||0),0))+'<br>Spariscono dopo '+TRASH_DAYS+' giorni</span><button data-act="empty">Svuota</button></div>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
 function render(){
+  document.body.classList.toggle('f-note',addMode()==='note');$('#bNote').tabIndex=addMode()==='note'?-1:0;
   $('#bAdd').setAttribute('aria-label',{media:'Aggiungi foto o video',file:'Aggiungi documenti',note:'Nuova nota'}[addMode()]||'Aggiungi file');
   $('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH?'x':'archive';if($('#bArc').dataset.ic!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22)}
   const top=()=>TRASH?trashBar():ARCH?'':dash();
