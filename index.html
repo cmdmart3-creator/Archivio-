@@ -113,7 +113,7 @@ body.t2 .swr{--rowbg:#0e0e10}
 body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 .act{position:absolute;inset:0;display:flex;align-items:center;font-weight:600;font-size:12px;color:#fff;opacity:0;pointer-events:none;border:0;padding:0;font-family:inherit}
 .act .in{width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
-.swr.open-l .act.l,.swr.open-r .act.r{pointer-events:auto;z-index:1}
+.swr.open-l .act.l,.swr.open-r .act.r{pointer-events:auto}
 .act.l{background:#5e5ce6;justify-content:flex-start}
 .act.r{background:#ff453a;justify-content:flex-end}
 .swr.full .act.l .in{width:auto;flex-direction:row;padding-left:24px;font-size:15px;gap:8px}
@@ -375,7 +375,7 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=20;
+const VERSION=21;
 document.body.classList.add('t2');try{localStorage.removeItem('archivio.theme')}catch(e){}let pendingReload=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
@@ -450,7 +450,7 @@ $('#bArc').addEventListener('click',()=>{ARCH=!ARCH;filter='all';if(SEL.on)endSe
 let SW=null,SWO=null;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1)';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}
 function swClose(){if(SWO){swReset(SWO);SWO=null}}
-function swOpen(s,dir){s.row.style.transition='transform .3s cubic-bezier(.3,1.2,.5,1)';s.row.style.transform='translate3d('+(dir*REV)+'px,0,0)';s.r.classList.add('open',dir>0?'open-l':'open-r');s.r.classList.remove(dir>0?'open-r':'open-l','armed','full');const a=s.r.querySelector(dir>0?'.act.l':'.act.r'),o=s.r.querySelector(dir>0?'.act.r':'.act.l');a.style.opacity=1;o.style.opacity=0;SWO=s}
+function swOpen(s,dir){s.row.style.transition='transform .3s cubic-bezier(.3,1.2,.5,1)';s.row.style.transform='translate3d('+(dir*REV)+'px,0,0)';s.r.classList.add('open',dir>0?'open-l':'open-r');s.r.classList.remove(dir>0?'open-r':'open-l','armed','full');const a=s.r.querySelector(dir>0?'.act.l':'.act.r'),o=s.r.querySelector(dir>0?'.act.r':'.act.l');a.style.opacity=1;o.style.opacity=0;s.t=Date.now();SWO=s}
 function swDo(s,dir){s.row.style.transition='transform .2s ease-out';s.row.style.transform='translate3d('+(dir*s.r.clientWidth)+'px,0,0)';(dir>0?s.r.querySelector('.act.l'):s.r.querySelector('.act.r')).style.opacity=1;SWO=null;
   setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{dir>0?toggleArchive([s.id]):removeItems([s.id])},200)},190)}
 document.getElementById('list').addEventListener('pointerdown',e=>{
@@ -480,7 +480,10 @@ function swEnd(e){
   else swReset(s);
 }
 document.addEventListener('pointerdown',e=>{if(SWO&&!SWO.r.contains(e.target)&&!e.target.closest('#list')){swClose()}},true);
-document.addEventListener('click',e=>{const a=e.target.closest('[data-swact]');if(!a)return;e.stopPropagation();const r=a.closest('.swr');const s={r,row:r.querySelector('.row'),id:r.dataset.sw};SWO=null;swDo(s,a.dataset.swact==='arc'?1:-1)},true);
+document.addEventListener('click',e=>{const a=e.target.closest('[data-swact]');if(!a)return;e.stopPropagation();e.preventDefault();const r=a.closest('.swr'),dir=a.dataset.swact==='arc'?1:-1;
+  if(!SWO||SWO.r!==r||!r.classList.contains(dir>0?'open-l':'open-r')||Date.now()-(SWO.t||0)<300)return;
+  const rb=r.getBoundingClientRect(),hit=dir>0?e.clientX<=rb.left+REV:e.clientX>=rb.right-REV;if(e.clientX&&!hit){swClose();return}
+  const s={r,row:r.querySelector('.row'),id:r.dataset.sw};SWO=null;swDo(s,dir)},true);
 document.getElementById('list').addEventListener('pointerup',swEnd);
 document.getElementById('list').addEventListener('pointercancel',swEnd);
 document.getElementById('list').addEventListener('touchmove',e=>{if(SW&&SW.on)e.preventDefault()},{passive:false});
