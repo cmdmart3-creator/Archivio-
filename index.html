@@ -147,7 +147,18 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes pop{0%{transform:scale(.82);opacity:0;filter:blur(6px)}60%{transform:scale(1.03);opacity:1;filter:none}100%{transform:none}}
 .toast.prog{padding-bottom:6px}
-.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#e2ff3d calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
+/* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
+@property --ai{syntax:'<angle>';inherits:true;initial-value:0deg}
+@keyframes aispin{to{--ai:360deg}}
+.air{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .45s ease;animation:aispin 3.4s linear infinite;animation-play-state:paused}
+.ai-on>.air,.toast.prog>.air{opacity:1;animation-play-state:running}
+.air::before,.air::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--ai),#64d2ff,#5e5ce6,#bf5af2,#ff6482,#ffb340,#e2ff3d,#30d158,#64d2ff);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.air::after{inset:-4px;padding:6px;filter:blur(10px);opacity:.7}
+.toast.prog{height:58px;background:radial-gradient(90% 170% at 50% 135%,rgba(40,150,180,.42),transparent 66%),#0b0d10!important;box-shadow:0 14px 40px -12px rgba(60,170,210,.45)!important}
+#search .ss.ai-on{background:radial-gradient(80% 50% at 50% 0%,rgba(40,150,180,.14),transparent 70%),rgba(13,14,17,.97)}
+.grp.aig{position:relative;overflow:visible}
+.grp.aig.ai-on{background:radial-gradient(90% 160% at 50% 130%,rgba(40,150,180,.3),transparent 66%),#101215}
+.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
 
 /* testata */
 .top{position:sticky;top:0;z-index:8;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto;background:linear-gradient(var(--bg) 55%,transparent)}
@@ -447,12 +458,12 @@ body.selecting #mainbar{display:none}
   <div class="grp2"><button class="cb" id="sArc" aria-label="Archivia selezionati"><i data-i="archive"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button></div>
 </nav>
 
-<div class="toast" id="toast" role="status"><span id="tm"></span><button id="tu" hidden>Annulla</button></div>
+<div class="toast" id="toast" role="status"><i class="air" aria-hidden="true"></i><span id="tm"></span><button id="tu" hidden>Annulla</button></div>
 
 <!-- ricerca -->
 <div class="ov" id="search" hidden role="dialog" aria-modal="true" aria-label="Cerca">
   <div class="ov-bg" id="sbg"></div>
-  <div class="ss">
+  <div class="ss"><i class="air" aria-hidden="true"></i>
     <div class="sf"><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
     <div id="sres"></div>
   </div>
@@ -488,6 +499,8 @@ body.selecting #mainbar{display:none}
     </div>
     <div class="grp">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
       <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Testo nelle foto</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
     </div>
     <p class="fn">Gli elementi eliminati restano nel cestino 30 giorni. La lettura del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
@@ -591,7 +604,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(bgPump,2000)});
 })();
-const VERSION=41;
+const VERSION=42;
 let pendingReload=false;
 const busy=()=>document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||$('#toast').classList.contains('on')||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1025,7 +1038,7 @@ function exifLine(it){
 const ocrOn=()=>LS.get('archivio.ocr')!=='0';
 let OCR={on:false,w:null};
 function ocrStatus(msg){
-  const el=$('#vOcr');if(!el)return;
+  const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
   const im=liveItems().filter(i=>i.kind==='image'),done=im.filter(i=>i.ocr).length,found=im.filter(i=>i.text).length;
   el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto':'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
@@ -1254,11 +1267,11 @@ $('#nShare').addEventListener('click',async()=>{const t=$('#nbody').value;
 
 /* ---------- ricerca ---------- */
 function openSearch(){showOv($('#search'));const q=$('#sq');q.value='';q.focus();runSearch();const r=$('#sres');r.classList.add('enter');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('enter'),600)}
-function closeSearch(){$('#sq').blur();hideOv($('#search'))}
+function closeSearch(){$('#sq').blur();$('#search .ss').classList.remove('ai-on');hideOv($('#search'))}
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
 $('#sbg').addEventListener('click',closeSearch);
-$('#sq').addEventListener('input',runSearch);
+$('#sq').addEventListener('input',()=>{runSearch();const ss=$('#search .ss');ss.classList.toggle('ai-on',!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
 $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
@@ -1284,7 +1297,7 @@ function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.flo
 $('#bExport').addEventListener('click',()=>doBackup());
 async function doBackup(){
   if(!liveItems().length){toast('Niente da salvare');return}
-  try{toast('Preparo il backup…',null,0);const Z=await jszip();const zip=new Z();const list=liveItems();
+  try{toast('Preparo il backup…',null,0);$('#toast').classList.add('prog');tprog(0);const Z=await jszip();const zip=new Z();const list=liveItems();
     // struttura leggibile: Foto e video / File / Note (+ Archiviati/…), nomi veri; l'indice per reimportare sta in _archivio/
     const used=new Set(),clean=n=>String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
     const uniq=(dir,name)=>{const d=name.lastIndexOf('.'),b=d>0?name.slice(0,d):name,e=d>0?name.slice(d):'';let path=dir+'/'+name,k=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(k++)+')'+e;used.add(path.toLowerCase());return path};
