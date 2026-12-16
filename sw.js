@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v14';
+const C = 'archivio-v15';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => c.put(u, r)).catch(() => {})))));
