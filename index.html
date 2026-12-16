@@ -184,7 +184,9 @@ main{max-width:720px;margin:0 auto;padding:0 16px}
 .sh-b{flex:1;overflow:auto;padding:6px 16px calc(var(--sab) + 24px);-webkit-overflow-scrolling:touch}
 .grp{background:var(--g2);border-radius:26px;overflow:hidden}
 .grp .row{min-height:56px}
-.grp .row+.row::before{left:58px}
+.grp .row+.row::before{left:58px;right:18px}
+.grp+.grp,.grp+.fn+.grp{margin-top:0}
+.sh-b>.grp{margin-bottom:12px}
 .val{color:var(--mute);flex:none}
 .fn{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 18px 24px}
 .nss{gap:6px}
@@ -313,7 +315,6 @@ body.selecting #mainbar{display:none}
       <div class="row"><i data-i="stack"></i><span class="rt"><b>Elementi</b></span><span class="val" id="vCount">–</span></div>
       <div class="row"><i data-i="down"></i><span class="rt"><b>Ultimo backup</b></span><span class="val" id="vLast">–</span></div>
     </div>
-    <div class="grp" style="margin-bottom:24px"><label class="row" for="tgl"><i data-i="img"></i><span class="rt"><b>Stile nuovo</b><small>Cruscotto nero con bagliori di colore</small></span><input type="checkbox" switch id="tgl" style="width:44px;height:26px;accent-color:#30d158"></label></div>
     <p class="fn">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer" style="text-align:center;margin-top:30px"></p>
   </div>
@@ -374,8 +375,8 @@ let filter='all';
   render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 })();
-const VERSION=18;
-(function(){let t='new';try{t=localStorage.getItem('archivio.theme')||'new'}catch(e){}if(t==='new')document.body.classList.add('t2')})();let pendingReload=false;
+const VERSION=19;
+document.body.classList.add('t2');try{localStorage.removeItem('archivio.theme')}catch(e){}let pendingReload=false;
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
@@ -740,9 +741,8 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fitKb);visual
 fitKb();
 
 /* ---------- impostazioni e backup ---------- */
-$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));$('#vCount').textContent=items.size;$('#vVer').textContent='Archivio · versione '+VERSION;$('#tgl').checked=T2();lastLabel();try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
+$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));$('#vCount').textContent=items.size;$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
-$('#tgl').addEventListener('change',e=>{document.body.classList.toggle('t2',e.target.checked);try{localStorage.setItem('archivio.theme',e.target.checked?'new':'old')}catch(err){}render()});
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
 function jszip(){if(!zipP)zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(s)});return zipP}
