@@ -559,7 +559,7 @@ body.selecting #mainbar{display:none}
 
 <input type="file" id="fin" multiple hidden>
 <input type="file" id="ain" multiple hidden>
-<input type="file" id="zin" accept=".zip,.arcv,application/zip,application/octet-stream" multiple hidden>
+<input type="file" id="zin" multiple hidden>
 
 <div class="dlg attop" id="rdlg" hidden role="dialog" aria-modal="true" aria-labelledby="rT">
   <div class="dlg-bg" id="rBg"></div>
@@ -652,7 +652,7 @@ let filter='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=45;
+const VERSION=46;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
