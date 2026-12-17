@@ -607,6 +607,20 @@ body.t2.insec .top{justify-content:flex-start}
 #selbar .cb{width:41px;height:41px}
 #selbar .pill{padding:0 4px}
 #selbar .grp2{gap:6px}
+
+/* ===== angoli a superellisse (come Apple): il contorno lo disegna lo script, il raggio resta quello del CSS ===== */
+.sqc{border-radius:0!important;box-shadow:none!important}
+.sqr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible;fill:none;stroke:var(--rim,rgba(255,255,255,.08));stroke-width:calc(var(--rimw,1px) * 2)}
+.dcard{--rim:rgba(255,255,255,.11)}
+.dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
+.cprev .dcard.sqc.sel{outline:0;--rim:#fff;--rimw:2.5px}
+.group,.grp,.cgrp{--rim:rgba(255,255,255,.07)}
+.media,.swr.rsw,.ic.note{--rim:transparent}
+.duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
+.trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
+.ss,.ach{--rim:rgba(255,255,255,.1)}
+.sheet{--rim:rgba(255,255,255,.13)}
+.fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}
 </style>
 <script>
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
@@ -884,7 +898,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=62;
+const VERSION=63;
 let pendingReload=false;
 const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -2149,7 +2163,7 @@ function cRender(){
   +'<div class="cgrp" style="margin-top:26px"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>';
   cDots();cSelSync();b.scrollTop=y;
 }
-function cApply(k){uiSave();uiApply(UI);if(UI.dash[filter]===false)filter='all';if(!k||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+function cApply(k){uiSave();uiApply(UI);sqRescan();if(UI.dash[filter]===false)filter='all';if(!k||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 function openCustom(){$('#settings').inert=true;cRender();const el=$('#custom');el.inert=false;el.classList.add('on')}
 function closeCustom(){const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true}
 $('#bCustom').addEventListener('click',openCustom);
@@ -2209,6 +2223,44 @@ function sbEnd(e){
   setTimeout(async()=>{await s.go();if(s.wait)setTimeout(()=>sbClear(el),s.wait);else sbClear(el)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
+
+/* ---------- angoli a superellisse ---------- */
+// Safari su iPhone non ha ancora corner-shape: ritaglio ogni riquadro con una curva |x|^4+|y|^4=1 (la forma "squircle")
+// e ci ridisegno sopra il filo luminoso. Capsule, cerchi e riquadri con testo ingrandito restano tondi.
+const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.ss,.sheet,.fth,.ic,.ach',SQK=1.25,SQP=.5,SQN=14,SVGNS='http://www.w3.org/2000/svg';
+function sqPath(w,h,r){
+  let[a,b,c,d]=r.map(x=>x*SQK);const k=Math.min(1,w/((a+b)||1),w/((d+c)||1),h/((a+d)||1),h/((b+c)||1));[a,b,c,d]=[a,b,c,d].map(x=>x*k);
+  const f=n=>Math.round(n*100)/100,pt=(x,y)=>f(x)+' '+f(y);
+  const cr=(Cx,Cy,Ax,Ay,Bx,By)=>{let o='';for(let i=0;i<=SQN;i++){const t=Math.PI/2*(1-i/SQN),u=1-Math.pow(Math.max(0,Math.cos(t)),SQP),v=1-Math.pow(Math.max(0,Math.sin(t)),SQP);o+='L'+pt(Cx+(Ax-Cx)*u+(Bx-Cx)*v,Cy+(Ay-Cy)*u+(By-Cy)*v)}return o};
+  let p='M'+pt(a,0)+'L'+pt(w-b,0);
+  if(b)p+=cr(w,0,w-b,0,w,b);p+='L'+pt(w,h-c);
+  if(c)p+=cr(w,h,w,h-c,w-c,h);p+='L'+pt(d,h);
+  if(d)p+=cr(0,h,d,h,0,h-d);p+='L'+pt(0,a);
+  if(a)p+=cr(0,0,0,a,a,0);
+  return p+'Z';
+}
+const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
+function sqRun(els){
+  const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
+  m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
+    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return}
+    const d=sqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
+    const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
+}
+const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
+function sqInit(list){
+  const rd=list.filter(el=>!el._sq).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
+  rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
+    const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));
+    el.prepend(sv);el._ss=sv;sqRO.observe(el)});
+}
+const sqFind=n=>{const l=[];if(n.nodeType!==1||(n.classList&&n.classList.contains('sqr')))return l;if(n.matches(SQS))l.push(n);l.push(...n.querySelectorAll(SQS));return l};
+function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e ridisegna
+  const l=[...document.querySelectorAll(SQS)].filter(e=>e._sq);l.forEach(e=>e.classList.remove('sqc'));
+  const rd=l.map(e=>sqRadii(getComputedStyle(e)));l.forEach((e,i)=>e._sr=rd[i]);sqRun(l);
+}
+new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
+sqInit(sqFind(document.body));
 
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#dlg').hidden)return;if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
 }
