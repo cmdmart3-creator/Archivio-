@@ -195,6 +195,8 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
 .toast.prog{min-height:58px;background:#0b0d10!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 40px -16px rgba(0,0,0,.8)!important}
 .grp.aig{position:relative}
+/* Sfuma il bagliore di Telegram prima del bordo inferiore, senza toccare la barra di avanzamento. */
+#tgGrp>.air{--tg-fade:linear-gradient(to bottom,#000 56%,rgba(0,0,0,.55) 73%,transparent 89%);-webkit-mask-image:var(--tg-fade);mask-image:var(--tg-fade)}
 #bExport.ready #bxT{color:#fff}
 .tgp{display:flex;flex-direction:column;gap:10px;padding:2px 16px 16px}
 .tgp[hidden]{display:none}#tgOff,#tgOn{display:flex;flex-direction:column;gap:10px}#tgOff[hidden],#tgOn[hidden]{display:none}
@@ -967,7 +969,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=66;
+const VERSION=67;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
