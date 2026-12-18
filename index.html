@@ -512,6 +512,10 @@ html.sq body.t2 .media{border-radius:8px}
 html.blur-off body.t2 .top::before,html.blur-off .fadeB{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,monospace!important;font-weight:400!important;letter-spacing:.03em!important}
 html.num-jer .dcard .num{font-size:44px}html.num-jer .dcard.wide .num{font-size:96px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .dcard.fold .num{font-size:37px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
+@font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
+@font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
+html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
+html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
 html.num-sys .num{font-family:-apple-system,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums}
 html.g-soft .dcard::before,html.g-soft .dcard::after{animation-duration:calc(var(--gd,10s) * 1.8)}
 html.g-soft .d-all{--g1:color-mix(in srgb,var(--all-g1) 50%,transparent);--g2:color-mix(in srgb,var(--all-g2) 50%,transparent);--g3:color-mix(in srgb,var(--all-g3) 50%,transparent)}
@@ -550,6 +554,9 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr.sw2 .csn{font-size:16px}.cr.sw2 .csn b{font-weight:600}
 .seg{display:flex;background:rgba(255,255,255,.06);border-radius:15px;padding:3px;gap:2px}
 .seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
+.seg[data-k="num"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg[data-k="num"] button{grid-column:span 2}
+.seg[data-k="num"] button:nth-child(n+4){grid-column:span 3}
 .seg button.on{background:#2c2c30;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .sws{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 6px;margin:0 -16px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
 .sws::-webkit-scrollbar{display:none}
@@ -651,14 +658,14 @@ window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c,...(u.c||{})},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k in d.c)if(!own(o.c[k]))o.c[k]=d.c[k];for(const k in o.c)if(!(k in d.c))delete o.c[k];
- o.cols=one(+o.cols,[3,4,5],3);o.text=one(+o.text,[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.num=one(o.num,['dot','jer','sys'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ o.cols=one(+o.cols,[3,4,5],3);o.text=one(+o.text,[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.num=one(o.num,['dot','jer','sys','round','tiny'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- const c=r.classList;c.toggle('g-soft',u.glow==='soft');c.toggle('g-still',u.glow==='still');c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-soft',u.glow==='soft');c.toggle('g-still',u.glow==='still');c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
 </head>
@@ -969,7 +976,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=68;
+const VERSION=69;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -2748,7 +2755,7 @@ function cRender(){
   +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
   +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord"><i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><button class="mv" data-mv="'+k+'" data-d="-1" aria-label="Sposta '+L[k]+' prima"'+(n?'':' disabled')+'>'+chev(-90)+'</button><button class="mv" data-mv="'+k+'" data-d="1" aria-label="Sposta '+L[k]+' dopo"'+(n<a.length-1?'':' disabled')+'>'+chev(90)+'</button><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
   +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div>'
-  +swRow('num','Numeri',segH('num',[['dot','A puntini'],['jer','Pixel'],['sys','Classici']]))+'</div><p class="fn">Scegli quali card mostrare e in che ordine.</p>'
+  +swRow('num','Numeri',segH('num',[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']]))+'</div><p class="fn">Scegli quali card mostrare e in che ordine.</p>'
   +'<h3 class="cgt">Foto</h3><div class="cgrp">'+swRow('cols','Colonne',segH('cols',[[3,'3'],[4,'4'],[5,'5']]))+swRow('sq','Angoli',segH('sq',[[false,'Tondi'],[true,'Squadrati']]))+'</div>'
   +'<h3 class="cgt">Movimento</h3><div class="cgrp">'+swRow('glow','Bagliori',segH('glow',[['vivid','Vivaci'],['soft','Tenui'],['still','Fermi']]))+swInl('rm','Riduci i movimenti')+'</div>'
   +'<h3 class="cgt">Leggibilità</h3><div class="cgrp">'+swRow('text','Dimensione testo',segH('text',[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']]))+swRow('blur','Sfocatura ai bordi',segH('blur',[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]))+'</div>'
