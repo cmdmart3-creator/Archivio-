@@ -195,10 +195,52 @@ def check_reminder(page):
     assert 'trashedAt' not in record and 'rem' not in record
 
 
+def check_collection(page):
+    def customize(*selectors):
+        click(page, '#bSet')
+        click(page, '#bCustom')
+        for selector in selectors:
+            click(page, selector)
+        click(page, '#cBack')
+        click(page, '#setDone')
+
+    inbox = '#list [data-f2="inbox"]'
+    assert not page.locator(inbox).count()
+    customize('#home-inbox', '#home-resume', '#home-loose', '#home-quick',
+              '#home-soon', '[data-home="inbox"][data-d="-1"]')
+    page.reload()
+    ready(page)
+    assert page.locator('#list > *').first.get_attribute('data-f2') == 'inbox'
+    click(page, inbox)
+    click(page, '[data-capture="note"]')
+    page.fill('#nbody', 'Visita https://example.org')
+    click(page, '#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain', buffer=b'abc'))
+    page.wait_for_selector('#list [data-id]', state='attached')
+    assert len(items(page)) == 2 and all(i.get('inbox') for i in items(page))
+    click(page, '#list [data-note]')
+    assert page.locator('#nview a').get_attribute('href') == 'https://example.org'
+    click(page, '#nClose')
+    page.wait_for_selector('#note', state='hidden')
+    click(page, '#bHome')
+    page.wait_for_selector('.favs [data-note]', state='attached')
+    customize('#home-inbox', '#home-resume')
+    page.reload()
+    ready(page)
+    assert not page.locator(inbox).count()
+    assert page.evaluate("localStorage.getItem('archivio.resume')") is None
+    assert len(items(page)) == 2
+    customize('#home-inbox')
+    click(page, inbox)
+    assert page.locator('#list [data-note]').count() == 1
+    assert page.locator('#list [data-id]').count() == 1
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_collection, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
