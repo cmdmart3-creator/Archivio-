@@ -129,7 +129,6 @@ html.g-soft .d-folder{--g1:color-mix(in srgb,var(--folder-g1) 50%,transparent);-
 .fform{display:flex;flex-direction:column;gap:12px;min-width:0}.fform[hidden]{display:none}
 #fdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
 #fdlg .dlg-c>*{flex:none}
-.smart-list .allbtn{flex:none;width:auto;margin:0;max-width:90%;overflow:hidden;white-space:nowrap}
 #smartFields{display:grid;gap:10px}
 #smartFields small,.smart-info{font-size:14px;line-height:1.4;color:#bbb;overflow-wrap:anywhere}
 .smart-info{margin:12px 4px}
@@ -676,8 +675,8 @@ window.PAL={
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
 window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},glow:'vivid',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
-const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',smart:'Schede Smart',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,inbox:false,resume:false,soon:false,loose:false,quick:false,smart:false};
+const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,inbox:false,resume:false,soon:false,loose:false,quick:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c,...(u.c||{})},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
@@ -1032,7 +1031,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=73;
+const VERSION=74;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1143,7 +1142,6 @@ function homeView(all){
     due:dueBar,cards:dash,soon:upcoming,
     inbox:()=>link('inbox','Raccolta',all.filter(inInbox).length),
     loose:()=>link('loose','Da organizzare',all.filter(isLoose).length),
-    smart:()=>'<section class="hsec">'+hhead('Schede Smart','folders','Cartelle')+'<div class="favs smart-list">'+fList().filter(f=>f.smart).map(f=>'<button class="allbtn" data-fopen="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'<button class="allbtn" data-fnew="smart">+ Scheda</button></div></section>',
     quick:()=>'<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs">'+fList().map(f=>'<button class="allbtn" style="flex:none;width:auto;gap:12px;margin:0" data-fopen="'+esc(f.id)+'">'+ico('folder',18)+esc(f.name)+'</button>').join('')+'<button class="allbtn" style="flex:none;width:auto;margin:0" data-fnew>+ Cartella</button></div></section>',
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
