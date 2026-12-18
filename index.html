@@ -115,8 +115,6 @@ html.g-soft .d-folder{--g1:color-mix(in srgb,var(--folder-g1) 50%,transparent);-
 .folcard::before{animation:none;opacity:.95}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
-.folcard.new{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);align-items:flex-start;color:rgba(255,255,255,.72)}
-.folcard.new::before{display:none}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .fopt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:500 16px -apple-system,system-ui,sans-serif;text-align:left;touch-action:manipulation}
 .fopt:active{transform:scale(.98)}
@@ -1031,7 +1029,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=76;
+const VERSION=77;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1198,7 +1196,7 @@ function afterRender(){
 function render0(){
   {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}
   document.body.classList.toggle('f-note',addMode()==='note');{const ai=addMode()==='note'?'pen':addMode()==='cal'?'bell':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}$('#bNote').tabIndex=addMode()==='note'?-1:0;
-  $('#bAdd').setAttribute('aria-label',{media:'Aggiungi foto o video',file:'Aggiungi documenti',note:'Nuova nota',cal:'Nuovo promemoria'}[addMode()]||'Aggiungi file');
+  $('#bAdd').setAttribute('aria-label',{media:'Aggiungi foto o video',file:'Aggiungi documenti',note:'Nuova nota',cal:'Nuovo promemoria',folder:'Nuova cartella'}[addMode()]||'Aggiungi file');
   const insec=!CAL&&!TRASH&&!ARCH&&filter!=='all';document.body.classList.toggle('insec',insec);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':insec?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
   const top=()=>TRASH?trashBar():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
@@ -1397,9 +1395,9 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
 const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,application/pdf,text/plain'};
-const addMode=()=>CAL?'cal':!ARCH&&!TRASH&&ACC_SEC.includes(filter)?filter:'all';
+const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()});
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()});
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
@@ -2768,8 +2766,8 @@ function folderCounts(){
 }
 function foldersView(){const L=fList(),counts=folderCounts();
   return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
-   +'<button type="button" class="dcard folcard new" data-fnew aria-label="Nuova cartella">'+ico('plus',24)+'<span class="foln">Nuova cartella</span></button></div>'
-   +(L.length?'':'<p class="empty" style="padding-top:2vh">Le cartelle raccolgono foto, file e note<br>in un posto solo.</p>')}
+   +'</div>'
+   +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
 const fAuto=()=>setTimeout(()=>{try{tgAuto()}catch(e){}},4000);
 function fDialog(o){

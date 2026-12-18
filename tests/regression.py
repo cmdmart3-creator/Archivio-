@@ -200,7 +200,9 @@ def check_smart(page):
     page.reload()
     ready(page)
     click(page, '[data-f2="folders"]')
-    click(page, '[data-fnew]')
+    assert not page.locator('#list [data-fnew]').count()
+    page.wait_for_selector('#bAdd[aria-label="Nuova cartella"]')
+    click(page, '#bAdd')
     assert not page.locator('#smartFields').is_visible()
     click(page, '[data-kind="smart"]')
     page.fill('#fIn', 'Automobile')
@@ -209,6 +211,7 @@ def check_smart(page):
     page.select_option('#smartType', 'note')
     click(page, '#fOk')
     page.wait_for_selector('[data-links]')
+    assert page.locator('#bAdd').get_attribute('aria-label') == 'Aggiungi file'
     assert page.locator('#list [data-note]').count() == 1
     assert not page.locator('#list [data-id]').count()
     click(page, '[data-links]')
@@ -256,7 +259,8 @@ def check_smart(page):
     click(page, '[data-fedit]')
     click(page, '#fDel')
     click(page, '#dlgOk')
-    page.wait_for_selector('[data-fnew]')
+    page.wait_for_selector('#bAdd[aria-label="Nuova cartella"]')
+    assert not page.locator('#list [data-fnew]').count()
     assert not page.locator('[data-fopen]').count()
     assert len(items(page)) == 3
     assert all(not i.get('folderId') and not i.get('trashedAt') for i in items(page))
