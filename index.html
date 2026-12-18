@@ -127,6 +127,19 @@ html.g-soft .d-folder{--g1:color-mix(in srgb,var(--folder-g1) 50%,transparent);-
 .fopt.cur{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 .fopt.add{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:rgba(255,255,255,.8)}
 .fform{display:flex;flex-direction:column;gap:12px;min-width:0}.fform[hidden]{display:none}
+#fdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
+#fdlg .dlg-c>*{flex:none}
+.smart-list .allbtn{flex:none;width:auto;margin:0;max-width:90%;overflow:hidden;white-space:nowrap}
+#smartFields{display:grid;gap:10px}
+#smartFields small,.smart-info{font-size:14px;line-height:1.4;color:#bbb;overflow-wrap:anywhere}
+.smart-info{margin:12px 4px}
+#smartFields select{color-scheme:dark}
+#linksDlg{margin:auto;border:0;border-radius:28px;background:#161618;color:white;width:min(94vw,420px);padding:18px}
+#linksDlg::backdrop{background:#000a}
+#linksDlg .fpick{margin:12px 0}
+#linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
+#linksDlg h2{margin:0 0 12px;font-size:20px}
+#linksDlg .dlg-b button{min-height:44px}
 #fdlg .sws{margin-top:2px}
 #vFold.on,#nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
 .cprev .rp.d-folder svg{color:var(--folder-c)}
@@ -658,8 +671,8 @@ window.PAL={
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
 window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},glow:'vivid',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
-const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,inbox:false,resume:false,soon:false,loose:false,quick:false};
+const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',smart:'Schede Smart',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,inbox:false,resume:false,soon:false,loose:false,quick:false,smart:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c,...(u.c||{})},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
@@ -816,13 +829,26 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </div>
 
-<div class="dlg attop" id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fT">
+<dialog id="linksDlg" aria-labelledby="linksTitle">
+  <h2 id="linksTitle">Elementi della scheda</h2>
+  <input class="rmsg" id="linkSearch" type="search" placeholder="Cerca in Archivio" aria-label="Cerca in Archivio">
+  <div class="fpick" id="linkOptions"></div>
+  <div class="dlg-b"><button class="dlg-no" id="linkCancel">Annulla</button><button class="dlg-ok rok" id="linkSave">Salva</button></div>
+</dialog>
+<div class="dlg attop" id="fdlg"  hidden role="dialog" aria-modal="true" aria-labelledby="fT">
   <div class="dlg-bg" id="fBg"></div>
   <div class="dlg-c">
     <div class="dcard wide d-folder rcard" id="fCard">
       <span class="lbl" id="fT">Cartella</span>
       <div class="fpick" id="fMove" hidden></div>
-      <div id="fForm" class="fform"><input class="rmsg" id="fIn" maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"><div class="sws" id="fSws"></div></div>
+      <div id="fForm" class="fform"><div class="seg" id="folderKind" role="group" aria-label="Tipo di cartella"><button type="button" data-kind="classic">Classica</button><button type="button" data-kind="smart">Smart</button></div>
+      <input class="rmsg" id="fIn"  maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"><div id="smartFields" hidden>
+        <input class="rmsg" id="smartInfo" maxlength="240" placeholder="Dettagli, es. targa o polizza" aria-label="Dettagli della scheda">
+        <input class="rmsg" id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave">
+        <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option><option value="note">Note</option></select>
+        <label><input id="smartRem" type="checkbox"> Solo con promemoria attivi</label>
+        <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
+      </div><div class="sws" id="fSws"></div></div>
     </div>
     <div class="dlg-b"><button class="dlg-no" id="fNo">Annulla</button><button class="dlg-ok rok" id="fOk">Salva</button></div>
     <button class="rdel" id="fDel" hidden>Elimina cartella</button>
@@ -881,7 +907,22 @@ const inTrash=i=>!!i.trashedAt&&!(i.note&&(items.get(i.note)||{}).trashedAt);
 let ATTC=new Map();
 /* ---------- cartelle (un livello, un elemento in una sola cartella) ---------- */
 const FKEY='archivio.folders',FID=/^[\w-]{1,40}$/,FOLDERS=new Map();
-function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:{})}}
+function smartData(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const text=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',rem:v.rem===true}
+}
+function autoLink(i,s){
+  if(!s||!(s.query||s.type||s.rem))return false;
+  if(s.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
+  if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
+  return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
+}
+const hasLink=(i,key,id)=>Array.isArray(i[key])&&i[key].includes(id);
+function linked(i,f){
+  return !hasLink(i,'excluded',f.id)&&(hasLink(i,'links',f.id)||autoLink(i,f.smart))
+}
+function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:f.smart?{smart:smartData(f.smart)}:{})}}
 try{for(const f of JSON.parse(localStorage.getItem(FKEY)||'[]')){const c=fClean(f);if(c)FOLDERS.set(c.id,c)}}catch(e){}
 function fSave(){
   try{localStorage.setItem(FKEY,JSON.stringify([...FOLDERS.values()]))}
@@ -904,11 +945,11 @@ window.addEventListener('storage',e=>{
   }else if(e.key==='archivio.revision')backupChanged()
 });
 function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true,sensitivity:'base'}))}
-function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del?f:null}
-function inFolder(i,id){return i.folderId===id&&!!folderOf(i)}
+function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del&&!f.smart?f:null}
+function inFolder(i,id){const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
 function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}
 const isFView=()=>filter==='folders'||filter.startsWith('f:');
-function fNew(){if(filter==='inbox'&&UI.home.inbox)return {inbox:true};const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?{folderId:id}:{}}
+function fNew(){if(filter==='inbox'&&UI.home.inbox)return {inbox:true};const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
 function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
 function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t=f.type||'';
@@ -986,7 +1027,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=71;
+const VERSION=72;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1097,6 +1138,7 @@ function homeView(all){
     due:dueBar,cards:dash,soon:upcoming,
     inbox:()=>link('inbox','Raccolta',all.filter(inInbox).length),
     loose:()=>link('loose','Da organizzare',all.filter(isLoose).length),
+    smart:()=>'<section class="hsec">'+hhead('Schede Smart','folders','Cartelle')+'<div class="favs smart-list">'+fList().filter(f=>f.smart).map(f=>'<button class="allbtn" data-fopen="'+esc(f.id)+'">'+esc(f.name)+'</button>').join('')+'<button class="allbtn" data-fnew="smart">+ Scheda</button></div></section>',
     quick:()=>'<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs">'+fList().map(f=>'<button class="allbtn" style="flex:none;width:auto;gap:12px;margin:0" data-fopen="'+esc(f.id)+'">'+ico('folder',18)+esc(f.name)+'</button>').join('')+'<button class="allbtn" style="flex:none;width:auto;margin:0" data-fnew>+ Cartella</button></div></section>',
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
@@ -1117,7 +1159,9 @@ function sectionView(all){
   const v=filter;if(v==='folders'){ORDER.list=[];return foldersView()}
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
   const list=v==='fav'?favItems():all.filter(i=>(v==='inbox'&&inInbox(i))||(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
-  if(!list.length){ORDER.list=[];if(v==='inbox')return collectionTools()+'<p class="empty"><b>Raccolta vuota</b>Salva qui qualcosa da sistemare più tardi.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':(fid?'<b>Cartella vuota</b>Tieni premuto un elemento, selezionalo<br>e tocca l\'icona cartella per spostarlo qui.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.'))+'</p>'}
+  const smart=fid&&FOLDERS.get(fid)?.smart;
+  const head=smart?smartHeader(FOLDERS.get(fid),list):folhead(fid);
+  if(!list.length){ORDER.list=[];if(fid)return head+'<p class="empty"><b>Nessun elemento</b>'+(smart?'Collega elementi esistenti o aggiungine di nuovi.':'Seleziona un elemento e spostalo qui.')+'</p>';if(v==='inbox')return collectionTools()+'<p class="empty"><b>Raccolta vuota</b>Salva qui qualcosa da sistemare più tardi.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':(fid?'<b>Cartella vuota</b>Tieni premuto un elemento, selezionalo<br>e tocca l\'icona cartella per spostarlo qui.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.'))+'</p>'}
   const coll=(a,b)=>byTitle.compare(itemTitle(a),itemTitle(b)),byDate=(a,b)=>dateOf(b)-dateOf(a);
   const TYPES=['Foto','Video','PDF','Testo','File','Note'],typ=i=>i.kind==='note'?'Note':KN[i.kind]||'File';
   list.sort(by==='name'?coll:by==='size'?(a,b)=>(b.size||0)-(a.size||0)||byDate(a,b):by==='type'?(a,b)=>TYPES.indexOf(typ(a))-TYPES.indexOf(typ(b))||byDate(a,b):byDate);
@@ -1127,7 +1171,7 @@ function sectionView(all){
   // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Foto
   const split=v==='media'||by==='date'||by==='type';
   ORDER.list=[];SIZEB=by==='size'&&v==='media';
-  let h=(v==='inbox'?collectionTools():folhead(fid))+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
+  let h=(v==='inbox'?collectionTools():head)+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
   for(const [k,g] of groups){const m=split?g.filter(isMedia):[],r=split?g.filter(i=>!isMedia(i)):g;ORDER.list.push(...uniqIds(m.concat(r)));
     h+='<section>'+(k?'<h2 class="mh">'+esc(k)+'</h2>':'<div style="height:10px"></div>')+grid(m)+group(r)+'</section>'}
   SIZEB=false;return h;
@@ -1182,7 +1226,7 @@ document.addEventListener('click',e=>{
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort,[by,rev]=sortOf(skey());SORT[skey()]=[k,k===by&&k!=='type'?!rev:false];try{localStorage.setItem('archivio.sort',JSON.stringify(SORT))}catch(_){}render();return}
   const fb=e.target.closest('[data-fopen],[data-fnew],[data-fedit]');
-  if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder();else editFolder(d.fedit);return}
+  if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder(d.fnew==='smart'?'smart':'classic');else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='backup')doBackup();else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
@@ -1440,6 +1484,7 @@ async function addFiles(list,nid){
     const id=uid(),kind=pe.kind;
     const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
     if(nid)it.note=nid;
+    else if(pe.links)it.links=pe.links;
     else if(pe.inbox)it.inbox=true;
     else if(pe.folderId)it.folderId=pe.folderId;
     setPend(pe,.55);tprog((n-.5)/arr.length);
@@ -1858,7 +1903,13 @@ async function updateIndex(it,fields){
       updated={...record,...fields};store.put(updated);
     };
   });
-  if(updated&&items.has(it.id))items.set(it.id,updated);
+  if(updated&&items.has(it.id)){
+    items.set(it.id,updated);
+    if(!SEL.on&&filter.startsWith('f:')){
+      const f=FOLDERS.get(filter.slice(2));
+      if(f?.smart&&linked(it,f)!==linked(updated,f))render()
+    }
+  }
 }
 window.addEventListener('online',()=>setTimeout(bgPump,500));
 async function bgPump(){
@@ -2227,10 +2278,11 @@ $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
+function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const all=liveItems();let res,label;
   if(!tk.length){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
-  else{res=all.filter(i=>{let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
+  else{res=all.filter(i=>{const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
   if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
@@ -2577,6 +2629,9 @@ async function importFiles(e){
       }
       for(const it of j.items){
         if(!ok(it)){bad.push(f.name);continue}
+        for(const k of ['links','excluded']){
+          if(Array.isArray(it[k]))it[k]=it[k].filter(id=>typeof id==='string'&&FID.test(id));else delete it[k]
+        }
         delete it.pending;delete it.p;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
         const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;
         ['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
@@ -2651,7 +2706,56 @@ const uiSave=()=>{try{localStorage.setItem('archivio.ui',JSON.stringify(UI))}cat
 function secTitle(){if(filter.startsWith('f:')){const f=FOLDERS.get(filter.slice(2));return f&&!f.del?f.name:'Cartella'}return SEC[filter]||'Archivio'}
 const skey=()=>filter.startsWith('f:')?'every':filter;
 const backView=()=>filter.startsWith('f:')&&PREVF==='folders'?'folders':'all';
-function folhead(fid){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=fCount(fid);
+function smartHeader(f,list){
+  const s=f.smart,rem=list.filter(i=>i.rem?.at&&!i.rem.done&&!i.rem.arch).sort((a,b)=>a.rem.at-b.rem.at);
+  const rules=[s.query,({file:'File',media:'Foto e video',pdf:'PDF',note:'Note'})[s.type],s.rem?'Promemoria attivi':''].filter(Boolean);
+  return folhead(f.id,list.length)+(s.info?'<p class="smart-info">'+esc(s.info)+'</p>':'')
+    +'<p class="smart-info">'+(rules.length?'Regole · '+esc(rules.join(' · ')):'Collegamenti manuali')+'</p>'
+    +'<button class="allbtn" data-links="'+esc(f.id)+'">Gestisci collegamenti'+chev()+'</button>'
+    +(rem.length?'<div class="duebar"><div class="dt">Scadenze</div><div class="rlist">'+rem.map(remRow).join('')+'</div></div>':'')
+}
+function manageLinks(f){
+  const dlg=$('#linksDlg'),box=$('#linkOptions'),search=$('#linkSearch'),save=$('#linkSave');
+  const pool=liveItems().filter(i=>!i.archived&&!i.note),edits=new Map();
+  let limit=60;
+  function refresh(){
+    const tokens=norm(search.value).split(/\s+/).filter(Boolean);
+    const matches=pool.filter(i=>tokens.every(t=>searchText(i).includes(t)));
+    box.innerHTML=matches.slice(0,limit).map(i=>{
+      const checked=edits.get(i.id)??linked(i,f);
+      return '<label class="fopt"><input type="checkbox" data-link="'+esc(i.id)+'"'+(checked?' checked':'')+'><span>'+esc(itemTitle(i))+'</span><small>'+(autoLink(i,f)?'Regola':i.kind==='note'?'Nota':esc(KN[i.kind]||'File'))+'</small></label>'
+    }).join('')+(matches.length>limit?'<button class="fopt" id="moreLinks">Mostra altri</button>':'')||'<p class="smart-info">Nessun elemento disponibile</p>';
+    const more=$('#moreLinks');if(more)more.onclick=()=>{limit+=60;refresh()}
+  }
+  search.value='';search.oninput=()=>{limit=60;refresh();box.scrollTop=0};
+  box.onchange=e=>{const el=e.target,id=el.dataset.link;if(!id)return;
+    if(!items.has(id))return;
+    if(el.checked===linked(items.get(id),f))edits.delete(id);else edits.set(id,el.checked)};
+  $('#linkCancel').onclick=()=>dlg.close();
+  save.onclick=async()=>{
+    if(FOLDERS.get(f.id)!==f){dlg.close();toast('Scheda modificata, riaprila');return}
+    save.disabled=true;$('#linkCancel').disabled=true;
+    try{
+      if(edits.size)await changeItems(edits.keys(),i=>{
+        for(const key of ['links','excluded']){
+          const ids=(Array.isArray(i[key])?i[key]:[]).filter(id=>id!==f.id);
+          if(key==='links'?edits.get(i.id):!edits.get(i.id)&&autoLink(i,f.smart))ids.push(f.id);
+          if(ids.length)i[key]=ids;else delete i[key]
+        }
+        return true
+      });
+      dlg.close();render();if(edits.size)fAuto()
+    }catch(e){dlg.close();toast('Collegamenti non salvati. Riprova.')}
+    finally{save.disabled=false;$('#linkCancel').disabled=false}
+  };
+  dlg.onclose=()=>{box.replaceChildren();search.value='';box.onchange=search.oninput=save.onclick=null};
+  refresh();dlg.showModal();box.scrollTop=0
+}
+$('#list').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-links]');if(!btn)return;
+  const f=FOLDERS.get(btn.dataset.links);if(f?.smart&&!f.del)manageLinks(f)
+});
+function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=count??fCount(fid);
   return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
 function folderCounts(){
   const counts=new Map();
@@ -2660,7 +2764,7 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+ico('folder',24)+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'<button type="button" class="dcard folcard new" data-fnew aria-label="Nuova cartella">'+ico('plus',24)+'<span class="foln">Nuova cartella</span></button></div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Le cartelle raccolgono foto, file e note<br>in un posto solo.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -2669,6 +2773,19 @@ function fDialog(o){
   if(fDialog.cur)fDialog.cur(null);
   return new Promise(res=>{
     const d=$('#fdlg'),card=$('#fCard'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=PAL[o.c]?o.c:'teal';
+    let smart=!!o.smart;
+    const mode=$('#folderKind');
+    $('#fdlg .dlg-c').scrollTop=0;
+    mode.hidden=move||!!o.del||!!o.classicOnly;
+    $('#smartInfo').value=o.smart?.info||'';$('#smartQuery').value=o.smart?.query||'';
+    $('#smartType').value=o.smart?.type||'';$('#smartRem').checked=!!o.smart?.rem;
+    function setKind(on){
+      smart=on;$('#smartFields').hidden=!on;
+      $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
+      inp.placeholder=on?'Nome della scheda':'Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
+      for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
+    }
+    mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
     clearTimeout(d._t);
     const tint=id=>{const v=PAL[id]||PAL.teal;[1,2,3].forEach(n=>card.style.setProperty('--g'+n,v[n]));$('#fOk').style.setProperty('background',v[4],'important')};
     $('#fT').textContent=o.title;$('#fForm').hidden=move;mv.hidden=!move;$('#fOk').hidden=move;$('#fDel').hidden=!o.del;$('#fOk').textContent=o.ok||'Salva';
@@ -2677,7 +2794,7 @@ function fDialog(o){
     if(move){
       const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'" data-fid="'+esc(id)+'"><i class="'+(c?'':'none')+'" style="--sw:'+(c||'transparent')+'"></i><span>'+esc(name)+'</span>'+(n==null?'':'<small>'+n+'</small>')+'</button>';
       const counts=folderCounts();
-      mv.innerHTML=fList().map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
+      mv.innerHTML=fList().filter(f=>!f.smart).map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
       card.style.removeProperty('--g1');card.style.removeProperty('--g2');card.style.removeProperty('--g3');
     }else{
       inp.value=o.name||'';tint(col);
@@ -2690,22 +2807,26 @@ function fDialog(o){
     else setTimeout(()=>{if(fDialog.cur===done){inp.focus();if(!o.name)inp.select()}},70);
     const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
-    const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}done({name:n.slice(0,40),c:col})};
+    const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,rem:$('#smartRem').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
     sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;col=b.dataset.v;tint(col);sws.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
   })}
-async function newFolder(){
-  const r=await fDialog({mode:'name',title:'Nuova cartella',ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
+async function newFolder(kind='classic'){
+  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',smart:kind==='smart'?{}:null,ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
   if(!r||r==='del')return null;
-  const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:r.name,c:r.c,at:Date.now()};
-  if(!fPut(f))return null;render();fAuto();return f}
+  const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),...r,at:Date.now()};
+  if(!fPut(f))return null;if(f.smart)goView('f:'+f.id);else render();fAuto();return f}
 async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
-  const r=await fDialog({mode:'name',title:'Cartella',name:f.name,c:f.c,ok:'Salva',del:true});
+  const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
   if(!r)return;
   if(r==='del'){
+    if(f.smart){
+      if(!await ask({title:'Elimina scheda',n:null,sub:'File, note e promemoria resteranno in Archivio.',ok:'Elimina'}))return;
+      if(fPut({id:f.id,name:'',c:f.c,at:f.at,del:1})){goView('folders');fAuto()}return
+    }
     const n=fCount(id);
     if(!await ask({title:'Elimina cartella',n,sub:(n===1?'elemento':'elementi')+' · restano nell\'archivio',ok:'Elimina'}))return;
     if(!fPut({...f,del:1}))return;
@@ -2716,7 +2837,7 @@ async function editFolder(id){
     if(filter==='f:'+id){PREVF='all';goView('folders')}else render();
     toast(ok?'Cartella eliminata':'Cartella eliminata, alcuni riferimenti non sono stati aggiornati');
     fAuto();return}
-  if(!fPut({...f,name:r.name,c:r.c}))return;
+  if(!fPut({...f,...r}))return;
   render();fAuto()}
 
 // Ogni spostamento legge la versione corrente e conserva i campi modificati in altre schede.
@@ -2743,7 +2864,7 @@ async function changeFolders(ids,choose){
 }
 function availableFolders(){
   const raw=localStorage.getItem(FKEY);
-  return new Set((raw===null?fList():JSON.parse(raw)).filter(f=>!f.del).map(f=>f.id));
+  return new Set((raw===null?fList():JSON.parse(raw)).filter(f=>!f.del&&!f.smart).map(f=>f.id));
 }
 async function moveItems(ids,fid){
   const f=fid&&FOLDERS.get(fid);let prev;
@@ -2772,7 +2893,7 @@ async function chooseFolder(ids){
   const cur=new Set(ids.map(id=>{const f=folderOf(items.get(id));return f?f.id:''}));
   const r=await fDialog({mode:'move',title:ids.length>1?'Sposta '+ids.length+' elementi':'Sposta in cartella',cur:cur.size===1?[...cur][0]:null});
   if(!r)return false;
-  let fid=r.id;if(fid==='__new'){const f=await newFolder();if(!f)return false;fid=f.id}
+  let fid=r.id;if(fid==='__new'){const f=await newFolder('move');if(!f)return false;fid=f.id}
   return moveItems(ids,fid)}
 $('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
 $('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
@@ -2952,7 +3073,7 @@ function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
 sqInit(sqFind(document.body));
 
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
+document.addEventListener('keydown',e=>{if($('#linksDlg').open||e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
 }
 </script>
 </body>

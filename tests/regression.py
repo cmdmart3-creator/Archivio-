@@ -195,6 +195,74 @@ def check_reminder(page):
     assert 'trashedAt' not in record and 'rem' not in record
 
 
+def check_smart(page):
+    load(page, archive(10))
+    page.reload()
+    ready(page)
+    click(page, '[data-f2="folders"]')
+    click(page, '[data-fnew]')
+    assert not page.locator('#smartFields').is_visible()
+    click(page, '[data-kind="smart"]')
+    page.fill('#fIn', 'Automobile')
+    page.fill('#smartInfo', 'Targa AB 123 CD')
+    page.fill('#smartQuery', 'nota')
+    page.select_option('#smartType', 'note')
+    click(page, '#fOk')
+    page.wait_for_selector('[data-links]')
+    assert page.locator('#list [data-note]').count() == 1
+    assert not page.locator('#list [data-id]').count()
+    click(page, '[data-links]')
+    click(page, '[data-link="f"]')
+    click(page, '[data-link="n"]')
+    click(page, '#linkSave')
+    page.wait_for_selector('#list [data-id]')
+    assert not page.locator('#list [data-note]').count()
+    page.reload()
+    ready(page)
+    click(page, '[data-f2="folders"]')
+    click(page, '[data-fopen]')
+    assert page.locator('#list [data-id]').count() == 1
+    assert not page.locator('#list [data-note]').count()
+    click(page, '#bNote')
+    page.fill('#nbody', 'Assicurazione')
+    click(page, '#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    assert page.locator('#list [data-note]').count() == 1
+    click(page, '#bSet')
+    click(page, '#bExport')
+    page.wait_for_selector('#bExport.ready', state='attached')
+    with page.expect_download() as download:
+        click(page, '#bExport')
+    backup = download.value.path().read_bytes()
+    click(page, '#setDone')
+    # Import the exported archive into a separate, empty browser profile.
+    fresh = page.context.browser.new_context()
+    try:
+        fresh.route('**/*', serve)
+        other = fresh.new_page()
+        other.goto(URL)
+        ready(other)
+        load(other, dict(name='smart.zip', mimeType='application/zip', buffer=backup))
+        other.reload()
+        ready(other)
+        click(other, '[data-f2="folders"]')
+        click(other, '[data-fopen]')
+        assert 'Targa AB 123 CD' in other.locator('#list').inner_text()
+        assert other.locator('#list [data-id]').count() == 1
+        assert other.locator('#list [data-note]').count() == 1
+        assert not other.locator('#list [data-note="n"]').count()
+    finally:
+        fresh.close()
+    click(page, '[data-fedit]')
+    click(page, '#fDel')
+    click(page, '#dlgOk')
+    page.wait_for_selector('[data-fnew]')
+    assert not page.locator('[data-fopen]').count()
+    assert len(items(page)) == 3
+    assert all(not i.get('folderId') and not i.get('trashedAt') for i in items(page))
+    assert page.evaluate(DB, ['blobs', 'get', 'f']) == 'FRASE1'
+
+
 def check_collection(page):
     def customize(*selectors):
         click(page, '#bSet')
@@ -240,7 +308,7 @@ def check_collection(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_collection, check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
