@@ -2,7 +2,9 @@
 
 App personale per foto, video, documenti, note e promemoria. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
-- Preferiti, cartelle, allegati, calendario e cestino con conservazione per 30 giorni.
+- Home con accesso a Foto, File, Note e Cartelle. Preferiti e ultimi 12 elementi in ordine cronologico.
+- Dal menu della nota puoi spostarla o eliminarla. Per selezionare più elementi tieni premuta una riga oppure usa la barra spaziatrice.
+- Allegati, calendario e cestino con conservazione per 30 giorni.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Alcune funzioni scaricano librerie al primo uso, tra cui PDF.js, JSZip, exifr e Tesseract.

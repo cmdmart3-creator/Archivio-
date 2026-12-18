@@ -195,10 +195,68 @@ def check_reminder(page):
     assert 'trashedAt' not in record and 'rem' not in record
 
 
+def check_mobile(page):
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate("""async()=>{
+      const r=indexedDB.open('archivio');
+      const db=await new Promise(a=>r.onsuccess=()=>a(r.result));
+      const tx=db.transaction('items','readwrite');
+      for(let i=0;i<14;i++){
+        const it={id:'n'+i,kind:'note',body:'Progetto '+i,addedAt:Date.now()-i*60000};
+        if(i<2)it.rem={at:Date.now()-60000,done:false};
+        if(i===13)it.fav=Date.now();
+        tx.objectStore('items').put(it)
+      }
+      await new Promise(a=>tx.oncomplete=a);db.close()
+    }""")
+    page.reload()
+    ready(page)
+    for width in [320, 375, 390, 430]:
+        page.set_viewport_size(dict(width=width, height=740))
+        page.evaluate('()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())))')
+        page.wait_for_function('document.documentElement.scrollWidth<=innerWidth', timeout=2000)
+        assert page.locator('.compact .dcard').count() == 4
+        assert page.locator('.duebar .rrow').count() == 1
+        assert page.locator('.hsec .row').count() == 12
+    page.tap('#dueToggle')
+    assert page.locator('.duebar .rrow').count() == 2
+    page.tap('#dueToggle')
+    page.tap('.fcard')
+    page.tap('#nMore')
+    assert page.is_visible('#nbFold') and page.is_visible('#nbTrash')
+    page.keyboard.press('Escape')
+    assert page.is_hidden('#noteActions') and page.is_visible('#note')
+    page.tap('.nbedit')
+    assert page.input_value('#nbody') == 'Progetto 13'
+    page.tap('#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    page.focus('.fcard')
+    page.keyboard.press('Space')
+    page.tap('#sAll')
+    assert page.locator('#sCount').text_content() == '13 selezionati'
+    page.tap('#sCancel')
+    page.tap('[data-f2="note"]')
+    assert page.locator('#list .row').count() == 14
+    page.tap('#bHome')
+    page.tap('#bSet')
+    page.tap('#bCustom')
+    page.tap('#cPrev [data-sec="folder"]')
+    assert page.locator('#cSelN').text_content() == 'Cartelle'
+    page.tap('#cBack')
+    page.tap('#setDone')
+    page.tap('.fcard')
+    page.tap('#nMore')
+    page.tap('#nbFold')
+    page.wait_for_selector('#fdlg')
+    page.tap('#fNo')
+    page.tap('#nClose')
+    page.wait_for_selector('#note', state='hidden')
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_mobile, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
