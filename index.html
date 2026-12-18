@@ -626,7 +626,7 @@ body.t2.insec .top{justify-content:flex-start}
 .dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
 .cprev .dcard.sqc.sel{outline:0;--rim:#fff;--rimw:2.5px}
 .group,.grp,.cgrp{--rim:rgba(255,255,255,.07)}
-.media,.swr.rsw,.ic.note{--rim:transparent}
+.media,.swr.rsw,.ic.note,.fopt{--rim:transparent}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
 .ss,.ach{--rim:rgba(255,255,255,.1)}
@@ -976,7 +976,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=69;
+const VERSION=70;
 let pendingReload=false;
 const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -2826,19 +2826,38 @@ function sbEnd(e){
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
 
 /* ---------- angoli a superellisse ---------- */
-// Safari su iPhone non ha ancora corner-shape: ritaglio ogni riquadro con una curva |x|^4+|y|^4=1 (la forma "squircle")
-// e ci ridisegno sopra il filo luminoso. Capsule, cerchi e riquadri con testo ingrandito restano tondi.
-const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.ss,.sheet,.fth,.ic,.ach',SQK=1.25,SQP=.5,SQN=14,SVGNS='http://www.w3.org/2000/svg';
-function sqPath(w,h,r){
-  let[a,b,c,d]=r.map(x=>x*SQK);const k=Math.min(1,w/((a+b)||1),w/((d+c)||1),h/((a+d)||1),h/((b+c)||1));[a,b,c,d]=[a,b,c,d].map(x=>x*k);
-  const f=n=>Math.round(n*100)/100,pt=(x,y)=>f(x)+' '+f(y);
-  const cr=(Cx,Cy,Ax,Ay,Bx,By)=>{let o='';for(let i=0;i<=SQN;i++){const t=Math.PI/2*(1-i/SQN),u=1-Math.pow(Math.max(0,Math.cos(t)),SQP),v=1-Math.pow(Math.max(0,Math.sin(t)),SQP);o+='L'+pt(Cx+(Ax-Cx)*u+(Bx-Cx)*v,Cy+(Ay-Cy)*u+(By-Cy)*v)}return o};
-  let p='M'+pt(a,0)+'L'+pt(w-b,0);
-  if(b)p+=cr(w,0,w-b,0,w,b);p+='L'+pt(w,h-c);
-  if(c)p+=cr(w,h,w,h-c,w-c,h);p+='L'+pt(d,h);
-  if(d)p+=cr(0,h,d,h,0,h-d);p+='L'+pt(0,a);
-  if(a)p+=cr(0,0,0,a,a,0);
-  return p+'Z';
+// Stessa curva per il ritaglio e il bordo su Safari e sugli altri browser.
+const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.ss,.sheet,.fth,.ic,.ach,.cal,.sortbar,.fopt,.swc';
+const SVGNS='http://www.w3.org/2000/svg';
+
+// Un quarto di superellisse |x|^n + |y|^n = 1, dal lato superiore a quello destro.
+// Campionamento per angolo polare per distribuire i punti anche vicino ai lati.
+const cornerPoints=Array.from({length:25},(_,step)=>{
+  const angle=step*Math.PI/48;
+  const x=Math.sin(angle),y=Math.cos(angle);
+  const exponent=2.55;
+  const scale=(x**exponent+y**exponent)**(-1/exponent);
+  return [1-x*scale,1-y*scale]
+});
+function sqPath(w,h,radii){
+  // Estendi il raccordo lungo i lati, fino al punto d'incontro con l'angolo vicino.
+  const radiiPx=radii.map(radius=>radius*1.42);
+  const [tl,tr,br,bl]=radiiPx;
+  const fit=Math.min(1,w/(Math.max(tl+tr,bl+br)||1),h/(Math.max(tl+bl,tr+br)||1));
+  const [a,b,c,d]=radiiPx.map(radius=>radius*fit);
+  const point=(x,y)=>Math.round(x*100)/100+' '+Math.round(y*100)/100;
+  let path='M'+point(a,0);
+  function corner(x,y,radius,startX,startY,endX,endY){
+    if(!radius){path+='L'+point(x,y);return}
+    for(const [u,v] of cornerPoints){
+      path+='L'+point(x+radius*(u*startX+v*endX),y+radius*(u*startY+v*endY))
+    }
+  }
+  corner(w,0,b,-1,0,0,1);
+  corner(w,h,c,0,-1,-1,0);
+  corner(0,h,d,1,0,0,-1);
+  corner(0,0,a,0,1,1,0);
+  return path+'Z'
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
 function sqRun(els){
