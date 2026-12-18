@@ -263,6 +263,45 @@ def check_smart(page):
     assert page.evaluate(DB, ['blobs', 'get', 'f']) == 'FRASE1'
 
 
+def check_reorder(page):
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    touch = page.context.new_cdp_session(page)
+
+    def gesture(selector, delta, cancel=False):
+        h = page.locator(selector)
+        h.evaluate("el=>el.scrollIntoView({block:'center'})")
+        page.wait_for_timeout(500)
+        rect = h.bounding_box()
+        x, y = rect['x'] + rect['width']/2, rect['y'] + rect['height']/2
+        for step in range(7):
+            touch.send('Input.dispatchTouchEvent', {
+                'type': 'touchMove' if step else 'touchStart',
+                'touchPoints': [dict(x=x, y=y+delta*step/6)]})
+        touch.send('Input.dispatchTouchEvent', {
+            'type': 'touchCancel' if cancel else 'touchEnd', 'touchPoints': []})
+
+    def order(group):
+        return page.locator(f'[data-order="{group}"]').evaluate_all('els=>els.map(e=>e.dataset.key)')
+
+    home = order('home')
+    gesture('[data-key="inbox"]', -104, cancel=True)
+    assert order('home') == home
+    gesture('[data-key="inbox"]', -104)
+    assert order('home') == ['inbox', *home[:2], *home[3:]]
+    assert not page.locator('#home-inbox').is_checked()
+    gesture('[data-key="media"]', 104)
+    assert order('dash') == ['file', 'note', 'media']
+    page.locator('[data-key="media"]').press('ArrowUp')
+    assert order('dash') == ['file', 'media', 'note']
+    page.reload()
+    ready(page)
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    assert order('home')[0] == 'inbox'
+    assert order('dash') == ['file', 'media', 'note']
+
+
 def check_collection(page):
     def customize(*selectors):
         click(page, '#bSet')
@@ -275,7 +314,10 @@ def check_collection(page):
     inbox = '#list [data-f2="inbox"]'
     assert not page.locator(inbox).count()
     customize('#home-inbox', '#home-resume', '#home-loose', '#home-quick',
-              '#home-soon', '[data-home="inbox"][data-d="-1"]')
+              '#home-soon')
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    page.locator('[data-key="inbox"]').press('ArrowUp')
     page.reload()
     ready(page)
     assert page.locator('#list > *').first.get_attribute('data-f2') == 'inbox'
@@ -308,7 +350,7 @@ def check_collection(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
