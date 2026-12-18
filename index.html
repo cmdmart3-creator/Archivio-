@@ -604,6 +604,8 @@ body.t2.insec .top{justify-content:flex-start}
 .vbot .cb{width:46px;height:46px}
 .nbar .cb{width:46px;height:46px}
 .nbar{gap:6px}
+@media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}
+@media(max-width:363px){.nbar .nbedit span{display:none}.nbar .nbedit svg{display:block}.nbar{gap:4px;padding-inline:8px}.nbar .cb{width:44px;height:44px}}
 #selbar .cb{width:41px;height:41px}
 #selbar .pill{padding:0 4px}
 #selbar .grp2{gap:6px}
@@ -703,7 +705,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
-  <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
+  <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
 <!-- impostazioni -->
@@ -718,7 +720,7 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
       <div class="tgp" id="tgP" hidden>
         <div id="tgOff">
-          <p class="tgx">1. Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.<br>2. Incollalo qui sotto e scegli una password per cifrare i backup.<br>3. Apri il tuo bot e tocca <b>Avvia</b>.</p>
+          <p class="tgx">1. Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.<br>2. Incollalo qui sotto e scegli una password per cifrare i backup.<br>3. Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</p>
           <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false">
           <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password">
           <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password">
@@ -730,11 +732,11 @@ try{uiApply(uiLoad())}catch(e){}
           <p class="tgx" id="tgInfo"></p>
           <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
           <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
-          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Dopo puoi cancellare i messaggi precedenti nella chat.</p>
+          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.</p>
         </div>
       </div>
     </div>
-    <p class="fn">I dati restano solo su questo iPhone. Con Telegram il backup parte da solo a ogni apertura, cifrato; in alternativa salvalo a mano in File o su iCloud Drive.</p>
+    <p class="fn">Archivio salva i dati sul dispositivo. Se colleghi Telegram, invia copie cifrate alla chat scelta. Puoi anche salvare uno ZIP non cifrato in File o su iCloud Drive.</p>
     <div class="grp">
       <button class="row" id="bCustom"><i data-i="sliders"></i><span class="rt"><b>Personalizzazione</b><small>Colori, animazioni, griglia, cruscotto</small></span><i data-i="chev" class="chev"></i></button>
     </div>
@@ -830,11 +832,16 @@ const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-�
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
 const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' MB':(b/1073741824).toFixed(2).replace('.',',')+' GB';
-const fmtDate=t=>new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
-const dayLabel=t=>{const k=dayKey(t);if(k===dayKey(Date.now()))return 'Oggi';if(k===dayKey(Date.now()-864e5))return 'Ieri';return new Date(t).getFullYear()===new Date().getFullYear()?fmtDate(t):new Date(t).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})};
+const byTitle=new Intl.Collator('it',{numeric:true,sensitivity:'base'});
+const shortDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short'});
+const longDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const monthDate=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
+const dateText=(fmt,t)=>{const d=new Date(t);return isNaN(+d)?'Data sconosciuta':fmt.format(d)};
+const fmtDate=t=>dateText(shortDate,t);
+const dayLabel=t=>{const k=dayKey(t);if(k===dayKey(Date.now()))return 'Oggi';if(k===dayKey(Date.now()-864e5))return 'Ieri';return new Date(t).getFullYear()===new Date().getFullYear()?fmtDate(t):dateText(longDate,t)};
 const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
-const monthLabel=t=>new Date(t).toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+const monthLabel=t=>dateText(monthDate,t);
 const SEC={every:'Tutto',media:'Foto',file:'File',note:'Note',fav:'Preferiti',folders:'Cartelle'};
 const SORTS={media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
@@ -857,8 +864,26 @@ let ATTC=new Map();
 const FKEY='archivio.folders',FID=/^[\w-]{1,40}$/,FOLDERS=new Map();
 function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:{})}}
 try{for(const f of JSON.parse(localStorage.getItem(FKEY)||'[]')){const c=fClean(f);if(c)FOLDERS.set(c.id,c)}}catch(e){}
-function fSave(){try{localStorage.setItem(FKEY,JSON.stringify([...FOLDERS.values()]))}catch(e){}}
-function fPut(f){f.modAt=Date.now();FOLDERS.set(f.id,f);fSave()}
+function fSave(){
+  try{localStorage.setItem(FKEY,JSON.stringify([...FOLDERS.values()]))}
+  catch(e){return false}
+  backupChanged();return true
+}
+function fPut(f){
+  const prev=FOLDERS.get(f.id);f.modAt=Date.now();FOLDERS.set(f.id,f);
+  if(fSave())return true;
+  if(prev)FOLDERS.set(f.id,prev);else FOLDERS.delete(f.id);
+  toast('Cartella non salvata. Controlla lo spazio disponibile.');return false
+}
+window.addEventListener('storage',e=>{
+  if(e.key===FKEY){
+    try{
+      const data=JSON.parse(e.newValue||'[]').map(fClean).filter(Boolean);
+      FOLDERS.clear();for(const f of data)FOLDERS.set(f.id,f);
+      backupChanged();if(db)render()
+    }catch(_){}
+  }else if(e.key==='archivio.revision')backupChanged()
+});
 function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true,sensitivity:'base'}))}
 function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del?f:null}
 function inFolder(i,id){return i.folderId===id&&!!folderOf(i)}
@@ -878,11 +903,48 @@ function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t
 let db;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('archivio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function hookDB(d){d.onclose=()=>{if(db===d)db=null};d.onversionchange=()=>{d.close();if(db===d)db=null};return d}
-function tx1(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode),r=fn(Array.isArray(store)?t:t.objectStore(store));let out;if(r)r.onsuccess=()=>{out=r.result};t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+function tx1(store,mode,fn){return new Promise((resolve,reject)=>{
+  const t=db.transaction(store,mode);let result;
+  t.oncomplete=()=>{
+    if(mode==='readwrite'&&t.objectStoreNames.contains('items')){
+      backupChanged();LS.set('archivio.revision',uid())
+    }
+    resolve(result)
+  };
+  t.onabort=()=>reject(t.failure||t.error||new DOMException('Scrittura annullata','AbortError'));
+  try{
+    const req=fn(Array.isArray(store)?t:t.objectStore(store));
+    if(req)req.onsuccess=()=>{result=req.result}
+  }catch(e){t.failure=e;try{t.abort()}catch(_){reject(e)}}
+})}
+// Le letture e le scritture correlate devono restare nella stessa transazione.
+function onRead(req,fn){
+  req.onsuccess=()=>{try{fn(req.result)}catch(e){req.transaction.failure=e;req.transaction.abort()}}
+}
+function conflict(){return new DOMException('Elemento modificato in un’altra scheda. Riapri Archivio.','ConflictError')}
+function checkVersion(cur,prev){
+  if(!!cur!==!!prev||cur&&(cur.modAt!==prev.modAt||cur.trashedAt!==prev.trashedAt||cur.body!==prev.body))throw conflict()
+}
+const nextStamp=it=>Math.max(Date.now(),(Number(it?.modAt)||0)+1);
+const backupSnapshot=async()=>(await tx('items','readonly',s=>s.getAll())).filter(i=>!i.deletedAt&&live(i));
 let DBP=null;
 async function tx(store,mode,fn){for(let k=0;;k++){if(!db){DBP=DBP||openDB().then(hookDB).finally(()=>{DBP=null});db=await DBP}try{return await tx1(store,mode,fn)}catch(e){if(k||!e||e.name!=='InvalidStateError')throw e;db=null}}}
-const put=(st,v,k)=>{if(st==='items'&&v&&v.id){v.modAt=Date.now();const m=items.get(v.id);if(m&&m!==v)m.modAt=v.modAt}return tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k))};
-const putRaw=(st,v)=>tx(st,'readwrite',s=>s.put(v));   // importazione: conserva l'ora del backup
+async function put(st,v,k){
+  if(st!=='items')return tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k));
+  const prev=items.get(v.id);
+  await tx(st,'readwrite',s=>{
+    onRead(s.get(v.id),cur=>{
+      checkVersion(cur,prev);
+      v.modAt=nextStamp(cur);
+      // Conserva l'indicizzazione completata mentre era aperto l'editor.
+      if(cur)for(const field of ['text','ocr','exif','exv','takenAt','pdfIndex']){
+        if(cur[field]!==undefined&&v[field]===prev[field])v[field]=cur[field]
+      }
+      s.put(v)
+    })
+  });
+  return v.id
+}
 const get=(st,k)=>tx(st,'readonly',s=>s.get(k));
 
 const items=new Map(),thumbs=new Map();
@@ -890,17 +952,24 @@ let filter='all',PREVF='all';
 
 (async()=>{
   try{db=hookDB(await openDB())}catch(e){$('#list').innerHTML='<p class="empty"><b>Memoria non disponibile</b>Apri l\'app in Safari, non in una finestra privata.</p>';return}
-  const stale=[],old=Date.now()-TRASH_DAYS*864e5;(await tx('items','readonly',s=>s.getAll())).forEach(i=>{if(i.deletedAt||(i.trashedAt&&i.trashedAt<old))stale.push(i.id);else items.set(i.id,i)});if(stale.length)purge(stale).catch(()=>{});
-  const keys=await tx('thumbs','readonly',s=>s.getAllKeys()),vals=await tx('thumbs','readonly',s=>s.getAll());
-  keys.forEach((k,i)=>{if(vals[i])thumbs.set(k,URL.createObjectURL(vals[i]))});
-  setTimeout(async()=>{try{const bk=await tx('blobs','readonly',s=>s.getAllKeys()),orph=[...new Set([...bk,...keys])].filter(k=>typeof k==='string'&&!k.startsWith('__')&&!items.has(k)&&!PEND.length&&!NP.length);if(orph.length)await tx(['blobs','thumbs'],'readwrite',t=>{orph.forEach(k=>{t.objectStore('blobs').delete(k);t.objectStore('thumbs').delete(k)})});if(!IMPORTING)await clearChunks()}catch(e){}},6000);
+  const stale=[],old=Date.now()-TRASH_DAYS*864e5;(await tx('items','readonly',s=>s.getAll())).forEach(i=>{if(i.deletedAt||(i.trashedAt&&i.trashedAt<old))stale.push(i);else items.set(i.id,i)});if(stale.length)purge(stale.map(i=>i.id),new Map(stale.map(i=>[i.id,i]))).catch(()=>{});
+  // Chiavi e anteprime nella stessa transazione. Una mappa locale non prova che un file sia orfano.
+  await tx('thumbs','readonly',s=>{
+    const keys=s.getAllKeys();
+    onRead(s.getAll(),values=>{
+      keys.result.forEach((id,k)=>{
+        if(items.has(id)&&values[k] instanceof Blob)thumbs.set(id,URL.createObjectURL(values[k]))
+      })
+    })
+  });
+  setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
   checkDue(true);render();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=63;
+const VERSION=64;
 let pendingReload=false;
-const busy=()=>!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
+const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
 setInterval(maybeReload,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')return;if(!$('#note').hidden)saveNote();if(pendingReload&&!busy())location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){
@@ -996,7 +1065,7 @@ function sectionView(all){
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
   const list=v==='fav'?favItems():all.filter(i=>(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
   if(!list.length){ORDER.list=[];return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':(fid?'<b>Cartella vuota</b>Tieni premuto un elemento, selezionalo<br>e tocca l\'icona cartella per spostarlo qui.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.'))+'</p>'}
-  const coll=(a,b)=>itemTitle(a).localeCompare(itemTitle(b),'it',{numeric:true,sensitivity:'base'}),byDate=(a,b)=>dateOf(b)-dateOf(a);
+  const coll=(a,b)=>byTitle.compare(itemTitle(a),itemTitle(b)),byDate=(a,b)=>dateOf(b)-dateOf(a);
   const TYPES=['Foto','Video','PDF','Testo','File','Note'],typ=i=>i.kind==='note'?'Note':KN[i.kind]||'File';
   list.sort(by==='name'?coll:by==='size'?(a,b)=>(b.size||0)-(a.size||0)||byDate(a,b):by==='type'?(a,b)=>TYPES.indexOf(typ(a))-TYPES.indexOf(typ(b))||byDate(a,b):byDate);
   if(rev)list.reverse();
@@ -1035,7 +1104,7 @@ function render0(){
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
   if(CAL){ORDER.list=[];$('#list').innerHTML=calView();return}
-  const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&!i.note&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
+  const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
   if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui '+TRASH_DAYS+' giorni,<br>poi spariscono per sempre.</p>';return}
   if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
   if(!ARCH&&!TRASH){
@@ -1071,12 +1140,34 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- archivio e swipe ---------- */
+async function changeItems(ids,edit){
+  const changes=[];
+  await tx('items','readwrite',s=>{
+    for(const id of new Set(ids))onRead(s.get(id),cur=>{
+      if(!cur)throw conflict();
+      const next={...cur};
+      if(!edit(next))return;
+      next.modAt=nextStamp(cur);s.put(next);changes.push(next)
+    })
+  });
+  for(const it of changes)items.set(it.id,it);
+  return changes
+}
 async function toggleArchive(ids,to){
-  const changed=[];
-  try{for(const id of ids){const it=items.get(id);if(!it)continue;const v=to===undefined?!it.archived:to;if(!!it.archived===v)continue;await put('items',{...it,archived:v});it.archived=v;changed.push(it)}}
-  catch(e){render();toast('Non riesco a salvare: riprova');return}
-  render();if(!changed.length)return;const n=changed.length,arc=changed[0].archived;
-  toast(n>1?n+' elementi '+(arc?'archiviati':'ripristinati'):(arc?'Archiviato':'Ripristinato'),async()=>{try{for(const it of changed){await put('items',{...it,archived:!arc});it.archived=!arc}}catch(e){toast('Non riesco a salvare: riprova')}showBack(changed)});
+  const before=new Map();
+  try{
+    const changed=await changeItems(ids,it=>{
+      const v=to===undefined?!it.archived:to;
+      if(!!it.archived===v)return false;
+      before.set(it.id,!!it.archived);it.archived=v;return true
+    });
+    render();if(!changed.length)return;
+    const n=changed.length,arc=changed[0].archived;
+    toast(n>1?n+' elementi '+(arc?'archiviati':'ripristinati'):(arc?'Archiviato':'Ripristinato'),async()=>{
+      try{showBack(await changeItems(before.keys(),it=>{it.archived=before.get(it.id);return true}))}
+      catch(e){toast('Annullamento non riuscito')}
+    })
+  }catch(e){render();toast('Non riesco a salvare. Riapri Archivio e riprova.')}
 }
 $('#bArc').addEventListener('click',()=>{if(CAL){CAL=false;ARCH=true}else if(TRASH)TRASH=false;else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
 let SW=null,SWO=null,SWEND=0;const REV=92;
@@ -1125,7 +1216,12 @@ document.getElementById('list').addEventListener('touchmove',e=>{if(SW&&SW.on)e.
 async function setFav(ids){ // se sono già tutti preferiti li toglie, altrimenti li aggiunge
   const list=ids.map(id=>items.get(id)).filter(Boolean);if(!list.length)return;
   const on=!list.every(i=>i.fav),now=Date.now();let n=0;
-  try{for(const it of list){if(!!it.fav===on)continue;const c={...it};if(on)c.fav=now;else delete c.fav;await put('items',c);if(on)it.fav=now;else delete it.fav;n++}}
+  try{
+    const changed=await changeItems(ids,it=>{
+      if(!!it.fav===on)return false;
+      if(on)it.fav=now;else delete it.fav;return true
+    });n=changed.length
+  }
   catch(e){render();toast('Non riesco a salvare: riprova');return}
   render();syncRemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
 }
@@ -1136,6 +1232,11 @@ $('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.len
 /* ---------- selezione multipla ---------- */
 let lp=null,suppressClick=false;
 const listEl=$('#list');
+listEl.addEventListener('keydown',e=>{
+  const row=e.target.closest('[data-id],[data-note]');
+  if(!row||e.key!==' '||SEL.on)return;
+  e.preventDefault();startSel(row.dataset.id||row.dataset.note);$('#sAll').focus()
+});
 listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest('[data-id],[data-note]');if(!t||SEL.on)return;const id=t.dataset.id||t.dataset.note;if(lp)clearTimeout(lp.t);lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;suppressClick=true;startSel(id)},450)}});
 listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
@@ -1149,7 +1250,11 @@ function toggleSel(id){
   els.forEach(el=>{el.classList.toggle('sel',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
 }
 $('#sCancel').addEventListener('click',endSel);
-$('#sAll').addEventListener('click',()=>{const all=ORDER.list.every(id=>SEL.ids.has(id));SEL.ids=new Set(all?[]:ORDER.list);selCount();render()});
+$('#sAll').addEventListener('click',()=>{
+  const home=filter==='all'&&!ARCH&&!TRASH&&!CAL;
+  const ids=home?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
+  SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();render()
+});
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();if(TRASH)await restoreItems(ids);else await toggleArchive(ids,to)});
 $('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}endSel();await removeItems(ids)});
 $('#sShare').addEventListener('click',async()=>{
@@ -1203,12 +1308,72 @@ function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'
 let pdfP=null;
 function pdfjs(){if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{const L=window.pdfjsLib;if(!L)return rej(new Error('pdf'));L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(L)};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
-async function pdfInfo(blob){const L=await pdfjs();const doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;try{const pg=await doc.getPage(1);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:Math.min(2,360/Math.max(v1.width,v1.height))});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;let text='';for(let i=1;i<=Math.min(30,doc.numPages);i++){const p=await doc.getPage(i);const tc=await p.getTextContent();text+=tc.items.map(o=>o.str).join(' ')+' ';if(text.length>60000)break}return{canvas:c,text:text.replace(/\s+/g,' ').slice(0,60000)}}finally{doc.destroy()}}
+// Limita la lettura, anche se il file originale supera la memoria disponibile.
+async function textPreview(blob,limit){
+  const dec=new TextDecoder(),step=65536;
+  let str='',pos=0;
+  while(pos<blob.size&&str.length<=limit){
+    const end=Math.min(pos+step,blob.size);
+    str+=dec.decode(await blob.slice(pos,end).arrayBuffer(),{stream:end<blob.size});
+    pos=end;
+  }
+  let text=str.slice(0,limit);
+  if(/[\uD800-\uDBFF]$/.test(text))text=text.slice(0,-1);
+  return {text,partial:str.length>limit};
+}
+async function pdfInfo(blob){
+  const L=await withTimeout(pdfjs(),15000);
+  const task=L.getDocument({data:new Uint8Array(await blob.arrayBuffer())});
+  let canvas=null;
+  try{
+    return await withTimeout((async()=>{
+      const doc=await task.promise;
+      let text='',partial=false;
+      for(let n=1;n<=doc.numPages;n++){
+        const pg=await doc.getPage(n);
+        if(n===1){
+          const v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,360/Math.max(v.width,v.height))});
+          canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
+          await pg.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+        }
+        const tc=await pg.getTextContent();
+        text+=(tc.items.map(o=>o.str).join(' ')+' ').replace(/\s+/g,' ');
+        pg.cleanup();
+        if(text.length>60000){partial=true;break}
+      }
+      return {canvas,text:text.slice(0,60000),partial};
+    })(),25000);
+  }catch(e){dropVis(canvas);throw e}
+  finally{task.destroy().catch(()=>{})}
+}
+async function publishFile(it,f,thumb){
+  it.modAt=Date.now();let parentStamp;
+  await tx(['items','blobs','thumbs'],'readwrite',t=>{
+    const records=t.objectStore('items');
+    const write=()=>{
+      records.add(it);
+      t.objectStore('blobs').add(f,it.id);
+      if(thumb)t.objectStore('thumbs').put(thumb,it.id);
+    };
+    if(!it.note){write();return}
+    onRead(records.get(it.note),parent=>{
+      if(!parent||parent.trashedAt)throw conflict();
+      if(parent.rem?.solo){
+        checkVersion(parent,items.get(it.note));
+        delete parent.rem.solo;
+        parentStamp=parent.modAt=nextStamp(parent);records.put(parent)
+      }
+      write()
+    })
+  });
+  const parent=items.get(it.note);
+  if(parentStamp&&parent?.rem){delete parent.rem.solo;parent.modAt=parentStamp}
+}
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const NP=[];   // allegati in caricamento
 async function addFiles(list,nid){
-  const arr=[...list];if(!arr.length||!db)return;
+  const arr=[...list];if(!arr.length)return;
   if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
   const base=Date.now();
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
@@ -1218,22 +1383,27 @@ async function addFiles(list,nid){
     const pe=pend[n];n++;
     toast(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…',null,0);tprog((n-1)/arr.length);
     const id=uid(),kind=pe.kind;
-    const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:'',...(nid?{}:fNew())};if(nid){it.note=nid;const par=items.get(nid);if(par&&par.trashedAt)it.trashedAt=par.trashedAt}
-    setPend(pe,.18);
-    try{await put('blobs',f,id)}catch(e){err='Spazio esaurito: '+(ok?'aggiunti '+ok+' file, ':'')+'gli altri non sono stati salvati';break}
+    const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
+    if(nid)it.note=nid;
+    else if(pe.folderId)it.folderId=pe.folderId;
     setPend(pe,.55);tprog((n-.5)/arr.length);
     if(kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}
     let vis=null;
     try{
       if(kind==='image')vis=await decode(f);
       else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
-      else if(kind==='pdf'){const p=await withTimeout(pdfInfo(f),25000);vis=p.canvas;it.text=p.text}
-      else if(kind==='text')it.text=(await f.text()).slice(0,60000);
-    }catch(e){}
+      else if(kind==='pdf'){
+        const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
+      }
+      else if(kind==='text'){const p=await textPreview(f,60000);it.text=p.text;it.textPartial=p.partial}
+    }catch(e){if(kind==='pdf')it.pdfIndex='pending'}
     setPend(pe,.85);
-    if(vis){try{const tb=await toJpeg(vis,360);await put('thumbs',tb,id);thumbs.set(id,URL.createObjectURL(tb))}catch(e){}dropVis(vis)}
-    try{await put('items',it)}catch(e){try{await tx(['blobs','thumbs'],'readwrite',t=>{t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id)})}catch(_){}err='Non riesco a salvare '+it.name;break}
+    let tb=null;
+    if(vis){try{tb=await toJpeg(vis,360)}catch(e){}finally{dropVis(vis)}}
+    try{await publishFile(it,f,tb)}
+    catch(e){err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+'. Verifica lo spazio e la destinazione.';break}
     items.set(id,it);ok++;
+    if(tb)thumbs.set(id,URL.createObjectURL(tb));
     NEW.add(id);
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
     PEND.splice(PEND.indexOf(pe),1);
@@ -1268,18 +1438,88 @@ async function loadViewer(id){
   if(it.kind==='image'){vb.classList.add('pic');const im=new Image();im.alt=it.name;im.draggable=false;im.src=vURL;vb.append(im)}
   else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
   else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq)}
-  else if(it.kind==='text'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';const pre=document.createElement('pre');pre.textContent=(await blob.text()).slice(0,300000);d.append(pre);vb.append(d)}
+  else if(it.kind==='text'){
+    vb.classList.add('doc');
+    const seq=vSeq,d=document.createElement('div'),pre=document.createElement('pre');d.className='vdoc';
+    try{
+      const p=await textPreview(blob,300000);if(seq!==vSeq)return false;
+      pre.textContent=p.text;
+      if(p.partial)$('#vInfo').textContent+=' · Anteprima parziale';
+      if(it.textPartial)$('#vInfo').textContent+=' · Ricerca nei primi 60.000 caratteri';
+    }catch(e){if(seq!==vSeq)return false;pre.textContent='Anteprima non disponibile'}
+    d.append(pre);vb.append(d);
+  }
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
   return true;
 }
+let pdfObserver=null;
 async function showPdf(blob,b,seq){
-  try{const L=await withTimeout(pdfjs(),15000);const doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
+  const fail=()=>{
+    if(vSeq!==seq)return;
+    pdfFree();zReset();vb.querySelectorAll('canvas').forEach(dropVis);vb.innerHTML='';vb.classList.add('ifr');
+    const f=document.createElement('iframe');f.src=vURL;f.title='PDF';vb.append(f);
+  };
+  const status=items.get(vId).pdfIndex;
+  if(status!=='done')$('#vInfo').textContent+=status==='partial'?' · Ricerca nei primi 60.000 caratteri':' · Indicizzazione in attesa';
+  try{
+    const L=await withTimeout(pdfjs(),15000);
+    const doc=await L.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;
     if(vSeq!==seq){doc.destroy();return}
-    vPdf=doc;const w=Math.min(900,vb.clientWidth-20)*(window.devicePixelRatio||1);
-    for(let n=1;n<=Math.min(doc.numPages,80);n++){if(vSeq!==seq)return;const pg=await doc.getPage(n);const v1=pg.getViewport({scale:1});const vp=pg.getViewport({scale:w/v1.width});const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c._n=n;c._bw=w;b.append(c);await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
-  }catch(e){if(vSeq!==seq)return;pdfFree();zReset();vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';vb.classList.add('ifr');const f=document.createElement('iframe');f.src=vURL;f.title='PDF';vb.append(f)}
+    vPdf=doc;
+    const first=(await doc.getPage(1)).getViewport({scale:1});
+    if(vSeq!==seq)return;
+    const pending=new Set();
+    let painting=false;
+    const release=c=>{c.width=c.height=0;c._hi=0};
+    // Mantiene l'ingombro delle pagine, liberando i pixel fuori dalla zona visibile.
+    async function paint(){
+      if(painting)return;
+      painting=true;
+      try{
+        while(pending.size&&seq===vSeq&&doc===vPdf){
+          const c=pending.values().next().value;pending.delete(c);
+          const pg=await doc.getPage(c._n);
+          if(seq!==vSeq||doc!==vPdf)return;
+          if(!c._near)continue;
+          const v=pg.getViewport({scale:1});
+          c.style.aspectRatio=v.width+' / '+v.height;
+          const w=(c.clientWidth||Math.min(900,vb.clientWidth-20))*(window.devicePixelRatio||1);
+          const scale=Math.min(w/v.width,4096/Math.max(v.width,v.height),Math.sqrt(4e6/(v.width*v.height)));
+          const vp=pg.getViewport({scale});
+          c._bw=vp.width;c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+          c._drawing=true;
+          try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
+          finally{c._drawing=false;pg.cleanup()}
+          if(!c._near)release(c);
+        }
+        if(seq===vSeq&&doc===vPdf&&Z.s>=1.3&&!vb.classList.contains('zg'))zHi();
+      }catch(e){if(doc===vPdf)fail()}
+      finally{painting=false}
+    }
+    pdfObserver=new IntersectionObserver(entries=>{
+      if(doc!==vPdf||vSeq!==seq)return;
+      for(const entry of entries){
+        const c=entry.target;c._near=entry.isIntersecting;
+        if(c._near){if(!c.width)pending.add(c)}
+        else{pending.delete(c);if(!c._drawing)release(c)}
+      }
+      if(pending.size)paint();
+    },{root:vb,rootMargin:'500px 0px'});
+    const frag=document.createDocumentFragment();
+    for(let n=1;n<=doc.numPages;n++){
+      const c=document.createElement('canvas');c.width=c.height=0;c._n=n;
+      c.style.aspectRatio=first.width+' / '+first.height;
+      c.setAttribute('aria-label','Pagina '+n+' di '+doc.numPages);
+      frag.append(c);pdfObserver.observe(c);
+    }
+    b.append(frag);
+  }catch(e){fail()}
 }
-function pdfFree(){hrTok++;if(vPdf){try{vPdf.destroy()}catch(_){}vPdf=null}}
+function pdfFree(){
+  hrTok++;
+  if(pdfObserver){pdfObserver.disconnect();pdfObserver=null}
+  if(vPdf){try{vPdf.destroy()}catch(_){}vPdf=null}
+}
 function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
 function teardownViewer(){vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();updOv()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
@@ -1316,16 +1556,16 @@ function zIdle(){vb.classList.remove('zg');const el=zEl();if(!el)return;
   else zHi()}
 function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
 function toggleZoom(x,y){if(!zEl())return;if(Z.s>1.01){zoomTo(1,x,y);return}zBegin();zoomTo(2.5,x,y)}
-/* PDF: ridisegna le pagine visibili a risoluzione maggiore (max 4096px sul lato lungo, 16M pixel) e libera memoria quando si torna a 1x */
+/* PDF: ridisegna le pagine visibili a risoluzione maggiore (max 4096px sul lato lungo, 8M pixel) e libera memoria quando si torna a 1x */
 async function pdfRender(c,tw,seq,tok){const pg=await vPdf.getPage(c._n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:tw/v1.width});
   const o=document.createElement('canvas');o.width=Math.ceil(vp.width);o.height=Math.ceil(vp.height);
   try{await pg.render({canvasContext:o.getContext('2d'),viewport:vp}).promise;
-    if(vSeq!==seq||hrTok!==tok)return false;
+    if(vSeq!==seq||hrTok!==tok||!c._near)return false;
     c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);return true}
   finally{o.width=o.height=0}}
 async function zHi(){if(!vPdf||Z.s<1.3)return;const seq=vSeq,tok=++hrTok,vr=vb.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   for(const c of [...vb.querySelectorAll('.vdoc canvas')]){
-    if(vSeq!==seq||hrTok!==tok)return;const r=c.getBoundingClientRect();if(r.bottom<vr.top-60||r.top>vr.bottom+60){if(c._hi){try{if(await pdfRender(c,c._bw,seq,tok))c._hi=0}catch(e){return}}continue}
+    if(vSeq!==seq||hrTok!==tok)return;if(!c._near||c._drawing||!c.width)continue;const r=c.getBoundingClientRect();if(r.bottom<vr.top-60||r.top>vr.bottom+60){if(c._hi){try{if(await pdfRender(c,c._bw,seq,tok))c._hi=0}catch(e){return}}continue}
     let tw=c.clientWidth*Z.s*dpr;const th=tw*c.height/c.width;tw*=Math.min(1,4096/Math.max(tw,th),Math.sqrt(8e6/(tw*th)));
     if(tw<=c.width*1.05)continue;
     try{if(await pdfRender(c,tw,seq,tok))c._hi=1}catch(e){return}}}
@@ -1425,31 +1665,59 @@ async function shareBlob(blob,name,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
 }
 /* Cestino: "Elimina" sposta l'elemento nel cestino (resta 30 giorni); solo dal cestino si elimina per sempre. */
-const PURGING=new Set();
-async function purge(ids){ids.forEach(id=>PURGING.add(id));try{
-  await tx(['items','blobs','thumbs'],'readwrite',t=>{for(const id of ids){t.objectStore('items').delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id)}});
+async function purge(ids,expected=items){
+  const targets=new Set(ids);
+  await tx(['items','blobs','thumbs'],'readwrite',t=>{
+    const s=t.objectStore('items');
+    onRead(s.getAll(),all=>{
+      const current=new Map(all.map(it=>[it.id,it]));
+      for(const it of all)if(it.note&&targets.has(it.note)&&!targets.has(it.id))throw conflict();
+      for(const id of ids){
+        checkVersion(current.get(id),expected.get(id));
+        s.delete(id);t.objectStore('blobs').delete(id);t.objectStore('thumbs').delete(id)
+      }
+    })
+  });
   for(const id of ids){items.delete(id);const u=thumbs.get(id);if(u){URL.revokeObjectURL(u);thumbs.delete(id)}}
-}finally{ids.forEach(id=>PURGING.delete(id))}}
+}
 function showBack(list){ // animazione di ricomparsa
   list.forEach(i=>NEW.add(i.id));render();
   const el=list.length&&document.querySelector('[data-id="'+list[0].id+'"],[data-note="'+list[0].id+'"]');
   if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:'smooth'})}
   setTimeout(()=>list.forEach(i=>NEW.delete(i.id)),900);
 }
+async function changeTrash(ids,remove){
+  const selected=new Set(ids),changed=[],at=Date.now();
+  await tx('items','readwrite',s=>{
+    onRead(s.getAll(),rows=>{
+      const current=new Map(rows.map(i=>[i.id,i]));
+      for(const id of selected)checkVersion(current.get(id),items.get(id));
+      for(const it of rows){
+        const parent=it.note&&current.get(it.note);
+        const child=parent&&selected.has(parent.id)&&(remove||parent.trashedAt===it.trashedAt);
+        if(!selected.has(it.id)&&!child)continue;
+        if(!!it.trashedAt===remove)continue;
+        if(!remove&&it.note&&(!parent||parent.trashedAt&&!selected.has(parent.id)))delete it.note;
+        if(remove)it.trashedAt=at;else delete it.trashedAt;
+        it.modAt=nextStamp(it);s.put(it);changed.push(it)
+      }
+    })
+  });
+  for(const it of changed)items.set(it.id,it);
+  return changed
+}
 async function removeItems(ids){
-  ids=[...new Set(ids.flatMap(id=>{const it=items.get(id);return it&&it.kind==='note'?[id,...attOf(id).map(a=>a.id)]:[id]}))];
-  const gone=[],now=Date.now();
-  try{for(const id of ids){const it=items.get(id);if(!it||it.trashedAt)continue;await put('items',{...it,trashedAt:now});it.trashedAt=now;gone.push(it)}}
-  catch(e){render();toast('Non riesco a eliminare: riprova');return}
+  let gone;
+  try{gone=await changeTrash(ids,true)}
+  catch(e){render();toast('Nessun elemento eliminato. Riapri Archivio e riprova.');return}
   render();if(!gone.length)return;
   const vis=gone.filter(i=>!i.note||!gone.some(n=>n.id===i.note));
   toast(vis.length>1?vis.length+' elementi nel cestino':(vis[0].kind==='note'?'Nota nel cestino':'Spostato nel cestino'),()=>restoreItems(gone.map(i=>i.id),true));
 }
 async function restoreItems(ids,quiet){
-  ids=[...new Set(ids.flatMap(id=>{const it=items.get(id);return it&&it.kind==='note'?[id,...[...items.values()].filter(a=>a.note===id&&a.trashedAt&&a.trashedAt===it.trashedAt).map(a=>a.id)]:[id]}))];
-  const back=[];
-  try{for(const id of ids){const it=items.get(id);if(!it||!it.trashedAt)continue;const c={...it};delete c.trashedAt;await put('items',c);delete it.trashedAt;back.push(it)}}
-  catch(e){toast('Ripristino non riuscito')}
+  let back;
+  try{back=await changeTrash(ids,false)}
+  catch(e){toast('Ripristino non riuscito');return}
   if(!back.length){render();return}
   showBack(back);
   if(!quiet)toast(back.length>1?back.length+' elementi ripristinati':'Ripristinato',()=>removeItems(back.map(i=>i.id)));
@@ -1510,8 +1778,10 @@ let OCR={on:false,w:null};
 function ocrStatus(msg){
   const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
-  const im=liveItems().filter(i=>i.kind==='image'),done=im.filter(i=>i.ocr).length,found=im.filter(i=>i.text).length;
-  el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto':'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
+  const im=liveItems().filter(i=>i.kind==='image');
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr===-1).length;
+  const found=im.filter(i=>i.text).length;
+  el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto'+(failed?' · '+failed+' non lette. Spegni e riattiva per riprovare.':''):'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
 }
 function fitCanvas(v,max){const w=v.width||v.naturalWidth,h=v.height||v.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
 function ocrWords(d){
@@ -1519,31 +1789,64 @@ function ocrWords(d){
   for(const b of d.blocks||[])for(const pa of b.paragraphs||[])for(const l of pa.lines||[]){const w=(l.words||[]).filter(x=>x.confidence>=60&&/[\p{L}\p{N}]{2,}/u.test(x.text)).map(x=>x.text);if(w.length)out.push(w.join(' '))}
   const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
 }
-const idle=()=>!document.hidden&&!PEND.length&&!!db;
+const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!!db;
 let BG=false;
+// Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
+async function updateIndex(it,fields){
+  let updated;
+  await tx('items','readwrite',store=>{
+    const req=store.get(it.id);
+    req.onsuccess=()=>{
+      const record=req.result;
+      if(!record||record.trashedAt||record.kind!==it.kind)return;
+      updated={...record,...fields};store.put(updated);
+    };
+  });
+  if(updated&&items.has(it.id))items.set(it.id,updated);
+}
+window.addEventListener('online',()=>setTimeout(bgPump,500));
 async function bgPump(){
   if(BG||!db)return;BG=true;
   try{
     // 1. dati di scatto delle foto già presenti (veloce)
     let moved=false;
-    for(;;){
-      if(!idle())break;const it=[...items.values()].find(i=>i.kind==='image'&&!i.exv&&!i.trashedAt);if(!it)break;
+    for(const it of items.values()){
+      if(!idle())break;
+      if(it.kind!=='image'||it.exv||it.trashedAt)continue;
       let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
-      const cur=items.get(it.id);if(!cur||cur.trashedAt||PURGING.has(it.id))continue;const up={...cur,exv:1};if(r.exif)up.exif=r.exif;if(r.takenAt)up.takenAt=r.takenAt;
-      try{await putRaw('items',up)}catch(e){break}items.set(up.id,up);if(up.takenAt)moved=true;
+      const fields={exv:1};if(r.exif)fields.exif=r.exif;if(r.takenAt)fields.takenAt=r.takenAt;
+      try{await updateIndex(it,fields)}catch(e){break}if(r.takenAt)moved=true;
     }
     if(moved&&!SEL.on)render();
-    // 2. testo nelle foto (lento: una foto alla volta)
+    // Un solo tentativo per documento a ogni passaggio. Include i PDF delle versioni precedenti.
+    for(const it of items.values()){
+      if(!idle())break;
+      if(it.kind!=='pdf'||it.trashedAt||it.pdfIndex==='done'||it.pdfIndex==='partial')continue;
+      try{
+        const blob=await get('blobs',it.id);if(!blob)continue;
+        const p=await pdfInfo(blob);dropVis(p.canvas);
+        await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
+      }catch(e){if(!navigator.onLine||!pdfP)break}
+    }
+    // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
     if(ocrOn()){
       OCR.on=true;ocrStatus();
       try{
-        for(;;){
-          if(!idle()||!ocrOn())break;const it=[...items.values()].find(i=>i.kind==='image'&&!i.ocr&&!i.trashedAt);if(!it)break;
+        for(const it of items.values()){
+          if(!idle()||!ocrOn())break;
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&it.ocr!==-1))continue;
           if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib();OCR.w=await withTimeout(T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}}),120000)}
-          let text='',ok=true;
-          try{const b=await get('blobs',it.id);if(b){const v=await decode(b);const c=fitCanvas(v,1800);dropVis(v);const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);text=ocrWords(r.data||{});c.width=c.height=0}}catch(e){ok=false}
-          const cur=items.get(it.id);if(!cur||cur.trashedAt||PURGING.has(it.id))continue;const up={...cur,ocr:ok?1:-1};if(text)up.text=text;
-          try{await putRaw('items',up)}catch(e){break}items.set(up.id,up);ocrStatus();
+          let v,c,fields;
+          try{
+            const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
+            v=await decode(b);c=fitCanvas(v,1800);
+            const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
+            fields={ocr:1,text:ocrWords(r.data||{})};
+          }catch(e){
+            fields={ocr:-1};
+            if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
+          }finally{dropVis(v);dropVis(c)}
+          try{await updateIndex(it,fields)}catch(e){break}ocrStatus();
           await new Promise(r=>setTimeout(r,120));
         }
       }catch(e){/* lettura non disponibile (offline?): riprova alla prossima apertura */}
@@ -1551,21 +1854,26 @@ async function bgPump(){
     }
   }finally{BG=false}
 }
-
 /* ---------- calendario e promemoria ---------- */
 $('#bCal').addEventListener('click',()=>{CAL=!CAL;if(CAL){TRASH=false;ARCH=false;const d=new Date();CALM=new Date(d.getFullYear(),d.getMonth(),1);CALD=dayKey(+d)}if(SEL.on)endSel();render();window.scrollTo({top:0})});
 document.addEventListener('click',async e=>{
-  const c=e.target.closest('[data-cal]');if(c){CALM=new Date(CALM.getFullYear(),CALM.getMonth()+(+c.dataset.cal),1);render();return}
+  const c=e.target.closest('[data-cal]');if(c){
+    CALM=new Date(CALM.getFullYear(),CALM.getMonth()+(+c.dataset.cal),1);
+    const last=new Date(CALM.getFullYear(),CALM.getMonth()+1,0).getDate();
+    CALD=dayKey(+new Date(CALM.getFullYear(),CALM.getMonth(),Math.min(CALD%100||1,last)));
+    render();return
+  }
   const d=e.target.closest('[data-day]');if(d){CALD=+d.dataset.day;render();return}
   if((e.target.closest('[data-rdone],[data-ropen],[data-redit]'))&&Date.now()-SWEND<400)return;
   const k=e.target.closest('[data-rdone]');if(k){
     const id=k.dataset.rdone,it=items.get(id);if(!it||!it.rem)return;const done=!it.rem.done,up={...it,rem:{...it.rem,done}};
+    if(done)up.rem.finishAt=Date.now()+3000;else delete up.rem.finishAt;
     try{await put('items',up);items.set(id,up)}catch(err){toast('Non riesco a salvare: riprova');return}
     clearTimeout(DONE_T.get(id));DONE_T.delete(id);
     if(done){
       // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
       document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.setAttribute('aria-label','Segna da fare')});
-      DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));
+      scheduleDone(up);
       toast('Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
     }else render();
     return}
@@ -1573,26 +1881,50 @@ document.addEventListener('click',async e=>{
   const r=e.target.closest('[data-redit]');if(r){editRem(r.dataset.redit);return}
 });
 const DONE_T=new Map(),ARCHIVING=new Set();
-async function undoDone(id){clearTimeout(DONE_T.get(id));DONE_T.delete(id);const it=items.get(id);if(!it||!it.rem)return;const up={...it,rem:{...it.rem,done:false}};try{await put('items',up);items.set(id,up)}catch(e){}render()}
+function scheduleDone(i){
+  if(DONE_T.has(i.id)||ARCHIVING.has(i.id))return;
+  const delay=Math.max(0,Math.min(3000,(Number(i.rem.finishAt)||0)-Date.now()));
+  DONE_T.set(i.id,setTimeout(()=>archiveRem(i.id),delay));
+}
+function resumeDone(){
+  for(const i of remItems())if(i.rem.done)scheduleDone(i)
+}
+async function undoDone(id){
+  clearTimeout(DONE_T.get(id));DONE_T.delete(id);
+  const it=items.get(id);if(!it||!it.rem)return;
+  const up={...it,rem:{...it.rem,done:false}};delete up.rem.finishAt;
+  try{await put('items',up);items.set(id,up)}catch(e){toast('Non riesco ad annullare: riprova')}
+  render()
+}
 async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
-  const it=items.get(id);if(!it||!it.rem||!it.rem.done){DONE_T.delete(id);return}
+  const it=items.get(id);if(!it||!it.rem||it.trashedAt||!it.rem.done){DONE_T.delete(id);return}
   ARCHIVING.add(id);document.querySelectorAll('[data-sw="'+CSS.escape(id)+'"].rsw').forEach(w=>w.classList.add('gone'));
   await new Promise(r=>setTimeout(r,340));DONE_T.delete(id);ARCHIVING.delete(id);
-  const cur=items.get(id);if(!cur||!cur.rem||!cur.rem.done){render();return}
-  deleteRem(id,'done');
+  const cur=items.get(id);if(!cur||!cur.rem||cur.trashedAt||!cur.rem.done){render();return}
+  if(cur.rem.finishAt>Date.now()){scheduleDone(cur);return}
+  // Non rimuovere una nota mentre l'utente ne modifica il contenuto.
+  if(nId===id||RD?.id===id){DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));return}
+  await deleteRem(id,'done');
 }
-// elimina il promemoria: quello creato da solo sparisce del tutto; quello su un file o una nota lascia l'elemento com'era
+// Anche per i vecchi promemoria autonomi conserviamo note modificate e allegati.
 async function deleteRem(id,why){
-  const it=items.get(id);if(!it||!it.rem)return;clearTimeout(DONE_T.get(id));DONE_T.delete(id);
-  const solo=it.rem.solo&&it.kind==='note';
-  try{
-    if(solo&&!attOf(id).length)await purge([id]);
-    else if(solo){const up={...it,trashedAt:Date.now()};delete up.rem;await put('items',up);items.set(id,up)}
-    else{const up={...it};delete up.rem;await put('items',up);items.set(id,up)}
-  }catch(e){toast('Non riesco a eliminare: riprova');render();return}
+  const it=items.get(id);if(!it||!it.rem||it.trashedAt)return;
+  clearTimeout(DONE_T.get(id));DONE_T.delete(id);
+  const solo=it.rem.solo&&it.kind==='note'&&!(it.updatedAt>it.addedAt)
+    &&!NP.some(p=>p.note===id)&&![...items.values()].some(a=>a.note===id);
+  const up={...it};delete up.rem;
+  if(solo)up.trashedAt=Date.now();
+  try{await put('items',up);items.set(id,up)}
+  catch(e){toast('Non riesco a eliminare: riprova');render();return}
   render();syncRemBtns();
-  const back={...it,rem:{...it.rem,done:false}};
-  toast(why==='done'?'Promemoria completato':'Promemoria eliminato',async()=>{try{await put('items',back);items.set(id,back)}catch(e){toast('Ripristino non riuscito')}NEW.add(id);render();setTimeout(()=>NEW.delete(id),900);syncRemBtns()});
+  toast(why==='done'?'Promemoria completato':'Promemoria eliminato',async()=>{
+    const cur=items.get(id);
+    if(!cur||cur.rem||cur.trashedAt!==up.trashedAt){toast('Elemento cambiato: impossibile annullare');return}
+    const back={...cur,rem:{...it.rem,done:false}};delete back.rem.finishAt;
+    if(solo)delete back.trashedAt;
+    try{await put('items',back);items.set(id,back)}catch(e){toast('Ripristino non riuscito');return}
+    NEW.add(id);render();setTimeout(()=>NEW.delete(id),900);syncRemBtns()
+  });
 }
 function openRem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')openNote(id);else openViewer(id,[id])}
 const pad=n=>String(n).padStart(2,'0');
@@ -1628,7 +1960,7 @@ function sendShortcut(it){
 }
 function editRem(id,day){
   const it=id&&items.get(id),r=it&&it.rem,dl=$('#rdlg');
-  let at;if(r&&r.at)at=new Date(r.at);else if(day){at=keyDate(day);at.setHours(9,0,0,0);if(at<Date.now()){at=new Date();at.setMinutes(0,0,0);at.setHours(at.getHours()+1)}}else at=quickDate('tomorrow');
+  let at;if(r&&r.at)at=new Date(r.at);else if(day){at=keyDate(day);at.setHours(9,0,0,0);if(day===dayKey(Date.now())&&at<Date.now()){at=new Date();if(at.getHours()<23){at.setMinutes(0,0,0);at.setHours(at.getHours()+1)}else at.setMinutes(59,0,0)}}else at=quickDate('tomorrow');
   RD={id:id||null,day:day&&!it&&day!==dayKey(Date.now())?day:0};
   const dayLbl=RD.day?keyDate(RD.day).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}):'';
   $('#rT').textContent=it?(r?'Promemoria · ':'Ricordami · ')+itemTitle(it).slice(0,40):'Nuovo promemoria'+(dayLbl?' · '+dayLbl:'');
@@ -1657,7 +1989,7 @@ $('#rOk').addEventListener('click',async()=>{
   if(out==='cal')sendIcs(up);else if(out==='rem')sendShortcut(up);   // prima di ogni attesa: serve il tocco
   try{await put('items',up);items.set(up.id,up)}catch(e){toast('Non riesco a salvare: riprova');return}
   ALERTED.delete(up.id);closeRem();
-  if(CAL)CALD=dayKey(at);
+  if(CAL){const d=new Date(at);CALD=dayKey(at);CALM=new Date(d.getFullYear(),d.getMonth(),1)}
   if(isNew){NEW.add(up.id);setTimeout(()=>NEW.delete(up.id),900)}render();syncRemBtns();
   toast('Promemoria: '+fmtWhen(at));
 });
@@ -1671,6 +2003,7 @@ $('#vRem').addEventListener('click',()=>{if(vId)editRem(vId)});
 // avviso dentro l'app quando scade un promemoria mentre è aperta
 const ALERTED=new Set();
 function checkDue(first){
+  resumeDone();
   for(const i of remItems()){if(i.rem.done||i.rem.at>Date.now()||ALERTED.has(i.id))continue;ALERTED.add(i.id);
     if(!first){if(!tSticky)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri');render()}}
 }
@@ -1679,7 +2012,7 @@ let VDAY=new Date().toDateString();
 document.addEventListener('visibilitychange',()=>{if(document.hidden||!db)return;const d=new Date().toDateString(),n=ALERTED.size;checkDue(false);if(d!==VDAY||ALERTED.size!==n){VDAY=d;render()}});
 
 /* ---------- note ---------- */
-let nId=null,nT=null;
+let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom()}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
@@ -1690,7 +2023,7 @@ function showNotePage(on){const pg=$('#note');if(on){document.body.classList.add
 function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
-  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'" data-aid="'+esc(a.id)+'" role="button" tabindex="0" aria-label="Apri '+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">':'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'<button class="ax" data-adel="'+esc(a.id)+'" aria-label="Rimuovi '+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
+  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+'" aria-label="Apri '+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">':'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+'" aria-label="Rimuovi '+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
     +pend.map(x=>'<div class="ach ph-load" data-pid="'+esc(x.id)+'"><span class="ring" style="--p:'+(+x.p||0)+'"></span></div>').join('');
   $('.nss').classList.toggle('has-att',!!(list.length||pend.length));
 }
@@ -1698,12 +2031,17 @@ $('#natt').addEventListener('click',e=>{
   const d=e.target.closest('[data-adel]');if(d){e.stopPropagation();const c=d.closest('.ach');if(c)c.classList.add('gone');setTimeout(()=>removeItems([d.dataset.adel]),190);return}
   const a=e.target.closest('[data-aid]');if(a){$('#nbody').blur();openViewer(a.dataset.aid,attOf(nId).map(i=>i.id))}
 });
-$('#nAtt').addEventListener('click',async()=>{
-  // la nota deve esistere prima di allegare
-  if(!nId){const now=Date.now(),n={id:uid(),kind:'note',body:$('#nbody').value,addedAt:now,updatedAt:now,...fNew()};try{await put('items',n)}catch(e){toast('Nota non salvata: riprova');return}nId=n.id;items.set(n.id,n)}
-  $('#ain').dataset.note=nId;$('#ain').click();
+$('#nAtt').addEventListener('click',()=>{
+  if(!nSession||nSession.closing)return;
+  // Conservo il gesto utente per Safari. La nota viene creata solo dopo la scelta.
+  const input=$('#ain');input.noteSession=nSession;input.click()
 });
-$('#ain').addEventListener('change',e=>{const nid=e.target.dataset.note;const f=[...e.target.files];e.target.value='';if(f.length&&nid&&items.has(nid))addFiles(f,nid)});
+$('#ain').addEventListener('change',async e=>{
+  const input=e.target,session=input.noteSession,files=[...input.files];
+  input.value='';input.noteSession=null;
+  if(!files.length||!session||session!==nSession||session.closing)return;
+  if(await saveNote(true)&&session===nSession&&nId)addFiles(files,nId)
+});
 function noteHTML(t){
   t=String(t||'').replace(/^\s*\n/,'');
   if(!t.trim())return '<span class="nv-empty">Nessun testo</span>';
@@ -1722,23 +2060,64 @@ function setNoteMode(ro){
 $('#nEdit').addEventListener('click',()=>setNoteMode(false));
 document.querySelector('.nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(b)$('#'+b.dataset.nb).click()});
 $('#nClose').addEventListener('click',()=>closeNote());
-function openNote(id){nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';$('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+function openNote(id){
+  if(nSession){if(nId!==id)toast('Chiudi la nota corrente prima di aprirne un’altra');return}
+  if(id&&!items.has(id))return;
+  nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
+  nSession={fresh:!n,base:ta.value,closing:false};
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
-function saveNote(){SAVING=SAVING.then(saveNote1,saveNote1);return SAVING}
-async function saveNote1(){
-  clearTimeout(nT);if($('#note').hidden&&!nId)return;const body=$('#nbody').value;
-  try{
-    if(!nId){if(!body.trim())return;const now=Date.now();const n={id:uid(),kind:'note',body,addedAt:now,updatedAt:now,...fNew()};await put('items',n);nId=n.id;items.set(n.id,n);return}
-    const n=items.get(nId);if(!n||n.body===body)return;const up={...n,body,updatedAt:Date.now()};await put('items',up);items.set(up.id,up);
-  }catch(e){toast('Nota non salvata: riprova')}
+function saveNote(attach=false){
+  const session=nSession;
+  if(!session||session.closing||$('#note').hidden)return Promise.resolve(false);
+  clearTimeout(nT);
+  const run=()=>saveNote1(session,attach===true);
+  SAVING=SAVING.then(run,run);return SAVING
 }
-async function closeNote(){
-  if(closeNote.on||$('#note').hidden||$('#note').classList.contains('closing'))return;closeNote.on=true;try{
-  await saveNote();const n=nId&&items.get(nId);$('#nbody').blur();showNotePage(false);
-  const id=nId;nId=null;
-  if(n&&!String((items.get(id)||{}).body||'').trim()&&!attOf(id).length&&!NP.some(x=>x.note===id)){purge([id]).catch(()=>{});items.delete(id)}
-  render();setTimeout(()=>{if($('#note').hidden&&!nId)$('#nbody').value=''},260);
-  }finally{closeNote.on=false}
+async function saveNote1(session,attach){
+  if(session!==nSession)return false;
+  const body=$('#nbody').value;
+  try{
+    if(!nId){
+      if(!attach&&!body.trim())return true;
+      const now=Date.now(),n={id:uid(),kind:'note',body,addedAt:now,updatedAt:now,...fNew()};
+      await put('items',n);items.set(n.id,n);nId=n.id;
+    }else{
+      const changed=body!==session.base;
+      if(!changed&&!attach)return true;
+      const n=items.get(nId);
+      if(!n||String(n.body||'').replace(/\r\n?/g,'\n')!==session.base){
+        toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);return false
+      }
+      if(!changed&&!n.rem?.solo)return true;
+      const up={...n,body,updatedAt:Date.now()};
+      if(n.rem?.solo){up.rem={...n.rem};delete up.rem.solo}
+      await put('items',up);items.set(up.id,up);
+    }
+    session.base=body;return true
+  }catch(e){
+    if(e?.name==='ConflictError')toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);
+    else toast('Nota non salvata',()=>{if(session===nSession)saveNote()},6000,'Riprova');
+    return false
+  }
+}
+async function closeNote(deleting=false){
+  const session=nSession;
+  if(!session||session.closing)return;
+  const ta=$('#nbody');ta.readOnly=true;
+  const saved=saveNote();session.closing=true;
+  try{
+    if(!await saved||session!==nSession)return;
+    const id=nId,n=id&&items.get(id);
+    if(deleting===true&&n?.trashedAt&&!await destroyItems([id]))return;
+    if(deleting!==true&&session.fresh&&n&&!n.trashedAt&&!n.rem&&!String(n.body||'').trim()
+        &&![...items.values()].some(a=>a.note===id)&&!NP.some(x=>x.note===id)){
+      try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
+    }
+    ta.blur();showNotePage(false);nId=null;nSession=null;
+    if(deleting===true&&id&&items.has(id))removeItem(id);else render();
+    setTimeout(()=>{if($('#note').hidden&&!nSession)ta.value=''},260);
+  }finally{session.closing=false;ta.readOnly=false}
 }
 $('#bNote').addEventListener('click',()=>openNote(null));
 $('#nbody').addEventListener('focus',()=>$('.nss').classList.remove('full'));
@@ -1746,19 +2125,19 @@ $('#nbody').addEventListener('blur',()=>{$('.nss').classList.add('full')});
 $('#nbg').addEventListener('click',()=>closeNote());
 $('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
-$('#nDel').addEventListener('click',async()=>{await saveNote();const id=nId,it=id&&items.get(id);if(it&&it.trashedAt){if(!await destroyItems([id]))return}$('#nbody').blur();showNotePage(false);nId=null;if(id&&items.has(id))removeItem(id);else render()});
+$('#nDel').addEventListener('click',()=>closeNote(true));
 $('#nShare').addEventListener('click',async()=>{const t=$('#nbody').value;
   const files=[];for(const a of nId?attOf(nId):[]){try{const b=await get('blobs',a.id);if(b)files.push(new File([b],a.name,{type:a.type||b.type||'application/octet-stream'}))}catch(e){}}
   if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share(t.trim()?{text:t,files}:{files})}catch(e){}return}
   if(!t.trim())return;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copiata')}catch(e){}}});
-
 /* ---------- ricerca ---------- */
-function openSearch(){showOv($('#search'));const q=$('#sq');q.value='';q.focus();runSearch();const r=$('#sres');r.classList.add('enter');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('enter'),600)}
+let searchLimit=40;
+function openSearch(){searchLimit=40;showOv($('#search'));const q=$('#sq');q.value='';q.focus();runSearch();const r=$('#sres');r.classList.add('enter');clearTimeout(r._t);r._t=setTimeout(()=>r.classList.remove('enter'),600)}
 function closeSearch(){$('#sq').blur();$('#search .ss').classList.remove('ai-on');hideOv($('#search'))}
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
 $('#sbg').addEventListener('click',closeSearch);
-$('#sq').addEventListener('input',()=>{runSearch();const ss=$('#search .ss');ss.classList.toggle('ai-on',!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
+$('#sq').addEventListener('input',()=>{searchLimit=40;runSearch();const ss=$('#search .ss');ss.classList.toggle('ai-on',!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
 $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
@@ -1766,9 +2145,10 @@ const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const all=liveItems();let res,label;
   if(!tk.length){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
-  else{res=all.filter(i=>{let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0)).slice(0,40);label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
-  ORDER.search=res.map(i=>i.id);
-  $('#sres').innerHTML=(res.length||tk.length?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('');
+  else{res=all.filter(i=>{let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
+  const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
+  $('#sres').innerHTML=(res.length||tk.length?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
+  if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
 }
 
 /* ---------- impostazioni e backup ---------- */
@@ -1782,15 +2162,25 @@ let zipP=null;
 function jszip(){if(!zipP)zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(s)});return zipP}
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}}};
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.floor((Date.now()-t)/864e5):null}
-let BK=null,BKRUN=null;
+let BK=null,BKRUN=null,bkRev=0;
+function backupChanged(){bkRev++;if(BK)bkUI()}
+function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
+const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 function bkUI(){
   const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport');
   if(BKRUN){t.textContent='Preparo il backup…';sm.textContent=BKRUN.msg||'';sm.hidden=!BKRUN.msg;g.classList.add('ai-on');b.classList.remove('ready')}
-  else if(BK){t.textContent='Salva backup';sm.textContent=BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
+  else if(BK){const stale=BK.rev!==bkRev;t.textContent=stale?'Rigenera backup':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Le ultime modifiche sono escluse':BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
   else{t.textContent='Esporta backup';sm.hidden=true;g.classList.remove('ai-on');b.classList.remove('ready')}
 }
 async function saveBackup(){ // parte dal tocco su "Salva backup"
-  if(!BK)return;if(await shareBlob(BK.blob,BK.name,'application/zip')){BK=null;LS.set('archivio.lastBackup',Date.now());bkUI();lastLabel();render();toast('Backup salvato')}
+  const b=BK;if(!b)return;
+  if(b.rev!==bkRev){BK=null;bkUI();return doBackup()}
+  if(!await shareBlob(b.blob,b.name,'application/zip'))return;
+  if(BK===b)BK=null;
+  if(b.bad.length)toast('Copia parziale · esclusi '+lostNames(b.bad),doBackup,8000,'Riprova');
+  else if(b.rev!==bkRev)toast('Copia esportata senza le ultime modifiche',doBackup,7000,'Rigenera');
+  else{LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));toast('Backup esportato')}
+  bkUI();lastLabel();render();
 }
 $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()});
 /* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
@@ -1800,28 +2190,29 @@ const zdir=it=>{const par=it.note&&items.get(it.note),fo=!par&&folderOf(it);if(f
 async function doBackup(){
   if(!$('#settings').classList.contains('on'))$('#bSet').click();
   if(BKRUN||BK)return;
-  if(!liveItems().length){toast('Niente da salvare');return}
-  const tot=liveItems().reduce((t,i)=>t+(i.size||0),0);
-  if(tot>600*1048576&&!await ask({title:'Backup molto grande',n:null,sub:fmtSize(tot)+' · il telefono potrebbe non riuscire a crearlo in un solo file. Il backup su Telegram è diviso in parti.',ok:'Prova lo stesso'}))return;
-  try{BKRUN={msg:''};bkUI();const Z=await jszip();const zip=new Z();const list=liveItems();
+  try{const rev=bkRev,at=Date.now();BKRUN={msg:''};bkUI();const Z=await jszip();const zip=new Z();const list=await backupSnapshot();
+    const tot=list.reduce((t,i)=>t+(i.size||0),0);
+    if(!list.length||tot>600*1048576&&!await ask({title:'Backup molto grande',sub:fmtSize(tot)+' · potrebbe servire più memoria.',ok:'Prova lo stesso'})){
+      BKRUN=null;bkUI();if(!list.length)toast('Niente da salvare');return
+    }
     // struttura leggibile: Foto e video / File / Note (+ Archiviati/…), nomi veri; l'indice per reimportare sta in _archivio/
     const clean=zclean,uniq=znamer();
-    const meta=[];let nf=0,nn=0,bad=0,i=0;
+    const meta=[],bad=[];let nf=0,nn=0,i=0;
     for(const it of list){i++;BKRUN.msg=i+' di '+list.length;bkUI();
       const dir=zdir(it),date=new Date(it.updatedAt||it.addedAt||Date.now());
       if(it.kind==='note'){const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim();const path=uniq(dir,(clean(first).slice(0,50)||'Nota')+'.txt');zip.file(path,String(it.body||''),{date});meta.push({...it,zipPath:path});nn++;continue}
-      let data=null;try{const b=await get('blobs',it.id);if(b)data=await b.arrayBuffer()}catch(e){}
-      if(!data){bad++;continue}
+      let data=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it))data=await b.arrayBuffer()}catch(e){}
+      if(!data){bad.push(it.name||it.id);continue}
       let name=clean(it.name)||'file';if(!/\.[a-z0-9]{1,5}$/i.test(name)){const ex={'image/jpeg':'.jpg','image/png':'.png','image/heic':'.heic','video/mp4':'.mp4','video/quicktime':'.mov','application/pdf':'.pdf','text/plain':'.txt'}[it.type];if(ex)name+=ex}
       const path=uniq(dir,name);zip.file(path,data,{date,binary:true});nf++;
       try{const t=await get('thumbs',it.id);if(t)zip.file('_archivio/anteprime/'+it.id+'.jpg',await t.arrayBuffer(),{binary:true})}catch(e){}
       meta.push({...it,zipPath:path})}
-    zip.file('_archivio/archivio.json',JSON.stringify({v:2,at:Date.now(),items:meta,all:list.map(i=>i.id),folders:[...FOLDERS.values()]}));
+    zip.file('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders:[...FOLDERS.values()]}));
     BKRUN.msg='Creo il file…';bkUI();
     const out=await zip.generateAsync({type:'blob',compression:'STORE'});const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
     // la condivisione deve partire da un tocco: il file pronto resta nella riga "Salva backup"
     const what=[nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
-    BK={blob:out,name,desc:(bad?bad+' illeggibili · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
+    BK={rev,at,bad,blob:out,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
   }catch(e){BKRUN=null;bkUI();toast(e&&e.message==='zip'?'Backup non riuscito: serve la connessione la prima volta':'Backup non riuscito: memoria insufficiente?',null,5000)}
 }
 /* ---------- backup su Telegram: cifrato sul telefono (AES-256-GCM), solo le novità, a ogni apertura ---------- */
@@ -1842,7 +2233,7 @@ async function decBuf(buf,pass){ // errore 'danneggiato' se la stessa password h
   try{const out=await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(21,33)},key,u.subarray(33));KEYS.set(k,key);return out}
   catch(e){throw new Error(known?'danneggiato':'password')}
 }
-let TGRUN=null,TGERR='';
+let TGRUN=null,TGERR='',tgPair=null,tgTimer=0;
 function tgBar(p){
   const g=$('#tgGrp'),sv=g&&g.querySelector('.tgbar');if(!sv)return;
   if(p==null){sv.classList.remove('on');return}
@@ -1857,7 +2248,7 @@ function tgUI(){
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
-  if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva il file dalla chat in File e usa «Importa backup».';
+  if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva tutte le parti dell’ultima copia completa e gli invii successivi. Selezionale insieme in «Importa backup». Mantieni le copie precedenti fino alla verifica del ripristino.';
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});
@@ -1871,22 +2262,43 @@ async function tgLinkDo(){if(TGRUN){tgMsg('Aspetta che finisca l\'invio in corso
   tgMsg('Controllo il bot…');
   try{
     const me=await (await fetch(TGAPI(tok)+'/getMe')).json();if(!me.ok){tgMsg('Telegram dice che il codice non è valido');return}
-    const up=await (await fetch(TGAPI(tok)+'/getUpdates')).json();
-    const m=(up.result||[]).map(u=>u.message||u.edited_message).filter(x=>x&&x.chat&&x.chat.type==='private').pop();
-    if(!m){const o=$('#tgOpen');o.href='https://t.me/'+me.result.username;o.hidden=false;tgMsg('Ora apri @'+me.result.username+', tocca «Avvia» e poi di nuovo Collega.');return}
+    const o=$('#tgOpen'),base='https://t.me/'+me.result.username;
+    if(!tgPair||tgPair.bot!==me.result.id||Date.now()>tgPair.until){
+      const code=Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,'0')).join('');
+      tgPair={bot:me.result.id,code,until:Date.now()+600000};
+      o.href=base+'?start='+code;o.hidden=false;
+      tgMsg('Tocca «Apri il bot», poi «Avvia» in Telegram e torna qui su «Collega» entro 10 minuti.');return
+    }
+    const pair=tgPair,up=await (await fetch(TGAPI(tok)+'/getUpdates')).json();
+    const m=(up.result||[]).map(u=>u.message).find(x=>x&&x.chat&&x.chat.type==='private'&&x.text==='/start '+pair.code);
+    if(!m){tgMsg('Codice non ricevuto. Usa «Apri il bot» qui sotto, tocca «Avvia» e riprova.');return}
+    const who=[m.chat.first_name,m.chat.last_name,m.chat.username&&'@'+m.chat.username].filter(Boolean).join(' ');
+    tgPair=null;o.hidden=true;
+    if(!await ask({title:'Confermi la chat?',sub:who+' · ID '+m.chat.id+' · Qui arriveranno i backup cifrati tramite @'+me.result.username,ok:'Collega e invia'})||Date.now()>pair.until){tgMsg('Collegamento annullato o scaduto. Riprova.');return}
     tgMsg('Preparo la cifratura…');
     const salt=crypto.getRandomValues(new Uint8Array(16)),raw=await deriveRaw(p1,salt);
     const sm=await (await fetch(TGAPI(tok)+'/sendMessage',{method:'POST',body:new URLSearchParams({chat_id:m.chat.id,text:'✅ Archivio collegato. Qui arriveranno i backup cifrati.'})})).json().catch(()=>({}));
     if(!sm.ok){tgMsg('Il bot non riesce a scriverti ('+(sm.description||'errore')+'). Riprova.');return}
     // si salva solo a collegamento riuscito
-    LS.set('archivio.tgKey',b64e(raw));LS.set('archivio.tg',JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)}));LS.set('archivio.tgSent','{}');LS.set('archivio.tgV','3');LS.set('archivio.tgErrAt','');
+    const cfg=JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)});
+    try{
+      localStorage.setItem('archivio.tgKey',b64e(raw));localStorage.setItem('archivio.tgSent','{}');
+      localStorage.setItem('archivio.tgV','3');localStorage.setItem('archivio.tgErrAt','');localStorage.setItem('archivio.tgFold','');
+      localStorage.setItem('archivio.tg',cfg);
+    }catch(e){tgMsg('Non posso salvare il collegamento. Controlla lo spazio disponibile.');return}
     ['#tgTok','#tgP1','#tgP2'].forEach(k=>$(k).value='');$('#tgOpen').hidden=true;tgMsg('');TGERR='';tgUI();tgRun(true);
   }catch(e){tgMsg('Non riesco a raggiungere Telegram da qui ('+(e&&e.message||e)+'). Controlla la connessione.')}
 }
 $('#tgOff2').addEventListener('click',async()=>{if(!await ask({title:'Scollega Telegram',n:null,sub:'i backup già inviati restano nella chat',ok:'Scollega'}))return;['archivio.tg','archivio.tgKey','archivio.tgSent','archivio.tgLast'].forEach(k=>LS.set(k,''));TGERR='';tgUI()});
 $('#tgNow').addEventListener('click',()=>tgRun(true));
 $('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({title:'Nuovo backup completo',n:liveItems().length,sub:'elementi da inviare di nuovo · può richiedere qualche minuto',ok:'Invia'}))return;tgRun(true,true)});
-function tgAuto(){if(!tgCfg()||TGRUN||BG||!db||document.hidden||PEND.length||NP.length||navigator.onLine===false)return;tgRun(false)}
+function tgAuto(){
+  clearTimeout(tgTimer);
+  if(!tgCfg()||document.hidden||navigator.onLine===false)return;
+  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length){tgTimer=setTimeout(tgAuto,3000);return}
+  tgRun(false)
+}
+window.addEventListener('online',tgAuto);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const TG_LIM=32*1048576,TG_CH=28*1048576;  // Telegram accetta file fino a 50 MB dai bot
 function xhrPost(url,fd,onp,ms){return new Promise((res,rej)=>{
@@ -1917,12 +2329,18 @@ async function tgRun(manual,full){
   let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')||{}}catch(e){}
   if(LS.get('archivio.tgV')!=='3'){for(const i of items.values())if((i.size||0)>45*1048576)delete sent[i.id];LS.set('archivio.tgSent',JSON.stringify(sent));LS.set('archivio.tgV','3')}   // la v45 saltava i file sopra i 45 MB: ora si mandano a pezzi
   const have=full?{}:sent;   // completo: ogni file si rimanda; la lista di ciò che è nella chat resta
-  const live=liveItems(),ids=new Set(live.map(i=>i.id));
+  if(IMPORTING){if(manual)toast('Attendi la fine del ripristino');return}
+  const rev=bkRev,started=Date.now(),lost=[];
+  TGRUN={msg:'Verifico i dati…',p:0};
+  let live;
+  try{live=await backupSnapshot()}
+  catch(e){TGRUN=null;TGERR='Archivio non disponibile';tgUI();return}
+  const ids=new Set(live.map(i=>i.id));
   const ch=live.filter(i=>have[i.id]!==sig(i)),del=Object.keys(sent).filter(id=>!ids.has(id));
   const fsig=h32(JSON.stringify([...FOLDERS.values()])),fchg=FOLDERS.size>0&&fsig!==LS.get('archivio.tgFold');
-  if(!ch.length&&!del.length&&!fchg){if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
+  if(!ch.length&&!del.length&&!fchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
   const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
-  let k=0,nf=0,lost=0,doneB=0;
+  let k=0,nf=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
   try{
@@ -1940,7 +2358,7 @@ async function tgRun(manual,full){
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
       await tgSend(c,enc,'Archivio '+stamp+(full?' completo':'')+(one?'':' parte '+k)+'.arcv','🔒 '+(full?'Backup completo':'Backup')+' Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')),prog);
-      doneB+=bytes;bytesNow=0;
+      delivered++;doneB+=bytes;bytesNow=0;
       same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
     };
     const room=async n=>{if(bytes&&bytes+n>TG_LIM)await flush(false)};
@@ -1951,7 +2369,7 @@ async function tgRun(manual,full){
         const path=uniq(dir,(clean(itemTitle(it)).slice(0,50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
       if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
-      if(!blob){lost++;continue}   // non segnato: si riprova al prossimo invio
+      if(!fitsBlob(blob,it)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
       const tn=th?th.byteLength:0,name=clean(it.name)||'file';
       if(blob.size<=TG_CH){
@@ -1968,17 +2386,38 @@ async function tgRun(manual,full){
       }
     }
     await flush(true);
-    if(!k){TGRUN=null;TGERR=lost+(lost===1?' file non leggibile':' file non leggibili');tgUI();if(manual)toast('Backup non inviato · '+TGERR,null,4000);return}
-    same();TGRUN.p=1;TGRUN.msg='Inviato';tgUI();await wait(700);
-    LS.set('archivio.tgLast',Date.now());LS.set('archivio.lastBackup',Date.now());TGRUN=null;TGERR=lost?lost+(lost===1?' file non leggibile':' file non leggibili')+': riprovo al prossimo invio':'';tgUI();lastLabel();render();
-    if(full){LS.set('archivio.tgFullAt',Date.now());toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Ora puoi cancellare i messaggi precedenti nella chat',null,6000)}
-    else if(manual||lost)toast(lost?'Backup inviato · '+lost+(lost===1?' file non letto':' file non letti'):k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
+    same();
+    if(lost.length){
+      LS.set('archivio.tgSent',JSON.stringify(sent));TGRUN=null;
+      TGERR=(k?'Copia parziale':'Invio saltato')+' · esclusi '+lostNames(lost);tgUI();
+      toast(TGERR,()=>tgRun(true,full),9000,'Riprova');return
+    }
+    TGRUN=null;TGERR='';LS.set('archivio.tgLast',Date.now());
+    if(rev!==bkRev){
+      tgUI();toast('Invio terminato · restano modifiche da inviare');tgTimer=setTimeout(tgAuto,4000);return
+    }
+    LS.set('archivio.lastBackup',Math.max(started,+LS.get('archivio.lastBackup')||0));tgUI();lastLabel();render();
+    if(full){LS.set('archivio.tgFullAt',started);toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Conserva le copie precedenti fino alla verifica del ripristino',null,7000)}
+    else if(manual)toast(k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
-    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(k?' · inviate '+k+' parti, riprende da lì':'');tgUI();
+    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
   }
 }
-async function clearChunks(){const ks=(await tx('blobs','readonly',x=>x.getAllKeys())).filter(k=>typeof k==='string'&&k.startsWith('__c:'));if(ks.length)await tx('blobs','readwrite',x=>ks.forEach(k=>x.delete(k)))}
+// I frammenti restano disponibili per 24 ore anche tra due importazioni.
+async function clearChunks(){
+  const now=Date.now();
+  await tx('blobs','readwrite',s=>{
+    const req=s.openCursor(IDBKeyRange.bound('__c:','__c;'));
+    req.onsuccess=()=>{const c=req.result;if(!c)return;if(!(c.value.until>now))c.delete();c.continue()}
+  })
+}
+async function stageChunk(key,value){
+  await put('blobs',{value,until:Date.now()+86400000},'__c:'+key)
+}
+async function readChunk(key){
+  const c=await get('blobs','__c:'+key);return c&&c.until>Date.now()?c.value:null
+}
 // password per i backup cifrati
 function askPass(msg){return new Promise(res=>{
   const d=$('#pdlg'),i=$('#pIn');clearTimeout(d._t);$('#pM').textContent=msg||'Scrivi la password dei backup.';i.value='';
@@ -1989,13 +2428,43 @@ function askPass(msg){return new Promise(res=>{
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':a===0?'Oggi':a===1?'Ieri':a+' giorni fa'}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 let IMPORTING=false;
-$('#zin').addEventListener('change',async e=>{if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{IMPORTING=false}});
+$('#zin').addEventListener('change',async e=>{if(TGRUN){e.target.value='';toast('Attendi la fine dell’invio');return}if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{IMPORTING=false}});
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
-  let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast');
+  let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0;
   const ok=it=>it&&typeof it.id==='string'&&/^[\w-]{1,80}$/.test(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
-  const stamp=i=>i.updatedAt||i.addedAt||0,newer=(cur,it)=>(it.modAt||cur.modAt)?(it.modAt||0)>(cur.modAt||0):stamp(cur)<=stamp(it),NOW=Date.now();
+  const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
+  async function restore(it,at,blob,thumb,keys=[]){
+    const id=it.id,cur=await get('items',id);
+    const update=!cur||stamp(it)>stamp(cur)||(seen.has(id)&&stamp(it)===stamp(cur)&&at>seen.get(id));
+    const use=update?it:cur;
+    let repair=false;
+    if(use.kind!=='note'){
+      const old=cur?await get('blobs',id):null;
+      repair=!fitsBlob(old,use);
+      if(repair&&(!fitsBlob(blob,it)||!fitsBlob(blob,use))){missing.add(id);return}
+    }
+    missing.delete(id);
+    if(update||repair){
+      let changed=false;
+      await tx(['items','blobs','thumbs'],'readwrite',tr=>{
+        const s=tr.objectStore('items'),q=s.get(id);
+        q.onsuccess=()=>{
+          if(JSON.stringify(q.result)!==JSON.stringify(cur))return;
+          if(repair)tr.objectStore('blobs').put(blob,id);
+          if(repair&&thumb)tr.objectStore('thumbs').put(thumb,id);
+          s.put(use);changed=true
+        }
+      });
+      if(!changed){bad.push(it.name||id);return}
+      if(update){seen.set(id,at);if(cur)upd++;else n++}
+      if(repair&&cur)fixed++;
+      if(repair&&thumb){if(thumbs.has(id))URL.revokeObjectURL(thumbs.get(id));thumbs.set(id,URL.createObjectURL(thumb))}
+      items.set(id,use);wrote=true;
+    }
+    if(keys.length)await tx('blobs','readwrite',s=>{for(const k of keys)s.delete('__c:'+k)});
+  }
   try{
     toast('Importo…',null,0);T.classList.add('prog');tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
@@ -2012,48 +2481,101 @@ async function importFiles(e){
         if(!out)continue;buf=out;tries=0;
       }
       let zip,j;
-      try{zip=await Z.loadAsync(buf);buf=null;const mf=zip.file('_archivio/archivio.json')||zip.file('archivio.json');j=JSON.parse(await mf.async('string'));if(!Array.isArray(j.items))throw 0}
+      try{zip=await Z.loadAsync(buf,{checkCRC32:true});buf=null;const mf=zip.file('_archivio/archivio.json')||zip.file('archivio.json');j=JSON.parse(await mf.async('string'));if(!Array.isArray(j.items))throw 0}
       catch(err){bad.push(f.name);continue}
       // pezzi dei file grandi: messi da parte finché non arrivano tutti
-      for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){const m=ze.name.split('/');if(items.has(m[2]))continue;await put('blobs',new Blob([await ze.async('arraybuffer')]),'__c:'+m[2]+':'+m[3]);wrote=true}
-      for(const it of j.items){
-        if(!ok(it))continue;delete it.pending;delete it.p;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
-        const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
-        const cur=items.get(it.id);
-        if(cur){if(j.delta&&newer(cur,it)){await putRaw('items',it);items.set(it.id,it);upd++;wrote=true}continue}   // non sovrascrive modifiche più recenti fatte qui
-        if(it.kind==='note'){await putRaw('items',it);items.set(it.id,it);n++;wrote=true;continue}
-        let blob=null,keys=null;
-        if(nch){keys=[...Array(nch).keys()].map(q=>'__c:'+it.id+':'+q);const ps=await Promise.all(keys.map(x=>get('blobs',x)));if(ps.every(Boolean)){const b=new Blob(ps,{type:it.type||''});if(!it.size||b.size===it.size)blob=b}}
-        else if(!mo){const fb=(zp&&zip.file(zp))||zip.file('files/'+it.id);if(fb)blob=new Blob([await fb.async('arraybuffer')],{type:it.type||''})}
-        if(!blob){miss++;continue}
-        const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id),t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
-        await tx(['items','blobs','thumbs'],'readwrite',x=>{x.objectStore('blobs').put(blob,it.id);if(t)x.objectStore('thumbs').put(t,it.id);x.objectStore('items').put(it)});
-        if(keys)await tx('blobs','readwrite',x=>{keys.forEach(y=>x.delete(y))});   // dopo, a file già salvato
-        if(t)thumbs.set(it.id,URL.createObjectURL(t));items.set(it.id,it);n++;wrote=true;
+      const chunks=new Set(),at=Number(j.at)||0;
+      for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){
+        const [, ,id,q]=ze.name.split('/');
+        await stageChunk(id+':'+q,new Blob([await ze.async('arraybuffer')]));
+        chunks.add(id);
       }
-      if(Array.isArray(j.folders)){let fch=false;for(const raw of j.folders.slice(0,500)){const f=fClean(raw);if(!f)continue;const cur=FOLDERS.get(f.id);if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);fch=true}}if(fch){fSave();wrote=true}}
+      for(const it of j.items){
+        if(!ok(it)){bad.push(f.name);continue}
+        delete it.pending;delete it.p;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
+        const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;
+        ['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
+        if(it.kind==='note'){await restore(it,at);continue}
+        const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id),t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
+        if(nch){
+          if(!Number.isSafeInteger(nch)||nch<1||nch>4096){bad.push(f.name);continue}
+          await stageChunk(it.id+':meta',{it,at,t,nch});chunks.add(it.id);continue
+        }
+        const fb=!mo&&((zp&&zip.file(zp))||zip.file('files/'+it.id));
+        const blob=fb?new Blob([await fb.async('arraybuffer')],{type:it.type||''}):null;
+        if(fb&&!fitsBlob(blob,it)){bad.push(it.name||f.name);continue}
+        await restore(it,at,blob,t);
+        if(mo&&missing.has(it.id)&&(!pending.has(it.id)||stamp(it)>stamp(pending.get(it.id).it)))pending.set(it.id,{it,at});
+      }
+      for(const id of chunks){
+        const info=await readChunk(id+':meta');
+        if(!info){missing.add(id);continue}
+        const {it,at,t,nch}=info,keys=Array.from({length:nch},(_,q)=>id+':'+q);
+        const ps=await Promise.all(keys.map(readChunk));
+        if(!ps.every(Boolean)){missing.add(id);continue}
+        await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
+      }
+      if(Array.isArray(j.folders)){
+        const prev=new Map(FOLDERS);let changed=false;
+        for(const raw of j.folders){
+          const f=fClean(raw);if(!f)continue;
+          const cur=FOLDERS.get(f.id);
+          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
+        }
+        if(changed){
+          if(fSave())wrote=true;
+          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push('Cartelle')}
+        }
+      }
       if(Array.isArray(j.all)&&(!man||j.at>=man.at))man={at:j.at,ids:j.all};
-      for(const id of (Array.isArray(j.deleted)?j.deleted:[])){const it=items.get(id);if(it&&!it.trashedAt&&!((it.modAt||0)>(j.at||0))){const up={...it,trashedAt:NOW,modAt:j.at||it.modAt||0};await putRaw('items',up);items.set(id,up);gone++;wrote=true}}
+      for(const id of (Array.isArray(j.deleted)?j.deleted:[]))deletions.set(id,Math.max(at,deletions.get(id)||0));
       part++;
     }
+    for(const {it,at} of pending.values())await restore(it,at);
+    for(const [id,at] of deletions){
+      const it=await get('items',id);
+      if(it&&!it.trashedAt&&stamp(it)<=at){
+        let up;
+        await tx('items','readwrite',s=>{
+          const q=s.get(id);q.onsuccess=()=>{
+            if(JSON.stringify(q.result)!==JSON.stringify(it))return;
+            up={...it,trashedAt:NOW,modAt:at};s.put(up)
+          }
+        });
+        if(up){items.set(id,up);gone++;wrote=true}
+      }
+    }
     await clearChunks();
+    if(man)await tx('blobs','readonly',s=>{
+      for(const id of man.ids){
+        const it=items.get(id);
+        if(!it)missing.add(id);
+        else if(it.kind!=='note')onRead(s.get(id),blob=>{if(!fitsBlob(blob,it))missing.add(id)})
+      }
+    });
+    miss=missing.size;
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
-    if(man){const m=man.ids.filter(id=>!items.has(id)).length;if(m>miss)miss=m}   // l'ultimo backup sa cosa c'era: segnala quello che manca
-    const s=[n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+': importa anche i backup precedenti':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi'):''].filter(Boolean);
+    const s=[fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Per importare serve la connessione la prima volta':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }
 /* ---------- personalizzazione ---------- */
-const uiSave=()=>{try{localStorage.setItem('archivio.ui',JSON.stringify(UI))}catch(e){}};
+const uiSave=()=>{try{localStorage.setItem('archivio.ui',JSON.stringify(UI))}catch(e){toast('Personalizzazione attiva solo per questa sessione')}};
 /* ---------- cartelle: dialoghi e azioni ---------- */
 function secTitle(){if(filter.startsWith('f:')){const f=FOLDERS.get(filter.slice(2));return f&&!f.del?f.name:'Cartella'}return SEC[filter]||'Archivio'}
 const skey=()=>filter.startsWith('f:')?'every':filter;
 const backView=()=>filter.startsWith('f:')&&PREVF==='folders'?'folders':'all';
 function folhead(fid){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=fCount(fid);
   return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
-function foldersView(){const L=fList();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=fCount(f.id);return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+ico('folder',24)+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+function folderCounts(){
+  const counts=new Map();
+  for(const i of items.values())if(i.folderId&&live(i)&&!i.archived&&!i.note)
+    counts.set(i.folderId,(counts.get(i.folderId)||0)+1);
+  return counts;
+}
+function foldersView(){const L=fList(),counts=folderCounts();
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+ico('folder',24)+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'<button type="button" class="dcard folcard new" data-fnew aria-label="Nuova cartella">'+ico('plus',24)+'<span class="foln">Nuova cartella</span></button></div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Le cartelle raccolgono foto, file e note<br>in un posto solo.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -2069,7 +2591,8 @@ function fDialog(o){
     $('#fOk').style.removeProperty('background');
     if(move){
       const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'" data-fid="'+esc(id)+'"><i class="'+(c?'':'none')+'" style="--sw:'+(c||'transparent')+'"></i><span>'+esc(name)+'</span>'+(n==null?'':'<small>'+n+'</small>')+'</button>';
-      mv.innerHTML=fList().map(f=>row(f.id,f.name,fCount(f.id),PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
+      const counts=folderCounts();
+      mv.innerHTML=fList().map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
       card.style.removeProperty('--g1');card.style.removeProperty('--g2');card.style.removeProperty('--g3');
     }else{
       inp.value=o.name||'';tint(col);
@@ -2077,8 +2600,10 @@ function fDialog(o){
     }
     d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
     if(!move){const on=sws.querySelector('button.on');if(on)sws.scrollLeft=on.offsetLeft-(sws.clientWidth-on.offsetWidth)/2}
-    if(!move)setTimeout(()=>{inp.focus();if(!o.name)inp.select()},70);
-    const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+    const origin=document.activeElement;
+    if(move)mv.querySelector('button').focus({preventScroll:true});
+    else setTimeout(()=>{if(fDialog.cur===done){inp.focus();if(!o.name)inp.select()}},70);
+    const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}done({name:n.slice(0,40),c:col})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
@@ -2090,7 +2615,7 @@ async function newFolder(){
   const r=await fDialog({mode:'name',title:'Nuova cartella',ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
   if(!r||r==='del')return null;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:r.name,c:r.c,at:Date.now()};
-  fPut(f);render();fAuto();return f}
+  if(!fPut(f))return null;render();fAuto();return f}
 async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
   const r=await fDialog({mode:'name',title:'Cartella',name:f.name,c:f.c,ok:'Salva',del:true});
@@ -2098,20 +2623,64 @@ async function editFolder(id){
   if(r==='del'){
     const n=fCount(id);
     if(!await ask({title:'Elimina cartella',n,sub:(n===1?'elemento':'elementi')+' · restano nell\'archivio',ok:'Elimina'}))return;
-    try{for(const it of [...items.values()])if(it.folderId===id){const up={...it};delete up.folderId;await put('items',up);items.set(up.id,up)}}
-    catch(e){render();toast('Non riesco a salvare: riprova');return}
-    fPut({...f,del:1});if(filter==='f:'+id){PREVF='all';goView('folders')}else render();toast('Cartella eliminata');fAuto();return}
-  fPut({...f,name:r.name,c:r.c});render();fAuto()}
+    if(!fPut({...f,del:1}))return;
+    // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
+    const ids=[...items.values()].filter(i=>i.folderId===id).map(i=>i.id);
+    let ok=true;
+    try{await changeFolders(ids,cur=>cur===id?'':null)}catch(e){ok=false}
+    if(filter==='f:'+id){PREVF='all';goView('folders')}else render();
+    toast(ok?'Cartella eliminata':'Cartella eliminata, alcuni riferimenti non sono stati aggiornati');
+    fAuto();return}
+  if(!fPut({...f,name:r.name,c:r.c}))return;
+  render();fAuto()}
+
+// Ogni spostamento legge la versione corrente e conserva i campi modificati in altre schede.
+// Restituire null dalla funzione di scelta lascia invariata la cartella.
+async function changeFolders(ids,choose){
+  const updates=new Map(),prev=new Map();
+  if(!ids.length)return prev;
+  await tx('items','readwrite',store=>{
+    updates.clear();prev.clear();
+    for(const id of new Set(ids)){
+      const req=store.get(id);
+      req.onsuccess=()=>{
+        const it=req.result;if(!it||it.note)return;
+        const old=it.folderId||'',next=choose(old,id);
+        if(next===null||next===old)return;
+        if(next)it.folderId=next;else delete it.folderId;
+        it.modAt=Math.max(Date.now(),(+it.modAt||0)+1);
+        store.put(it);updates.set(id,it);prev.set(id,old);
+      };
+    }
+  });
+  for(const [id,it] of updates)items.set(id,it);
+  return prev;
+}
+function availableFolders(){
+  const raw=localStorage.getItem(FKEY);
+  return new Set((raw===null?fList():JSON.parse(raw)).filter(f=>!f.del).map(f=>f.id));
+}
 async function moveItems(ids,fid){
-  const todo=ids.map(id=>items.get(id)).filter(it=>it&&!it.note&&(it.folderId||'')!==fid),prev=[];
-  if(!todo.length)return;
-  try{for(const it of todo){const up={...it};if(fid)up.folderId=fid;else delete up.folderId;await put('items',up);items.set(up.id,up);prev.push([it.id,it.folderId||''])}}
-  catch(e){render();toast('Non riesco a salvare: riprova');return}
-  render();syncRemBtns();fAuto();
-  const f=fid&&FOLDERS.get(fid),n=todo.length;
+  const f=fid&&FOLDERS.get(fid);let prev;
+  try{
+    if(fid&&(!f||f.del||!availableFolders().has(fid))){toast('Cartella non disponibile');return false}
+    prev=await changeFolders(ids,()=>fid);
+  }catch(e){render();toast('Non riesco a salvare: riprova');return false}
+  render();syncRemBtns();
+  const n=prev.size;if(!n)return true;fAuto();
   toast(n>1?n+(fid?' elementi in «'+f.name+'»':' elementi tolti dalla cartella'):(fid?'Spostato in «'+f.name+'»':'Tolto dalla cartella'),async()=>{
-    try{for(const [id,old] of prev){const cur=items.get(id);if(!cur)continue;const up={...cur};if(old&&FOLDERS.get(old)&&!FOLDERS.get(old).del)up.folderId=old;else delete up.folderId;await put('items',up);items.set(id,up)}}catch(e){toast('Non riesco a salvare: riprova')}
-    render();syncRemBtns();fAuto()})}
+    try{
+      const valid=availableFolders();
+      const undone=await changeFolders([...prev.keys()],(cur,id)=>{
+        const old=prev.get(id);
+        // Non annullare spostamenti più recenti o ripristinare cartelle eliminate.
+        if(cur!==fid)return null;
+        return old&&valid.has(old)?old:'';
+      });
+      if(undone.size!==prev.size)toast('Alcuni elementi sono cambiati nel frattempo');
+    }catch(e){toast('Non riesco a salvare: riprova')}
+    render();syncRemBtns();fAuto()});
+  return true}
 async function chooseFolder(ids){
   ids=ids.filter(id=>{const it=items.get(id);return it&&!it.note});
   if(!ids.length){toast('Gli allegati restano con la loro nota');return false}
@@ -2119,15 +2688,15 @@ async function chooseFolder(ids){
   const r=await fDialog({mode:'move',title:ids.length>1?'Sposta '+ids.length+' elementi':'Sposta in cartella',cur:cur.size===1?[...cur][0]:null});
   if(!r)return false;
   let fid=r.id;if(fid==='__new'){const f=await newFolder();if(!f)return false;fid=f.id}
-  await moveItems(ids,fid);return true}
+  return moveItems(ids,fid)}
 $('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
 $('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
 $('#nbFold').addEventListener('click',()=>{if(nId)chooseFolder([nId])});
 const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note','Note'],['rem','Promemoria'],['folder','Cartelle']];
 const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal','sky','blue','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
-const segH=(k,opts)=>'<div class="seg" role="group" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
-const swRow=(k,l,ctl)=>'<div class="cr"><span>'+l+'</span>'+ctl+'</div>';
+const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
+const swRow=(k,l,ctl)=>'<div class="cr"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -2153,9 +2722,9 @@ function cRender(){
   b.innerHTML='<h3 class="cgt">Colori</h3><div class="cprev" id="cPrev">'+cPrev()+'</div>'
   +'<div class="cgrp"><div class="cr sw2"><span class="csn">Colore di <b id="cSelN"></b></span><div class="sws">'+cSwatches()+'</div></div></div><p class="fn">Tocca una card per scegliere cosa colorare.</p>'
   +'<h3 class="cgt">Home</h3><div class="cgrp">'
-  +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><span class="dl">Tutto l\'archivio</span><input type="checkbox" switch class="sw" data-k="dash.all"'+(UI.dash.all?' checked':'')+'></div>'
-  +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord"><i class="dot" data-dot="'+k+'"></i><span class="dl">'+L[k]+'</span><button class="mv" data-mv="'+k+'" data-d="-1" aria-label="Sposta prima"'+(n?'':' disabled')+'>'+chev(-90)+'</button><button class="mv" data-mv="'+k+'" data-d="1" aria-label="Sposta dopo"'+(n<a.length-1?'':' disabled')+'>'+chev(90)+'</button><input type="checkbox" switch class="sw" data-k="dash.'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
-  +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><span class="dl">Cartelle</span><input type="checkbox" switch class="sw" data-k="dash.folder"'+(UI.dash.folder?' checked':'')+'></div>'
+  +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
+  +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord"><i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><button class="mv" data-mv="'+k+'" data-d="-1" aria-label="Sposta '+L[k]+' prima"'+(n?'':' disabled')+'>'+chev(-90)+'</button><button class="mv" data-mv="'+k+'" data-d="1" aria-label="Sposta '+L[k]+' dopo"'+(n<a.length-1?'':' disabled')+'>'+chev(90)+'</button><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
+  +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div>'
   +swRow('num','Numeri',segH('num',[['dot','A puntini'],['jer','Pixel'],['sys','Classici']]))+'</div><p class="fn">Scegli quali card mostrare e in che ordine.</p>'
   +'<h3 class="cgt">Foto</h3><div class="cgrp">'+swRow('cols','Colonne',segH('cols',[[3,'3'],[4,'4'],[5,'5']]))+swRow('sq','Angoli',segH('sq',[[false,'Tondi'],[true,'Squadrati']]))+'</div>'
   +'<h3 class="cgt">Movimento</h3><div class="cgrp">'+swRow('glow','Bagliori',segH('glow',[['vivid','Vivaci'],['soft','Tenui'],['still','Fermi']]))+swInl('rm','Riduci i movimenti')+'</div>'
@@ -2163,9 +2732,9 @@ function cRender(){
   +'<div class="cgrp" style="margin-top:26px"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>';
   cDots();cSelSync();b.scrollTop=y;
 }
-function cApply(k){uiSave();uiApply(UI);sqRescan();if(UI.dash[filter]===false)filter='all';if(!k||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
-function openCustom(){$('#settings').inert=true;cRender();const el=$('#custom');el.inert=false;el.classList.add('on')}
-function closeCustom(){const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true}
+function cApply(k){uiSave();uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+function openCustom(){$('#settings').inert=true;cRender();const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
+function closeCustom(){const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert)$('#bCustom').focus({preventScroll:true})}
 $('#bCustom').addEventListener('click',openCustom);
 $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
@@ -2175,10 +2744,12 @@ $('#cBody').addEventListener('click',e=>{
   if(sw){UI.c[cSel]=sw.dataset.v;cSelSync();cDots();cApply('c.'+cSel);return}
   const bt=e.target.closest('.seg button');
   if(bt){const k=bt.parentElement.dataset.k;let v=bt.dataset.v;if(k==='cols'||k==='text')v=+v;else if(k==='sq')v=v==='true';uiSet(k,v);
-    bt.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===bt));
+    bt.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===bt);x.setAttribute('aria-pressed',String(x===bt))});
     cApply(k);return}
   const mv=e.target.closest('[data-mv]');
-  if(mv){const o=UI.dash.order,i=o.indexOf(mv.dataset.mv),j=i+ +mv.dataset.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];cApply('dash');cRender();return}
+  if(mv){const o=UI.dash.order,i=o.indexOf(mv.dataset.mv),j=i+ +mv.dataset.d;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];cApply('dash');cRender();
+    const controls=[...$('#cBody').querySelectorAll('[data-mv]')].filter(b=>b.dataset.mv===mv.dataset.mv&&!b.disabled);
+    (controls.find(b=>b.dataset.d===mv.dataset.d)||controls[0])?.focus({preventScroll:true});return}
   if(e.target.closest('#cReset')){ask({title:'Ripristina',n:null,sub:'colori e opzioni tornano come all\'inizio',ok:'Ripristina'}).then(ok=>{if(!ok)return;UI=JSON.parse(JSON.stringify(UI0));cSel='all';cApply();cRender()});return}
 });
 $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;uiSet(k,e.target.checked);cApply(k)});
@@ -2187,7 +2758,7 @@ $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)retur
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
 const EDGE=32;let SB=null;
 function backTarget(){
-  if(!$('#dlg').hidden||!$('#rdlg').hidden||!$('#pdlg').hidden)return null;
+  if(!$('#dlg').hidden||!$('#rdlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
@@ -2262,7 +2833,7 @@ function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
 sqInit(sqFind(document.body));
 
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#dlg').hidden)return;if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
 }
 </script>
 </body>
