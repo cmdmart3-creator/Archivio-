@@ -152,6 +152,23 @@ dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
 .toolbody .rt small{margin-top:4px}
 .toolbody .row{padding-block:14px}
 .toolbody .row:has(input:disabled){opacity:.5}
+/* Funzionalità: il dialogo resta nell'area sicura di iPhone, con un solo scorrimento. */
+#featuresDlg{
+  --feat-safe-t:env(safe-area-inset-top,0px);--feat-safe-b:env(safe-area-inset-bottom,0px);
+  --feat-safe-l:env(safe-area-inset-left,0px);--feat-safe-r:env(safe-area-inset-right,0px);
+  --feat-t:calc(var(--feat-safe-t) + 10px);--feat-b:calc(var(--feat-safe-b) + 10px);
+  --feat-l:calc(var(--feat-safe-l) + 12px);--feat-r:calc(var(--feat-safe-r) + 12px);
+  position:fixed;inset:var(--feat-t) var(--feat-r) var(--feat-b) var(--feat-l);
+  margin:auto;max-width:none;max-height:none;overflow:hidden;
+  width:min(480px,calc(100vw - var(--feat-l) - var(--feat-r)));
+  height:min(820px,calc(100vh - var(--feat-t) - var(--feat-b)));
+  height:min(820px,calc(100dvh - var(--feat-t) - var(--feat-b)));
+}
+#featuresDlg>header,#featureError{flex:none}
+#featuresDlg>header{padding-block:10px}
+#featuresList{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:24px}
+#featuresList .grp:last-child{margin-bottom:0}
+
 #linksDlg{margin:auto;border:0;border-radius:28px;background:#161618;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg::backdrop{background:#000a}
 #linksDlg .fpick{margin:12px 0}
@@ -1628,7 +1645,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=84;
+const VERSION=85;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}

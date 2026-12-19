@@ -12,6 +12,27 @@ def check_features(page):
     click(page, '#bSet')
     page.click('#bFeatures')
     assert page.locator('#feature-sharing').is_disabled()
+    # Simula le aree sicure iPhone, anche nei browser desktop di test.
+    page.evaluate("""()=>{
+      const dlg=document.querySelector('#featuresDlg');
+      dlg.style.setProperty('--feat-safe-t','64px');
+      dlg.style.setProperty('--feat-safe-b','34px');
+    }""")
+    for width,height in [(320,650),(402,874),(650,320)]:
+        page.set_viewport_size({'width':width,'height':height})
+        assert page.evaluate("""()=>{
+          const d=document.querySelector('#featuresDlg'),b=document.querySelector('#featuresList');
+          const r=d.getBoundingClientRect(),h=d.querySelector('header').getBoundingClientRect();
+          b.scrollTop=b.scrollHeight;
+          const last=b.querySelector('.grp:last-child label:last-child');
+          return r.top>=73&&r.bottom<=innerHeight-43&&r.left>=11&&r.right<=innerWidth-11&&
+            b.scrollHeight>b.clientHeight&&b.scrollTop>0&&
+            last.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1&&
+            d.querySelector('header').getBoundingClientRect().top===h.top
+        }""")
+    page.set_viewport_size({'width':320,'height':650})
+    page.evaluate("document.querySelector('#featuresList').scrollTop=0")
+
     for control in page.locator('[data-feature]').all():
         control.check()
     assert page.evaluate("document.querySelector('#featuresList').scrollWidth<=document.querySelector('#featuresList').clientWidth")
