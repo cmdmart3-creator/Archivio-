@@ -24,29 +24,67 @@ card._sr=[0,0,0,0];card.offsetHeight=98;corners.sqRun([card]);assert.equal(card.
 console.log('check_glow_clip OK');
 
 async function backup(){
-  const els=new Map(),storage=new Map(),messages=[],released=[];
-  const nav={};
-  const ctx={$:id=>{if(!els.has(id))els.set(id,node());return els.get(id)},navigator:nav,
-    localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},toast:m=>messages.push(m),
-    URL:{revokeObjectURL:url=>released.push(url)},setTimeout:fn=>{fn()},render(){},lastLabel(){}};
-  vm.createContext(ctx);
-  vm.runInContext(fs.readFileSync('src/backup/export.js','utf8'),ctx);
-  const run=s=>vm.runInContext(s,ctx);
-  const prepare=(bad=[])=>run('BK={rev:bkRev,at:25,bad:'+JSON.stringify(bad)+',file:{name:"archivio.zip"},url:"blob:zip",name:"archivio.zip",desc:"ZIP pronto"};bkUI()');
-  const button=ctx.$('#bExport'),dl=ctx.$('#bDownload'),confirm=ctx.$('#bBackupConfirm');
-  prepare();assert(!dl.hidden&&confirm.hidden);assert.equal(dl.href,'blob:zip');
+  const storage=new Map(),entries=new Map(),messages=[],released=[];
+  const cache={put:async(k,v)=>entries.set(typeof k==='string'?k:k.url,v.clone()),match:async k=>entries.get(typeof k==='string'?k:k.url)?.clone(),
+    keys:async()=>[...entries.keys()].map(url=>({url})),delete:async k=>entries.delete(typeof k==='string'?k:k.url)};
+  const caches={open:async()=>cache};
+  let timer=0,blobCount=0;
+  function make(){
+    const els=new Map(),nav={};
+    const ctx={$:id=>{if(!els.has(id))els.set(id,node());return els.get(id)},navigator:nav,
+      localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},toast:m=>messages.push(m),
+      location:{href:'https://test.example/Archivio-/'},crypto:globalThis.crypto,caches,Response,File,Blob,db:{},
+      URL:class extends URL{static revokeObjectURL(url){released.push(url)}static createObjectURL(){return 'blob:zip-'+(++blobCount)}},
+      setTimeout:(fn,delay)=>{if(delay===500)fn();return ++timer},clearTimeout(){},render(){},lastLabel(){}};
+    ctx.window=ctx;vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync('src/backup/export.js','utf8'),ctx);
+    return {ctx,nav,run:s=>vm.runInContext(s,ctx)}
+  }
+  let {ctx,nav,run}=make();
+  let prepare=(bad=[])=>run('BK={rev:bkRev,at:25,bad:'+JSON.stringify(bad)+',file:{name:"archivio.zip"},url:"blob:zip",name:"archivio.zip",desc:"ZIP pronto"};bkUI()');
+  let dl=ctx.$('#bDownload'),confirm=ctx.$('#bBackupConfirm'),status=ctx.$('#bkStatus');
+  prepare();assert(!dl.hidden&&!confirm.hidden&&confirm.disabled);assert.equal(dl.href,'blob:zip');
   nav.canShare=()=>true;nav.share=()=>Promise.reject({name:'NotAllowedError'});
-  await ctx.saveBackup();assert(run('!!BK'));assert(!dl.hidden);assert(messages.at(-1).includes('Scarica ZIP'));assert(!storage.has('archivio.lastBackup'));
+  await ctx.saveBackup();assert(run('!!BK'));assert(!dl.hidden);assert(status.textContent.includes('Scarica ZIP'));assert(!storage.has('archivio.lastBackup'));
   nav.share=()=>Promise.reject({name:'AbortError'});
-  await ctx.saveBackup();assert(run('!!BK'));assert(!dl.hidden);
-  dl.click();assert(!confirm.hidden);assert(run('!!BK'));assert(!storage.has('archivio.lastBackup'));
-  confirm.click();assert(!run('BK'));assert.equal(storage.get('archivio.lastBackup'),'25');assert(dl.hidden);assert.equal(released.at(-1),'blob:zip');
+  await ctx.shareBackup();assert(run('!!BK'));assert(!dl.hidden);
+  dl.click();assert(!confirm.disabled);assert(run('!!BK'));assert(!storage.has('archivio.lastBackup'));
+  confirm.click();assert(!run('BK'));assert.equal(storage.get('archivio.lastBackup'),'25');assert(dl.hidden);
   storage.clear();prepare();nav.canShare=()=>{throw Error('non supportata')};
-  await ctx.saveBackup();assert(!confirm.hidden);assert(!storage.has('archivio.lastBackup'));
-  run('bkRev++;bkUI()');assert(dl.hidden&&confirm.hidden);confirm.click();assert(!storage.has('archivio.lastBackup'));
+  await ctx.saveBackup();assert(!confirm.disabled);assert(!storage.has('archivio.lastBackup'));
+  run('bkRev++;bkUI()');assert(!dl.hidden&&!confirm.disabled);confirm.click();assert(!storage.has('archivio.lastBackup'));assert(messages.at(-1).includes('ultime modifiche'));
   prepare(['danneggiato']);nav.share=()=>Promise.resolve();nav.canShare=()=>true;
-  await ctx.saveBackup();assert(!run('BK'));assert(!storage.has('archivio.lastBackup'));assert(messages.at(-1).includes('parziale'));
-  prepare();await ctx.saveBackup();assert.equal(storage.get('archivio.lastBackup'),'25');assert(!button.disabled);
-  console.log('check_backup_save OK')
+  await ctx.shareBackup();assert(run('!!BK'));confirm.click();assert(!run('BK'));assert(!storage.has('archivio.lastBackup'));assert(messages.at(-1).includes('parziale'));
+  prepare();await ctx.shareBackup();assert(run('!!BK'));assert(!storage.has('archivio.lastBackup'));confirm.click();assert.equal(storage.get('archivio.lastBackup'),'25');
+  console.log('check_backup_save OK');
+
+  // ZIP conservato nel dispositivo, ripristinabile al riavvio (anche dopo una condivisione fallita).
+  storage.clear();
+  ctx.bkWorkerReady=async()=>true;
+  const bytes=new Blob(['PK\x03\x04payload'],{type:'application/zip'});
+  const data={rev:0,stamp:['',''],at:Date.now(),bad:[],name:'archivio-backup-2026-12-19.zip',desc:'ZIP di prova',url:'blob:real',file:new File([bytes],'archivio-backup-2026-12-19.zip',{type:bytes.type})};
+  await ctx.bkStage(data,bytes);
+  assert(data.localURL.startsWith('https://test.example/Archivio-/__backup_local__/'));
+  assert.equal((await cache.match(data.localURL)).headers.get('Content-Disposition'),'attachment; filename="'+data.name+'"');
+  assert.equal(await (await cache.match(data.localURL)).text(),await bytes.text());
+  const recovered=make();ctx=recovered.ctx;run=recovered.run;ctx.bkWorkerReady=async()=>true;
+  await ctx.restorePreparedBackup();
+  assert(run('!!BK'));assert.equal(ctx.$('#bDownload').href,data.localURL);
+  await ctx.saveBackup();assert(!ctx.$('#bBackupConfirm').disabled);assert(!storage.has('archivio.lastBackup'));
+  assert(JSON.parse(storage.get('archivio.backupPronto')).downloadStarted);
+
+  // Verifica il Service Worker con Request/Response reali: mai accesso alla rete.
+  const sw={self:{registration:{scope:'https://test.example/Archivio-/'},addEventListener(){}},
+    location:{origin:'https://test.example'},URL,Request,Response,Headers,caches,fetch(){throw Error('rete inattesa')}};
+  vm.createContext(sw);vm.runInContext(fs.readFileSync('sw.js','utf8'),sw);
+  let response=await sw.backupLocalResponse(new Request(data.localURL));
+  assert.equal(response.status,200);assert.equal(await response.text(),await bytes.text());
+  response=await sw.backupLocalResponse(new Request(data.localURL,{method:'HEAD'}));
+  assert.equal(response.headers.get('Content-Length'),String(bytes.size));assert.equal(await response.text(),'');
+  response=await sw.backupLocalResponse(new Request(data.localURL,{headers:{Range:'bytes=0-1'}}));
+  assert.equal(response.status,206);assert.equal(await response.text(),'PK');
+  response=await sw.backupLocalResponse(new Request(data.localURL+'?missing=1'));
+  assert.equal(response.status,404);
+  console.log('check_local_download_and_recovery OK')
 }
 backup().catch(e=>{console.error(e);process.exitCode=1});

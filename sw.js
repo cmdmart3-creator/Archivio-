@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v85';
+const C = 'archivio-v86';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 const CORE = ['./vendor/jszip.min.js', './vendor/pdf-lib-1.17.1.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2'];
 // I parametri di versione non devono creare copie illimitate della stessa risorsa.
@@ -35,8 +35,41 @@ async function networkFirst(request,key,event){
   }
   return response
 }
+// Percorso virtuale per ZIP preparati sul dispositivo; nessun upload e nessun fallback alla rete.
+const BACKUP_CACHE='archivio-backup-ready-v1';
+const BACKUP_PREFIX=new URL('./__backup_local__/',self.registration.scope).href;
+self.addEventListener('message',e=>{
+  if(e.data?.type==='archivio-backup-local-v1')e.ports[0]?.postMessage('archivio-backup-local-v1')
+});
+async function backupLocalResponse(request){
+  const missing=()=>new Response('Copia ZIP non disponibile. Riapri Archivio e prepara il backup.',{status:404,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
+  try{
+    if(!['GET','HEAD'].includes(request.method))return new Response(null,{status:405});
+    const path=request.url.slice(BACKUP_PREFIX.length);
+    if(!/^[a-f0-9]{32}\/archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(path))return missing();
+    const cache=await caches.open(BACKUP_CACHE),hit=await cache.match(request.url);
+    if(!hit)return missing();
+    if(+(hit.headers.get('X-Archivio-Expires')||0)<Date.now()){await cache.delete(request.url);return missing()}
+    const headers=new Headers(hit.headers);headers.delete('X-Archivio-Expires');headers.set('Accept-Ranges','bytes');
+    const size=+headers.get('Content-Length');
+    if(request.method==='HEAD')return new Response(null,{headers});
+    // L'anteprima iOS può chiedere una parte del file. Rispondi soltanto dalla copia locale.
+    const range=request.headers.get('Range');
+    if(!range)return hit;
+    const match=/^bytes=(\d*)-(\d*)$/.exec(range);
+    const invalid=()=>new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size,'Cache-Control':'no-store'}});
+    if(!match||!size||(!match[1]&&!match[2]))return invalid();
+    const start=match[1]?+match[1]:Math.max(0,size-(+match[2]));
+    const end=match[1]&&match[2]?Math.min(size-1,+match[2]):size-1;
+    if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start>=size||start>end)return invalid();
+    const data=(await hit.blob()).slice(start,end+1,'application/zip');
+    headers.set('Content-Length',String(data.size));headers.set('Content-Range','bytes '+start+'-'+end+'/'+size);
+    return new Response(data,{status:206,headers})
+  }catch(e){return missing()}
+}
 self.addEventListener('fetch', e => {
   const request=e.request;
+  if(request.url.startsWith(BACKUP_PREFIX)){e.respondWith(backupLocalResponse(request));return}
   if(request.method!=='GET'||request.headers.has('range'))return;
   const url=new URL(request.url),local=url.origin===location.origin;
   if(local){

@@ -30,3 +30,10 @@
 #bDownload{color:inherit;text-decoration:none;-webkit-touch-callout:default}
 #bBackupConfirm .rt b{color:var(--green)}
 #bDownload .rt small,#bBackupConfirm .rt small{white-space:normal}
+
+/* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */
+#bkGrp .row:active{transform:none}
+#bDownloadBlob{color:inherit;text-decoration:none;-webkit-touch-callout:default}
+#bShareBackup .rt small,#bDownloadBlob .rt small{white-space:normal}
+#bBackupConfirm:disabled{opacity:.45}
+.bk-status{font-size:13px;line-height:1.4;color:var(--mute);padding:4px 16px 14px;margin:0;overflow-wrap:anywhere}

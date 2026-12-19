@@ -267,6 +267,13 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 #bBackupConfirm .rt b{color:var(--green)}
 #bDownload .rt small,#bBackupConfirm .rt small{white-space:normal}
 
+/* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */
+#bkGrp .row:active{transform:none}
+#bDownloadBlob{color:inherit;text-decoration:none;-webkit-touch-callout:default}
+#bShareBackup .rt small,#bDownloadBlob .rt small{white-space:normal}
+#bBackupConfirm:disabled{opacity:.45}
+.bk-status{font-size:13px;line-height:1.4;color:var(--mute);padding:4px 16px 14px;margin:0;overflow-wrap:anywhere}
+
 /* testata */
 .top{position:sticky;top:0;z-index:8;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto;background:linear-gradient(var(--bg) 55%,transparent)}
 
@@ -1050,8 +1057,11 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="sh-b">
     <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
       <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Esporta backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
-      <a class="row" id="bDownload" download hidden><i data-i="down"></i><span class="rt"><b>Scarica ZIP</b><small>Alternativa alla condivisione</small></span><i data-i="chev" class="chev"></i></a>
-      <button class="row" id="bBackupConfirm" hidden><i data-i="check"></i><span class="rt"><b>Conferma file salvato</b><small>Dopo aver verificato lo ZIP in File</small></span></button>
+      <a class="row" id="bDownload" download hidden><i data-i="down"></i><span class="rt"><b>Scarica ZIP</b><small id="bkDownloadHint">Copia completa del file</small></span><i data-i="chev" class="chev"></i></a>
+      <button class="row" id="bShareBackup" hidden><i data-i="share"></i><span class="rt"><b>Condividi / Salva in File</b><small>Usa il menu di sistema</small></span><i data-i="chev" class="chev"></i></button>
+      <a class="row" id="bDownloadBlob" download hidden><i data-i="down"></i><span class="rt"><b>Download alternativo</b><small>Se il primo collegamento non funziona</small></span></a>
+      <button class="row" id="bBackupConfirm" hidden disabled><i data-i="check"></i><span class="rt"><b>Conferma file salvato</b><small>Dopo aver verificato lo ZIP in File</small></span></button>
+      <p class="bk-status" id="bkStatus" role="status" hidden></p>
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
@@ -1641,11 +1651,11 @@ let filter='all',PREVF='all';
     })
   });
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
-  checkDue(true);render();receiveShared();
+  checkDue(true);render();receiveShared();restorePreparedBackup();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=85;
+const VERSION=86;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -3606,7 +3616,7 @@ function runSearch(){
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
-$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));bkUI();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
+$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
@@ -3623,52 +3633,146 @@ let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
+// Il file ZIP è conservato esclusivamente in una cache locale separata.
+const BK_CACHE='archivio-backup-ready-v1',BK_KEY='archivio.backupPronto',BK_TTL=864e5;
+const bkPrefix=()=>new URL('./__backup_local__/',location.href).href;
+const bkStamp=()=>[LS.get('archivio.revision')||'',LS.get('archivio.folders')||''];
+const bkFresh=b=>b.rev===bkRev&&(!b.stamp||b.stamp.every((v,i)=>v===bkStamp()[i]));
+const bkFile=(blob,name)=>{try{return new File([blob],name,{type:'application/zip'})}catch(e){return null}};
+const bkShareSupported=b=>{
+  try{return !!b.file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[b.file]}))}catch(e){return false}
+};
+function bkWorkerReady(){
+  const worker=navigator.serviceWorker?.controller;
+  if(!worker||typeof MessageChannel==='undefined')return Promise.resolve(false);
+  return new Promise(resolve=>{
+    const channel=new MessageChannel(),done=v=>{clearTimeout(timer);channel.port1.close();resolve(v)};
+    const timer=setTimeout(()=>done(false),600);
+    channel.port1.onmessage=e=>done(e.data==='archivio-backup-local-v1');
+    try{worker.postMessage({type:'archivio-backup-local-v1'},[channel.port2])}catch(e){done(false)}
+  })
+}
+async function bkRefreshRoute(){
+  const b=BK;if(!b?.cachePath||b.localURL)return;
+  if(await bkWorkerReady()&&BK===b){b.localURL=b.cachePath;if(!b.saving)bkUI()}
+}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('controllerchange',bkRefreshRoute);
+async function bkStage(b,blob){
+  try{
+    if(!('caches' in window))return;
+    const token=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const path=bkPrefix()+token+'/'+b.name;
+    const cache=await caches.open(BK_CACHE);
+    const expires=b.at+BK_TTL;
+    await cache.put(path,new Response(blob,{headers:{
+      'Content-Type':'application/zip','Content-Length':String(blob.size),
+      'Content-Disposition':'attachment; filename="'+b.name+'"',
+      'Cache-Control':'no-store','X-Archivio-Expires':String(expires),'X-Content-Type-Options':'nosniff','Accept-Ranges':'bytes'
+    }}));
+    b.cachePath=path;
+    LS.set(BK_KEY,JSON.stringify({path,name:b.name,at:b.at,bad:b.bad,desc:b.desc,stamp:b.stamp,expires}));
+    if(await bkWorkerReady())b.localURL=path;
+  }catch(e){/* quota o cache non disponibile: resta il File in memoria */}
+}
+async function restorePreparedBackup(){
+  if(BK||BKRUN)return;
+  try{
+    if(!('caches' in window))return;
+    const cache=await caches.open(BK_CACHE),record=JSON.parse(LS.get(BK_KEY)||'null');
+    // Rimuovi solo copie temporanee scadute, mai la memoria dell'archivio.
+    for(const request of await cache.keys()){
+      if(!request.url.startsWith(bkPrefix()))continue;
+      const response=await cache.match(request);
+      if(!response||+(response.headers.get('X-Archivio-Expires')||0)<Date.now())await cache.delete(request)
+    }
+    if(!record||typeof record.path!=='string'||!record.path.startsWith(bkPrefix())||
+       !/^archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(record.name)||!Array.isArray(record.stamp)||record.stamp.length!==2||!Array.isArray(record.bad)||record.expires<Date.now())return;
+    const response=await cache.match(record.path);if(!response)return;
+    const blob=await response.blob();if(!blob.size||BK||BKRUN)return;
+    const local=await bkWorkerReady();if(BK||BKRUN)return;
+    BK={rev:bkRev,stamp:record.stamp,at:record.at,bad:record.bad,name:record.name,desc:record.desc,
+      url:URL.createObjectURL(blob),file:bkFile(blob,record.name),cachePath:record.path,localURL:local?record.path:null,downloadStarted:record.downloadStarted===true,status:'ZIP recuperato sul dispositivo. Scegli come salvarlo.'};
+    bkUI();if(db)render()
+  }catch(e){/* una copia temporanea mancante non impedisce un nuovo backup */}
+}
 function bkUI(){
-  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),dl=$('#bDownload'),confirm=$('#bBackupConfirm');
-  const ready=!!BK&&BK.rev===bkRev,available=ready&&!BK.saving;
-  dl.hidden=!available;confirm.hidden=!available||!BK.downloadStarted;
-  if(available){dl.href=BK.url;dl.download=BK.name}else dl.removeAttribute('href');
-  b.disabled=!!BKRUN||!!(BK&&BK.saving);
+  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),dl=$('#bDownload'),alt=$('#bDownloadBlob'),share=$('#bShareBackup'),confirm=$('#bBackupConfirm'),status=$('#bkStatus');
+  const ready=!!BK,iosApp=navigator.standalone===true;
+  dl.hidden=!ready||iosApp&&!BK.localURL&&bkShareSupported(BK);
+  alt.hidden=!ready||!BK.localURL||iosApp;share.hidden=!ready||!bkShareSupported(BK);
+  confirm.hidden=!ready;confirm.disabled=!ready||!BK.downloadStarted||!!BK.saving;
+  status.hidden=!ready;status.textContent=ready?(BK.status||'Salva lo ZIP in File, poi conferma. La copia pronta resta disponibile.'):'';
+  if(ready){
+    dl.href=BK.localURL||BK.url;dl.download=BK.name;
+    $('#bkDownloadHint').textContent=BK.localURL?'Download locale, senza invio online':'Copia ZIP pronta';
+    if(BK.localURL){alt.href=BK.url;alt.download=BK.name}else alt.removeAttribute('href');
+  }else{dl.removeAttribute('href');alt.removeAttribute('href')}
+  b.disabled=!!BKRUN;
   if(BKRUN){t.textContent='Preparo il backup…';sm.textContent=BKRUN.msg||'';sm.hidden=!BKRUN.msg;g.classList.add('ai-on');b.classList.remove('ready')}
-  else if(BK){const stale=!ready;t.textContent=stale?'Rigenera backup':BK.saving?'Apro la condivisione…':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Le ultime modifiche sono escluse':BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
+  else if(BK){const stale=!bkFresh(BK);t.textContent=stale?'Rigenera backup':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Modifiche successive · '+BK.desc:BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
   else{t.textContent='Esporta backup';sm.hidden=true;g.classList.remove('ai-on');b.classList.remove('ready')}
 }
 function releaseBackup(b){
   if(BK!==b)return;
   BK=null;
-  // Su iOS il download può partire in ritardo: non revocare subito lo ZIP.
-  const url=b.url;setTimeout(()=>URL.revokeObjectURL(url),120000)
+  try{const prior=JSON.parse(LS.get(BK_KEY)||'null');if(prior?.path===b.cachePath)LS.set(BK_KEY,'')}catch(e){}
+  // Un download nativo può continuare dopo il ritorno nell'app.
+  const url=b.url,path=b.cachePath;
+  setTimeout(()=>{if(url)URL.revokeObjectURL(url);if(path&&typeof caches!=='undefined')caches.open(BK_CACHE).then(c=>c.delete(path)).catch(()=>{})},120000)
 }
 function finishBackup(b){
   if(BK!==b)return;
-  releaseBackup(b);
+  const fresh=bkFresh(b);releaseBackup(b);
   if(b.bad.length)toast('Copia parziale · esclusi '+lostNames(b.bad),doBackup,8000,'Riprova');
-  else if(b.rev!==bkRev)toast('Copia esportata senza le ultime modifiche',doBackup,7000,'Rigenera');
+  else if(!fresh)toast('Copia esportata senza le ultime modifiche',doBackup,7000,'Rigenera');
   else{LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));toast('Backup esportato')}
   bkUI();lastLabel();render();
 }
-async function saveBackup(){ // nessun await prima della condivisione nativa
+function bkRememberAttempt(b){
+  b.downloadStarted=true;
+  try{
+    const record=JSON.parse(LS.get(BK_KEY)||'null');
+    if(record?.path&&record.path===b.cachePath){record.downloadStarted=true;LS.set(BK_KEY,JSON.stringify(record))}
+  }catch(e){}
+}
+async function shareBackup(){
   const b=BK;if(!b||b.saving)return;
-  if(b.rev!==bkRev){releaseBackup(b);bkUI();return doBackup()}
-  let shareable=false;
-  try{shareable=!!b.file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[b.file]}))}catch(e){}
-  if(!shareable){$('#bDownload').click();return}
-  b.saving=true;bkUI();
-  try{await navigator.share({files:[b.file]});finishBackup(b)}
-  catch(e){
-    // Annullamento o rifiuto di iOS: lo ZIP resta pronto per un nuovo tocco.
-    if(!e||e.name!=='AbortError')toast('Condivisione non riuscita. Tocca Scarica ZIP.',null,6000)
-  }finally{b.saving=false;bkUI()}
+  if(!bkShareSupported(b)){b.status='Condivisione non disponibile. Tocca Scarica ZIP.';bkUI();return}
+  // Non nascondere pulsanti, ridisegnare la Home o cambiare il layout prima del foglio iOS.
+  b.saving=true;const attempt=b.shareAttempt=(b.shareAttempt||0)+1;
+  const current=()=>BK===b&&b.shareAttempt===attempt;
+  // Alcuni iPhone non risolvono la Promise al ritorno dal menu: non lasciare il backup bloccato.
+  const timer=setTimeout(()=>{if(current()&&b.saving){
+    b.saving=false;b.shareAttempt++;b.status='Lo ZIP è ancora pronto. Riprova o scaricalo direttamente.';bkUI()
+  }},20000);
+  try{
+    await navigator.share({files:[b.file]});
+    if(current()){bkRememberAttempt(b);b.status='Verifica il file in File, poi conferma il salvataggio.'}
+  }catch(e){
+    if(current())b.status=e?.name==='AbortError'?'Condivisione annullata. Lo ZIP è ancora pronto.':'Condivisione non riuscita. Tocca Scarica ZIP.'
+  }finally{clearTimeout(timer);if(current()){b.saving=false;bkUI()}}
+}
+async function saveBackup(){
+  const b=BK;if(!b)return;
+  if(b.saving){$('#bDownload').click();return}
+  if(!bkFresh(b)){releaseBackup(b);bkUI();return doBackup()}
+  // Se il Service Worker è pronto, usa il percorso locale; la condivisione è indipendente.
+  if(b.localURL||!bkShareSupported(b)){$('#bDownload').click();return}
+  return shareBackup()
 }
 $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()});
-$('#bDownload').addEventListener('click',e=>{
-  if(!BK||BK.rev!==bkRev||BK.saving){e.preventDefault();return}
-  BK.downloadStarted=true;$('#bBackupConfirm').hidden=false;
-  toast('Controlla lo ZIP in File o Download, poi conferma il salvataggio.',null,6000)
-  // Lascia al collegamento nativo il download. Non presumere che sia riuscito.
-});
+$('#bShareBackup').addEventListener('click',shareBackup);
+function bkDownloadClick(e){
+  const b=BK;if(!b){e.preventDefault();return}
+  if(b.saving){b.saving=false;b.shareAttempt++}
+  bkRememberAttempt(b);
+  // Il collegamento è un vero <a>; non alterare href, focus o altezza durante il tocco.
+  setTimeout(()=>{if(BK===b)$('#bBackupConfirm').disabled=false},500)
+}
+$('#bDownload').addEventListener('click',bkDownloadClick);
+$('#bDownloadBlob').addEventListener('click',bkDownloadClick);
 $('#bBackupConfirm').addEventListener('click',()=>{
-  if(BK&&BK.downloadStarted&&BK.rev===bkRev&&!BK.saving)finishBackup(BK)
+  if(BK&&BK.downloadStarted&&!BK.saving)finishBackup(BK)
 });
 /* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
 const zclean=n=>{let s=String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim();const m=s.match(/\.[a-z0-9]{1,6}$/i),e=m?m[0]:'';if(s.length>120)s=s.slice(0,120-e.length)+e;return s.replace(/[. ]+$/,'')};
@@ -3677,7 +3781,7 @@ const zdir=it=>{const par=it.note&&items.get(it.note),fo=!par&&folderOf(it);if(f
 async function doBackup(){
   if(!$('#settings').classList.contains('on'))$('#bSet').click();
   if(BKRUN||BK)return;
-  try{const rev=bkRev,at=Date.now();BKRUN={msg:''};bkUI();const Z=await jszip();const zip=new Z();const list=await backupSnapshot();
+  try{const rev=bkRev,at=Date.now(),stamp=bkStamp();BKRUN={msg:''};bkUI();const Z=await jszip();const zip=new Z();const list=await backupSnapshot();
     const tot=list.reduce((t,i)=>t+(i.size||0),0);
     const folders=[...FOLDERS.values()],folderCount=folders.filter(f=>!f.del).length;
     if((!list.length&&!folderCount)||tot>600*1048576&&!await ask({title:'Backup molto grande',sub:fmtSize(tot)+' · potrebbe servire più memoria.',ok:'Prova lo stesso'})){
@@ -3697,12 +3801,13 @@ async function doBackup(){
       meta.push({...it,zipPath:path})}
     zip.file('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders}));
     BKRUN.msg='Creo il file…';bkUI();
-    const out=await zip.generateAsync({type:'blob',compression:'STORE'});const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
+    const out=await zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true,mimeType:'application/zip'});const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
     // la condivisione deve partire da un tocco: il file pronto resta nella riga "Salva backup"
     const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
-    const url=URL.createObjectURL(out);let file=null;
-    try{file=new File([out],name,{type:'application/zip'})}catch(e){}
-    BK={rev,at,bad,url,file,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
+    const url=URL.createObjectURL(out),file=bkFile(out,name);
+    const prepared={rev,at,bad,url,file,stamp,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};
+    BKRUN.msg='Conservo lo ZIP sul dispositivo…';bkUI();await bkStage(prepared,out);
+    BK=prepared;BKRUN=null;bkUI();render();
   }catch(e){BKRUN=null;bkUI();toast(e&&e.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Backup non riuscito: memoria insufficiente?',null,5000)}
 }
 /* ---------- backup su Telegram: cifrato sul telefono (AES-256-GCM), solo le novità, a ogni apertura ---------- */

@@ -25,14 +25,16 @@ def check_backup_edges(page):
       Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
       Object.defineProperty(navigator,'share',{configurable:true,value:()=>Promise.reject(new DOMException('Rifiuto','NotAllowedError'))});
     }""")
-    click(page, '#bExport')
-    page.wait_for_function("document.querySelector('#tm').textContent.includes('Scarica ZIP')")
+    page.evaluate('bkUI()')
+    click(page, '#bShareBackup')
+    page.wait_for_function("document.querySelector('#bkStatus').textContent.includes('Scarica ZIP')")
     assert page.locator('#bDownload').is_visible()
     assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
     with page.expect_download() as downloaded:
         click(page, '#bDownload')
     payload = downloaded.value.path().read_bytes()
     assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
+    page.wait_for_selector('#bBackupConfirm:enabled')
     click(page, '#bBackupConfirm')
     assert page.evaluate("!!localStorage.getItem('archivio.lastBackup')")
     page.evaluate("localStorage.clear()")
