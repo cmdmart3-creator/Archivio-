@@ -42,3 +42,9 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 - In **Personalizzazione** attiva **Accesso rapido**, poi apri **Personalizza accesso rapido**. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
 - Le Cartelle Smart supportano **Solo preferiti** insieme agli altri criteri.
 - Il **Controllo automatico** facoltativo verifica una volta al giorno, mentre l’app è visibile, la presenza dei file e dei riferimenti agli allegati. Consulta l’esito in **Controlli e spazio**. Per controllare la leggibilità dei contenuti avvia la verifica completa manuale. I controlli non eliminano nulla.
+
+## Personalizzazione della Home (v83)
+
+In **Impostazioni → Personalizzazione → Aspetto della Home** puoi combinare il layout Classico, Aurora (griglia equilibrata) o Mosaico (riquadri asimmetrici) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
+
+L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.

@@ -44,17 +44,19 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .dcard.wide .sub{font-size:14px}
 .dash .dcard.wide{min-height:0;padding:14px 18px 13px;gap:8px}
 .dash .dcard.wide .num{font-size:46px}
-.dash .dcard.wide>span:last-child{display:flex;align-items:flex-end;gap:12px}
+.dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
 .badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
-.dash.picked .dcard:not(.on):not(.wide)::before,.dash.picked .dcard:not(.on):not(.wide)::after{opacity:.4;animation:none}
+.dash.picked .dcard:not(.on):not(.wide)::before,.dash.picked .dcard:not(.on):not(.wide)::after{animation-play-state:paused}
 .dcard:active{transform:scale(.97)}
 .d-all{--g1:var(--all-g1);--g2:var(--all-g2);--g3:var(--all-g3);--gx:22%}
 .d-media{--g1:var(--media-g1);--g2:var(--media-g2);--g3:var(--media-g3)}
 .d-file{--g1:var(--file-g1);--g2:var(--file-g2);--g3:var(--file-g3)}
 .d-note{--g1:var(--note-g1);--g2:var(--note-g2);--g3:var(--note-g3)}
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--g3:var(--folder-g3);--gd:8s;--gdl:-6s}
-html.g-soft .d-folder{--g1:color-mix(in srgb,var(--folder-g1) 50%,transparent);--g2:color-mix(in srgb,var(--folder-g2) 50%,transparent);--g3:color-mix(in srgb,var(--folder-g3) 50%,transparent)}
+.dhead{display:flex;align-items:center;gap:9px}
+.dicon{display:flex;flex:none;align-items:center}
+.dash .d-cat .dicon,.dsegments{display:none}

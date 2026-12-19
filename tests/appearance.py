@@ -1,0 +1,153 @@
+"""Preferenze della Home e del glow: migrazione, persistenza e funzionamento."""
+import subprocess
+import sys
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_logic():
+    # Eseguibile anche senza un browser: gli stessi script di produzione e
+    # un documentElement/localStorage minimo, senza modificare dati reali.
+    code = r"""
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+let stored=null;
+const classes=new Set(),props={};
+const documentElement={dataset:{},style:{setProperty:(k,v)=>props[k]=v},classList:{toggle:(k,on)=>on?classes.add(k):classes.delete(k)}};
+const ctx={document:{documentElement},localStorage:{getItem:()=>stored},matchMedia:()=>({matches:false})};
+ctx.window=ctx;vm.createContext(ctx);
+vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),ctx);
+function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
+let ui=load({});
+assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'original');
+assert.equal(ui.glowIntensity,100);assert.equal(ui.glowMotion,'normal');
+ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
+assert.equal(ui.glowIntensity,50);assert.equal(ui.glowMotion,'slow');
+assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
+assert.equal(ui.dash.folder,false);assert.equal(ui.home.quick,true);
+ui=load({glow:'still'});assert.equal(ui.glowIntensity,55);assert.equal(ui.glowMotion,'still');
+ui=load({glow:'soft',layout:'mosaico',glowStyle:'edge',glowIntensity:0,glowMotion:'quick'});
+ctx.uiApply(ui);
+assert.equal(documentElement.dataset.homeLayout,'mosaico');
+assert.equal(documentElement.dataset.glowStyle,'edge');
+assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.65);assert(classes.has('g-off'));assert(!classes.has('g-still'));
+assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
+assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
+assert.equal(load({glowStyle:'unknown'}).glowStyle,'original');
+assert.equal(load({glowMotion:5}).glowMotion,'normal');
+const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
+Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
+  isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
+  backupAge:()=>null,BK:false,filter:'all',cSel:'file',isFView:()=>false,
+  performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
+  ico:()=>'<svg></svg>',esc:s=>s});
+vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
+let markup=ctx.dash();
+assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
+assert(markup.includes('d-file d-cat d-lead'));assert(markup.includes('data-act="backup"'));
+assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
+assert(markup.includes('02</span>'));assert(markup.includes('--ph:-2.00s'));
+assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
+markup=ctx.dash(true);
+assert(markup.includes('d-file d-cat d-lead sel'));assert(markup.includes('data-sec="folder"'));
+assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
+ctx.UI.dash.file=false;ctx.UI.dash.folder=false;
+markup=ctx.dash();assert(markup.includes('data-small="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
+ctx.UI.dash.media=ctx.UI.dash.note=ctx.UI.dash.all=false;
+assert.equal(ctx.dash(),'');assert(ctx.dash(true).includes('data-sec="folder"'));
+console.log('check_appearance_logic OK');
+"""
+    subprocess.run(['node', '-'], cwd=ROOT, input=code, text=True, check=True)
+
+
+def check_browser():
+    from playwright.sync_api import sync_playwright
+    from regression import URL, ready, serve, click
+
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        context = browser.new_context(viewport={'width': 390, 'height': 844},
+                                      reduced_motion='no-preference')
+        context.route('**/*', serve)
+        page = context.new_page()
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(URL)
+        ready(page)
+        assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({glow:'soft',c:{media:'pink'}}))")
+        page.reload()
+        ready(page)
+        click(page, '#bSet')
+        click(page, '#bCustom')
+        preview = page.locator('#cPrev [data-sec="media"]')
+        assert page.locator('#glowIntensity').input_value() == '50'
+        assert page.locator('.seg[data-k="glowMotion"] .on').get_attribute('data-v') == 'slow'
+        assert page.locator('#cPrev [data-act]').count() == 0
+
+        def choose(key, value):
+            click(page, f'.seg[data-k="{key}"] [data-v="{value}"]')
+
+        def css(prop):
+            return preview.evaluate('(el,p)=>getComputedStyle(el,"::before")[p]', prop)
+
+        for layout in ['aurora', 'mosaico', 'classic', 'mosaico']:
+            choose('layout', layout)
+            assert page.locator('html').get_attribute('data-home-layout') == layout
+        assert page.locator('#list .dash .d-lead').evaluate(
+            '(el)=>getComputedStyle(el).gridRowStart') == 'span 2'
+        choose('glowMotion', 'normal')
+        for style, name in [('original', 'card-breathe'), ('nebula', 'nebula-a'),
+                            ('wave', 'wave-a'), ('edge', 'edge-glow')]:
+            choose('glowStyle', style)
+            assert css('animationName') == name
+        assert css('animationPlayState') == 'running'
+        duration = float(css('animationDuration').removesuffix('s'))
+        choose('glowMotion', 'slow')
+        assert float(css('animationDuration').removesuffix('s')) > duration
+        choose('glowMotion', 'still')
+        assert css('animationPlayState') == 'paused'
+        choose('glowMotion', 'quick')
+        assert css('animationPlayState') == 'running'
+        page.locator('#glowIntensity').evaluate("""el=>{
+            el.value=0;el.dispatchEvent(new Event('input',{bubbles:true}));
+            el.dispatchEvent(new Event('change',{bubbles:true}))
+        }""")
+        assert css('animationPlayState') == 'paused'
+        page.locator('#glowIntensity').evaluate("""el=>{
+            el.value=37;el.dispatchEvent(new Event('input',{bubbles:true}));
+            el.dispatchEvent(new Event('change',{bubbles:true}))
+        }""")
+        assert page.locator('#glowIntensityValue').inner_text() == '37%'
+        assert css('animationPlayState') == 'running'
+        click(page, '#dash-folder')
+        assert page.locator('#list [data-f2="folders"]').count() == 0
+        page.reload()
+        ready(page)
+        assert page.locator('html').get_attribute('data-home-layout') == 'mosaico'
+        assert page.locator('html').get_attribute('data-glow-style') == 'edge'
+        assert page.locator('#list [data-f2="folders"]').count() == 0
+        for width in [320, 390, 768]:
+            page.set_viewport_size(dict(width=width, height=844))
+            assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
+        click(page, '#bSet')
+        click(page, '#bCustom')
+        assert page.locator('#glowIntensity').input_value() == '37'
+        assert page.locator('.seg[data-k="glowMotion"] .on').get_attribute('data-v') == 'quick'
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.media") == 'pink'
+        click(page, '#cReset')
+        click(page, '#dlgOk')
+        page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")
+        assert page.locator('html').get_attribute('data-glow-style') == 'original'
+        assert page.locator('#glowIntensity').input_value() == '100'
+        assert not errors, errors
+        context.close()
+        browser.close()
+    print('check_appearance_browser OK')
+
+
+if __name__ == '__main__':
+    check_logic()
+    if '--logic-only' not in sys.argv:
+        check_browser()
