@@ -1,0 +1,36 @@
+<dialog id="placeDlg" class="toolpanel" aria-labelledby="placeHeading">
+  <header><h2 id="placeHeading">Salva posizione</h2><button id="placeCancel">Annulla</button></header>
+  <div class="toolbody">
+    <input class="rmsg" id="placeName" maxlength="120" placeholder="Nome del luogo" aria-label="Nome del luogo">
+    <p id="placeStatus" role="status"></p>
+    <p>La nota conterrà le coordinate e un link a Mappe. Il link viene aperto solo se lo tocchi. La nota sarà inclusa nei backup ordinari.</p>
+    <button class="allbtn" id="placeSave" disabled>Salva nella Raccolta</button>
+  </div>
+</dialog>
+<dialog id="shareHelp" class="toolpanel" aria-labelledby="shareTitle">
+  <header><h2 id="shareTitle">Condividi con Archivio</h2><button onclick="this.closest('dialog').close()">Fine</button></header>
+  <div class="toolbody">
+    <p>Su iPhone aggiungi un comando al menu Condividi per inviare un testo, un link o una foto alla Raccolta.</p>
+    <ol>
+      <li>In <b>Comandi Rapidi</b> crea “Salva in Archivio”. Nei dettagli attiva <b>Mostra nel menu Condividi</b>.</li>
+      <li>Accetta testo, URL e immagini. Aggiungi <b>Copia negli appunti</b> con l’input del comando. Per maggiore riservatezza scegli “Solo locale”.</li>
+      <li>Se usi Archivio in Safari, aggiungi <b>URL</b> con questo indirizzo e poi <b>Apri URL</b>.</li>
+    </ol>
+    <input id="shareUrl" class="rmsg" readonly aria-label="Indirizzo Raccolta">
+    <button class="allbtn" id="copyShare">Copia indirizzo</button>
+    <details><summary>Testi e link diretti in Safari</summary>
+      <p>Per testi brevi puoi evitare gli appunti. In un comando dedicato a testi e URL usa “Codifica URL” sull’input, poi “URL” con l’indirizzo qui sopra, un segno <b>=</b> e la variabile codificata, senza spazi. Termina con “Apri URL”.</p>
+      <p>Archivio ti chiederà conferma prima di salvare. Evita dati sensibili perché il testo passa nell’indirizzo e potrebbe restare nella cronologia del browser.</p>
+    </details>
+    <p><b>App sulla schermata Home?</b> Safari può avere un archivio separato. Ometti l’ultimo passaggio e apri l’app installata, poi Raccolta → Incolla.</p>
+    <p>Da un’altra app scegli Condividi → Salva in Archivio. Tocca Incolla per autorizzare la lettura. Le immagini vengono aggiunte subito. Per i PDF e altri file scegli Salva su File e poi Foto e file nella Raccolta.</p>
+  </div>
+</dialog>
+<dialog id="sharePaste" class="toolpanel" aria-labelledby="pasteTitle">
+  <header><h2 id="pasteTitle">Aggiungi alla Raccolta</h2><button onclick="this.closest('dialog').close()">Annulla</button></header>
+  <div class="toolbody">
+    <textarea id="shareText" class="rmsg" aria-label="Testo o link" placeholder="Testo o link"></textarea>
+    <p id="pasteMsg" role="status"></p><p>Le immagini incollate vengono salvate subito.</p>
+    <div class="dlg-b"><button id="pasteRead" class="dlg-no">Incolla</button><button id="pasteSave" class="dlg-ok rok">Salva</button></div>
+  </div>
+</dialog>

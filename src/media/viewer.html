@@ -1,0 +1,42 @@
+<!-- visore -->
+<dialog id="pdfTools" aria-labelledby="pdfHeading">
+  <form id="pdfForm">
+    <h2 id="pdfHeading">Strumenti PDF</h2>
+    <p>Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.</p>
+    <fieldset id="pdfFields">
+      <div id="pdfSources"></div>
+      <label>Unisci un altro PDF<select id="pdfOther"></select></label>
+      <label>Nome della copia<input id="pdfName" required maxlength="120"></label>
+      <label class="split"><input id="pdfSplit" type="checkbox"> Un file per pagina</label>
+      <details id="pdfSign">
+        <summary>Firma grafica</summary>
+        <p>Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.</p>
+        <canvas id="pdfPad" width="900" height="300" aria-label="Disegna qui la firma"></canvas>
+        <button type="button" id="pdfClear">Cancella firma</button>
+        <div class="pdfPair">
+          <label>Pagina finale<input id="pdfPage" type="number" min="1" value="1"></label>
+          <label>Posizione<select id="pdfPosition">
+            <option value="right">In basso a destra</option><option value="left">In basso a sinistra</option>
+            <option value="topright">In alto a destra</option><option value="topleft">In alto a sinistra</option>
+          </select></label>
+        </div>
+      </details>
+      <p>Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.</p>
+    </fieldset>
+    <div id="pdfStatus" role="status"></div>
+    <div class="dlg-b">
+      <button type="button" class="dlg-no" id="pdfCancel">Annulla</button>
+      <button type="submit" class="dlg-ok rok" id="pdfSave">Salva copia</button>
+    </div>
+  </form>
+</dialog>
+<div class="viewer" id="viewer" hidden>
+  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"><button hidden class="cb sm" id="vRelations" aria-label="Collegamenti"><i data-i="chain"></i></button><button class="cb sm" id="vTools" aria-label="Strumenti PDF" hidden>PDF</button></span></div>
+  <div class="vbody" id="vBody"></div>
+  <div class="vexif" id="vExif"></div>
+  <div class="vbot"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
+</div>
+
+<input type="file" id="fin" multiple hidden>
+<input type="file" id="ain" multiple hidden>
+<input type="file" id="zin" multiple hidden>

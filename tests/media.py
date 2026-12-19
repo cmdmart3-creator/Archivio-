@@ -1,0 +1,67 @@
+"""Visore multimediale, PDF con MIME generico e indicizzazione in background."""
+import os
+from regression import URL, items, ready, serve, sync_playwright
+
+
+def check_media(page):
+    page.set_input_files('#fin', [
+        dict(name='voce.webm', mimeType='audio/webm', buffer=b'audio'),
+        dict(name='pagina.pdf', mimeType='application/octet-stream', buffer=b'%PDF-1.4'),
+        dict(name='testo.txt', mimeType='text/plain', buffer=b'testo'),
+    ])
+    page.wait_for_selector('#list [data-id]', state='attached')
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    db = {i['name']: i['id'] for i in items(page)}
+
+    def open_file(name):
+        page.locator(f'#list [data-id="{db[name]}"]').first.click()
+        page.wait_for_selector('#viewer')
+
+    open_file('voce.webm')
+    page.locator('#vBody audio').evaluate("""a=>{
+        for(const t of ['pointerdown','pointermove','pointerup'])
+            a.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:t==='pointerdown'?300:30}));
+        a.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}))
+    }""")
+    page.wait_for_timeout(450)
+    assert page.inner_text('#vTitle') == 'voce.webm'
+    assert not page.locator('#viewer.bare').count()
+    page.click('#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+    open_file('pagina.pdf')
+    frame = page.locator('#vBody iframe')
+    assert frame.evaluate("async f=>(await fetch(f.src)).headers.get('content-type')") == 'application/pdf'
+    page.click('#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+
+    # Un caricamento lento viene annullato alla chiusura del lettore.
+    page.route('**/pdf.min.js', lambda r: r.fulfill(
+        content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
+        body="""window.pdfjsLib={GlobalWorkerOptions:{},getDocument(options){
+            window.pdfOptions=options;
+            return {promise:new Promise(()=>{}),destroy:async()=>{window.stopped=true}}
+        }}"""))
+    open_file('pagina.pdf')
+    page.wait_for_function("window.pdfOptions?.isEvalSupported===false")
+    page.click('#vClose')
+    page.wait_for_function('window.stopped')
+    open_file('testo.txt')
+    assert page.inner_text('#vBody pre') == 'testo'
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        page = browser.new_page(viewport={'width': 375, 'height': 667}, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        try:
+            page.goto(URL)
+            ready(page)
+            check_media(page)
+            assert not errors, errors
+            print('check_media OK')
+        finally:
+            browser.close()

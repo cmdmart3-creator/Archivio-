@@ -53,6 +53,34 @@ def check_filters(page):
     page.wait_for_selector('[data-links]')
     assert page.locator('#list [data-id]').count() == 1
     assert page.locator('#list [data-id="b"]').count() == 1
+    # Restoring a rule match clears the exclusion without pinning the file.
+    click(page, '[data-links]')
+    assert page.locator('#linkOptions label:has([data-link="b"]) small').inner_text() == 'Regola'
+    click(page, '[data-link="b"]')
+    click(page, '#linkSave')
+    page.wait_for_selector('#list [data-id="b"]', state='detached')
+    # Reopen before the browser delivers the previous asynchronous close event.
+    page.evaluate('''()=>{
+      document.querySelector('[data-links]').click();
+      document.querySelector('#linksDlg').dispatchEvent(new Event('close'))
+    }''')
+    click(page, '[data-link="b"]')
+    click(page, '#linkSave')
+    page.wait_for_selector('#list [data-id="b"]')
+    click(page, '[data-fedit]')
+    page.fill('#smartQuery', 'Altro')
+    click(page, '#fOk')
+    assert not page.locator('#list [data-id]').count()
+    click(page, '[data-fedit]')
+    page.fill('#smartQuery', '')
+    # Simulate another tab writing before the storage event has arrived.
+    page.evaluate("""()=>{
+      const key='archivio.folders',data=JSON.parse(localStorage.getItem(key));
+      data.push({id:'other',name:'Zeta',c:'sky'});
+      localStorage.setItem(key,JSON.stringify(data))
+    }""")
+    click(page, '#fOk')
+    assert page.evaluate("JSON.parse(localStorage.getItem('archivio.folders')).some(f=>f.id==='other')")
     page.evaluate("localStorage.setItem('archivio.features','{}')")
     page.reload()
     ready(page)

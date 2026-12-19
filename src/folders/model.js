@@ -1,0 +1,134 @@
+/* ---------- cartelle (un livello, un elemento in una sola cartella) ---------- */
+const FKEY='archivio.folders',FID=/^[\w-]{1,40}$/,FOLDERS=new Map();
+// Intervalli condivisi da ricerca e schede Smart. Le date usano giorni locali inclusivi.
+function cleanRange(value){
+  const r={};
+  if(!value||typeof value!=='object')return null;
+  for(const field of ['from','to']){
+    const d=value[field];
+    if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)r[field]=d
+  }
+  for(const field of ['min','max']){
+    if(Number.isFinite(value[field])&&value[field]>=0&&value[field]<=1e9)r[field]=value[field]
+  }
+  if([7,30,90,365].includes(value.days))r.days=value.days;
+  if((r.from||r.to||r.days)&&value.basis==='taken')r.basis='taken';
+  return Object.keys(r).length?r:null
+}
+function inRange(i,r){
+  if(!r)return true;
+  if(r.min!=null||r.max!=null){
+    if(i.kind==='note'||!Number.isFinite(i.size))return false;
+    const mb=i.size/1048576;
+    if((r.min!=null&&mb<r.min)||(r.max!=null&&mb>r.max))return false
+  }
+  if(r.from||r.to||r.days){
+    const stamp=r.basis==='taken'?i.takenAt:i.addedAt;
+    if(!Number.isFinite(stamp))return false;
+    const k=dayKey(stamp);
+    if((r.from&&k<Number(r.from.replaceAll('-','')))||(r.to&&k>Number(r.to.replaceAll('-',''))))return false;
+    if(r.days){
+      const start=new Date(),today=dayKey(start);
+      start.setDate(start.getDate()-r.days+1);
+      if(k<dayKey(start)||k>today)return false
+    }
+  }
+  return true
+}
+function rangeCaption(r){
+  if(!r)return '';
+  const date=d=>d.split('-').reverse().join('/');
+  return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
+    r.days?'ultimi '+r.days+' giorni':'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
+    r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
+}
+function setRange(prefix,r){
+  const box=$('#'+prefix+'Range');
+  box.innerHTML='<label>Data di<select class="rmsg" data-rule="basis"><option value="">Aggiunta</option><option value="taken">Scatto</option></select></label>'
+    +'<label>Periodo<select class="rmsg" data-rule="days"><option value="">Sempre</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'</select></label>'
+    +[['from','Dal'],['to','Al'],['min','Minimo (MB)'],['max','Massimo (MB)']].map(([key,title])=>
+      '<label>'+title+'<input class="rmsg" data-rule="'+key+'" '+(['min','max'].includes(key)?'type="number" step="any" min="0" max="1000000000" inputmode="decimal"':'type="date"')+'></label>').join('');
+  for(const el of box.querySelectorAll('[data-rule]'))el.value=r?.[el.dataset.rule]??'';
+  $('#'+prefix+'Error').hidden=true
+}
+function readRange(prefix){
+  const value={},error=$('#'+prefix+'Error');
+  const fail=msg=>{error.textContent=msg;error.hidden=false;error.scrollIntoView({block:'nearest'});return false};
+  error.hidden=true;
+  for(const el of $('#'+prefix+'Range').querySelectorAll('[data-rule]')){
+    if(!el.validity.valid)return fail('Controlla date e dimensioni inserite.');
+    const key=el.dataset.rule;
+    if(el.value)value[key]=['days','min','max'].includes(key)?Number(el.value):el.value
+  }
+  if(value.from&&value.to&&value.from>value.to)return fail('La data iniziale deve precedere quella finale.');
+  if(value.min!=null&&value.max!=null&&value.min>value.max)return fail('Il minimo non può superare il massimo.');
+  return cleanRange(value)
+}
+function smartData(v){
+  if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const text=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
+  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',fav:v.fav===true,rem:v.rem===true,range:cleanRange(v.range)}
+}
+function autoLink(i,s){
+  if(!s||!(s.query||s.type||s.fav||s.rem||s.range)||!inRange(i,s.range))return false;
+  if(s.fav&&!i.fav)return false;
+  if(s.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
+  if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
+  return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
+}
+const hasLink=(i,key,id)=>Array.isArray(i[key])&&i[key].includes(id);
+function linked(i,f){
+  return !hasLink(i,'excluded',f.id)&&(hasLink(i,'links',f.id)||autoLink(i,f.smart))
+}
+function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:f.smart?{smart:smartData(f.smart)}:{})}}
+let folderSnapshot=null;
+function refreshFolders(){
+  const raw=localStorage.getItem(FKEY);
+  if(raw===folderSnapshot)return false;
+  const data=JSON.parse(raw||'[]').map(fClean).filter(Boolean);
+  FOLDERS.clear();for(const f of data)FOLDERS.set(f.id,f);
+  folderSnapshot=raw;return true
+}
+try{refreshFolders()}catch(e){}
+function fSave(){
+  try{
+    if(localStorage.getItem(FKEY)!==folderSnapshot)return false;
+    const raw=JSON.stringify([...FOLDERS.values()]);
+    localStorage.setItem(FKEY,raw);folderSnapshot=raw
+  }
+  catch(e){return false}
+  backupChanged();return true
+}
+function fPut(f,expected){
+  // L'evento storage di un'altra scheda potrebbe essere ancora in coda.
+  try{if(refreshFolders()){backupChanged();render()}}
+  catch(e){toast('Non riesco a leggere le cartelle. Riapri Archivio.');return false}
+  const prev=FOLDERS.get(f.id);
+  if(prev!==expected&&JSON.stringify(fClean(prev))!==JSON.stringify(fClean(expected))){
+    toast('Cartella modificata altrove. Riaprila prima di salvare.');return false
+  }
+  f.modAt=Math.max(Date.now(),(prev?.modAt||0)+1);FOLDERS.set(f.id,f);
+  if(fSave())return true;
+  if(prev)FOLDERS.set(f.id,prev);else FOLDERS.delete(f.id);
+  toast('Cartella non salvata. Controlla lo spazio disponibile.');return false
+}
+window.addEventListener('storage',e=>{
+  if(e.key===FKEY||e.key===null){
+    try{if(refreshFolders()){backupChanged();if(db)render()}}catch(_){}
+  }else if(e.key==='archivio.revision')backupChanged()
+});
+function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true,sensitivity:'base'}))}
+function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del&&!f.smart?f:null}
+function inFolder(i,id){if(i.note)return false;const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
+function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}
+const isFView=()=>filter==='folders'||filter.startsWith('f:');
+function fNew(){if(filter==='inbox'&&UI.home.inbox)return {inbox:true};const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
+function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
+function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t=f.type||'';
+  if(t.startsWith('image/')||['heic','heif','jpg','jpeg','png','gif','webp','avif'].includes(e))return'image';
+  if(t.startsWith('audio/'))return'doc';
+  if(t.startsWith('video/')||['mov','mp4','m4v','webm'].includes(e))return'video';
+  if(t==='application/pdf'||e==='pdf')return'pdf';
+  if(t.startsWith('text/')||['txt','md','markdown','csv','json','log'].includes(e))return'text';
+  return'doc'}

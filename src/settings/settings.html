@@ -1,0 +1,53 @@
+<!-- impostazioni -->
+<section class="sheet" id="settings" aria-label="Impostazioni" inert>
+  <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
+  <div class="sh-b">
+    <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
+      <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Esporta backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
+      <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
+      <div class="tgp" id="tgP" hidden>
+        <div id="tgOff">
+          <p class="tgx">1. Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.<br>2. Incollalo qui sotto e scegli una password per cifrare i backup.<br>3. Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</p>
+          <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password">
+          <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password">
+          <p class="tgx warn">Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.</p>
+          <div class="tgb"><a class="tgbtn sec" id="tgOpen" hidden target="_blank" rel="noopener">Apri il bot</a><button class="tgbtn" id="tgLink">Collega</button></div>
+          <p class="tgx" id="tgMsg"></p>
+        </div>
+        <div id="tgOn" hidden>
+          <p class="tgx" id="tgInfo"></p>
+          <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
+          <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
+          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.</p>
+        </div>
+      </div>
+    </div>
+    <p class="fn">Archivio salva i dati sul dispositivo. Se colleghi Telegram, invia copie cifrate alla chat scelta. Puoi anche salvare uno ZIP non cifrato in File o su iCloud Drive.</p>
+    <div class="grp">
+      <button class="row" id="bFeatures"><i data-i="gear"></i><span class="rt"><b>Funzionalità</b><small>Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bCustom"><i data-i="sliders"></i><span class="rt"><b>Personalizzazione</b><small>Home, Raccolta, colori e animazioni</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp">
+      <div class="row"><i data-i="disk"></i><span class="rt"><b>Spazio usato</b></span><span class="val" id="vSpace">–</span></div>
+      <div class="row"><i data-i="stack"></i><span class="rt"><b>Elementi</b></span><span class="val" id="vCount">–</span></div>
+      <div class="row"><i data-i="down"></i><span class="rt"><b>Ultimo backup</b></span><span class="val" id="vLast">–</span></div>
+    </div>
+    <div class="grp">
+      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
+      <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
+    </div>
+    <p class="fn">Gli elementi eliminati restano nel cestino 30 giorni. La lettura del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
+    <p class="fn">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
+    <p class="fn" id="vVer" style="text-align:center;margin-top:30px"></p>
+  </div>
+</section>

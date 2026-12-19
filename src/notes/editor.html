@@ -1,0 +1,21 @@
+<!-- nota -->
+<dialog id="notePanel" aria-labelledby="noteTitle">
+  <header><h2 id="noteTitle"></h2><button id="noteExit">Chiudi</button></header>
+  <div id="noteContent"></div>
+</dialog>
+<div class="ov" id="note" hidden role="dialog" aria-modal="true" aria-label="Nota">
+  <div class="ov-bg" id="nbg"></div>
+  <div class="ss nss">
+    <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button hidden id="nRelations" aria-label="Collegamenti"><i data-i="chain"></i>Collegamenti</button><button class="cb sm" id="nAtt" aria-label="Allega foto o file"><i data-i="clip"></i></button><button class="cb sm" id="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
+    <div id="noteTools" class="rquick" role="group" aria-label="Strumenti della nota" hidden>
+      <button data-action="task">☑ Lista</button><button data-action="history">Cronologia</button>
+      <button data-action="bold">Grassetto</button><button data-action="mark">Evidenzia</button>
+      <button data-action="models">Modelli</button><button data-action="table">Tabella</button>
+      <button data-action="voice" id="nVoice">Registra voce</button>
+    </div>
+    <textarea id="nbody"  placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
+    <div id="nview" aria-label="Testo della nota"></div>
+    <div class="natt" id="natt" aria-label="Allegati"></div>
+  </div>
+  <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
+</div>

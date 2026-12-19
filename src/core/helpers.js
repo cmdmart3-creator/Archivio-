@@ -1,0 +1,34 @@
+document.addEventListener('touchstart',()=>{},{passive:true});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
+const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' MB':(b/1073741824).toFixed(2).replace('.',',')+' GB';
+const byTitle=new Intl.Collator('it',{numeric:true,sensitivity:'base'});
+const shortDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short'});
+const longDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'numeric'});
+const monthDate=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
+const dateText=(fmt,t)=>{const d=new Date(t);return isNaN(+d)?'Data sconosciuta':fmt.format(d)};
+const fmtDate=t=>dateText(shortDate,t);
+const dayLabel=t=>{const k=dayKey(t);if(k===dayKey(Date.now()))return 'Oggi';if(k===dayKey(Date.now()-864e5))return 'Ieri';return new Date(t).getFullYear()===new Date().getFullYear()?fmtDate(t):dateText(longDate,t)};
+const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
+const monthLabel=t=>dateText(monthDate,t);
+const SEC={inbox:'Raccolta',loose:'Da organizzare',every:'Tutto',media:'Foto',file:'File',note:'Note',fav:'Preferiti',folders:'Cartelle'};
+const SORTS={inbox:['date','name','size','type'],loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
+const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
+let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')||{}}catch(e){}
+const sortOf=v=>{const x=SORT[v];return x&&SORTS[v].includes(x[0])?x:['date',false]};
+let SIZEB=false,HOMEY=0;
+const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
+const isMedia=i=>i.kind==='image'||i.kind==='video';
+const isFile=i=>i.kind==='pdf'||i.kind==='text'||i.kind==='doc';
+const live=i=>!i.trashedAt;                       // non nel cestino
+const when=i=>i.takenAt||i.addedAt||0;            // foto: data di scatto
+const TRASH_DAYS=30;
+const liveItems=()=>[...items.values()].filter(live);
+const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
+const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):'Nota'};
+// nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
+const inTrash=i=>!!i.trashedAt&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
+let ATTC=new Map();

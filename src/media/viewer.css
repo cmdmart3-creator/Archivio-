@@ -1,0 +1,84 @@
+/* visore */
+#vTools{font:600 13px system-ui}
+.vsp:has(#vRelations:not([hidden])){display:flex;width:auto;gap:6px}
+#nRelations{display:none}
+.nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
+#relationsDlg .toolbody{padding:0 16px 16px}
+#relationsDlg .seg{margin-bottom:10px}
+#relationsDlg .rentry{display:flex;gap:6px;margin-top:8px;align-items:center}
+#relationsDlg .rentry .fopt{flex:1}
+#relationsDlg .rentry small{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#relationsDlg .rentry button:last-child{min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
+#relationsDlg .rentry button[aria-pressed=true]{color:#ff8984}
+#relationsDlg #relationStatus{color:#bbb;font-size:14px;line-height:1.4;margin:12px 0}
+#relationsDlg button:disabled{opacity:.6}
+#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;border:0;border-radius:28px;background:#151517;color:white;overscroll-behavior:contain}
+#pdfTools::backdrop{background:#000a;backdrop-filter:blur(8px)}
+#pdfTools h2{margin:0;font-size:21px}
+#pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
+#pdfFields{min-width:0;padding:0;border:0;margin:0}
+#pdfFields label,#pdfFields b{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
+#pdfFields .split{display:flex;align-items:center;gap:10px;padding-block:6px}
+#pdfFields input:not([type=checkbox]),#pdfFields select,#pdfClear{display:block;width:100%;margin-top:5px;border-radius:15px;height:44px;background:#303035;color:white;font:16px system-ui;padding:0 10px;border:none}
+#pdfFields input[type=checkbox]{width:22px;height:22px;accent-color:#30d158}
+#pdfSources section{border-bottom:1px solid #ffffff24}
+#pdfSources button{color:#ff8580;float:right;min-height:36px;font-size:14px}
+#pdfSources .pdfPair{clear:both}
+#pdfFields .pdfPair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+#pdfSign .pdfPair{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+#pdfSign summary{cursor:pointer;padding:12px 0;color:var(--rem-c)}
+#pdfPad{display:block;touch-action:none;width:100%;height:auto;border-radius:14px;background:white;cursor:crosshair}
+#pdfTools .dlg-b{position:sticky;bottom:-20px;background:#151517;padding:10px 0 16px}
+#pdfTools .dlg-b button{font-size:15px;height:50px}
+.viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.vtitle{text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vtw{min-width:0}.vsp{width:52px}
+.vinfo{text-align:center;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vbot .cb{background:rgba(17,17,19,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
+.vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
+.vbody.doc{justify-content:flex-start;padding:0}
+.vdoc{flex:none;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px);transform-origin:0 0}
+.vbody.ifr{padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px)}
+.vbody canvas{width:100%;max-width:900px;height:auto;border-radius:6px;background:#fff}
+.vbody iframe{width:100%;flex:1;border:0;background:#fff}
+.vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
+.docph{text-align:center;color:var(--mute);padding:0 30px}
+.docph b{display:block;font-size:44px;color:var(--ink);margin-bottom:10px}
+.viewer{transition:background-color .25s}
+.vbody{touch-action:none;will-change:transform;position:relative}
+.vbody.doc,.vbody.vid{touch-action:pan-y}
+/* zoom: .pic = foto (niente scroll nativo); .zm = documento in modalità zoom (scroll via transform); .zg = gesto in corso */
+.vbody.pic{overflow:hidden}
+.vbody.zm{overflow:hidden;touch-action:none}
+.vbody img{transform-origin:0 0;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.vbody.zg img,.vbody.zg .vdoc{will-change:transform}
+.vtop,.vbot{transition:opacity .25s}
+.viewer.bare .vtop,.viewer.bare .vbot{opacity:0;pointer-events:none}
+.tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.tile img{-webkit-user-drag:none}
+.mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff}
+.mk.on{background:#0a84ff;border-color:#0a84ff}
+.tile .mk{position:absolute;top:6px;right:6px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.tile.sel::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.18)}
+.tile .mk{z-index:2}
+.row.sel{background:rgba(10,132,255,.14)}
+#selbar .pill{padding:0 18px;font-size:15px;font-weight:600;white-space:nowrap}
+#selbar .grp2{display:flex;gap:10px}
+body.selecting #mainbar{display:none}
+.vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px}
+.vbot .pill{flex:0 1 auto;padding:0 20px;font-size:14px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden}
+/* orizzontale: il visore usa tutto lo schermo, i comandi restano sopra e rispettano la tacca */
+@media (orientation:landscape) and (max-height:560px){
+  .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .vbot{bottom:calc(var(--sab) + 8px);padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+  .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .vbody.doc{padding:0}
+  .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
+  .vbody.vid{padding:56px env(safe-area-inset-right) 72px env(safe-area-inset-left)}
+  .vexif{bottom:calc(var(--sab) + 70px)}
+  .top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+  .ss{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+}

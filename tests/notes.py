@@ -70,9 +70,10 @@ def check_preservation(page):
     ready(page)
     click(page, '#bNote')
     page.fill('#nbody', 'Prima stesura')
-    page.wait_for_timeout(800)
-    assert items(page)[0]['body'] == 'Prima stesura'
+    # Aprendo il promemoria prima del salvataggio automatico, salva subito la nota.
     click(page, '#nRem')
+    page.wait_for_selector('#rdlg')
+    assert items(page)[0]['body'] == 'Prima stesura'
     click(page, '#rOk')
     page.wait_for_selector('#rdlg', state='hidden')
     click(page, '#nRem')

@@ -1,0 +1,191 @@
+function manageLinks(f){
+  const dlg=$('#linksDlg'),box=$('#linkOptions'),search=$('#linkSearch'),save=$('#linkSave');
+  const pool=liveItems().filter(i=>!i.archived&&!i.note),edits=new Map();
+  let limit=60;
+  function refresh(){
+    const tokens=norm(search.value).split(/\s+/).filter(Boolean);
+    const matches=pool.filter(i=>tokens.every(t=>searchText(i).includes(t)));
+    box.innerHTML=matches.slice(0,limit).map(i=>{
+      const checked=edits.get(i.id)??linked(i,f);
+      return '<label class="fopt"><input type="checkbox" data-link="'+esc(i.id)+'"'+(checked?' checked':'')+'><span>'+esc(itemTitle(i))+'</span><small>'+(autoLink(i,f.smart)?'Regola':i.kind==='note'?'Nota':esc(KN[i.kind]||'File'))+'</small></label>'
+    }).join('')+(matches.length>limit?'<button class="fopt" id="moreLinks">Mostra altri</button>':'')||'<p class="smart-info">Nessun elemento disponibile</p>';
+    const more=$('#moreLinks');if(more)more.onclick=()=>{limit+=60;refresh()}
+  }
+  search.value='';search.oninput=()=>{limit=60;refresh();box.scrollTop=0};
+  box.onchange=e=>{const el=e.target,id=el.dataset.link;if(!id)return;
+    if(!items.has(id))return;
+    if(el.checked===linked(items.get(id),f))edits.delete(id);else edits.set(id,el.checked)};
+  $('#linkCancel').onclick=()=>dlg.close();
+  save.onclick=async()=>{
+    if(FOLDERS.get(f.id)!==f){dlg.close();toast('Scheda modificata, riaprila');return}
+    save.disabled=true;$('#linkCancel').disabled=true;
+    try{
+      if(edits.size)await changeItems(edits.keys(),i=>{
+        const automatic=autoLink(i,f.smart),checked=edits.get(i.id);
+        for(const key of ['links','excluded']){
+          const ids=(Array.isArray(i[key])?i[key]:[]).filter(id=>id!==f.id);
+          if(key==='links'?checked&&!automatic:!checked&&automatic)ids.push(f.id);
+          if(ids.length)i[key]=ids;else delete i[key]
+        }
+        return true
+      });
+      dlg.close();render();if(edits.size)fAuto()
+    }catch(e){dlg.close();toast('Collegamenti non salvati. Riprova.')}
+    finally{save.disabled=false;$('#linkCancel').disabled=false}
+  };
+  dlg.onclose=()=>{if(dlg.open)return;box.replaceChildren();search.value='';box.onchange=search.oninput=save.onclick=null};
+  refresh();dlg.showModal();box.scrollTop=0
+}
+$('#list').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-links]');if(!btn)return;
+  const f=FOLDERS.get(btn.dataset.links);if(f?.smart&&!f.del)manageLinks(f)
+});
+function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=count??fCount(fid);
+  return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
+function folderCounts(){
+  const counts=new Map();
+  for(const i of items.values())if(i.folderId&&live(i)&&!i.archived&&!i.note)
+    counts.set(i.folderId,(counts.get(i.folderId)||0)+1);
+  return counts;
+}
+function foldersView(){const L=fList(),counts=folderCounts();
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+   +'</div>'
+   +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
+const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
+const fAuto=()=>setTimeout(()=>{try{tgAuto()}catch(e){}},4000);
+function fDialog(o){
+  if(fDialog.cur)fDialog.cur(null);
+  return new Promise(res=>{
+    const d=$('#fdlg'),card=$('#fCard'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=PAL[o.c]?o.c:'teal';
+    let smart=!!o.smart;
+    const mode=$('#folderKind');
+    $('#fdlg .dlg-c').scrollTop=0;
+    mode.hidden=move||!!o.del||!!o.classicOnly;
+    $('#smartInfo').value=o.smart?.info||'';$('#smartQuery').value=o.smart?.query||'';
+    $('#smartAdvanced').hidden=!enabled('smartRules');
+    $('#smartAdvanced').open=!!o.smart?.range;
+    setRange('smart',o.smart?.range);
+    $('#smartType').value=o.smart?.type||'';$('#smartRem').checked=!!o.smart?.rem;$('#smartFav').checked=!!o.smart?.fav;
+    function setKind(on){
+      smart=on;$('#smartFields').hidden=!on;
+      $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
+      inp.placeholder=on?'Nome della scheda':'Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
+      for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
+    }
+    mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
+    clearTimeout(d._t);
+    const tint=id=>{const v=PAL[id]||PAL.teal;[1,2,3].forEach(n=>card.style.setProperty('--g'+n,v[n]));$('#fOk').style.setProperty('background',v[4],'important')};
+    $('#fT').textContent=o.title;$('#fForm').hidden=move;mv.hidden=!move;$('#fOk').hidden=move;$('#fDel').hidden=!o.del;$('#fOk').textContent=o.ok||'Salva';
+    $('#fdlg .dlg-b').style.gridTemplateColumns=move?'1fr':'1fr 1fr';
+    $('#fOk').style.removeProperty('background');
+    if(move){
+      const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'" data-fid="'+esc(id)+'"><i class="'+(c?'':'none')+'" style="--sw:'+(c||'transparent')+'"></i><span>'+esc(name)+'</span>'+(n==null?'':'<small>'+n+'</small>')+'</button>';
+      const counts=folderCounts();
+      mv.innerHTML=fList().filter(f=>!f.smart).map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
+      card.style.removeProperty('--g1');card.style.removeProperty('--g2');card.style.removeProperty('--g3');
+    }else{
+      inp.value=o.name||'';tint(col);
+      sws.innerHTML=SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(id===col)+'"'+(id===col?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+'"></i>'+esc(v[0])+'</button>'}).join('');
+    }
+    d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
+    if(!move){const on=sws.querySelector('button.on');if(on)sws.scrollLeft=on.offsetLeft-(sws.clientWidth-on.offsetWidth)/2}
+    const origin=document.activeElement;
+    if(move)mv.querySelector('button').focus({preventScroll:true});
+    else setTimeout(()=>{if(fDialog.cur===done){inp.focus();if(!o.name)inp.select()}},70);
+    const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+    fDialog.cur=done;
+    const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
+      const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
+      if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
+      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked,rem:$('#smartRem').checked})}:{})})};
+    $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
+    $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
+    mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
+    sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;col=b.dataset.v;tint(col);sws.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
+  })}
+async function newFolder(kind='classic'){
+  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',smart:kind==='smart'?{}:null,ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
+  if(!r||r==='del')return null;
+  const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),...r,at:Date.now()};
+  if(!fPut(f))return null;if(f.smart)goView('f:'+f.id);else render();fAuto();return f}
+async function editFolder(id){
+  const f=FOLDERS.get(id);if(!f||f.del)return;
+  const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
+  if(!r)return;
+  if(r==='del'){
+    if(f.smart){
+      if(!await ask({title:'Elimina scheda',n:null,sub:'File, note e promemoria resteranno in Archivio.',ok:'Elimina'}))return;
+      if(fPut({id:f.id,name:'',c:f.c,at:f.at,del:1},f)){goView('folders');fAuto()}return
+    }
+    const n=fCount(id);
+    if(!await ask({title:'Elimina cartella',n,sub:(n===1?'elemento':'elementi')+' · restano nell\'archivio',ok:'Elimina'}))return;
+    if(!fPut({...f,del:1},f))return;
+    // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
+    const ids=[...items.values()].filter(i=>i.folderId===id).map(i=>i.id);
+    let ok=true;
+    try{await changeFolders(ids,cur=>cur===id?'':null)}catch(e){ok=false}
+    if(filter==='f:'+id){PREVF='all';goView('folders')}else render();
+    toast(ok?'Cartella eliminata':'Cartella eliminata, alcuni riferimenti non sono stati aggiornati');
+    fAuto();return}
+  if(!fPut({...f,...r},f))return;
+  render();fAuto()}
+
+// Ogni spostamento legge la versione corrente e conserva i campi modificati in altre schede.
+// Restituire null dalla funzione di scelta lascia invariata la cartella.
+async function changeFolders(ids,choose){
+  const updates=new Map(),prev=new Map();
+  if(!ids.length)return prev;
+  await tx('items','readwrite',store=>{
+    updates.clear();prev.clear();
+    for(const id of new Set(ids)){
+      const req=store.get(id);
+      req.onsuccess=()=>{
+        const it=req.result;if(!it||it.note)return;
+        const old=it.folderId||'',next=choose(old,id);
+        if(next===null||next===old)return;
+        if(next)it.folderId=next;else delete it.folderId;
+        it.modAt=Math.max(Date.now(),(+it.modAt||0)+1);
+        store.put(it);updates.set(id,it);prev.set(id,old);
+      };
+    }
+  });
+  for(const [id,it] of updates)items.set(id,it);
+  return prev;
+}
+function availableFolders(){
+  const raw=localStorage.getItem(FKEY);
+  return new Set((raw===null?fList():JSON.parse(raw)).filter(f=>!f.del&&!f.smart).map(f=>f.id));
+}
+async function moveItems(ids,fid){
+  const f=fid&&FOLDERS.get(fid);let prev;
+  try{
+    if(fid&&(!f||f.del||!availableFolders().has(fid))){toast('Cartella non disponibile');return false}
+    prev=await changeFolders(ids,()=>fid);
+  }catch(e){render();toast('Non riesco a salvare: riprova');return false}
+  render();syncRemBtns();
+  const n=prev.size;if(!n)return true;fAuto();
+  toast(n>1?n+(fid?' elementi in «'+f.name+'»':' elementi tolti dalla cartella'):(fid?'Spostato in «'+f.name+'»':'Tolto dalla cartella'),async()=>{
+    try{
+      const valid=availableFolders();
+      const undone=await changeFolders([...prev.keys()],(cur,id)=>{
+        const old=prev.get(id);
+        // Non annullare spostamenti più recenti o ripristinare cartelle eliminate.
+        if(cur!==fid)return null;
+        return old&&valid.has(old)?old:'';
+      });
+      if(undone.size!==prev.size)toast('Alcuni elementi sono cambiati nel frattempo');
+    }catch(e){toast('Non riesco a salvare: riprova')}
+    render();syncRemBtns();fAuto()});
+  return true}
+async function chooseFolder(ids){
+  ids=ids.filter(id=>{const it=items.get(id);return it&&!it.note});
+  if(!ids.length){toast('Gli allegati restano con la loro nota');return false}
+  const cur=new Set(ids.map(id=>{const f=folderOf(items.get(id));return f?f.id:''}));
+  const r=await fDialog({mode:'move',title:ids.length>1?'Sposta '+ids.length+' elementi':'Sposta in cartella',cur:cur.size===1?[...cur][0]:null});
+  if(!r)return false;
+  let fid=r.id;if(fid==='__new'){const f=await newFolder('move');if(!f)return false;fid=f.id}
+  return moveItems(ids,fid)}
+$('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
+$('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
+$('#nbFold').addEventListener('click',()=>{if(nId)chooseFolder([nId])});

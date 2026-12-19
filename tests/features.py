@@ -52,6 +52,23 @@ def check_features(page):
     click(page, '#bCustom')
     page.click('.homeCounts summary')
     page.select_option('select[data-count="recent"]', '1')
+    handle = page.locator('[data-key="recent"]')
+    handle.press('Home')
+    assert page.locator('.homeCounts[open]').count() == 1
+    assert handle.evaluate("el=>el===document.activeElement")
+    assert 'posizione 1 di' in handle.get_attribute('aria-label')
+    click(page, '#home-resume')
+    other = page.context.new_page()
+    other.route('**/*', serve)
+    other.goto(URL)
+    ready(other)
+    click(page, '#home-resume')
+    click(page, '#home-inbox')
+    other.wait_for_selector('#list [data-f2="inbox"]', state='detached', timeout=5000)
+    click(other, '#list [data-note]')
+    other.wait_for_selector('#nview')
+    assert other.evaluate("localStorage.getItem('archivio.resume')") is None
+    other.close()
     page.reload()
     ready(page)
     assert page.locator('#list [data-note]').count() == 1
@@ -62,7 +79,8 @@ def check_features(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 320, 'height': 650}, has_touch=True)
+        context = browser.new_context(viewport={'width': 320, 'height': 650}, has_touch=True)
+        page = context.new_page()
         page.route('**/*', serve)
         page.set_default_timeout(7000)
         check_features(page)

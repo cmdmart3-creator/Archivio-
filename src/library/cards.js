@@ -1,0 +1,16 @@
+function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<div class="trashbar"><span>'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+'<br>Spariscono dopo '+TRASH_DAYS+' giorni</span><button data-act="empty">Svuota</button></div>'}
+const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
+let VIEWKEY='',DASHN={};
+const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
+const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):when(i);
+const favItems=()=>liveItems().filter(i=>i.fav&&!i.archived&&!(i.note&&(items.get(i.note)||{}).archived)).sort((a,b)=>b.fav-a.fav);
+const group=rows=>rows.length?'<div class="group">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
+const grid=m=>m.length?'<div class="media">'+m.map(tile).join('')+'</div>':'';
+const hhead=(t,go,l)=>'<div class="hh"><h2>'+t+'</h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
+function favCard(i){
+  const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
+  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?' note':'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
+}
+const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
+const isLoose=i=>!folderOf(i);
+const inInbox=i=>i.inbox===true&&isLoose(i);

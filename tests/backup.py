@@ -53,6 +53,28 @@ def check_backup_edges(page):
     load(page, dict(name='indice.zip', mimeType='application/zip', buffer=stream.getvalue()))
     assert items(page) == before
 
+    def packed(name, manifest):
+        data = io.BytesIO()
+        with zipfile.ZipFile(data, 'w') as z:
+            z.writestr('_archivio/archivio.json', json.dumps(manifest))
+            z.writestr('File/file.txt', 'FRASE1')
+            z.writestr('Note/test.txt', 'testo originale')
+        return dict(name=name, mimeType='application/zip', buffer=data.getvalue())
+
+    # Un percorso ambiguo non deve produrre due file o sovrascrivere una nota.
+    records = [dict(id=i, kind='text', size=6, zipPath='File/file.txt') for i in ('a', 'b')]
+    load(page, packed('doppio.zip', dict(v=2, at=6, items=records, all=['a', 'b'])))
+    assert items(page) == before
+    note = dict(id='n', kind='note', body='testo diverso', modAt=7, zipPath='Note/test.txt')
+    load(page, packed('nota.zip', dict(v=2, at=7, items=[note], all=['n'])))
+    assert items(page) == before
+
+    # Copia successiva a un ripristino da ZIP: modAt originale, ma voce di nuovo attiva.
+    restored = [i for i in before if i['id'] == 'n']
+    load(page, [packed('prima.zip', dict(v=3, delta=True, at=8, deleted=['n'], items=[], all=['f'])),
+                packed('dopo.zip', dict(v=3, delta=True, at=9, items=restored, all=['n', 'f']))])
+    assert items(page) == before
+
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

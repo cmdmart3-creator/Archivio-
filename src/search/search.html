@@ -1,0 +1,29 @@
+<!-- ricerca -->
+<div class="ov" id="search" hidden role="dialog" aria-modal="true" aria-label="Cerca">
+  <div class="ov-bg" id="sbg"></div>
+  <div class="ss"><i class="air" aria-hidden="true"></i>
+    <div class="sf"><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
+    <div id="searchTools" hidden>
+      <button id="toggleFilters" aria-controls="filterForm" aria-expanded="false">Filtri</button>
+      <button id="clearFilters" hidden>Azzera filtri</button>
+    </div>
+    <form id="filterForm" hidden>
+      <div class="rangeGrid">
+        <label>Tipo<select class="rmsg" id="searchKind"><option value="">Tutti</option><option value="image">Foto</option><option value="video">Video</option><option value="pdf">PDF</option><option value="text">Testo</option><option value="doc">Altri file</option><option value="note">Note</option></select></label>
+        <label>Cartella<select class="rmsg" id="searchFolder"></select></label>
+        <label>Posizione<select class="rmsg" id="searchScope"><option value="">Tutto</option><option value="active">Attivi</option><option value="archived">Archiviati</option></select></label>
+        <label id="categoryField" hidden>Categoria<select class="rmsg" id="searchCategory"></select></label>
+        <div class="both rangeGrid" id="searchRange"></div>
+      </div>
+      <div class="rangeChecks">
+        <label><input id="searchFav" type="checkbox"> Preferiti</label>
+        <label><input id="searchRem" type="checkbox"> Promemoria attivi</label>
+      </div>
+      <p class="rangeAlert" id="searchError" role="alert" hidden></p>
+      <button id="applyFilters" type="submit">Mostra risultati</button>
+    </form>
+    <div id="sres"></div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>

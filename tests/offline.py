@@ -25,6 +25,15 @@ def check_offline(browser, url):
       await navigator.serviceWorker.ready
     }""")
     page.wait_for_function('!!navigator.serviceWorker.controller')
+    # Le visite con parametri diversi aggiornano la stessa pagina offline.
+    for version in [1, 2]:
+        page.goto(f'{url}?version={version}')
+        ready(page)
+    assert page.evaluate('''async()=>{
+        const name=(await caches.keys()).find(k=>/^archivio-v[0-9]+$/.test(k));
+        const keys=await (await caches.open(name)).keys();
+        return keys.length>0 && keys.every(k=>!new URL(k.url).search)
+    }''')
     context.set_offline(True)
     page.reload()
     ready(page)

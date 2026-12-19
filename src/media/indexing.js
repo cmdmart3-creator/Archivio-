@@ -1,0 +1,113 @@
+/* ---------- dati di scatto (EXIF) e testo nelle foto (OCR) ---------- */
+const EXIFR='https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js';
+const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/',TCORE='https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',TLANG='https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int';
+let exP=null,tsP=null;
+function exifLib(){if(!exP)exP=loadScript(EXIFR).then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
+function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
+async function readExif(blob){
+  const ex=await exifLib();let d=null;
+  try{d=await ex.parse(blob,{gps:false})}catch(e){}
+  if(!d)return{};const o={},T=v=>String(v).replace(/\u0000/g,'').trim();
+  if(d.Make)o.make=T(d.Make);if(d.Model)o.model=T(d.Model);if(d.LensModel)o.lens=T(d.LensModel);
+  if(+d.FNumber)o.f=+d.FNumber;if(+d.ExposureTime)o.t=+d.ExposureTime;if(+d.ISO)o.iso=+d.ISO;if(+d.FocalLength)o.fl=+d.FocalLength;if(+d.FocalLengthIn35mmFormat)o.fl35=+d.FocalLengthIn35mmFormat;
+  const t=d.DateTimeOriginal||d.CreateDate;
+  return{exif:Object.keys(o).length?o:null,takenAt:t instanceof Date&&!isNaN(t)?+t:null};
+}
+function exifLine(it){
+  const ex=it.exif,p=[],num=v=>String(+v.toFixed(1)).replace('.',',');
+  if(ex){
+    let cam=ex.model||'';if(cam&&ex.make&&ex.make!=='Apple'&&!cam.toLowerCase().includes(ex.make.toLowerCase().split(' ')[0]))cam=ex.make+' '+cam;if(cam)p.push(cam);
+    if(ex.lens&&!/iphone|ipad/i.test(ex.lens)&&ex.lens.length<40)p.push(ex.lens);
+    const fl=ex.fl35||ex.fl;if(fl)p.push(Math.round(fl)+' mm');if(ex.f)p.push('ƒ/'+num(ex.f));
+    if(ex.t)p.push(ex.t>=1?num(ex.t)+' s':'1/'+Math.round(1/ex.t)+' s');if(ex.iso)p.push('ISO '+ex.iso);
+  }
+  const d=it.takenAt?new Date(it.takenAt).toLocaleString('it-IT',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  return esc(p.join(' · '))+(d?(p.length?'<br>':'')+'Scattata il '+esc(d):'');
+}
+const ocrOn=()=>LS.get('archivio.ocr')!=='0';
+let OCR={on:false,w:null};
+function ocrStatus(msg){
+  const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
+  if(!ocrOn()){el.textContent='Spento';return}
+  const im=liveItems().filter(i=>i.kind==='image');
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr===-1).length;
+  const found=im.filter(i=>i.text).length;
+  el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto'+(failed?' · '+failed+' non lette. Spegni e riattiva per riprovare.':''):'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
+}
+function fitCanvas(v,max){const w=v.width||v.naturalWidth,h=v.height||v.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
+function ocrWords(d){
+  const out=[];
+  for(const b of d.blocks||[])for(const pa of b.paragraphs||[])for(const l of pa.lines||[]){const w=(l.words||[]).filter(x=>x.confidence>=60&&/[\p{L}\p{N}]{2,}/u.test(x.text)).map(x=>x.text);if(w.length)out.push(w.join(' '))}
+  const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
+}
+const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!!db;
+let BG=false;
+// Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
+async function updateIndex(it,fields){
+  let updated;
+  await tx('items','readwrite',store=>{
+    const req=store.get(it.id);
+    req.onsuccess=()=>{
+      const record=req.result;
+      if(!record||record.trashedAt||record.deletedAt||record.kind!==it.kind||record.addedAt!==it.addedAt||record.size!==it.size)return;
+      updated={...record,...fields};store.put(updated);
+    };
+  });
+  if(updated&&items.has(it.id)){
+    items.set(it.id,updated);
+    if(!SEL.on&&filter.startsWith('f:')){
+      const f=FOLDERS.get(filter.slice(2));
+      if(f?.smart&&linked(it,f)!==linked(updated,f))render()
+    }
+  }
+}
+window.addEventListener('online',()=>setTimeout(bgPump,500));
+async function bgPump(){
+  if(BG||!db)return;BG=true;
+  try{
+    // 1. dati di scatto delle foto già presenti (veloce)
+    let moved=false;
+    for(const it of items.values()){
+      if(!idle())break;
+      if(it.kind!=='image'||it.exv||it.trashedAt)continue;
+      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
+      const fields={exv:1};if(r.exif)fields.exif=r.exif;if(r.takenAt)fields.takenAt=r.takenAt;
+      try{await updateIndex(it,fields)}catch(e){break}if(r.takenAt)moved=true;
+    }
+    if(moved&&!SEL.on)render();
+    // Un solo tentativo per documento a ogni passaggio. Include i PDF delle versioni precedenti.
+    for(const it of items.values()){
+      if(!idle())break;
+      if(it.kind!=='pdf'||it.trashedAt||it.pdfIndex==='done'||it.pdfIndex==='partial')continue;
+      try{
+        const blob=await get('blobs',it.id);if(!blob)continue;
+        const p=await pdfInfo(blob);dropVis(p.canvas);
+        await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
+      }catch(e){if(!navigator.onLine||!pdfP)break}
+    }
+    // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
+    if(ocrOn()){
+      OCR.on=true;ocrStatus();
+      try{
+        for(const it of items.values()){
+          if(!idle()||!ocrOn())break;
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&it.ocr!==-1))continue;
+          if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib();OCR.w=await withTimeout(T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}}),120000)}
+          let v,c,fields;
+          try{
+            const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
+            v=await decode(b);c=fitCanvas(v,1800);
+            const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
+            fields={ocr:1,text:ocrWords(r.data||{})};
+          }catch(e){
+            fields={ocr:-1};
+            if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
+          }finally{dropVis(v);dropVis(c)}
+          try{await updateIndex(it,fields)}catch(e){break}ocrStatus();
+          await new Promise(r=>setTimeout(r,120));
+        }
+      }catch(e){/* lettura non disponibile (offline?): riprova alla prossima apertura */}
+      finally{OCR.on=false;if(OCR.w){try{await OCR.w.terminate()}catch(e){}OCR.w=null}ocrStatus()}
+    }
+  }finally{BG=false}
+}
