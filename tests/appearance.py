@@ -90,7 +90,8 @@ def check_browser():
             click(page, f'.seg[data-k="{key}"] [data-v="{value}"]')
 
         def css(prop):
-            return preview.evaluate('(el,p)=>getComputedStyle(el,"::before")[p]', prop)
+            preview.locator(':scope > .dglow').wait_for(state='attached')
+            return preview.evaluate('(el,p)=>getComputedStyle(el.querySelector(":scope > .dglow"),"::before")[p]', prop)
 
         for layout in ['aurora', 'mosaico', 'classic', 'mosaico']:
             choose('layout', layout)
@@ -102,6 +103,14 @@ def check_browser():
                             ('wave', 'wave-a'), ('edge', 'edge-glow')]:
             choose('glowStyle', style)
             assert css('animationName') == name
+            # La maschera ferma deve seguire sia le pillole che le schede.
+            page.wait_for_function("""()=>[...document.querySelectorAll('#cPrev .dcard')].every(el=>{
+                const g=el.querySelector(':scope > .dglow');
+                if(!g||g.getAttribute('aria-hidden')!=='true')return false;
+                const c=getComputedStyle(g);
+                return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
+                  (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
+            })""")
         assert css('animationPlayState') == 'running'
         duration = float(css('animationDuration').removesuffix('s'))
         choose('glowMotion', 'slow')

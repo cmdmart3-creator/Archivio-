@@ -33,17 +33,28 @@ function sqPath(w,h,radii){
   return path+'Z'
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
+// Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
+function sqGlowClip(el,r,d){
+  if(!el._dg)return;
+  const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
+  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip
+}
 function sqRun(els){
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
-    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return}
+    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
     const d=sqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
+    sqGlowClip(el,r,d);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
 const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
 function sqInit(list){
   const rd=list.filter(el=>!el._sq).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
+    if(el.classList.contains('dcard')){
+      const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');
+      el.prepend(glow);el._dg=glow;sqGlowClip(el,r)
+    }
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));
     el.prepend(sv);el._ss=sv;sqRO.observe(el)});
 }

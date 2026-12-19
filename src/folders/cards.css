@@ -9,8 +9,8 @@
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
-.folcard::after{display:none}
-.folcard::before{animation:none;opacity:.95}
+.folcard>.dglow::after{display:none}
+.folcard>.dglow::before{animation:none;opacity:.95}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}

@@ -71,8 +71,10 @@ body.t2 .vbot .pill{background:rgba(17,17,19,.85);color:rgba(255,255,255,.75);bo
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;margin:4px 0 6px}
 .dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12);min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
-.dcard::before{content:"";position:absolute;inset:0 -12%;z-index:-1;background:radial-gradient(60% 45% at 100% 105%,var(--g1),transparent 70%),linear-gradient(180deg,transparent 45%,var(--g3,transparent));opacity:1;transition:opacity .25s;animation:breathe var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s))}
-.dcard::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-18%;z-index:-1;pointer-events:none;background:radial-gradient(62% 60% at calc(var(--gx,40%) * .6 + 20%) 100%,var(--g1) 0%,var(--g2) 40%,transparent 76%);transform-origin:50% 100%;animation:glow var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s));will-change:transform;transition:opacity .25s}
+/* Superficie di ritaglio ferma: Safari non deve ritagliare direttamente i gradienti animati. */
+.dcard>.dglow{position:absolute;inset:0;display:block;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;contain:paint;border-radius:inherit;clip-path:inset(0 round 26px);-webkit-clip-path:inset(0 round 26px);-webkit-mask-image:linear-gradient(#fff,#fff);mask-image:linear-gradient(#fff,#fff)}
+.dcard>.dglow::before{content:"";position:absolute;inset:0 -12%;z-index:-1;background:radial-gradient(60% 45% at 100% 105%,var(--g1),transparent 70%),linear-gradient(180deg,transparent 45%,var(--g3,transparent));opacity:1;transition:opacity .25s;animation:breathe var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s))}
+.dcard>.dglow::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-18%;z-index:-1;pointer-events:none;background:radial-gradient(62% 60% at calc(var(--gx,40%) * .6 + 20%) 100%,var(--g1) 0%,var(--g2) 40%,transparent 76%);transform-origin:50% 100%;animation:glow var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s));will-change:transform;transition:opacity .25s}
 @keyframes glow{0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-8%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,3%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-5%,0) scale(1.22,1.12);opacity:1}}
 @keyframes breathe{0%{opacity:.3;transform:translate3d(9%,4%,0)}100%{opacity:1;transform:translate3d(-7%,0,0)}}
 .d-all{--gd:9s;--gdl:-4s}.d-media{--gd:6.5s;--gdl:-2s}.d-file{--gd:7.5s;--gdl:-5s}.d-note{--gd:7s;--gdl:-3s}
@@ -93,7 +95,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
-.dash.picked .dcard:not(.on):not(.wide)::before,.dash.picked .dcard:not(.on):not(.wide)::after{animation-play-state:paused}
+.dash.picked .dcard:not(.on):not(.wide)>.dglow::before,.dash.picked .dcard:not(.on):not(.wide)>.dglow::after{animation-play-state:paused}
 .dcard:active{transform:scale(.97)}
 .d-all{--g1:var(--all-g1);--g2:var(--all-g2);--g3:var(--all-g3);--gx:22%}
 .d-media{--g1:var(--media-g1);--g2:var(--media-g2);--g3:var(--media-g3)}
@@ -114,8 +116,8 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
-.folcard::after{display:none}
-.folcard::before{animation:none;opacity:.95}
+.folcard>.dglow::after{display:none}
+.folcard>.dglow::before{animation:none;opacity:.95}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -244,6 +246,10 @@ body.t2 .swr+.swr .row::before{background:rgba(255,255,255,.07)}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
 .toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
 
+#bDownload{color:inherit;text-decoration:none;-webkit-touch-callout:default}
+#bBackupConfirm .rt b{color:var(--green)}
+#bDownload .rt small,#bBackupConfirm .rt small{white-space:normal}
+
 /* testata */
 .top{position:sticky;top:0;z-index:8;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto;background:linear-gradient(var(--bg) 55%,transparent)}
 
@@ -303,7 +309,7 @@ body.f-note .bar .pill{flex-basis:100%}
 .viewer:not([hidden]) .vtop{animation:slidedn .36s var(--ease)}
 .viewer:not([hidden]) .vbot{animation:barup .4s var(--spring)}
 .viewer.closing{animation:fadeout .2s ease-in forwards;pointer-events:none}
-body.ovopen #list .dcard::before,body.ovopen #list .dcard::after,body.shopen #list .dcard::before,body.shopen #list .dcard::after{animation-play-state:paused}
+body.ovopen #list .dcard>.dglow::before,body.ovopen #list .dcard>.dglow::after,body.shopen #list .dcard>.dglow::before,body.shopen #list .dcard>.dglow::after{animation-play-state:paused}
 body.t2 .ss,body.t2 .toast{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* elenco: ingresso a cascata quando cambi sezione */
 #list.enter>*{animation:rise .46s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
@@ -744,7 +750,7 @@ html[data-home-layout="mosaico"] body.t2 .dash{grid-template-columns:minmax(0,1.
 html[data-home-layout="mosaico"] body.t2 .dash[data-small="1"],
 html[data-home-layout="mosaico"] body.t2 .dash[data-small="0"]{grid-template-columns:minmax(0,1fr)}
 html[data-home-layout="mosaico"] .dash .d-all{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #ffffff20;min-height:98px;padding:8px 4px 12px;gap:8px}
-html[data-home-layout="mosaico"] .dash .d-all::before,html[data-home-layout="mosaico"] .dash .d-all::after{display:none}
+html[data-home-layout="mosaico"] .dash .d-all>.dglow{display:none}
 html[data-home-layout="mosaico"] .dash .d-all .num{color:var(--all-c)}
 html[data-home-layout="mosaico"] .dash .d-all .lbl{color:rgba(255,255,255,.68)}
 html[data-home-layout="mosaico"] .dash[data-small="3"] .d-lead{grid-row:span 2;min-height:209px}
@@ -761,15 +767,15 @@ html[data-home-layout="mosaico"] .dash .fold .num{font-size:30px}
   --glow-light:color-mix(in srgb,var(--g1) 55%,#fff);
   --glow-mid:color-mix(in srgb,var(--g1) 68%,var(--g2))
 }
-.dcard::before,.dcard::after{
+.dcard>.dglow::before,.dcard>.dglow::after{
   pointer-events:none;opacity:var(--glow-intensity,1);
   animation-duration:calc(var(--gd,10s) * var(--glow-tempo,1));
   animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-.dcard::before{animation-name:card-breathe}
-.dcard::after{animation-name:card-glow}
+.dcard>.dglow::before{animation-name:card-breathe}
+.dcard>.dglow::after{animation-name:card-glow}
 /* Riproduce il glow originale; l'animazione glow dei progressi/Telegram rimane intatta. */
 @keyframes card-glow{
   0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:calc(.7 * var(--glow-intensity,1))}
@@ -782,46 +788,47 @@ html[data-home-layout="mosaico"] .dash .fold .num{font-size:30px}
   100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
 }
 /* Nebulosa: due velature sfalsate, con tonalità derivate dal colore scelto. */
-html[data-glow-style="nebula"] .dcard::before{
+html[data-glow-style="nebula"] .dcard>.dglow::before{
   inset:-42% -50% -54%;background:radial-gradient(ellipse at 28% 73%,var(--g1) 0%,var(--g2) 18%,transparent 43%),radial-gradient(ellipse at 72% 68%,var(--glow-mid),transparent 46%);
   filter:blur(8px);transform-origin:center;animation-name:nebula-a;animation-duration:calc(12s * var(--glow-tempo,1));animation-timing-function:ease-in-out
 }
-html[data-glow-style="nebula"] .dcard::after{
+html[data-glow-style="nebula"] .dcard>.dglow::after{
   inset:-20% -36% -45%;background:radial-gradient(ellipse at 60% 86%,var(--glow-light) 0%,var(--g1) 8%,transparent 39%);
   filter:blur(10px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.65 * var(--glow-intensity,1));animation-name:nebula-b;animation-duration:calc(10s * var(--glow-tempo,1))
 }
 @keyframes nebula-a{0%{transform:translate3d(-15%,14%,0) scale(.91,1.03)}38%{transform:translate3d(6%,-5%,0) scale(1.08,.94)}70%{transform:translate3d(16%,6%,0) scale(.96,1.12)}100%{transform:translate3d(-9%,-1%,0) scale(1.18,.88)}}
 @keyframes nebula-b{0%{transform:translate3d(24%,7%,0) scale(.82,.74)}45%{transform:translate3d(-12%,-10%,0) scale(1.2,.92)}100%{transform:translate3d(-28%,8%,0) scale(1.05,1.04)}}
 /* Onda liquida: la fascia luminosa e il suo riflesso si muovono insieme. */
-html[data-glow-style="wave"] .dcard::before{
+html[data-glow-style="wave"] .dcard>.dglow::before{
   inset:-12% -42% -58%;background:radial-gradient(ellipse 75% 58% at 39% 100%,var(--g2) 10%,var(--g1) 46%,var(--glow-mid) 52%,transparent 77%);
   filter:blur(5px);transform-origin:center;animation-name:wave-a;animation-duration:calc(8s * var(--glow-tempo,1))
 }
-html[data-glow-style="wave"] .dcard::after{
+html[data-glow-style="wave"] .dcard>.dglow::after{
   inset:-5% -35% -55%;background:radial-gradient(ellipse 60% 28% at 62% 68%,var(--glow-light) 0%,color-mix(in srgb,var(--g1) 35%,transparent) 34%,transparent 67%);
   filter:blur(4px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.75 * var(--glow-intensity,1));animation-name:wave-b;animation-duration:calc(8s * var(--glow-tempo,1))
 }
 @keyframes wave-a{0%{transform:translate3d(-23%,14%,0) rotate(-12deg) scale(1.12,.86)}50%{transform:translate3d(0,-2%,0) rotate(1deg) scale(1.04,1.12)}100%{transform:translate3d(20%,16%,0) rotate(12deg) scale(1.12,.88)}}
 @keyframes wave-b{0%{transform:translate3d(-27%,-2%,0) rotate(-11deg) scale(1.15,.85)}50%{transform:translate3d(0,-12%,0) scale(1.02,.97)}100%{transform:translate3d(22%,4%,0) rotate(10deg) scale(1.2,.8)}}
 /* Contorno: il riflesso ruota dietro un pannello scuro sagomato come il riquadro. */
-html[data-glow-style="edge"] .dcard::before{
+html[data-glow-style="edge"] .dcard>.dglow::before{
   inset:-125%;background:conic-gradient(from 25deg,transparent 0deg,transparent 120deg,var(--g2) 165deg,var(--g1) 195deg,var(--glow-light) 207deg,var(--g1) 220deg,transparent 260deg);
   transform-origin:center;filter:blur(8px);animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal
 }
-html[data-glow-style="edge"] .dcard::after{
+html[data-glow-style="edge"] .dcard>.dglow::after{
   inset:0;background:#0b0b0d;opacity:1;border-radius:inherit;clip-path:inherit;transform-origin:center;transform:scale(.985,.965);animation:none;will-change:auto
 }
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard::after{display:none}
-html[data-glow-style]:not([data-glow-style="original"]) .folcard::after{display:block}
+html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::after{display:none}
+html[data-glow-style]:not([data-glow-style="original"]) .folcard>.dglow::after{display:block}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
-html.g-still .dcard::before,html.g-still .dcard::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
-html.g-off .dcard::before,html.g-off .dcard::after,
-html.rm .dcard::before,html.rm .dcard::after,
-#custom:not(.on) .dcard::before,#custom:not(.on) .dcard::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.dcard::before,.dcard::after{animation-play-state:paused!important}}
+html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
+html.g-off .dcard>.dglow{visibility:hidden}
+html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
+html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
+#custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}
 
 /* ===== home ordinata, sezioni e preferiti ===== */
 #bHome svg{transform:scaleX(-1)}
@@ -1026,6 +1033,8 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="sh-b">
     <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
       <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Esporta backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <a class="row" id="bDownload" download hidden><i data-i="down"></i><span class="rt"><b>Scarica ZIP</b><small>Alternativa alla condivisione</small></span><i data-i="chev" class="chev"></i></a>
+      <button class="row" id="bBackupConfirm" hidden><i data-i="check"></i><span class="rt"><b>Conferma file salvato</b><small>Dopo aver verificato lo ZIP in File</small></span></button>
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
@@ -1619,7 +1628,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=83;
+const VERSION=84;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -3598,22 +3607,52 @@ function backupChanged(){bkRev++;if(BK)bkUI()}
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 function bkUI(){
-  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport');
+  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),dl=$('#bDownload'),confirm=$('#bBackupConfirm');
+  const ready=!!BK&&BK.rev===bkRev,available=ready&&!BK.saving;
+  dl.hidden=!available;confirm.hidden=!available||!BK.downloadStarted;
+  if(available){dl.href=BK.url;dl.download=BK.name}else dl.removeAttribute('href');
+  b.disabled=!!BKRUN||!!(BK&&BK.saving);
   if(BKRUN){t.textContent='Preparo il backup…';sm.textContent=BKRUN.msg||'';sm.hidden=!BKRUN.msg;g.classList.add('ai-on');b.classList.remove('ready')}
-  else if(BK){const stale=BK.rev!==bkRev;t.textContent=stale?'Rigenera backup':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Le ultime modifiche sono escluse':BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
+  else if(BK){const stale=!ready;t.textContent=stale?'Rigenera backup':BK.saving?'Apro la condivisione…':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Le ultime modifiche sono escluse':BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
   else{t.textContent='Esporta backup';sm.hidden=true;g.classList.remove('ai-on');b.classList.remove('ready')}
 }
-async function saveBackup(){ // parte dal tocco su "Salva backup"
-  const b=BK;if(!b)return;
-  if(b.rev!==bkRev){BK=null;bkUI();return doBackup()}
-  if(!await shareBlob(b.blob,b.name,'application/zip'))return;
-  if(BK===b)BK=null;
+function releaseBackup(b){
+  if(BK!==b)return;
+  BK=null;
+  // Su iOS il download può partire in ritardo: non revocare subito lo ZIP.
+  const url=b.url;setTimeout(()=>URL.revokeObjectURL(url),120000)
+}
+function finishBackup(b){
+  if(BK!==b)return;
+  releaseBackup(b);
   if(b.bad.length)toast('Copia parziale · esclusi '+lostNames(b.bad),doBackup,8000,'Riprova');
   else if(b.rev!==bkRev)toast('Copia esportata senza le ultime modifiche',doBackup,7000,'Rigenera');
   else{LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));toast('Backup esportato')}
   bkUI();lastLabel();render();
 }
+async function saveBackup(){ // nessun await prima della condivisione nativa
+  const b=BK;if(!b||b.saving)return;
+  if(b.rev!==bkRev){releaseBackup(b);bkUI();return doBackup()}
+  let shareable=false;
+  try{shareable=!!b.file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[b.file]}))}catch(e){}
+  if(!shareable){$('#bDownload').click();return}
+  b.saving=true;bkUI();
+  try{await navigator.share({files:[b.file]});finishBackup(b)}
+  catch(e){
+    // Annullamento o rifiuto di iOS: lo ZIP resta pronto per un nuovo tocco.
+    if(!e||e.name!=='AbortError')toast('Condivisione non riuscita. Tocca Scarica ZIP.',null,6000)
+  }finally{b.saving=false;bkUI()}
+}
 $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()});
+$('#bDownload').addEventListener('click',e=>{
+  if(!BK||BK.rev!==bkRev||BK.saving){e.preventDefault();return}
+  BK.downloadStarted=true;$('#bBackupConfirm').hidden=false;
+  toast('Controlla lo ZIP in File o Download, poi conferma il salvataggio.',null,6000)
+  // Lascia al collegamento nativo il download. Non presumere che sia riuscito.
+});
+$('#bBackupConfirm').addEventListener('click',()=>{
+  if(BK&&BK.downloadStarted&&BK.rev===bkRev&&!BK.saving)finishBackup(BK)
+});
 /* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
 const zclean=n=>{let s=String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim();const m=s.match(/\.[a-z0-9]{1,6}$/i),e=m?m[0]:'';if(s.length>120)s=s.slice(0,120-e.length)+e;return s.replace(/[. ]+$/,'')};
 const znamer=()=>{const used=new Set();return (dir,name)=>{const q=name.lastIndexOf('.'),b=q>0?name.slice(0,q):name,e=q>0?name.slice(q):'';let path=dir+'/'+name,n=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(n++)+')'+e;used.add(path.toLowerCase());return path}};
@@ -3644,7 +3683,9 @@ async function doBackup(){
     const out=await zip.generateAsync({type:'blob',compression:'STORE'});const d=new Date();const name='archivio-backup-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.zip';
     // la condivisione deve partire da un tocco: il file pronto resta nella riga "Salva backup"
     const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
-    BK={rev,at,bad,blob:out,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
+    const url=URL.createObjectURL(out);let file=null;
+    try{file=new File([out],name,{type:'application/zip'})}catch(e){}
+    BK={rev,at,bad,url,file,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
   }catch(e){BKRUN=null;bkUI();toast(e&&e.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Backup non riuscito: memoria insufficiente?',null,5000)}
 }
 /* ---------- backup su Telegram: cifrato sul telefono (AES-256-GCM), solo le novità, a ogni apertura ---------- */
@@ -4572,17 +4613,28 @@ function sqPath(w,h,radii){
   return path+'Z'
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
+// Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
+function sqGlowClip(el,r,d){
+  if(!el._dg)return;
+  const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
+  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip
+}
 function sqRun(els){
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
-    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return}
+    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
     const d=sqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
+    sqGlowClip(el,r,d);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
 const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
 function sqInit(list){
   const rd=list.filter(el=>!el._sq).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
+    if(el.classList.contains('dcard')){
+      const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');
+      el.prepend(glow);el._dg=glow;sqGlowClip(el,r)
+    }
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));
     el.prepend(sv);el._ss=sv;sqRO.observe(el)});
 }

@@ -43,7 +43,7 @@ html[data-home-layout="mosaico"] body.t2 .dash{grid-template-columns:minmax(0,1.
 html[data-home-layout="mosaico"] body.t2 .dash[data-small="1"],
 html[data-home-layout="mosaico"] body.t2 .dash[data-small="0"]{grid-template-columns:minmax(0,1fr)}
 html[data-home-layout="mosaico"] .dash .d-all{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #ffffff20;min-height:98px;padding:8px 4px 12px;gap:8px}
-html[data-home-layout="mosaico"] .dash .d-all::before,html[data-home-layout="mosaico"] .dash .d-all::after{display:none}
+html[data-home-layout="mosaico"] .dash .d-all>.dglow{display:none}
 html[data-home-layout="mosaico"] .dash .d-all .num{color:var(--all-c)}
 html[data-home-layout="mosaico"] .dash .d-all .lbl{color:rgba(255,255,255,.68)}
 html[data-home-layout="mosaico"] .dash[data-small="3"] .d-lead{grid-row:span 2;min-height:209px}

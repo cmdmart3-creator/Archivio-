@@ -26,3 +26,7 @@
 #bExport.ready{background:rgba(255,255,255,.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
 .toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
+
+#bDownload{color:inherit;text-decoration:none;-webkit-touch-callout:default}
+#bBackupConfirm .rt b{color:var(--green)}
+#bDownload .rt small,#bBackupConfirm .rt small{white-space:normal}

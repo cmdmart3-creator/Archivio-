@@ -20,9 +20,21 @@ def check_backup_edges(page):
     click(page, '#bSet')
     click(page, '#bExport')
     page.wait_for_selector('#bExport.ready')
+    # Simula il rifiuto della condivisione nativa: lo ZIP deve restare disponibile.
+    page.evaluate("""()=>{
+      Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
+      Object.defineProperty(navigator,'share',{configurable:true,value:()=>Promise.reject(new DOMException('Rifiuto','NotAllowedError'))});
+    }""")
+    click(page, '#bExport')
+    page.wait_for_function("document.querySelector('#tm').textContent.includes('Scarica ZIP')")
+    assert page.locator('#bDownload').is_visible()
+    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
     with page.expect_download() as downloaded:
-        click(page, '#bExport')
+        click(page, '#bDownload')
     payload = downloaded.value.path().read_bytes()
+    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
+    click(page, '#bBackupConfirm')
+    assert page.evaluate("!!localStorage.getItem('archivio.lastBackup')")
     page.evaluate("localStorage.clear()")
     page.reload()
     ready(page)

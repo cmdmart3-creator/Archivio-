@@ -4,15 +4,15 @@
   --glow-light:color-mix(in srgb,var(--g1) 55%,#fff);
   --glow-mid:color-mix(in srgb,var(--g1) 68%,var(--g2))
 }
-.dcard::before,.dcard::after{
+.dcard>.dglow::before,.dcard>.dglow::after{
   pointer-events:none;opacity:var(--glow-intensity,1);
   animation-duration:calc(var(--gd,10s) * var(--glow-tempo,1));
   animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-.dcard::before{animation-name:card-breathe}
-.dcard::after{animation-name:card-glow}
+.dcard>.dglow::before{animation-name:card-breathe}
+.dcard>.dglow::after{animation-name:card-glow}
 /* Riproduce il glow originale; l'animazione glow dei progressi/Telegram rimane intatta. */
 @keyframes card-glow{
   0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:calc(.7 * var(--glow-intensity,1))}
@@ -25,43 +25,44 @@
   100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
 }
 /* Nebulosa: due velature sfalsate, con tonalità derivate dal colore scelto. */
-html[data-glow-style="nebula"] .dcard::before{
+html[data-glow-style="nebula"] .dcard>.dglow::before{
   inset:-42% -50% -54%;background:radial-gradient(ellipse at 28% 73%,var(--g1) 0%,var(--g2) 18%,transparent 43%),radial-gradient(ellipse at 72% 68%,var(--glow-mid),transparent 46%);
   filter:blur(8px);transform-origin:center;animation-name:nebula-a;animation-duration:calc(12s * var(--glow-tempo,1));animation-timing-function:ease-in-out
 }
-html[data-glow-style="nebula"] .dcard::after{
+html[data-glow-style="nebula"] .dcard>.dglow::after{
   inset:-20% -36% -45%;background:radial-gradient(ellipse at 60% 86%,var(--glow-light) 0%,var(--g1) 8%,transparent 39%);
   filter:blur(10px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.65 * var(--glow-intensity,1));animation-name:nebula-b;animation-duration:calc(10s * var(--glow-tempo,1))
 }
 @keyframes nebula-a{0%{transform:translate3d(-15%,14%,0) scale(.91,1.03)}38%{transform:translate3d(6%,-5%,0) scale(1.08,.94)}70%{transform:translate3d(16%,6%,0) scale(.96,1.12)}100%{transform:translate3d(-9%,-1%,0) scale(1.18,.88)}}
 @keyframes nebula-b{0%{transform:translate3d(24%,7%,0) scale(.82,.74)}45%{transform:translate3d(-12%,-10%,0) scale(1.2,.92)}100%{transform:translate3d(-28%,8%,0) scale(1.05,1.04)}}
 /* Onda liquida: la fascia luminosa e il suo riflesso si muovono insieme. */
-html[data-glow-style="wave"] .dcard::before{
+html[data-glow-style="wave"] .dcard>.dglow::before{
   inset:-12% -42% -58%;background:radial-gradient(ellipse 75% 58% at 39% 100%,var(--g2) 10%,var(--g1) 46%,var(--glow-mid) 52%,transparent 77%);
   filter:blur(5px);transform-origin:center;animation-name:wave-a;animation-duration:calc(8s * var(--glow-tempo,1))
 }
-html[data-glow-style="wave"] .dcard::after{
+html[data-glow-style="wave"] .dcard>.dglow::after{
   inset:-5% -35% -55%;background:radial-gradient(ellipse 60% 28% at 62% 68%,var(--glow-light) 0%,color-mix(in srgb,var(--g1) 35%,transparent) 34%,transparent 67%);
   filter:blur(4px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.75 * var(--glow-intensity,1));animation-name:wave-b;animation-duration:calc(8s * var(--glow-tempo,1))
 }
 @keyframes wave-a{0%{transform:translate3d(-23%,14%,0) rotate(-12deg) scale(1.12,.86)}50%{transform:translate3d(0,-2%,0) rotate(1deg) scale(1.04,1.12)}100%{transform:translate3d(20%,16%,0) rotate(12deg) scale(1.12,.88)}}
 @keyframes wave-b{0%{transform:translate3d(-27%,-2%,0) rotate(-11deg) scale(1.15,.85)}50%{transform:translate3d(0,-12%,0) scale(1.02,.97)}100%{transform:translate3d(22%,4%,0) rotate(10deg) scale(1.2,.8)}}
 /* Contorno: il riflesso ruota dietro un pannello scuro sagomato come il riquadro. */
-html[data-glow-style="edge"] .dcard::before{
+html[data-glow-style="edge"] .dcard>.dglow::before{
   inset:-125%;background:conic-gradient(from 25deg,transparent 0deg,transparent 120deg,var(--g2) 165deg,var(--g1) 195deg,var(--glow-light) 207deg,var(--g1) 220deg,transparent 260deg);
   transform-origin:center;filter:blur(8px);animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal
 }
-html[data-glow-style="edge"] .dcard::after{
+html[data-glow-style="edge"] .dcard>.dglow::after{
   inset:0;background:#0b0b0d;opacity:1;border-radius:inherit;clip-path:inherit;transform-origin:center;transform:scale(.985,.965);animation:none;will-change:auto
 }
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard::after{display:none}
-html[data-glow-style]:not([data-glow-style="original"]) .folcard::after{display:block}
+html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::after{display:none}
+html[data-glow-style]:not([data-glow-style="original"]) .folcard>.dglow::after{display:block}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
-html.g-still .dcard::before,html.g-still .dcard::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
-html.g-off .dcard::before,html.g-off .dcard::after,
-html.rm .dcard::before,html.rm .dcard::after,
-#custom:not(.on) .dcard::before,#custom:not(.on) .dcard::after{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.dcard::before,.dcard::after{animation-play-state:paused!important}}
+html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
+html.g-off .dcard>.dglow{visibility:hidden}
+html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
+html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
+#custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}

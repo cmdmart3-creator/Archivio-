@@ -24,7 +24,7 @@
 .viewer:not([hidden]) .vtop{animation:slidedn .36s var(--ease)}
 .viewer:not([hidden]) .vbot{animation:barup .4s var(--spring)}
 .viewer.closing{animation:fadeout .2s ease-in forwards;pointer-events:none}
-body.ovopen #list .dcard::before,body.ovopen #list .dcard::after,body.shopen #list .dcard::before,body.shopen #list .dcard::after{animation-play-state:paused}
+body.ovopen #list .dcard>.dglow::before,body.ovopen #list .dcard>.dglow::after,body.shopen #list .dcard>.dglow::before,body.shopen #list .dcard>.dglow::after{animation-play-state:paused}
 body.t2 .ss,body.t2 .toast{-webkit-backdrop-filter:none;backdrop-filter:none}
 /* elenco: ingresso a cascata quando cambi sezione */
 #list.enter>*{animation:rise .46s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
