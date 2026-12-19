@@ -30,3 +30,11 @@ In **Impostazioni → Funzionalità** attiva solo gli strumenti che vuoi usare. 
 - La **Cassaforte privata** conserva note e copie di file cifrate in un archivio separato. Gli originali esterni rimangono al loro posto. Limiti complessivi di 32 MiB e 1.000 elementi. Esporta la copia cifrata dedicata `.avlt` e custodisci la password. Lo ZIP ordinario e il backup Telegram non includono la cassaforte. Importa la copia su un dispositivo senza cassaforte. Non esiste un recupero password.
 
 Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
+
+## Completamenti della v80
+
+- **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.
+- Con **Raccolta** e **Salva posizione** attive, tocca **Posizione** per richiedere le coordinate al dispositivo. Conferma per creare una nota con un link a Mappe. La posizione salvata entra anche nei backup ordinari.
+- In **Personalizzazione** attiva **Accesso rapido**, poi apri **Personalizza accesso rapido**. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
+- Le Cartelle Smart supportano **Solo preferiti** insieme agli altri criteri.
+- Il **Controllo automatico** facoltativo verifica una volta al giorno, mentre l’app è visibile, la presenza dei file e dei riferimenti agli allegati. Consulta l’esito in **Controlli e spazio**. Per controllare la leggibilità dei contenuti avvia la verifica completa manuale. I controlli non eliminano nulla.

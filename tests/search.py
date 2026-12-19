@@ -61,9 +61,18 @@ def check_filters(page):
     assert page.locator('#list [data-id]').count() == 1
     click(page, '[data-fedit]')
     assert page.locator('#smartAdvanced').is_hidden()
+    page.check('#smartFav')
     page.fill('#fIn', 'Archivio')
     click(page, '#fOk')
     assert page.locator('#list [data-id]').count() == 1
+    page.reload()
+    ready(page)
+    click(page, '[data-f2="folders"]')
+    click(page, '[data-fopen]')
+    assert 'Preferiti' in page.inner_text('.smart-info')
+    click(page, '[data-fedit]')
+    assert page.is_checked('#smartFav')
+    click(page, '#fNo')
     click(page, '#bSearch')
     assert page.locator('#searchTools').is_hidden()
 

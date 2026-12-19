@@ -1,4 +1,8 @@
 """Verifica in locale i controlli facoltativi senza modificare gli originali."""
+import io
+import json
+import zipfile
+
 from regression import URL, DB, archive, items, ready, serve, click, load, os, sync_playwright
 
 
@@ -26,6 +30,14 @@ def check_health(page):
     assert len(items(page)) == 2
     click(page, '#bHome')
     upload(b'FRASE1')
+    page.wait_for_selector('#duplicatePrompt[open]')
+    page.set_input_files('#fin', dict(name='secondo.txt', mimeType='text/plain', buffer=b'FRASE1'))
+    page.wait_for_timeout(100)
+    page.click('#duplicatePrompt [value=skip]')
+    page.wait_for_selector('#duplicateSummary:has-text("secondo.txt")')
+    page.click('#duplicatePrompt [value=skip]')
+    assert len(items(page)) == 2
+    upload(b'FRASE1')
     page.click('#duplicatePrompt [value=skip]')
     assert len(items(page)) == 2
     upload(b'FRASE1')
@@ -47,6 +59,20 @@ def check_health(page):
     page.wait_for_selector('#integrityReport:has-text("Nessuna anomalia")')
     page.set_input_files('#healthZip', archive(3))
     page.wait_for_selector('#backupReport:has-text("Backup verificato")')
+    # Two distinct IDs claiming the same file cannot establish a full backup.
+    backup = archive(3)
+    with zipfile.ZipFile(io.BytesIO(backup['buffer'])) as source:
+        idx = json.loads(source.read('_archivio/archivio.json'))
+    idx['items'].append(dict(idx['items'][-1], id='copy'))
+    idx['all'].append('copy')
+    output = io.BytesIO()
+    with zipfile.ZipFile(output, 'w') as target:
+        target.writestr('_archivio/archivio.json', json.dumps(idx))
+        target.writestr('File/file.txt', 'FRASE1')
+    page.set_input_files('#healthZip', dict(backup, buffer=output.getvalue()))
+    page.wait_for_selector('#backupReport:has-text("Verifica non riuscita")')
+    page.set_input_files('#healthZip', archive(3))
+    page.wait_for_selector('#backupReport:has-text("Backup verificato")')
     page.set_input_files('#healthZip', archive(3, damaged=True))
     page.wait_for_selector('#backupReport:has-text("Verifica non riuscita")')
     assert items(page) == snapshot
@@ -60,6 +86,26 @@ def check_health(page):
     click(page, '#featureDone')
     click(page, '#openHealth')
     assert page.locator('#healthStorage').is_hidden()
+    assert page.locator('#quickHealth').is_hidden()
+    click(page, '#healthClose')
+    click(page, '#bFeatures')
+    click(page, '#feature-integrity')
+    click(page, '#feature-duplicates')
+    click(page, '#feature-autoIntegrity')
+    click(page, '#featureDone')
+    click(page, '#openHealth')
+    page.wait_for_selector('#quickHealth:has-text("File mancanti 1")')
+    assert page.locator('#checkIntegrity').is_visible()
+    assert items(page) == snapshot
+    page.reload()
+    ready(page)
+    click(page, '#bSet')
+    assert 'Anomalie da verificare' in page.inner_text('#quickHealthBadge')
+    click(page, '#bFeatures')
+    click(page, '#feature-autoIntegrity')
+    click(page, '#featureDone')
+    assert page.locator('#openHealth').is_hidden()
+    assert items(page) == snapshot
 
 
 if __name__ == '__main__':

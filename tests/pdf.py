@@ -42,7 +42,7 @@ def check_pdf(page):
     page.wait_for_function("document.querySelector('#pdfStatus').textContent.includes('fuori intervallo')")
     assert len(items(page)) == 2
 
-    page.fill('#pdfSources input', '3,1')
+    page.fill('#pdfSources input', '3,1,3')
     page.select_option('#pdfSources select', '90')
     page.select_option('#pdfOther', db['b.pdf'])
     page.fill('#pdfName', 'Unione')
@@ -57,9 +57,10 @@ def check_pdf(page):
     page.wait_for_selector('#viewer', state='hidden')
     saved = next(i for i in items(page) if i['name'] == 'Unione.pdf')
     with fitz.open(stream=data(page, saved['id']), filetype='pdf') as merged:
-        assert [p.get_text().strip() for p in merged] == ['Terza', 'Prima', 'Quarta']
-        assert [p.rotation for p in merged] == [90, 90, 0]
-        assert merged[0].get_images() and not merged[1].get_images()
+        assert [p.get_text().strip() for p in merged] == ['Terza', 'Prima', 'Terza', 'Quarta']
+        assert [p.rotation for p in merged] == [90, 90, 90, 0]
+        # Solo la prima copia della pagina 3 deve visualizzare la firma.
+        assert [len(p.get_image_info()) for p in merged] == [1, 0, 0, 0]
 
     page.locator(sel).first.click()
     page.click('#vTools')

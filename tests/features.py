@@ -36,6 +36,17 @@ def check_features(page):
     assert '#' not in page.url
     page.click('#pasteSave')
     page.wait_for_function("document.querySelectorAll('#list [data-note]').length===2")
+    page.context.grant_permissions(['geolocation'])
+    page.context.set_geolocation({'latitude': 45.123, 'longitude': 9.345})
+    page.click('[data-capture="place"]')
+    page.wait_for_selector('#placeSave:enabled')
+    click(page, '#placeCancel')
+    assert len(items(page)) == 2
+    page.click('[data-capture="place"]')
+    page.fill('#placeName', 'Parcheggio')
+    page.click('#placeSave')
+    page.wait_for_function("document.querySelectorAll('#list [data-note]').length===3")
+    assert any(i.get('inbox') and i['body'] == 'Parcheggio\nhttps://maps.apple.com/?ll=45.123000,9.345000' for i in items(page))
     click(page, '#bHome')
     click(page, '#bSet')
     click(page, '#bCustom')
@@ -44,7 +55,7 @@ def check_features(page):
     page.reload()
     ready(page)
     assert page.locator('#list [data-note]').count() == 1
-    assert len(items(page)) == 2
+    assert len(items(page)) == 3
     assert not errors, errors
 
 

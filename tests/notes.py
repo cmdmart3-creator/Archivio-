@@ -64,6 +64,38 @@ def check_rich(page):
     assert not page.is_visible('#noteTools')
 
 
+def check_preservation(page):
+    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({history:true}))")
+    page.reload()
+    ready(page)
+    click(page, '#bNote')
+    page.fill('#nbody', 'Prima stesura')
+    page.wait_for_timeout(800)
+    assert items(page)[0]['body'] == 'Prima stesura'
+    click(page, '#nRem')
+    click(page, '#rOk')
+    page.wait_for_selector('#rdlg', state='hidden')
+    click(page, '#nRem')
+    click(page, '#rDel')
+    page.wait_for_function("document.querySelector('#tm').textContent==='Promemoria rimosso'")
+    page.fill('#nbody', 'Aggiornata dopo la rimozione')
+    click(page, '#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    click(page, '#tu')
+    page.wait_for_function("document.querySelector('#list [data-note]')!==null")
+    record = items(page)[0]
+    assert record.get('rem')
+    assert record['body'] == 'Aggiornata dopo la rimozione', record
+    assert record['history'][0]['body'] == 'Prima stesura'
+    click(page, '#bNote')
+    page.fill('#nbody', 'Testo da recuperare')
+    page.wait_for_timeout(800)
+    page.fill('#nbody', '')
+    click(page, '#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    assert any(i.get('history', [{}])[0].get('body') == 'Testo da recuperare' for i in items(page))
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),
@@ -78,6 +110,12 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_rich(tab)
+        fresh = browser.new_page()
+        fresh.route('**/*', serve)
+        fresh.set_default_timeout(5000)
+        fresh.goto(URL)
+        ready(fresh)
+        check_preservation(fresh)
         assert not errors, errors
         browser.close()
         print('check_rich OK')
