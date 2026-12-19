@@ -33,10 +33,11 @@ async function backup(){
     const els=new Map(),nav={};
     const ctx={$:id=>{if(!els.has(id))els.set(id,node());return els.get(id)},navigator:nav,
       localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},toast:m=>messages.push(m),
-      location:{href:'https://test.example/Archivio-/'},crypto:globalThis.crypto,caches,Response,File,Blob,db:{},
+      location:{href:'https://test.example/Archivio-/'},crypto:globalThis.crypto,caches,Response,File,Blob,TextEncoder,Uint8Array,Uint32Array,DataView,Date,db:{},
       URL:class extends URL{static revokeObjectURL(url){released.push(url)}static createObjectURL(){return 'blob:zip-'+(++blobCount)}},
       setTimeout:(fn,delay)=>{if(delay===500)fn();return ++timer},clearTimeout(){},render(){},lastLabel(){}};
     ctx.window=ctx;vm.createContext(ctx);
+    vm.runInContext(fs.readFileSync('src/backup/zipstream.js','utf8'),ctx);
     vm.runInContext(fs.readFileSync('src/backup/export.js','utf8'),ctx);
     return {ctx,nav,run:s=>vm.runInContext(s,ctx)}
   }
@@ -86,5 +87,39 @@ async function backup(){
   response=await sw.backupLocalResponse(new Request(data.localURL+'?missing=1'));
   assert.equal(response.status,404);
   console.log('check_local_download_and_recovery OK')
+  // Mock delle API OPFS: il file condiviso è quello restituito da getFile, non una seconda copia nella cache.
+  function directory(){
+    const children=new Map();
+    return {kind:'directory',async getDirectoryHandle(k,opt={}){
+      if(!children.has(k)){if(!opt.create)throw Error('missing');children.set(k,directory())}return children.get(k)
+    },async getFileHandle(k,opt={}){
+      if(!children.has(k)){if(!opt.create)throw Error('missing');
+        let file=new File([],k);
+        children.set(k,{kind:'file',getFile:async()=>file,createWritable:async()=>{const parts=[];return {
+          write:async x=>parts.push(x),close:async()=>{file=new File(parts,k,{type:'application/zip'})},abort:async()=>{}
+        }}})
+      }return children.get(k)
+    },removeEntry:async k=>children.delete(k),async *entries(){yield*children.entries()}}
+  }
+  const opfs=directory(),storageAPI={getDirectory:async()=>opfs};
+  storage.clear();const disk=make();ctx=disk.ctx;run=disk.run;disk.nav.storage=storageAPI;ctx.bkWorkerReady=async()=>true;
+  // Le funzioni nel VM usano i tipi nativi dal test.
+  Object.assign(ctx,{TextEncoder,Uint8Array,Uint32Array,DataView,Date});
+  const writer=await ctx.bkMakeWriter('archivio-backup-2026-12-19.zip');
+  assert(writer.token);
+  await writer.add('Nota.txt','nota su disco');
+  const native=await writer.finish();assert(native instanceof File);
+  const staged={rev:0,stamp:['',''],at:Date.now(),bad:[],name:native.name,desc:'Disco',diskToken:writer.token,file:native,url:'blob:disk'};
+  await ctx.bkStage(staged,native);assert.equal(await cache.match(staged.localURL),undefined);
+  assert(staged.localURL.endsWith('/'+native.name));
+  const diskRecovered=make();diskRecovered.nav.storage=storageAPI;diskRecovered.ctx.bkWorkerReady=async()=>true;
+  await diskRecovered.ctx.restorePreparedBackup();
+  assert.equal(diskRecovered.run('BK.diskToken'),writer.token);
+  assert.equal(diskRecovered.run('BK.file.size'),native.size);
+  sw.self.navigator={storage:storageAPI};
+  response=await sw.backupLocalResponse(new Request(staged.localURL));
+  assert.equal(response.status,200);assert.deepEqual(new Uint8Array(await response.arrayBuffer()),new Uint8Array(await native.arrayBuffer()));
+  console.log('check_disk_download_and_recovery OK');
+
 }
 backup().catch(e=>{console.error(e);process.exitCode=1});

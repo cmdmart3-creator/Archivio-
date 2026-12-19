@@ -1,0 +1,102 @@
+/* Scrittura ZIP STORE incrementale: una sola finestra di memoria da 1 MiB.
+   Il formato rimane ZIP standard (UTF-8, CRC32, data descriptor); il lettore JSZip
+   già presente nell'app può leggere anche i file creati su disco. */
+const BK_DISK_DIR='archivio-backup-temp-v1',BK_BLOCK=1048576;
+const bkToken=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const bkCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const bkCRCStep=(crc,bytes)=>{for(let i=0;i<bytes.length;i++)crc=bkCRC[(crc^bytes[i])&255]^(crc>>>8);return crc>>>0};
+function bkZipDate(date){
+  const d=date instanceof Date&&Number.isFinite(date.getTime())?date:new Date();
+  const year=Math.max(1980,Math.min(2107,d.getFullYear()));
+  return [(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),((year-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()]
+}
+class BackupZipStream{
+  constructor(sink){this.sink=sink;this.pos=0;this.entries=[];this.names=new Set()}
+  async write(bytes){
+    if(this.pos+bytes.byteLength>=0xffffffff)throw Error('zip64');
+    await this.sink.write(bytes);this.pos+=bytes.byteLength
+  }
+  async add(path,data,date){
+    const name=new TextEncoder().encode(path),size=typeof data==='string'?new TextEncoder().encode(data):data;
+    const blob=size instanceof Blob?size:new Blob([size]);
+    if(!name.length||name.length>65535||blob.size>=0xffffffff||this.entries.length>=65535||this.names.has(path))throw Error('zip64');
+    this.names.add(path);
+    const offset=this.pos,[time,day]=bkZipDate(date),flags=0x0808;
+    const local=new Uint8Array(30+name.length),l=new DataView(local.buffer);
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,flags,true);
+    l.setUint16(10,time,true);l.setUint16(12,day,true);l.setUint16(26,name.length,true);local.set(name,30);
+    await this.write(local);
+    let crc=0xffffffff;
+    for(let i=0;i<blob.size;i+=BK_BLOCK){
+      const bytes=new Uint8Array(await blob.slice(i,Math.min(i+BK_BLOCK,blob.size)).arrayBuffer());
+      crc=bkCRCStep(crc,bytes);await this.write(bytes)
+    }
+    crc=(crc^0xffffffff)>>>0;
+    const desc=new Uint8Array(16),dd=new DataView(desc.buffer);
+    dd.setUint32(0,0x08074b50,true);dd.setUint32(4,crc,true);dd.setUint32(8,blob.size,true);dd.setUint32(12,blob.size,true);
+    await this.write(desc);this.entries.push({name,offset,time,day,flags,crc,size:blob.size})
+  }
+  async finish(){
+    const start=this.pos;
+    for(const e of this.entries){
+      const bytes=new Uint8Array(46+e.name.length),v=new DataView(bytes.buffer);
+      v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);v.setUint16(6,20,true);v.setUint16(8,e.flags,true);
+      v.setUint16(12,e.time,true);v.setUint16(14,e.day,true);v.setUint32(16,e.crc,true);v.setUint32(20,e.size,true);v.setUint32(24,e.size,true);
+      v.setUint16(28,e.name.length,true);v.setUint32(42,e.offset,true);bytes.set(e.name,46);await this.write(bytes);
+    }
+    const size=this.pos-start,n=this.entries.length,end=new Uint8Array(22),v=new DataView(end.buffer);
+    v.setUint32(0,0x06054b50,true);v.setUint16(8,n,true);v.setUint16(10,n,true);v.setUint32(12,size,true);v.setUint32(16,start,true);
+    await this.write(end);await this.sink.close()
+  }
+}
+async function bkDiskRoot(create){
+  if(typeof navigator.storage?.getDirectory!=='function')return null;
+  const root=await navigator.storage.getDirectory();
+  return root.getDirectoryHandle(BK_DISK_DIR,{create:!!create})
+}
+async function bkDiskDelete(token){
+  if(!/^[a-f0-9]{32}$/.test(token||''))return;
+  try{const dir=await bkDiskRoot(false);if(dir)await dir.removeEntry(token,{recursive:true})}catch(e){}
+}
+async function bkDiskFile(token,name){
+  if(!/^[a-f0-9]{32}$/.test(token||'')||!/^archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(name))return null;
+  const top=await bkDiskRoot(false);if(!top)return null;
+  const dir=await top.getDirectoryHandle(token);return (await dir.getFileHandle(name)).getFile()
+}
+async function bkDiskCleanup(){
+  try{
+    const top=await bkDiskRoot(false);if(!top)return;
+    for await(const [token,dir] of top.entries()){
+      if(!/^[a-f0-9]{32}$/.test(token)||dir.kind!=='directory')continue;
+      let expired=true;
+      for await(const [name,handle] of dir.entries()){
+        if(handle.kind!=='file'||!/^archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(name)){expired=false;continue}
+        const f=await handle.getFile();if(f.lastModified+864e5>Date.now())expired=false
+      }
+      // Una directory temporaneamente vuota può appartenere a un'altra finestra che sta preparando un file.
+      if(expired){let nonempty=false;for await(const _ of dir.entries()){nonempty=true;break}if(nonempty)await bkDiskDelete(token)}
+    }
+  }catch(e){}
+}
+async function bkMakeWriter(name){
+  const token=bkToken();
+  let sink=null;
+  try{
+    const top=await bkDiskRoot(true);
+    if(top){
+      const dir=await top.getDirectoryHandle(token,{create:true}),handle=await dir.getFileHandle(name,{create:true});
+      if(typeof handle.createWritable==='function'){
+        sink=await handle.createWritable();const zip=new BackupZipStream(sink);
+        return {token,add:(...args)=>zip.add(...args),finish:async()=>{await zip.finish();return handle.getFile()},
+          abort:async()=>{try{await sink.abort()}catch(e){}await bkDiskDelete(token)}}
+      }
+    }
+  }catch(e){if(sink)try{await sink.abort()}catch(_){}}
+  await bkDiskDelete(token);
+  // Browser precedenti: mantieni l'esportazione ZIP originale in memoria.
+  const Z=await jszip(),zip=new Z();
+  return {token:null,add:async(path,data,date)=>{
+    const value=data instanceof Blob?await data.arrayBuffer():data;
+    zip.file(path,value,{date,binary:typeof value!=='string'})
+  },finish:()=>zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true,mimeType:'application/zip'}),abort:async()=>{}}
+}
