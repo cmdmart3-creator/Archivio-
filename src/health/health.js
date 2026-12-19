@@ -1,7 +1,7 @@
 /* Stato dell’archivio. Le scansioni leggono i dati senza modificare IndexedDB. */
 const healthDialog=$('#healthDialog'),duplicatePrompt=$('#duplicatePrompt');
 const healthPiece=1024*1024;
-const healthSize=n=>n<1024?n+' B':fmtSize(n);
+const healthSize=storageSize;
 const healthPlace=i=>i.trashedAt?'Cestino':i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
 const healthRow=(label,value,detail='',color='')=>'<div class="row">'+(color?'<i class="healthDot" style="background:'+color+'"></i>':'')+'<span class="rt"><b>'+esc(label)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><strong>'+esc(value)+'</strong></div>';
 const healthFile=i=>'<button class="row" data-health-file="'+esc(i.id)+'"><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(healthPlace(i))+'</small></span><strong>'+healthSize(Number(i.size)||0)+'</strong>'+chev()+'</button>';
@@ -145,7 +145,7 @@ async function healthStorage(run){
   const sizes=sections.map(()=>0),files=[];
   for(const i of items.values()){
     const k=!live(i)?4:i.kind==='note'?3:i.kind==='image'?0:i.kind==='video'?1:2;
-    const size=i.kind==='note'?new Blob([i.body||'']).size:Math.max(0,Number(i.size)||0);
+    const size=archiveItemBytes(i);
     sizes[k]+=size;
     if(k<3)files.push(i)
   }
@@ -155,12 +155,13 @@ async function healthStorage(run){
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
     +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>'
     +(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
-  try{
-    const {usage,quota}=await navigator.storage.estimate();
-    if(healthActive(run)&&Number.isFinite(usage)&&Number.isFinite(quota)){
-      $('#healthQuota').innerHTML='<div class="grp">'+healthRow('Spazio usato dal sito',healthSize(usage))+healthRow('Quota residua stimata',healthSize(Math.max(0,quota-usage)))+'</div>'
-    }
-  }catch(e){/* Safari può non rendere disponibile la quota. */}
+  const {usage,quota}=await archiveStorageEstimate();
+  if(healthActive(run)&&usage!==null){
+    const other=archiveOtherBytes(total,usage);
+    $('#healthQuota').innerHTML='<div class="grp">'+healthRow('Spazio totale stimato',healthSize(usage))
+      +healthRow('App e altri dati (stima)',other===null?'–':healthSize(other),'Differenza rispetto ai contenuti locali')
+      +(quota===null?'':healthRow('Quota residua stimata',healthSize(Math.max(0,quota-usage))))+'</div>'
+  }
 }
 async function healthTask(button,report,work){
   const run=healthRun,current=()=>healthActive(run);

@@ -96,6 +96,16 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #settings .setStats>div+div{border-left:1px solid var(--sep);padding-left:16px}
 #settings .setStats dt{font-size:13px;color:var(--mute)}
 #settings .setStats dd{font-size:clamp(20px,5.5vw,25px);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
+#settings .setStorage{padding:0 16px 14px}
+#settings .setStorageBar{display:flex;height:9px;overflow:hidden;border-radius:10px;background:#86868b;margin:0 0 12px}
+#settings .setStorageBar[hidden]{display:none}
+#settings .setStorageBar span{display:block;width:0;background:#8883ff}
+#settings .setStorageDetails{display:grid;gap:8px;margin:0}
+#settings .setStorageDetails>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+#settings .setStorageDetails dt{display:flex;align-items:center;gap:8px;min-width:0;color:var(--mute)}
+#settings .setStorageDetails dd{margin:0;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+#settings .setStorageDot{width:9px;height:9px;flex:none;border-radius:50%;background:#8883ff}
+#settings .setStorageDot.other{background:#86868b}
 #settings .setInfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 14px;margin:0 16px;padding:10px 0 13px;border-top:1px solid var(--sep);font-size:13px;color:var(--mute)}
 #settings .setInfo strong{font-weight:500;overflow-wrap:anywhere}
 #settings #setOptionalTools:not(:has(>.row:not([hidden]))){display:none}

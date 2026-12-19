@@ -41,14 +41,21 @@
     <h3 class="cgt" id="setArchive">Gestione archivio</h3>
     <div class="grp" role="group" aria-labelledby="setArchive">
       <dl class="setStats">
-        <div><dt>Spazio usato</dt><dd id="vSpace">–</dd></div>
+        <div><dt>Totale stimato</dt><dd id="vSpace">–</dd></div>
         <div><dt>Elementi</dt><dd id="vCount">–</dd></div>
       </dl>
+      <div class="setStorage">
+        <div class="setStorageBar" id="vStorageBar" hidden aria-hidden="true"><span id="vStorageFill"></span></div>
+        <dl class="setStorageDetails">
+          <div><dt><i class="setStorageDot" aria-hidden="true"></i>Contenuti dell’archivio</dt><dd id="vContent">–</dd></div>
+          <div><dt><i class="setStorageDot other" aria-hidden="true"></i>App e altri dati (stima)</dt><dd id="vOther">–</dd></div>
+        </dl>
+      </div>
       <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">I dati restano sul dispositivo. Il cestino conserva gli elementi eliminati per 30 giorni.</p>
+    <p class="fn">I contenuti comprendono file, note e cestino (30 giorni). La differenza stimata include cache, anteprime e altri dati locali, non solo il peso dell’app.</p>
 
     <h3 class="cgt" id="setTools">Ricerca e condivisione</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>

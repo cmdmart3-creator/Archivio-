@@ -2,7 +2,25 @@
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
-$('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();try{const e=await navigator.storage.estimate();$('#vSpace').textContent=fmtSize(e.usage||0)}catch(err){$('#vSpace').textContent='–'}});
+let settingsStorageRun=0;
+async function settingsStorage(){
+  const run=++settingsStorageRun,total=archiveContentBytes();
+  $('#vContent').textContent=storageSize(total);
+  $('#vSpace').textContent=$('#vOther').textContent='–';
+  $('#vStorageBar').hidden=true;
+  const {usage}=await archiveStorageEstimate();
+  if(run!==settingsStorageRun)return;
+  if(usage===null)return;
+  $('#vSpace').textContent=storageSize(usage);
+  const other=archiveOtherBytes(total,usage);
+  if(other===null)return;
+  $('#vOther').textContent=storageSize(other);
+  if(usage>0){
+    $('#vStorageFill').style.width=100*total/usage+'%';
+    $('#vStorageBar').hidden=false
+  }
+}
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;

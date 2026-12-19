@@ -25,7 +25,7 @@ def check_markup():
     groups = {
         "setAppearance": ["bCustom", "bFeatures"],
         "setBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "setArchive": ["vSpace", "vCount", "openHealth", "openVault", "bTrash", "vTrash"],
+        "setArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openVault", "bTrash", "vTrash"],
         "setTools": ["ocrT", "vOcr", "openRecognition", "shareGuide"],
     }
     for heading, names in groups.items():
@@ -95,6 +95,61 @@ def check_settings(page):
     assert not errors, errors
 
 
+def check_archive_space(page):
+    from regression import URL, ready, click, items
+    # La stima del browser è controllata; i contenuti hanno byte reali.
+    page.add_init_script('''(() => {
+        window.testUsage=127*1024;
+        navigator.storage.estimate=async()=> {
+            if(window.testUsage===null)throw Error('Stima non disponibile');
+            return {usage:window.testUsage};
+        }
+    })()''')
+    page.goto(URL)
+    ready(page)
+    page.evaluate('''async () => {
+        const q=indexedDB.open('archivio');
+        const db=await new Promise(r=>q.onsuccess=()=>r(q.result));
+        const t=db.transaction(['items','blobs'],'readwrite'), it=t.objectStore('items'), b=t.objectStore('blobs');
+        const f=new Blob([new Uint8Array(55*1024-3)]);
+        it.put({id:'f',kind:'doc',name:'file.bin',addedAt:1,size:f.size});
+        it.put({id:'n',kind:'note',body:'è',addedAt:1});
+        it.put({id:'t',kind:'doc',name:'cestino.bin',addedAt:1,size:1,trashedAt:Date.now()});
+        b.put(f,'f');b.put(new Blob(['x']),'t');
+        await new Promise((ok,fail)=>{t.oncomplete=ok;t.onabort=fail});
+        db.close();
+    }''')
+    page.reload()
+    ready(page)
+    snapshot=items(page)
+    click(page, '#bSet')
+    page.wait_for_function("document.querySelector('#vOther').textContent==='72 KB'")
+    assert page.locator('#vContent').inner_text()=='55 KB'
+    assert page.locator('#vSpace').inner_text()=='127 KB'
+    assert page.locator('#vCount').inner_text()=='2'
+    assert page.locator('#vStorageBar').is_visible()
+    assert abs(page.locator('#vStorageFill').evaluate('el=>parseFloat(el.style.width)')-55/127*100)<0.01
+    click(page, '#bFeatures')
+    click(page, '#feature-storage')
+    click(page, '#featureDone')
+    click(page, '#openHealth')
+    page.wait_for_selector('#healthQuota:has-text("72 KB")')
+    assert '55 KB' in page.inner_text('#healthStorage')
+    click(page, '#healthClose')
+    click(page, '#setDone')
+    # Una stima mancante o minore del peso dei file non deve diventare zero.
+    for usage, label in [(None, '–'), (100, '100 B')]:
+        page.evaluate('usage=>window.testUsage=usage', usage)
+        click(page, '#bSet')
+        page.wait_for_function("(label)=>document.querySelector('#vSpace').textContent===label", arg=label)
+        assert page.locator('#vContent').inner_text()=='55 KB'
+        assert page.locator('#vOther').inner_text()=='–'
+        assert page.locator('#vStorageBar').is_hidden()
+        click(page, '#setDone')
+    assert items(page)==snapshot
+    print('check_archive_space OK')
+
+
 if __name__ == '__main__':
     check_markup()
     if '--markup-only' in sys.argv:
@@ -106,5 +161,10 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_settings(page)
+        page.close()
+        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        check_archive_space(page)
         browser.close()
         print('check_settings OK')

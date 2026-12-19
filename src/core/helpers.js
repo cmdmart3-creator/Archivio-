@@ -27,6 +27,23 @@ const live=i=>!i.trashedAt;                       // non nel cestino
 const when=i=>i.takenAt||i.addedAt||0;            // foto: data di scatto
 const TRASH_DAYS=30;
 const liveItems=()=>[...items.values()].filter(live);
+// Dimensione logica dei contenuti, indipendente dallo spazio stimato dal browser.
+function archiveItemBytes(i){
+  if(i.kind==='note')return new Blob([i.body||'']).size;
+  const n=Number(i.size);
+  return Number.isFinite(n)&&n>=0?n:0
+}
+const archiveContentBytes=()=>[...items.values()].reduce((total,i)=>total+archiveItemBytes(i),0);
+const storageSize=n=>n<1024?n+' B':fmtSize(n);
+const validStorageBytes=n=>Number.isFinite(n)&&n>=0;
+async function archiveStorageEstimate(){
+  try{
+    const e=await navigator.storage?.estimate?.();
+    return {usage:validStorageBytes(e?.usage)?e.usage:null,quota:validStorageBytes(e?.quota)?e.quota:null}
+  }catch(e){return {usage:null,quota:null}}
+}
+// Una stima del browser inferiore al peso registrato non permette una ripartizione.
+const archiveOtherBytes=(total,usage)=>usage!==null&&usage>=total?usage-total:null;
 const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
 const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
