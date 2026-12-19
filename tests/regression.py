@@ -9,7 +9,7 @@ from playwright.sync_api import sync_playwright
 
 
 HTML = Path(__file__).resolve().parents[1] / 'index.html'
-ZIP_LIB = Path(os.environ['JSZIP_PATH']).resolve()
+ZIP_LIB = HTML.parent / 'vendor/jszip.min.js'
 URL = 'http://localhost/'
 
 
@@ -17,7 +17,7 @@ def serve(route):
     url = route.request.url
     if url == URL:
         route.fulfill(path=HTML, content_type='text/html')
-    elif url.endswith('/jszip.min.js'):
+    elif url == URL + 'vendor/jszip.min.js':
         route.fulfill(path=ZIP_LIB, content_type='application/javascript',
                       headers={'Access-Control-Allow-Origin': '*'})
     elif url.startswith('https://api.telegram.org/'):
@@ -163,6 +163,9 @@ def check_notes(page):
 
 
 def check_search(page):
+    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({search:true}))")
+    page.reload()
+    ready(page)
     page.set_input_files('#fin', [dict(name=f'match{i}.txt', mimeType='text/plain',
                                        buffer=b'ciao') for i in range(45)])
     page.wait_for_function("document.querySelector('#tm').textContent.includes('45 file aggiunti')")
@@ -174,6 +177,11 @@ def check_search(page):
     page.locator('#sres [data-id]').last.scroll_into_view_if_needed()
     pos = page.locator('#sres').evaluate('el=>el.scrollTop')
     assert pos > 0
+    click(page, '#toggleFilters')
+    click(page, '#sx')
+    page.wait_for_selector('#search', state='hidden')
+    click(page, '#bSearch')
+    assert abs(page.locator('#sres').evaluate('el=>el.scrollTop') - pos) <= 1
     page.locator('#sres [data-id]').last.click()
     page.wait_for_selector('#viewer')
     click(page, '#vClose')

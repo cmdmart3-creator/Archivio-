@@ -7,7 +7,7 @@ def check_health(page):
     click(page, '#bSet')
     assert page.locator('#openHealth').is_hidden()
     click(page, '#bFeatures')
-    for feature in ['duplicates', 'integrity', 'storage']:
+    for feature in ['inbox', 'sharing', 'duplicates', 'integrity', 'storage']:
         click(page, '#feature-' + feature)
     click(page, '#featureDone')
     click(page, '#setDone')
@@ -15,6 +15,16 @@ def check_health(page):
     def upload(txt):
         page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain', buffer=txt))
 
+    click(page, '[data-f2="inbox"]')
+    click(page, '[data-capture="paste"]')
+    page.evaluate('''() => {
+        const data = new DataTransfer();
+        data.items.add(new File(['FRASE1'], 'incollato.txt', {type:'text/plain'}));
+        document.querySelector('#shareText').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data}));
+    }''')
+    page.click('#duplicatePrompt [value=skip]')
+    assert len(items(page)) == 2
+    click(page, '#bHome')
     upload(b'FRASE1')
     page.click('#duplicatePrompt [value=skip]')
     assert len(items(page)) == 2

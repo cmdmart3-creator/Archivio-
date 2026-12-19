@@ -1423,7 +1423,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=78;
+const VERSION=79;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1950,7 +1950,7 @@ async function addFiles(list,nid){
   try{for(const f of arr){
     const pe=pend[n];n++;
     toast(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…',null,0);tprog((n-1)/arr.length);
-    if(enabled('duplicates')&&(nid||list instanceof FileList)){
+    if(enabled('duplicates')){
       try{if(await skipDuplicate(f)){skipped++;continue}}
       catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     }
@@ -3175,7 +3175,9 @@ function updateFilterBar(){
   $('#clearFilters').hidden=!n&&$('#filterForm').hidden
 }
 function closeFilters(){
-  $('#filterForm').hidden=true;$('#sres').hidden=false;updateFilterBar()
+  const wasOpen=!$('#filterForm').hidden;
+  $('#filterForm').hidden=true;$('#sres').hidden=false;updateFilterBar();
+  if(wasOpen)$('#sres').scrollTop=searchScroll
 }
 function applyFilters(value){
   filters=value;closeFilters();searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0
@@ -3191,6 +3193,7 @@ window.addEventListener('featureschange',()=>{
 });
 $('#toggleFilters').onclick=()=>{
   if(!$('#filterForm').hidden){closeFilters();return}
+  searchScroll=$('#sres').scrollTop;
   $('#sq').blur();$('#search .ss').classList.add('full');
   $('#searchFolder').innerHTML='<option value="">Tutte</option><option value="*">Senza cartella</option>'+fList().map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+(f.smart?' · Smart':'')+'</option>').join('');
   const categories=enabled('recognition')?[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort():[];
@@ -3235,7 +3238,7 @@ function openSearch(){
 function closeSearch(){
   const el=$('#search');
   if(el.hidden||el.classList.contains('closing'))return;
-  searchScroll=$('#sres').scrollTop;
+  if(!$('#sres').hidden)searchScroll=$('#sres').scrollTop;
   $('#sq').blur();$('#search .ss').classList.remove('ai-on');hideOv(el);
 }
 $('#bSearch').addEventListener('click',openSearch);
@@ -3265,7 +3268,13 @@ $('#bSet').addEventListener('click',async()=>{openSheet($('#settings'));bkUI();t
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
-function jszip(){if(!zipP)zipP=new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?res(window.JSZip):rej(new Error('zip'));s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.appendChild(s)});return zipP}
+function jszip(){
+  if(!zipP)zipP=loadScript('./vendor/jszip.min.js').then(()=>{
+    if(!window.JSZip)throw Error();
+    return window.JSZip
+  }).catch(()=>{zipP=null;throw Error('zip')});
+  return zipP
+}
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}}};
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.floor((Date.now()-t)/864e5):null}
 let BK=null,BKRUN=null,bkRev=0;
@@ -3319,7 +3328,7 @@ async function doBackup(){
     // la condivisione deve partire da un tocco: il file pronto resta nella riga "Salva backup"
     const what=[nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
     BK={rev,at,bad,blob:out,name,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size)};BKRUN=null;bkUI();render();
-  }catch(e){BKRUN=null;bkUI();toast(e&&e.message==='zip'?'Backup non riuscito: serve la connessione la prima volta':'Backup non riuscito: memoria insufficiente?',null,5000)}
+  }catch(e){BKRUN=null;bkUI();toast(e&&e.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Backup non riuscito: memoria insufficiente?',null,5000)}
 }
 /* ---------- backup su Telegram: cifrato sul telefono (AES-256-GCM), solo le novità, a ogni apertura ---------- */
 const TGAPI=t=>'https://api.telegram.org/bot'+t;
@@ -3667,7 +3676,7 @@ async function importFiles(e){
     const s=[fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
-    const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Per importare serve la connessione la prima volta':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
+    const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }
 /* ---------- personalizzazione ---------- */
 const uiSave=()=>{try{localStorage.setItem('archivio.ui',JSON.stringify(UI))}catch(e){toast('Personalizzazione attiva solo per questa sessione')}};

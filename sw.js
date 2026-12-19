@@ -1,8 +1,8 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v78';
+const C = 'archivio-v79';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
-const CORE = ['./vendor/pdf-lib-1.17.1.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2'];
+const CORE = ['./vendor/jszip.min.js', './vendor/pdf-lib-1.17.1.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2'];
 self.addEventListener('install', e => {
   // se una parte essenziale non si scarica, l'installazione fallisce e resta la versione precedente
   e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
