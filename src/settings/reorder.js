@@ -92,4 +92,4 @@ orderBody.addEventListener('keydown',e=>{
   const to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:order.length-1}[e.key];
   if(Number.isInteger(to)){e.preventDefault();saveOrder(handle,to,true)}
 });
-$('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;uiSet(k,e.target.checked);cApply(k)});
+$('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.type!=='checkbox')return;uiSet(k,e.target.checked);cApply(k)});

@@ -8,12 +8,7 @@ function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
 // anteprima: bottoni dedicati, selezionano soltanto (niente filtri né backup)
 function cPrev(){
-  const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=f=>all.filter(f).length,lb=k=>SECS.find(x=>x[0]===k)[1];
-  const cd=(k,cls,n,sub)=>'<button type="button"'+' data-sec="'+k+'" aria-pressed="'+(cSel===k)+'" aria-label="Colore: '+esc(lb(k))+'" class="dcard '+cls+(cSel===k?' sel':'')+'"><span class="lbl">'+esc(lb(k))+'</span><span><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span></button>';
-  return '<div class="dash" style="--n:3"><button type="button" data-sec="all" aria-pressed="'+(cSel==='all')+'" aria-label="Colore: Tutto l\'archivio" class="dcard wide d-all'+(cSel==='all'?' sel':'')+'"><span class="top2"><span class="lbl">Tutto l\'archivio</span></span><span><span class="num">'+pad2(all.length)+'</span><span class="sub" style="display:block">elementi</span></span></button>'
-   +cd('media','d-media',cnt(isMedia),'foto e video')+cd('file','d-file',cnt(isFile),'documenti')+cd('note','d-note',cnt(i=>i.kind==='note'),'note')+'</div>'
-   +'<button type="button" data-sec="rem" aria-pressed="'+(cSel==='rem')+'" aria-label="Colore: Promemoria" class="dcard rp d-rem'+(cSel==='rem'?' sel':'')+'">'+ico('bell',20)+'<span class="lbl">Promemoria</span><span class="sub">per oggi</span></button>'
-   +'<button type="button" data-sec="folder" aria-pressed="'+(cSel==='folder')+'" aria-label="Colore: Cartelle" class="dcard rp d-folder'+(cSel==='folder'?' sel':'')+'">'+ico('folder',20)+'<span class="lbl">Cartelle</span><span class="sub">raccolte</span></button>';
+  return dash(true)+'<button type="button" data-sec="rem" aria-pressed="'+(cSel==='rem')+'" aria-label="Colore: Promemoria" class="dcard rp d-rem'+(cSel==='rem'?' sel':'')+'">'+ico('bell',20)+'<span class="lbl">Promemoria</span><span class="sub">per oggi</span></button>';
 }
 function cSwatches(){return SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(UI.c[cSel]===id)+'"'+(UI.c[cSel]===id?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+'"></i>'+esc(v[0])+'</button>'}).join('')}
 function cSelSync(){   // aggiorna selezione carta e riga colori senza ridisegnare
@@ -29,7 +24,13 @@ function grip(group,key,label,index,order){
 }
 function cRender(){
   const b=$('#cBody'),y=b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
-  b.innerHTML='<h3 class="cgt">Colori</h3><div class="cprev" id="cPrev">'+cPrev()+'</div>'
+  b.innerHTML='<h3 class="cgt">Aspetto della Home</h3><div class="cgrp">'
+  +swRow('layout','Layout',segH('layout',[['classic','Classico'],['aurora','Aurora'],['mosaico','Mosaico']]))
+  +swRow('glowStyle','Stile bagliore',segH('glowStyle',[['original','Originale'],['nebula','Nebulosa'],['wave','Onda liquida'],['edge','Contorno luminoso']]))
+  +'<div class="cr glowRange"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'"></div>'
+  +swRow('glowMotion','Movimento dei bagliori',segH('glowMotion',[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']]))
+  +swInl('rm','Riduci tutti i movimenti')+'</div>'
+  +'<h3 class="cgt">Anteprima e colori</h3><div class="cprev" id="cPrev">'+cPrev()+'</div>'
   +'<div class="cgrp"><div class="cr sw2"><span class="csn">Colore di <b id="cSelN"></b></span><div class="sws">'+cSwatches()+'</div></div></div><p class="fn">Tocca una card per scegliere cosa colorare.</p>'
   +'<h3 class="cgt">Sezioni della Home</h3><div class="cgrp">'
   +UI.home.order.map((k,n,a)=>{
@@ -43,7 +44,6 @@ function cRender(){
   +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div>'
   +swRow('num','Numeri',segH('num',[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']]))+'</div><p class="fn">Trascina le tre linee a sinistra per cambiare l’ordine.</p>'
   +'<h3 class="cgt">Foto</h3><div class="cgrp">'+swRow('cols','Colonne',segH('cols',[[3,'3'],[4,'4'],[5,'5']]))+swRow('sq','Angoli',segH('sq',[[false,'Tondi'],[true,'Squadrati']]))+'</div>'
-  +'<h3 class="cgt">Movimento</h3><div class="cgrp">'+swRow('glow','Bagliori',segH('glow',[['vivid','Vivaci'],['soft','Tenui'],['still','Fermi']]))+swInl('rm','Riduci i movimenti')+'</div>'
   +'<h3 class="cgt">Leggibilità</h3><div class="cgrp">'+swRow('text','Dimensione testo',segH('text',[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']]))+swRow('blur','Sfocatura ai bordi',segH('blur',[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]))+'</div>'
   +'<div class="cgrp" style="margin-top:26px"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>';
   cDots();cSelSync();b.scrollTop=y;
@@ -77,3 +77,14 @@ $('#cBody').addEventListener('click',e=>{
     cApply(k);return}
   if(e.target.closest('#cReset')){ask({title:'Ripristina',n:null,sub:'colori e opzioni tornano come all\'inizio',ok:'Ripristina'}).then(ok=>{if(!ok)return;UI=JSON.parse(JSON.stringify(UI0));cSel='all';cApply();cRender()});return}
 });
+// La luminosità segue il dito senza ricostruire i riquadri o riavviare il glow.
+function cGlowInput(e){
+  if(e.target.id!=='glowIntensity')return;
+  UI.glowIntensity=Number(e.target.value);
+  $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
+  document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
+  document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
+  if(e.type==='change')uiSave()
+}
+$('#cBody').addEventListener('input',cGlowInput);
+$('#cBody').addEventListener('change',cGlowInput);
