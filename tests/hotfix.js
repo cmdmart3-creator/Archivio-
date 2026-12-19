@@ -2,7 +2,7 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 function node(){
   const classes=new Set(),handlers={},attrs={};
-  return {style:{},hidden:false,children:[],classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k)},
+  return {style:{},hidden:false,children:[],classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
     setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],removeAttribute(k){delete attrs[k];delete this[k]},
     append(n){this.children.push(n);this.firstChild=this.children[0]},prepend(n){this.children.unshift(n);this.firstChild=this.children[0]},
     addEventListener:(k,fn)=>handlers[k]=fn,click(){return handlers.click?.({preventDefault(){}})},querySelectorAll:()=>[],matches:()=>false,nodeType:1};
@@ -43,20 +43,26 @@ async function backup(){
   }
   let {ctx,nav,run}=make();
   let prepare=(bad=[])=>run('BK={rev:bkRev,at:25,bad:'+JSON.stringify(bad)+',file:{name:"archivio.zip"},url:"blob:zip",name:"archivio.zip",desc:"ZIP pronto"};bkUI()');
-  let dl=ctx.$('#bDownload'),confirm=ctx.$('#bBackupConfirm'),status=ctx.$('#bkStatus');
-  prepare();assert(!dl.hidden&&!confirm.hidden&&confirm.disabled);assert.equal(dl.href,'blob:zip');
-  nav.canShare=()=>true;nav.share=()=>Promise.reject({name:'NotAllowedError'});
-  await ctx.saveBackup();assert(run('!!BK'));assert(!dl.hidden);assert(status.textContent.includes('Scarica ZIP'));assert(!storage.has('archivio.lastBackup'));
+  const button=ctx.$('#bxT'),dl=ctx.$('#bkFileDownload'),status=ctx.$('#bkStatus');
+  let shares=0;
+  nav.canShare=()=>true;
+  nav.share=()=>{shares++;return Promise.resolve()};
+  nav.userActivation={isActive:false};
+  prepare();assert.equal(button.textContent,'Salva in File');
+  await ctx.saveBackup(true);assert.equal(shares,0);assert(run('!!BK'));
+  nav.userActivation.isActive=true;
+  await ctx.saveBackup(true);assert.equal(shares,1);
+  assert(status.textContent.includes('Controlla la copia in File'));
+  assert(!storage.has('archivio.lastBackup'));
   nav.share=()=>Promise.reject({name:'AbortError'});
-  await ctx.shareBackup();assert(run('!!BK'));assert(!dl.hidden);
-  dl.click();assert(!confirm.disabled);assert(run('!!BK'));assert(!storage.has('archivio.lastBackup'));
-  confirm.click();assert(!run('BK'));assert.equal(storage.get('archivio.lastBackup'),'25');assert(dl.hidden);
-  storage.clear();prepare();nav.canShare=()=>{throw Error('non supportata')};
-  await ctx.saveBackup();assert(!confirm.disabled);assert(!storage.has('archivio.lastBackup'));
-  run('bkRev++;bkUI()');assert(!dl.hidden&&!confirm.disabled);confirm.click();assert(!storage.has('archivio.lastBackup'));assert(messages.at(-1).includes('ultime modifiche'));
-  prepare(['danneggiato']);nav.share=()=>Promise.resolve();nav.canShare=()=>true;
-  await ctx.shareBackup();assert(run('!!BK'));confirm.click();assert(!run('BK'));assert(!storage.has('archivio.lastBackup'));assert(messages.at(-1).includes('parziale'));
-  prepare();await ctx.shareBackup();assert(run('!!BK'));assert(!storage.has('archivio.lastBackup'));confirm.click();assert.equal(storage.get('archivio.lastBackup'),'25');
+  await ctx.saveBackup();assert(run('!!BK'));assert.equal(button.textContent,'Salva in File');
+  nav.share=()=>Promise.reject({name:'NotAllowedError'});
+  await ctx.saveBackup(true);assert.equal(button.textContent,'Salva in File');
+  await ctx.saveBackup();assert.equal(button.textContent,'Scarica backup');
+  await ctx.saveBackup();assert.equal(dl.href,'blob:zip');assert(run('!!BK'));
+  assert(!storage.has('archivio.lastBackup'));
+  prepare(['danneggiato']);assert.equal(button.textContent,'Salva copia parziale');
+  run('bkRev++;bkUI()');assert.equal(button.textContent,'Crea backup');
   console.log('check_backup_save OK');
 
   // ZIP conservato nel dispositivo, ripristinabile al riavvio (anche dopo una condivisione fallita).
@@ -70,9 +76,10 @@ async function backup(){
   assert.equal(await (await cache.match(data.localURL)).text(),await bytes.text());
   const recovered=make();ctx=recovered.ctx;run=recovered.run;ctx.bkWorkerReady=async()=>true;
   await ctx.restorePreparedBackup();
-  assert(run('!!BK'));assert.equal(ctx.$('#bDownload').href,data.localURL);
-  await ctx.saveBackup();assert(!ctx.$('#bBackupConfirm').disabled);assert(!storage.has('archivio.lastBackup'));
-  assert(JSON.parse(storage.get('archivio.backupPronto')).downloadStarted);
+  assert(run('!!BK'));
+  await ctx.saveBackup();assert.equal(ctx.$('#bkFileDownload').href,data.localURL);
+  await ctx.saveBackup();assert.equal(ctx.$('#bkFileDownload').href,run('BK.url'));
+  assert(!storage.has('archivio.lastBackup'));
 
   // Verifica il Service Worker con Request/Response reali: mai accesso alla rete.
   const sw={self:{registration:{scope:'https://test.example/Archivio-/'},addEventListener(){}},

@@ -18,25 +18,29 @@ def check_backup_edges(page):
     click(page, '#fOk')
     page.wait_for_selector('[data-links]')
     click(page, '#bSet')
-    click(page, '#bExport')
-    page.wait_for_selector('#bExport.ready')
-    # Simula il rifiuto della condivisione nativa: lo ZIP deve restare disponibile.
     page.evaluate("""()=>{
+      window.backupShares=0;
+      Object.defineProperty(navigator,'userActivation',{configurable:true,value:{isActive:false}});
       Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});
-      Object.defineProperty(navigator,'share',{configurable:true,value:()=>Promise.reject(new DOMException('Rifiuto','NotAllowedError'))});
+      Object.defineProperty(navigator,'share',{configurable:true,value:({files})=>{
+        if(files.length!==1||files[0].type!=='application/zip')throw Error('ZIP mancante');
+        window.backupShares++;
+        return Promise.reject(new DOMException('Rifiuto',window.backupShares===1?'AbortError':'NotAllowedError'))
+      }});
     }""")
-    page.evaluate('bkUI()')
-    click(page, '#bShareBackup')
-    page.wait_for_function("document.querySelector('#bkStatus').textContent.includes('Scarica ZIP')")
-    assert page.locator('#bDownload').is_visible()
-    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
+    click(page, '#bExport')
+    page.wait_for_selector('#bExport.ready:has-text("Salva in File")')
+    assert page.evaluate('window.backupShares') == 0
+    assert page.locator('#bkGrp .row:visible:not(#bImport)').count() == 1
+    click(page, '#bExport')
+    page.wait_for_selector('#bkStatus:has-text("Lo ZIP è ancora pronto")')
+    click(page, '#bExport')
+    page.wait_for_selector('#bExport:has-text("Scarica backup")')
+    assert page.locator('#bkGrp .row:visible:not(#bImport)').count() == 1
     with page.expect_download() as downloaded:
-        click(page, '#bDownload')
+        click(page, '#bExport')
     payload = downloaded.value.path().read_bytes()
     assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
-    page.wait_for_selector('#bBackupConfirm:enabled')
-    click(page, '#bBackupConfirm')
-    assert page.evaluate("!!localStorage.getItem('archivio.lastBackup')")
     page.evaluate("localStorage.clear()")
     page.reload()
     ready(page)

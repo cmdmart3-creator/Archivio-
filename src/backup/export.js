@@ -91,27 +91,23 @@ async function restorePreparedBackup(){
     if(!blob?.size||BK||BKRUN)return;
     const local=await bkWorkerReady(!!record.diskToken);if(BK||BKRUN)return;
     BK={rev:bkRev,stamp:record.stamp,at:record.at,bad:record.bad,name:record.name,desc:record.desc,diskToken:record.diskToken||null,
-      url:URL.createObjectURL(blob),file:bkFile(blob,record.name),cachePath:record.path,localURL:local?record.path:null,downloadStarted:record.downloadStarted===true,status:record.diskToken?'ZIP recuperato su disco. Scegli come salvarlo.':'ZIP recuperato. Tocca Rigenera ZIP per usare il nuovo metodo su disco.'};
+      url:URL.createObjectURL(blob),file:bkFile(blob,record.name),cachePath:record.path,localURL:local?record.path:null,status:'ZIP recuperato. Tocca il pulsante per salvarlo.'};
     bkUI();if(db)render()
   }catch(e){/* una copia temporanea mancante non impedisce un nuovo backup */}
 }
 function bkUI(){
-  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),dl=$('#bDownload'),alt=$('#bDownloadBlob'),share=$('#bShareBackup'),confirm=$('#bBackupConfirm'),status=$('#bkStatus');
-  const ready=!!BK,iosApp=navigator.standalone===true;
-  $('#bRegenerateBackup').hidden=!ready;
-  dl.hidden=!ready||iosApp&&!BK.localURL&&bkShareSupported(BK);
-  alt.hidden=!ready||!BK.localURL||iosApp;share.hidden=!ready||!bkShareSupported(BK);
-  confirm.hidden=!ready;confirm.disabled=!ready||!BK.downloadStarted||!!BK.saving;
-  status.hidden=!ready;status.textContent=ready?(BK.status||'Salva lo ZIP in File, poi conferma. La copia pronta resta disponibile.'):'';
-  if(ready){
-    dl.href=BK.localURL||BK.url;dl.download=BK.name;
-    $('#bkDownloadHint').textContent=BK.localURL?'Download locale, senza invio online':'Copia ZIP pronta';
-    if(BK.localURL){alt.href=BK.url;alt.download=BK.name}else alt.removeAttribute('href');
-  }else{dl.removeAttribute('href');alt.removeAttribute('href')}
-  b.disabled=!!BKRUN;
-  if(BKRUN){t.textContent='Preparo il backup…';sm.textContent=BKRUN.msg||'';sm.hidden=!BKRUN.msg;g.classList.add('ai-on');b.classList.remove('ready')}
-  else if(BK){const stale=!bkFresh(BK);t.textContent=stale?'Rigenera backup':BK.bad.length?'Salva copia parziale':'Salva backup';sm.textContent=stale?'Modifiche successive · '+BK.desc:BK.desc;sm.hidden=false;g.classList.remove('ai-on');b.classList.add('ready')}
-  else{t.textContent='Esporta backup';sm.hidden=true;g.classList.remove('ai-on');b.classList.remove('ready')}
+  const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),status=$('#bkStatus');
+  g.classList.toggle('ai-on',!!BKRUN);
+  b.classList.toggle('ready',!!BK&&!BKRUN);
+  b.disabled=!!BKRUN||!!BK?.saving;
+  status.hidden=!BK?.status||!!BKRUN;
+  status.textContent=status.hidden?'':BK.status;
+  if(BKRUN){t.textContent='Preparo il backup…';sm.textContent=BKRUN.msg||'';sm.hidden=!BKRUN.msg}
+  else if(BK){
+    const stale=!bkFresh(BK);
+    t.textContent=stale?'Crea backup':BK.bad.length?'Salva copia parziale':BK.useDownload||!bkShareSupported(BK)?'Scarica backup':'Salva in File';
+    sm.textContent=(stale?'Archivio modificato · ':'')+BK.desc;sm.hidden=false
+  }else{t.textContent='Crea backup';sm.hidden=true}
 }
 function releaseBackup(b){
   if(BK!==b)return;
@@ -121,66 +117,51 @@ function releaseBackup(b){
   const url=b.url,path=b.cachePath,token=b.diskToken;
   setTimeout(()=>{if(url)URL.revokeObjectURL(url);if(token)bkDiskDelete(token);else if(path&&typeof caches!=='undefined')caches.open(BK_CACHE).then(c=>c.delete(path)).catch(()=>{})},120000)
 }
-function finishBackup(b){
-  if(BK!==b)return;
-  const fresh=bkFresh(b);releaseBackup(b);
-  if(b.bad.length)toast('Copia parziale · esclusi '+lostNames(b.bad),doBackup,8000,'Riprova');
-  else if(!fresh)toast('Copia esportata senza le ultime modifiche',doBackup,7000,'Rigenera');
-  else{LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));toast('Backup esportato')}
-  bkUI();lastLabel();render();
+function downloadBackup(b){
+  const a=$('#bkFileDownload');
+  // Offline il download nativo può non passare dal Service Worker.
+  const local=b.localURL&&!b.triedLocal&&navigator.onLine!==false;
+  a.href=local?b.localURL:b.url;
+  if(local)b.triedLocal=true;
+  a.download=b.name;
+  a.click();
+  b.status='Controlla lo ZIP in File → Download.';
+  bkUI();
 }
-function bkRememberAttempt(b){
-  b.downloadStarted=true;
-  try{
-    const record=JSON.parse(LS.get(BK_KEY)||'null');
-    if(record?.path&&record.path===b.cachePath){record.downloadStarted=true;LS.set(BK_KEY,JSON.stringify(record))}
-  }catch(e){}
-}
-async function shareBackup(){
-  const b=BK;if(!b||b.saving)return;
-  if(!bkShareSupported(b)){b.status='Condivisione non disponibile. Tocca Scarica ZIP.';bkUI();return}
-  // Non nascondere pulsanti, ridisegnare la Home o cambiare il layout prima del foglio iOS.
+async function shareBackup(b,automatic){
   b.saving=true;const attempt=b.shareAttempt=(b.shareAttempt||0)+1;
   const current=()=>BK===b&&b.shareAttempt===attempt;
-  // Alcuni iPhone non risolvono la Promise al ritorno dal menu: non lasciare il backup bloccato.
+  // Alcune versioni di iOS non risolvono la Promise quando si chiude il menu.
   const timer=setTimeout(()=>{if(current()&&b.saving){
-    b.saving=false;b.shareAttempt++;b.status='Lo ZIP è ancora pronto. Riprova o scaricalo direttamente.';bkUI()
+    b.saving=false;b.shareAttempt++;b.useDownload=true;
+    b.status='Il menu non ha risposto. Puoi scaricare lo stesso ZIP.';bkUI()
   }},20000);
   try{
+    // La chiamata nativa deve avvenire prima di qualsiasi attesa o modifica del layout.
     const pending=navigator.share({files:[b.file]});
-    // Mostra che la richiesta è partita, senza cambiare pulsanti prima della chiamata nativa.
-    if(current()){b.status='iOS sta aprendo il menu Condividi…';$('#bkStatus').textContent=b.status}
+    b.status='Nel menu di iOS, scegli Salva in File.';
+    bkUI();
     await pending;
-    if(current()){bkRememberAttempt(b);b.status='Verifica il file in File, poi conferma il salvataggio.'}
+    if(current())b.status='Lo ZIP resta disponibile. Controlla la copia in File.';
   }catch(e){
-    if(current())b.status=e?.name==='AbortError'?'iOS ha annullato la condivisione. Lo ZIP è ancora pronto.':'Condivisione non riuscita ('+(e?.name||'errore iOS')+'). Tocca Scarica ZIP.'
+    if(current()){
+      if(e?.name==='AbortError')b.status='Lo ZIP è ancora pronto.';
+      else if(automatic)b.status='ZIP pronto. Tocca Salva in File per aprire il menu.';
+      else{b.useDownload=true;b.status='Il menu non si è aperto. Puoi scaricare lo stesso ZIP.'}
+    }
   }finally{clearTimeout(timer);if(current()){b.saving=false;bkUI()}}
 }
-async function saveBackup(){
-  const b=BK;if(!b)return;
-  if(b.saving){$('#bDownload').click();return}
-  if(!bkFresh(b)){releaseBackup(b);bkUI();return doBackup()}
-  // Se il Service Worker è pronto, usa il percorso locale; la condivisione è indipendente.
-  if((b.localURL&&navigator.standalone!==true)||!bkShareSupported(b)){$('#bDownload').click();return}
-  return shareBackup()
+function saveBackup(automatic=false){
+  const b=BK;if(!b||b.saving)return;
+  if(!bkFresh(b)){
+    if(!automatic){releaseBackup(b);bkUI();return doBackup()}
+    return
+  }
+  if(bkShareSupported(b)&&!b.useDownload){
+    if(!automatic||navigator.userActivation?.isActive===true)return shareBackup(b,automatic);
+  }else if(!automatic)return downloadBackup(b)
 }
 $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()});
-$('#bShareBackup').addEventListener('click',shareBackup);
-$('#bRegenerateBackup').addEventListener('click',()=>{
-  if(BK&&!BK.saving){releaseBackup(BK);bkUI();doBackup()}
-});
-function bkDownloadClick(e){
-  const b=BK;if(!b){e.preventDefault();return}
-  if(b.saving){b.saving=false;b.shareAttempt++}
-  bkRememberAttempt(b);
-  // Il collegamento è un vero <a>; non alterare href, focus o altezza durante il tocco.
-  setTimeout(()=>{if(BK===b)$('#bBackupConfirm').disabled=false},500)
-}
-$('#bDownload').addEventListener('click',bkDownloadClick);
-$('#bDownloadBlob').addEventListener('click',bkDownloadClick);
-$('#bBackupConfirm').addEventListener('click',()=>{
-  if(BK&&BK.downloadStarted&&!BK.saving)finishBackup(BK)
-});
 /* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
 const zclean=n=>{let s=String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim();const m=s.match(/\.[a-z0-9]{1,6}$/i),e=m?m[0]:'';if(s.length>120)s=s.slice(0,120-e.length)+e;return s.replace(/[. ]+$/,'')};
 const znamer=()=>{const used=new Set();return (dir,name)=>{const q=name.lastIndexOf('.'),b=q>0?name.slice(0,q):name,e=q>0?name.slice(q):'';let path=dir+'/'+name,n=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(n++)+')'+e;used.add(path.toLowerCase());return path}};
@@ -220,9 +201,10 @@ async function doBackup(){
     const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
     const url=URL.createObjectURL(out),file=bkFile(out,name);
     const prepared={rev,at,bad,url,file,stamp,name,diskToken:writer.token,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size),
-      status:writer.token?'ZIP preparato su disco. Tocca Condividi / Salva in File.':'ZIP pronto. Salva il file, poi conferma.'};
+      status:bad.length?'Copia incompleta: conserva il backup precedente.':''};
     BKRUN.msg='Conservo lo ZIP sul dispositivo…';bkUI();await bkStage(prepared,out);
     BK=prepared;BKRUN=null;bkUI();render();
+    if(!bad.length&&$('#settings').classList.contains('on'))saveBackup(true);
   }catch(e){
     if(writer)try{await writer.abort()}catch(_){}
     BKRUN=null;bkUI();toast(e?.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':e?.message==='zip64'?'Backup troppo grande per un unico ZIP.':'Backup non riuscito: controlla lo spazio disponibile.',null,6000)
