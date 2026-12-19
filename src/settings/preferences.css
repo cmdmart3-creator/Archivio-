@@ -76,3 +76,29 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
 .cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
 .cdanger:active{background:rgba(255,255,255,.06)}
+
+/* Impostazioni: gruppi per argomento, valori compatti e testo leggibile anche su schermi stretti. */
+#settings .setBody{min-height:0;overscroll-behavior:contain}
+#settings .setBody>.cgt{margin:22px 14px 8px}
+#settings .setBody>.cgt:first-child{margin-top:5px}
+#settings .setBody>.grp{margin-bottom:8px}
+#settings .setBody>.fn{margin:6px 14px 0}
+#settings .setBody .row{gap:12px;padding:12px 16px;min-height:56px}
+#settings .setBody .row>svg{flex:none}
+#settings .setBody .rt{min-width:0}
+#settings .setBody .rt b,#settings .setBody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.28}
+#settings .setBody .rt small{margin-top:3px}
+#settings .setBody .row .val{max-width:45%;text-align:right;overflow-wrap:anywhere}
+#settings .setBody .row+.row::before{content:none}
+#settings .setBody .row:not([hidden])~.row:not([hidden])::before,
+#settings .setStats~.row:not([hidden])::before{content:"";position:absolute;top:0;left:50px;right:16px;height:1px;background:var(--sep)}
+#settings .setStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:16px;gap:12px}
+#settings .setStats>div+div{border-left:1px solid var(--sep);padding-left:16px}
+#settings .setStats dt{font-size:13px;color:var(--mute)}
+#settings .setStats dd{font-size:clamp(20px,5.5vw,25px);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
+#settings .setInfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 14px;margin:0 16px;padding:10px 0 13px;border-top:1px solid var(--sep);font-size:13px;color:var(--mute)}
+#settings .setInfo strong{font-weight:500;overflow-wrap:anywhere}
+#settings #setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
+#settings #vVer{text-align:center;margin:24px 0 12px}
+#settings .setInstall{margin-top:18px!important}
+@media (display-mode:standalone){#settings .setInstall{display:none}}
