@@ -1470,7 +1470,7 @@ let filter='all',PREVF='all';
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=80;
+const VERSION=81;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
@@ -1591,8 +1591,8 @@ function quickControls(){
 function quickView(){
   const choices=new Map(quickChoices());
   let keys=UI.shortcuts.filter(k=>choices.has(k));
-  if(!keys.length)keys=[...[...choices.keys()].filter(k=>k.startsWith('f:')).slice(0,homeLimit('quick')),'folder'];
-  else keys=keys.slice(0,homeLimit('quick'));
+  if(!keys.length)keys=[...choices.keys()].filter(k=>k.startsWith('f:')).concat('folder');
+  keys=keys.slice(0,homeLimit('quick'));
   return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
     const folder=k.startsWith('f:');
     const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
@@ -2507,11 +2507,13 @@ async function changeTrash(ids,remove){
     onRead(s.getAll(),rows=>{
       const current=new Map(rows.map(i=>[i.id,i]));
       for(const id of selected)checkVersion(current.get(id),items.get(id));
-      for(const it of rows){
-        const parent=it.note&&current.get(it.note);
-        const child=parent&&selected.has(parent.id)&&(remove||parent.trashedAt===it.trashedAt);
-        if(!selected.has(it.id)&&!child)continue;
-        if(!!it.trashedAt===remove)continue;
+      // Mantieni in current le date originali anche dopo il ripristino della nota.
+      for(const row of rows){
+        const parent=row.note&&current.get(row.note);
+        const child=parent&&selected.has(parent.id)&&(remove||parent.trashedAt===row.trashedAt);
+        if(!selected.has(row.id)&&!child)continue;
+        if(!!row.trashedAt===remove)continue;
+        const it={...row};
         if(!remove&&it.note&&(!parent||parent.trashedAt&&!selected.has(parent.id)))delete it.note;
         if(remove)it.trashedAt=at;else delete it.trashedAt;
         it.modAt=nextStamp(it);s.put(it);changed.push(it)

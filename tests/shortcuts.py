@@ -3,6 +3,18 @@ import os
 from regression import URL, ready, serve, click, sync_playwright
 
 
+def check_shortcut_limit(page):
+    page.evaluate('''()=>{
+      localStorage.setItem('archivio.folders', JSON.stringify([{id:'f',name:'Casa',c:'sky'}]));
+      localStorage.setItem('archivio.ui', JSON.stringify({home:{quick:true},limits:{quick:1}}))
+    }''')
+    page.reload()
+    ready(page)
+    count = page.locator('.shortcuts button').count()
+    assert count == 1, count
+    assert page.locator('.shortcuts [data-fopen="f"]').count() == 1
+
+
 def check_shortcuts(page):
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -58,5 +70,6 @@ if __name__ == '__main__':
         page = context.new_page()
         page.set_default_timeout(10000)
         check_shortcuts(page)
+        check_shortcut_limit(page)
         browser.close()
         print('check_shortcuts OK')

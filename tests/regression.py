@@ -192,6 +192,30 @@ def check_search(page):
     assert abs(page.locator('#sres').evaluate('el=>el.scrollTop') - pos) <= 1
 
 
+def check_restore_children(page):
+    # La nota viene letta prima di uno degli allegati e dopo l’altro.
+    page.evaluate('''async()=>{
+        const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+        const tr=db.transaction(['items','blobs'],'readwrite'), store=tr.objectStore('items');
+        const now=Date.now();
+        store.put({id:'m',kind:'note',body:'Prova',addedAt:1,trashedAt:now});
+        for(const id of ['a','z','s']){
+          store.put({id,note:'m',kind:'text',name:id+'.txt',size:1,addedAt:1,trashedAt:id==='s'?now-10000:now});
+          tr.objectStore('blobs').put(new Blob([id]),id)
+        }
+        await new Promise((ok,fail)=>{tr.oncomplete=ok;tr.onabort=fail});db.close()
+    }''')
+    page.reload()
+    ready(page)
+    click(page, '#bSet')
+    click(page, '#bTrash')
+    page.locator('#list [data-note="m"]').press('Space')
+    click(page, '#sArc')
+    page.wait_for_selector('#list [data-note="m"]', state='detached')
+    trashed = {i['id'] for i in items(page) if i.get('trashedAt')}
+    assert trashed == {'s'}, trashed
+
+
 def check_settings(page):
     page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({home:{smart:true,order:['smart','cards']}}))")
     page.reload()
@@ -409,7 +433,7 @@ def check_collection(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_restore_children, check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
