@@ -97,8 +97,8 @@ async function quickHealth(){
 window.addEventListener('featureschange',scheduleQuickHealth);
 document.addEventListener('visibilitychange',scheduleQuickHealth);
 scheduleQuickHealth();
-let healthRun=0;
-function healthActive(run){return healthRun===run&&healthDialog.open}
+let healthRun=0,healthPreview=false;
+function healthActive(run){return healthRun===run&&(healthDialog.open||healthPreview)}
 function healthShow(){
   ++healthRun;
   $('#healthStorage').hidden=!enabled('storage');
@@ -112,17 +112,33 @@ function healthShow(){
 }
 $('#openHealth').addEventListener('click',healthShow);
 $('#healthClose').onclick=()=>healthDialog.close();
-healthDialog.addEventListener('close',()=>{if(healthDialog.open)return;++healthRun;$('#healthZip').value=''});
+healthDialog.addEventListener('close',()=>{if(healthDialog.open||healthPreview)return;++healthRun;$('#healthZip').value=''});
 window.addEventListener('featureschange',()=>{if(healthDialog.open)healthDialog.close()});
 for(const dlg of [duplicatePrompt,healthDialog]){
   dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
   dlg.addEventListener('click',e=>e.stopPropagation())
 }
-healthDialog.addEventListener('click',e=>{
-  const b=e.target.closest('[data-health-file]');if(!b)return;
+healthDialog.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-health-file]');if(!b||healthPreview)return;
   const id=b.dataset.healthFile;
-  healthDialog.close();closeSheet($('#settings'));
-  if(items.has(id))openViewer(id,[id]);else toast('Riapri Archivio per aggiornare i dati')
+  const visibleFile=key=>{const it=items.get(key);return it&&live(it)&&it.kind!=='note'};
+  if(!visibleFile(id)){toast('File non più disponibile. Aggiorna i risultati.');return}
+  const section=b.closest('#duplicateReport,#healthStorage');
+  const list=section?[...section.querySelectorAll('[data-health-file]')].map(row=>row.dataset.healthFile).filter(visibleFile):[id];
+  const body=healthDialog.querySelector('.sh-b'),scroll=body.scrollTop;
+  const settings=$('#settings'),wasInert=settings.inert;
+  const restore=()=>{
+    healthPreview=false;settings.inert=wasInert;
+    healthDialog.showModal();
+    if(b.isConnected)b.focus({preventScroll:true});
+    body.scrollTop=scroll;
+  };
+  // Sospendi il dialogo nativo, senza scartare risultati, posizione o scansioni in corso.
+  healthPreview=true;settings.inert=true;healthDialog.close();
+  try{
+    if(await openViewer(id,list,restore))$('#vClose').focus({preventScroll:true});
+    else restore();
+  }catch(e){restore();toast('Anteprima non disponibile')}
 });
 async function healthStorage(run){
   const sections=[['Foto','#8883ff'],['Video','#4cb9fa'],['Documenti','#f6ad56'],['Note','#ff7165'],['Cestino','#86868b']];

@@ -54,7 +54,35 @@ def check_health(page):
     assert '18 B' in page.inner_text('#healthStorage')
     click(page, '#findDuplicates')
     page.wait_for_selector('#duplicateReport [data-health-file]')
-    assert page.locator('#duplicateReport [data-health-file]').count() == 2
+    duplicates = page.locator('#duplicateReport [data-health-file]')
+    assert duplicates.count() == 2
+    first = duplicates.nth(0)
+    first.scroll_into_view_if_needed()
+    before = page.locator('#healthDialog .sh-b').evaluate('(el) => el.scrollTop')
+    first.click()
+    page.wait_for_selector('#viewer:not([hidden])')
+    assert page.locator('#healthDialog').is_hidden()
+    assert '1 di 2' in page.inner_text('#vInfo')
+    # Swipe in the preview, away from the back gesture at the screen edge.
+    cdp = page.context.new_cdp_session(page)
+    try:
+        box = page.locator('#vBody').bounding_box()
+        x, y = box['x'] + box['width'] * .8, box['y'] + box['height'] * .5
+        for kind, points in [('touchStart', [{'x': x, 'y': y}])] + [
+            ('touchMove', [{'x': x - box['width'] * step / 10, 'y': y}])
+            for step in (1, 2, 4)
+        ] + [('touchEnd', [])]:
+            cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': points})
+    finally:
+        cdp.detach()
+    page.wait_for_selector('#vInfo:has-text("2 di 2")')
+    page.keyboard.press('ArrowLeft')
+    page.wait_for_selector('#vInfo:has-text("1 di 2")')
+    click(page, '#vClose')
+    page.wait_for_selector('#healthDialog[open]')
+    assert duplicates.count() == 2
+    assert first.evaluate('(el) => el === document.activeElement')
+    assert abs(page.locator('#healthDialog .sh-b').evaluate('(el) => el.scrollTop') - before) <= 1
     click(page, '#checkIntegrity')
     page.wait_for_selector('#integrityReport:has-text("Nessuna anomalia")')
     page.set_input_files('#healthZip', archive(3))
