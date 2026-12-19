@@ -63,6 +63,13 @@ def click(page, selector):
     page.evaluate('s=>document.querySelector(s).click()', selector)
 
 
+def open_custom_panel(page, panel):
+    detail = page.locator(f'[data-custom-panel="{panel}"]')
+    if detail.get_attribute('open') is None:
+        detail.locator(':scope > summary').click()
+    detail.locator(':scope > .csectionBody').wait_for(state='visible')
+
+
 def ready(page):
     page.wait_for_function("document.querySelector('#list').innerText.length>0")
 
@@ -367,12 +374,14 @@ def check_reorder(page):
     def order(group):
         return page.locator(f'[data-order="{group}"]').evaluate_all('els=>els.map(e=>e.dataset.key)')
 
+    open_custom_panel(page, 'sections')
     home = order('home')
     gesture('[data-key="inbox"]', -104, cancel=True)
     assert order('home') == home
     gesture('[data-key="inbox"]', -104)
     assert order('home') == ['inbox', *home[:2], *home[3:]]
     assert not page.locator('#home-inbox').is_checked()
+    open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
     assert order('dash') == ['file', 'note', 'media']
     page.locator('[data-key="media"]').press('ArrowUp')
@@ -389,6 +398,7 @@ def check_collection(page):
     def customize(*selectors):
         click(page, '#bSet')
         click(page, '#bCustom')
+        open_custom_panel(page, 'sections')
         for selector in selectors:
             click(page, selector)
         click(page, '#cBack')
@@ -400,6 +410,7 @@ def check_collection(page):
               '#home-soon')
     click(page, '#bSet')
     click(page, '#bCustom')
+    open_custom_panel(page, 'sections')
     page.locator('[data-key="inbox"]').press('ArrowUp')
     page.reload()
     ready(page)

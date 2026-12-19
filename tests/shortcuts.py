@@ -1,6 +1,6 @@
 """Accesso rapido, cartelle classiche e modifiche contemporanee."""
 import os
-from regression import URL, ready, serve, click, sync_playwright
+from regression import URL, ready, serve, click, sync_playwright, open_custom_panel
 
 
 def check_shortcut_limit(page):
@@ -22,6 +22,7 @@ def check_shortcuts(page):
     ready(page)
     click(page, '#bSet')
     click(page, '#bCustom')
+    open_custom_panel(page, 'sections')
     click(page, '#home-quick')
     page.click('#quickChoices summary')
     page.check('[data-shortcut="folder"]')
@@ -35,6 +36,7 @@ def check_shortcuts(page):
     page.wait_for_selector('#fdlg', state='hidden')
     click(page, '#bSet')
     click(page, '#bCustom')
+    open_custom_panel(page, 'sections')
     page.click('#quickChoices summary')
     page.check('[data-shortcut^="f:"]')
     page.uncheck('[data-shortcut="folder"]')

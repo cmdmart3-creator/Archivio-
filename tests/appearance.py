@@ -63,7 +63,7 @@ console.log('check_appearance_logic OK');
 
 def check_browser():
     from playwright.sync_api import sync_playwright
-    from regression import URL, ready, serve, click
+    from regression import URL, ready, serve, click, open_custom_panel
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -81,6 +81,9 @@ def check_browser():
         ready(page)
         click(page, '#bSet')
         click(page, '#bCustom')
+        assert page.locator('.csection[open]').count() == 0
+        open_custom_panel(page, 'layout')
+        page.click('#cLivePreview > summary')
         preview = page.locator('#cPrev [data-sec="media"]')
         assert page.locator('#glowIntensity').input_value() == '50'
         assert page.locator('.seg[data-k="glowMotion"] .on').get_attribute('data-v') == 'slow'
@@ -98,6 +101,14 @@ def check_browser():
             assert page.locator('html').get_attribute('data-home-layout') == layout
         assert page.locator('#list .dash .d-lead').evaluate(
             '(el)=>getComputedStyle(el).gridRowStart') == 'span 2'
+        open_custom_panel(page, 'glow')
+        page.wait_for_selector('[data-preview-slot="glow"] #cLivePreview[open]')
+        assert page.locator('.csection[open]').count() == 1
+        page.select_option('#cSelN', 'note')
+        page.click('.sws [data-v="pink"]')
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.note") == 'pink'
+        click(page, '#cPrev [data-sec="media"]')
+        assert page.input_value('#cSelN') == 'media'
         choose('glowMotion', 'normal')
         for style, name in [('original', 'card-breathe'), ('nebula', 'nebula-a'),
                             ('wave', 'wave-a'), ('edge', 'edge-glow')]:
@@ -130,6 +141,14 @@ def check_browser():
         }""")
         assert page.locator('#glowIntensityValue').inner_text() == '37%'
         assert css('animationPlayState') == 'running'
+        open_custom_panel(page, 'cards')
+        assert page.locator('.csection[open]').count() == 1
+        master = page.locator('[data-custom-panel="cards"] [data-k="home.cards"]')
+        master.uncheck()
+        assert not page.locator('#home-cards').is_checked()
+        assert page.locator('#list .dash').count() == 0
+        master.check()
+        assert page.locator('#home-cards').is_checked()
         click(page, '#dash-folder')
         assert page.locator('#list [data-f2="folders"]').count() == 0
         page.reload()

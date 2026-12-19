@@ -1,7 +1,7 @@
 """Attivazione congiunta, condivisione e limiti della Home."""
 import os
 from playwright.sync_api import sync_playwright
-from regression import URL, ready, serve, items, click
+from regression import URL, ready, serve, items, click, open_custom_panel
 
 
 def check_features(page):
@@ -71,6 +71,7 @@ def check_features(page):
     click(page, '#bHome')
     click(page, '#bSet')
     click(page, '#bCustom')
+    open_custom_panel(page, 'sections')
     page.click('.homeCounts summary')
     page.select_option('select[data-count="recent"]', '1')
     handle = page.locator('[data-key="recent"]')
