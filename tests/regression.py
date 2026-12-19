@@ -171,6 +171,53 @@ def check_search(page):
     assert page.locator('#sres .slabel').text_content() == '45 risultati'
     click(page, '#searchMore')
     assert page.locator('#sres [data-id]').count() == 45
+    page.locator('#sres [data-id]').last.scroll_into_view_if_needed()
+    pos = page.locator('#sres').evaluate('el=>el.scrollTop')
+    assert pos > 0
+    page.locator('#sres [data-id]').last.click()
+    page.wait_for_selector('#viewer')
+    click(page, '#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+    click(page, '#bSearch')
+    assert page.input_value('#sq') == 'match'
+    assert page.locator('#sres [data-id]').count() == 45
+    assert abs(page.locator('#sres').evaluate('el=>el.scrollTop') - pos) <= 1
+
+
+def check_settings(page):
+    page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({home:{smart:true,order:['smart','cards']}}))")
+    page.reload()
+    ready(page)
+    assert page.locator('#list .d-all').count() == 1
+    assert not page.locator('#list .allbtn[data-f2="every"]').count()
+    assert 'Schede Smart' not in page.inner_text('#list')
+    click(page, '#bArc')
+    assert page.locator('#bCal').is_hidden()
+    click(page, '#bArc')
+    assert page.locator('#bCal').is_visible()
+    click(page, '#bSet')
+    click(page, '#bTrash')
+    assert page.locator('#bCal').is_hidden()
+    click(page, '#bArc')
+    click(page, '#bSet')
+    assert 'Rilevamento del testo' in page.inner_text('#ocrGrp')
+    assert 'linear-gradient' in page.locator('#tgGrp .air').evaluate('el=>getComputedStyle(el).maskImage')
+    click(page, '#bCustom')
+    assert 'Schede Smart' not in page.locator('#cBody').text_content()
+    for key in ['round', 'tiny']:
+        assert page.locator(f'[data-k="num"] [data-v="{key}"]').count()
+    touch = page.context.new_cdp_session(page)
+    for sheet in ['#custom', '#settings']:
+        page.wait_for_timeout(600)
+        rect = page.locator(sheet+' .sh-h h2').bounding_box()
+        for step in range(8):
+            touch.send('Input.dispatchTouchEvent', {
+                'type': 'touchMove' if step else 'touchStart',
+                'touchPoints': [dict(x=180, y=rect['y']+10+step*20)]})
+        touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        page.wait_for_selector(sheet+'.on', state='detached')
+        if sheet == '#custom':
+            assert page.locator('#settings.on').count() == 1
 
 
 def check_reminder(page):
@@ -354,7 +401,7 @@ def check_collection(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))

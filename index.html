@@ -131,6 +131,21 @@ html.g-soft .d-folder{--g1:color-mix(in srgb,var(--folder-g1) 50%,transparent);-
 #smartFields small,.smart-info{font-size:14px;line-height:1.4;color:#bbb;overflow-wrap:anywhere}
 .smart-info{margin:12px 4px}
 #smartFields select{color-scheme:dark}
+#shareText{height:150px;padding:12px;resize:vertical}
+#shareHelp .toolbody,#sharePaste .toolbody{padding:0 20px 20px;line-height:1.45;font-size:15px}
+#shareHelp ol{padding-left:22px}
+#shareHelp li{margin:12px 0}
+dialog.toolpanel{margin:auto;border:1px solid #ffffff18;border-radius:32px;background:#0b0b0d;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
+dialog.toolpanel[open]{display:flex;flex-direction:column}
+dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
+.toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
+.toolpanel h2{flex:1;font-size:19px;margin:0}
+.toolpanel header button{padding:10px;color:#65cef7;font-weight:600;min-height:44px}
+.toolbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px}
+.toolbody .rt b,.toolbody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.toolbody .rt small{margin-top:4px}
+.toolbody .row{padding-block:14px}
+.toolbody .row:has(input:disabled){opacity:.5}
 #linksDlg{margin:auto;border:0;border-radius:28px;background:#161618;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg::backdrop{background:#000a}
 #linksDlg .fpick{margin:12px 0}
@@ -341,6 +356,24 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #nbody{display:block;width:100%;min-height:110px;max-height:calc(56vh - var(--sat) - 84px);overflow-y:auto;background:rgba(118,118,128,.2);border:0;border-radius:24px;padding:14px 18px;font-size:17px;line-height:1.45;resize:none;outline:0;-webkit-overflow-scrolling:touch;transition:max-height .3s ease}
 .ss.full #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 110px)}
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
+#noteTools{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
+.nss.ro #noteTools{display:none}
+#noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:#303035;color:white;font:500 15px system-ui}
+#noteTools button:active,#notePanel button:active{background:#464649}
+#nview .task{display:flex;align-items:flex-start;gap:10px;padding-block:6px;font-size:17px;font-weight:400}
+#nview .task input{width:23px;height:23px;flex:none;margin:0;accent-color:#34c759}
+#nview .task input:checked+span{color:var(--mute);text-decoration:line-through}
+#nview mark{background:#f8d96f;color:#151515;border-radius:4px;padding-inline:2px}
+#nview table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font:400 16px system-ui}
+#nview td{padding:7px;border:1px solid #444}
+#notePanel{background:#18181b;color:white;padding:18px;border:0;border-radius:28px;width:min(92vw,460px);max-height:80dvh;margin:auto}
+#notePanel::backdrop{background:#000a}
+#notePanel h2{margin:0;font-size:20px}
+#notePanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:#242426;border-radius:18px;text-align:left}
+#notePanel summary{cursor:pointer;overflow-wrap:anywhere}
+#notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
+#notePanel audio{width:100%;margin-bottom:10px}
 /* nota: modalità lettura */
 #nClose,#nEdit,#nview{display:none}
 .nss.ro .nhead .cb{display:none}
@@ -420,6 +453,22 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .rquick button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px -apple-system,system-ui,sans-serif}
 .rdt{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
 .rdt input{height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:500 17px -apple-system,system-ui,sans-serif;padding:0 12px;width:100%;min-width:0;color-scheme:dark;-webkit-appearance:none;appearance:none}
+#rdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
+#rdlg .dlg-c>*{flex:none}
+#rRepeatRow{display:flex;align-items:center;gap:8px;font-size:15px}
+#rRepeatRow .rmsg{min-width:0;height:42px;padding:0 10px;font-size:15px;color-scheme:dark;flex:1}
+#rRepeatRow #rInterval{width:62px;flex:none}
+#rSuggest{display:flex;gap:8px;overflow-x:auto}
+#rSuggest:empty{display:none}
+#rSuggest button,.detect-action{padding:10px 14px;min-height:44px;background:rgba(255,255,255,.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
+#recognitionDlg{margin:auto;padding:18px;background:#111114;color:#fff;border:0;border-radius:30px;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
+#recognitionDlg::backdrop{background:#000b}
+#recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#recognitionDlg h2{margin:0;font-size:20px}
+#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}
+#recognized article{background:#1d1d21;border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+#recognized article b{display:block;font-size:16px}
+#recognized .detect-action{margin:6px 6px 0 0}
 .rout{display:flex;flex-direction:column;gap:8px;font-size:14px;color:rgba(255,255,255,.78)}
 .rseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:rgba(255,255,255,.08)}
 .rseg button{height:36px;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.75);font:600 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
@@ -458,12 +507,50 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .sf input{flex:1;height:52px;border-radius:26px;border:0;outline:0;background:rgba(118,118,128,.28);padding:0 20px;font-size:17px;-webkit-appearance:none;appearance:none}
 .sf input::placeholder{color:rgba(235,235,245,.45)}
 .sf input::-webkit-search-cancel-button{display:none}
+#search .sf input{min-width:0}
+#searchTools{padding:4px 8px;display:flex;align-items:center;justify-content:space-between}
+#searchTools button,#applyFilters{min-height:40px;padding:0 12px;border:0;border-radius:20px;font-size:15px;background:#ffffff14;color:white}
+#searchTools button[aria-expanded=true],#applyFilters{background:#65cef7;color:#070708}
+#searchTools #clearFilters{background:none;color:#b9b9be}
+#filterForm{overflow:auto;padding:2px 8px 8px}
+.rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
+.rangeGrid .rmsg{box-sizing:border-box;min-width:0;max-width:100%;height:44px;font-size:16px;padding:0 8px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
+.rangeGrid select.rmsg{appearance:auto;-webkit-appearance:auto}
+.rangeGrid option{background:#242426;color:#fff}
+.rangeGrid .both{grid-column:1/-1}
+@media(max-width:370px){.rangeGrid label:has(input[type=date]){grid-column:1/-1;align-items:center;grid-template-columns:52px minmax(0,1fr)}}
+.rangeChecks{display:flex;flex-wrap:wrap;gap:8px 15px;font-size:15px;margin:12px 0}
+.rangeChecks label{display:flex;gap:6px;align-items:center;min-height:34px}
+.rangeChecks input{width:20px;height:20px;accent-color:#30d158}
+#applyFilters{width:100%;font-weight:600}
+#smartAdvanced summary{padding:10px 0;cursor:pointer}
+.rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
 #sres{overflow:auto;margin-top:4px}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
 
 /* visore */
+#vTools{font:600 13px system-ui}
+#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;border:0;border-radius:28px;background:#151517;color:white;overscroll-behavior:contain}
+#pdfTools::backdrop{background:#000a;backdrop-filter:blur(8px)}
+#pdfTools h2{margin:0;font-size:21px}
+#pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
+#pdfFields{min-width:0;padding:0;border:0;margin:0}
+#pdfFields label,#pdfFields b{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
+#pdfFields .split{display:flex;align-items:center;gap:10px;padding-block:6px}
+#pdfFields input:not([type=checkbox]),#pdfFields select,#pdfClear{display:block;width:100%;margin-top:5px;border-radius:15px;height:44px;background:#303035;color:white;font:16px system-ui;padding:0 10px;border:none}
+#pdfFields input[type=checkbox]{width:22px;height:22px;accent-color:#30d158}
+#pdfSources section{border-bottom:1px solid #ffffff24}
+#pdfSources button{color:#ff8580;float:right;min-height:36px;font-size:14px}
+#pdfSources .pdfPair{clear:both}
+#pdfFields .pdfPair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+#pdfSign .pdfPair{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
+#pdfSign summary{cursor:pointer;padding:12px 0;color:var(--rem-c)}
+#pdfPad{display:block;touch-action:none;width:100%;height:auto;border-radius:14px;background:white;cursor:crosshair}
+#pdfTools .dlg-b{position:sticky;bottom:-20px;background:#151517;padding:10px 0 16px}
+#pdfTools .dlg-b button{font-size:15px;height:50px}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 .vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
 .vtitle{text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -586,6 +673,9 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #cBody{overflow-anchor:none}
 .cr input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
 .cr.dord{padding-block:9px}
+.homeCounts{margin-top:16px}
+.homeCounts summary{padding:18px;cursor:pointer;font-size:16px}
+.homeCounts select{font:inherit;background:#29292c;color:white;border:0;border-radius:12px;padding:8px;max-width:48%}
 .cr.dord .dl{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
 .cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
@@ -674,12 +764,19 @@ window.PAL={
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
 window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},glow:'vivid',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
+UI0.limits={};
 UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,inbox:false,resume:false,soon:false,loose:false,quick:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c,...(u.c||{})},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k in d.c)if(!own(o.c[k]))o.c[k]=d.c[k];for(const k in o.c)if(!(k in d.c))delete o.c[k];
  o.cols=one(+o.cols,[3,4,5],3);o.text=one(+o.text,[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.num=one(o.num,['dot','jer','sys','round','tiny'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ o.limits={};
+ for(const k of HOME_LIMITS){
+   const n=u.limits?.[k];
+   if(Number.isInteger(n)&&n>=1&&n<=50)o.limits[k]=n
+ }
  o.home={...d.home};
  for(const k of d.home.order)if(typeof u.home?.[k]==='boolean')o.home[k]=u.home[k];
  const sections=Array.isArray(u.home?.order)?u.home.order:[];
@@ -724,6 +821,25 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="ov-bg" id="sbg"></div>
   <div class="ss"><i class="air" aria-hidden="true"></i>
     <div class="sf"><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
+    <div id="searchTools" hidden>
+      <button id="toggleFilters" aria-controls="filterForm" aria-expanded="false">Filtri</button>
+      <button id="clearFilters" hidden>Azzera filtri</button>
+    </div>
+    <form id="filterForm" hidden>
+      <div class="rangeGrid">
+        <label>Tipo<select class="rmsg" id="searchKind"><option value="">Tutti</option><option value="image">Foto</option><option value="video">Video</option><option value="pdf">PDF</option><option value="text">Testo</option><option value="doc">Altri file</option><option value="note">Note</option></select></label>
+        <label>Cartella<select class="rmsg" id="searchFolder"></select></label>
+        <label>Posizione<select class="rmsg" id="searchScope"><option value="">Tutto</option><option value="active">Attivi</option><option value="archived">Archiviati</option></select></label>
+        <label id="categoryField" hidden>Categoria<select class="rmsg" id="searchCategory"></select></label>
+        <div class="both rangeGrid" id="searchRange"></div>
+      </div>
+      <div class="rangeChecks">
+        <label><input id="searchFav" type="checkbox"> Preferiti</label>
+        <label><input id="searchRem" type="checkbox"> Promemoria attivi</label>
+      </div>
+      <p class="rangeAlert" id="searchError" role="alert" hidden></p>
+      <button id="applyFilters" type="submit">Mostra risultati</button>
+    </form>
     <div id="sres"></div>
   </div>
 </div>
@@ -731,11 +847,21 @@ try{uiApply(uiLoad())}catch(e){}
 <div class="scrim" id="scrim"></div>
 
 <!-- nota -->
+<dialog id="notePanel" aria-labelledby="noteTitle">
+  <header><h2 id="noteTitle"></h2><button id="noteExit">Chiudi</button></header>
+  <div id="noteContent"></div>
+</dialog>
 <div class="ov" id="note" hidden role="dialog" aria-modal="true" aria-label="Nota">
   <div class="ov-bg" id="nbg"></div>
   <div class="ss nss">
     <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button class="cb sm" id="nAtt" aria-label="Allega foto o file"><i data-i="clip"></i></button><button class="cb sm" id="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
-    <textarea id="nbody" placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
+    <div id="noteTools" class="rquick" role="group" aria-label="Strumenti della nota" hidden>
+      <button data-action="task">☑ Lista</button><button data-action="history">Cronologia</button>
+      <button data-action="bold">Grassetto</button><button data-action="mark">Evidenzia</button>
+      <button data-action="models">Modelli</button><button data-action="table">Tabella</button>
+      <button data-action="voice" id="nVoice">Registra voce</button>
+    </div>
+    <textarea id="nbody"  placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
@@ -772,6 +898,11 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <p class="fn">Archivio salva i dati sul dispositivo. Se colleghi Telegram, invia copie cifrate alla chat scelta. Puoi anche salvare uno ZIP non cifrato in File o su iCloud Drive.</p>
     <div class="grp">
+      <button class="row" id="bFeatures"><i data-i="gear"></i><span class="rt"><b>Funzionalità</b><small>Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bCustom"><i data-i="sliders"></i><span class="rt"><b>Personalizzazione</b><small>Home, Raccolta, colori e animazioni</small></span><i data-i="chev" class="chev"></i></button>
     </div>
     <div class="grp">
@@ -797,8 +928,39 @@ try{uiApply(uiLoad())}catch(e){}
 </section>
 
 <!-- visore -->
+<dialog id="pdfTools" aria-labelledby="pdfHeading">
+  <form id="pdfForm">
+    <h2 id="pdfHeading">Strumenti PDF</h2>
+    <p>Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.</p>
+    <fieldset id="pdfFields">
+      <div id="pdfSources"></div>
+      <label>Unisci un altro PDF<select id="pdfOther"></select></label>
+      <label>Nome della copia<input id="pdfName" required maxlength="120"></label>
+      <label class="split"><input id="pdfSplit" type="checkbox"> Un file per pagina</label>
+      <details id="pdfSign">
+        <summary>Firma grafica</summary>
+        <p>Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.</p>
+        <canvas id="pdfPad" width="900" height="300" aria-label="Disegna qui la firma"></canvas>
+        <button type="button" id="pdfClear">Cancella firma</button>
+        <div class="pdfPair">
+          <label>Pagina finale<input id="pdfPage" type="number" min="1" value="1"></label>
+          <label>Posizione<select id="pdfPosition">
+            <option value="right">In basso a destra</option><option value="left">In basso a sinistra</option>
+            <option value="topright">In alto a destra</option><option value="topleft">In alto a sinistra</option>
+          </select></label>
+        </div>
+      </details>
+      <p>Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.</p>
+    </fieldset>
+    <div id="pdfStatus" role="status"></div>
+    <div class="dlg-b">
+      <button type="button" class="dlg-no" id="pdfCancel">Annulla</button>
+      <button type="submit" class="dlg-ok rok" id="pdfSave">Salva copia</button>
+    </div>
+  </form>
+</dialog>
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
+  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"><button class="cb sm" id="vTools" aria-label="Strumenti PDF" hidden>PDF</button></span></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
   <div class="vbot"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
@@ -808,6 +970,12 @@ try{uiApply(uiLoad())}catch(e){}
 <input type="file" id="ain" multiple hidden>
 <input type="file" id="zin" multiple hidden>
 
+<dialog id="recognitionDlg" aria-labelledby="detectTitle">
+  <header><h2 id="detectTitle">Documenti e scadenze</h2><button class="cb sm" id="detectDone" aria-label="Chiudi"><i data-i="x"></i></button></header>
+  <p id="detectHelp"></p>
+  <div id="recognized"></div>
+</dialog>
+
 <div class="dlg attop" id="rdlg" hidden role="dialog" aria-modal="true" aria-labelledby="rT">
   <div class="dlg-bg" id="rBg"></div>
   <div class="dlg-c">
@@ -816,6 +984,12 @@ try{uiApply(uiLoad())}catch(e){}
       <input class="rmsg" id="rMsg" placeholder="Cosa ricordare?" autocomplete="off" enterkeyhint="done">
       <div class="rquick" id="rQuick"><button data-q="tonight">Stasera 20:00</button><button data-q="tomorrow">Domani 9:00</button><button data-q="weekend">Sabato 10:00</button><button data-q="monday">Lunedì 9:00</button></div>
       <div class="rdt"><input type="date" id="rDate" aria-label="Giorno"><input type="time" id="rTime" aria-label="Ora"></div>
+      <div id="rSuggest"></div>
+      <div id="rRepeatRow" hidden>
+        <label for="rRepeat">Ripeti</label>
+        <input id="rInterval" class="rmsg" type="number" required min="1" max="365" value="1" step="1" inputmode="numeric" aria-label="Intervallo di ripetizione" hidden>
+        <select id="rRepeat" class="rmsg"><option value="">Mai</option><option value="day">Giorni</option><option value="week">Settimane</option><option value="month">Mesi</option><option value="year">Anni</option></select>
+      </div>
       <div class="rout"><span>Avviso sull'iPhone</span><div class="rseg" id="rOut" role="radiogroup"><button data-o="none" role="radio">Nessuno</button><button data-o="rem" role="radio">Promemoria</button><button data-o="cal" role="radio">Calendario</button></div><small id="rHint"></small></div>
     </div>
     <div class="dlg-b"><button class="dlg-no" id="rNo">Annulla</button><button class="dlg-ok rok" id="rOk">Salva</button></div>
@@ -831,6 +1005,38 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </div>
 
+<dialog id="shareHelp" class="toolpanel" aria-labelledby="shareTitle">
+  <header><h2 id="shareTitle">Condividi con Archivio</h2><button onclick="this.closest('dialog').close()">Fine</button></header>
+  <div class="toolbody">
+    <p>Su iPhone aggiungi un comando al menu Condividi per inviare un testo, un link o una foto alla Raccolta.</p>
+    <ol>
+      <li>In <b>Comandi Rapidi</b> crea “Salva in Archivio”. Nei dettagli attiva <b>Mostra nel menu Condividi</b>.</li>
+      <li>Accetta testo, URL e immagini. Aggiungi <b>Copia negli appunti</b> con l’input del comando. Per maggiore riservatezza scegli “Solo locale”.</li>
+      <li>Se usi Archivio in Safari, aggiungi <b>URL</b> con questo indirizzo e poi <b>Apri URL</b>.</li>
+    </ol>
+    <input id="shareUrl" class="rmsg" readonly aria-label="Indirizzo Raccolta">
+    <button class="allbtn" id="copyShare">Copia indirizzo</button>
+    <details><summary>Testi e link diretti in Safari</summary>
+      <p>Per testi brevi puoi evitare gli appunti. In un comando dedicato a testi e URL usa “Codifica URL” sull’input, poi “URL” con l’indirizzo qui sopra, un segno <b>=</b> e la variabile codificata, senza spazi. Termina con “Apri URL”.</p>
+      <p>Archivio ti chiederà conferma prima di salvare. Evita dati sensibili perché il testo passa nell’indirizzo e potrebbe restare nella cronologia del browser.</p>
+    </details>
+    <p><b>App sulla schermata Home?</b> Safari può avere un archivio separato. Ometti l’ultimo passaggio e apri l’app installata, poi Raccolta → Incolla.</p>
+    <p>Da un’altra app scegli Condividi → Salva in Archivio. Tocca Incolla per autorizzare la lettura. Le immagini vengono aggiunte subito. Per i PDF e altri file scegli Salva su File e poi Foto e file nella Raccolta.</p>
+  </div>
+</dialog>
+<dialog id="sharePaste" class="toolpanel" aria-labelledby="pasteTitle">
+  <header><h2 id="pasteTitle">Aggiungi alla Raccolta</h2><button onclick="this.closest('dialog').close()">Annulla</button></header>
+  <div class="toolbody">
+    <textarea id="shareText" class="rmsg" aria-label="Testo o link" placeholder="Testo o link"></textarea>
+    <p id="pasteMsg" role="status"></p><p>Le immagini incollate vengono salvate subito.</p>
+    <div class="dlg-b"><button id="pasteRead" class="dlg-no">Incolla</button><button id="pasteSave" class="dlg-ok rok">Salva</button></div>
+  </div>
+</dialog>
+<dialog id="featuresDlg" class="toolpanel" aria-labelledby="featTitle">
+  <header><h2 id="featTitle">Funzionalità</h2><button id="featureDone">Fine</button></header>
+  <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
+  <div id="featuresList" class="toolbody"></div>
+</dialog>
 <dialog id="linksDlg" aria-labelledby="linksTitle">
   <h2 id="linksTitle">Elementi della scheda</h2>
   <input class="rmsg" id="linkSearch" type="search" placeholder="Cerca in Archivio" aria-label="Cerca in Archivio">
@@ -848,6 +1054,7 @@ try{uiApply(uiLoad())}catch(e){}
         <input class="rmsg" id="smartInfo" maxlength="240" placeholder="Dettagli, es. targa o polizza" aria-label="Dettagli della scheda">
         <input class="rmsg" id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave">
         <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option><option value="note">Note</option></select>
+        <details id="smartAdvanced" hidden><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         <label><input id="smartRem" type="checkbox"> Solo con promemoria attivi</label>
         <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
       </div><div class="sws" id="fSws"></div></div>
@@ -865,6 +1072,65 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </div>
 
+<!-- Stato dell’archivio -->
+<style>
+#healthDialog,#duplicatePrompt{margin:auto;padding:0;border:1px solid #ffffff24;background:#0d0d10;color:#fff;width:min(94vw,540px);max-width:100%;border-radius:30px}
+#healthDialog::backdrop,#duplicatePrompt::backdrop{background:#000a;backdrop-filter:blur(8px)}
+#healthDialog{max-height:88dvh}
+#healthDialog[open]{display:flex;flex-direction:column}
+#healthDialog .sh-b{overscroll-behavior:contain}
+#healthDialog .cgt{margin:18px 12px 8px}
+#healthDialog .fn{margin:8px 10px 12px}
+#healthDialog .rt small,#healthDialog .rt b{white-space:normal;overflow-wrap:anywhere}
+#healthDialog .row{min-height:48px;gap:10px}
+#healthDialog .row+.row::before{left:16px}
+#healthDialog .row strong{font-size:14px;font-weight:500;white-space:nowrap;color:#c7c7ce}
+#healthDialog .grp{margin-bottom:10px}
+#healthDialog .healthAction{color:var(--rem-c,#69cfff);font-weight:600;justify-content:center;text-align:center}
+#healthDialog button:disabled{opacity:.55}
+#healthDialog .healthReport{font-size:15px;line-height:1.45;overflow-wrap:anywhere;margin:10px}
+#healthDialog .healthReport:empty{margin:0}
+#healthDialog .healthTotal{padding:16px 16px 4px;font-size:30px;letter-spacing:-.03em;font-weight:600}
+#healthDialog .healthBar{display:flex;height:10px;overflow:hidden;border-radius:10px;background:#ffffff14;margin:12px 16px}
+#healthDialog .healthDot{width:10px;height:10px;border-radius:50%;flex:none}
+#duplicatePrompt{padding:20px}
+#duplicatePrompt h2{margin:0;font-size:20px}
+#duplicatePrompt p{line-height:1.5;overflow-wrap:anywhere}
+#duplicatePrompt button{font-size:15px}
+</style>
+<dialog id="healthDialog" aria-labelledby="healthTitle">
+  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Stato dell’archivio</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
+  <div class="sh-b">
+    <section id="healthStorage"></section>
+    <section id="healthDuplicates">
+      <h3 class="cgt">Duplicati</h3>
+      <div class="grp"><button class="row healthAction" id="findDuplicates">Cerca file identici</button></div>
+      <p class="fn">Confronto dei contenuti, anche con nomi diversi. Include gli allegati ed esclude il cestino.</p>
+      <div id="duplicateReport" aria-live="polite"></div>
+    </section>
+    <section id="healthIntegrity">
+      <h3 class="cgt">Integrità</h3>
+      <div class="grp"><button class="row healthAction" id="checkIntegrity">Controlla archivio</button></div>
+      <p class="fn">Verifica file mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</p>
+      <div id="integrityReport" aria-live="polite"></div>
+      <h3 class="cgt">Backup completo</h3>
+      <div class="grp"><button class="row healthAction" id="chooseBackup">Verifica un backup ZIP</button></div>
+      <input type="file" id="healthZip" accept=".zip,application/zip" hidden>
+      <p class="fn">Controlla indice, file e somme CRC senza importare dati. Sono esclusi i backup incrementali e la cassaforte.</p>
+      <div id="backupReport" aria-live="polite"></div>
+    </section>
+    <p class="fn">I controlli avvengono sul dispositivo. Nessun elemento viene eliminato.</p>
+  </div>
+</dialog>
+<dialog id="duplicatePrompt" aria-labelledby="duplicateTitle">
+  <h2 id="duplicateTitle">File già presente</h2>
+  <p id="duplicateSummary"></p>
+  <form method="dialog" class="dlg-b">
+    <button class="dlg-no" value="skip">Salta</button>
+    <button class="dlg-ok rok" value="keep" autofocus>Aggiungi copia</button>
+  </form>
+</dialog>
+
 <script>
 {
 let UI=uiLoad();
@@ -873,6 +1139,69 @@ const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
 
 const $=s=>document.querySelector(s);
+const featureGroups=[
+  ['Raccolta e ricerca',[
+    ['inbox','Raccolta','Salva file, testi e link da organizzare.'],
+    ['sharing','Condividi con Archivio','Ricevi contenuti nella Raccolta. Su iPhone configura Comandi Rapidi.'],
+    ['recognition','Riconosci documenti','Classifica i documenti in base al testo disponibile.'],
+    ['deadlines','Suggerisci scadenze','Controlla le date proposte prima di creare i promemoria.'],
+    ['search','Filtri di ricerca','Affina i risultati con più criteri.'],
+    ['smartRules','Regole Smart avanzate','Filtra per data e dimensione. Le regole salvate restano valide.']
+  ]],
+  ['Note e strumenti',[
+    ['notes','Note evolute','Usa liste di controllo e strumenti di scrittura.'],
+    ['history','Cronologia note','Conserva versioni del testo delle note.'],
+    ['recurrence','Promemoria ricorrenti','Imposta ripetizioni nel calendario.'],
+    ['pdf','Strumenti PDF','Crea documenti modificati conservando gli originali.']
+  ]],
+  ['Spazio e privacy',[
+    ['duplicates','Duplicati','Controlla i file identici senza eliminarli.'],
+    ['storage','Gestione spazio','Esamina le dimensioni e i file più grandi.'],
+    ['integrity','Integrità e backup','Verifica i dati sul dispositivo e i backup.'],
+    ['vault','Cassaforte privata','Archivio cifrato separato con backup dedicato.']
+  ]]
+];
+const featuresKey='archivio.features';
+function readFeatures(){
+  try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
+  return {}
+}
+let features=readFeatures();
+window.enabled=key=>key==='inbox'?UI.home.inbox:features[key]===true;
+function featureButtons(){
+  $('#openHealth').hidden=!['storage','duplicates','integrity'].some(enabled);
+  $('#openRecognition').hidden=!enabled('recognition')&&!enabled('deadlines');
+  $('#openVault').hidden=!enabled('vault');
+  $('#shareGuide').hidden=!enabled('sharing')||!UI.home.inbox;
+  if($('#shareGuide').hidden&&$('#sharePaste').open)$('#sharePaste').close();
+  $('#featuresList').querySelectorAll('[data-feature]').forEach(el=>{
+    el.checked=enabled(el.dataset.feature);
+    if(el.dataset.feature==='sharing')el.disabled=!UI.home.inbox
+  })
+}
+function showFeatures(){
+  $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
+    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
+  featureButtons();$('#featuresDlg').showModal();$('#featuresList').scrollTop=0
+}
+$('#bFeatures').onclick=showFeatures;
+$('#featureDone').onclick=()=>$('#featuresDlg').close();
+$('#featuresList').onchange=e=>{
+  const k=e.target.dataset.feature;if(!k)return;
+  if(k==='inbox'){UI.home.inbox=e.target.checked;cApply('home.inbox')}
+  else{
+    features[k]=e.target.checked;
+    try{localStorage.setItem(featuresKey,JSON.stringify(features));$('#featureError').hidden=true}
+    catch{$('#featureError').hidden=false}
+  }
+  featureButtons();window.dispatchEvent(new Event('featureschange'));render()
+};
+window.addEventListener('storage',e=>{
+  if(e.key!==featuresKey)return;
+  features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()
+});
+featureButtons();
+
 document.addEventListener('touchstart',()=>{},{passive:true});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
@@ -909,13 +1238,77 @@ const inTrash=i=>!!i.trashedAt&&!(i.note&&(items.get(i.note)||{}).trashedAt);
 let ATTC=new Map();
 /* ---------- cartelle (un livello, un elemento in una sola cartella) ---------- */
 const FKEY='archivio.folders',FID=/^[\w-]{1,40}$/,FOLDERS=new Map();
+// Intervalli condivisi da ricerca e schede Smart. Le date usano giorni locali inclusivi.
+function cleanRange(value){
+  const r={};
+  if(!value||typeof value!=='object')return null;
+  for(const field of ['from','to']){
+    const d=value[field];
+    if(typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d)r[field]=d
+  }
+  for(const field of ['min','max']){
+    if(Number.isFinite(value[field])&&value[field]>=0&&value[field]<=1e9)r[field]=value[field]
+  }
+  if([7,30,90,365].includes(value.days))r.days=value.days;
+  if((r.from||r.to||r.days)&&value.basis==='taken')r.basis='taken';
+  return Object.keys(r).length?r:null
+}
+function inRange(i,r){
+  if(!r)return true;
+  if(r.min!=null||r.max!=null){
+    if(i.kind==='note'||!Number.isFinite(i.size))return false;
+    const mb=i.size/1048576;
+    if((r.min!=null&&mb<r.min)||(r.max!=null&&mb>r.max))return false
+  }
+  if(r.from||r.to||r.days){
+    const stamp=r.basis==='taken'?i.takenAt:i.addedAt;
+    if(!Number.isFinite(stamp))return false;
+    const k=dayKey(stamp);
+    if((r.from&&k<Number(r.from.replaceAll('-','')))||(r.to&&k>Number(r.to.replaceAll('-',''))))return false;
+    if(r.days){
+      const start=new Date(),today=dayKey(start);
+      start.setDate(start.getDate()-r.days+1);
+      if(k<dayKey(start)||k>today)return false
+    }
+  }
+  return true
+}
+function rangeCaption(r){
+  if(!r)return '';
+  const date=d=>d.split('-').reverse().join('/');
+  return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
+    r.days?'ultimi '+r.days+' giorni':'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
+    r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
+}
+function setRange(prefix,r){
+  const box=$('#'+prefix+'Range');
+  box.innerHTML='<label>Data di<select class="rmsg" data-rule="basis"><option value="">Aggiunta</option><option value="taken">Scatto</option></select></label>'
+    +'<label>Periodo<select class="rmsg" data-rule="days"><option value="">Sempre</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'</select></label>'
+    +[['from','Dal'],['to','Al'],['min','Minimo (MB)'],['max','Massimo (MB)']].map(([key,title])=>
+      '<label>'+title+'<input class="rmsg" data-rule="'+key+'" '+(['min','max'].includes(key)?'type="number" step="any" min="0" max="1000000000" inputmode="decimal"':'type="date"')+'></label>').join('');
+  for(const el of box.querySelectorAll('[data-rule]'))el.value=r?.[el.dataset.rule]??'';
+  $('#'+prefix+'Error').hidden=true
+}
+function readRange(prefix){
+  const value={},error=$('#'+prefix+'Error');
+  const fail=msg=>{error.textContent=msg;error.hidden=false;error.scrollIntoView({block:'nearest'});return false};
+  error.hidden=true;
+  for(const el of $('#'+prefix+'Range').querySelectorAll('[data-rule]')){
+    if(!el.validity.valid)return fail('Controlla date e dimensioni inserite.');
+    const key=el.dataset.rule;
+    if(el.value)value[key]=['days','min','max'].includes(key)?Number(el.value):el.value
+  }
+  if(value.from&&value.to&&value.from>value.to)return fail('La data iniziale deve precedere quella finale.');
+  if(value.min!=null&&value.max!=null&&value.min>value.max)return fail('Il minimo non può superare il massimo.');
+  return cleanRange(value)
+}
 function smartData(v){
   if(!v||typeof v!=='object'||Array.isArray(v))return null;
   const text=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
-  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',rem:v.rem===true}
+  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',rem:v.rem===true,range:cleanRange(v.range)}
 }
 function autoLink(i,s){
-  if(!s||!(s.query||s.type||s.rem))return false;
+  if(!s||!(s.query||s.type||s.rem||s.range)||!inRange(i,s.range))return false;
   if(s.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
   if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
   return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
@@ -956,6 +1349,7 @@ function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+'
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
 function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t=f.type||'';
   if(t.startsWith('image/')||['heic','heif','jpg','jpeg','png','gif','webp','avif'].includes(e))return'image';
+  if(t.startsWith('audio/'))return'doc';
   if(t.startsWith('video/')||['mov','mp4','m4v','webm'].includes(e))return'video';
   if(t==='application/pdf'||e==='pdf')return'pdf';
   if(t.startsWith('text/')||['txt','md','markdown','csv','json','log'].includes(e))return'text';
@@ -1025,13 +1419,13 @@ let filter='all',PREVF='all';
     })
   });
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
-  checkDue(true);render();
+  checkDue(true);render();receiveShared();
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=77;
+const VERSION=78;
 let pendingReload=false;
-const busy=()=>IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
+const busy=()=>!!document.querySelector('dialog[open]')||IMPORTING||!!BKRUN||!!BK||!!TGRUN||document.body.classList.contains('editing')||PEND.length>0||NP.length>0||!$('#rdlg').hidden||!$('#dlg').hidden||($('#toast').classList.contains('on')&&$('#toast').classList.contains('sticky'))||!$('#viewer').hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
 setInterval(maybeReload,3000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')return;if(!$('#note').hidden)saveNote();if(pendingReload&&!busy())location.reload()});
 if('serviceWorker' in navigator&&location.protocol==='https:'){
@@ -1079,10 +1473,10 @@ const dueRems=()=>remItems().filter(i=>!i.rem.done&&i.rem.at<=endToday()).sort((
 const fmtWhen=t=>{const d=new Date(t),k=dayKey(t),today=dayKey(Date.now()),tom=dayKey(Date.now()+864e5),h=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});return (k===today?'Oggi':k===tom?'Domani':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))+', '+h};
 function remRow(i){
   const r=i.rem,late=!r.done&&r.at<Date.now(),title=r.msg&&i.kind!=='note'?r.msg:itemTitle(i);
-  const sub=(late?'In ritardo · ':'')+fmtWhen(r.at)+(i.kind!=='note'?' · '+i.name:'')+(r.msg&&i.kind==='note'&&r.msg!==title?' · '+r.msg:'');
+  const sub=(late?'In ritardo · ':'')+repeatLabel(r)+fmtWhen(r.at)+(i.kind!=='note'?' · '+i.name:'')+(r.msg&&i.kind==='note'&&r.msg!==title?' · '+r.msg:'');
   return '<div class="swr rsw'+(ARCHIVING.has(i.id)?' gone':'')+'" data-sw="'+esc(i.id)+'" data-swk="rem"><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button><div class="rrow'+(r.done?' done':'')+(late?' late':'')+(NEW.has(i.id)?' rnew':'')+'"><button class="rchk" data-rdone="'+esc(i.id)+'" aria-label="'+(r.done?'Segna da fare':'Segna come fatto')+'">'+(r.done?ico('check',16):'')+'</button><button class="rbody" data-ropen="'+esc(i.id)+'"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></button><button class="rmore" data-redit="'+esc(i.id)+'" aria-label="Cambia promemoria">'+ico('bell',18)+'</button></div></div>';
 }
-function dueBar(){const d=dueRems();if(!d.length)return '';return '<div class="duebar"><div class="dt">'+ico('bell',18)+(d.length===1?'1 promemoria per oggi':d.length+' promemoria per oggi')+'</div><div class="rlist">'+d.map(remRow).join('')+'</div></div>'}
+function dueBar(){const d=dueRems();if(!d.length)return '';return '<div class="duebar"><div class="dt">'+ico('bell',18)+(d.length===1?'1 promemoria per oggi':d.length+' promemoria per oggi')+'</div><div class="rlist">'+d.slice(0,homeLimit('due')).map(remRow).join('')+'</div></div>'}
 function calView(){
   const y=CALM.getFullYear(),m=CALM.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=dayKey(Date.now());
   const map=new Map();for(const i of remItems()){const k=dayKey(i.rem.at);const v=map.get(k)||{open:0,done:0};i.rem.done?v.done++:v.open++;map.set(k,v)}
@@ -1113,47 +1507,121 @@ const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
 const inInbox=i=>i.inbox===true&&isLoose(i);
 const resumeKey='archivio.resume';
+function homeLimit(k){
+  return UI.limits[k]||({photos:UI.cols*2,resume:8,recent:8,favorites:12})[k]||Infinity
+}
+function limitControls(){
+  return '<details class="cgrp homeCounts"><summary>Elementi per sezione</summary>'+HOME_LIMITS.map(k=>{
+    const opts=[1,2,3,4,5,6,8,10,12,16,20,24,30,40,50].map(n=>'<option value="'+n+'"'+(UI.limits[k]===n?' selected':'')+'>'+n+'</option>');
+    return '<label class="cr inl"><span>'+HOME_LABELS[k]+'</span><select data-count="'+k+'"><option value="">Automatico</option>'+opts.join('')+'</select></label>'
+  }).join('')+'</details>'
+}
 function recentIds(){
   try{
     const ids=JSON.parse(localStorage.getItem(resumeKey));
-    if(Array.isArray(ids))return ids.filter(id=>typeof id==='string').slice(0,8)
+    if(Array.isArray(ids))return ids.filter(id=>typeof id==='string').slice(0,homeLimit('resume'))
   }catch(e){}
   return []
 }
 function rememberOpen(i){
   if(!UI.home.resume||!i||i.note||i.archived||!live(i))return;
-  const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,8);
+  const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
 function upcoming(){
   const start=endToday(),end=new Date(start);end.setDate(end.getDate()+7);
   const rows=remItems().filter(i=>!i.rem.done&&i.rem.at>start&&i.rem.at<=+end).sort((a,b)=>a.rem.at-b.rem.at);
-  return rows.length?'<section class="hsec">'+hhead('In scadenza','','')+'<div class="rlist">'+rows.map(remRow).join('')+'</div></section>':''
+  return rows.length?'<section class="hsec">'+hhead('In scadenza','','')+'<div class="rlist">'+rows.slice(0,homeLimit('soon')).map(remRow).join('')+'</div></section>':''
 }
 function homeView(all){
   const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
-  const media=H.photos?rec.filter(isMedia).slice(0,UI.cols*2):[],other=H.recent?rec.filter(i=>!isMedia(i)).slice(0,8):[];
-  ORDER.fav=H.favorites?uniqIds(favs.slice(0,12)):[];ORDER.list=uniqIds(media.concat(other));
+  const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!isMedia(i)).slice(0,homeLimit('recent')):[];
+  ORDER.fav=H.favorites?uniqIds(favs.slice(0,homeLimit('favorites'))):[];ORDER.list=uniqIds(media.concat(other));
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
   const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
     due:dueBar,cards:dash,soon:upcoming,
     inbox:()=>link('inbox','Raccolta',all.filter(inInbox).length),
     loose:()=>link('loose','Da organizzare',all.filter(isLoose).length),
-    quick:()=>'<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs">'+fList().map(f=>'<button class="allbtn" style="flex:none;width:auto;gap:12px;margin:0" data-fopen="'+esc(f.id)+'">'+ico('folder',18)+esc(f.name)+'</button>').join('')+'<button class="allbtn" style="flex:none;width:auto;margin:0" data-fnew>+ Cartella</button></div></section>',
+    quick:()=>'<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs">'+fList().slice(0,homeLimit('quick')).map(f=>'<button class="allbtn" style="flex:none;width:auto;gap:12px;margin:0" data-fopen="'+esc(f.id)+'">'+ico('folder',18)+esc(f.name)+'</button>').join('')+'<button class="allbtn" style="flex:none;width:auto;margin:0" data-fnew>+ Cartella</button></div></section>',
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
       ORDER.fav=ORDER.fav.concat(uniqIds(list));
       return list.length?strip('Riprendi',list,''):''
     },
-    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,12),'fav'):all.length?'<section class="hsec">'+hhead('Preferiti','','')+'<p class="favhint">Tieni premuto un elemento e tocca la stella: lo ritrovi qui.</p></section>':'',
+    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<section class="hsec">'+hhead('Preferiti','','')+'<p class="favhint">Tieni premuto un elemento e tocca la stella: lo ritrovi qui.</p></section>':'',
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+grid(media)+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
   };
   return H.order.map(k=>H[k]?blocks[k]():'').join('')
 }
+const shareUrl=location.href.split(/[?#]/)[0]+'#raccolta';
+$('#shareUrl').value=shareUrl;
+$('#shareGuide').onclick=()=>$('#shareHelp').showModal();
+$('#copyShare').onclick=async()=>{
+  try{await navigator.clipboard.writeText(shareUrl);$('#copyShare').textContent='Copiato'}
+  catch{$('#shareUrl').select()}
+};
+function receiveShared(){
+  const fragment=location.hash;
+  if(fragment!=='#raccolta'&&!fragment.startsWith('#raccolta='))return;
+  history.replaceState(null,'',location.pathname+location.search);
+  if(!UI.home.inbox||!enabled('sharing')){
+    toast('Attiva Raccolta e Condividi con Archivio in Impostazioni → Funzionalità',null,6000);return
+  }
+  if(busy()){toast('Chiudi la schermata aperta e ripeti la condivisione');return}
+  let text='';
+  if(fragment.startsWith('#raccolta=')){
+    try{
+      if(fragment.length>64000)throw Error();
+      text=decodeURIComponent(fragment.slice('#raccolta='.length))
+    }catch{toast('Testo troppo lungo o non valido. Usa Incolla nella Raccolta.');return}
+  }
+  ARCH=TRASH=CAL=false;filter='all';goView('inbox');showPaste(text)
+}
+window.addEventListener('hashchange',()=>{if(db)receiveShared()});
+function showPaste(text=''){
+  const dlg=$('#sharePaste');
+  if(dlg.open)return;
+  $('#shareText').value=text;$('#pasteMsg').textContent=text?'Controlla il testo condiviso prima di salvarlo.':'Puoi anche incollare direttamente nel campo.';
+  $('#pasteRead').hidden=!navigator.clipboard?.read&&!navigator.clipboard?.readText;
+  dlg.showModal()
+}
+function incomingFile(file){
+  if(filter!=='inbox'||!UI.home.inbox||!enabled('sharing'))return;
+  if(!file.size){$('#pasteMsg').textContent='File vuoto. Scegli un altro file.';return}
+  $('#sharePaste').close();addFiles([file])
+}
+$('#shareText').addEventListener('paste',e=>{
+  const f=e.clipboardData?.files[0];
+  if(f){e.preventDefault();incomingFile(f)}
+});
+$('#pasteRead').onclick=async()=>{
+  const dlg=$('#sharePaste'),box=$('#shareText');
+  try{
+    if(navigator.clipboard.read){
+      const [clip]=await navigator.clipboard.read();
+      const type=clip?.types.find(t=>t.startsWith('image/')||t==='application/pdf');
+      if(type){
+        const blob=await clip.getType(type);
+        if(dlg.open&&UI.home.inbox&&enabled('sharing'))incomingFile(new File([blob],'Condivisione-'+Date.now()+'.'+type.split('/')[1],{type}));
+        return
+      }
+      if(clip?.types.includes('text/plain'))box.value=await (await clip.getType('text/plain')).text()
+    }else box.value=await navigator.clipboard.readText();
+    if(!box.value)throw Error();
+    $('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
+  }catch{$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa Foto e file.';box.focus()}
+};
+$('#pasteSave').onclick=()=>{
+  const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();
+  if(filter!=='inbox'||!UI.home.inbox||!enabled('sharing'))return;
+  $('#sharePaste').close();openNote(null);$('#nbody').value=text;
+  $('#nbody').dispatchEvent(new Event('input',{bubbles:true}));closeNote()
+};
+$('#sharePaste').onclose=()=>{$('#shareText').value=''};
 function collectionTools(){
-  return '<p class="fn">Aggiungi file con + o usa la matita per testi e link. Sposta gli elementi in una cartella per toglierli dalla Raccolta.</p><div class="capture"><button class="allbtn" data-capture="note">Testo o link</button><button class="allbtn" data-capture="files">Foto e file</button></div>'
+  return '<p class="fn">Aggiungi file con + o usa la matita per testi e link. Sposta gli elementi in una cartella per toglierli dalla Raccolta.</p><div class="capture"><button class="allbtn" data-capture="note">Testo o link</button><button class="allbtn" data-capture="files">Foto e file</button>'+(enabled('sharing')?'<button class="allbtn" data-capture="paste">Incolla</button>':'')+'</div>'
 }
 // sezioni: stesso elenco, ordinabile per data, nome, peso o tipo
 function sectionView(all){
@@ -1221,7 +1689,7 @@ function render0(){
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.d-all[data-f2]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});
 document.addEventListener('click',e=>{
   const capture=e.target.closest('[data-capture]');
-  if(capture){if(SEL.on)endSel();if(capture.dataset.capture==='note')openNote(null);else $('#bAdd').click();return}
+  if(capture){if(SEL.on)endSel();if(capture.dataset.capture==='paste')showPaste();else if(capture.dataset.capture==='note')openNote(null);else $('#bAdd').click();return}
   const f2=e.target.closest('[data-f2]');
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
   const so=e.target.closest('[data-sort]');
@@ -1400,7 +1868,7 @@ const ACC_SEC=['media','file','note'];
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()});
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 async function decode(blob){try{return await createImageBitmap(blob)}catch(e){}return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=e=>{URL.revokeObjectURL(u);rej(e)};im.src=u})}
 function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('canvas')),'image/jpeg',.78))}
 function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
@@ -1478,10 +1946,14 @@ async function addFiles(list,nid){
   const base=Date.now();
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:'smooth'})}
-  $('#toast').classList.add('prog');let n=0,ok=0,err=null;
+  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
     toast(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…',null,0);tprog((n-1)/arr.length);
+    if(enabled('duplicates')&&(nid||list instanceof FileList)){
+      try{if(await skipDuplicate(f)){skipped++;continue}}
+      catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
+    }
     const id=uid(),kind=pe.kind;
     const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
     if(nid)it.note=nid;
@@ -1518,6 +1990,7 @@ async function addFiles(list,nid){
     setTimeout(()=>{$('#toast').classList.remove('prog');NEW.clear();render()},800);
   }
   if(err){$('#toast').classList.remove('prog');render();toast(err,null,5000)}
+  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),null,4000);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'));
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
 }
@@ -1533,11 +2006,14 @@ async function openViewer(id,list){
 }
 async function loadViewer(id){
   const it=items.get(id);if(!it)return false;const blob=await get('blobs',id);if(!blob){toast('File non trovato');return false}
-  vb.querySelectorAll('video').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);
-  rememberOpen(it);vId=id;vSeq++;vURL=URL.createObjectURL(blob);vGest();zReset();pdfFree();
+  vb.querySelectorAll('video,audio').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);
+  rememberOpen(it);vId=id;vw.dispatchEvent(new Event('viewerfile'));vSeq++;vURL=URL.createObjectURL(blob);vGest();zReset();pdfFree();
   const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
   vb.className='vbody';vb.innerHTML='';vb.scrollTop=0;
   if(it.kind==='image'){vb.classList.add('pic');const im=new Image();im.alt=it.name;im.draggable=false;im.src=vURL;vb.append(im)}
+  else if(String(it.type||blob.type).startsWith('audio/')){
+    vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
+  }
   else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
   else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq)}
   else if(it.kind==='text'){
@@ -1622,7 +2098,7 @@ function pdfFree(){
   if(pdfObserver){pdfObserver.disconnect();pdfObserver=null}
   if(vPdf){try{vPdf.destroy()}catch(_){}vPdf=null}
 }
-function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
+function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
 function teardownViewer(){vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();updOv();if(UI.home.resume&&filter==='all')render()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
@@ -1756,8 +2232,140 @@ function tdEnd(e){
     return}
   if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
 vb.addEventListener('touchend',tdEnd);vb.addEventListener('touchcancel',tdEnd);
-document.addEventListener('keydown',e=>{if(vw.hidden||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||vw.hidden||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
 $('#vClose').addEventListener('click',closeViewer);
+/* ---------- copie PDF locali ---------- */
+(()=>{
+  const dlg=$('#pdfTools'),form=$('#pdfForm'),fields=$('#pdfFields'),sources=$('#pdfSources');
+  const pad=$('#pdfPad'),ctx=pad.getContext('2d'),other=$('#pdfOther'),status=$('#pdfStatus');
+  let ink=false,stroke=null,busy=false,library;
+  const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId))&&enabled('pdf'));
+  window.addEventListener('featureschange',syncTools);
+  vw.addEventListener('viewerfile',syncTools);
+  function clearInk(){ctx.clearRect(0,0,pad.width,pad.height);ink=false;stroke=null}
+  function point(e){
+    const r=pad.getBoundingClientRect();
+    return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]
+  }
+  pad.onpointerdown=e=>{
+    if(!e.isPrimary||busy)return;
+    pad.setPointerCapture(e.pointerId);stroke=e.pointerId;
+    ctx.lineWidth=5;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...point(e))
+  };
+  pad.onpointermove=e=>{
+    if(e.pointerId!==stroke||busy)return;
+    ctx.lineTo(...point(e));ctx.stroke();ink=true
+  };
+  pad.onlostpointercapture=()=>stroke=null;
+  $('#pdfClear').onclick=clearInk;
+  function addSource(item,first=false){
+    const group=document.createElement('section');group.dataset.source=item.id;
+    group.innerHTML=(first?'':'<button type="button">Rimuovi</button>')+
+      '<b>'+esc(item.name)+'</b><div class="pdfPair"><label>Pagine<input type="text" placeholder="Tutte" autocomplete="off"></label>'+
+      '<label>Ruota<select><option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label></div>';
+    if(!first)group.querySelector('button').onclick=()=>group.remove();
+    sources.append(group)
+  }
+  other.onchange=()=>{
+    const item=items.get(other.value);
+    if(item)addSource(item);
+    other.selectedIndex=0
+  };
+  $('#vTools').onclick=()=>{
+    const item=items.get(vId);
+    if(!enabled('pdf')||item?.kind!=='pdf'||!live(item)||busy)return;
+    form.reset();sources.replaceChildren();clearInk();status.textContent='';$('#pdfSign').open=false;
+    addSource(item,true);
+    other.replaceChildren(new Option('Scegli da Archivio…',''));
+    for(const i of liveItems())if(i.kind==='pdf')other.add(new Option(i.name,i.id));
+    $('#pdfName').value=item.name.replace(/\.pdf$/i,'').slice(0,108)+' - copia';
+    dlg.showModal();dlg.scrollTop=0;$('#pdfCancel').focus({preventScroll:true})
+  };
+  $('#pdfCancel').onclick=()=>dlg.close();
+  dlg.oncancel=e=>{if(busy)e.preventDefault()};
+  dlg.onkeydown=e=>e.stopPropagation();
+  dlg.onclose=()=>{clearInk();sources.replaceChildren();other.replaceChildren();form.reset()};
+  class PdfError extends Error{}
+  function pageIndices(text,count){
+    if(!text.trim())return Array.from({length:count},(_,i)=>i);
+    const indices=[];
+    for(const part of text.split(',')){
+      const range=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+      if(!range)throw new PdfError('Usa numeri e intervalli, ad esempio 3, 1-2.');
+      const a=Number(range[1]),b=Number(range[2]||a);
+      if(a<1||b<1||a>count||b>count)throw new PdfError('Pagina fuori intervallo. Il documento contiene '+count+' pagine.');
+      const step=b<a?-1:1;
+      for(let n=a;n!==b+step;n+=step)indices.push(n-1)
+    }
+    return indices
+  }
+  async function sign(doc,page,L){
+    const box=page.getCropBox(),angle=(page.getRotation().angle%360+360)%360;
+    const w=box.width,h=box.height,W=angle%180?h:w,H=angle%180?w:h;
+    const width=Math.min(W*.32,H*.6),height=width/3,position=$('#pdfPosition').value;
+    const left=position.endsWith('left')?.06*W:.94*W-width,bottom=position.startsWith('top')?.94*H-height:.06*H;
+    // Posizione visiva convertita nelle coordinate della pagina prima della rotazione.
+    const [x,y]=({0:[left,bottom],90:[w-bottom,left],180:[w-left,h-bottom],270:[bottom,h-left]})[angle];
+    const image=await doc.embedPng(pad.toDataURL('image/png'));
+    page.drawImage(image,{x:x+box.x,y:y+box.y,width,height,rotate:L.degrees(angle)})
+  }
+  async function build(specs,split,name){
+    if(!library)library=loadScript('./vendor/pdf-lib-1.17.1.min.js').then(()=>window.PDFLib).catch(()=>{library=null});
+    const L=await library;
+    if(!L){library=null;throw new PdfError('Strumenti PDF non disponibili. Riapri Archivio con la connessione attiva.')}
+    const signingPage=Number($('#pdfPage').value);
+    let doc=await L.PDFDocument.create(),number=0;
+    const copies=[];
+    async function saveCopy(){
+      const bytes=await doc.save(),suffix=split?' - '+String(number).padStart(3,'0'):'';
+      copies.push(new File([bytes],name+suffix+'.pdf',{type:'application/pdf'}))
+    }
+    for(const source of specs){
+      const blob=await get('blobs',source.id);
+      if(!blob)throw new PdfError('File non disponibile. Riapri il documento.');
+      const original=await L.PDFDocument.load(await blob.arrayBuffer());
+      const ids=pageIndices(source.pages,original.getPageCount());
+      if(!ids.length)throw new PdfError('Il PDF non contiene pagine.');
+      if(split&&number+ids.length>100)throw new PdfError('Per dividere più di 100 pagine, seleziona un intervallo alla volta.');
+      // Tutte le pagine dello stesso file condividono caratteri e immagini in una singola copia.
+      const pages=split?null:await doc.copyPages(original,ids);
+      for(const [index,id] of ids.entries()){
+        const page=split?(await doc.copyPages(original,[id]))[0]:pages[index];
+        page.setRotation(L.degrees((page.getRotation().angle+source.turn)%360));
+        doc.addPage(page);number++;
+        if(ink&&number===signingPage)await sign(doc,page,L);
+        if(split){await saveCopy();doc=await L.PDFDocument.create()}
+      }
+    }
+    if(ink&&(!Number.isInteger(signingPage)||signingPage<1||signingPage>number))throw new PdfError('Controlla il numero della pagina da firmare.');
+    if(!split)await saveCopy();
+    return copies
+  }
+  form.onsubmit=async e=>{
+    e.preventDefault();if(busy||!enabled('pdf'))return;
+    const specs=[...sources.children].map(g=>({id:g.dataset.source,pages:g.querySelector('input').value,turn:+g.querySelector('select').value}));
+    const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
+    if(!name){$('#pdfName').focus();return}
+    const split=$('#pdfSplit').checked;
+    busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=true;
+    status.textContent='Preparazione in corso…';
+    try{
+      const copies=await build(specs,split,name);
+      const now=Date.now();
+      const records=copies.map((file,i)=>({id:uid(),kind:'pdf',type:file.type,name:file.name,size:file.size,addedAt:now-i,modAt:now,text:'',pdfIndex:'pending'}));
+      // Unica transazione anche per la divisione, mai sovrascrivere i documenti originali.
+      await tx(['items','blobs'],'readwrite',t=>{
+        records.forEach((it,i)=>{t.objectStore('items').add(it);t.objectStore('blobs').add(copies[i],it.id)})
+      });
+      records.forEach(it=>items.set(it.id,it));
+      dlg.close();closeViewer();render();toast(records.length===1?'Copia salvata in File':records.length+' copie salvate in File');
+      setTimeout(bgPump,1500);setTimeout(tgAuto,4000)
+    }catch(error){
+      status.textContent=error instanceof PdfError?error.message:error.name==='QuotaExceededError'?'Spazio insufficiente.':'Impossibile creare la copia. Controlla che il PDF sia leggibile e senza password.';
+      status.scrollIntoView({block:'center'})
+    }finally{busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=false}
+  }
+})();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;shareBlob(await get('blobs',it.id),it.name,it.type)});
 $('#vRen').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const n=prompt('Nome',it.name);if(n&&n.trim()&&n.trim()!==it.name){try{const up={...it,name:n.trim()};await put('items',up);items.set(up.id,up);$('#vTitle').textContent=up.name;render()}catch(e){toast('Non riesco a salvare: riprova')}}});
 $('#vDel').addEventListener('click',async()=>{const id=vId,it=items.get(id);if(it&&it.trashedAt){if(await destroyItems([id]))closeViewer();return}closeViewer();removeItem(id)});
@@ -1962,6 +2570,106 @@ async function bgPump(){
     }
   }finally{BG=false}
 }
+/* ---------- suggerimenti locali sul testo indicizzato ---------- */
+const documentRules=[
+  ['Bolletta',/\b(bolletta|utenza|fornitura (di )?(luce|gas|energia|acqua)|energia elettrica)\b/],
+  ['Assicurazione',/\b(assicurazione|polizza|rc auto|rca)\b/],
+  ['Documento personale',/\b(passaporto|carta (di |d[’']?)?identita|patente|tessera sanitaria)\b/],
+  ['Salute',/\b(referto|prescrizione|ricetta medica|esami clinici)\b/],
+  ['Viaggio',/\b(carta d[’']imbarco|boarding pass|biglietto|prenotazione hotel|check-in)\b/],
+  ['Garanzia',/\b(certificato di garanzia|garanzia del produttore)\b/],
+  ['Fattura',/\b(fattura|invoice|imponibile iva)\b/],
+  ['Ricevuta',/\b(scontrino|ricevuta|documento commerciale|receipt)\b/],
+  ['Contratto',/\b(contratto|locazione|affitto|comodato)\b/]
+];
+const categoryCache=new WeakMap(),deadlineCache=new WeakMap();
+function recognitionText(i){
+  return norm([i.name,i.body,i.text].join(' ')).replace(/_/g,' ')
+}
+window.documentCategory=i=>{
+  if(!i||!enabled('recognition')||i.kind==='video'||i.kind==='note')return '';
+  if(!categoryCache.has(i)){
+    const text=recognitionText(i);
+    categoryCache.set(i,documentRules.find(([,rule])=>rule.test(text))?.[0]||'')
+  }
+  return categoryCache.get(i)
+};
+function candidateDates(i){
+  if(!i||!enabled('deadlines')||i.rem||i.kind==='video')return [];
+  if(!deadlineCache.has(i)){
+    const dates=new Set(),monthNames='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
+    // Richiedi una dicitura di scadenza per non proporre date di emissione o di nascita.
+    const re=/\b(?:scadenz[ae]|scade|scad\.|pagare entro|entro (?:il|la data del)|valid[oa] fino (?:a|al)|da saldare entro|due date|expires?)[^\d]{0,32}(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})(?:\s*[-/.]\s*|\s+)(\d{1,2}|[a-z]+)(?:\s*[-/.]\s*|\s+)(\d{4}))\b/g;
+    for(const m of recognitionText(i).matchAll(re)){
+      const y=+(m[1]||m[6]),mo=+(m[2]||m[5])||monthNames.indexOf(m[5])+1,d=+(m[3]||m[4]);
+      const at=new Date(y,mo-1,d,9);
+      if(y>=2000&&dayKey(+at)===y*10000+mo*100+d)dates.add(dayKey(+at))
+    }
+    deadlineCache.set(i,[...dates].sort((a,b)=>a-b))
+  }
+  const today=dayKey(Date.now());
+  return deadlineCache.get(i).filter(day=>day>=today)
+}
+const suggestedLabel=k=>keyDate(k).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
+function showRecognition(){
+  if(!enabled('deadlines')&&!enabled('recognition'))return;
+  const dlg=$('#recognitionDlg'),list=$('#recognized'),found=[];
+  $('#detectTitle').textContent=enabled('recognition')?(enabled('deadlines')?'Documenti e scadenze':'Documenti riconosciuti'):'Scadenze suggerite';
+  $('#detectHelp').textContent='Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. '+(enabled('deadlines')?'Controlla le date proposte. Solo Salva crea un promemoria.':'Le categorie sono indicative.');
+  for(const i of liveItems()){
+    if(i.archived||i.note)continue;
+    const category=window.documentCategory(i),dates=candidateDates(i);
+    if(category||dates.length)found.push({i,category,dates})
+  }
+  found.sort((a,b)=>(a.dates[0]??Infinity)-(b.dates[0]??Infinity)||b.i.addedAt-a.i.addedAt);
+  let limit=30;
+  function paint(){
+    list.innerHTML=found.slice(0,limit).map(({i,category,dates})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category||'Possibile scadenza')+'</small><button class="detect-action" data-doc="'+esc(i.id)+'">Apri</button>'+dates.map(d=>'<button class="detect-action" data-doc="'+esc(i.id)+'" data-deadline="'+d+'">Ricorda il '+suggestedLabel(d)+'</button>').join('')+'</article>').join('')||'<p>Nessun suggerimento disponibile.</p>';
+    if(found.length>limit)list.insertAdjacentHTML('beforeend','<button class="detect-action" id="detectMore">Mostra altri</button>')
+  }
+  paint();dlg.showModal();dlg.scrollTop=0;
+  list.onclick=e=>{
+    if(e.target.closest('#detectMore')){limit+=30;paint();return}
+    const b=e.target.closest('[data-doc]');if(!b)return;
+    const i=items.get(b.dataset.doc);
+    if(!i||!live(i)||i.archived||(b.dataset.deadline&&!candidateDates(i).includes(+b.dataset.deadline))){showRecognition();return}
+    dlg.close();
+    if(b.dataset.deadline)editRem(i.id,+b.dataset.deadline);
+    else{closeSheet($('#settings'));openRem(i.id)}
+  };
+}
+$('#detectDone').onclick=()=>$('#recognitionDlg').close();
+$('#recognitionDlg').onclose=()=>{$('#recognized').onclick=null;$('#recognized').replaceChildren()};
+document.addEventListener('click',e=>{if(e.target.closest('#openRecognition'))showRecognition()});
+
+/* Una sola prossima occorrenza per elemento. Conserva il giorno originale nei mesi corti. */
+const repeatNames={day:['giorno','giorni'],week:['settimana','settimane'],month:['mese','mesi'],year:['anno','anni']};
+function repeatRule(r){
+  const q=r?.repeat;
+  return q&&typeof q.unit==='string'&&Object.hasOwn(repeatNames,q.unit)&&Number.isInteger(q.step)&&q.step>=1&&q.step<=365?q:null
+}
+function repeatLabel(r){
+  const q=repeatRule(r);
+  return q?'Ogni '+(q.step===1?repeatNames[q.unit][0]:q.step+' '+repeatNames[q.unit][1])+' · ':''
+}
+function nextOccurrence(r,now){
+  const q=repeatRule(r),start=new Date(r.at),target=new Date(Math.max(now,r.at));
+  const month=q.unit==='month'||q.unit==='year',stride=q.step*(q.unit==='year'?12:q.unit==='week'?7:1);
+  const localDays=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
+  const elapsed=month?(target.getFullYear()-start.getFullYear())*12+target.getMonth()-start.getMonth():localDays(target)-localDays(start);
+  const anchor=Number.isInteger(q.anchor)&&q.anchor>=1&&q.anchor<=31?q.anchor:start.getDate();
+  let n=Math.max(1,Math.floor(elapsed/stride)),next;
+  do{
+    next=new Date(start);
+    if(month){
+      next.setMonth(start.getMonth()+n*stride,1);
+      const last=new Date(next.getFullYear(),next.getMonth()+1,0).getDate();
+      next.setDate(Math.min(anchor,last))
+    }else next.setDate(start.getDate()+n*stride);
+    n++
+  }while(next<=target);
+  return +next
+}
 /* ---------- calendario e promemoria ---------- */
 $('#bCal').addEventListener('click',()=>{CAL=!CAL;if(CAL){TRASH=false;ARCH=false;const d=new Date();CALM=new Date(d.getFullYear(),d.getMonth(),1);CALD=dayKey(+d)}if(SEL.on)endSel();render();window.scrollTo({top:0})});
 document.addEventListener('click',async e=>{
@@ -1982,7 +2690,7 @@ document.addEventListener('click',async e=>{
       // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
       document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.setAttribute('aria-label','Segna da fare')});
       scheduleDone(up);
-      toast('Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
+      toast(repeatRule(up.rem)?'Fatto · prossima data tra 3 secondi':'Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
     }else render();
     return}
   const o=e.target.closest('[data-ropen]');if(o){openRem(o.dataset.ropen);return}
@@ -2012,6 +2720,14 @@ async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
   if(cur.rem.finishAt>Date.now()){scheduleDone(cur);return}
   // Non rimuovere una nota mentre l'utente ne modifica il contenuto.
   if(nId===id||RD?.id===id){DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));return}
+  if(repeatRule(cur.rem)){
+    const at=nextOccurrence(cur.rem,Date.now());
+    if(!Number.isFinite(at)||new Date(at).getFullYear()>9999){toast('Modifica la data del promemoria');render();return}
+    const up={...cur,rem:{...cur.rem,at,done:false}};delete up.rem.finishAt;
+    try{await put('items',up);items.set(id,up);ALERTED.delete(id)}
+    catch(e){toast('Impossibile aggiornare la prossima data');render();return}
+    render();syncRemBtns();toast('Prossima data · '+fmtWhen(at));return
+  }
   await deleteRem(id,'done');
 }
 // Anche per i vecchi promemoria autonomi conserviamo note modificate e allegati.
@@ -2059,7 +2775,18 @@ let RD=null;  // promemoria in modifica
 const SC_NAME='Archivio Promemoria';
 let OUT='none';
 function setOut(o){OUT=o;$('#rOut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.o===o?'true':'false'));
-  $('#rHint').textContent=o==='rem'?'Usa il comando rapido «'+SC_NAME+'» (da creare una volta sola in Comandi).':o==='cal'?'Crea un evento con avviso: tocca Calendario nel menu che si apre.':''}
+  $('#rHint').textContent=o==='rem'?'Usa il comando rapido «'+SC_NAME+'» (da creare una volta sola in Comandi).':o==='cal'?'Crea un evento con avviso: tocca Calendario nel menu che si apre.':'';
+  if($('#rRepeat').value)$('#rHint').textContent+=' In Archivio la prossima data viene calcolata al completamento. Gli avvisi esterni valgono solo per questa data.'
+}
+function syncRepeat(){
+  $('#rInterval').hidden=!$('#rRepeat').value;
+  setOut(OUT)
+}
+$('#rRepeat').onchange=syncRepeat;
+$('#rSuggest').onclick=e=>{
+  const b=e.target.closest('[data-suggestion]');if(!b)return;
+  $('#rDate').value=dateVal(keyDate(+b.dataset.suggestion));$('#rTime').value='09:00'
+};
 $('#rOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
 function sendShortcut(it){
   const d=new Date(it.rem.at),title=it.kind==='note'?itemTitle(it):(it.rem.msg||it.name);
@@ -2075,6 +2802,10 @@ function editRem(id,day){
   // giorno scelto nel calendario: le scelte rapide sono orari di quel giorno
   $('#rQuick').innerHTML=RD.day?'<button data-q="d9">Mattina 9:00</button><button data-q="d15">Pomeriggio 15:00</button><button data-q="d20">Sera 20:00</button>':'<button data-q="tonight">Stasera 20:00</button><button data-q="tomorrow">Domani 9:00</button><button data-q="weekend">Sabato 10:00</button><button data-q="monday">Lunedì 9:00</button>';
   $('#rMsg').value=r&&r.msg||'';$('#rMsg').placeholder=it?'Nota per il promemoria (facoltativa)':'Cosa ricordare?';
+  const repeat=repeatRule(r);
+  $('#rRepeatRow').hidden=!enabled('recurrence')&&!repeat;
+  $('#rRepeat').value=repeat?.unit||'';$('#rInterval').value=repeat?.step||1;syncRepeat();
+  $('#rSuggest').innerHTML=candidateDates(it).map(k=>'<button data-suggestion="'+k+'">Usa '+suggestedLabel(k)+'</button>').join('');
   $('#rDate').value=dateVal(at);$('#rTime').value=timeVal(at);setOut(LS.get('archivio.remOut')||(LS.get('archivio.remIcs')==='1'?'cal':'none'));$('#rDel').hidden=!r;
   clearTimeout(dl._t);dl.hidden=false;dl.classList.remove('out');void dl.offsetWidth;dl.classList.add('in');
   if(!it)setTimeout(()=>$('#rMsg').focus(),60);
@@ -2093,6 +2824,14 @@ $('#rOk').addEventListener('click',async()=>{
   const now=Date.now();let up;
   if(RD.id){const it=items.get(RD.id);if(!it){closeRem();return}up={...it,rem:{at,done:false,msg:msg||undefined,solo:it.rem&&it.rem.solo||undefined}};if(!up.rem.solo)delete up.rem.solo}
   else up={id:uid(),kind:'note',body:msg,addedAt:now,updatedAt:now,rem:{at,done:false,solo:true}};
+  const unit=$('#rRepeat').value;
+  if(unit){
+    const step=Number($('#rInterval').value);
+    if(!Number.isInteger(step)||step<1||step>365){RD.busy=false;$('#rInterval').focus();$('#rInterval').reportValidity();return}
+    const prev=items.get(up.id)?.rem,rule=repeatRule(prev);
+    const anchor=rule?.unit===unit&&dayKey(prev.at)===dayKey(at)?rule.anchor:null;
+    up.rem.repeat={unit,step,anchor:anchor||new Date(at).getDate()}
+  }
   if(!up.rem.msg)delete up.rem.msg;
   if(out==='cal')sendIcs(up);else if(out==='rem')sendShortcut(up);   // prima di ogni attesa: serve il tocco
   try{await put('items',up);items.set(up.id,up)}catch(e){toast('Non riesco a salvare: riprova');return}
@@ -2158,7 +2897,165 @@ async function attachFiles(files,session){
   if(!files.length||!session||session!==nSession||session.closing)return;
   if(await saveNote(true)&&session===nSession&&nId)addFiles(files,nId)
 }
+// Il testo rimane leggibile anche nelle esportazioni .txt e senza strumenti avanzati.
+const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
+function noteFeatures(){
+  const rich=enabled('notes'),history=enabled('history');
+  noteTools.hidden=!rich&&!history;
+  for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!history:!rich;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)$('#nVoice').hidden=true
+}
+window.addEventListener('featureschange',noteFeatures);
+const taskLine=/^([ \t]*- \[)([ xX])(\] )(.*)$/;
+function richText(text){
+  return text.split(/(\*\*[^*\n]+\*\*|==[^=\n]+==)/g).map((part,i)=>{
+    if(!(i%2))return fmtNote(part);
+    const tag=part.startsWith('**')?'strong':'mark';
+    return '<'+tag+'>'+fmtNote(part.slice(2,-2))+'</'+tag+'>'
+  }).join('')
+}
+function richNote(text){
+  const lines=text.split('\n'),out=[];
+  for(let i=0;i<lines.length;i++){
+    const line=lines[i],m=line.match(taskLine);
+    if(m){
+      out.push('<label class="task"><input type="checkbox" data-task="'+i+'"'+(m[2]===' '?'':' checked')+'><span>'+richText(m[4])+'</span></label>')
+    }else if(/^\|.*\|$/.test(line)){
+      let rows='';
+      while(i<lines.length&&/^\|.*\|$/.test(lines[i])){
+        rows+='<tr>'+lines[i].slice(1,-1).split('|').map(cell=>'<td>'+richText(cell.trim())+'</td>').join('')+'</tr>';
+        i++
+      }
+      i--;
+      out.push('<table>'+rows+'</table>')
+    }else if(i===0)out.push('<b class="nt">'+richText(line)+'</b>');
+    else out.push('<div>'+ (richText(line)||'<br>')+'</div>')
+  }
+  return out.join('')
+}
+$('#nview').addEventListener('change',async e=>{
+  const box=e.target,session=nSession,ta=$('#nbody');
+  if(!box.matches('[data-task]')||!session||session.closing)return;
+  const lines=ta.value.split('\n'),i=+box.dataset.task;
+  if(!taskLine.test(lines[i]))return;
+  lines[i]=lines[i].replace(taskLine,(_,a,b,c,text)=>a+(box.checked?'x':' ')+c+text);
+  ta.value=lines.join('\n');
+  if(!await saveNote()&&session===nSession&&!session.closing)setNoteMode(false)
+});
+function insertNote(text,start,end){
+  const ta=$('#nbody');
+  ta.setRangeText(text,start,end,'end');
+  ta.dispatchEvent(new Event('input',{bubbles:true}));ta.focus({preventScroll:true})
+}
+$('#nbody').addEventListener('beforeinput',e=>{
+  if(!enabled('notes')||!e.cancelable||e.isComposing||e.inputType!=='insertLineBreak')return;
+  const ta=e.target,pos=ta.selectionStart;
+  if(pos!==ta.selectionEnd||pos<ta.value.length&&ta.value[pos]!=='\n')return;
+  const start=ta.value.slice(0,pos).lastIndexOf('\n')+1;
+  const task=ta.value.slice(start,pos).match(taskLine);
+  if(!task)return;
+  e.preventDefault();
+  if(task[4].trim())insertNote('\n- [ ] ',pos,pos);
+  else insertNote('',start,pos)
+});
+const noteModels={
+  'Lista della spesa':'Lista della spesa\n- [ ] Frutta\n- [ ] Pane\n- [ ] Latte',
+  'Riunione':'Riunione\nData e partecipanti\n\n**Decisioni**\n\n**Prossimi passi**\n- [ ] ',
+  'Spese':'Spese\n| Data | Voce | Euro |\n| | | |\n| | | |',
+  'Viaggio':'Viaggio\nDestinazione\n\n**Da preparare**\n- [ ] Documenti\n- [ ] Prenotazioni'
+};
+function panel(title){
+  noteContent.onclick=null;noteContent.replaceChildren();$('#noteTitle').textContent=title;notePanel.showModal()
+}
+notePanel.addEventListener('keydown',e=>e.stopPropagation());
+
+$('#noteExit').onclick=()=>notePanel.close();
+notePanel.addEventListener('close',()=>{if(!notePanel.open){noteContent.onclick=null;noteContent.replaceChildren()}});
+function versions(n){
+  return Array.isArray(n?.history)?n.history.filter(v=>typeof v?.body==='string'&&Number.isFinite(v.at)).slice(0,20):[]
+}
+async function noteHistory(){
+  const session=nSession;
+  if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
+  const list=versions(items.get(nId));
+  panel('Cronologia');
+  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati e i promemoria.</p>'+
+    (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString('it-IT'))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
+  noteContent.onclick=async e=>{
+    const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
+    session.snapshotAt=0;notePanel.close();
+    insertNote(v.body,0,$('#nbody').value.length);
+    if(await saveNote())toast('Testo ripristinato')
+  }
+}
+async function recordNote(){
+  const session=nSession;
+  panel('Nota vocale');
+  const status=document.createElement('p');status.textContent='Attendo il microfono…';noteContent.append(status);
+  let stream,rec,timer,url;
+  const stopHidden=()=>{if(document.hidden&&rec?.state==='recording')rec.stop()};
+  document.addEventListener('visibilitychange',stopHidden);
+  const release=()=>{
+    document.removeEventListener('visibilitychange',stopHidden);
+    clearInterval(timer);stream?.getTracks().forEach(t=>t.stop())
+  };
+  const valid=()=>notePanel.open&&status.isConnected&&nSession===session;
+  notePanel.addEventListener('close',()=>{release();if(url)URL.revokeObjectURL(url)},{once:true});
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!valid()||document.hidden){release();status.textContent="Registrazione annullata";return}
+    const chunks=[],button=document.createElement('button'),start=Date.now();
+    rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    rec.onstop=()=>{
+      release();if(!valid())return;
+      if(!chunks.length){status.textContent='Nessun audio registrato';button.remove();return}
+      const type=chunks[0].type||rec.mimeType,extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+      const file=new File(chunks,'Voce-'+start+'.'+extension,{type});
+      const player=document.createElement('audio');player.controls=true;player.src=url=URL.createObjectURL(file);
+      button.before(player);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
+      button.onclick=()=>{notePanel.close();attachFiles([file],session)}
+    };
+    button.textContent='Ferma';noteContent.append(button);
+    button.onclick=()=>{if(rec.state==='recording')rec.stop()};
+    rec.start();status.textContent='Registrazione in corso…';
+    timer=setInterval(()=>{
+      const seconds=Math.floor((Date.now()-start)/1000);
+      status.textContent='Registrazione · '+seconds+' s di 300 s';
+      if(seconds>=300&&rec.state==='recording')rec.stop()
+    },500)
+  }catch(e){release();status.textContent='Microfono non disponibile. Controlla i permessi del browser.'}
+}
+noteTools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
+noteTools.addEventListener('click',e=>{
+  const action=e.target.dataset.action,ta=$('#nbody');
+  if(!action||!nSession||nSession.closing)return;
+  const start=ta.selectionStart,end=ta.selectionEnd,text=ta.value.slice(start,end);
+  if(action==='history'){noteHistory();return}
+  if(action==='voice'){recordNote();return}
+  if(action==='models'){
+    panel('Inserisci modello');
+    noteContent.innerHTML=Object.keys(noteModels).map(k=>'<button class="model">'+k+'</button>').join('');
+    noteContent.onclick=e=>{
+      const value=noteModels[e.target.textContent];if(!value)return;
+      notePanel.close();insertNote((end?'\n':'')+value+(end<ta.value.length?'\n':''),end,end)
+    };return
+  }
+  if(action==='task'){
+    const from=ta.value.slice(0,start).lastIndexOf('\n')+1;
+    const next=ta.value.indexOf('\n',end>start?end-1:end);
+    const until=next<0?ta.value.length:next;
+    const lines=ta.value.slice(from,until).split('\n'),remove=lines.every(l=>taskLine.test(l));
+    insertNote(lines.map(l=>remove?l.slice(l.indexOf('] ')+2):taskLine.test(l)?l:'- [ ] '+l).join('\n'),from,until);
+    return
+  }
+  if(action==='table'){insertNote((end?'\n':'')+'| Voce | Valore |\n| | |\n',end,end);return}
+  const marker=action==='bold'?'**':'==',sample=text||'testo';
+  insertNote(marker+sample+marker,start,end);
+  if(!text)ta.setSelectionRange(start+2,start+2+sample.length)
+});
 function noteHTML(t){
+  if(enabled('notes')&&String(t||'').trim())return richNote(String(t).replace(/\r\n?/g,'\n'));
   t=String(t||'').replace(/^\s*\n/,'');
   if(!t.trim())return '<span class="nv-empty">Nessun testo</span>';
   const k=t.indexOf('\n'),first=k<0?t:t.slice(0,k),rest=k<0?'':t.slice(k+1).replace(/\s+$/,'');
@@ -2180,7 +3077,7 @@ function openNote(id){
   if(nSession){if(nId!==id)toast('Chiudi la nota corrente prima di aprirne un’altra');return}
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
-  rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
+  noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
   $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false){
@@ -2207,8 +3104,15 @@ async function saveNote1(session,attach){
       }
       if(!changed&&!n.rem?.solo)return true;
       const up={...n,body,updatedAt:Date.now()};
+      // Un punto di ripristino per sessione e poi ogni cinque minuti di modifiche.
+      const snapshot=changed&&enabled('history')&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
+      if(snapshot){
+        const prev={body:session.base,at:n.updatedAt||n.addedAt||up.updatedAt};
+        up.history=[prev,...versions(n)].slice(0,20)
+      }
       if(n.rem?.solo){up.rem={...n.rem};delete up.rem.solo}
       await put('items',up);items.set(up.id,up);
+      if(snapshot)session.snapshotAt=up.updatedAt;
     }
     session.base=body;return true
   }catch(e){
@@ -2248,9 +3152,72 @@ $('#nShare').addEventListener('click',async()=>{const t=$('#nbody').value;
   if(!t.trim())return;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copiata')}catch(e){}}});
 /* ---------- ricerca ---------- */
 let searchLimit=40,searchScroll=0;
+let filters={};
+function documentLabel(i){return enabled('recognition')&&window.documentCategory?.(i)||''}
+function matchesFilters(i){
+  const f=filters;
+  if(f.kind&&f.kind!==i.kind)return false;
+  if(f.category&&documentLabel(i)!==f.category)return false;
+  if(f.scope&&!!i.archived!==(f.scope==='archived'))return false;
+  if(f.folder){
+    const folder=FOLDERS.get(f.folder);
+    if(f.folder==='*' ? folderOf(i) : !folder||folder.del||!inFolder(i,f.folder))return false
+  }
+  if(f.fav&&!i.fav)return false;
+  if(f.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
+  return inRange(i,f.range)
+}
+function updateFilterBar(){
+  const n=Object.keys(filters).length;
+  $('#searchTools').hidden=!enabled('search');
+  $('#toggleFilters').textContent=$('#filterForm').hidden?('Filtri'+(n?' · '+n:'')):'Annulla';
+  $('#toggleFilters').setAttribute('aria-expanded',!$('#filterForm').hidden);
+  $('#clearFilters').hidden=!n&&$('#filterForm').hidden
+}
+function closeFilters(){
+  $('#filterForm').hidden=true;$('#sres').hidden=false;updateFilterBar()
+}
+function applyFilters(value){
+  filters=value;closeFilters();searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0
+}
+function prepareFilters(){
+  if(!enabled('search'))filters={};
+  if(!enabled('recognition'))delete filters.category;
+  if(filters.folder&&filters.folder!=='*'&&!fList().some(f=>f.id===filters.folder))delete filters.folder;
+  closeFilters()
+}
+window.addEventListener('featureschange',()=>{
+  prepareFilters();if(!$('#search').hidden)runSearch()
+});
+$('#toggleFilters').onclick=()=>{
+  if(!$('#filterForm').hidden){closeFilters();return}
+  $('#sq').blur();$('#search .ss').classList.add('full');
+  $('#searchFolder').innerHTML='<option value="">Tutte</option><option value="*">Senza cartella</option>'+fList().map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+(f.smart?' · Smart':'')+'</option>').join('');
+  const categories=enabled('recognition')?[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort():[];
+  $('#categoryField').hidden=!categories.length;
+  $('#searchCategory').innerHTML='<option value="">Tutte</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join('');
+  for(const k of ['Kind','Scope','Category','Folder'])$('#search'+k).value=filters[k.toLowerCase()]||'';
+  $('#searchFav').checked=!!filters.fav;$('#searchRem').checked=!!filters.rem;
+  setRange('search',filters.range);
+  $('#filterForm').hidden=false;$('#filterForm').scrollTop=0;$('#sres').hidden=true;updateFilterBar()
+};
+$('#filterForm').onsubmit=e=>{
+  e.preventDefault();
+  const range=readRange('search');if(range===false)return;
+  const f={};if(range)f.range=range;
+  for(const k of ['Kind','Scope','Category','Folder']){
+    const v=$('#search'+k).value;if(v)f[k.toLowerCase()]=v
+  }
+  if($('#searchFav').checked)f.fav=true;
+  if($('#searchRem').checked)f.rem=true;
+  applyFilters(f)
+};
+$('#clearFilters').onclick=()=>applyFilters({});
+$('#sq').addEventListener('focus',closeFilters);
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
-  const resume=!!q.value.trim();
+  prepareFilters();
+  const resume=!!q.value.trim()||!!Object.keys(filters).length;
   ss.classList.toggle('full',resume);
   showOv(el);
   runSearch();
@@ -2281,11 +3248,12 @@ $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
 function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
-  const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const all=liveItems();let res,label;
-  if(!tk.length){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
-  else{res=all.filter(i=>{const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
+  const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
+  const all=filtered?liveItems().filter(matchesFilters):liveItems();let res,label;
+  if(!tk.length&&!filtered){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
+  else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
-  $('#sres').innerHTML=(res.length||tk.length?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
+  $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
   if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
 }
 
@@ -2709,7 +3677,7 @@ const skey=()=>filter.startsWith('f:')?'every':filter;
 const backView=()=>filter.startsWith('f:')&&PREVF==='folders'?'folders':'all';
 function smartHeader(f,list){
   const s=f.smart,rem=list.filter(i=>i.rem?.at&&!i.rem.done&&!i.rem.arch).sort((a,b)=>a.rem.at-b.rem.at);
-  const rules=[s.query,({file:'File',media:'Foto e video',pdf:'PDF',note:'Note'})[s.type],s.rem?'Promemoria attivi':''].filter(Boolean);
+  const rules=[s.query,({file:'File',media:'Foto e video',pdf:'PDF',note:'Note'})[s.type],s.rem?'Promemoria attivi':'',rangeCaption(s.range)].filter(Boolean);
   return folhead(f.id,list.length)+(s.info?'<p class="smart-info">'+esc(s.info)+'</p>':'')
     +'<p class="smart-info">'+(rules.length?'Regole · '+esc(rules.join(' · ')):'Collegamenti manuali')+'</p>'
     +'<button class="allbtn" data-links="'+esc(f.id)+'">Gestisci collegamenti'+chev()+'</button>'
@@ -2779,6 +3747,9 @@ function fDialog(o){
     $('#fdlg .dlg-c').scrollTop=0;
     mode.hidden=move||!!o.del||!!o.classicOnly;
     $('#smartInfo').value=o.smart?.info||'';$('#smartQuery').value=o.smart?.query||'';
+    $('#smartAdvanced').hidden=!enabled('smartRules');
+    $('#smartAdvanced').open=!!o.smart?.range;
+    setRange('smart',o.smart?.range);
     $('#smartType').value=o.smart?.type||'';$('#smartRem').checked=!!o.smart?.rem;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
@@ -2808,7 +3779,10 @@ function fDialog(o){
     else setTimeout(()=>{if(fDialog.cur===done){inp.focus();if(!o.name)inp.select()}},70);
     const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
-    const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,rem:$('#smartRem').checked})}:{})})};
+    const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
+      const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
+      if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
+      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,rem:$('#smartRem').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
@@ -2935,7 +3909,8 @@ function cRender(){
   +UI.home.order.map((k,n,a)=>{
     const label=HOME_LABELS[k];
     return '<div class="cr inl dord">'+grip('home',k,label,n,a)+'<label class="dl" for="home-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
-  }).join('')+'</div><p class="fn">Raccolta conserva file e appunti da sistemare. Disattivarla nasconde la sezione e mantiene i contenuti. Riprendi ricorda le ultime 8 aperture su questo dispositivo e cancella la cronologia quando lo disattivi.</p>'
+  }).join('')+'</div><p class="fn">Raccolta conserva file e appunti da sistemare. Disattivarla nasconde la sezione e mantiene i contenuti. Riprendi ricorda le ultime aperture su questo dispositivo e cancella la cronologia quando lo disattivi.</p>'
+  +limitControls()
   +'<h3 class="cgt">Riquadri</h3><div class="cgrp">'
   +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
   +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
@@ -2948,6 +3923,7 @@ function cRender(){
   cDots();cSelSync();b.scrollTop=y;
 }
 function cApply(k){
+  featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(['inbox','loose'].includes(filter)&&!UI.home[filter]){filter='all';if(SEL.on)endSel()}
   uiSave();uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
@@ -3036,6 +4012,12 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
   })
 }
 window.addEventListener('blur',()=>finishOrder(false));
+orderBody.addEventListener('change',e=>{
+  const key=e.target.dataset.count;if(!HOME_LIMITS.includes(key))return;
+  if(e.target.value)UI.limits[key]=Number(e.target.value);else delete UI.limits[key];
+  if(key==='resume'&&UI.home.resume)try{localStorage.setItem(resumeKey,JSON.stringify(recentIds()))}catch{}
+  uiSave();render()
+});
 orderBody.addEventListener('keydown',e=>{
   const handle=e.target.closest('.grip');if(!handle||dragOrder)return;
   const order=UI[handle.dataset.order].order,i=order.indexOf(handle.dataset.key);
@@ -3048,6 +4030,7 @@ $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)retur
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
 const EDGE=32;let SB=null;
 function backTarget(){
+  if(document.querySelector('dialog[open]'))return null;
   if(!$('#dlg').hidden||!$('#rdlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
@@ -3156,8 +4139,442 @@ function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
 sqInit(sqFind(document.body));
 
-document.addEventListener('keydown',e=>{if($('#linksDlg').open||e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
+/* Stato dell’archivio. Le scansioni leggono i dati senza modificare IndexedDB. */
+const healthDialog=$('#healthDialog'),duplicatePrompt=$('#duplicatePrompt');
+const healthPiece=1024*1024;
+const healthSize=n=>n<1024?n+' B':fmtSize(n);
+const healthPlace=i=>i.trashedAt?'Cestino':i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
+const healthRow=(label,value,detail='',color='')=>'<div class="row">'+(color?'<i class="healthDot" style="background:'+color+'"></i>':'')+'<span class="rt"><b>'+esc(label)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><strong>'+esc(value)+'</strong></div>';
+const healthFile=i=>'<button class="row" data-health-file="'+esc(i.id)+'"><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(healthPlace(i))+'</small></span><strong>'+healthSize(Number(i.size)||0)+'</strong>'+chev()+'</button>';
+const healthMsg=text=>'<p class="healthReport">'+esc(text)+'</p>';
+async function equalFiles(a,b,active=()=>true){
+  if(!(a instanceof Blob&&b instanceof Blob)||a.size!==b.size)return false;
+  for(let offset=0;offset<a.size;offset+=healthPiece){
+    if(!active())return false;
+    const [x,y]=await Promise.all([a,b].map(async blob=>new Uint8Array(await blob.slice(offset,offset+healthPiece).arrayBuffer())));
+    if(x.length!==y.length)return false;
+    for(let i=0;i<x.length;i++)if(x[i]!==y[i])return false
+  }
+  return true
 }
+async function skipDuplicate(file){
+  for(const it of items.values()){
+    if(!live(it)||it.kind==='note'||Number(it.size)!==file.size)continue;
+    if(!await equalFiles(file,await get('blobs',it.id)))continue;
+    if(duplicatePrompt.open)return false;
+    $('#duplicateSummary').textContent='«'+file.name+'» è identico a «'+it.name+'» in '+healthPlace(it)+'. Vuoi aggiungere un’altra copia?';
+    duplicatePrompt.returnValue='skip';
+    duplicatePrompt.showModal();
+    await new Promise(resolve=>duplicatePrompt.addEventListener('close',resolve,{once:true}));
+    return duplicatePrompt.returnValue!=='keep'
+  }
+  return false
+}
+let healthRun=0;
+function healthActive(run){return healthRun===run&&healthDialog.open}
+function healthShow(){
+  ++healthRun;
+  $('#healthStorage').hidden=!enabled('storage');
+  $('#healthDuplicates').hidden=!enabled('duplicates');
+  $('#healthIntegrity').hidden=!enabled('integrity');
+  for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
+  healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  if(!healthDialog.open)healthDialog.showModal();
+  healthDialog.querySelector('.sh-b').scrollTop=0;
+  if(enabled('storage'))healthStorage(healthRun);
+}
+$('#openHealth').addEventListener('click',healthShow);
+$('#healthClose').onclick=()=>healthDialog.close();
+healthDialog.addEventListener('close',()=>{++healthRun;$('#healthZip').value=''});
+window.addEventListener('featureschange',()=>{if(healthDialog.open)healthDialog.close()});
+for(const dlg of [duplicatePrompt,healthDialog]){
+  dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
+  dlg.addEventListener('click',e=>e.stopPropagation())
+}
+healthDialog.addEventListener('click',e=>{
+  const b=e.target.closest('[data-health-file]');if(!b)return;
+  const id=b.dataset.healthFile;
+  healthDialog.close();closeSheet($('#settings'));
+  if(items.has(id))openViewer(id,[id]);else toast('Riapri Archivio per aggiornare i dati')
+});
+async function healthStorage(run){
+  const sections=[['Foto','#8883ff'],['Video','#4cb9fa'],['Documenti','#f6ad56'],['Note','#ff7165'],['Cestino','#86868b']];
+  const sizes=sections.map(()=>0),files=[];
+  for(const i of items.values()){
+    const k=!live(i)?4:i.kind==='note'?3:i.kind==='image'?0:i.kind==='video'?1:2;
+    const size=i.kind==='note'?new Blob([i.body||'']).size:Math.max(0,Number(i.size)||0);
+    sizes[k]+=size;
+    if(k<3)files.push(i)
+  }
+  const total=sizes.reduce((a,b)=>a+b,0);
+  files.sort((a,b)=>b.size-a.size);
+  $('#healthStorage').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
+    +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
+    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>'
+    +(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
+  try{
+    const {usage,quota}=await navigator.storage.estimate();
+    if(healthActive(run)&&Number.isFinite(usage)&&Number.isFinite(quota)){
+      $('#healthQuota').innerHTML='<div class="grp">'+healthRow('Spazio usato dal sito',healthSize(usage))+healthRow('Quota residua stimata',healthSize(Math.max(0,quota-usage)))+'</div>'
+    }
+  }catch(e){/* Safari può non rendere disponibile la quota. */}
+}
+async function healthTask(button,report,work){
+  const run=healthRun,current=()=>healthActive(run);
+  button.disabled=true;report.innerHTML=healthMsg('Verifica in corso…');
+  try{
+    const result=await work(current,msg=>{if(current())report.innerHTML=healthMsg(msg)});
+    if(current())report.innerHTML=result
+  }catch(e){
+    if(current())report.innerHTML=healthMsg(e.message==='zip'?'Libreria ZIP non disponibile. Riprova con una connessione.':'Verifica interrotta. Controlla che i dati siano leggibili e riprova.')
+  }finally{if(current())button.disabled=false}
+}
+async function scanDuplicates(active,progress){
+  const sizes=new Map(),groups=[];let checked=0,unreadable=0;
+  for(const i of await backupSnapshot()){
+    if(i.kind==='note')continue;
+    const size=Number(i.size);
+    if(!sizes.has(size))sizes.set(size,[]);
+    sizes.get(size).push(i)
+  }
+  const candidates=[...sizes.values()].filter(g=>g.length>1);
+  const total=candidates.reduce((n,g)=>n+g.length,0);
+  for(const bucket of candidates){
+    const matches=new Map();
+    for(const i of bucket){
+      if(!active())return;
+      progress('Confronto '+(++checked)+' di '+total);
+      try{
+        const blob=await get('blobs',i.id);
+        if(!fitsBlob(blob,i)){unreadable++;continue}
+        // Il campione riduce i confronti. Ogni corrispondenza richiede tutti i byte identici.
+        const first=await blob.slice(0,65536).arrayBuffer();
+        const key=crypto.subtle?new Uint8Array(await crypto.subtle.digest('SHA-256',first)).join('.'):'';
+        if(!matches.has(key))matches.set(key,[]);
+        const pending=matches.get(key);let found=false;
+        for(const group of pending){
+          if(!active())return;
+          if(await equalFiles(blob,await get('blobs',group[0].id),active)){
+            if(group.length===1)groups.push(group);
+            group.push(i);found=true;break
+          }
+        }
+        if(!found)pending.push([i])
+      }catch(e){unreadable++}
+    }
+  }
+  const extra=groups.reduce((n,g)=>n+(g.length-1)*g[0].size,0);
+  return healthMsg((groups.length?'Gruppi di copie identiche · '+groups.length+' · Copie aggiuntive '+healthSize(extra):'Nessuna copia identica trovata.')+(unreadable?' · File non verificati '+unreadable:''))
+    +groups.map(g=>'<div class="grp">'+g.map(healthFile).join('')+'</div>').join('')
+}
+async function scanIntegrity(active,progress){
+  const entries=await tx('items','readonly',s=>s.getAll()),records=new Map(entries.map(i=>[i.id,i]));
+  const issues=[];let checked=0;
+  for(const i of entries){
+    if(!active())return;
+    progress('Controllo '+(++checked)+' di '+entries.length);
+    const issue=msg=>issues.push(healthRow(itemTitle(i)||i.id,'',msg));
+    if(i.note&&records.get(i.note)?.kind!=='note')issue('Nota di origine mancante');
+    if(i.kind==='note'){if(typeof i.body!=='string')issue('Testo non valido');continue}
+    try{
+      const data=await get('blobs',i.id);
+      if(!data){issue('File mancante');continue}
+      if(!fitsBlob(data,i)){issue('Dimensione incoerente');continue}
+      for(let pos=0;pos<data.size;pos+=healthPiece){
+        if(!active())return;
+        const part=data.slice(pos,pos+healthPiece);
+        if((await part.arrayBuffer()).byteLength!==part.size)throw Error()
+      }
+    }catch(e){issue('File illeggibile')}
+  }
+  for(const store of ['blobs','thumbs']){
+    const keys=await tx(store,'readonly',s=>s.getAllKeys());
+    const orphan=keys.filter(k=>!String(k).startsWith('__c:')&&!records.has(k));
+    if(orphan.length)issues.push(healthRow(store==='blobs'?'File senza voce':'Anteprime senza voce',orphan.length))
+  }
+  return healthMsg(checked+' elementi controllati · '+(issues.length?'Anomalie rilevate':'Nessuna anomalia rilevata'))+(issues.length?'<div class="grp">'+issues.join('')+'</div>':'')
+}
+async function verifyBackup(file,active,progress){
+  const Zip=await jszip();
+  try{
+    const zip=await Zip.loadAsync(file,{checkCRC32:true});
+    const manifest=zip.file('_archivio/archivio.json')||zip.file('archivio.json');
+    if(!manifest)return healthMsg('Indice di Archivio mancante.');
+    const m=JSON.parse(await manifest.async('string'));
+    if(!Array.isArray(m.items)||m.delta||m.v!==2||!Array.isArray(m.all))return healthMsg('Seleziona un backup ZIP completo di Archivio v2.');
+    const ids=new Map(m.items.map(i=>[i.id,i]));
+    if(ids.size!==m.items.length||m.all.length!==ids.size||new Set(m.all).size!==ids.size||m.all.some(id=>!ids.has(id)))return healthMsg('Backup incompleto o indice incoerente.');
+    let n=0;
+    for(const i of m.items){
+      if(!active())return;
+      progress('Verifica '+(++n)+' di '+m.items.length);
+      if(typeof i.id!=='string'||!/^[\w-]{1,80}$/.test(i.id)||!['image','video','pdf','text','doc','note'].includes(i.kind)||i.note&&ids.get(i.note)?.kind!=='note')throw Error();
+      if(i.kind==='note'&&typeof i.body!=='string')throw Error();
+      const entry=(i.zipPath&&zip.file(i.zipPath))||zip.file('files/'+i.id);
+      if(i.kind==='note'&&!i.zipPath)continue;
+      if(!entry)throw Error();
+      if(i.kind==='note'){if(await entry.async('string')!==i.body)throw Error()}
+      else if(i.size==null||(await entry.async('uint8array')).length!==Number(i.size))throw Error()
+    }
+    return healthMsg('Backup verificato · '+n+' elementi. Indice, dimensioni e CRC coerenti.')
+  }catch(e){return healthMsg('Verifica non riuscita. ZIP illeggibile, incompleto o danneggiato.')}
+}
+$('#findDuplicates').onclick=e=>healthTask(e.currentTarget,$('#duplicateReport'),scanDuplicates);
+$('#checkIntegrity').onclick=e=>healthTask(e.currentTarget,$('#integrityReport'),scanIntegrity);
+$('#chooseBackup').onclick=()=>$('#healthZip').click();
+$('#healthZip').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  healthTask($('#chooseBackup'),$('#backupReport'),(active,progress)=>verifyBackup(file,active,progress))
+};
+
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
+}
+</script>
+<style>
+#vaultDlg{width:min(94vw,440px);max-height:85dvh;margin:auto;padding:20px;border:1px solid #ffffff14;border-radius:28px;background:#151517;color:#fff;overscroll-behavior:contain}
+#vaultDlg::backdrop{background:#000b;backdrop-filter:blur(8px)}
+#vaultDlg header,#vaultDlg .vline{display:flex;align-items:center;gap:8px}
+#vaultDlg h2{flex:1;font-size:21px;margin:0}
+#vaultDlg p{color:#bbb;font-size:14px;line-height:1.45;margin:12px 0}
+#vaultDlg button{min-height:44px;background:#ffffff14;border:0;border-radius:22px;padding:8px 14px;color:#fff;font-size:15px}
+#vaultDlg button:disabled{opacity:.5}
+#vaultDlg .vmain{background:var(--folder-c,#75e5ce);color:#070707;font-weight:600}
+#vaultDlg .vwide{display:block;width:100%;margin:10px 0}
+#vaultDlg .vline{border-top:1px solid #ffffff1a;padding:6px 0}
+#vaultDlg .vname{flex:1;min-width:0;background:none;text-align:left;overflow-wrap:anywhere;padding-inline:0}
+#vaultDlg .vline .vdel{color:#ff8984}
+#vaultDlg .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+#vaultDlg .rmsg{margin-top:8px}
+#vaultDlg textarea{height:130px;padding-block:10px;resize:vertical;user-select:text}
+#vaultDlg pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;user-select:text;-webkit-user-select:text}
+#vaultDlg img{width:100%;max-height:45vh;object-fit:contain}
+#vaultDlg #vaultStatus{color:#b4eddf;overflow-wrap:anywhere}
+</style>
+<dialog id="vaultDlg" aria-labelledby="vaultTitle">
+  <header><h2 id="vaultTitle">Cassaforte</h2><button id="vaultClose">Chiudi</button></header>
+  <p id="vaultStatus" role="status"></p>
+  <div id="vaultBody"></div>
+  <p>La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.</p>
+</dialog>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id);
+const dlg=el('vaultDlg'),body=el('vaultBody'),status=el('vaultStatus');
+const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
+const magic=encoder.encode('AV01'),limit=32*1024*1024;
+const random=n=>crypto.getRandomValues(new Uint8Array(n));
+const message=text=>{status.textContent=text};
+let generation=0,session=null,timer,preview,transaction;
+
+function clearPreview(){
+  if(preview)URL.revokeObjectURL(preview);
+  preview=null
+}
+function lock(){
+  generation++;clearTimeout(timer);
+  if(transaction)try{transaction.abort()}catch{}
+  session=null;clearPreview();body.replaceChildren();message('');
+  if(dlg.open)dlg.close()
+}
+function resetTimer(){
+  clearTimeout(timer);
+  if(dlg.open)timer=setTimeout(lock,120000)
+}
+el('vaultClose').onclick=lock;
+dlg.oncancel=e=>{e.preventDefault();lock()};
+dlg.addEventListener('keydown',e=>{e.stopPropagation();resetTimer()});
+for(const event of ['pointerdown','input','scroll'])dlg.addEventListener(event,resetTimer,true);
+window.addEventListener('pagehide',lock);
+window.addEventListener('featureschange',()=>{if(!window.enabled('vault'))lock()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
+window.addEventListener('drop',e=>{if(dlg.open){e.preventDefault();e.stopImmediatePropagation()}},true);
+
+function check(token){
+  if(generation!==token||!dlg.open)throw new Error('Cassaforte bloccata')
+}
+function fail(text){throw new Error(text)}
+async function run(action){
+  if(body.inert)return;
+  const token=generation;
+  body.inert=true;message('Operazione in corso…');
+  try{await action(token)}
+  catch(e){
+    if(generation===token)message(e instanceof DOMException?'Operazione interrotta. Verifica spazio e disponibilità del browser.':e.message)
+  }finally{if(generation===token)body.inert=false}
+}
+
+// La transazione rifiuta scritture basate su una versione obsoleta aperta in un'altra scheda.
+function storage(token,next){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('archivio-cassaforte',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('sealed');
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      if(token!==generation){db.close();reject(new Error('Bloccata'));return}
+      const tx=transaction=db.transaction('sealed',next?'readwrite':'readonly');
+      const store=tx.objectStore('sealed'),read=store.get('data');
+      let conflict=false;
+      read.onsuccess=()=>{
+        if(!next)return;
+        if((read.result?.revision??null)!==(session?.revision??null)){conflict=true;tx.abort();return}
+        store.put(next,'data')
+      };
+      tx.oncomplete=tx.onabort=event=>{
+        db.close();if(transaction===tx)transaction=null;
+        if(event.type==='complete')resolve(read.result);
+        else reject(conflict?new Error('Modifica in un’altra finestra. Chiudi e riapri la cassaforte.'):tx.error)
+      }
+    }
+  })
+}
+async function derive(password,salt){
+  const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt},key,
+    {name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+// AV01 | sale (16) | IV (12) | AES-GCM di [lunghezza indice, indice JSON, dati].
+async function seal(token,key,salt,rows){
+  check(token);
+  const index=encoder.encode(JSON.stringify(rows.map(r=>[r.name,r.type,r.bytes.length])));
+  const size=4+index.length+rows.reduce((n,r)=>n+r.bytes.length,0);
+  if(size>limit||rows.length>1000)fail('Limite della cassaforte superato (32 MiB o 1.000 elementi).');
+  const data=new Uint8Array(size);
+  new DataView(data.buffer).setUint32(0,index.length);
+  data.set(index,4);
+  let offset=4+index.length;
+  for(const row of rows){data.set(row.bytes,offset);offset+=row.bytes.length}
+  const iv=random(12);
+  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:magic},key,data);
+  const blob=new Blob([magic,salt,iv,cipher],{type:'application/octet-stream'});
+  const revision=Array.from(iv).join('-');
+  check(token);await storage(token,{revision,blob});check(token);
+  session={key,salt,rows,revision,blob};render()
+}
+async function decrypt(blob,password){
+  if(!blob||blob.size>limit+48||blob.size<54)fail('Formato della copia non valido.');
+  const raw=new Uint8Array(await blob.arrayBuffer());
+  if(!magic.every((b,i)=>raw[i]===b))fail('Scegli una copia .avlt della cassaforte.');
+  const salt=raw.slice(4,20),iv=raw.slice(20,32),key=await derive(password,salt);
+  try{
+    const buffer=await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:magic},key,raw.subarray(32));
+    let offset=4+new DataView(buffer).getUint32(0);
+    const index=JSON.parse(decoder.decode(new Uint8Array(buffer,4,offset-4)));
+    if(!Array.isArray(index)||index.length>1000)throw Error();
+    const rows=index.map(([name,type,size])=>{
+      if(typeof name!=='string'||!['file','note'].includes(type)||!Number.isSafeInteger(size)||size<0)throw Error();
+      const bytes=new Uint8Array(buffer,offset,size);offset+=size;
+      if(type==='note')decoder.decode(bytes);
+      return {name,type,bytes}
+    });
+    if(offset!==buffer.byteLength)throw Error();
+    return {salt,key,rows}
+  }catch{fail('Password errata o copia danneggiata.')}
+}
+function download(blob,name){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function screen(html){
+  clearPreview();message('');body.innerHTML=html;dlg.scrollTop=0;resetTimer()
+}
+function credentials(existing,backup){
+  const create=!existing&&!backup;
+  const label=create?'Crea cassaforte':backup?'Ripristina copia':'Sblocca';
+  screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?'Password di almeno 12 caratteri':'Password')+'">'+
+    (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
+    '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
+    (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file" accept=".avlt"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
+    '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività.</p>');
+  if(backup)el('vaultBack').onclick=()=>credentials(null);
+  if(create){
+    el('vaultImport').onclick=()=>el('vaultRestore').click();
+    el('vaultRestore').onchange=e=>{const file=e.target.files[0];if(file)credentials(null,file)}
+  }
+  el('vaultForm').onsubmit=e=>{
+    e.preventDefault();
+    const password=el('vaultPass').value;
+    if(create&&(password.trim().length<12||password!==el('vaultConfirm').value)){
+      message('Inserisci due password uguali di almeno 12 caratteri.');return
+    }
+    e.target.reset();
+    run(async token=>{
+      if(create){
+        const salt=random(16);
+        await seal(token,await derive(password,salt),salt,[]);return
+      }
+      const data=await decrypt(backup||existing.blob,password);check(token);
+      if(backup){await seal(token,data.key,data.salt,data.rows);return}
+      session={...existing,...data};render()
+    })
+  }
+}
+function display(row){
+  screen('<button id="vaultBack">Indietro</button><h3></h3><div id="vaultContent"></div>');
+  el('vaultBack').onclick=render;body.querySelector('h3').textContent=row.name;
+  const target=el('vaultContent');
+  if(row.type==='note'){
+    const text=document.createElement('pre');text.textContent=decoder.decode(row.bytes);target.append(text);return
+  }
+  const blob=new Blob([row.bytes],{type:'application/octet-stream'});
+  if(/\.(jpe?g|png|gif|webp)$/i.test(row.name)){
+    const image=document.createElement('img');image.alt=row.name;
+    image.src=preview=URL.createObjectURL(blob);target.append(image)
+  }
+  target.insertAdjacentHTML('beforeend','<p>La copia scaricata sarà leggibile fuori dalla cassaforte.</p><button class="vwide" id="vaultDownload">Scarica copia in chiaro</button>');
+  el('vaultDownload').onclick=()=>download(blob,row.name)
+}
+function render(){
+  const {rows,key,salt,blob}=session;
+  screen('<div class="vgrid"><button id="vaultNote">Nuova nota</button><button id="vaultAdd">Aggiungi file</button></div>'+
+    '<input id="vaultFiles" hidden type="file" multiple><div id="vaultList"></div>'+
+    '<p>Gli originali restano sul dispositivo. Limite totale di 32 MiB. Il ripristino è disponibile su un dispositivo senza cassaforte.</p>'+
+    '<button id="vaultExport" class="vwide vmain">Esporta copia cifrata</button>');
+  const list=el('vaultList');
+  if(!rows.length)list.textContent='Cassaforte vuota';
+  rows.forEach((row,i)=>{
+    const line=document.createElement('div');line.className='vline';
+    line.innerHTML='<button class="vname"></button><button class="vdel">Elimina</button>';
+    line.firstChild.textContent=row.name;line.firstChild.onclick=()=>display(row);
+    line.lastChild.onclick=()=>{
+      if(confirm('Eliminare definitivamente «'+row.name+'» dalla cassaforte?'))
+        run(token=>seal(token,key,salt,rows.filter((_,index)=>index!==i)))
+    };
+    list.append(line)
+  });
+  el('vaultNote').onclick=()=>{
+    screen('<textarea class="rmsg" spellcheck="false" autocorrect="off" autocomplete="off" id="vaultText" aria-label="Nota privata" placeholder="Nota privata"></textarea><div class="vgrid"><button id="vaultBack">Annulla</button><button id="vaultSave" class="vmain">Salva</button></div>');
+    el('vaultText').focus();el('vaultBack').onclick=render;
+    el('vaultSave').onclick=()=>{
+      const text=el('vaultText').value;
+      if(!text.trim()){message('Scrivi la nota prima di salvarla.');return}
+      run(token=>seal(token,key,salt,[...rows,{name:text.trim().split('\n')[0].slice(0,60),type:'note',bytes:encoder.encode(text)}]))
+    }
+  };
+  el('vaultAdd').onclick=()=>el('vaultFiles').click();
+  el('vaultFiles').onchange=e=>{
+    const files=[...e.target.files];e.target.value='';if(!files.length)return;
+    run(async token=>{
+      if(rows.length+files.length>1000||files.reduce((n,f)=>n+f.size,blob.size-48)>limit)fail('Spazio insufficiente nella cassaforte.');
+      const next=[...rows];
+      for(const file of files){check(token);next.push({name:file.name,type:'file',bytes:new Uint8Array(await file.arrayBuffer())})}
+      await seal(token,key,salt,next)
+    })
+  };
+  el('vaultExport').onclick=()=>download(blob,'Cassaforte-'+new Date().toISOString().slice(0,10)+'.avlt')
+}
+el('openVault')?.addEventListener('click',()=>{
+  if(!window.enabled('vault')||dlg.open)return;
+  dlg.showModal();resetTimer();body.inert=false;
+  if(!window.crypto?.subtle||!window.indexedDB){message('Servono HTTPS e memoria locale disponibile.');return}
+  run(async token=>{
+    const record=await storage(token);check(token);
+    credentials(record)
+  })
+})
+})();
 </script>
 </body>
 </html>

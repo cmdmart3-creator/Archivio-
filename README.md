@@ -16,3 +16,17 @@ Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla ch
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium e JSZip 3.10.1 installati. La variabile `JSZIP_PATH` indica il file locale jszip.min.js. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+
+## Funzionalità facoltative dalla v78
+
+In **Impostazioni → Funzionalità** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Personalizzazione → Elementi per sezione** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
+
+- Per iPhone attiva **Raccolta** e **Condividi con Archivio**. Segui la guida in Impostazioni per creare un comando nel menu Condividi di iOS. I link e i testi brevi si possono passare a Safari con il frammento `#raccolta=` seguito dal testo codificato per URL. Conferma prima di salvare. Evita questo metodo per contenuti riservati. Safari e l’app installata possono avere archivi separati. Per l’app installata usa gli appunti e **Raccolta → Incolla**. Per altri file usa il selettore di File.
+- **Documenti e scadenze** applica regole locali al testo disponibile. Le date proposte richiedono conferma. Per le immagini serve **Testo nelle foto**. Le ricorrenze avanzano quando completi il promemoria. L’esportazione verso app esterne riguarda la singola data.
+- I filtri di ricerca e le regole Smart combinano criteri di data e dimensione. Le regole già salvate continuano a funzionare anche con i controlli avanzati nascosti.
+- Le note possono contenere checklist, modelli, tabelle, formattazione e registrazioni fino a cinque minuti. Per registrare serve il permesso del microfono. La cronologia conserva fino a 20 versioni del testo. Le versioni salvate restano nei backup ordinari anche se disattivi la funzione.
+- Nel visualizzatore PDF puoi produrre copie, estrarre, riordinare, dividere, unire e ruotare pagine e aggiungere una firma disegnata. Le copie possono perdere firme digitali, segnalibri e moduli. I PDF protetti da password sono esclusi. La libreria pdf-lib è inclusa con licenza MIT nella cartella vendor.
+- **Controlli e spazio** confronta i duplicati, elenca i file più grandi e verifica contenuti e backup ZIP completi. Nessuna cancellazione automatica. Le verifiche ZIP non coprono i backup incrementali Telegram o quelli della cassaforte.
+- La **Cassaforte privata** conserva note e copie di file cifrate in un archivio separato. Gli originali esterni rimangono al loro posto. Limiti complessivi di 32 MiB e 1.000 elementi. Esporta la copia cifrata dedicata `.avlt` e custodisci la password. Lo ZIP ordinario e il backup Telegram non includono la cassaforte. Importa la copia su un dispositivo senza cassaforte. Non esiste un recupero password.
+
+Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.

@@ -1,0 +1,59 @@
+"""Attivazione congiunta, condivisione e limiti della Home."""
+import os
+from playwright.sync_api import sync_playwright
+from regression import URL, ready, serve, items, click
+
+
+def check_features(page):
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.goto(URL)
+    ready(page)
+    click(page, '#bSet')
+    page.click('#bFeatures')
+    assert page.locator('#feature-sharing').is_disabled()
+    for control in page.locator('[data-feature]').all():
+        control.check()
+    assert page.evaluate("document.querySelector('#featuresList').scrollWidth<=document.querySelector('#featuresList').clientWidth")
+    click(page, '#featureDone')
+    for button in ['#openHealth', '#openRecognition', '#openVault', '#shareGuide']:
+        assert page.locator(button).is_visible()
+    click(page, '#shareGuide')
+    assert page.input_value('#shareUrl') == URL + '#raccolta'
+    page.reload()
+    ready(page)
+    page.evaluate("location.hash='raccolta'")
+    page.wait_for_selector('#sharePaste[open]')
+    page.fill('#shareText', 'https://example.org/a?b=1&c=2')
+    page.click('#pasteSave')
+    page.wait_for_selector('#list [data-note]')
+    assert items(page)[0]['inbox']
+    assert items(page)[0]['body'] == 'https://example.org/a?b=1&c=2'
+    page.evaluate("location.hash='raccolta='+encodeURIComponent('Città & foto #2')")
+    page.wait_for_selector('#sharePaste[open]')
+    assert page.input_value('#shareText') == 'Città & foto #2'
+    assert len(items(page)) == 1
+    assert '#' not in page.url
+    page.click('#pasteSave')
+    page.wait_for_function("document.querySelectorAll('#list [data-note]').length===2")
+    click(page, '#bHome')
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    page.click('.homeCounts summary')
+    page.select_option('select[data-count="recent"]', '1')
+    page.reload()
+    ready(page)
+    assert page.locator('#list [data-note]').count() == 1
+    assert len(items(page)) == 2
+    assert not errors, errors
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        page = browser.new_page(viewport={'width': 320, 'height': 650}, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(7000)
+        check_features(page)
+        print('check_features OK')
+        browser.close()
