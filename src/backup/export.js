@@ -135,6 +135,11 @@ function releaseBackup(b){
   const url=b.url,path=b.cachePath,token=b.diskToken;
   setTimeout(()=>{if(url)URL.revokeObjectURL(url);if(token)bkDiskDelete(token);else if(path&&typeof caches!=='undefined')caches.open(BK_CACHE).then(c=>c.delete(path)).catch(()=>{})},120000)
 }
+// Una copia completa conta come backup quando si tocca Scarica o si conclude Condividi.
+function bkMark(b){
+  if(b.bad.length)return;
+  LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));lastLabel();render()
+}
 function downloadBackup(b){
   const a=$('#bkFileDownload');
   // Offline il download nativo può non passare dal Service Worker.
@@ -144,7 +149,7 @@ function downloadBackup(b){
   a.download=b.name;
   a.click();
   b.status='Controlla lo ZIP in File → Download.';
-  bkUI();
+  bkUI();bkMark(b);
 }
 async function shareBackup(b,automatic){
   b.saving=true;const attempt=b.shareAttempt=(b.shareAttempt||0)+1;
@@ -160,7 +165,7 @@ async function shareBackup(b,automatic){
     b.status='Nel menu di iOS, scegli Salva in File.';
     bkUI();
     await pending;
-    if(current())b.status='Lo ZIP resta disponibile. Controlla la copia in File.';
+    if(current()){b.status='Lo ZIP resta disponibile. Controlla la copia in File.';bkMark(b)}
   }catch(e){
     if(current()){
       if(e?.name==='AbortError')b.status='Lo ZIP è ancora pronto.';

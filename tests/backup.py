@@ -37,10 +37,12 @@ def check_backup_edges(page):
     click(page, '#bExport')
     page.wait_for_selector('#bExport:has-text("Scarica backup")')
     assert page.locator('#bkGrp .row:visible:not(#bImport)').count() == 1
+    # Annullare Condividi non conta come backup; toccare Scarica sì.
+    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
     with page.expect_download() as downloaded:
         click(page, '#bExport')
     payload = downloaded.value.path().read_bytes()
-    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is None
+    assert page.evaluate("localStorage.getItem('archivio.lastBackup')") is not None
     page.evaluate("localStorage.clear()")
     page.reload()
     ready(page)

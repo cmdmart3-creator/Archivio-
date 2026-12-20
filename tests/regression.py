@@ -297,7 +297,8 @@ def check_smart(page):
     page.select_option('#smartType', 'note')
     click(page, '#fOk')
     page.wait_for_selector('[data-links]')
-    assert page.locator('#bAdd').get_attribute('aria-label') == 'Aggiungi file'
+    assert page.locator('#bAdd').get_attribute('aria-label') == 'Aggiungi'
+    assert page.locator('#bAdd').get_attribute('aria-haspopup') == 'dialog'
     assert page.locator('#list [data-note]').count() == 1
     assert not page.locator('#list [data-id]').count()
     click(page, '[data-links]')

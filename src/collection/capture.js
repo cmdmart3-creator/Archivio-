@@ -12,7 +12,6 @@ function receiveShared(){
   if(!UI.home.inbox||!enabled('sharing')){
     toast('Attiva Raccolta e Condividi con Archivio in Impostazioni → Funzionalità',null,6000);return
   }
-  if(busy()){toast('Chiudi la schermata aperta e ripeti la condivisione');return}
   let text='';
   if(fragment.startsWith('#raccolta=')){
     try{
@@ -20,6 +19,13 @@ function receiveShared(){
       text=decodeURIComponent(fragment.slice('#raccolta='.length))
     }catch{toast('Testo troppo lungo o non valido. Usa Incolla nella Raccolta.');return}
   }
+  deliverShared(text,0)
+}
+function deliverShared(text,tries){
+  // Una nota appena salvata può essere ancora in chiusura (salvataggio o animazione): attendi invece di rifiutare.
+  if((nSession?.closing||$('#note').classList.contains('closing'))&&tries<20){setTimeout(()=>deliverShared(text,tries+1),150);return}
+  if(!UI.home.inbox||!enabled('sharing'))return;
+  if(busy()){toast('Chiudi la schermata aperta e ripeti la condivisione');return}
   ARCH=TRASH=CAL=false;filter='all';goView('inbox');showPaste(text)
 }
 window.addEventListener('hashchange',()=>{if(db)receiveShared()});

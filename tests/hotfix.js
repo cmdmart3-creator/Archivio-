@@ -56,15 +56,26 @@ async function backup(){
   nav.userActivation.isActive=true;
   await ctx.saveBackup(true);assert.equal(shares,1);
   assert(status.textContent.includes('Controlla la copia in File'));
-  assert(!storage.has('archivio.lastBackup'));
+  // Condividi concluso: la copia completa aggiorna Ultimo backup.
+  assert.equal(storage.get('archivio.lastBackup'),'25');
+  storage.delete('archivio.lastBackup');
   nav.share=()=>Promise.reject({name:'AbortError'});
   await ctx.saveBackup();assert(run('!!BK'));assert.equal(button.textContent,'Salva in File');
   nav.share=()=>Promise.reject({name:'NotAllowedError'});
   await ctx.saveBackup(true);assert.equal(button.textContent,'Salva in File');
   await ctx.saveBackup();assert.equal(button.textContent,'Scarica backup');
-  await ctx.saveBackup();assert.equal(dl.href,'blob:zip');assert(run('!!BK'));
+  // Menu annullato o non aperto: nessun backup registrato.
   assert(!storage.has('archivio.lastBackup'));
+  await ctx.saveBackup();assert.equal(dl.href,'blob:zip');assert(run('!!BK'));
+  // Toccare Scarica registra il backup con l'ora della copia, senza tornare indietro.
+  assert.equal(storage.get('archivio.lastBackup'),'25');
+  storage.set('archivio.lastBackup','99');await ctx.saveBackup();assert.equal(storage.get('archivio.lastBackup'),'99');
+  storage.delete('archivio.lastBackup');
   prepare(['danneggiato']);assert.equal(button.textContent,'Salva copia parziale');
+  run('BK.useDownload=true');await ctx.saveBackup();assert.equal(dl.href,'blob:zip');
+  // Una copia parziale non conta come backup.
+  assert(!storage.has('archivio.lastBackup'));
+  prepare(['danneggiato']);
   run('bkRev++;bkUI()');assert.equal(button.textContent,'Crea backup');
   console.log('check_backup_save OK');
 
@@ -82,7 +93,7 @@ async function backup(){
   assert(run('!!BK'));
   await ctx.saveBackup();assert.equal(ctx.$('#bkFileDownload').href,data.localURL);
   await ctx.saveBackup();assert.equal(ctx.$('#bkFileDownload').href,run('BK.url'));
-  assert(!storage.has('archivio.lastBackup'));
+  assert.equal(storage.get('archivio.lastBackup'),String(data.at));
 
   // Verifica il Service Worker con Request/Response reali: mai accesso alla rete.
   const sw={self:{registration:{scope:'https://test.example/Archivio-/'},addEventListener(){}},

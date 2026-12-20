@@ -6,11 +6,11 @@ App personale per foto, video, documenti, note e promemoria. In Safari su iPhone
 - Copia una foto da un’altra app, poi in Archivio tocca **+ → Incolla dagli appunti**. Puoi importarla anche in una cartella aperta, senza attivare Raccolta. Autorizza Incolla su iOS se richiesto; il browser può convertire l’immagine e rimuovere i metadati.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
-- Per l’uso offline apri prima il sito online. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
+- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
 
 ## Copie e ripristino
 
-In Impostazioni prepara e poi salva un file ZIP **non cifrato**. Se modifichi l’archivio prima del salvataggio, rigenera la copia. Gli elementi nel cestino sono esclusi.
+In Impostazioni prepara e poi salva un file ZIP **non cifrato**. Se modifichi l’archivio prima del salvataggio, rigenera la copia. Gli elementi nel cestino sono esclusi. Dalla versione 97 **Ultimo backup** si aggiorna quando tocchi Scarica o completi Condividi con una copia completa; una copia parziale o un menu annullato non contano.
 
 Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla chat confermata. Conserva la password separatamente. Per ripristinare, seleziona tutte le parti dell’ultima copia completa e le successive copie incrementali. I frammenti incompleti dei file grandi vengono conservati per 24 ore. Verifica che i file si aprano su un archivio di prova prima di rimuovere vecchie copie.
 

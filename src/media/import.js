@@ -32,7 +32,9 @@ function chooseImport(mode){
 $('#importMedia').onclick=()=>chooseImport('media');
 $('#importDocuments').onclick=()=>chooseImport(importSession?.mode==='file'?'file':'all');
 function imagePasteFallback(message){
-  $('#importStatus').textContent=message;pasteImageBox.hidden=false
+  $('#importStatus').textContent=message;pasteImageBox.hidden=false;
+  // Il fuoco evita un tocco in più prima di tenere premuto e scegliere Incolla.
+  try{pasteImageBox.focus({preventScroll:true})}catch(e){}
 }
 function clipboardImageFile(blob,type,index){
   const ext=({'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico'})[type]||type.split('/')[1].replace(/[^a-z0-9]/gi,'')||'img';

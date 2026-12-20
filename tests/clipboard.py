@@ -2,6 +2,13 @@
 import os
 from regression import URL, ready, serve, items, click, sync_playwright
 
+# Lo script principale è racchiuso in un blocco: le prove leggono solo DOM, IndexedDB e localStorage.
+BLOB = """async id=>{
+  const r=indexedDB.open('archivio');const db=await new Promise(a=>r.onsuccess=()=>a(r.result));
+  const q=db.transaction('blobs').objectStore('blobs').get(id);const b=await new Promise(a=>q.onsuccess=()=>a(q.result));
+  db.close();return b instanceof Blob&&b.type==='image/png'&&b.size>0
+}"""
+
 MOCK = """()=>{
   const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
   const photo=canvas.toDataURL('image/png');
@@ -28,7 +35,11 @@ def open_menu(page):
 
 def wait_import(page, count):
     page.wait_for_selector('#importMenu', state='hidden')
-    page.wait_for_function("n=>items.size===n&&!PEND.length", arg=count)
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    for _ in range(50):
+        if len(items(page)) == count:
+            break
+        page.wait_for_timeout(100)
     assert len(items(page)) == count
 
 
@@ -44,9 +55,10 @@ def check_clipboard(page):
     record = items(page)[0]
     assert record['kind']=='image' and record['type']=='image/png' and record['size']>0
     assert record['name'].endswith('.png') and not record.get('inbox')
-    assert page.evaluate("async id=>{const b=await get('blobs',id);return b instanceof Blob&&b.type==='image/png'&&b.size>0}", record['id'])
+    assert page.evaluate(BLOB, record['id'])
     # La sezione Foto mostra solo il selettore pertinente e consente l'incolla.
     page.locator('[data-f2="media"]').first.click()
+    photos_title = page.locator('.ttl2').inner_text()
     open_menu(page)
     assert page.locator('#importMedia').is_visible() and not page.locator('#importDocuments').is_visible()
     page.evaluate("window.clipMode='text'")
@@ -76,7 +88,7 @@ def check_clipboard(page):
     if page.locator('[data-fopen]').count():
         page.locator('[data-fopen]').first.click()
     assert page.locator('.ttl2').inner_text() == 'Foto di prova'
-    folder = page.evaluate('filter.slice(2)')
+    folder = next(f['id'] for f in page.evaluate("JSON.parse(localStorage.getItem('archivio.folders')||'[]')") if f['name'] == 'Foto di prova')
     page.evaluate("window.clipMode='multiple'")
     open_menu(page)
     page.click('#importClipboard')
@@ -107,7 +119,7 @@ def check_clipboard(page):
     assert not page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
     page.click('#importClipboard')
     wait_import(page, 5)
-    assert page.evaluate('filter') == 'media'
+    assert page.locator('.ttl2').inner_text() == photos_title
     # I selettori normali continuano a usare gli accept della sezione.
     open_menu(page)
     with page.expect_file_chooser() as chooser:
