@@ -212,7 +212,8 @@ def check_browser():
         assert float(css('animationDuration').removesuffix('s')) > duration
         choose('glowMotion', 'still')
         assert css('animationPlayState') == 'paused'
-        assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'running'
+        # Fermo ferma anche la scansione dei numeri.
+        assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
         choose('glowMotion', 'quick')
         assert css('animationPlayState') == 'running'
         page.locator('#glowIntensity').evaluate("""el=>{
@@ -250,6 +251,20 @@ def check_browser():
         assert page.locator('html').get_attribute('data-edge-width') == 'thin'
         assert 'num-scan' in page.locator('html').get_attribute('class').split()
         assert page.locator('#list [data-f2="folders"]').count() == 0
+        # Il riflesso ruota senza sfocatura: il filtro su un livello così grande costava metà della CPU.
+        card = page.locator('#list .dash .dcard').first
+        assert card.evaluate("el=>getComputedStyle(el.querySelector(':scope>.dglow'),'::before').filter") == 'none'
+        play = """el=>[getComputedStyle(el.querySelector(':scope>.dglow'),'::before').animationPlayState,
+          getComputedStyle(el.querySelector('.num')).animationPlayState]"""
+        assert card.evaluate(play) == ['running', 'running']
+        # Fuori dallo schermo bagliore e numeri si fermano, poi ripartono.
+        page.evaluate("()=>{const d=document.createElement('div');d.id='spacer';d.style.height='4000px';document.querySelector('#list').append(d);scrollTo(0,3000)}")
+        page.wait_for_selector('#list .dash.offview', state='attached')
+        assert card.evaluate(play) == ['paused', 'paused']
+        page.evaluate("scrollTo(0,0)")
+        page.wait_for_selector('#list .dash:not(.offview)', state='attached')
+        assert card.evaluate(play) == ['running', 'running']
+        page.evaluate("document.querySelector('#spacer').remove()")
         for width in [320, 390, 768]:
             page.set_viewport_size(dict(width=width, height=844))
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')

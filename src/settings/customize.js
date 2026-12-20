@@ -53,7 +53,7 @@ function cRender(fresh=false){
   const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
     +control('glowStyle','Tipo di bagliore')+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
-    +control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
+    +control('glowMotion','Movimento di bagliore e numeri')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Trascina Foto, File e Note per riordinarli.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'

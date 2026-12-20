@@ -1,4 +1,7 @@
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
+// I riquadri fuori dallo schermo non animano bagliore né numeri: meno lavoro per GPU e batteria.
+const dashIO=typeof IntersectionObserver==='function'?new IntersectionObserver(es=>{for(const e of es)e.target.classList.toggle('offview',!e.isIntersecting)}):null;
+function watchDash(){if(!dashIO)return;dashIO.disconnect();$('#list').querySelectorAll('.dash').forEach(d=>dashIO.observe(d))}
 function dash(preview=false){
   const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0),a=backupAge(),warn=all.length>=5&&(a===null||a>=7);
   const badgeLabel=BK?'Salva il backup':warn?(a===null?'Fai un backup':'Backup '+a+' gg fa'):(a===null?'Nessun backup':a===0?'Backup oggi':a===1?'Backup ieri':'Backup '+a+' gg fa');
