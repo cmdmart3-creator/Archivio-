@@ -46,7 +46,9 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
+In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri.
+
+Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato, con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 

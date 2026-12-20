@@ -4,7 +4,8 @@ let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']],
-  glowStyle:[['original','Originale'],['nebula','Nebulosa'],['wave','Onda liquida'],['edge','Contorno luminoso']],
+  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato']],
+  edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
@@ -13,7 +14,7 @@ const CUSTOM_OPTIONS={
 let cTab='style';
 const CUSTOM_TABS=['style','home','app'];
 const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
-const swRow=(k,l,ctl)=>'<div class="cr"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
+const swRow=(k,l,ctl)=>'<div class="cr" id="row-'+k+'"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -48,10 +49,11 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+'</div>');
-  const glow=cGroup('Bagliori','<div class="cgrp">'
-    +'<div class="cr glowRange"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliori spenti</small></div>'
-    +control('glowStyle','Tipo di bagliore')+control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
+    +control('glowStyle','Tipo di bagliore')+control('edgeWidth','Spessore del contorno')
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
+    +control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Trascina Foto, File e Note per riordinarli.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -69,7 +71,11 @@ function cRender(fresh=false){
   b.innerHTML=page('style',layout+glow+colors)
     +page('home',sections+cards+quickControls())
     +page('app',photos+reading)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
-  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cDots();cSelSync();b.scrollTop=y;
+  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
+}
+function cGlowSync(){
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle!=='edge';
+  for(const id of ['#cGlowIntensity','#row-glowMotion']){const el=$(id);if(el)el.hidden=UI.glowStyle==='none'}
 }
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
@@ -92,7 +98,7 @@ window.addEventListener('storage',e=>{
   if($('#custom').classList.contains('on'))cRender()
 });
 function cApply(k,save=true){
-  cHomeSync();
+  cHomeSync();cGlowSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(['inbox','loose'].includes(filter)&&!UI.home[filter]){filter='all';if(SEL.on)endSel()}
@@ -119,7 +125,7 @@ function cGlowInput(e){
   UI.glowIntensity=Number(e.target.value);
   $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
   document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
-  document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
+  document.documentElement.classList.toggle('g-off',UI.glowStyle==='none'||UI.glowIntensity===0);
   if(e.type==='change')uiSave()
 }
 $('#cBody').addEventListener('input',cGlowInput);

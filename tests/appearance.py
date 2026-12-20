@@ -22,6 +22,7 @@ function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
 assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'original');
 assert.equal(ui.glowIntensity,100);assert.equal(ui.glowMotion,'normal');
+assert.equal(ui.edgeWidth,'ultra');assert.equal(ui.numScan,false);
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.glowIntensity,50);assert.equal(ui.glowMotion,'slow');
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
@@ -39,6 +40,41 @@ assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMot
 assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
 assert.equal(load({glowStyle:'unknown'}).glowStyle,'original');
 assert.equal(load({glowMotion:5}).glowMotion,'normal');
+// Le quattro combinazioni sono indipendenti e resistono alla serializzazione.
+for(const style of ['none','edge','original'])for(const scan of [false,true]){
+  ui=load({glowStyle:style,numScan:scan,edgeWidth:'micro',glowIntensity:100,glowMotion:'still'});
+  ui=load(ui);ctx.uiApply(ui);
+  assert.equal(documentElement.dataset.glowStyle,style);
+  assert.equal(documentElement.dataset.edgeWidth,'micro');
+  assert.equal(classes.has('g-off'),style==='none');
+  assert.equal(classes.has('num-scan'),scan);
+  assert(classes.has('g-still'));
+}
+for(const legacy of ['nebula','wave','edge']){
+  ui=load({glowStyle:legacy,num:'jer',glowIntensity:37});
+  assert.equal(ui.glowStyle,'edge');assert.equal(ui.numScan,true);
+  assert.equal(ui.num,'jer');assert.equal(ui.glowIntensity,37);
+  assert.equal(load({...ui,numScan:false}).numScan,false);
+}
+assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
+assert.equal(load({numScan:'true'}).numScan,false);
+ctx.uiApply(load({glowStyle:'edge',numScan:true,glowIntensity:0}));
+assert(classes.has('g-off')&&classes.has('num-scan'));
+// I contorni interni seguono le dimensioni, non un fattore percentuale.
+Object.assign(ctx,{ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},document:{...ctx.document,body:{nodeType:0}}});
+vm.runInContext(fs.readFileSync('src/ui/corners.js','utf8'),ctx);
+const rim=[30,30,30,30],clipProps={},glow={_dg:{style:{setProperty:(k,v)=>clipProps[k]=v}}};
+for(const [width,inset] of [['micro',.08],['ultra',.28],['thin',.5]]){
+  documentElement.dataset.edgeWidth=width;
+  for(const [w,h] of [[350,90],[110,126]]){
+    const d=ctx.sqPath(w,h,rim);ctx.sqGlowClip(glow,rim,d,w,h);
+    assert.equal(glow._dg.style.clipPath,'path("'+d+'")');
+    assert.equal(clipProps['--edge-inset'],inset+'px');
+    assert.equal(clipProps['--glow-core-clip'],'path("'+ctx.sqPath(w-2*inset,h-2*inset,rim.map(r=>r-inset/1.42))+'")');
+  }
+  ctx.sqGlowClip(glow,rim);
+  assert(clipProps['--glow-core-clip'].startsWith('inset(0 round '));
+}
 const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
 Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
@@ -130,8 +166,7 @@ def check_browser():
         click(page, '#cPrev [data-sec="media"]')
         assert page.locator('#cSelN').inner_text() == 'Foto'
         choose('glowMotion', 'normal')
-        for style, name in [('original', 'card-breathe'), ('nebula', 'nebula-a'),
-                            ('wave', 'wave-a'), ('edge', 'edge-glow')]:
+        for style, name in [('original', 'card-breathe'), ('edge', 'edge-glow')]:
             choose('glowStyle', style)
             assert css('animationName') == name
             # La maschera ferma deve seguire sia le pillole che le schede.
@@ -143,11 +178,41 @@ def check_browser():
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
         assert css('animationPlayState') == 'running'
+        scan = page.locator('[data-k="numScan"]')
+        number = preview.locator('.num')
+        wrapper = preview.locator(':scope > .dglow')
+        core = wrapper.locator('.dglow-core')
+        assert not scan.is_checked()
+        assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
+        for width, blur in [('micro', '0.66px'), ('ultra', '0.94px'), ('thin', '1.35px')]:
+            choose('edgeWidth', width)
+            assert core.evaluate('el=>getComputedStyle(el).filter') == f'blur({blur})'
+            assert core.evaluate("el=>getComputedStyle(el,'::before').clipPath") != 'none'
+        scan.check()
+        assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
+        choose('glowStyle', 'none')
+        assert wrapper.evaluate("el=>getComputedStyle(el).visibility") == 'hidden'
+        assert page.locator('#row-edgeWidth').is_hidden()
+        assert page.locator('#cGlowIntensity').is_hidden()
+        assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
+        scan.uncheck()
+        assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
+        choose('glowStyle', 'edge')
+        assert wrapper.evaluate("el=>getComputedStyle(el).visibility") == 'visible'
+        assert page.locator('#row-edgeWidth').is_visible()
+        scan.check()
+        families = []
+        for font in ['dot','jer','sys','round','tiny']:
+            choose('num', font)
+            families.append(number.evaluate("el=>getComputedStyle(el).fontFamily"))
+            assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
+        assert len(set(families)) == 5
         duration = float(css('animationDuration').removesuffix('s'))
         choose('glowMotion', 'slow')
         assert float(css('animationDuration').removesuffix('s')) > duration
         choose('glowMotion', 'still')
         assert css('animationPlayState') == 'paused'
+        assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'running'
         choose('glowMotion', 'quick')
         assert css('animationPlayState') == 'running'
         page.locator('#glowIntensity').evaluate("""el=>{
@@ -155,12 +220,18 @@ def check_browser():
             el.dispatchEvent(new Event('change',{bubbles:true}))
         }""")
         assert css('animationPlayState') == 'paused'
+        assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'running'
         page.locator('#glowIntensity').evaluate("""el=>{
             el.value=37;el.dispatchEvent(new Event('input',{bubbles:true}));
             el.dispatchEvent(new Event('change',{bubbles:true}))
         }""")
         assert page.locator('#glowIntensityValue').inner_text() == '37%'
         assert css('animationPlayState') == 'running'
+        reduced = page.locator('[data-k="rm"]')
+        reduced.check()
+        assert css('animationPlayState') == 'paused'
+        assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
+        reduced.uncheck()
         open_custom_panel(page, 'cards')
         assert page.locator('#cPrev').is_hidden()
         assert page.locator('[data-k="home.cards"]').count() == 1
@@ -176,6 +247,8 @@ def check_browser():
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'fasce'
         assert page.locator('html').get_attribute('data-glow-style') == 'edge'
+        assert page.locator('html').get_attribute('data-edge-width') == 'thin'
+        assert 'num-scan' in page.locator('html').get_attribute('class').split()
         assert page.locator('#list [data-f2="folders"]').count() == 0
         for width in [320, 390, 768]:
             page.set_viewport_size(dict(width=width, height=844))
@@ -190,6 +263,8 @@ def check_browser():
         page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")
         assert page.locator('html').get_attribute('data-glow-style') == 'original'
         assert page.locator('#glowIntensity').input_value() == '100'
+        assert page.locator('html').get_attribute('data-edge-width') == 'ultra'
+        assert not page.locator('[data-k="numScan"]').is_checked()
         assert not errors, errors
         context.close()
         browser.close()

@@ -687,8 +687,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .seg[data-k="num"] button{grid-column:span 2}
 .seg[data-k="num"] button:nth-child(n+4){grid-column:span 3}
-.seg[data-k="glowStyle"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.seg[data-k="glowStyle"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.seg[data-k="glowStyle"],.seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg[data-k="glowStyle"] button,.seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .glowRange label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
 .glowRange output{color:var(--mute);font-variant-numeric:tabular-nums}
 .glowRange input{width:100%;margin:0;min-height:32px;accent-color:var(--all-c);touch-action:pan-y}
@@ -844,12 +844,8 @@ html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-a
 @media(max-width:365px){
   html[data-home-layout="fasce"] .dash>.dcard:not(.d-all){padding-inline:13px}
 }
-/* Bagliori: effetti indipendenti dalla palette, dal layout e dalla velocità.
-   Solo trasformazione/opacità si animano; i gradienti e le sfocature sono statici. */
-.dcard{
-  --glow-light:color-mix(in srgb,var(--g1) 55%,#fff);
-  --glow-mid:color-mix(in srgb,var(--g1) 68%,var(--g2))
-}
+/* Bagliori indipendenti dalla scansione del testo, dalla palette e dal layout.
+   Nei riquadri si animano solo trasformazione e opacità. */
 .dcard>.dglow::before,.dcard>.dglow::after{
   pointer-events:none;opacity:var(--glow-intensity,1);
   animation-duration:calc(var(--gd,10s) * var(--glow-tempo,1));
@@ -870,48 +866,55 @@ html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-a
   0%{opacity:calc(.3 * var(--glow-intensity,1));transform:translate3d(9%,4%,0)}
   100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
 }
-/* Nebulosa: due velature sfalsate, con tonalità derivate dal colore scelto. */
-html[data-glow-style="nebula"] .dcard>.dglow::before{
-  inset:-42% -50% -54%;background:radial-gradient(ellipse at 28% 73%,var(--g1) 0%,var(--g2) 18%,transparent 43%),radial-gradient(ellipse at 72% 68%,var(--glow-mid),transparent 46%);
-  filter:blur(8px);transform-origin:center;animation-name:nebula-a;animation-duration:calc(12s * var(--glow-tempo,1));animation-timing-function:ease-in-out
-}
-html[data-glow-style="nebula"] .dcard>.dglow::after{
-  inset:-20% -36% -45%;background:radial-gradient(ellipse at 60% 86%,var(--glow-light) 0%,var(--g1) 8%,transparent 39%);
-  filter:blur(10px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.65 * var(--glow-intensity,1));animation-name:nebula-b;animation-duration:calc(10s * var(--glow-tempo,1))
-}
-@keyframes nebula-a{0%{transform:translate3d(-15%,14%,0) scale(.91,1.03)}38%{transform:translate3d(6%,-5%,0) scale(1.08,.94)}70%{transform:translate3d(16%,6%,0) scale(.96,1.12)}100%{transform:translate3d(-9%,-1%,0) scale(1.18,.88)}}
-@keyframes nebula-b{0%{transform:translate3d(24%,7%,0) scale(.82,.74)}45%{transform:translate3d(-12%,-10%,0) scale(1.2,.92)}100%{transform:translate3d(-28%,8%,0) scale(1.05,1.04)}}
-/* Onda liquida: la fascia luminosa e il suo riflesso si muovono insieme. */
-html[data-glow-style="wave"] .dcard>.dglow::before{
-  inset:-12% -42% -58%;background:radial-gradient(ellipse 75% 58% at 39% 100%,var(--g2) 10%,var(--g1) 46%,var(--glow-mid) 52%,transparent 77%);
-  filter:blur(5px);transform-origin:center;animation-name:wave-a;animation-duration:calc(8s * var(--glow-tempo,1))
-}
-html[data-glow-style="wave"] .dcard>.dglow::after{
-  inset:-5% -35% -55%;background:radial-gradient(ellipse 60% 28% at 62% 68%,var(--glow-light) 0%,color-mix(in srgb,var(--g1) 35%,transparent) 34%,transparent 67%);
-  filter:blur(4px);transform-origin:center;mix-blend-mode:screen;opacity:calc(.75 * var(--glow-intensity,1));animation-name:wave-b;animation-duration:calc(8s * var(--glow-tempo,1))
-}
-@keyframes wave-a{0%{transform:translate3d(-23%,14%,0) rotate(-12deg) scale(1.12,.86)}50%{transform:translate3d(0,-2%,0) rotate(1deg) scale(1.04,1.12)}100%{transform:translate3d(20%,16%,0) rotate(12deg) scale(1.12,.88)}}
-@keyframes wave-b{0%{transform:translate3d(-27%,-2%,0) rotate(-11deg) scale(1.15,.85)}50%{transform:translate3d(0,-12%,0) scale(1.02,.97)}100%{transform:translate3d(22%,4%,0) rotate(10deg) scale(1.2,.8)}}
-/* Contorno: il riflesso ruota dietro un pannello scuro sagomato come il riquadro. */
+/* Contorno ultrasottile: il riflesso ruota dietro un pannello scuro sagomato.
+   Il pannello è ritagliato sul figlio e sfocato sul genitore: niente bordo
+   tagliato né riduzione percentuale diversa nelle schede larghe. */
+.dglow-core{display:none}
+html[data-edge-width="micro"]{--edge-soft:.66px}
+html[data-edge-width="ultra"]{--edge-soft:.94px}
+html[data-edge-width="thin"]{--edge-soft:1.35px}
 html[data-glow-style="edge"] .dcard>.dglow::before{
-  inset:-125%;background:conic-gradient(from 25deg,transparent 0deg,transparent 120deg,var(--g2) 165deg,var(--g1) 195deg,var(--glow-light) 207deg,var(--g1) 220deg,transparent 260deg);
-  transform-origin:center;filter:blur(8px);animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal
+  inset:-125%;background:conic-gradient(transparent 0deg 100deg,color-mix(in srgb,var(--g1) 22%,transparent) 135deg,var(--g1) 180deg,color-mix(in srgb,var(--g1) 35%,#fff) 201deg,color-mix(in srgb,var(--g1) 60%,#fff) 212deg,var(--g1) 232deg,transparent 268deg);
+  transform-origin:center;filter:blur(3px);animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal
 }
-html[data-glow-style="edge"] .dcard>.dglow::after{
-  inset:0;background:#0b0b0d;opacity:1;border-radius:inherit;clip-path:inherit;transform-origin:center;transform:scale(.985,.965);animation:none;will-change:auto
+html[data-glow-style="edge"] .dcard>.dglow::after{display:none}
+html[data-glow-style="edge"] .dglow-core{display:block;position:absolute;inset:0;pointer-events:none;filter:blur(var(--edge-soft,.94px))}
+.dglow-core::before{
+  content:"";position:absolute;inset:var(--edge-inset,.28px);background:#0b0b0d;
+  -webkit-clip-path:var(--glow-core-clip,inset(0 round 26px));clip-path:var(--glow-core-clip,inset(0 round 26px))
 }
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
 html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
 html[data-glow-style="original"] .folcard>.dglow::after{display:none}
-html[data-glow-style]:not([data-glow-style="original"]) .folcard>.dglow::after{display:block}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
-html.g-off .dcard>.dglow{visibility:hidden}
+html.g-off .dcard>.dglow,html[data-glow-style="none"] .dcard>.dglow{visibility:hidden}
 html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
 html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 #custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}
+/* Scansione morbida dei numeri: il gradiente segue i glifi del font scelto.
+   Non dipende dall'intensità, dallo stile o dalla velocità dei riquadri. */
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  html.num-scan .dcard .num{
+    background-image:linear-gradient(112deg,#9b9b9e,#ddd 34%,var(--g1,#bfbfc5) 48%,#fff 54%,#b5b5b9 70%,#ddd);
+    background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    animation:card-number-scan 3.8s ease-in-out infinite alternate;
+    animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
+  }
+  html.num-scan .dcard .num.bump{
+    animation:bump .5s var(--ease),card-number-scan 3.8s ease-in-out infinite alternate;
+    animation-delay:0s,calc(var(--gdl,0s) + var(--ph,0s))
+  }
+}
+@keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
+html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
+html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
+html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){html.num-scan .dcard .num{animation-play-state:paused!important}}
+/* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
+html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
 /* ===== home ordinata, sezioni e preferiti ===== */
 #bHome svg{transform:scaleX(-1)}
@@ -994,7 +997,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
+window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
@@ -1009,7 +1012,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- o.glowStyle=one(o.glowStyle,['original','nebula','wave','edge'],d.glowStyle);
+ // Nebulosa e Onda liquida confluiscono nel nuovo contorno; la scansione resta indipendente.
+ o.glowStyle=one(['nebula','wave'].includes(o.glowStyle)?'edge':o.glowStyle,['none','original','edge'],d.glowStyle);
+ o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
+ o.numScan=typeof u.numScan==='boolean'?u.numScan:o.glowStyle==='edge';
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];
  o.glowIntensity=Number.isInteger(u.glowIntensity)&&u.glowIntensity>=0&&u.glowIntensity<=100?u.glowIntensity:intensity;
  o.glowMotion=one(u.glowMotion,['slow','normal','quick','still'],motion);
@@ -1029,9 +1035,9 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;
+ r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.8,normal:1,quick:.65,still:1}[u.glowMotion]||1);
- const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowStyle==='none'||u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
 </head>
@@ -1797,7 +1803,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=94;
+const VERSION=95;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -4855,7 +4861,8 @@ let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']],
-  glowStyle:[['original','Originale'],['nebula','Nebulosa'],['wave','Onda liquida'],['edge','Contorno luminoso']],
+  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato']],
+  edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
@@ -4864,7 +4871,7 @@ const CUSTOM_OPTIONS={
 let cTab='style';
 const CUSTOM_TABS=['style','home','app'];
 const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
-const swRow=(k,l,ctl)=>'<div class="cr"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
+const swRow=(k,l,ctl)=>'<div class="cr" id="row-'+k+'"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -4899,10 +4906,11 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+'</div>');
-  const glow=cGroup('Bagliori','<div class="cgrp">'
-    +'<div class="cr glowRange"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliori spenti</small></div>'
-    +control('glowStyle','Tipo di bagliore')+control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
+    +control('glowStyle','Tipo di bagliore')+control('edgeWidth','Spessore del contorno')
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
+    +control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Trascina Foto, File e Note per riordinarli.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -4920,7 +4928,11 @@ function cRender(fresh=false){
   b.innerHTML=page('style',layout+glow+colors)
     +page('home',sections+cards+quickControls())
     +page('app',photos+reading)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
-  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cDots();cSelSync();b.scrollTop=y;
+  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
+}
+function cGlowSync(){
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle!=='edge';
+  for(const id of ['#cGlowIntensity','#row-glowMotion']){const el=$(id);if(el)el.hidden=UI.glowStyle==='none'}
 }
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
@@ -4943,7 +4955,7 @@ window.addEventListener('storage',e=>{
   if($('#custom').classList.contains('on'))cRender()
 });
 function cApply(k,save=true){
-  cHomeSync();
+  cHomeSync();cGlowSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(['inbox','loose'].includes(filter)&&!UI.home[filter]){filter='all';if(SEL.on)endSel()}
@@ -4970,7 +4982,7 @@ function cGlowInput(e){
   UI.glowIntensity=Number(e.target.value);
   $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
   document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
-  document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
+  document.documentElement.classList.toggle('g-off',UI.glowStyle==='none'||UI.glowIntensity===0);
   if(e.type==='change')uiSave()
 }
 $('#cBody').addEventListener('input',cGlowInput);
@@ -5163,10 +5175,19 @@ function sqPath(w,h,radii){
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
 // Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
-function sqGlowClip(el,r,d){
+function sqGlowClip(el,r,d,w=0,h=0){
   if(!el._dg)return;
   const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
-  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip
+  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip;
+  // Il pannello interno segue la stessa curva, con un rientro uniforme subpixel.
+  // La sua sfocatura viene applicata DOPO il ritaglio, sul genitore.
+  const inset={micro:.08,ultra:.28,thin:.5}[document.documentElement.dataset.edgeWidth]??.28;
+  const innerR=r.map(x=>Math.max(0,x-inset/1.42));
+  const innerClip=d&&w>2*inset&&h>2*inset
+    ?'path("'+cachedSqPath(w-2*inset,h-2*inset,innerR)+'")'
+    :'inset(0 round '+r.map(x=>Math.max(0,x-inset)+'px').join(' ')+')';
+  el._dg.style.setProperty('--edge-inset',inset+'px');
+  el._dg.style.setProperty('--glow-core-clip',innerClip)
 }
 // Le righe di una lista hanno spesso dimensioni identiche. Limita la memoria
 // anche dopo molti ridimensionamenti o cambi di orientamento.
@@ -5186,7 +5207,7 @@ function sqRun(els){
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
     if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
     const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
-    sqGlowClip(el,r,d);
+    sqGlowClip(el,r,d,w,h);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
 const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
@@ -5195,6 +5216,7 @@ function sqInit(list){
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
     if(el.classList.contains('dcard')){
       const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');
+      const core=document.createElement('span');core.className='dglow-core';glow.append(core);
       el.prepend(glow);el._dg=glow;sqGlowClip(el,r)
     }
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));

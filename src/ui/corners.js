@@ -34,10 +34,19 @@ function sqPath(w,h,radii){
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
 // Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
-function sqGlowClip(el,r,d){
+function sqGlowClip(el,r,d,w=0,h=0){
   if(!el._dg)return;
   const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
-  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip
+  el._dg.style.clipPath=el._dg.style.webkitClipPath=clip;
+  // Il pannello interno segue la stessa curva, con un rientro uniforme subpixel.
+  // La sua sfocatura viene applicata DOPO il ritaglio, sul genitore.
+  const inset={micro:.08,ultra:.28,thin:.5}[document.documentElement.dataset.edgeWidth]??.28;
+  const innerR=r.map(x=>Math.max(0,x-inset/1.42));
+  const innerClip=d&&w>2*inset&&h>2*inset
+    ?'path("'+cachedSqPath(w-2*inset,h-2*inset,innerR)+'")'
+    :'inset(0 round '+r.map(x=>Math.max(0,x-inset)+'px').join(' ')+')';
+  el._dg.style.setProperty('--edge-inset',inset+'px');
+  el._dg.style.setProperty('--glow-core-clip',innerClip)
 }
 // Le righe di una lista hanno spesso dimensioni identiche. Limita la memoria
 // anche dopo molti ridimensionamenti o cambi di orientamento.
@@ -57,7 +66,7 @@ function sqRun(els){
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
     if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
     const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
-    sqGlowClip(el,r,d);
+    sqGlowClip(el,r,d,w,h);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
 const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
@@ -66,6 +75,7 @@ function sqInit(list){
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
     if(el.classList.contains('dcard')){
       const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');
+      const core=document.createElement('span');core.className='dglow-core';glow.append(core);
       el.prepend(glow);el._dg=glow;sqGlowClip(el,r)
     }
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));

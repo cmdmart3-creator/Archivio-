@@ -2,12 +2,12 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 function node(){
   const classes=new Set(),handlers={},attrs={};
-  return {style:{},hidden:false,children:[],classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
+  return {style:{setProperty(k,v){this[k]=v}},hidden:false,children:[],classList:{add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)},
     setAttribute:(k,v)=>attrs[k]=v,getAttribute:k=>attrs[k],removeAttribute(k){delete attrs[k];delete this[k]},
     append(n){this.children.push(n);this.firstChild=this.children[0]},prepend(n){this.children.unshift(n);this.firstChild=this.children[0]},
     addEventListener:(k,fn)=>handlers[k]=fn,click(){return handlers.click?.({preventDefault(){}})},querySelectorAll:()=>[],matches:()=>false,nodeType:1};
 }
-const corners={document:{body:node(),createElement:node,createElementNS:node,querySelectorAll:()=>[]},
+const corners={document:{body:node(),documentElement:{dataset:{edgeWidth:"ultra"}},createElement:node,createElementNS:node,querySelectorAll:()=>[]},
   getComputedStyle:el=>({zoom:'1',position:'relative',borderTopLeftRadius:el.radius+'px',borderTopRightRadius:el.radius+'px',borderBottomLeftRadius:el.radius+'px',borderBottomRightRadius:el.radius+'px'}),
   MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}};
 vm.createContext(corners);
@@ -16,11 +16,12 @@ for(let w=100;w<200;w++)assert.equal(corners.cachedSqPath(w,50,[12,12,12,12]),co
 assert.equal(vm.runInContext('sqPaths.size',corners),64);
 const card=node();card.classList.add('dcard');card.radius=26;card.offsetWidth=368;card.offsetHeight=52;
 corners.sqInit([card]);corners.sqRun([card]);
-assert(card._dg);assert.equal(card._dg.className,'dglow');assert.equal(card._dg.getAttribute('aria-hidden'),'true');
+assert(card._dg);assert.equal(card._dg.className,'dglow');assert.equal(card._dg.children[0].className,'dglow-core');assert.equal(card._dg.getAttribute('aria-hidden'),'true');
 assert(!card.classList.contains('sqc'));assert.equal(card._dg.style.clipPath,'inset(0 round 26px 26px 26px 26px)');
 card.offsetHeight=125;corners.sqRun([card]);
 assert(card.classList.contains('sqc'));assert(card._dg.style.clipPath.startsWith('path("M'));assert.equal(card.style.clipPath,card._dg.style.webkitClipPath);
 assert.equal(card._ss.firstChild.getAttribute('d'),card.style.clipPath.slice(6,-2));
+assert.equal(card._dg.style['--edge-inset'],'0.28px');assert(card._dg.style['--glow-core-clip'].startsWith('path('));
 card.offsetHeight=0;corners.sqRun([card]);assert(card._dg.style.clipPath.startsWith('inset('));
 card._sr=[0,0,0,0];card.offsetHeight=98;corners.sqRun([card]);assert.equal(card._dg.style.clipPath,'inset(0 round 0px 0px 0px 0px)');
 console.log('check_glow_clip OK');
