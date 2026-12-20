@@ -104,7 +104,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--g3:var(--folder-g3);--gd:8s;--gdl:-6s}
 .dhead{display:flex;align-items:center;gap:9px}
 .dicon{display:flex;flex:none;align-items:center}
-.dash .d-cat .dicon,.dsegments{display:none}
+.dash .d-cat .dicon{display:none}
 /* cartelle */
 .dash .dcard.fold{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:13px 18px;border-radius:26px}
 .dash .dcard.fold svg{color:var(--folder-c);flex:none}
@@ -801,61 +801,48 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 
 @media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}
 
-/* Layout opzionali: tutte le azioni e le preferenze dei riquadri restano condivise. */
-html[data-home-layout="aurora"] body.t2 .dash,
-html[data-home-layout="mosaico"] body.t2 .dash{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-html[data-home-layout="aurora"] .dash[data-tiles="1"],
-html[data-home-layout="mosaico"] .dash[data-tiles="1"]{grid-template-columns:minmax(0,1fr)}
-html[data-home-layout="aurora"] .dash .d-cat,
-html[data-home-layout="aurora"] .dash .fold,
-html[data-home-layout="mosaico"] .dash .d-cat{border-radius:22px;padding:13px 15px;min-height:100px;gap:12px}
-html[data-home-layout="aurora"] .dash .d-cat .dicon,
-html[data-home-layout="mosaico"] .dash .d-cat .dicon{display:flex}
-html[data-home-layout="aurora"] .dash .dhead .dicon svg,
-html[data-home-layout="mosaico"] .dash .dhead .dicon svg{width:19px;height:19px;color:rgba(255,255,255,.92)}
-html[data-home-layout="aurora"] .dash .dhead,
-html[data-home-layout="mosaico"] .dash .dhead{gap:7px}
-html[data-home-layout="aurora"] .dash .dcard .lbl,
-html[data-home-layout="mosaico"] .dash .dcard .lbl{font-size:14px;overflow-wrap:anywhere}
-html[data-home-layout="aurora"] .dash .dcard:not(.d-all) .num,
-html[data-home-layout="mosaico"] .dash .dcard:not(.d-all) .num{font-size:clamp(28px,9vw,38px);max-width:100%;overflow-wrap:anywhere}
-html[data-home-layout="aurora"] .dash .dcard .sub,
-html[data-home-layout="mosaico"] .dash .dcard .sub{font-size:12px;color:rgba(255,255,255,.78)}
-html[data-home-layout="aurora"] .dash .dcard,
-html[data-home-layout="mosaico"] .dash .dcard{text-shadow:0 1px 5px #0008}
-
-/* Aurora: totale più evidente e una griglia simmetrica 2×2. */
-html[data-home-layout="aurora"] .dash .d-all{min-height:134px;padding:15px 17px;border-radius:26px;gap:12px}
-html[data-home-layout="aurora"] .dash .d-all .top2,
-html[data-home-layout="mosaico"] .dash .d-all .top2{flex-wrap:wrap;align-items:center}
-html[data-home-layout="aurora"] .dash .d-all .num,
-html[data-home-layout="mosaico"] .dash .d-all .num{font-size:clamp(38px,12vw,56px);overflow-wrap:anywhere}
-html[data-home-layout="aurora"] .dash .d-all .dstat,
-html[data-home-layout="mosaico"] .dash .d-all .dstat{flex-wrap:wrap;gap:7px 12px}
-html[data-home-layout="aurora"] .dash .dsegments{display:flex;height:5px;flex:none;gap:3px}
-.dsegments i{min-width:0;border-radius:3px}
-.dseg-media{background:var(--media-c)}.dseg-file{background:var(--file-c)}.dseg-note{background:var(--note-c)}
-html[data-home-layout="aurora"] .dash .dcard.fold{grid-column:auto;flex-direction:column;align-items:stretch;justify-content:space-between}
-html[data-home-layout="aurora"] .dash .dcard.fold>.dstat{display:block;margin-left:0}
-html[data-home-layout="aurora"] .dash .dcard.fold .sub{display:block!important;margin-top:4px}
-html[data-home-layout="aurora"] .dash[data-tiles="1"] .dcard:not(.d-all),
-html[data-home-layout="aurora"] .dash[data-tiles="3"] .dcard:last-child{grid-column:1/-1}
-
-/* Mosaico: la prima categoria visibile occupa due righe; le altre rispettano l'ordine scelto. */
-html[data-home-layout="mosaico"] body.t2 .dash{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
-html[data-home-layout="mosaico"] body.t2 .dash[data-small="1"],
-html[data-home-layout="mosaico"] body.t2 .dash[data-small="0"]{grid-template-columns:minmax(0,1fr)}
-html[data-home-layout="mosaico"] .dash .d-all{background:none;box-shadow:none;border-radius:0;border-bottom:1px solid #ffffff20;min-height:98px;padding:8px 4px 12px;gap:8px}
-html[data-home-layout="mosaico"] .dash .d-all>.dglow{display:none}
-html[data-home-layout="mosaico"] .dash .d-all .num{color:var(--all-c)}
-html[data-home-layout="mosaico"] .dash .d-all .lbl{color:rgba(255,255,255,.68)}
-html[data-home-layout="mosaico"] .dash[data-small="3"] .d-lead{grid-row:span 2;min-height:209px}
-html[data-home-layout="mosaico"] .dash[data-small="3"] .d-lead .num{font-size:clamp(38px,12vw,55px)}
-html[data-home-layout="mosaico"] .dash .dcard.fold{border-radius:22px;padding:12px 15px;min-height:62px;gap:10px}
-html[data-home-layout="mosaico"] .dash .fold .num{font-size:30px}
+/* Fasce: un'unica colonna, mantenendo le superfici, i contatori e i bagliori di Classico.
+   Le regole valgono anche per l'anteprima in Personalizzazione. */
+html[data-home-layout="fasce"] body.t2 .dash{
+  grid-template-columns:minmax(0,1fr);gap:6px
+}
+html[data-home-layout="fasce"] .dash .d-all{
+  min-height:102px;border-radius:26px
+}
+html[data-home-layout="fasce"] .dash .d-all .top2{
+  flex-wrap:wrap;align-items:flex-start
+}
+html[data-home-layout="fasce"] .dash .d-all>.dstat{
+  flex-wrap:wrap;gap:6px 12px
+}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all){
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);
+  grid-template-areas:"label count" "sub count";
+  align-content:center;align-items:center;justify-content:normal;
+  gap:4px 12px;min-height:55px;padding:7px 16px;border-radius:22px
+}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all)>.dhead{
+  grid-area:label;gap:7px
+}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all)>.dstat{
+  display:contents
+}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .num{
+  grid-area:count;justify-self:end;text-align:right;font-size:33px;overflow-wrap:anywhere;max-width:100%
+}
+html.num-jer[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .num{font-size:41px}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .sub{
+  grid-area:sub;margin:0;font-size:12px;line-height:1.2;color:rgba(255,255,255,.72)
+}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .lbl{
+  overflow-wrap:anywhere
+}
+html[data-home-layout="fasce"] .dash>.dcard.fold .dicon svg{width:18px;height:18px}
+html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-all)>.dglow::after{
+  left:8%;right:-28%
+}
 @media(max-width:365px){
-  html[data-home-layout="aurora"] .dash .d-cat,html[data-home-layout="aurora"] .dash .fold,html[data-home-layout="mosaico"] .dash .d-cat{padding:12px}
-  html[data-home-layout="aurora"] .dash .dcard .lbl,html[data-home-layout="mosaico"] .dash .dcard .lbl{font-size:13px}
+  html[data-home-layout="fasce"] .dash>.dcard:not(.d-all){padding-inline:13px}
 }
 /* Bagliori: effetti indipendenti dalla palette, dal layout e dalla velocità.
    Solo trasformazione/opacità si animano; i gradienti e le sfocature sono statici. */
@@ -1019,8 +1006,9 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
  o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.num=one(o.num,['dot','jer','sys','round','tiny'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
+ o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- o.layout=one(o.layout,['classic','aurora','mosaico'],d.layout);
  o.glowStyle=one(o.glowStyle,['original','nebula','wave','edge'],d.glowStyle);
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];
  o.glowIntensity=Number.isInteger(u.glowIntensity)&&u.glowIntensity>=0&&u.glowIntensity<=100?u.glowIntensity:intensity;
@@ -1809,7 +1797,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=93;
+const VERSION=94;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -1856,13 +1844,12 @@ function dash(preview=false){
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
-  const card=(k,j)=>{
+  const card=k=>{
     const [label,sub,icon]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat'+(j===0?' d-lead':''))+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
-  const segments=all.length?'<div class="dsegments" aria-hidden="true">'+['media','file','note'].filter(k=>counts[k]).map(k=>'<i class="dseg-'+k+'" style="flex:'+counts[k]+'"></i>').join('')+'</div>':'';
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+segments+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder',-1):'')+'</div>'
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
+  return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 const pad2=n=>n<10?'0'+n:String(n);
 let ARCH=false,TRASH=false,CAL=false,CALM=null,CALD=0;
@@ -4866,7 +4853,7 @@ const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note'
 const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal','sky','blue','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
-  layout:[['classic','Classico'],['aurora','Aurora'],['mosaico','Mosaico']],
+  layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']],
   glowStyle:[['original','Originale'],['nebula','Nebulosa'],['wave','Onda liquida'],['edge','Contorno luminoso']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],

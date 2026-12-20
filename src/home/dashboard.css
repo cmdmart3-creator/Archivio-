@@ -61,4 +61,4 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--g3:var(--folder-g3);--gd:8s;--gdl:-6s}
 .dhead{display:flex;align-items:center;gap:9px}
 .dicon{display:flex;flex:none;align-items:center}
-.dash .d-cat .dicon,.dsegments{display:none}
+.dash .d-cat .dicon{display:none}

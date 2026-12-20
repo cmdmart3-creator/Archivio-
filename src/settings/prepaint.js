@@ -29,8 +29,9 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
  o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.num=one(o.num,['dot','jer','sys','round','tiny'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
+ o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- o.layout=one(o.layout,['classic','aurora','mosaico'],d.layout);
  o.glowStyle=one(o.glowStyle,['original','nebula','wave','edge'],d.glowStyle);
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];
  o.glowIntensity=Number.isInteger(u.glowIntensity)&&u.glowIntensity>=0&&u.glowIntensity<=100?u.glowIntensity:intensity;

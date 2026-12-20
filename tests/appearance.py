@@ -27,9 +27,12 @@ assert.equal(ui.glowIntensity,50);assert.equal(ui.glowMotion,'slow');
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.quick,true);
 ui=load({glow:'still'});assert.equal(ui.glowIntensity,55);assert.equal(ui.glowMotion,'still');
-ui=load({glow:'soft',layout:'mosaico',glowStyle:'edge',glowIntensity:0,glowMotion:'quick'});
+for(const layout of ['aurora','mosaico','fasce']){
+  ui=load({glow:'soft',layout,glowStyle:'edge',glowIntensity:0,glowMotion:'quick',c:{media:'pink'},num:'tiny',dash:{folder:false}});
+  assert.equal(ui.layout,'fasce');assert.equal(ui.c.media,'pink');assert.equal(ui.num,'tiny');assert.equal(ui.dash.folder,false);
+}
 ctx.uiApply(ui);
-assert.equal(documentElement.dataset.homeLayout,'mosaico');
+assert.equal(documentElement.dataset.homeLayout,'fasce');
 assert.equal(documentElement.dataset.glowStyle,'edge');
 assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.65);assert(classes.has('g-off'));assert(!classes.has('g-still'));
 assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
@@ -45,12 +48,12 @@ Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
 let markup=ctx.dash();
 assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
-assert(markup.includes('d-file d-cat d-lead'));assert(markup.includes('data-act="backup"'));
+assert(markup.includes('d-file d-cat'));assert(markup.includes('data-act="backup"'));
 assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
 assert(markup.includes('02</span>'));assert(markup.includes('--ph:-2.00s'));
 assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
 markup=ctx.dash(true);
-assert(markup.includes('d-file d-cat d-lead sel'));assert(markup.includes('data-sec="folder"'));
+assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
 ctx.UI.dash.file=false;ctx.UI.dash.folder=false;
 markup=ctx.dash();assert(markup.includes('data-small="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
@@ -76,9 +79,10 @@ def check_browser():
         page.goto(URL)
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'classic'
-        page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({glow:'soft',c:{media:'pink'}}))")
+        page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({layout:'aurora',glow:'soft',c:{media:'pink'}}))")
         page.reload()
         ready(page)
+        assert page.locator('html').get_attribute('data-home-layout') == 'fasce'
         click(page, '#bSet')
         click(page, '#bCustom')
         assert page.locator('#custom details').count() == 0
@@ -97,11 +101,27 @@ def check_browser():
             preview.locator(':scope > .dglow').wait_for(state='attached')
             return preview.evaluate('(el,p)=>getComputedStyle(el.querySelector(":scope > .dglow"),"::before")[p]', prop)
 
-        for layout in ['aurora', 'mosaico', 'classic', 'mosaico']:
+        assert page.locator('.seg[data-k="layout"] button').all_text_contents() == ['Classico','Fasce']
+        for layout in ['classic', 'fasce']:
             choose('layout', layout)
             assert page.locator('html').get_attribute('data-home-layout') == layout
-        assert page.locator('#list .dash .d-lead').evaluate(
-            '(el)=>getComputedStyle(el).gridRowStart') == 'span 2'
+        # I cinque riquadri hanno la stessa larghezza, con numeri a destra e testo a sinistra.
+        for selector in ['#list .dash', '#cPrev .dash']:
+            dash = page.locator(selector)
+            assert dash.locator(':scope > .dcard').count() == 5
+            assert dash.evaluate("""el=>{
+                const cards=[...el.querySelectorAll(':scope > .dcard')];
+                return getComputedStyle(el).gridTemplateColumns.split(' ').length===1 &&
+                  cards.every(c=>Math.abs(c.offsetWidth-el.clientWidth)<=1) &&
+                  cards.slice(1).every(c=>{
+                    const n=c.querySelector('.num').getBoundingClientRect();
+                    const l=c.querySelector('.dhead').getBoundingClientRect();
+                    const sub=c.querySelector('.sub').getBoundingClientRect();
+                    return getComputedStyle(c).display==='grid' &&
+                        n.left>=l.right-1 && sub.top>=l.bottom-1 &&
+                        n.right<=c.getBoundingClientRect().right+1;
+                  });
+            }""")
         open_custom_panel(page, 'glow')
         assert page.locator('#cPrev').is_visible()
         page.click('.cColorSections [data-sec="note"]')
@@ -154,7 +174,7 @@ def check_browser():
         assert page.locator('#list [data-f2="folders"]').count() == 0
         page.reload()
         ready(page)
-        assert page.locator('html').get_attribute('data-home-layout') == 'mosaico'
+        assert page.locator('html').get_attribute('data-home-layout') == 'fasce'
         assert page.locator('html').get_attribute('data-glow-style') == 'edge'
         assert page.locator('#list [data-f2="folders"]').count() == 0
         for width in [320, 390, 768]:

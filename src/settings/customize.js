@@ -2,7 +2,7 @@ const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note'
 const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal','sky','blue','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
-  layout:[['classic','Classico'],['aurora','Aurora'],['mosaico','Mosaico']],
+  layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']],
   glowStyle:[['original','Originale'],['nebula','Nebulosa'],['wave','Onda liquida'],['edge','Contorno luminoso']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],

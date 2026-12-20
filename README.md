@@ -46,8 +46,10 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico, Aurora (griglia equilibrata) o Mosaico (riquadri asimmetrici) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
+In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
+
+Dalla versione 94, le preferenze Aurora e Mosaico vengono migrate automaticamente in Fasce; Classico rimane invariato.
 
 Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine, quantità per sezione e accesso rapido, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.
