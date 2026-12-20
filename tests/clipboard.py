@@ -1,0 +1,131 @@
+"""Importazione dagli appunti, errori, cartelle, permessi e annullamento."""
+import os
+from regression import URL, ready, serve, items, click, sync_playwright
+
+MOCK = """()=>{
+  const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
+  const photo=canvas.toDataURL('image/png');
+  window.makePhoto=async()=>await (await fetch(photo)).blob();
+  window.clipMode='photo';window.clipCalls=0;
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{read:async()=>{
+    window.clipCalls++;
+    if(window.clipMode==='denied')throw new DOMException('Negato','NotAllowedError');
+    if(window.clipMode==='empty')return [];
+    if(window.clipMode==='slow')return new Promise(ok=>window.resolveClip=ok);
+    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>{throw Error('Testo letto')}}];
+    const clip={types:['text/html','image/png','image/jpeg'],getType:async t=>{
+      if(t!=='image/png')throw Error('Tipo inatteso');return window.makePhoto()
+    }};
+    return window.clipMode==='multiple'?[clip,clip]:[clip]
+  }}})
+}"""
+
+
+def open_menu(page):
+    page.click('#bAdd')
+    page.wait_for_selector('#importMenu[open]')
+
+
+def wait_import(page, count):
+    page.wait_for_selector('#importMenu', state='hidden')
+    page.wait_for_function("n=>items.size===n&&!PEND.length", arg=count)
+    assert len(items(page)) == count
+
+
+def check_clipboard(page):
+    page.goto(URL)
+    ready(page)
+    page.evaluate(MOCK)
+    open_menu(page)
+    assert page.evaluate('window.clipCalls') == 0  # Nessun accesso al solo ingresso nel menu.
+    assert page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
+    page.click('#importClipboard')
+    wait_import(page, 1)
+    record = items(page)[0]
+    assert record['kind']=='image' and record['type']=='image/png' and record['size']>0
+    assert record['name'].endswith('.png') and not record.get('inbox')
+    assert page.evaluate("async id=>{const b=await get('blobs',id);return b instanceof Blob&&b.type==='image/png'&&b.size>0}", record['id'])
+    # La sezione Foto mostra solo il selettore pertinente e consente l'incolla.
+    page.locator('[data-f2="media"]').first.click()
+    open_menu(page)
+    assert page.locator('#importMedia').is_visible() and not page.locator('#importDocuments').is_visible()
+    page.evaluate("window.clipMode='text'")
+    page.click('#importClipboard')
+    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
+    assert len(items(page)) == 1
+    page.evaluate("window.clipMode='empty'")
+    page.click('#importClipboard')
+    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
+    page.evaluate("window.clipMode='denied'")
+    page.click('#importClipboard')
+    page.wait_for_selector('#pasteImageBox')
+    assert 'Tieni premuto' in page.locator('#importStatus').inner_text()
+    # Incolla nativo: il browser consegna un File mediante l'evento paste.
+    page.locator('#pasteImageBox').evaluate("""async box=>{
+      const dt=new DataTransfer();dt.items.add(new File([await makePhoto()],'foto.png',{type:'image/png'}));
+      box.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
+    }""")
+    wait_import(page, 2)
+    page.click('#bHome')
+    page.locator('[data-f2="folders"]').first.click()
+    page.click('#bAdd')
+    page.fill('#fIn', 'Foto di prova')
+    page.click('#fOk')
+    page.wait_for_selector('#fdlg', state='hidden')
+    # La creazione apre la cartella: se rimaniamo nella lista, aprila.
+    if page.locator('[data-fopen]').count():
+        page.locator('[data-fopen]').first.click()
+    assert page.locator('.ttl2').inner_text() == 'Foto di prova'
+    folder = page.evaluate('filter.slice(2)')
+    page.evaluate("window.clipMode='multiple'")
+    open_menu(page)
+    page.click('#importClipboard')
+    wait_import(page, 4)
+    assert sum(i.get('folderId')==folder for i in items(page)) == 2
+    # La richiesta negata o annullata non va riutilizzata dopo una riapertura.
+    page.evaluate("window.clipMode='slow'")
+    open_menu(page)
+    page.click('#importClipboard')
+    page.wait_for_function('!!window.resolveClip')
+    page.click('#importCancel')
+    open_menu(page)
+    page.evaluate("window.resolveClip([{types:['image/png'],getType:()=>makePhoto()}])")
+    page.wait_for_timeout(150)
+    assert page.locator('#importMenu').is_visible() and len(items(page)) == 4
+    # Fallback quando la Clipboard API non è esposta.
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
+    page.click('#importClipboard')
+    assert page.locator('#pasteImageBox').is_visible()
+    page.click('#importCancel')
+    page.reload()
+    ready(page)
+    assert sum(i.get('folderId')==folder for i in items(page)) == 2
+    # Si può incollare anche da File; il risultato è visibile in Foto.
+    page.evaluate(MOCK)
+    page.locator('[data-f2="file"]').first.click()
+    open_menu(page)
+    assert not page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
+    page.click('#importClipboard')
+    wait_import(page, 5)
+    assert page.evaluate('filter') == 'media'
+    # I selettori normali continuano a usare gli accept della sezione.
+    open_menu(page)
+    with page.expect_file_chooser() as chooser:
+        page.click('#importMedia')
+    assert page.locator('#fin').get_attribute('accept') == 'image/*,video/*'
+    chooser.value.set_files([])
+
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        page = browser.new_page(viewport={'width': 320, 'height': 655}, has_touch=True)
+        page.route('**/*', serve)
+        errors=[]
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        try:
+            check_clipboard(page)
+            assert not errors, errors
+            print('check_clipboard OK')
+        finally:
+            browser.close()

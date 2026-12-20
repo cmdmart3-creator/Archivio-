@@ -37,6 +37,17 @@
   <div class="vbot"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
 </div>
 
+<dialog id="importMenu" class="toolpanel" aria-labelledby="importTitle">
+  <header><h2 id="importTitle">Aggiungi</h2><button id="importCancel">Annulla</button></header>
+  <div class="toolbody">
+    <button class="allbtn" id="importMedia"><i data-i="img"></i><span>Importa foto e video</span></button>
+    <button class="allbtn" id="importDocuments"><i data-i="doc"></i><span>Importa file</span></button>
+    <button class="allbtn" id="importClipboard"><i data-i="paste"></i><span>Incolla dagli appunti</span></button>
+    <p id="importStatus" role="status"></p>
+    <div id="pasteImageBox" contenteditable="true" role="textbox" aria-label="Incolla una foto qui" data-placeholder="Incolla una foto qui" hidden></div>
+  </div>
+</dialog>
+
 <input type="file" id="fin" multiple hidden>
 <input type="file" id="ain" multiple hidden>
 <input type="file" id="zin" multiple hidden>

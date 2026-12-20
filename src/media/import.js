@@ -3,7 +3,86 @@
 const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,application/pdf,text/plain'};
 const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()});
+function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}showImportMenu(m)});
+// L'incolla è disponibile anche senza Raccolta o Condividi con Archivio.
+const importMenu=$('#importMenu'),pasteImageBox=$('#pasteImageBox'),pasteImageButton=$('#importClipboard');
+let importSession=null;
+function showImportMenu(mode){
+  if(importMenu.open)return;
+  importSession={mode,view:filter,arch:ARCH,trash:TRASH,cal:CAL,reading:false};
+  $('#importMedia').hidden=mode==='file';$('#importDocuments').hidden=mode==='media';
+  pasteImageBox.hidden=true;pasteImageBox.textContent='';$('#importStatus').textContent='';pasteImageButton.disabled=false;
+  importMenu.showModal()
+}
+function importSessionCurrent(session){
+  if(!session||!importMenu.open||importSession!==session)return false;
+  const folder=session.view.startsWith('f:')?FOLDERS.get(session.view.slice(2)):null;
+  if(filter!==session.view||ARCH!==session.arch||TRASH!==session.trash||CAL!==session.cal||
+    (session.view.startsWith('f:')&&(!folder||folder.del))){
+    importMenu.close();toast('Destinazione cambiata. Riapri il menu +.');return false
+  }
+  return true
+}
+$('#importCancel').onclick=()=>importMenu.close();
+function chooseImport(mode){
+  if(!importSessionCurrent(importSession))return;
+  importMenu.close();openFilePicker(mode)
+}
+$('#importMedia').onclick=()=>chooseImport('media');
+$('#importDocuments').onclick=()=>chooseImport(importSession?.mode==='file'?'file':'all');
+function imagePasteFallback(message){
+  $('#importStatus').textContent=message;pasteImageBox.hidden=false
+}
+function clipboardImageFile(blob,type,index){
+  const ext=({'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico'})[type]||type.split('/')[1].replace(/[^a-z0-9]/gi,'')||'img';
+  return new File([blob],'Foto-incollata-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
+}
+function importClipboardImages(session,files){
+  if(!importSessionCurrent(session))return;
+  if(!files.length){imagePasteFallback('Nessuna immagine negli appunti. Copia una foto e riprova.');return}
+  importMenu.close();
+  // In File la foto non sarebbe visibile: portala nella sezione Foto. Le cartelle restano invariate.
+  if(filter==='file'){ARCH=TRASH=false;goView('media')}
+  addFiles(files)
+}
+pasteImageButton.onclick=async()=>{
+  const session=importSession;
+  if(!importSessionCurrent(session)||session.reading)return;
+  if(!navigator.clipboard?.read){imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.');return}
+  session.reading=true;pasteImageButton.disabled=true;
+  $('#importStatus').textContent='Autorizza Incolla se richiesto.';
+  try{
+    // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
+    const clips=await navigator.clipboard.read();
+    if(!importSessionCurrent(session))return;
+    const files=[];let unreadable=false;
+    for(const clip of clips){
+      for(const type of clip.types.filter(t=>t.startsWith('image/'))){
+        try{
+          const blob=await clip.getType(type);
+          if(!importSessionCurrent(session))return;
+          if(blob.size){files.push(clipboardImageFile(blob,type,files.length));break}
+          unreadable=true
+        }catch(e){unreadable=true}
+      }
+    }
+    if(!importSessionCurrent(session))return;
+    if(!files.length&&unreadable)imagePasteFallback('Impossibile leggere l’immagine. Prova a incollarla nel campo qui sotto.');
+    else importClipboardImages(session,files)
+  }catch(e){if(importSessionCurrent(session))imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.')}
+  finally{session.reading=false;if(importSession===session)pasteImageButton.disabled=false}
+};
+// Alternativa nativa per i browser che non espongono la Clipboard API o negano l'accesso.
+importMenu.addEventListener('paste',e=>{
+  const session=importSession;if(!importSessionCurrent(session))return;
+  e.preventDefault();
+  const data=e.clipboardData;
+  let files=Array.from(data?.files||[]).filter(f=>f.type.startsWith('image/')&&f.size);
+  if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(f=>f?.size);
+  importClipboardImages(session,files.map((f,i)=>clipboardImageFile(f,f.type,i)))
+});
+pasteImageBox.addEventListener('input',()=>{pasteImageBox.textContent=''});
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});

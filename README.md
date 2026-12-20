@@ -3,6 +3,7 @@
 App personale per foto, video, documenti, note e promemoria. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati, calendario e cestino con conservazione per 30 giorni.
+- Copia una foto da un’altra app, poi in Archivio tocca **+ → Incolla dagli appunti**. Puoi importarla anche in una cartella aperta, senza attivare Raccolta. Autorizza Incolla su iOS se richiesto; il browser può convertire l’immagine e rimuovere i metadati.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
