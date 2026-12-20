@@ -125,9 +125,11 @@ async function addFiles(list,nid){
     tprog(n/arr.length);
   }}finally{
     for(const pe of pend){let k=PEND.indexOf(pe);if(k>=0)PEND.splice(k,1);k=NP.indexOf(pe);if(k>=0)NP.splice(k,1)}
-    setTimeout(()=>{$('#toast').classList.remove('prog');NEW.clear();render()},800);
+    // Aggiorna subito anche l'ordine del visore e rimuovi i segnaposto saltati.
+    render();
+    setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
-  if(err){$('#toast').classList.remove('prog');render();toast(err,null,5000)}
+  if(err){$('#toast').classList.remove('prog');toast(err,null,5000)}
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),null,4000);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'));
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);

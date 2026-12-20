@@ -286,7 +286,38 @@ $('#nbg').addEventListener('click',()=>closeNote());
 $('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
 $('#nDel').addEventListener('click',()=>closeNote(true));
-$('#nShare').addEventListener('click',async()=>{const t=$('#nbody').value;
-  const files=[];for(const a of nId?attOf(nId):[]){try{const b=await get('blobs',a.id);if(b)files.push(new File([b],a.name,{type:a.type||b.type||'application/octet-stream'}))}catch(e){}}
-  if(files.length&&navigator.canShare&&navigator.canShare({files})){try{await navigator.share(t.trim()?{text:t,files}:{files})}catch(e){}return}
-  if(!t.trim())return;if(navigator.share){try{await navigator.share({text:t})}catch(e){}}else{try{await navigator.clipboard.writeText(t);toast('Copiata')}catch(e){}}});
+$('#nShare').addEventListener('click',async()=>{
+  const session=nSession,text=$('#nbody').value;
+  if(!session||session.closing||session.sharing)return;
+  if(nId&&NP.some(p=>p.note===nId)){toast('Attendi il caricamento degli allegati');return}
+  const active=()=>session===nSession&&!session.closing;
+  const shareText=async()=>{
+    if(!active())return;
+    if(!text.trim()){toast('Nessun testo da condividere');return}
+    try{
+      if(navigator.share)await navigator.share({text});
+      else{await navigator.clipboard.writeText(text);toast('Copiata')}
+    }catch(e){if(active()&&e?.name!=='AbortError')toast('Impossibile condividere il testo')}
+  };
+  const attachments=nId?attOf(nId):[];
+  if(!attachments.length)return shareText();
+  // Mai inviare una nota incompleta senza avvisare.
+  const failed=msg=>{
+    if(active())toast(msg,text.trim()?shareText:null,6000,'Solo testo')
+  };
+  if(!navigator.share||!navigator.canShare)return failed('Condivisione allegati non disponibile');
+  session.sharing=true;
+  try{
+    const files=[];
+    for(const a of attachments){
+      const b=await get('blobs',a.id);
+      if(!active())return;
+      if(!b)return failed('Un allegato non è disponibile');
+      files.push(new File([b],a.name,{type:a.type||b.type||'application/octet-stream'}))
+    }
+    const data=text.trim()?{text,files}:{files};
+    if(!navigator.canShare(data))return failed('Condivisione allegati non disponibile');
+    await navigator.share(data)
+  }catch(e){if(e?.name!=='AbortError')failed('Impossibile condividere gli allegati')}
+  finally{session.sharing=false}
+});

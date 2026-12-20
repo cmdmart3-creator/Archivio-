@@ -44,11 +44,27 @@ $('#sAll').addEventListener('click',()=>{
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();if(TRASH)await restoreItems(ids);else await toggleArchive(ids,to)});
 $('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}endSel();await removeItems(ids)});
 $('#sShare').addEventListener('click',async()=>{
-  const ids=[...SEL.ids];if(!ids.length)return;const files=[];
-  for(const id of ids){const it=items.get(id);if(!it)continue;
-    if(it.kind==='note'){const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim().replace(/[\\/:*?"<>|#]/g,'').slice(0,40)||'Nota';files.push(new File([it.body||''],first+'.txt',{type:'text/plain'}))}
-    else{const b=await get('blobs',id);if(b)files.push(new File([b],it.name,{type:it.type||b.type||'application/octet-stream'}))}}
-  if(!files.length)return;
-  if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});endSel()}catch(e){}}
-  else toast('Condivisione di più file non disponibile qui');
+  const ids=[...SEL.ids],button=$('#sShare'),files=[];
+  if(!ids.length||button.disabled)return;
+  button.disabled=true;
+  try{
+    for(const id of ids){
+      const it=items.get(id);
+      if(!it)throw Error();
+      if(it.kind==='note'){
+        const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim().replace(/[\\/:*?"<>|#]/g,'').slice(0,40)||'Nota';
+        files.push(new File([it.body||''],first+'.txt',{type:'text/plain'}))
+      }else{
+        const b=await get('blobs',id);
+        if(!fitsBlob(b,it))throw Error();
+        files.push(new File([b],it.name,{type:it.type||b.type||'application/octet-stream'}))
+      }
+    }
+    // Non condividere una selezione incompleta o già annullata durante la lettura.
+    if(!SEL.on||SEL.ids.size!==ids.length||!ids.every(id=>SEL.ids.has(id)))return;
+    if(!navigator.share||!navigator.canShare?.({files})){toast('Condivisione dei file selezionati non disponibile qui');return}
+    try{await navigator.share({files});endSel()}
+    catch(e){if(e.name!=='AbortError')toast('Condivisione non riuscita. Riprova.')}
+  }catch(e){toast('Impossibile leggere tutti gli elementi. Nessun file condiviso.')}
+  finally{button.disabled=false}
 });

@@ -23,7 +23,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 ## Funzionalità facoltative dalla v78
 
-In **Impostazioni → Funzionalità** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Personalizzazione → Elementi per sezione** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
+In **Impostazioni → Funzionalità** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Personalizzazione → Contenuti Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
 
 - Per iPhone attiva **Raccolta** e **Condividi con Archivio**. Segui la guida in Impostazioni per creare un comando nel menu Condividi di iOS. I link e i testi brevi si possono passare a Safari con il frammento `#raccolta=` seguito dal testo codificato per URL. Conferma prima di salvare. Evita questo metodo per contenuti riservati. Safari e l’app installata possono avere archivi separati. Per l’app installata usa gli appunti e **Raccolta → Incolla**. Per altri file usa il selettore di File.
 - **Documenti e scadenze** applica regole locali al testo disponibile. Le date proposte richiedono conferma. Per le immagini serve **Rilevamento del testo**. Le ricorrenze avanzano quando completi il promemoria. L’esportazione verso app esterne riguarda la singola data.
@@ -40,12 +40,14 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 - **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.
 - Con **Raccolta** e **Salva posizione** attive, tocca **Posizione** per richiedere le coordinate al dispositivo. Conferma per creare una nota con un link a Mappe. La posizione salvata entra anche nei backup ordinari.
-- In **Personalizzazione** attiva **Accesso rapido**, poi apri **Personalizza accesso rapido**. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
+- In **Personalizzazione → Contenuti Home** attiva **Accesso rapido**, poi scegli azioni e cartelle direttamente nella stessa scheda. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
 - Le Cartelle Smart supportano **Solo preferiti** insieme agli altri criteri.
 - Il **Controllo automatico** facoltativo verifica una volta al giorno, mentre l’app è visibile, la presenza dei file e dei riferimenti agli allegati. Consulta l’esito in **Controlli e spazio**. Per controllare la leggibilità dei contenuti avvia la verifica completa manuale. I controlli non eliminano nulla.
 
-## Personalizzazione della Home (v83)
+## Personalizzazione della Home
 
-In **Impostazioni → Personalizzazione → Aspetto della Home** puoi combinare il layout Classico, Aurora (griglia equilibrata) o Mosaico (riquadri asimmetrici) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
+In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico, Aurora (griglia equilibrata) o Mosaico (riquadri asimmetrici) con quattro stili di bagliore: Originale, Nebulosa, Onda liquida e Contorno luminoso. Regola l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo) indipendentemente dallo stile.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
+
+Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine, quantità per sezione e accesso rapido, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.

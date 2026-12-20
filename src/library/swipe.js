@@ -37,6 +37,7 @@ function swDo(s,dir){const restoring=TRASH,archive=!ARCH;s.row.style.transition=
   setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{if(s.r.dataset.swk){deleteRem(s.id,'del');return}dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},200)},190)}
 document.getElementById('list').addEventListener('pointerdown',e=>{
   if(e.target.closest('.act'))return;
+  if(SWO&&!SWO.r.isConnected)SWO=null;
   const r=e.target.closest('.swr');if(SWO&&(!r||r!==SWO.r)){swClose();e.swClosed=true;suppressClick=true;SW=null;return}
   if(!r||SEL.on||(e.pointerType==='mouse'&&e.button>0)){SW=null;return}
   const base=SWO&&SWO.r===r?(SWO.r.classList.contains('open')?parseFloat((SWO.row.style.transform.match(/translate3d\((-?[\d.]+)px/)||[0,0])[1]):0):0;

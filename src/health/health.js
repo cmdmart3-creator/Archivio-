@@ -78,7 +78,7 @@ async function quickHealth(){
       if(!i){r.skipped++;continue}
       r.checked++;
       if(i.kind!=='note'&&!keys.blobs.has(id))r.missing++;
-      if(i.note&&!keys.items.has(i.note))r.attachments++
+      if(i.note&&(!keys.items.has(i.note)||items.has(i.note)&&items.get(i.note).kind!=='note'))r.attachments++
     }
     for(const set of [keys.blobs,keys.thumbs])for(const id of set){
       if(!String(id).startsWith('__c:')&&!keys.items.has(id))r.orphans++

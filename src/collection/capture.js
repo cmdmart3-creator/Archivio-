@@ -23,9 +23,11 @@ function receiveShared(){
   ARCH=TRASH=CAL=false;filter='all';goView('inbox');showPaste(text)
 }
 window.addEventListener('hashchange',()=>{if(db)receiveShared()});
+let pasteRequest=0;
 function showPaste(text=''){
   const dlg=$('#sharePaste');
   if(dlg.open)return;
+  pasteRequest++;
   $('#shareText').value=text;$('#pasteMsg').textContent=text?'Controlla il testo condiviso prima di salvarlo.':'Puoi anche incollare direttamente nel campo.';
   $('#pasteRead').hidden=!navigator.clipboard?.read&&!navigator.clipboard?.readText;
   dlg.showModal()
@@ -39,22 +41,27 @@ $('#shareText').addEventListener('paste',e=>{
   const f=e.clipboardData?.files[0];
   if(f){e.preventDefault();incomingFile(f)}
 });
+$('#shareText').addEventListener('input',()=>{pasteRequest++});
 $('#pasteRead').onclick=async()=>{
-  const dlg=$('#sharePaste'),box=$('#shareText');
+  const dlg=$('#sharePaste'),box=$('#shareText'),request=++pasteRequest;
+  const current=()=>request===pasteRequest&&dlg.open&&UI.home.inbox&&enabled('sharing');
   try{
+    let text='';
     if(navigator.clipboard.read){
       const [clip]=await navigator.clipboard.read();
+      if(!current())return;
       const type=clip?.types.find(t=>t.startsWith('image/')||t==='application/pdf');
       if(type){
         const blob=await clip.getType(type);
-        if(dlg.open&&UI.home.inbox&&enabled('sharing'))incomingFile(new File([blob],'Condivisione-'+Date.now()+'.'+type.split('/')[1],{type}));
+        if(current())incomingFile(new File([blob],'Condivisione-'+Date.now()+'.'+type.split('/')[1],{type}));
         return
       }
-      if(clip?.types.includes('text/plain'))box.value=await (await clip.getType('text/plain')).text()
-    }else box.value=await navigator.clipboard.readText();
-    if(!box.value)throw Error();
-    $('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
-  }catch{$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa Foto e file.';box.focus()}
+      if(clip?.types.includes('text/plain'))text=await (await clip.getType('text/plain')).text()
+    }else text=await navigator.clipboard.readText();
+    if(!current())return;
+    if(!text)throw Error();
+    box.value=text;$('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
+  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa Foto e file.';box.focus()}}
 };
 $('#pasteSave').onclick=()=>{
   const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();

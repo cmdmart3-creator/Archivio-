@@ -69,9 +69,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .shortcuts .allbtn span:last-child{display:block;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shortcuts svg{flex:none}
 #quickChoices span{overflow-wrap:anywhere}
-.homeCounts{margin-top:16px}
-.homeCounts summary{padding:18px;cursor:pointer;font-size:16px}
-.homeCounts select{font:inherit;background:#29292c;color:white;border:0;border-radius:12px;padding:8px;max-width:48%}
 .cr.dord .dl{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
 .cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
@@ -113,33 +110,47 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #settings .setInstall{margin-top:18px!important}
 @media (display-mode:standalone){#settings .setInstall{display:none}}
 
-/* Personalizzazione: una schermata compatta, con un solo argomento aperto alla volta. */
+/* Personalizzazione: tre destinazioni fisse, controlli direttamente visibili, nessuna fisarmonica. */
 #cBody{min-height:0;overscroll-behavior:contain}
-#cBody>.cgt{margin:22px 14px 8px}
-#cBody>.cgt:first-child{margin-top:5px}
-.csection{margin:0 0 8px}
-.csection>summary{list-style:none;cursor:pointer;background:var(--g2);border:1px solid rgba(255,255,255,.07);border-radius:26px;gap:12px;padding:13px 16px;min-height:62px;zoom:var(--tz)}
-.csection>summary::-webkit-details-marker,.cPreview>summary::-webkit-details-marker{display:none}
-.csection>summary::marker,.cPreview>summary::marker{content:""}
-.csection>summary>svg{flex:none}
-.csection>summary .rt b,.csection>summary .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.28}
-.csection>summary .rt small{margin-top:3px}
-.csectionChev,.cPreview>summary>svg{color:var(--mute);flex:none;transition:transform .2s ease}
-.csection[open]>summary .csectionChev,.cPreview[open]>summary>svg{transform:rotate(90deg)}
-.csection>summary:focus-visible,.cPreview>summary:focus-visible{outline:2px solid var(--rem-c);outline-offset:2px}
-.csection[open]>summary{background:var(--g2);border-color:rgba(255,255,255,.2)}
-.csectionBody{padding:10px 0 8px}
-.csectionBody .cHint{margin:2px 14px 10px}
-.csectionBody .csub{margin:16px 14px 8px;font-size:13px;font-weight:600;color:var(--mute);zoom:var(--tz)}
-.csectionBody .cgrp+.fn{margin:8px 14px 0}
-#cBody .seg button{min-height:40px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.cTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
+.cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
+.cTabs button svg{width:18px;height:18px}
+.cTabs button[aria-pressed="true"]{color:white;background:#323236;box-shadow:inset 0 0 0 1px #ffffff12}
+.cTabs button:focus-visible,.cColorSections button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
+.cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cPreviewHead{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:0 0 9px}
+.cPreviewHead h3{margin:0;font-size:12px;color:var(--ink);font-weight:600}
+.cPreviewHead span{font-size:11px;color:var(--mute)}
+.cPreviewDock .cprev{zoom:.67;margin:0 auto;max-width:530px}
+.cPreviewDock .cprev .dcard.sel{box-shadow:inset 0 0 0 3px #fff,0 0 12px #fff1;outline:none}
+.cPreviewDock .cprev .dcard:focus-visible{outline:3px solid white;outline-offset:3px}
+.cBlock+.cBlock{margin-top:24px}
+.cBlock>.cgt{margin:9px 14px 8px}
+.cBlock .cHint{margin:0 14px 10px}
+.cBlock>.fn:not(.cHint){margin:8px 14px 0}
+#cBody .seg button{min-height:42px;height:auto;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 #cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#cBody .cColorSelect{width:100%;min-height:44px;background:rgba(255,255,255,.08);color:var(--ink);border:1px solid var(--sep);border-radius:14px;padding:8px 12px;font:inherit}
-#cBody .sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:10px 6px;overflow:visible;margin:0;padding:4px 2px}
+.cColorSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.cColorSections button{display:flex;align-items:center;gap:7px;padding:8px;min-height:42px;font-size:13px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
+.cColorSections button[aria-pressed="true"]{border-color:#ffffff60;background:#ffffff12;color:white}
+.cColorDot{width:11px;height:11px;border-radius:50%;flex:none}
+.cPaletteHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;margin:6px 0 0}
+#cBody .sws{display:grid;grid-template-columns:repeat(auto-fit,minmax(49px,1fr));gap:12px 6px;overflow:visible;margin:0;padding:4px 2px}
 #cBody .sws button{width:auto;min-width:0;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
 #cBody .sws .swc{height:36px;border-radius:12px}
 #cBody .sws button.on .swc{outline-color:var(--ink)}
-#cBody .cPreview{margin-top:12px}
-#cBody .cPreview>summary{zoom:var(--tz);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--g2);border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:12px 16px;min-height:48px;cursor:pointer}
-#cBody .cPreview .cprev{margin:12px 0 2px}
-#cBody .cResetGroup{margin-top:20px}
+.cHomeText{flex:1;min-width:0;display:grid;gap:5px}
+.cCount{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.cCount select{min-height:32px;max-width:100%;padding:4px 6px;font:inherit;color:white;border:1px solid #ffffff12;background:#252528;border-radius:9px}
+.cHomeRow .sw{align-self:center}
+#cBody .cResetGroup{margin-top:24px}
+#cBody .cResetGroup button{padding:10px;font-size:14px}
+@media(min-width:650px){.cTabs button{flex-direction:row;font-size:14px;min-height:44px;gap:8px}.cPreviewDock .cprev{max-width:530px;zoom:.75}}
+@media(max-height:550px) and (min-width:590px){
+  #custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head" "tabs tabs" "preview body"}
+  #custom .sh-h{grid-area:head}#custom .cTabs{grid-area:tabs}#cBody{grid-area:body}
+  #cPreviewDock{grid-area:preview;max-height:none;min-height:0;margin-bottom:12px;border-bottom:0;border-right:1px solid var(--sep);padding-right:10px}
+  #custom:has(#cPreviewDock[hidden]) #cBody{grid-column:1/-1}
+}
+
+@media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}

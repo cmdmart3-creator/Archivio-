@@ -48,8 +48,19 @@ async function zLo(){if(!vPdf)return;const seq=vSeq,tok=++hrTok;
 ['gesturestart','gesturechange','gestureend'].forEach(t=>vw.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let SLIDING=false;
 async function slideTo(n,dir){if(SLIDING)return;SLIDING=true;try{await slideTo1(n,dir)}finally{SLIDING=false}}
-async function slideTo1(n,dir){const w=vb.clientWidth||innerWidth;setT(vb,'translate3d('+(-dir*w)+'px,0,0)',220);await new Promise(r=>setTimeout(r,200));if(!await loadViewer(vList[n])){setT(vb,'',300);return}setT(vb,'translate3d('+(dir*w*.5)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',320)}
-function dismiss(){setT(vb,'translate3d(0,'+innerHeight+'px,0) scale(.7)',260);vw.style.backgroundColor='rgba(0,0,0,0)';setTimeout(closeViewer,250)}
+async function slideTo1(n,dir){
+  const w=vb.clientWidth||innerWidth,seq=vSeq,id=vList[n];
+  setT(vb,'translate3d('+(-dir*w)+'px,0,0)',220);
+  await new Promise(r=>setTimeout(r,200));
+  if(seq!==vSeq||vw.hidden||vw._ct)return;
+  if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
+  setT(vb,'translate3d('+(dir*w*.5)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',320)
+}
+function dismiss(){
+  const seq=vSeq;
+  setT(vb,'translate3d(0,'+innerHeight+'px,0) scale(.7)',260);vw.style.backgroundColor='rgba(0,0,0,0)';
+  setTimeout(()=>{if(seq===vSeq)closeViewer()},250)
+}
 const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
 function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
 vb.addEventListener('pointerdown',e=>{

@@ -1,17 +1,25 @@
 /* ---------- visore ---------- */
 let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0,vPdf=null,hrTok=0,zT=0;
 const vb=$('#vBody'),vw=$('#viewer');
-let viewerReturn=null;
+let viewerReturn=null,viewerRequest=0;
 async function openViewer(id,list,onClose=null){
   if(vw._ct)teardownViewer();
-  vList=(list||[]).filter(x=>{const i=items.get(x);return i&&i.kind!=='note'});if(!vList.includes(id))vList=[id];
-  if(!await loadViewer(id))return false;
+  const order=(list||[]).filter(x=>{const i=items.get(x);return i&&i.kind!=='note'});
+  if(!await loadViewer(id,order.includes(id)?order:[id]))return false;
   viewerReturn=onClose;
   vw.classList.remove('bare');vw.style.backgroundColor='';setT(vb,'',0);vw.hidden=false;updOv();document.documentElement.style.overflow='hidden';
   return true;
 }
-async function loadViewer(id){
-  const it=items.get(id);if(!it)return false;const blob=await get('blobs',id);if(!blob){toast('File non trovato');return false}
+async function loadViewer(id,order=vList){
+  // Non cambiare file o ordine se nel frattempo il visore è stato chiuso o riaperto.
+  const request=++viewerRequest;
+  let blob;
+  try{blob=await get('blobs',id)}
+  catch{if(request===viewerRequest)toast('Impossibile leggere il file');return false}
+  if(request!==viewerRequest||vw._ct)return false;
+  const it=items.get(id);
+  if(!it||!blob){toast('File non trovato');return false}
+  vList=order;
   vb.querySelectorAll('video,audio').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);
   rememberOpen(it);vId=id;vw.dispatchEvent(new Event('viewerfile'));vSeq++;
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
@@ -29,11 +37,11 @@ async function loadViewer(id){
     vb.classList.add('doc');
     const seq=vSeq,d=document.createElement('div'),pre=document.createElement('pre');d.className='vdoc';
     try{
-      const p=await textPreview(blob,300000);if(seq!==vSeq)return false;
+      const p=await textPreview(blob,300000);if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;
       pre.textContent=p.text;
       if(p.partial)$('#vInfo').textContent+=' · Anteprima parziale';
       if(it.textPartial)$('#vInfo').textContent+=' · Ricerca nei primi 60.000 caratteri';
-    }catch(e){if(seq!==vSeq)return false;pre.textContent='Anteprima non disponibile'}
+    }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;pre.textContent='Anteprima non disponibile'}
     d.append(pre);vb.append(d);
   }
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
@@ -114,7 +122,7 @@ function pdfFree(){
   if(task)task.destroy().catch(()=>{});
 }
 function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
-function teardownViewer(){const onClose=viewerReturn;viewerReturn=null;vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 window.addEventListener('resize',()=>{if(vw.hidden)return;vGest();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}});

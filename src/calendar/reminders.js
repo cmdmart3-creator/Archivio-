@@ -116,7 +116,7 @@ function quickDate(q){if(/^d\d+$/.test(q)&&RD&&RD.day){const d=keyDate(RD.day);d
 function icsFor(it){
   const t=new Date(it.rem.at),e=new Date(it.rem.at+15*60000),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
   const x=v=>String(v).replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/([,;])/g,'\\$1');
-  const title=it.kind==='note'?itemTitle(it):(it.rem.msg||it.name);
+  const title=it.rem.msg||itemTitle(it);
   const desc=it.kind==='note'?String(it.body||'').slice(0,800):'File in Archivio: '+it.name;
   const z=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Archivio//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+it.id+'-'+it.rem.at+'@archivio','DTSTAMP:'+z,'DTSTART:'+f(t),'DTEND:'+f(e),'SUMMARY:'+x(title),'DESCRIPTION:'+x(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
@@ -145,7 +145,7 @@ $('#rSuggest').onclick=e=>{
 };
 $('#rOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
 function sendShortcut(it){
-  const d=new Date(it.rem.at),title=it.kind==='note'?itemTitle(it):(it.rem.msg||it.name);
+  const d=new Date(it.rem.at),title=it.rem.msg||itemTitle(it);
   const when=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
   location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(title+'\n'+when);
 }
@@ -238,8 +238,14 @@ const ALERTED=new Set();
 function checkDue(first){
   resumeDone();
   for(const i of remItems()){if(i.rem.done||i.rem.at>Date.now()||ALERTED.has(i.id))continue;ALERTED.add(i.id);
-    if(!first){if(!tSticky)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri');render()}}
+    if(!first&&!tSticky)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri')}
 }
-setInterval(()=>{if(db&&!document.hidden)checkDue(false)},30000);
 let VDAY=new Date().toDateString();
-document.addEventListener('visibilitychange',()=>{if(document.hidden||!db)return;const d=new Date().toDateString(),n=ALERTED.size;checkDue(false);if(d!==VDAY||ALERTED.size!==n){VDAY=d;render()}});
+function refreshDue(){
+  if(document.hidden||!db)return;
+  const day=new Date().toDateString(),count=ALERTED.size;
+  checkDue(false);
+  if(day!==VDAY||count!==ALERTED.size){VDAY=day;render()}
+}
+setInterval(refreshDue,30000);
+document.addEventListener('visibilitychange',refreshDue);

@@ -12,6 +12,8 @@ const corners={document:{body:node(),createElement:node,createElementNS:node,que
   MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}};
 vm.createContext(corners);
 vm.runInContext(fs.readFileSync('src/ui/corners.js','utf8'),corners);
+for(let w=100;w<200;w++)assert.equal(corners.cachedSqPath(w,50,[12,12,12,12]),corners.sqPath(w,50,[12,12,12,12]));
+assert.equal(vm.runInContext('sqPaths.size',corners),64);
 const card=node();card.classList.add('dcard');card.radius=26;card.offsetWidth=368;card.offsetHeight=52;
 corners.sqInit([card]);corners.sqRun([card]);
 assert(card._dg);assert.equal(card._dg.className,'dglow');assert.equal(card._dg.getAttribute('aria-hidden'),'true');

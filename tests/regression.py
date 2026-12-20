@@ -64,10 +64,10 @@ def click(page, selector):
 
 
 def open_custom_panel(page, panel):
-    detail = page.locator(f'[data-custom-panel="{panel}"]')
-    if detail.get_attribute('open') is None:
-        detail.locator(':scope > summary').click()
-    detail.locator(':scope > .csectionBody').wait_for(state='visible')
+    tab = {'layout': 'style', 'glow': 'style', 'cards': 'home',
+           'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
+    page.locator(f'[data-custom-tab="{tab}"]').click()
+    page.locator(f'[data-custom-page="{tab}"]').wait_for(state='visible')
 
 
 def ready(page):
@@ -105,10 +105,10 @@ def check_backup(page):
     click(page, '#bNote')
     page.fill('#nbody', 'Ultima nota')
     click(page, '#nDone')
-    page.wait_for_function("document.querySelector('#bxT').textContent==='Rigenera backup'")
+    page.wait_for_function("document.querySelector('#bxT').textContent==='Crea backup'")
     click(page, '#bSet')
     click(page, '#bExport')
-    page.wait_for_function("document.querySelector('#bxT').textContent==='Salva backup'")
+    page.wait_for_function("document.querySelector('#bxT').textContent==='Scarica backup'")
     with page.expect_download() as download:
         click(page, '#bExport')
     with zipfile.ZipFile(download.value.path()) as z:

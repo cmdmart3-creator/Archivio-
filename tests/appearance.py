@@ -81,9 +81,10 @@ def check_browser():
         ready(page)
         click(page, '#bSet')
         click(page, '#bCustom')
-        assert page.locator('.csection[open]').count() == 0
+        assert page.locator('#custom details').count() == 0
+        assert page.locator('#cPrev').is_visible()
+        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
         open_custom_panel(page, 'layout')
-        page.click('#cLivePreview > summary')
         preview = page.locator('#cPrev [data-sec="media"]')
         assert page.locator('#glowIntensity').input_value() == '50'
         assert page.locator('.seg[data-k="glowMotion"] .on').get_attribute('data-v') == 'slow'
@@ -102,13 +103,12 @@ def check_browser():
         assert page.locator('#list .dash .d-lead').evaluate(
             '(el)=>getComputedStyle(el).gridRowStart') == 'span 2'
         open_custom_panel(page, 'glow')
-        page.wait_for_selector('[data-preview-slot="glow"] #cLivePreview[open]')
-        assert page.locator('.csection[open]').count() == 1
-        page.select_option('#cSelN', 'note')
+        assert page.locator('#cPrev').is_visible()
+        page.click('.cColorSections [data-sec="note"]')
         page.click('.sws [data-v="pink"]')
         assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.note") == 'pink'
         click(page, '#cPrev [data-sec="media"]')
-        assert page.input_value('#cSelN') == 'media'
+        assert page.locator('#cSelN').inner_text() == 'Foto'
         choose('glowMotion', 'normal')
         for style, name in [('original', 'card-breathe'), ('nebula', 'nebula-a'),
                             ('wave', 'wave-a'), ('edge', 'edge-glow')]:
@@ -142,13 +142,14 @@ def check_browser():
         assert page.locator('#glowIntensityValue').inner_text() == '37%'
         assert css('animationPlayState') == 'running'
         open_custom_panel(page, 'cards')
-        assert page.locator('.csection[open]').count() == 1
-        master = page.locator('[data-custom-panel="cards"] [data-k="home.cards"]')
+        assert page.locator('#cPrev').is_hidden()
+        assert page.locator('[data-k="home.cards"]').count() == 1
+        master = page.locator('#home-cards')
         master.uncheck()
-        assert not page.locator('#home-cards').is_checked()
+        assert page.locator('#cCardsOff').is_visible()
         assert page.locator('#list .dash').count() == 0
         master.check()
-        assert page.locator('#home-cards').is_checked()
+        assert page.locator('#cCardsOff').is_hidden()
         click(page, '#dash-folder')
         assert page.locator('#list [data-f2="folders"]').count() == 0
         page.reload()

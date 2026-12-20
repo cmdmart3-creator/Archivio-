@@ -54,19 +54,23 @@ function storage(token,next){
     req.onsuccess=()=>{
       const db=req.result;
       if(token!==generation){db.close();reject(new Error('Bloccata'));return}
-      const tx=transaction=db.transaction('sealed',next?'readwrite':'readonly');
-      const store=tx.objectStore('sealed'),read=store.get('data');
-      let conflict=false;
+      let tx;
+      try{tx=transaction=db.transaction('sealed',next?'readwrite':'readonly')}
+      catch(e){db.close();reject(e);return}
+      let read,conflict=false;
+      tx.oncomplete=tx.onabort=event=>{
+        db.close();if(transaction===tx)transaction=null;
+        if(event.type==='complete')resolve(read.result);
+        else reject(conflict?new Error('Modifica in un’altra finestra. Chiudi e riapri la cassaforte.'):tx.error||new Error('Operazione interrotta.'))
+      };
+      let store;
+      try{store=tx.objectStore('sealed');read=store.get('data')}
+      catch(e){tx.abort();reject(e);return}
       read.onsuccess=()=>{
         if(!next)return;
         if((read.result?.revision??null)!==(session?.revision??null)){conflict=true;tx.abort();return}
         store.put(next,'data')
       };
-      tx.oncomplete=tx.onabort=event=>{
-        db.close();if(transaction===tx)transaction=null;
-        if(event.type==='complete')resolve(read.result);
-        else reject(conflict?new Error('Modifica in un’altra finestra. Chiudi e riapri la cassaforte.'):tx.error)
-      }
     }
   })
 }
@@ -132,7 +136,10 @@ function credentials(existing,backup){
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){
     el('vaultImport').onclick=()=>el('vaultRestore').click();
-    el('vaultRestore').onchange=e=>{const file=e.target.files[0];if(file)credentials(null,file)}
+    el('vaultRestore').onchange=e=>{
+      if(!body.contains(e.target))return;
+      const file=e.target.files[0];if(file)credentials(null,file)
+    }
   }
   el('vaultForm').onsubmit=e=>{
     e.preventDefault();
@@ -196,6 +203,8 @@ function render(){
   };
   el('vaultAdd').onclick=()=>el('vaultFiles').click();
   el('vaultFiles').onchange=e=>{
+    // Il selettore di sistema può rispondere dopo il blocco o una nuova apertura.
+    if(!body.contains(e.target)||!dlg.open)return;
     const files=[...e.target.files];e.target.value='';if(!files.length)return;
     run(async token=>{
       if(rows.length+files.length>1000||files.reduce((n,f)=>n+f.size,blob.size-48)>limit)fail('Spazio insufficiente nella cassaforte.');

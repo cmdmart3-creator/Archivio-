@@ -39,6 +39,8 @@ async function changeTrash(ids,remove){
         const child=parent&&selected.has(parent.id)&&(remove||parent.trashedAt===row.trashedAt);
         if(!selected.has(row.id)&&!child)continue;
         if(!!row.trashedAt===remove)continue;
+        // Anche gli allegati coinvolti automaticamente devono essere quelli già visibili.
+        if(child&&!selected.has(row.id))checkVersion(row,items.get(row.id));
         const it={...row};
         if(!remove&&it.note&&(!parent||parent.trashedAt&&!selected.has(parent.id)))delete it.note;
         if(remove)it.trashedAt=at;else delete it.trashedAt;

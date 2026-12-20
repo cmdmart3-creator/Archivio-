@@ -22,12 +22,13 @@ function askPass(msg){return new Promise(res=>{
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':a===0?'Oggi':a===1?'Ieri':a+' giorni fa'}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 let IMPORTING=false;
-$('#zin').addEventListener('change',async e=>{if(TGRUN){e.target.value='';toast('Attendi la fine dell’invio');return}if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{KEYS.clear();$('#pIn').value='';IMPORTING=false}});
+$('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value='';toast(TGRUN?'Attendi la fine dell’invio':'Attendi la fine del backup');return}if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{KEYS.clear();$('#pIn').value='';IMPORTING=false}});
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
   let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0,foldersChanged=false;
-  const ok=it=>it&&typeof it.id==='string'&&/^[\w-]{1,80}$/.test(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
+  const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
+  const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
   async function restore(it,at,blob,thumb,keys=[]){
     const id=it.id,cur=await get('items',id);
@@ -82,9 +83,16 @@ async function importFiles(e){
         const mf=zip.file('_archivio/archivio.json')||zip.file('archivio.json');
         j=JSON.parse(await mf.async('string'));if(!Array.isArray(j.items))throw Error();
         // Controlla l'indice prima di scrivere. Una copia parziale può elencare in all anche file esclusi.
+        for(const list of [j.deleted,j.all]){
+          if(list!=null&&(!Array.isArray(list)||!list.every(validId)))throw Error();
+        }
+        const deleted=new Set(j.deleted||[]);
+        if(j.all?.some(id=>deleted.has(id)))throw Error();
         const ids=new Set(),paths=new Set([mf.name]);
         for(const it of j.items){
-          if(!ok(it)||ids.has(it.id))throw Error();
+          if(!ok(it)||ids.has(it.id)||deleted.has(it.id))throw Error();
+          if(it.name!=null&&typeof it.name!=='string'||it.type!=null&&typeof it.type!=='string')throw Error();
+          if(it.chunks!=null&&(!Number.isSafeInteger(it.chunks)||it.chunks<1||it.chunks>4096||it.metaOnly))throw Error();
           ids.add(it.id);
           if(it.kind==='note'&&(typeof it.body!=='string'||it.note||it.metaOnly||it.chunks))throw Error();
           if(it.metaOnly||it.chunks||it.kind==='note'&&!it.zipPath)continue;
@@ -115,7 +123,6 @@ async function importFiles(e){
         if(it.kind==='note'){await restore(it,at);continue}
         const tb=zip.file('_archivio/anteprime/'+it.id+'.jpg')||zip.file('thumbs/'+it.id),t=tb?new Blob([await tb.async('arraybuffer')],{type:'image/jpeg'}):null;
         if(nch){
-          if(!Number.isSafeInteger(nch)||nch<1||nch>4096){bad.push(f.name);continue}
           await stageChunk(it.id+':meta',{it,at,t,nch});chunks.add(it.id);continue
         }
         const fb=!mo&&(zp?zip.file(zp):zip.file('files/'+it.id));

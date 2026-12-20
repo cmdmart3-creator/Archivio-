@@ -72,11 +72,10 @@ def check_features(page):
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
-    page.click('.homeCounts summary')
     page.select_option('select[data-count="recent"]', '1')
     handle = page.locator('[data-key="recent"]')
     handle.press('Home')
-    assert page.locator('.homeCounts[open]').count() == 1
+    assert page.locator('select[data-count="recent"]').is_visible()
     assert handle.evaluate("el=>el===document.activeElement")
     assert 'posizione 1 di' in handle.get_attribute('aria-label')
     click(page, '#home-resume')

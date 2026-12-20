@@ -155,7 +155,7 @@ async function changeFolders(ids,choose){
 }
 function availableFolders(){
   const raw=localStorage.getItem(FKEY);
-  return new Set((raw===null?fList():JSON.parse(raw)).filter(f=>!f.del&&!f.smart).map(f=>f.id));
+  return new Set((raw===null?[]:JSON.parse(raw)).filter(f=>!f.del&&!f.smart).map(f=>f.id));
 }
 async function moveItems(ids,fid){
   const f=fid&&FOLDERS.get(fid);let prev;

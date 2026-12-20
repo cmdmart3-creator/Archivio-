@@ -10,7 +10,15 @@ const longDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year
 const monthDate=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
 const dateText=(fmt,t)=>{const d=new Date(t);return isNaN(+d)?'Data sconosciuta':fmt.format(d)};
 const fmtDate=t=>dateText(shortDate,t);
-const dayLabel=t=>{const k=dayKey(t);if(k===dayKey(Date.now()))return 'Oggi';if(k===dayKey(Date.now()-864e5))return 'Ieri';return new Date(t).getFullYear()===new Date().getFullYear()?fmtDate(t):dateText(longDate,t)};
+function dayLabel(t){
+  const today=new Date(),date=new Date(t),key=dayKey(date);
+  if(key===dayKey(today))return 'Oggi';
+  const sameYear=date.getFullYear()===today.getFullYear();
+  // Il giorno precedente può durare 23 o 25 ore.
+  today.setDate(today.getDate()-1);
+  if(key===dayKey(today))return 'Ieri';
+  return dateText(sameYear?shortDate:longDate,date)
+}
 const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
 const monthLabel=t=>dateText(monthDate,t);
@@ -18,7 +26,7 @@ const SEC={inbox:'Raccolta',loose:'Da organizzare',every:'Tutto',media:'Foto',fi
 const SORTS={inbox:['date','name','size','type'],loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
 let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')||{}}catch(e){}
-const sortOf=v=>{const x=SORT[v];return x&&SORTS[v].includes(x[0])?x:['date',false]};
+const sortOf=v=>{const x=SORT[v];return Array.isArray(x)&&SORTS[v]?.includes(x[0])?x:['date',false]};
 let SIZEB=false,HOMEY=0;
 const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
 const isMedia=i=>i.kind==='image'||i.kind==='video';
@@ -26,7 +34,11 @@ const isFile=i=>i.kind==='pdf'||i.kind==='text'||i.kind==='doc';
 const live=i=>!i.trashedAt;                       // non nel cestino
 const when=i=>i.takenAt||i.addedAt||0;            // foto: data di scatto
 const TRASH_DAYS=30;
-const liveItems=()=>[...items.values()].filter(live);
+function liveItems(){
+  const result=[];
+  for(const item of items.values())if(live(item))result.push(item);
+  return result
+}
 // Dimensione logica dei contenuti, indipendente dallo spazio stimato dal browser.
 function archiveItemBytes(i){
   if(i.kind==='note')return new Blob([i.body||'']).size;

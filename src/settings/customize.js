@@ -10,21 +10,8 @@ const CUSTOM_OPTIONS={
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
-const cLabel=k=>CUSTOM_OPTIONS[k].find(([v])=>v===uiGet(k))?.[1]||'';
-function cPanelSummary(key){
-  switch(key){
-    case 'layout':return cLabel('layout')+' · '+cLabel('num');
-    case 'glow':return UI.glowIntensity===0?'Bagliori spenti':cLabel('glowStyle')+' · '+UI.glowIntensity+'% · '+(UI.rm?'Movimento ridotto':cLabel('glowMotion'));
-    case 'cards':return UI.home.cards?['all','media','file','note','folder'].filter(k=>UI.dash[k]).length+' di 5 visibili':'Riquadri nascosti';
-    case 'sections':return UI.home.order.filter(k=>UI.home[k]).length+' di '+UI.home.order.length+' sezioni attive';
-    case 'photos':return UI.cols+' colonne · '+cLabel('sq');
-    case 'reading':return 'Testo '+cLabel('text').toLowerCase()+(UI.rm?' · Movimento ridotto':'');
-  }
-  return '';
-}
-function cSummarySync(){
-  $('#cBody').querySelectorAll('[data-custom-summary]').forEach(el=>el.textContent=cPanelSummary(el.dataset.customSummary));
-}
+let cTab='style';
+const CUSTOM_TABS=['style','home','app'];
 const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
 const swRow=(k,l,ctl)=>'<div class="cr"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
@@ -36,78 +23,67 @@ function cPrev(){
 }
 function cSwatches(){return SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(UI.c[cSel]===id)+'"'+(UI.c[cSel]===id?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+'"></i>'+esc(v[0])+'</button>'}).join('')}
 function cSelSync(){   // aggiorna selezione carta e riga colori senza ridisegnare
-  $('#cBody').querySelectorAll('.cprev [data-sec]').forEach(x=>{const on=x.dataset.sec===cSel;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+  $('#cPrev').querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===cSel;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
+  $('#cBody').querySelectorAll('.cColorSections [data-sec]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.sec===cSel)));
   $('#cBody').querySelectorAll('.sws button').forEach(x=>{const on=x.dataset.v===UI.c[cSel];x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
-  const n=$('#cSelN');if(n)n.value=cSel;
+  const n=$('#cSelN');if(n)n.textContent=SECS.find(([k])=>k===cSel)?.[1]||'';
+  const name=$('#cColorName');if(name)name.textContent=PAL[UI.c[cSel]][0];
 }
 function cDots(){$('#cBody').querySelectorAll('.dord .dot').forEach(d=>d.style.setProperty('--sw',PAL[UI.c[d.dataset.dot]][4]))}
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
 }
-function cPanel(key,title,icon,body,open){
-  return '<details class="csection" name="custom-section" data-custom-panel="'+key+'"'+(open?' open':'')+'>'
-    +'<summary class="row">'+ico(icon)+'<span class="rt"><b>'+title+'</b><small data-custom-summary="'+key+'">'+cPanelSummary(key)+'</small></span>'+ico('chev',16).replace('<svg','<svg class="csectionChev"')+'</summary>'
-    +'<div class="csectionBody">'+body+'</div></details>';
+const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
+function cTabSync(){
+  $('#cTabs').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.customTab===cTab)));
+  $('#cBody').querySelectorAll('[data-custom-page]').forEach(el=>el.hidden=el.dataset.customPage!==cTab);
+  $('#cPreviewDock').hidden=cTab!=='style';
+}
+function cSwitchTab(tab){
+  if(!CUSTOM_TABS.includes(tab)||tab===cTab)return;
+  finishOrder(false);cTab=tab;cTabSync();$('#cBody').scrollTop=0;sqRescan();
 }
 function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
-  const active=fresh?null:b.querySelector('.csection[open]')?.dataset.customPanel;
-  const previewOpen=!fresh&&!!$('#cLivePreview')?.open;
-  const countsOpen=!fresh&&!!$('#cBody .homeCounts:not(#quickChoices)')?.open;
-  const quickOpen=!fresh&&!!$('#quickChoices')?.open;
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
-  const panel=(key,title,icon,body)=>cPanel(key,title,icon,body,active===key);
-  // L'anteprima è unica: si sposta fra Layout e Bagliori quando si apre la relativa sezione.
-  const preview='<details class="cPreview" id="cLivePreview"'+(previewOpen?' open':'')+'>'
-    +'<summary>Anteprima della Home '+ico('chev',16)+'</summary><div class="cprev" id="cPrev">'+cPrev()+'</div></details>';
-  const slot=key=>'<div class="cPreviewSlot" data-preview-slot="'+key+'">'+((active==='layout'?'layout':'glow')===key?preview:'')+'</div>';
-  const layout='<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+'</div>'+slot('layout');
-  const colors='<div class="cgrp">'
-    +control('glowStyle','Tipo di bagliore')
+  const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+'</div>');
+  const glow=cGroup('Bagliori','<div class="cgrp">'
     +'<div class="cr glowRange"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliori spenti</small></div>'
-    +control('glowMotion','Movimento')+'</div>'
-    +'<h3 class="csub">Colori delle sezioni</h3><div class="cgrp"><div class="cr sw2"><label for="cSelN">Sezione da colorare</label><select id="cSelN" class="cColorSelect">'+SECS.map(([key,label])=>'<option value="'+key+'"'+(cSel===key?' selected':'')+'>'+label+'</option>').join('')+'</select><div class="sws">'+cSwatches()+'</div></div></div>'+slot('glow');
-  const cards='<p class="fn cHint">Mostra i riquadri principali e trascina le maniglie per riordinare Foto, File e Note.</p>'
-    +'<div class="cgrp">'+swInl('home.cards','Mostra i riquadri nella Home')
+    +control('glowStyle','Tipo di bagliore')+control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
+  const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
+  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Trascina Foto, File e Note per riordinarli.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
+    +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
     +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
-    +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>';
-  const sections='<p class="fn cHint">Attiva le sezioni che vuoi vedere e trascina le maniglie per cambiarne la posizione.</p><div class="cgrp">'
+    +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
+  const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni, trascinale per ordinarle e scegli quanti elementi mostrare.</p><div class="cgrp">'
     +UI.home.order.map((k,n,a)=>{
-      const label=HOME_LABELS[k];
-      return '<div class="cr inl dord">'+grip('home',k,label,n,a)+'<label class="dl" for="home-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
-    }).join('')+'</div>'+limitControls()+quickControls()
-    +'<p class="fn">Nascondere Raccolta non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>';
-  const photos='<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>';
-  const reading='<div class="cgrp">'+control('text','Dimensione del testo')+control('blur','Sfocatura ai bordi')+swInl('rm','Riduci tutti i movimenti')+'</div>';
-  b.innerHTML='<h3 class="cgt">Home</h3>'
-    +panel('layout','Layout e numeri','stack',layout)
-    +panel('glow','Bagliori e colori','sliders',colors)
-    +panel('cards','Riquadri','archive',cards)
-    +panel('sections','Sezioni e accesso rapido','folder',sections)
-    +'<h3 class="cgt">Aspetto generale</h3>'
-    +panel('photos','Foto','img',photos)
-    +panel('reading','Leggibilità e movimento','gear',reading)
-    +'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>';
-  if(countsOpen)$('#cBody .homeCounts:not(#quickChoices)').open=true;
-  if(quickOpen)$('#quickChoices').open=true;
-  cDots();cSelSync();b.scrollTop=y;
+      const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];
+      return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
+    }).join('')+'</div><p class="fn">Nascondere Raccolta non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
+  const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
+  const reading=cGroup('Testo e interfaccia','<div class="cgrp">'+control('text','Dimensione del testo')+control('blur','Sfocatura ai bordi')+'</div>');
+  b.innerHTML=page('style',layout+glow+colors)
+    +page('home',sections+cards+quickControls())
+    +page('app',photos+reading)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
+  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cDots();cSelSync();b.scrollTop=y;
 }
-// Fallback per i browser che non supportano details[name] e anteprima condivisa.
-$('#cBody').addEventListener('toggle',e=>{
-  const section=e.target;if(!section.matches('.csection')||!section.open)return;
-  finishOrder(false);
-  $('#cBody').querySelectorAll('.csection[open]').forEach(el=>{if(el!==section)el.open=false});
-  const slot=section.querySelector('.cPreviewSlot'),preview=$('#cLivePreview');
-  if(slot&&preview&&!slot.contains(preview))slot.append(preview);
-  // Quando il pannello precedente si richiude, non perdere la nuova testata fuori schermo.
-  requestAnimationFrame(()=>{
-    if(!section.open||!section.isConnected)return;
-    const body=$('#cBody'),r=section.querySelector('summary').getBoundingClientRect(),box=body.getBoundingClientRect();
-    if(r.top<box.top||r.bottom>box.bottom)body.scrollTop+=r.top-box.top-8;
-  });
-},true);
+function cHomeSync(){
+  if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
+  // Le preferenze dei riquadri restano modificabili anche quando sono nascosti.
+  const off=$('#cCardsOff');if(off)off.hidden=UI.home.cards;
+}
+$('#cTabs').addEventListener('click',e=>{
+  const tab=e.target.closest('[data-custom-tab]');if(tab)cSwitchTab(tab.dataset.customTab)
+});
+$('#cPrev').addEventListener('click',e=>{
+  const sec=e.target.closest('[data-sec]');if(!sec)return;
+  cSel=sec.dataset.sec;cSelSync();
+  const body=$('#cBody');body.scrollTop+=$('#cColors').getBoundingClientRect().top-body.getBoundingClientRect().top-6;
+});
 window.addEventListener('storage',e=>{
   if(e.key!=='archivio.ui')return;
   finishOrder(false);
@@ -116,9 +92,7 @@ window.addEventListener('storage',e=>{
   if($('#custom').classList.contains('on'))cRender()
 });
 function cApply(k,save=true){
-  if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
-  if(k==='home.cards')$('#cBody').querySelectorAll('input[data-k="home.cards"]').forEach(el=>el.checked=UI.home.cards);
-  cSummarySync();
+  cHomeSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(['inbox','loose'].includes(filter)&&!UI.home[filter]){filter='all';if(SEL.on)endSel()}
@@ -146,9 +120,7 @@ function cGlowInput(e){
   $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
   document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
   document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
-  cSummarySync();
   if(e.type==='change')uiSave()
 }
-$('#cBody').addEventListener('change',e=>{if(e.target.id==='cSelN'){cSel=e.target.value;cSelSync()}});
 $('#cBody').addEventListener('input',cGlowInput);
 $('#cBody').addEventListener('change',cGlowInput);

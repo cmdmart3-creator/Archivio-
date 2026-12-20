@@ -1,1 +1,13 @@
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.key!=='Escape'||!$('#dlg').hidden)return;if($('#custom').classList.contains('on')){closeCustom();return}if(!$('#rdlg').hidden){closeRem();return}if(!$('#pdlg').hidden){$('#pNo').click();return}if(!$('#fdlg').hidden){$('#fNo').click();return}if(!$('#viewer').hidden)closeViewer();else if(SEL.on)endSel();else if(!$('#search').hidden)closeSearch();else if(!$('#note').hidden)closeNote();else closeSheet($('#settings'))});
+// Chiudi un solo livello, nello stesso ordine del gesto Indietro.
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]')||!$('#dlg').hidden)return;
+  if(!$('#rdlg').hidden)return closeRem();
+  if(!$('#pdlg').hidden)return $('#pNo').click();
+  if(!$('#fdlg').hidden)return $('#fNo').click();
+  if(!vw.hidden)return closeViewer();
+  if(!$('#note').hidden)return closeNote();
+  if(!$('#search').hidden)return closeSearch();
+  if($('#custom').classList.contains('on'))return closeCustom();
+  if($('#settings').classList.contains('on'))return closeSheet($('#settings'));
+  if(SEL.on)endSel()
+});

@@ -111,7 +111,9 @@ async function tgRun(manual,full){
   const c=tgCfg();if(!c||TGRUN||!db)return;const gen=LS.get('archivio.tg'),same=()=>{if(LS.get('archivio.tg')!==gen)throw new Error('collegamento cambiato')};
   let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')||{}}catch(e){}
   if(LS.get('archivio.tgV')!=='3'){for(const i of items.values())if((i.size||0)>45*1048576)delete sent[i.id];LS.set('archivio.tgSent',JSON.stringify(sent));LS.set('archivio.tgV','3')}   // la v45 saltava i file sopra i 45 MB: ora si mandano a pezzi
-  const have=full?{}:sent;   // completo: ogni file si rimanda; la lista di ciò che è nella chat resta
+  // Anche gli ID importati come «constructor» devono avere un file nella prima copia.
+  sent=Object.assign(Object.create(null),sent);
+  const have=full?Object.create(null):sent;   // completo: ogni file si rimanda; la lista di ciò che è nella chat resta
   if(IMPORTING){if(manual)toast('Attendi la fine del ripristino');return}
   const rev=bkRev,started=Date.now(),lost=[];
   TGRUN={msg:'Verifico i dati…',p:0};
@@ -149,7 +151,7 @@ async function tgRun(manual,full){
       const sg=sig(it),mj=JSON.stringify(it).length+256,date=new Date(it.updatedAt||it.addedAt||Date.now());
       const dir=zdir(it);
       if(it.kind==='note'){const body=String(it.body||''),n=body.length*3+mj;await room(n);
-        const path=uniq(dir,(clean(itemTitle(it)).slice(0,50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
+        const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
       if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
       if(!fitsBlob(blob,it)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio

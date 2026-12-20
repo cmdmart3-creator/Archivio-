@@ -39,17 +39,30 @@ function sqGlowClip(el,r,d){
   const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
   el._dg.style.clipPath=el._dg.style.webkitClipPath=clip
 }
+// Le righe di una lista hanno spesso dimensioni identiche. Limita la memoria
+// anche dopo molti ridimensionamenti o cambi di orientamento.
+const sqPaths=new Map();
+function cachedSqPath(w,h,r){
+  const key=[w,h,...r].join(',');
+  let path=sqPaths.get(key);
+  if(!path){
+    path=sqPath(w,h,r);
+    if(sqPaths.size>=64)sqPaths.delete(sqPaths.keys().next().value);
+    sqPaths.set(key,path)
+  }
+  return path
+}
 function sqRun(els){
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
     if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
-    const d=sqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
+    const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
     sqGlowClip(el,r,d);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
 const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
 function sqInit(list){
-  const rd=list.filter(el=>!el._sq).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
+  const rd=[...new Set(list)].filter(el=>!el._sq&&el.isConnected!==false).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
     if(el.classList.contains('dcard')){
       const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');

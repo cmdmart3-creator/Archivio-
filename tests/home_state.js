@@ -1,0 +1,33 @@
+/* Preferenze pregresse, ordine del visore e selezione al cambio di sezioni. */
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+const items=new Map([['doc',{id:'doc',kind:'text'}],['foto',{id:'foto',kind:'image'}]]);
+const store={
+  'archivio.ui':JSON.stringify({home:{order:['recent','photos'],resume:true},
+    limits:{recent:7},cols:[5],text:'1.1',c:{file:'sky',media:'inesistente'}}),
+  'archivio.resume':JSON.stringify(['foto','foto'])
+};
+let count;
+const ctx={
+  window:null,localStorage:{getItem:k=>store[k]},$:()=>({addEventListener(){}}),
+  document:{documentElement:{style:{setProperty(){}},dataset:{},classList:{toggle(){}}}},
+  items,liveItems:()=>[...items.values()],live:()=>true,isMedia:i=>i.kind==='image',
+  dueBar:()=>'',dash:()=>'',chev:()=>'',ARCH:false,TRASH:false,NEW:new Set(),tile:i=>i.id,row:i=>i.id,esc:s=>s,ico:()=>'',
+  thumbs:new Map(),itemTitle:i=>i.id,extOf:()=>'',selc:()=>'',pop:()=>'',mk:()=>'',
+  ORDER:{},SEL:{on:true,ids:new Set(items.keys())},selCount:()=>{count=ctx.SEL.ids.size}
+};
+ctx.window=ctx;vm.createContext(ctx);
+for(const file of ['settings/prepaint','library/cards','home/sections']){
+  vm.runInContext(fs.readFileSync('src/'+file+'.js','utf8'),ctx)
+}
+ctx.UI=ctx.uiLoad();
+assert.equal(ctx.UI.cols,3);assert.equal(ctx.UI.text,1.1);
+assert.equal(ctx.UI.c.file,'sky');assert.equal(ctx.UI.c.media,'violet');
+assert(ctx.limitControl('recent').includes('<option value="7" selected>7</option>'));
+assert.deepEqual([...ctx.recentIds()],['foto']);
+const render=()=>ctx.homeView([...items.values()]);
+render();assert.deepEqual([...ctx.ORDER.list],['doc','foto']);
+ctx.UI.home.order.reverse();render();assert.deepEqual([...ctx.ORDER.list],['foto','doc']);
+ctx.UI.home.photos=false;render();assert.equal(count,2); // Foto ancora in Riprendi
+ctx.UI.home.resume=false;render();assert.equal(count,1);
+assert.deepEqual([...ctx.SEL.ids],['doc']);
+console.log('check_home_state_logic OK');
