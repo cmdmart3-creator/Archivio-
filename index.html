@@ -984,24 +984,40 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 .dash.offview .dcard>.dglow::before,.dash.offview .dcard>.dglow::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}
 /* Scansione morbida dei numeri: il gradiente segue i glifi del font scelto.
-   Non dipende dall'intensità né dallo stile; Fermo la ferma insieme al bagliore. */
+   Va a tempo con lo stile dei riquadri: in Neon segue lo spostamento del bagliore
+   (stessa durata, ritardo e curva di card-glow); in Minimal e Bordi neon segue la
+   posizione orizzontale della luce che ruota sul contorno (mezzo giro a sinistra-destra,
+   mezzo giro indietro), sfasata di un sesto di giro perché il punto più chiaro del
+   conic-gradient parte a circa 210°. Non dipende dall'intensità; Fermo la ferma insieme al bagliore. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
   html.num-scan .dcard .num{
+    --ns:card-number-scan-glow;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
+    --ns-dl:calc(var(--gdl,0s) + var(--ph,0s));
     background-image:linear-gradient(112deg,#9b9b9e,#ddd 34%,var(--g1,#bfbfc5) 48%,#fff 54%,#b5b5b9 70%,#ddd);
     background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    animation:card-number-scan 3.8s ease-in-out infinite alternate;
-    animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
+    animation:var(--ns) var(--ns-d) var(--ns-e) infinite alternate;
+    animation-delay:var(--ns-dl)
+  }
+  html.num-scan:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard .num{
+    --ns:card-number-scan;--ns-d:calc(5s * var(--glow-tempo,1));--ns-e:cubic-bezier(.37,0,.63,1);
+    --ns-dl:calc(var(--gdl,0s) + var(--ph,0s) - 8.3333s * var(--glow-tempo,1))
   }
   html.num-scan .dcard .num.bump{
-    animation:bump .5s var(--ease),card-number-scan 3.8s ease-in-out infinite alternate;
-    animation-delay:0s,calc(var(--gdl,0s) + var(--ph,0s))
+    animation:bump .5s var(--ease),var(--ns) var(--ns-d) var(--ns-e) infinite alternate;
+    animation-delay:0s,var(--ns-dl)
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
+/* Stessi passaggi orizzontali di card-glow (da -22% a +24%), riportati sul gradiente. */
+@keyframes card-number-scan-glow{
+  0%{background-position:100% 0}30%{background-position:63% 0}62%{background-position:24% 0}100%{background-position:0 0}
+}
 html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
 html.g-still.num-scan .dcard .num{animation-play-state:paused!important}
+/* Fermo: stesso fotogramma del bagliore, che ignora --ph. */
+html.g-still.num-scan .dcard .num{--ph:0s}
 @media(prefers-reduced-motion:reduce){html.num-scan .dcard .num{animation-play-state:paused!important}}
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
