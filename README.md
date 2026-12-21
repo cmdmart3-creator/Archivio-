@@ -61,6 +61,10 @@ Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Ne
 
 Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e dalla v116 una piccola X in un cerchio, come i pulsanti tondi dell’app, in fondo alla riga, presente appena c’è un filtro attivo, li toglie tutti (prima era il chip Azzera). Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
 
+## Icona dalla v126
+
+Cartella frontale in bianco e nero, a forme piene. In `icon-src/` ci sono l’SVG completo e i tre livelli separati (sfondo, retro, tasca), utilizzabili in Icon Composer per un’eventuale app nativa. I PNG alla radice derivano da `icona.svg`. Se cambi l’icona, aumenta il parametro `?v=` nel manifest e in `src/index.template.html`.
+
 ## Numeri Outfit dalla v125
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
