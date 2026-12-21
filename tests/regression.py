@@ -191,6 +191,8 @@ def check_search(page):
     assert page.locator('#sres .slabel').text_content() == '45 risultati'
     click(page, '#searchMore')
     assert page.locator('#sres [data-id]').count() == 45
+    # Il pannello si allarga quando il campo perde il fuoco: misura a pannello fermo.
+    page.wait_for_function("document.querySelector('#search .ss').offsetHeight>=innerHeight-25")
     page.locator('#sres [data-id]').last.scroll_into_view_if_needed()
     pos = page.locator('#sres').evaluate('el=>el.scrollTop')
     assert pos > 0
@@ -198,7 +200,8 @@ def check_search(page):
     click(page, '#sx')
     page.wait_for_selector('#search', state='hidden')
     click(page, '#bSearch')
-    assert abs(page.locator('#sres').evaluate('el=>el.scrollTop') - pos) <= 1
+    again = page.locator('#sres').evaluate('el=>[el.scrollTop,el.scrollHeight,el.clientHeight]')
+    assert abs(again[0] - pos) <= 1, (pos, again)
     page.locator('#sres [data-id]').last.click()
     page.wait_for_selector('#viewer')
     click(page, '#vClose')
@@ -206,7 +209,8 @@ def check_search(page):
     click(page, '#bSearch')
     assert page.input_value('#sq') == 'match'
     assert page.locator('#sres [data-id]').count() == 45
-    assert abs(page.locator('#sres').evaluate('el=>el.scrollTop') - pos) <= 1
+    again = page.locator('#sres').evaluate('el=>[el.scrollTop,el.scrollHeight,el.clientHeight]')
+    assert abs(again[0] - pos) <= 1, (pos, again)
 
 
 def check_restore_children(page):

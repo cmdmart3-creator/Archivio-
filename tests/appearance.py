@@ -57,9 +57,8 @@ for(const legacy of ['nebula','wave','edge']){
   assert.equal(load({...ui,numScan:false}).numScan,false);
 }
 assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
-// v121: superfici in vetro, Più trasparente come scelta iniziale.
-assert.equal(load({}).glass,'clear');assert.equal(load({glass:'boh'}).glass,'clear');
-for(const g of ['solid','glass','clear']){ui=load({glass:g});ctx.uiApply(load(ui));assert.equal(documentElement.dataset.glass,g)}
+// v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
+assert.equal(load({glass:'solid'}).glass,undefined);
 // v108: Nebbia diventa Bordi neon con colori, numeri e intensità invariati; la forma della nebbia sparisce.
 ui=load({glowStyle:'fog',fogShape:'bar',meters:true,num:'round',numScan:false,glowIntensity:64,c:{note:'lime'}});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'edge');assert.equal(documentElement.dataset.glowStyle,'edge');assert.equal('fogShape' in ui,false);

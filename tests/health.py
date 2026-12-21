@@ -64,7 +64,7 @@ def check_health(page):
     before = page.locator('#healthDialog .sh-b').evaluate('(el) => el.scrollTop')
     first.click()
     page.wait_for_selector('#viewer:not([hidden])')
-    assert page.locator('#healthDialog').is_hidden()
+    page.wait_for_selector('#healthDialog', state='hidden')
     assert '1 di 2' in page.inner_text('#vInfo')
     # Swipe in the preview, away from the back gesture at the screen edge.
     cdp = page.context.new_cdp_session(page)

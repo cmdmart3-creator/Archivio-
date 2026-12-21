@@ -1,27 +1,23 @@
-/* Continuità dei movimenti (v126): ogni schermata entra dal punto che l'ha aperta e ci torna. */
+/* Continuità dei movimenti (v127): ogni schermata entra dal punto che l'ha aperta e ci torna. */
 /* sezioni: avanti da destra, indietro da sinistra; la cascata resta all'avvio e quando cambi ordine */
-@keyframes navfwd{from{opacity:0;transform:translate3d(38%,0,0)}}
-@keyframes navback{from{opacity:0;transform:translate3d(-24%,0,0)}}
+@keyframes navfwd{from{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes navback{from{opacity:0;transform:translate3d(-28px,0,0)}}
 /* si muovono i figli e l'elenco li ritaglia: spostare l'elenco allargherebbe la pagina */
 #list.enter:is(.fwd,.back){overflow-x:clip}
-#list.enter.fwd>*{animation:navfwd .3s var(--ease)}
-#list.enter.back>*{animation:navback .28s var(--ease)}
+#list.enter.fwd>*{animation:navfwd .24s var(--ease)}
+#list.enter.back>*{animation:navback .24s var(--ease)}
 #list.enter:is(.fwd,.back) .dash .dcard{animation:none}
 /* visore: la foto cresce dalla miniatura (flow.js), quindi niente zoom né dissolvenza del pannello */
 .viewer.morph,.viewer.morph.closing,.viewer.morph:not([hidden]) .vbody{animation:none}
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
-.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#3a3a40;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 @keyframes flyin{from{opacity:0}}
 .ov.fly:not([hidden]) .ss{animation:flyin .2s .12s ease-out backwards}
 .ov.fly.closing .ss{animation:fadeout .12s ease-in forwards}
-/* sottopagine delle Impostazioni: entrano da destra, come indica la freccia Indietro */
-.subp:not(.on),#custom:not(.on){transform:translate3d(calc(50vw + 52%),0,0)}
-.sheet.downout:not(.on){transform:translateY(105%)}
-/* vetro su vetro: sotto una sottopagina la prima schermata sparisce, così i suoi colori non coprono il testo */
-#settings{transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .12s}
-body:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .16s .16s}
-/* testo secondario leggibile sul grigio del vetro */
+/* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
+body.t2:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:opacity .14s ease-in}
+/* testo secondario leggibile sul grigio dei pannelli */
 body.t2 .sheet{--mute:rgba(255,255,255,.68)}
 body.t2 .sheet .cgt{color:rgba(255,255,255,.62)}
 /* il backup è l'azione principale solo quando serve */
@@ -32,8 +28,7 @@ body.t2 .sheet .cgt{color:rgba(255,255,255,.62)}
 #selbar.dock #sCount{flex:1 1 auto;min-width:0;padding-left:4px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock #sAll.pill{flex:none;padding:0 14px;background:rgba(255,255,255,.12)}
 /* primo avvio */
-.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgba(255,255,255,.68);background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .hero{background:rgba(var(--gl-rgb),var(--gl-card));box-shadow:var(--gl-edge)}
+.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgba(255,255,255,.68)}
 .hero b{display:block;margin:20px 0 6px;font-size:23px;line-height:1.15;letter-spacing:-.02em;color:#fff}
 .heroFan{display:flex;justify-content:center;height:92px}
 .heroFan span{display:grid;place-items:center;width:74px;height:88px;margin:0 -7px;border-radius:18px;color:#fff;background:var(--c);box-shadow:0 0 0 3px #18181b}

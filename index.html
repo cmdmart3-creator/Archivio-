@@ -1113,104 +1113,110 @@ html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webk
 .dockmenu,#selbar.dock{transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete}
 .dockmenu[hidden]{opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
 #selbar.dock[hidden]{opacity:0;transform:translateY(14px);pointer-events:none}
-/* Superfici in vetro (Aspetto → Grafica → Superfici), dalla v123.
-   Riquadri, pulsanti, barre, menu e pannelli traslucidi e sfocati, come il menu «…» del visore.
-   Dalla v124 anche i riquadri del cruscotto sono in vetro e lo sfondo torna nero, senza aloni.
-   Bagliori, numeri e colori dei riquadri restano invariati.
-   La tinta è un grigio chiaro poco opaco: sul nero dà il grigio del menu «…», sopra foto e documenti
-   lascia vedere ciò che sta dietro, sfocato.
-   «Più trasparente» è la scelta iniziale; «Nero» lascia lo stile pieno delle versioni precedenti. */
-html[data-glass=glass] body.t2{--gl-btn:.32;--gl-card:.24;--gl-dock:.4;--gl-menu:.5;--gl-sheet:.42;--gl-panel:.44;--gl-ic:.3}
-html[data-glass=clear] body.t2{--gl-btn:.24;--gl-card:.17;--gl-dock:.3;--gl-menu:.36;--gl-sheet:.3;--gl-panel:.32;--gl-ic:.24}
-html:is([data-glass=glass],[data-glass=clear]) body.t2{--gl-rgb:118,118,128;--gl-blur:blur(26px) saturate(180%);
- --gl-edge:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08)}
-/* Più trasparente: sfocature più leggere, così si riconosce meglio ciò che sta dietro */
-html[data-glass=clear] body.t2{--gl-blur:blur(12px) saturate(190%) brightness(1.1);--gl-blur-l:blur(22px) saturate(190%);
- /* Ispirato a Liquid Glass: luce sul bordo in alto a sinistra e in basso a destra, alone interno.
-    La rifrazione vera non c'è: Safari non applica in modo affidabile i filtri SVG a backdrop-filter. */
- --gl-edge:inset 1px 1px 1px rgba(255,255,255,.34),inset -1px -1px 1px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.07)}
-html[data-glass=glass] body.t2{--gl-blur-l:blur(38px) saturate(180%)}
-/* pulsanti tondi e capsule */
-/* #bSearch è un .pill: niente ID dentro :is(), che ne alzerebbe la specificità sopra le regole della capsula */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cb,.pill){background:rgba(var(--gl-rgb),var(--gl-btn));-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-edge),0 10px 30px rgba(0,0,0,.35)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #bSearch{color:rgba(255,255,255,.75);background:rgba(var(--gl-rgb),var(--gl-btn));box-shadow:var(--gl-edge),0 10px 30px rgba(0,0,0,.35)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #bAdd{background:rgba(255,255,255,.9);color:#000}
-/* riquadri del cruscotto (Home, anteprima in Aspetto, Impostazioni): tinta di vetro sotto i bagliori, che restano come sono.
-   Senza sfocatura: poggiano sul fondo nero, e gli angoli a superellisse (clip-path) non ritaglierebbero la sfocatura. */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dcard{background:rgba(var(--gl-rgb),var(--gl-card))}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dcard:not(.on){box-shadow:inset 0 0 0 1px rgba(255,255,255,.11)}
-/* stesso riflesso sul contorno a superellisse, disegnato in SVG (gradiente #glRim in shell.html) */
-html[data-glass=clear] body.t2 :is(.group,.cal,.sortbar,.rrow,.trashbar){--rim:url(#glRim)}
-html[data-glass=clear] body.t2 .duebar .rrow{--rim:rgba(255,255,255,.08)}
-/* icone dei file negli elenchi: stessa tinta; le note mantengono il loro colore */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .ic:not(.note){background:rgba(var(--gl-rgb),var(--gl-ic));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-/* barre a capsula e menu «…»: i pulsanti dentro la capsula restano senza fondo */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dock{background:rgba(var(--gl-rgb),var(--gl-dock));box-shadow:var(--gl-edge),0 10px 30px rgba(0,0,0,.35)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dockmenu{box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5);background:rgba(var(--gl-rgb),var(--gl-menu));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l)}
-/* gruppi di righe nella Home */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .group{background:rgba(var(--gl-rgb),var(--gl-card));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--gl-edge)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
-/* fogli: la Home resta visibile e sfocata dietro; la barra in basso si nasconde per non trasparire */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .sheet{background:rgba(var(--gl-rgb),var(--gl-sheet));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 -10px 40px rgba(0,0,0,.45)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .grp{background:rgba(255,255,255,.06);box-shadow:none}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .grp .row:active{background:rgba(255,255,255,.1)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .seg{background:rgba(255,255,255,.07)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
-/* ricerca, avvisi e pannelli */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .ss{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
-/* nel pannello di ricerca campo, X e Filtri mantengono lo stesso contorno sottile dello stile pieno */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .sf input,html:is([data-glass=glass],[data-glass=clear]) body.t2 #toggleFilters:not([aria-expanded=true]){background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .ss .cb{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .toast{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 dialog.toolpanel{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);border:0;border-radius:28px;box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 dialog.toolpanel::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-/* allegati della nota: righe come nel menu «…» */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #noteAttMenu .allbtn{background:none;box-shadow:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #noteAttMenu .allbtn:active{background:rgba(255,255,255,.1)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .toolpanel header button{color:rgba(255,255,255,.8);border-radius:20px;background:rgba(255,255,255,.08);padding:0 16px;min-height:40px}
-/* altre superfici della pagina (calendario, promemoria, cestino, ordinamento, allegati, nota):
-   stessa tinta dei riquadri, senza sfocatura perché poggiano sul fondo */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,#nview,.tile){background:rgba(var(--gl-rgb),var(--gl-card))}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .duebar .rrow{background:rgba(255,255,255,.06)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.calh button,.rmore,.dlg-no){background:rgba(var(--gl-rgb),var(--gl-btn))}
-/* pannelli dei fogli e campioni in Aspetto */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cgrp,.cTabs){background:rgba(255,255,255,.06);box-shadow:none}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.sws .swc,.cStyleSw){background:rgba(var(--gl-rgb),var(--gl-card))}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #nbody{background:rgba(255,255,255,.06)}
-/* finestre: stesso vetro dei pannelli */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #pdfTools .dlg-b{background:rgba(30,30,34,.92)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 #recognized article{background:rgba(255,255,255,.06)}
-/* Sfocatura ai bordi su No: niente sfocature; tinta scura quasi piena, così il testo resta leggibile */
-html.blur-off:is([data-glass=glass],[data-glass=clear]) body.t2{--gl-rgb:30,30,34;--gl-btn:.96;--gl-card:.96;--gl-dock:.97;--gl-menu:.98;--gl-sheet:.98;--gl-panel:.98;--gl-ic:.96}
-html.blur-off:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cb,.pill,.dock,.dockmenu,.group,.sheet,.ss,.toast,dialog.toolpanel,#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){-webkit-backdrop-filter:none;backdrop-filter:none}
-/* Continuità dei movimenti (v126): ogni schermata entra dal punto che l'ha aperta e ci torna. */
+/* Un solo materiale e un solo movimento in tutta l'app (v127).
+   Il riferimento sono la barra e il menu «…» del visore: grigio scuro denso, filo di luce sul bordo,
+   pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
+   Tre livelli soltanto:
+   --s-base  ciò che poggia sulla pagina (riquadri, gruppi, calendario): pieno
+   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): lo stesso grigio, appena traslucido
+   --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
+:root body.t2{--s-base:#1a1a1d;--s-float:rgba(33,33,37,.92);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+ --s-blur:blur(26px) saturate(170%);--s-line:rgba(255,255,255,.09);
+ --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
+ --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
+/* Sfocatura ai bordi su No: stesso grigio, pieno */
+html.blur-off:root body.t2{--s-float:#212125;--s-blur:none}
+
+/* ---- sopra la pagina ---- */
+html:root body.t2 :is(.cb,.pill,.dock,.dockmenu,.sheet,.ss,.toast,dialog){background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur)}
+html:root body.t2 :is(.cb,.pill,.dock){box-shadow:var(--s-low)}
+html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-high)}
+html:root body.t2 dialog{border:0;border-radius:28px}
+/* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
+html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
+html:root body.t2 dialog::backdrop{background:rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 #bSearch{color:rgba(255,255,255,.75);background:var(--s-float);box-shadow:var(--s-low)}
+html:root body.t2 #bAdd{background:#fff;color:#000}
+html:root body.t2 #pdfTools .dlg-b{background:#212125}
+/* pulsanti già dentro una superficie: senza un secondo fondo */
+html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---- sulla pagina ---- */
+html:root body.t2 :is(.dcard,.group,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc,.cStyleSw){background:var(--s-base)}
+html:root body.t2 .dcard:not(.on){box-shadow:inset 0 0 0 1px var(--s-line)}
+html:root body.t2 .group{-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.group,.hero){box-shadow:var(--s-edge)}
+html:root body.t2 .ic:not(.note){background:rgba(255,255,255,.09);box-shadow:none}
+html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
+
+/* ---- dentro un pannello ---- */
+html:root body.t2 :is(.grp,.cgrp,.cTabs,.seg,#nbody,#nview,.duebar .rrow,#recognized article,.calh button,.rmore,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
+html:root body.t2 .cgrp .seg{background:rgba(0,0,0,.22)}
+html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+html:root body.t2 .toolpanel header button{color:rgba(255,255,255,.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
+/* scelta attiva: sempre un velo più chiaro con testo bianco */
+html:root body.t2 :is(.seg button.on,.sortbar button.on,.rseg button[aria-checked=true],.cTabs button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
+html:root body.t2 .cStyleSw::after{background:var(--s-base)}
+/* scelte della nota: righe come nel menu «…» */
+html:root body.t2 #noteAttMenu .allbtn{background:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
+html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
+html:root body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
+
+/* ---- tocco: si accende un velo, come nel menu «…» ---- */
+html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill,.sortbar button,.seg button:not(.on)):active{background:var(--s-press)}
+
+/* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
+html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
+html:root body.t2 .sheet .sh-b{padding-inline:12px}
+html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
+
+/* ---- movimento ----
+   Entrata .24s: 10 px dal basso e scala .96. Uscita .14s: sfuma scendendo di poco. */
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes popout{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.dockmenu{animation:pop .24s var(--ease)}
+.dockmenu,.ov .ss,dialog,.sheet{transform-origin:50% 100%}
+.ov:not([hidden]) .ss,dialog[open]{animation:pop .24s var(--ease)}
+.ov.closing .ss{animation:popout .14s ease-in forwards}
+/* la Cassaforte sparisce all'istante: quando si blocca il contenuto non deve restare in vista */
+dialog:not(#vaultDlg){transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
+dialog[open]::backdrop{animation:fadein .2s ease-out}
+/* fogli */
+body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in}
+/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare */
+html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:none}
+body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
+/* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
+body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
+/* trascinato in basso, continua verso il basso */
+body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in}
+/* conferme e avvisi */
+.dlg-c{transform:translateY(10px) scale(.96);transform-origin:50% 100%;transition:transform .24s var(--ease),opacity .2s}
+.dlg.out .dlg-c{transform:translateY(8px) scale(.97);transition:transform .14s ease-in,opacity .14s ease-in}
+.dlg-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{transform:translate(-50%,10px) scale(.96);transition:transform .24s var(--ease),opacity .16s}
+/* Continuità dei movimenti (v127): ogni schermata entra dal punto che l'ha aperta e ci torna. */
 /* sezioni: avanti da destra, indietro da sinistra; la cascata resta all'avvio e quando cambi ordine */
-@keyframes navfwd{from{opacity:0;transform:translate3d(38%,0,0)}}
-@keyframes navback{from{opacity:0;transform:translate3d(-24%,0,0)}}
+@keyframes navfwd{from{opacity:0;transform:translate3d(28px,0,0)}}
+@keyframes navback{from{opacity:0;transform:translate3d(-28px,0,0)}}
 /* si muovono i figli e l'elenco li ritaglia: spostare l'elenco allargherebbe la pagina */
 #list.enter:is(.fwd,.back){overflow-x:clip}
-#list.enter.fwd>*{animation:navfwd .3s var(--ease)}
-#list.enter.back>*{animation:navback .28s var(--ease)}
+#list.enter.fwd>*{animation:navfwd .24s var(--ease)}
+#list.enter.back>*{animation:navback .24s var(--ease)}
 #list.enter:is(.fwd,.back) .dash .dcard{animation:none}
 /* visore: la foto cresce dalla miniatura (flow.js), quindi niente zoom né dissolvenza del pannello */
 .viewer.morph,.viewer.morph.closing,.viewer.morph:not([hidden]) .vbody{animation:none}
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
-.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#3a3a40;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 @keyframes flyin{from{opacity:0}}
 .ov.fly:not([hidden]) .ss{animation:flyin .2s .12s ease-out backwards}
 .ov.fly.closing .ss{animation:fadeout .12s ease-in forwards}
-/* sottopagine delle Impostazioni: entrano da destra, come indica la freccia Indietro */
-.subp:not(.on),#custom:not(.on){transform:translate3d(calc(50vw + 52%),0,0)}
-.sheet.downout:not(.on){transform:translateY(105%)}
-/* vetro su vetro: sotto una sottopagina la prima schermata sparisce, così i suoi colori non coprono il testo */
-#settings{transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .12s}
-body:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:transform .38s cubic-bezier(.2,.9,.25,1),opacity .16s .16s}
-/* testo secondario leggibile sul grigio del vetro */
+/* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
+body.t2:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:opacity .14s ease-in}
+/* testo secondario leggibile sul grigio dei pannelli */
 body.t2 .sheet{--mute:rgba(255,255,255,.68)}
 body.t2 .sheet .cgt{color:rgba(255,255,255,.62)}
 /* il backup è l'azione principale solo quando serve */
@@ -1221,8 +1227,7 @@ body.t2 .sheet .cgt{color:rgba(255,255,255,.62)}
 #selbar.dock #sCount{flex:1 1 auto;min-width:0;padding-left:4px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock #sAll.pill{flex:none;padding:0 14px;background:rgba(255,255,255,.12)}
 /* primo avvio */
-.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgba(255,255,255,.68);background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .hero{background:rgba(var(--gl-rgb),var(--gl-card));box-shadow:var(--gl-edge)}
+.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgba(255,255,255,.68)}
 .hero b{display:block;margin:20px 0 6px;font-size:23px;line-height:1.15;letter-spacing:-.02em;color:#fff}
 .heroFan{display:flex;justify-content:center;height:92px}
 .heroFan span{display:grid;place-items:center;width:74px;height:88px;margin:0 -7px;border-radius:18px;color:#fff;background:var(--c);box-shadow:0 0 0 3px #18181b}
@@ -1257,7 +1262,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n',glass:'clear'};
+window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',soon:'In scadenza',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
@@ -1268,7 +1273,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
- o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.glass=one(o.glass,['solid','glass','clear'],'clear');o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');delete o.glass;o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
@@ -1301,7 +1306,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;r.dataset.glass=u.glass;
+ r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.5,normal:.8,quick:.55,still:1}[u.glowMotion]||1);
  const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
@@ -1309,7 +1314,6 @@ try{uiApply(uiLoad())}catch(e){}
 </head>
 <body class="t2">
 <div class="bg"></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="glRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity=".09"/><stop offset=".65" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient></svg>
 
 <header class="top">
   <button class="cb sm" id="bHome" aria-label="Torna alla home" hidden><i data-i="chev"></i></button><h1 class="ttl2">Archivio</h1>
@@ -2107,7 +2111,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=126;
+const VERSION=127;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5540,8 +5544,7 @@ const CUSTOM_OPTIONS={
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
-  blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']],
-  glass:[['solid','Nero'],['glass','Vetro'],['clear','Più trasparente']]
+  blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
 // preset. Numeri e scansione restano sempre quelli scelti dall'utente.
@@ -5607,7 +5610,6 @@ function cRender(fresh=false){
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento</small></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
-  const surfaces=cGroup('Superfici','<div class="cgrp">'+control('glass','Pannelli, pulsanti e menu')+'</div><p class="fn">Vetro rende traslucidi riquadri, pulsanti, barre, menu e pannelli. Bagliori, numeri e colori non cambiano. Con Sfocatura ai bordi su No il vetro diventa pieno.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -5621,7 +5623,7 @@ function cRender(fresh=false){
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  b.innerHTML=page('style',glow+surfaces+layout+colors)
+  b.innerHTML=page('style',glow+layout+colors)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
     +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;

@@ -65,17 +65,20 @@ Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) 
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
-## Superfici in vetro dalla v123
+## Un solo materiale e un solo movimento dalla v127
 
-- **Aspetto → Grafica → Superfici** offre tre scelte: **Nero** (lo stile pieno delle versioni precedenti), **Vetro** e **Più trasparente**, che è la scelta iniziale.
-- Con il vetro pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
-- Dalla v124 anche i riquadri del cruscotto e le icone dei file sono in vetro, e lo sfondo torna nero senza aloni. Bagliori, numeri e colori dei riquadri non cambiano.
+- Tutta l’app usa il grigio scuro denso della barra e del menu **…** del visore: riquadri, gruppi, pulsanti, barre, menu, fogli, finestre, ricerca e avvisi. La scelta **Superfici** (Nero, Vetro, Più trasparente) non c’è più e una preferenza salvata viene ignorata; anche in Minimal e Bordi neon i riquadri hanno un fondo pieno. Bagliori, numeri e colori non cambiano.
+- **Movimento**: menu, ricerca, note, finestre e fogli emergono dal basso ed escono sfumando, come il menu **…**. Sezioni e pagine delle Impostazioni fanno lo stesso gesto di lato, nel verso in cui stai andando.
+- Impostazioni e Aspetto sono pannelli staccati dai bordi. Al tocco righe e pulsanti si accendono con lo stesso velo chiaro; la scelta attiva è sempre un velo più chiaro con testo bianco.
+- Con **Sfocatura ai bordi** su **No** il grigio diventa pieno e senza sfocatura.
+
+## Riquadri, visore e note dalla v124
+
 - Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
-- Dalla v125 anche in Minimal e Bordi neon il centro dei riquadri è trasparente e lascia vedere i puntini dello sfondo: la luce che gira è ritagliata ad anello, senza un pannello scuro sotto. In **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa. Con **Più trasparente** pulsanti, barre, menu e pannelli hanno una sfocatura più leggera e un riflesso sul bordo ispirato a Liquid Glass (senza rifrazione, che Safari non applica in modo affidabile alle pagine web).
+- Dalla v125 in **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa.
 - Dalla v125, aprendo una foto da Foto recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
 - Dalla v125 il conteggio di Cartelle comprende le note e gli elementi delle cartelle Smart, contati una volta sola.
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
-- Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
 
 ## Movimenti e Impostazioni dalla v126
 
@@ -84,7 +87,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
 - **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
-- **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così il testo resta leggibile sul vetro; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
+- **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così si vede un pannello solo; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
 - Con **Riduci tutti i movimenti** foto e ricerca si aprono senza spostamenti.
 
 ## Visore e barre a capsula dalla v116
