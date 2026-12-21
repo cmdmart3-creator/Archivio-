@@ -4,7 +4,7 @@ const elements=new Map();
 function $(id){
   if(!elements.has(id))elements.set(id,{
     style:{},classList:{add(){},remove(){},contains(){return false}},
-    addEventListener(type,fn){this['on'+type]=fn},dispatchEvent(){},querySelectorAll:()=>[],querySelector:()=>null,setAttribute(){},focus(){},
+    addEventListener(type,fn){this['on'+type]=fn},dispatchEvent(){},querySelectorAll:()=>[],querySelector:()=>null,setAttribute(){},focus(){},getAnimations:()=>[],
     showModal(){this.open=true},close(){this.open=false;this.onclose?.()}
   });
   return elements.get(id)
@@ -12,14 +12,14 @@ function $(id){
 const ctx=vm.createContext({
   $,location:{href:'https://example.test/'},window:$('window'),document:$('document'),
   enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,CAL:false,navigator:{clipboard:{}},
-  URL,Blob,Event,File,setTimeout,clearTimeout,innerWidth:375,innerHeight:800,
+  URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
   syncRemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);
-for(const module of ['ui/dock','media/viewer','media/gestures','collection/capture']){
+for(const module of ['ui/dock','media/viewer','ui/flow','media/gestures','collection/capture']){
   run(fs.readFileSync('src/'+module+'.js','utf8'))
 }
 async function check(){

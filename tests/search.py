@@ -13,6 +13,10 @@ CORNERS = """(sel)=>{
 }"""
 
 
+# Il campo Nome prende il fuoco poco dopo l'apertura della finestra: scrivere prima finirebbe lì.
+NAME_FOCUS = "document.activeElement.id==='fIn'"
+
+
 def check_corners(page):
     """Angoli concentrici e un solo contorno per i controlli del pannello di ricerca e dei fogli."""
     # Misure a fine animazione di apertura (il pannello entra scalato).
@@ -133,10 +137,12 @@ def check_filters(page):
     click(page, '#linkSave')
     page.wait_for_selector('#list [data-id="b"]')
     click(page, '[data-fedit]')
+    page.wait_for_function(NAME_FOCUS)
     page.fill('#smartQuery', 'Altro')
     click(page, '#fOk')
-    assert not page.locator('#list [data-id]').count()
+    page.wait_for_selector('#list [data-id]', state='detached')
     click(page, '[data-fedit]')
+    page.wait_for_function(NAME_FOCUS)
     page.fill('#smartQuery', '')
     # Simulate another tab writing before the storage event has arrived.
     page.evaluate("""()=>{
@@ -152,6 +158,7 @@ def check_filters(page):
     click(page, '[data-fopen]')
     assert page.locator('#list [data-id]').count() == 1
     click(page, '[data-fedit]')
+    page.wait_for_function(NAME_FOCUS)
     assert page.locator('#smartAdvanced').is_visible()
     page.check('#smartFav')
     page.fill('#fIn', 'Archivio')
@@ -163,6 +170,7 @@ def check_filters(page):
     click(page, '[data-fopen]')
     assert 'Preferiti' in page.inner_text('.smart-info')
     click(page, '[data-fedit]')
+    page.wait_for_function(NAME_FOCUS)
     assert page.is_checked('#smartFav')
     click(page, '#fNo')
     click(page, '#bSearch')
@@ -186,6 +194,7 @@ if __name__ == '__main__':
         ready(tab)
         click(tab, '#bSet')
         tab.wait_for_selector('#settings.on')
+        tab.wait_for_function("!document.querySelector('#settings').getAnimations().length")
         dx, dy, outer = tab.evaluate('([sel,child,corner])=>(' + CORNERS + ')(sel).fit(child,corner)', ['#settings', '#setDone', 'tr'])
         radius = tab.evaluate("parseFloat(getComputedStyle(document.querySelector('#settings')).borderTopRightRadius)")
         assert abs(dx - dy) <= .5 and abs(outer - radius) <= .5, (dx, dy, outer, radius)

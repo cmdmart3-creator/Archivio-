@@ -1,0 +1,84 @@
+/* Un solo materiale e un solo movimento in tutta l'app (v127).
+   Il riferimento sono la barra e il menu «…» del visore: grigio scuro denso, filo di luce sul bordo,
+   pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
+   Tre livelli soltanto:
+   --s-base  ciò che poggia sulla pagina (riquadri, gruppi, calendario): pieno
+   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): lo stesso grigio, appena traslucido
+   --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
+:root body.t2{--s-base:#1a1a1d;--s-float:rgba(33,33,37,.92);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+ --s-blur:blur(26px) saturate(170%);--s-line:rgba(255,255,255,.09);
+ --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
+ --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
+/* Sfocatura ai bordi su No: stesso grigio, pieno */
+html.blur-off:root body.t2{--s-float:#212125;--s-blur:none}
+
+/* ---- sopra la pagina ---- */
+html:root body.t2 :is(.cb,.pill,.dock,.dockmenu,.sheet,.ss,.toast,dialog){background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur)}
+html:root body.t2 :is(.cb,.pill,.dock){box-shadow:var(--s-low)}
+html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-high)}
+html:root body.t2 dialog{border:0;border-radius:28px}
+/* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
+html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
+html:root body.t2 dialog::backdrop{background:rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 #bSearch{color:rgba(255,255,255,.75);background:var(--s-float);box-shadow:var(--s-low)}
+html:root body.t2 #bAdd{background:#fff;color:#000}
+html:root body.t2 #pdfTools .dlg-b{background:#212125}
+/* pulsanti già dentro una superficie: senza un secondo fondo */
+html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+
+/* ---- sulla pagina ---- */
+html:root body.t2 :is(.dcard,.group,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc,.cStyleSw){background:var(--s-base)}
+html:root body.t2 .dcard:not(.on){box-shadow:inset 0 0 0 1px var(--s-line)}
+html:root body.t2 .group{-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.group,.hero){box-shadow:var(--s-edge)}
+html:root body.t2 .ic:not(.note){background:rgba(255,255,255,.09);box-shadow:none}
+html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
+
+/* ---- dentro un pannello ---- */
+html:root body.t2 :is(.grp,.cgrp,.cTabs,.seg,#nbody,#nview,.duebar .rrow,#recognized article,.calh button,.rmore,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
+html:root body.t2 .cgrp .seg{background:rgba(0,0,0,.22)}
+html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+html:root body.t2 .toolpanel header button{color:rgba(255,255,255,.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
+/* scelta attiva: sempre un velo più chiaro con testo bianco */
+html:root body.t2 :is(.seg button.on,.sortbar button.on,.rseg button[aria-checked=true],.cTabs button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
+html:root body.t2 .cStyleSw::after{background:var(--s-base)}
+/* scelte della nota: righe come nel menu «…» */
+html:root body.t2 #noteAttMenu .allbtn{background:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
+html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
+html:root body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
+
+/* ---- tocco: si accende un velo, come nel menu «…» ---- */
+html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill,.sortbar button,.seg button:not(.on)):active{background:var(--s-press)}
+
+/* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
+html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
+html:root body.t2 .sheet .sh-b{padding-inline:12px}
+html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
+
+/* ---- movimento ----
+   Entrata .24s: 10 px dal basso e scala .96. Uscita .14s: sfuma scendendo di poco. */
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+@keyframes popout{to{opacity:0;transform:translateY(8px) scale(.97)}}
+.dockmenu{animation:pop .24s var(--ease)}
+.dockmenu,.ov .ss,dialog,.sheet{transform-origin:50% 100%}
+.ov:not([hidden]) .ss,dialog[open]{animation:pop .24s var(--ease)}
+.ov.closing .ss{animation:popout .14s ease-in forwards}
+/* la Cassaforte sparisce all'istante: quando si blocca il contenuto non deve restare in vista */
+dialog:not(#vaultDlg){transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete}
+dialog:not([open]){opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
+dialog[open]::backdrop{animation:fadein .2s ease-out}
+/* fogli */
+body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in}
+/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare */
+html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:none}
+body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
+/* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
+body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
+/* trascinato in basso, continua verso il basso */
+body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in}
+/* conferme e avvisi */
+.dlg-c{transform:translateY(10px) scale(.96);transform-origin:50% 100%;transition:transform .24s var(--ease),opacity .2s}
+.dlg.out .dlg-c{transform:translateY(8px) scale(.97);transition:transform .14s ease-in,opacity .14s ease-in}
+.dlg-bg{-webkit-backdrop-filter:none;backdrop-filter:none}
+.toast{transform:translate(-50%,10px) scale(.96);transition:transform .24s var(--ease),opacity .16s}
