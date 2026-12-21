@@ -22,7 +22,7 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Impostazioni dalla v98
+## Impostazioni dalla v99
 
 La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (contenuti dell’archivio e quota rispetto al limite del browser). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
@@ -64,7 +64,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri.
+In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il Contorno sfumato richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo.
 
 Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato, con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
 
