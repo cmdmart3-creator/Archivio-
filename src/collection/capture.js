@@ -22,6 +22,3 @@ function pickPlace(isCurrent,done){
     if(current())status.textContent=error.code===1?'Accesso negato. Verifica i permessi di localizzazione.':'Posizione non disponibile. Riprova.'
   },{timeout:15000,maximumAge:0,enableHighAccuracy:true})
 }
-function sortHint(){
-  return '<p class="fn">Qui trovi tutto ciò che non è in una cartella. Quando lo sposti in una cartella, sparisce da qui.</p>'
-}
