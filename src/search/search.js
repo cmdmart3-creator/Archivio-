@@ -23,7 +23,7 @@ function rangeParts(r){
   if(!r)return [];
   const date=d=>d.split('-').reverse().join('/'),mb=n=>String(n).replace('.',',')+' MB',parts=[];
   if(r.days||r.from||r.to){
-    const when=r.days?'Ultimi '+r.days+' giorni':r.from&&r.from===r.to?'Il '+date(r.from):r.from&&r.to?date(r.from)+' – '+date(r.to):r.from?'Dal '+date(r.from):'Fino al '+date(r.to);
+    const when=r.days?(r.days===1?'Oggi':'Ultimi '+r.days+' giorni'):r.from&&r.from===r.to?'Il '+date(r.from):r.from&&r.to?date(r.from)+' – '+date(r.to):r.from?'Dal '+date(r.from):'Fino al '+date(r.to);
     parts.push(['date',(r.basis==='taken'?'Scatto: ':'')+when])
   }
   if(r.min!=null||r.max!=null){

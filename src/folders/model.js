@@ -11,7 +11,7 @@ function cleanRange(value){
   for(const field of ['min','max']){
     if(Number.isFinite(value[field])&&value[field]>=0&&value[field]<=1e9)r[field]=value[field]
   }
-  if([7,30,90,365].includes(value.days))r.days=value.days;
+  if([1,7,30,90,365].includes(value.days))r.days=value.days;
   if((r.from||r.to||r.days)&&value.basis==='taken')r.basis='taken';
   return Object.keys(r).length?r:null
 }
@@ -39,7 +39,7 @@ function rangeCaption(r){
   if(!r)return '';
   const date=d=>d.split('-').reverse().join('/');
   return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
-    r.days?'ultimi '+r.days+' giorni':'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
+    r.days?(r.days===1?'oggi':'ultimi '+r.days+' giorni'):'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
     r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
 }
 // Periodo e dimensione si scelgono da un menu; i campi manuali compaiono solo con «Personalizzato».
@@ -59,7 +59,7 @@ function setRange(prefix,r){
   const box=$('#'+prefix+'Range'),pick=rangePick(r);
   const input=(key,title,attrs,show)=>'<label data-show="'+show+'">'+title+'<input class="rmsg" data-rule="'+key+'" '+attrs+'></label>';
   const num='type="number" step="any" min="0" max="1000000000" inputmode="decimal" placeholder="MB"';
-  box.innerHTML='<label>Periodo<select class="rmsg" data-pick="when"><option value="">Sempre</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'<option value="custom">Personalizzato…</option></select></label>'
+  box.innerHTML='<label>Periodo<select class="rmsg" data-pick="when"><option value="">Sempre</option><option value="1">Oggi</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'<option value="custom">Personalizzato…</option></select></label>'
     +'<label>Dimensione<select class="rmsg" data-pick="size"><option value="">Qualsiasi</option>'+RANGE_SIZES.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'<option value="custom">Personalizzata…</option></select></label>'
     +input('from','Dal','type="date"','when:custom')+input('to','Al','type="date"','when:custom')
     +'<label class="both" data-show="when:any">Data di riferimento<select class="rmsg" data-rule="basis"><option value="">Aggiunta all’archivio</option><option value="taken">Scatto della foto</option></select></label>'

@@ -87,6 +87,9 @@ def check_filters(page):
     assert page.locator('#sres [data-note="a"]').count() == 1 and page.locator('#sres [data-id]').count() == 0
     click(page, '#quickFilters [data-kind="note"]')
     click(page, '#toggleFilters')
+    page.select_option('#searchRange [data-pick="when"]', '1')
+    assert page.locator('#sres [data-note="a"]').count() == 1 and page.locator('#sres [data-id]').count() == 0
+    assert page.locator('#quickFilters [data-drop="range.date"]').inner_text().replace('\xa0', ' ') == 'Oggi\n×'
     page.select_option('#searchRange [data-pick="when"]', '7')
     page.keyboard.press('Escape')
     assert page.locator('#filterForm').is_hidden() and page.locator('#search').is_visible()
