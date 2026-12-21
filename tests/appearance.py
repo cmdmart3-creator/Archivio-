@@ -121,6 +121,31 @@ console.log('check_appearance_logic OK');
     subprocess.run(['node', '-'], cwd=ROOT, input=code, text=True, check=True)
 
 
+# Distanza tra l'angolo in alto a destra del bollino e la curva a superellisse del riquadro:
+# deve essere uguale ai due margini (alto e destra) lungo tutto l'arco.
+BADGE_GAP = r"""(sel)=>{
+  const t=document.querySelector(sel),b=t.querySelector('.badge'),T=t.getBoundingClientRect(),B=b.getBoundingClientRect();
+  const k=t.offsetWidth/T.width;   // anteprima rimpicciolita con zoom: misure in px CSS del riquadro
+  const nums=sqPath(t.offsetWidth,t.offsetHeight,t._sr).match(/-?[0-9.]+/g).map(Number),pts=[];
+  for(let i=0;i<nums.length;i+=2)pts.push([nums[i],nums[i+1]]);
+  const seg=(p,a,c)=>{const dx=c[0]-a[0],dy=c[1]-a[1],l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;
+    return Math.hypot(p[0]-a[0]-k*dx,p[1]-a[1]-k*dy)};
+  const r=k*B.height/2,cx=k*(B.right-T.left)-r,cy=k*(B.top-T.top)+r,gaps=[];
+  for(let i=0;i<=30;i++){const a=i*Math.PI/60,p=[cx+r*Math.cos(a),cy-r*Math.sin(a)];
+    let m=Infinity;for(let j=1;j<pts.length;j++)m=Math.min(m,seg(p,pts[j-1],pts[j]));gaps.push(m)}
+  return {top:k*(B.top-T.top),right:k*(T.right-B.right),min:Math.min(...gaps),max:Math.max(...gaps),
+    ring:getComputedStyle(b).boxShadow,sqc:t.classList.contains('sqc')}
+}"""
+
+
+def check_badge(page, selector='#list .d-all'):
+    g = page.evaluate(BADGE_GAP, selector)
+    assert g['sqc'] and abs(g['top'] - g['right']) <= .5, g
+    assert g['max'] - g['min'] <= 1 and abs(g['min'] - g['top']) <= 1, g
+    if 'warn' not in page.locator(selector + ' .badge').get_attribute('class'):
+        assert g['ring'].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), g
+
+
 def check_browser():
     from playwright.sync_api import sync_playwright
     from regression import URL, ready, serve, click, open_custom_panel
@@ -136,13 +161,16 @@ def check_browser():
         page.goto(URL)
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        check_badge(page)
         page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({layout:'aurora',glow:'soft',c:{media:'pink'}}))")
         page.reload()
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'fasce'
+        check_badge(page)
         click(page, '#bSet')
         click(page, '#bCustom')
         assert page.locator('#custom details').count() == 0
+        check_badge(page, '#cPrev .d-all')
         assert page.locator('#cPrev').is_visible()
         assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
         open_custom_panel(page, 'layout')

@@ -53,6 +53,17 @@ def check_rich(page):
     page.click('#noteContent button:text("Ferma")')
     page.click('#noteContent button:text("Allega audio")')
     page.wait_for_selector('#natt [data-aid]')
+    # Allegato nell'angolo in basso a sinistra: raggio + margine = angolo del pannello (26 + 8 = 34),
+    # stesso contorno dei pulsanti tondi; la X è concentrica con l'angolo dell'allegato (12 + 14 = 26).
+    page.wait_for_function("()=>![...document.querySelectorAll('#note .ss, #natt .ach')].some(el=>el.getAnimations().length)")
+    att = page.evaluate("""()=>{const P=document.querySelector('#note .ss'),a=document.querySelector('#natt .ach'),x=a.querySelector('.ax');
+      const p=P.getBoundingClientRect(),r=a.getBoundingClientRect(),q=x.getBoundingClientRect(),cs=el=>getComputedStyle(el);
+      return {panel:parseFloat(cs(P).borderTopLeftRadius),tile:parseFloat(cs(a).borderBottomLeftRadius),left:r.left-p.left,bottom:p.bottom-r.bottom,
+        x:q.height/2,xtop:q.top-r.top,xright:r.right-q.right,sqc:a.classList.contains('sqc'),ring:cs(a).boxShadow}}""")
+    assert not att['sqc'] and abs(att['left'] - att['bottom']) <= .5, att
+    assert abs(att['tile'] + att['left'] - att['panel']) <= .5, att
+    assert abs(att['xtop'] - att['xright']) <= .5 and abs(att['x'] + att['xtop'] - att['tile']) <= .5, att
+    assert att['ring'].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), att
     voice = next(i for i in items(page) if i.get('note'))
     assert voice['type'].startswith('audio/') and voice['size'] > 0
     page.evaluate("localStorage.setItem('archivio.features','{}')")

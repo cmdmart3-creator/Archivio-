@@ -7,7 +7,7 @@ html[data-home-layout="fasce"] .dash .d-all{
   min-height:102px;border-radius:26px
 }
 html[data-home-layout="fasce"] .dash .d-all .top2{
-  flex-wrap:wrap;align-items:flex-start
+  flex-wrap:wrap;align-items:center;margin:3px -1px 0 0
 }
 html[data-home-layout="fasce"] .dash .d-all>.dstat{
   flex-wrap:wrap;gap:6px 12px
