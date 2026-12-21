@@ -31,20 +31,28 @@
   </form>
 </dialog>
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"><button hidden class="cb sm" id="vRelations" aria-label="Collegamenti"><i data-i="chain"></i></button><button class="cb sm" id="vTools" aria-label="Strumenti PDF" hidden>PDF</button></span></div>
+  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
-  <div class="vbot"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
+  <div class="vpage" id="vPage" aria-hidden="true"></div>
+  <div class="dockmenu" id="vMenu" role="menu" aria-label="Altre azioni" hidden>
+    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina<small>Oppure tocca il nome in alto</small></span></button>
+    <button role="menuitem" id="vFold"><i data-i="folder"></i><span>Sposta in cartella<small id="vFoldNow"></small></span></button>
+    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti<small>Associa note, foto o altri file</small></span></button>
+    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
+    <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
+  </div>
+  <div class="vbot dock"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button></div>
 </div>
 
 <dialog id="importMenu" class="toolpanel" aria-labelledby="importTitle">
   <header><h2 id="importTitle">Aggiungi</h2><button id="importCancel">Annulla</button></header>
   <div class="toolbody">
-    <button class="allbtn" id="importMedia"><i data-i="img"></i><span>Importa foto e video</span></button>
-    <button class="allbtn" id="importDocuments"><i data-i="doc"></i><span>Importa file</span></button>
-    <button class="allbtn" id="importClipboard"><i data-i="paste"></i><span>Incolla dagli appunti</span></button>
+    <button class="allbtn" id="importAll"><i data-i="img"></i><span>Foto e file</span></button>
+    <button class="allbtn" id="importMedia"><i data-i="img"></i><span>Foto e video</span></button>
+    <button class="allbtn" id="importDocuments"><i data-i="doc"></i><span>File</span></button>
+    <button class="allbtn" id="importClipboard"><i data-i="paste"></i><span>Incolla</span></button>
     <p id="importStatus" role="status"></p>
-    <div id="pasteImageBox" contenteditable="true" role="textbox" aria-label="Incolla qui una foto o un testo" data-placeholder="Incolla qui una foto o un testo" hidden></div>
   </div>
 </dialog>
 

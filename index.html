@@ -196,10 +196,6 @@ dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
 /* archivio e swipe */
 .hb{display:flex;gap:8px;flex:none}
 #bArc[aria-pressed=true]{background:#fff;color:#000}
-#selbar{padding:0 14px;gap:8px}
-#selbar .cb{width:50px;height:50px}
-#selbar .pill{flex:1 1 auto;min-width:0;padding:0 12px;font-size:14px}
-#selbar .grp2{gap:8px}
 .swr{position:relative;overflow:hidden;--rowbg:#262628}
 .swr.rin{animation:rin .4s cubic-bezier(.2,.8,.3,1) both}
 @keyframes rin{from{max-height:0;opacity:0}to{max-height:140px;opacity:1}}
@@ -581,11 +577,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #importMenu .allbtn:disabled{opacity:.55}
 #importStatus{color:var(--mute);font-size:14px;line-height:1.4;margin:12px 4px 0}
 #importStatus:empty{display:none}
-#pasteImageBox{min-height:58px;padding:14px;margin-top:12px;border-radius:16px;background:var(--fill);font-size:16px;outline-offset:3px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-#pasteImageBox:empty::before{content:attr(data-placeholder);color:var(--mute);pointer-events:none}
 /* visore */
-#vTools{font:600 13px system-ui}
-.vsp:has(#vRelations:not([hidden])){display:flex;width:auto;gap:6px}
 #nRelations{display:none}
 .nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
 #relationsDlg .toolbody{padding:0 16px 16px}
@@ -617,10 +609,11 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #pdfTools .dlg-b button{font-size:15px;height:50px}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 .vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
-.vtitle{text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vtw{min-width:0}.vsp{width:52px}
+.vtitle{display:block;max-width:100%;margin:0 auto;padding:2px 8px;border-radius:10px;text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.vtitle:active{background:rgba(255,255,255,.12)}
+.vrename{display:block;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:center;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+.vtw{min-width:0}.vsp{width:46px}
 .vinfo{text-align:center;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vbot .cb{background:rgba(17,17,19,.85);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .vbody.doc{justify-content:flex-start;padding:0}
@@ -629,6 +622,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .vbody canvas{width:100%;max-width:900px;height:auto;border-radius:6px;background:#fff}
 .vbody iframe{width:100%;flex:1;border:0;background:#fff}
 .vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
+/* testo semplice e Markdown: colonna di lettura con carattere proporzionale; dati e log restano a spaziatura fissa */
+.vbody pre.prose{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.62 -apple-system,system-ui,sans-serif;color:#ececf0;letter-spacing:.005em}
 .docph{text-align:center;color:var(--mute);padding:0 30px}
 .docph b{display:block;font-size:44px;color:var(--ink);margin-bottom:10px}
 .viewer{transition:background-color .25s}
@@ -639,8 +634,10 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .vbody.zm{overflow:hidden;touch-action:none}
 .vbody img{transform-origin:0 0;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .vbody.zg img,.vbody.zg .vdoc{will-change:transform}
-.vtop,.vbot{transition:opacity .25s}
+.vtop,.vbot{transition:opacity .25s,translate .3s var(--ease)}
 .viewer.bare .vtop,.viewer.bare .vbot{opacity:0;pointer-events:none}
+.viewer.bare .vtop{translate:0 -12px}.viewer.bare .vbot{translate:0 14px}
+.dockmenu #vFold.on{background:none;color:#fff}
 .tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile img{-webkit-user-drag:none}
 .mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff}
@@ -649,22 +646,24 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .tile.sel::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.18)}
 .tile .mk{z-index:2}
 .row.sel{background:rgba(10,132,255,.14)}
-#selbar .pill{padding:0 18px;font-size:15px;font-weight:600;white-space:nowrap}
-#selbar .grp2{display:flex;gap:10px}
 body.selecting #mainbar{display:none}
-.vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 22px}
-.vbot .pill{flex:0 1 auto;padding:0 20px;font-size:14px;color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden}
+.vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);z-index:3;width:max-content;margin:0 auto}
+/* numero di pagina durante lo scorrimento dei PDF */
+.vpage{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;width:max-content;margin:0 auto;padding:5px 12px;border-radius:14px;background:rgba(30,30,34,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgba(255,255,255,.85);font:600 13px system-ui;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s,bottom .25s var(--ease);pointer-events:none}
+.vpage.on{opacity:1;transition:opacity .12s,bottom .25s var(--ease)}
+.viewer.bare .vpage{bottom:calc(var(--sab) + 18px)}
 /* orizzontale: il visore usa tutto lo schermo, i comandi restano sopra e rispettano la tacca */
 @media (orientation:landscape) and (max-height:560px){
   .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
-  .vbot{bottom:calc(var(--sab) + 8px);padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
+  .vbot{bottom:calc(var(--sab) + 8px)}
+  .dockmenu{bottom:calc(var(--sab) + 70px)}
+  .vpage{bottom:calc(var(--sab) + 72px)}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .vbody.doc{padding:0}
   .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
   .vbody.vid{padding:56px env(safe-area-inset-right) 72px env(safe-area-inset-left)}
   .vexif{bottom:calc(var(--sab) + 70px)}
   .top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
-  .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .ss{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
 }
 
@@ -1073,20 +1072,12 @@ body.t2.insec .top{justify-content:flex-start}
 .fv path{fill:currentColor}
 #vFav.faved,#nbFav.faved{color:#ffd60a}
 #vFav.faved path,#nbFav.faved path{fill:currentColor}
-.vbot{gap:8px}
 .nbar{gap:8px;padding:0 16px}
 .nbar .cb{width:50px;height:50px}
-#selbar .cb{width:44px;height:44px}
-#selbar .grp2{gap:6px}
-#selbar .pill{padding:0 4px;font-size:13px}
-.vbot .cb{width:46px;height:46px}
 .nbar .cb{width:46px;height:46px}
 .nbar{gap:6px}
 @media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}
 @media(max-width:363px){.nbar .nbedit span{display:none}.nbar .nbedit svg{display:block}.nbar{gap:4px;padding-inline:8px}.nbar .cb{width:44px;height:44px}}
-#selbar .cb{width:41px;height:41px}
-#selbar .pill{padding:0 4px}
-#selbar .grp2{gap:6px}
 
 /* ===== angoli a superellisse (come Apple): il contorno lo disegna lo script, il raggio resta quello del CSS ===== */
 .sqc{border-radius:0!important;box-shadow:none!important}
@@ -1099,6 +1090,40 @@ body.t2.insec .top{justify-content:flex-start}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}
+/* Barre in basso a capsula: una sola superficie traslucida con pulsanti senza fondo.
+   Stesso aspetto per visore, Home, selezione e nota. Le azioni rare stanno nel menu «…». */
+.dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:31px;background:rgba(28,28,32,.66);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.45)}
+html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
+.dock .cb.cb,.dock .pill.pill{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.dock .cb.cb{width:50px;height:46px;border-radius:23px}
+.dock .pill.pill{height:46px;border-radius:23px}
+.dock .cb:active,.dock .pill:active,.dock .cb[aria-expanded=true]{background:rgba(255,255,255,.14)!important}
+.bar.dock{left:0;right:0;max-width:min(430px,calc(100% - 28px));padding:5px;margin:0 auto;justify-content:flex-start;gap:4px}
+/* Home: Cerca resta un campo ben visibile al centro della capsula */
+#mainbar.dock .pill{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.66);font-size:16px;font-weight:500}
+body.f-note #mainbar.dock #bNote{margin-right:-4px}
+/* Selezione: Annulla, conteggio, Preferiti, Condividi, Altre azioni */
+#selbar.dock .pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selbar.dock .grp2{display:flex;gap:4px}
+#selbar.dock .cb.cb{width:46px}
+/* Nota in lettura: Modifica resta il pulsante principale, dentro la stessa capsula */
+.nbar.dock{left:0;right:0;max-width:min(440px,calc(100% - 28px));padding:5px;margin:0 auto;gap:2px}
+.nbar.dock .cb.cb{width:46px}
+.nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
+@media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
+/* menu Altre azioni sopra la capsula */
+.dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px;background:rgba(38,38,42,.88);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.55);transform-origin:50% 100%;animation:dockmenu .22s var(--ease)}
+html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webkit-backdrop-filter:none}
+@keyframes dockmenu{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:#fff;font-size:16px}
+.dockmenu button:active,.dockmenu button:focus-visible{background:rgba(255,255,255,.1);outline:none}
+.dockmenu svg{flex:none;color:rgba(255,255,255,.72)}
+.dockmenu span{min-width:0}
+.dockmenu small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.55)}
+.dockmenu small:empty{display:none}
+.dockmenu .danger{position:relative;margin-top:7px;color:#ff6961}
+.dockmenu .danger svg{color:#ff6961}
+.dockmenu .danger::before{content:"";position:absolute;left:14px;right:14px;top:-4px;height:1px;background:rgba(255,255,255,.1)}
 </style>
 <script>
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
@@ -1184,17 +1209,22 @@ try{uiApply(uiLoad())}catch(e){}
 <main id="list"></main>
 
 <div class="fadeB" aria-hidden="true"></div>
-<nav class="bar" id="mainbar">
+<nav class="bar dock" id="mainbar">
   <button class="cb" id="bNote" aria-label="Nuova nota"><i data-i="pen"></i></button>
   <button class="pill" id="bSearch" aria-label="Cerca"><i data-i="search"></i><span>Cerca</span></button>
   <button class="cb" id="bAdd" aria-label="Aggiungi" aria-haspopup="dialog"><i data-i="plus"></i></button>
 </nav>
 
-<nav class="bar" id="selbar" hidden aria-label="Selezione">
+<nav class="bar dock" id="selbar" hidden aria-label="Selezione">
   <button class="cb" id="sCancel" aria-label="Annulla selezione"><i data-i="x"></i></button>
   <button class="pill" id="sAll" aria-label="Seleziona tutto"><span id="sCount">1 selezionato</span></button>
-  <div class="grp2"><button class="cb" id="sFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="sFav" aria-label="Preferiti"><i data-i="star"></i></button><button class="cb" id="sArc" aria-label="Archivia selezionati"><i data-i="archive"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button></div>
+  <div class="grp2"><button class="cb" id="sFav" aria-label="Preferiti"><i data-i="star"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
 </nav>
+<div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
+  <button role="menuitem" id="sFold"><i data-i="folder"></i><span>Sposta in cartella</span></button>
+  <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
+  <button role="menuitem" id="sDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
+</div>
 
 <div class="toast" id="toast" role="status"><i class="air" aria-hidden="true"></i><span id="tm"></span><button id="tu" hidden>Annulla</button></div>
 
@@ -1249,7 +1279,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
-  <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
+  <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
 <!-- impostazioni: prima schermata con due riquadri di stato e cinque categorie -->
@@ -1428,20 +1458,28 @@ try{uiApply(uiLoad())}catch(e){}
   </form>
 </dialog>
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><div class="vtitle" id="vTitle"></div><div class="vinfo" id="vInfo"></div></div><span class="vsp"><button hidden class="cb sm" id="vRelations" aria-label="Collegamenti"><i data-i="chain"></i></button><button class="cb sm" id="vTools" aria-label="Strumenti PDF" hidden>PDF</button></span></div>
+  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
-  <div class="vbot"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vRen" aria-label="Rinomina"><i data-i="pen"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vDel" aria-label="Elimina"><i data-i="trash"></i></button></div>
+  <div class="vpage" id="vPage" aria-hidden="true"></div>
+  <div class="dockmenu" id="vMenu" role="menu" aria-label="Altre azioni" hidden>
+    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina<small>Oppure tocca il nome in alto</small></span></button>
+    <button role="menuitem" id="vFold"><i data-i="folder"></i><span>Sposta in cartella<small id="vFoldNow"></small></span></button>
+    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti<small>Associa note, foto o altri file</small></span></button>
+    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
+    <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
+  </div>
+  <div class="vbot dock"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button></div>
 </div>
 
 <dialog id="importMenu" class="toolpanel" aria-labelledby="importTitle">
   <header><h2 id="importTitle">Aggiungi</h2><button id="importCancel">Annulla</button></header>
   <div class="toolbody">
-    <button class="allbtn" id="importMedia"><i data-i="img"></i><span>Importa foto e video</span></button>
-    <button class="allbtn" id="importDocuments"><i data-i="doc"></i><span>Importa file</span></button>
-    <button class="allbtn" id="importClipboard"><i data-i="paste"></i><span>Incolla dagli appunti</span></button>
+    <button class="allbtn" id="importAll"><i data-i="img"></i><span>Foto e file</span></button>
+    <button class="allbtn" id="importMedia"><i data-i="img"></i><span>Foto e video</span></button>
+    <button class="allbtn" id="importDocuments"><i data-i="doc"></i><span>File</span></button>
+    <button class="allbtn" id="importClipboard"><i data-i="paste"></i><span>Incolla</span></button>
     <p id="importStatus" role="status"></p>
-    <div id="pasteImageBox" contenteditable="true" role="textbox" aria-label="Incolla qui una foto o un testo" data-placeholder="Incolla qui una foto o un testo" hidden></div>
   </div>
 </dialog>
 
@@ -1512,8 +1550,8 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="allbtn" id="copyShare">Copia indirizzo</button>
       <p><b>Testi e link senza appunti.</b> In un comando dedicato a testi e URL usa “Codifica URL” sull’input, poi “URL” con l’indirizzo qui sopra, un segno <b>=</b> e la variabile codificata, senza spazi. Termina con “Apri URL”. Evita dati sensibili: il testo passa nell’indirizzo e può restare nella cronologia del browser.</p>
     </details>
-    <p><b>App sulla schermata Home?</b> Safari ha un archivio separato: il comando copia soltanto. Poi apri Archivio e tocca + → <b>Incolla dagli appunti</b>.</p>
-    <p>Archivio chiede sempre conferma prima di salvare un testo. Le immagini vengono aggiunte subito. Per PDF e altri file scegli Salva su File, poi + → Importa file.</p>
+    <p><b>App sulla schermata Home?</b> Safari ha un archivio separato: il comando copia soltanto. Poi apri Archivio e tocca + → <b>Incolla</b>: testi e link diventano una nota, le foto vengono aggiunte.</p>
+    <p>In Safari Archivio chiede conferma prima di salvare un testo. Per PDF e altri file scegli Salva su File, poi + → Foto e file.</p>
   </div>
 </dialog>
 <dialog id="sharePaste" class="toolpanel" aria-labelledby="pasteTitle">
@@ -1633,6 +1671,9 @@ try{uiApply(uiLoad())}catch(e){}
 {
 let UI=uiLoad();
 const P={pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#0b0b0d"/><path d="M9 13h6M9 17h4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/>',bell:'<path d="M6.2 16.6V11a5.8 5.8 0 0 1 11.6 0v5.6l1.6 2.1H4.6z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',stack:'<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
+P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
+P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
+P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
 P.info='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
@@ -2020,6 +2061,33 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||done)return;done=true;pendingReload=true;maybeReload()});
 }
 
+/* Menu «Altre azioni» delle barre a capsula. Si chiude toccando fuori, con Esc o dopo una scelta. */
+const DOCK_MENUS=new Set();
+function dockMenu(btn,menu,onOpen){
+  const m={at:0,
+    get isOpen(){return menu.hidden===false},
+    open(focus){
+      if(onOpen?.()===false)return;
+      for(const o of DOCK_MENUS)if(o!==m)o.close();
+      menu.hidden=false;btn.setAttribute('aria-expanded','true');
+      if(focus)menu.querySelector('button:not([hidden])')?.focus({preventScroll:true})
+    },
+    close(){if(menu.hidden!==false)return;menu.hidden=true;m.at=Date.now();btn.setAttribute('aria-expanded','false')}
+  };
+  btn.addEventListener('click',e=>m.isOpen?m.close():m.open(e.detail===0));
+  menu.addEventListener('click',e=>{if(e.target.closest('button'))m.close()});
+  menu.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();m.close();btn.focus()}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+      e.preventDefault();e.stopPropagation();
+      const bs=[...menu.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
+      bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus()
+    }
+  });
+  DOCK_MENUS.add(m);return m
+}
+function dockMenuClose(){let any=false;for(const m of DOCK_MENUS)if(m.isOpen){m.close();any=true}return any}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.dockmenu,[aria-haspopup=menu]'))dockMenuClose()},true);
 /* ---------- elenco ---------- */
 const SEL={on:false,ids:new Set()};const ORDER={list:[],search:[],fav:[]};
 const mk=i=>SEL.on?'<span class="mk'+(SEL.ids.has(i.id)?' on':'')+'">'+(SEL.ids.has(i.id)?ico('check',14):'')+'</span>':'';
@@ -2196,7 +2264,7 @@ const installedApp=()=>matchMedia('(display-mode: standalone)').matches||navigat
 function siriPrompt(){
   const base='Crea un comando rapido chiamato «Salva in Archivio». Deve comparire nel menu Condividi e accettare testo, URL e immagini. Quando lo uso deve copiare negli appunti quello che riceve dal menu Condividi';
   return installedApp()
-    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla dagli appunti».'
+    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla».'
     :base+' e poi aprire in Safari questo indirizzo: '+shareUrl
 }
 $('#shareGuide').onclick=()=>{
@@ -2218,7 +2286,7 @@ function receiveShared(){
     try{
       if(fragment.length>64000)throw Error();
       text=decodeURIComponent(fragment.slice('#raccolta='.length))
-    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla dagli appunti.');return}
+    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla.');return}
   }
   deliverShared(text,0)
 }
@@ -2270,7 +2338,7 @@ $('#pasteRead').onclick=async()=>{
     if(!current())return;
     if(!text)throw Error();
     box.value=text;$('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
-  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Importa file.';box.focus()}}
+  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Foto e file.';box.focus()}}
 };
 $('#pasteSave').onclick=()=>{
   const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();
@@ -2501,8 +2569,9 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 function selCount(){const n=SEL.ids.size;$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').setAttribute('aria-label',ARCH||TRASH?'Ripristina selezionati':'Archivia selezionati');$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22);$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
-function endSel(){SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
+function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22)+'<span>'+(ARCH||TRASH?'Ripristina':'Archivia')+'</span>';$('#sDel').querySelector('span').textContent=TRASH?'Elimina per sempre':'Elimina';SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
+const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>SEL.on&&SEL.ids.size>0);
+function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
   const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"]');if(!els.length){render();return}
@@ -2574,13 +2643,14 @@ const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.i
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}showImportMenu(m)});
-const importMenu=$('#importMenu'),pasteImageBox=$('#pasteImageBox'),pasteImageButton=$('#importClipboard');
+// Il menu offre una sola scelta per i file (il selettore di iOS distingue già foto, fotocamera e File) e Incolla.
+const importMenu=$('#importMenu'),pasteButton=$('#importClipboard');
 let importSession=null;
 function showImportMenu(mode){
   if(importMenu.open)return;
   importSession={mode,view:filter,arch:ARCH,trash:TRASH,cal:CAL,reading:false};
-  $('#importMedia').hidden=mode==='file';$('#importDocuments').hidden=mode==='media';
-  pasteImageBox.hidden=true;pasteImageBox.textContent='';$('#importStatus').textContent='';pasteImageButton.disabled=false;
+  $('#importAll').hidden=mode==='media'||mode==='file';$('#importMedia').hidden=mode!=='media';$('#importDocuments').hidden=mode!=='file';
+  $('#importStatus').textContent='';pasteButton.disabled=false;
   importMenu.showModal()
 }
 function importSessionCurrent(session){
@@ -2597,68 +2667,117 @@ function chooseImport(mode){
   if(!importSessionCurrent(importSession))return;
   importMenu.close();openFilePicker(mode)
 }
+$('#importAll').onclick=()=>chooseImport('all');
 $('#importMedia').onclick=()=>chooseImport('media');
-$('#importDocuments').onclick=()=>chooseImport(importSession?.mode==='file'?'file':'all');
-function imagePasteFallback(message){
-  $('#importStatus').textContent=message;pasteImageBox.hidden=false;
-  // Il fuoco evita un tocco in più prima di tenere premuto e scegliere Incolla.
-  try{pasteImageBox.focus({preventScroll:true})}catch(e){}
+// In File si apre direttamente l'app File: gli accept senza immagini evitano il menu di iOS.
+$('#importDocuments').onclick=()=>chooseImport('file');
+const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
+function clipboardFile(blob,type,index){
+  const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
+  const base=type.startsWith('image/')?'Foto-incollata':'File-incollato';
+  return new File([blob],base+'-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
-function clipboardImageFile(blob,type,index){
-  const ext=({'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico'})[type]||type.split('/')[1].replace(/[^a-z0-9]/gi,'')||'img';
-  return new File([blob],'Foto-incollata-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
+// Testo e link restano testo; ogni altro tipo diventa un file. Le immagini hanno la precedenza.
+const clipFileType=t=>!t.startsWith('text/')&&!t.startsWith('web ');
+const uriText=s=>s.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#')).join('\n');
+async function readClipboard(alive){
+  const out={files:[],text:'',unreadable:false};
+  if(!navigator.clipboard?.read){
+    if(!navigator.clipboard?.readText)throw Error('Appunti non disponibili');
+    out.text=await navigator.clipboard.readText();return out
+  }
+  // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
+  const clips=await navigator.clipboard.read();
+  const texts=[];
+  for(const clip of clips){
+    if(!alive())return null;
+    const types=[...(clip.types||[])];
+    const candidates=[...types.filter(t=>t.startsWith('image/')),...types.filter(t=>clipFileType(t)&&!t.startsWith('image/'))];
+    let found=false;
+    for(const type of candidates){
+      try{
+        const blob=await clip.getType(type);
+        if(!alive())return null;
+        if(blob.size){out.files.push(clipboardFile(blob,type,out.files.length));found=true;break}
+        out.unreadable=true
+      }catch(e){out.unreadable=true}
+    }
+    if(found)continue;
+    for(const type of ['text/plain','text/uri-list']){
+      if(!types.includes(type))continue;
+      try{
+        let t=await (await clip.getType(type)).text();
+        if(!alive())return null;
+        if(type==='text/uri-list')t=uriText(t);
+        if(t.trim()){texts.push(t);break}
+      }catch(e){out.unreadable=true}
+    }
+  }
+  out.text=texts.join('\n\n');return out
 }
-// Testi e link copiati (anche dal comando Salva in Archivio) passano dalla finestra di conferma.
-function pasteText(text){importMenu.close();showPaste(text)}
-function importClipboardImages(session,files){
-  if(!importSessionCurrent(session))return;
-  if(!files.length){imagePasteFallback('Appunti vuoti. Copia una foto, un testo o un link e riprova.');return}
-  importMenu.close();
-  // In File la foto non sarebbe visibile: portala nella sezione Foto. Le cartelle restano invariate.
-  if(filter==='file'){ARCH=TRASH=false;goView('media')}
+// Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
+async function savePastedText(text){
+  ARCH=TRASH=CAL=false;
+  if(filter==='media'||filter==='file')goView('note');
+  else if(filter==='fav')goView('all');
+  const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
+  try{await put('items',n)}catch(e){toast('Nota non salvata. Verifica lo spazio disponibile.',null,5000);return}
+  items.set(n.id,n);NEW.add(n.id);render();
+  toast(/^\s*https?:\/\/\S+\s*$/.test(text)?'Link salvato nelle note':'Testo salvato nelle note');
+  setTimeout(()=>{if(!PEND.length&&!NP.length)NEW.delete(n.id)},1500)
+}
+function savePastedFiles(files){
+  // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
+  const media=files.every(f=>/^(image|video)\//.test(f.type));
+  if(filter==='file'&&media)goView('media');
+  else if(filter==='media'&&!media)goView('file');
   addFiles(files)
 }
-pasteImageButton.onclick=async()=>{
+// Consegna il contenuto letto; restituisce un messaggio se non c'era nulla da salvare.
+function deliverClipboard(data){
+  if(data.files.length){savePastedFiles(data.files);return ''}
+  if(data.text.trim()){savePastedText(data.text);return ''}
+  return data.unreadable?'Impossibile leggere il contenuto copiato. Copialo di nuovo e riprova.':'Gli appunti sono vuoti. Copia una foto, un file, un testo o un link e riprova.'
+}
+pasteButton.onclick=async()=>{
   const session=importSession;
   if(!importSessionCurrent(session)||session.reading)return;
-  if(!navigator.clipboard?.read){imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.');return}
-  session.reading=true;pasteImageButton.disabled=true;
-  $('#importStatus').textContent='Autorizza Incolla se richiesto.';
+  session.reading=true;pasteButton.disabled=true;
+  $('#importStatus').textContent='Se compare, tocca Incolla.';
   try{
-    // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
-    const clips=await navigator.clipboard.read();
-    if(!importSessionCurrent(session))return;
-    const files=[];let unreadable=false,text='';
-    for(const clip of clips){
-      if(!text&&clip.types.includes('text/plain'))try{text=await (await clip.getType('text/plain')).text()}catch(e){}
-      for(const type of clip.types.filter(t=>t.startsWith('image/'))){
-        try{
-          const blob=await clip.getType(type);
-          if(!importSessionCurrent(session))return;
-          if(blob.size){files.push(clipboardImageFile(blob,type,files.length));break}
-          unreadable=true
-        }catch(e){unreadable=true}
-      }
-    }
-    if(!importSessionCurrent(session))return;
-    if(!files.length&&text.trim()){pasteText(text);return}
-    if(!files.length&&unreadable)imagePasteFallback('Impossibile leggere l’immagine. Prova a incollarla nel campo qui sotto.');
-    else importClipboardImages(session,files)
-  }catch(e){if(importSessionCurrent(session))imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.')}
-  finally{session.reading=false;if(importSession===session)pasteImageButton.disabled=false}
+    const data=await readClipboard(()=>importSession===session&&importMenu.open);
+    if(!data||!importSessionCurrent(session))return;
+    const empty=!data.files.length&&!data.text.trim();
+    if(empty){$('#importStatus').textContent=deliverClipboard(data);return}
+    importMenu.close();deliverClipboard(data)
+  }catch(e){
+    if(importSessionCurrent(session))$('#importStatus').textContent=navigator.clipboard?.read||navigator.clipboard?.readText?
+      'Accesso agli appunti non consentito. Tocca di nuovo Incolla e conferma.':'Questo browser non consente di leggere gli appunti. Usa Foto e file.'
+  }
+  finally{session.reading=false;if(importSession===session)pasteButton.disabled=false}
 };
-// Alternativa nativa per i browser che non espongono la Clipboard API o negano l'accesso.
+// Incolla da tastiera (⌘V o Ctrl+V): con il menu aperto o nell'archivio, senza campi di testo attivi.
+function pastedData(e){
+  const data=e.clipboardData;
+  let files=Array.from(data?.files||[]).filter(f=>f.size);
+  if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(f=>f?.size);
+  files=files.map((f,i)=>f.name&&!/^image\.(png|jpe?g|gif|webp|heic)$/i.test(f.name)?f:clipboardFile(f,f.type||'application/octet-stream',i));
+  return {files,text:files.length?'':String(data?.getData?.('text/plain')||''),unreadable:false}
+}
 importMenu.addEventListener('paste',e=>{
   const session=importSession;if(!importSessionCurrent(session))return;
-  e.preventDefault();
-  const data=e.clipboardData;
-  let files=Array.from(data?.files||[]).filter(f=>f.type.startsWith('image/')&&f.size);
-  if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(f=>f?.size);
-  const text=data?.getData?.('text/plain')||'';
-  if(!files.length&&text.trim()){pasteText(text);return}
-  importClipboardImages(session,files.map((f,i)=>clipboardImageFile(f,f.type,i)))
+  e.preventDefault();e.stopPropagation();
+  const data=pastedData(e);
+  if(!data.files.length&&!data.text.trim()){$('#importStatus').textContent=deliverClipboard(data);return}
+  importMenu.close();deliverClipboard(data)
 });
-pasteImageBox.addEventListener('input',()=>{pasteImageBox.textContent=''});
+const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+document.addEventListener('paste',e=>{
+  if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!db||busy())return;
+  const mode=addMode();if(mode==='folder'||mode==='note'||mode==='cal')return;
+  const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
+  e.preventDefault();deliverClipboard(data)
+});
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
@@ -2790,7 +2909,7 @@ async function addFiles(list,nid){
 }
 
 /* ---------- visore ---------- */
-let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0,vPdf=null,hrTok=0,zT=0;
+let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0,vPdf=null,hrTok=0,zT=0,vBlob=null,vText=null;
 const vb=$('#vBody'),vw=$('#viewer');
 let viewerReturn=null,viewerRequest=0;
 async function openViewer(id,list,onClose=null){
@@ -2799,47 +2918,152 @@ async function openViewer(id,list,onClose=null){
   if(!await loadViewer(id,order.includes(id)?order:[id]))return false;
   viewerReturn=onClose;
   vw.classList.remove('bare');vw.style.backgroundColor='';setT(vb,'',0);vw.hidden=false;updOv();document.documentElement.style.overflow='hidden';
+  vRestore();
   return true;
+}
+/* Posizione di lettura di PDF e testi, ripresa alla riapertura (ultimi 150 file). */
+const RP_KEY='archivio.readPos';
+let RP=null,rpDirty=false;
+function rpAll(){if(!RP){try{RP=JSON.parse(localStorage.getItem(RP_KEY))||{}}catch(e){RP={}}}return RP}
+const rpGet=id=>rpAll()[id]||null;
+function rpSet(id,v){const all=rpAll();if(v)all[id]={...v,t:Date.now()};else delete all[id];rpDirty=true}
+function rpSave(){
+  if(!rpDirty)return;rpDirty=false;
+  RP=Object.fromEntries(Object.entries(rpAll()).sort((a,b)=>b[1].t-a[1].t).slice(0,150));
+  try{localStorage.setItem(RP_KEY,JSON.stringify(RP))}catch(e){}
+}
+const vDoc=()=>vb.classList.contains('doc')&&vb.querySelector('.vdoc');
+/* pagina che attraversa la linea di lettura, a un terzo dell'altezza */
+function pdfPos(){
+  const d=vPdf&&vDoc(),cs=d&&d.children;if(!cs||!cs.length)return null;
+  const H=vb.clientHeight*.3,y=vb.classList.contains('zm')?(H-Z.y)/Z.s:vb.scrollTop+H;
+  let lo=0,hi=cs.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(cs[m].offsetTop<=y)lo=m;else hi=m-1}
+  const c=cs[lo];return{p:lo+1,n:cs.length,f:Math.max(0,Math.min(1,(y-c.offsetTop)/Math.max(1,c.offsetHeight)))}
+}
+function vPosStore(){
+  const it=vId&&items.get(vId);if(!it||!vDoc())return;
+  if(it.kind==='pdf'){const p=pdfPos();if(p)rpSet(vId,p.p>1||p.f>.04?{p:p.p,f:+p.f.toFixed(3)}:null)}
+  else if(it.kind==='text'){const max=vb.scrollHeight-vb.clientHeight,s=max>0?vb.scrollTop/max:0;rpSet(vId,s>.01?{s:+s.toFixed(4)}:null)}
+}
+function vRestore(){
+  const it=vId&&items.get(vId),pos=it&&rpGet(vId);if(!pos)return;
+  if(it.kind==='text'&&pos.s){vQuiet();vb.scrollTop=pos.s*(vb.scrollHeight-vb.clientHeight)}
+}
+let vQuietUntil=0;
+const vQuiet=()=>{vQuietUntil=Date.now()+400};
+/* Precaricamento dei file accanto a quello aperto: il cambio con lo swipe non aspetta la lettura. */
+const VPRE=new Map();
+const vNear=(id,order=vList)=>{const n=order.indexOf(id);return new Set(n<0?[]:[order[n-1],order[n+1]].filter(Boolean))};
+function preFree(e){
+  if(!e||e.taken)return;e.dead=true;
+  if(e.task)e.task.destroy().catch(()=>{});else if(e.doc)e.doc.destroy().catch(()=>{});
+  if(e.page)e.page.canvas.width=e.page.canvas.height=0;
+  if(e.url)URL.revokeObjectURL(e.url);
+}
+function prePrune(keep=vNear(vId)){for(const [id,e] of VPRE)if(!keep.has(id)){VPRE.delete(id);preFree(e)}}
+function preWarm(id){
+  let e=VPRE.get(id);
+  if(!e){e={id};e.blobP=get('blobs',id).then(b=>e.blob=b,()=>null);VPRE.set(id,e)}
+  return e
+}
+function preTake(id){const e=VPRE.get(id);if(e){VPRE.delete(id);e.taken=true}return e||null}
+const PRE_MAX=40e6;
+function pdfScale(v){
+  const w=Math.min(900,(vb.clientWidth||innerWidth)-20)*(window.devicePixelRatio||1);
+  return Math.min(w/v.width,4096/Math.max(v.width,v.height),Math.sqrt(4e6/(v.width*v.height)))
+}
+async function prefetch(seq){
+  for(const id of vNear(vId)){
+    if(seq!==vSeq||vw.hidden||VPRE.has(id))continue;
+    const it=items.get(id);if(!it)continue;
+    const e=preWarm(id),blob=await e.blobP;
+    if(e.dead||e.taken||!blob||seq!==vSeq)continue;
+    try{
+      if(it.kind==='image'){
+        e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
+        await im.decode().catch(()=>{})
+      }else if(it.kind==='text')e.text=await textPreview(blob,300000);
+      // PDF.js solo se già scaricato: il precaricamento non consuma rete.
+      else if(it.kind==='pdf'&&pdfP&&blob.size<=PRE_MAX){
+        const L=await pdfP;if(e.dead||e.taken)continue;
+        e.task=L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
+        e.docP=withTimeout(e.task.promise,25000).then(d=>e.doc=d);
+        const doc=await e.docP;if(e.dead||e.taken)continue;
+        const n=Math.min(doc.numPages,Math.max(1,rpGet(id)?.p||1)),pg=await doc.getPage(n);
+        if(e.dead||e.taken)continue;
+        const v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:pdfScale(v)}),c=document.createElement('canvas');
+        c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c.style.aspectRatio=v.width+' / '+v.height;
+        try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}finally{pg.cleanup()}
+        if(e.dead||e.taken){c.width=c.height=0;continue}
+        c._bw=vp.width;e.page={n,canvas:c}
+      }
+    }catch(err){if(e.docP&&!e.doc){e.task?.destroy().catch(()=>{});e.task=e.docP=null}}
+  }
+}
+/* Conserva il file lasciato se resta accanto al nuovo: tornando indietro riappare subito. */
+function stash(next,order){
+  const id=vId,it=id&&items.get(id);
+  if(!it||!vBlob||!vNear(next,order).has(id)||vBlob.size>PRE_MAX)return false;
+  const e={id,blob:vBlob,blobP:Promise.resolve(vBlob)};
+  if(vPdf){
+    const p=pdfPos(),c=p&&vDoc().children[p.p-1];
+    if(c&&c.width&&!c._hi&&!c._drawing){c.remove();c.style.transform='';e.page={n:p.p,canvas:c}}
+    e.doc=vPdf;e.docP=Promise.resolve(vPdf);vPdf=null;
+  }else if(it.kind==='pdf')return false;
+  if(vb.classList.contains('pic')){const im=vb.querySelector('img');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
+  if(vText)e.text=vText;
+  VPRE.set(id,e);return true
 }
 async function loadViewer(id,order=vList){
   // Non cambiare file o ordine se nel frattempo il visore è stato chiuso o riaperto.
   const request=++viewerRequest;
+  let pre=VPRE.get(id)||null;
   let blob;
-  try{blob=await get('blobs',id)}
+  try{blob=pre?await pre.blobP:await get('blobs',id)}
   catch{if(request===viewerRequest)toast('Impossibile leggere il file');return false}
   if(request!==viewerRequest||vw._ct)return false;
   const it=items.get(id);
   if(!it||!blob){toast('File non trovato');return false}
+  // Una copia scartata nel frattempo vale solo per il contenuto già letto.
+  if(pre&&(pre.dead||VPRE.get(id)!==pre))pre=null;else if(pre)preTake(id);
+  vMenuClose();endRename(true);vPosStore();
+  stash(id,order);
   vList=order;
-  vb.querySelectorAll('video,audio').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);
-  rememberOpen(it);vId=id;vw.dispatchEvent(new Event('viewerfile'));vSeq++;
+  vb.querySelectorAll('video,audio').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);vURL=null;
+  rememberOpen(it);vId=id;vBlob=blob;vText=null;vLastY=vAcc=0;vw.dispatchEvent(new Event('viewerfile'));vSeq++;prePrune();
+  if(pre?.url){vURL=pre.url}
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
-  vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
-  vGest();zReset();pdfFree();
-  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
+  else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
+  vGest();zReset();pdfFree();vPage('',0);
+  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
   vb.className='vbody';vb.innerHTML='';vb.scrollTop=0;
-  if(it.kind==='image'){vb.classList.add('pic');const im=new Image();im.alt=it.name;im.draggable=false;im.src=vURL;vb.append(im)}
+  if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(String(it.type||blob.type).startsWith('audio/')){
     vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
   }
   else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
-  else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq)}
+  else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq,pre)}
   else if(it.kind==='text'){
     vb.classList.add('doc');
-    const seq=vSeq,d=document.createElement('div'),pre=document.createElement('pre');d.className='vdoc';
+    const seq=vSeq,d=document.createElement('div'),pre2=document.createElement('pre');d.className='vdoc';
+    // Testo e Markdown in colonna di lettura; CSV, JSON, log e codice a spaziatura fissa.
+    const ext=extOf(it.name);if(['TXT','MD','MARK'].includes(ext)||!ext&&String(it.type||'').startsWith('text/plain'))pre2.className='prose';
     try{
-      const p=await textPreview(blob,300000);if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;
-      pre.textContent=p.text;
+      const p=pre?.text||await textPreview(blob,300000);if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;
+      vText=p;pre2.textContent=p.text;
       if(p.partial)$('#vInfo').textContent+=' · Anteprima parziale';
       if(it.textPartial)$('#vInfo').textContent+=' · Ricerca nei primi 60.000 caratteri';
-    }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;pre.textContent='Anteprima non disponibile'}
-    d.append(pre);vb.append(d);
+    }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;pre2.textContent='Anteprima non disponibile'}
+    d.append(pre2);vb.append(d);
   }
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
+  if(!vw.hidden)vRestore();
+  const seq=vSeq;setTimeout(()=>prefetch(seq),350);
   return true;
 }
 let pdfObserver=null,pdfLoading=null;
-async function showPdf(blob,b,seq){
+async function showPdf(blob,b,seq,pre){
   const fail=()=>{
     if(vSeq!==seq)return;
     pdfFree();zReset();vb.querySelectorAll('canvas').forEach(dropVis);vb.innerHTML='';vb.classList.add('ifr');
@@ -2848,15 +3072,25 @@ async function showPdf(blob,b,seq){
   const status=items.get(vId).pdfIndex;
   if(status!=='done')$('#vInfo').textContent+=status==='partial'?' · Ricerca nei primi 60.000 caratteri':' · Indicizzazione in attesa';
   try{
-    const L=await withTimeout(pdfjs(),15000);
-    if(vSeq!==seq)return;
-    const data=new Uint8Array(await blob.arrayBuffer());
-    if(vSeq!==seq)return;
-    const task=pdfLoading=L.getDocument({data,isEvalSupported:false});
-    const doc=await withTimeout(task.promise,25000);
-    if(vSeq!==seq)return;
+    let doc=null;
+    if(pre?.docP){
+      pdfLoading=pre.task||null;
+      doc=await withTimeout(pre.docP,25000).catch(()=>null);
+      if(vSeq!==seq){if(doc&&!pre.task)doc.destroy().catch(()=>{});return}
+      if(!doc&&pre.task)pre.task.destroy().catch(()=>{});
+    }
+    if(!doc){
+      const L=await withTimeout(pdfjs(),15000);
+      if(vSeq!==seq)return;
+      const data=new Uint8Array(await blob.arrayBuffer());
+      if(vSeq!==seq)return;
+      const task=pdfLoading=L.getDocument({data,isEvalSupported:false});
+      doc=await withTimeout(task.promise,25000);
+      if(vSeq!==seq)return;
+    }
     pdfLoading=null;vPdf=doc;
-    const first=(await doc.getPage(1)).getViewport({scale:1});
+    const pos=rpGet(vId),ready=pre?.page&&pre.page.n<=doc.numPages?pre.page:null;
+    const first=ready&&ready.n===1?null:(await doc.getPage(1)).getViewport({scale:1});
     if(vSeq!==seq)return;
     const pending=new Set();
     let painting=false;
@@ -2895,14 +3129,23 @@ async function showPdf(blob,b,seq){
       }
       if(pending.size)paint();
     },{root:vb,rootMargin:'500px 0px'});
-    const frag=document.createDocumentFragment();
+    const frag=document.createDocumentFragment(),ratio=first?first.width+' / '+first.height:ready.canvas.style.aspectRatio;
     for(let n=1;n<=doc.numPages;n++){
-      const c=document.createElement('canvas');c.width=c.height=0;c._n=n;
-      c.style.aspectRatio=first.width+' / '+first.height;
+      // La pagina già disegnata in anticipo entra subito, senza attendere PDF.js.
+      const c=ready&&ready.n===n?ready.canvas:document.createElement('canvas');
+      if(c!==ready?.canvas){c.width=c.height=0;c.style.aspectRatio=ratio}
+      c._n=n;c._hi=0;
       c.setAttribute('aria-label','Pagina '+n+' di '+doc.numPages);
       frag.append(c);pdfObserver.observe(c);
     }
     b.append(frag);
+    if(pos&&pos.p&&pos.p<=doc.numPages&&(pos.p>1||pos.f>0)){
+      if(vw.hidden)await new Promise(r=>setTimeout(r,0));
+      if(vSeq!==seq)return;
+      const c=b.children[pos.p-1];vQuiet();
+      vb.scrollTop=c.offsetTop+(pos.f||0)*c.offsetHeight-vb.clientHeight*.3;
+      if(pos.p>1)vPage('Pagina '+pos.p+' di '+doc.numPages,1600)
+    }
   }catch(e){fail()}
 }
 function pdfFree(){
@@ -2912,8 +3155,68 @@ function pdfFree(){
   pdfLoading=vPdf=null;
   if(task)task.destroy().catch(()=>{});
 }
-function closeViewer(){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+/* Lettura immersiva: scorrendo verso il basso le barre si nascondono, verso l'alto tornano. */
+let vLastY=0,vAcc=0,vRaf=0,vPageT=0;
+function vPage(text,ms){
+  const el=$('#vPage');clearTimeout(vPageT);
+  if(!text){el.classList.remove('on');return}
+  el.textContent=text;el.classList.add('on');vPageT=setTimeout(()=>el.classList.remove('on'),ms||1100)
+}
+function vScroll(){
+  vRaf=0;
+  if(vw.hidden||vw._ct||!vb.classList.contains('doc')||vb.classList.contains('zm'))return;
+  const st=vb.scrollTop,dy=st-vLastY;vLastY=st;
+  if(vPdf){const p=pdfPos();if(p)vPage(p.p+' / '+p.n)}
+  if(Date.now()<vQuietUntil||TD?.on)return;
+  const end=st+vb.clientHeight>=vb.scrollHeight-4;
+  if(dy>0){
+    vAcc=Math.max(0,vAcc)+dy;
+    if(st>60&&vAcc>24&&!end&&!vw.classList.contains('bare')){vw.classList.add('bare');vMenuClose();endRename(true)}
+  }else if(dy<0){
+    vAcc=Math.min(0,vAcc)+dy;
+    if(vAcc<-60||st<30)vw.classList.remove('bare')
+  }
+  if(end)vw.classList.remove('bare');
+}
+vb.addEventListener('scroll',()=>{if(!vRaf)vRaf=requestAnimationFrame(vScroll)},{passive:true});
+window.addEventListener('pagehide',()=>{vPosStore();rpSave()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){vPosStore();rpSave()}});
+/* Menu Altre azioni: azioni meno frequenti, con il nome scritto. */
+const vMenuCtl=dockMenu($('#vMore'),$('#vMenu'),()=>{
+  const it=items.get(vId);if(!it)return false;
+  const f=folderOf(it);$('#vFoldNow').textContent=f?'Ora in: '+f.name:'';
+  $('#vDel').querySelector('span').textContent=it.trashedAt?'Elimina definitivamente':'Elimina';
+});
+const vMenuClose=()=>vMenuCtl.close();
+/* Rinomina: si tocca il nome in alto e si scrive lì, l'estensione resta fuori dalla selezione. */
+const vName=$('#vName');
+function startRename(){
+  const it=items.get(vId);if(!it)return;
+  vMenuClose();vw.classList.remove('bare');
+  vName._id=it.id;vName.value=it.name;$('#vTitle').hidden=true;vName.hidden=false;vName.focus();
+  const dot=it.name.lastIndexOf('.');vName.setSelectionRange(0,dot>0?dot:it.name.length)
+}
+function endRename(save){
+  if(vName.hidden!==false)return;
+  const id=vName._id,name=vName.value.trim();
+  vName.hidden=true;$('#vTitle').hidden=false;vName._id=null;
+  if(save&&name)renameItem(id,name)
+}
+async function renameItem(id,name){
+  const it=items.get(id);if(!it||name===it.name)return;
+  try{const up={...it,name};await put('items',up);items.set(up.id,up);if(vId===up.id)$('#vTitle').textContent=up.name;render()}
+  catch(e){toast('Non riesco a salvare: riprova')}
+}
+$('#vTitle').addEventListener('click',startRename);
+$('#vRen').addEventListener('click',startRename);
+vName.addEventListener('keydown',e=>{
+  e.stopPropagation();
+  if(e.key==='Enter'){e.preventDefault();endRename(true)}
+  else if(e.key==='Escape'){e.preventDefault();endRename(false)}
+});
+vName.addEventListener('blur',()=>endRename(true));
+function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,200)}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vb.querySelectorAll('canvas').forEach(c=>{c.width=c.height=0});vb.innerHTML='';updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 window.addEventListener('resize',()=>{if(vw.hidden)return;vGest();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}});
@@ -2969,11 +3272,13 @@ let SLIDING=false;
 async function slideTo(n,dir){if(SLIDING)return;SLIDING=true;try{await slideTo1(n,dir)}finally{SLIDING=false}}
 async function slideTo1(n,dir){
   const w=vb.clientWidth||innerWidth,seq=vSeq,id=vList[n];
-  setT(vb,'translate3d('+(-dir*w)+'px,0,0)',220);
-  await new Promise(r=>setTimeout(r,200));
+  // La lettura del file parte insieme all'animazione d'uscita, non dopo.
+  preWarm(id);vMenuClose();
+  setT(vb,'translate3d('+(-dir*w)+'px,0,0)',170);
+  await new Promise(r=>setTimeout(r,150));
   if(seq!==vSeq||vw.hidden||vw._ct)return;
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
-  setT(vb,'translate3d('+(dir*w*.5)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',320)
+  setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
 function dismiss(){
   const seq=vSeq;
@@ -3019,7 +3324,7 @@ function vUp(e){
   if(g.t==='swipe'){const n=vList.indexOf(vId),dir=dx<0?1:-1,tgt=n+dir;if((Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45)&&tgt>=0&&tgt<vList.length)slideTo(tgt,dir);else setT(vb,'translate3d(0,0,0)',350)}
   else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
   else if(g.t==='pan')zSettle(e.clientX,e.clientY);
-  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;vw.classList.toggle('bare')}}
+  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400)vw.classList.toggle('bare')}}
 }
 function vCancel(e){PT.delete(e.pointerId);if(!G)return;const g=G;
   if(g.t==='swipe'||g.t==='down')vReset();
@@ -3196,7 +3501,6 @@ $('#vClose').addEventListener('click',closeViewer);
   }
 })();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;shareBlob(await get('blobs',it.id),it.name,it.type)});
-$('#vRen').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const n=prompt('Nome',it.name);if(n&&n.trim()&&n.trim()!==it.name){try{const up={...it,name:n.trim()};await put('items',up);items.set(up.id,up);$('#vTitle').textContent=up.name;render()}catch(e){toast('Non riesco a salvare: riprova')}}});
 $('#vDel').addEventListener('click',async()=>{const id=vId,it=items.get(id);if(it&&it.trashedAt){if(await destroyItems([id]))closeViewer();return}closeViewer();removeItem(id)});
 async function shareBlob(blob,name,type){
   if(!blob)return false;const f=new File([blob],name,{type:type||blob.type||'application/octet-stream'});
@@ -6195,6 +6499,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#rdlg').hidden)return closeRem();
   if(!$('#pdlg').hidden)return $('#pNo').click();
   if(!$('#fdlg').hidden)return $('#fNo').click();
+  if(dockMenuClose())return;
   if(!vw.hidden)return closeViewer();
   if(!$('#note').hidden)return closeNote();
   if(!$('#search').hidden)return $('#filterForm').hidden?closeSearch():closeFilters();

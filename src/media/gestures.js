@@ -50,11 +50,13 @@ let SLIDING=false;
 async function slideTo(n,dir){if(SLIDING)return;SLIDING=true;try{await slideTo1(n,dir)}finally{SLIDING=false}}
 async function slideTo1(n,dir){
   const w=vb.clientWidth||innerWidth,seq=vSeq,id=vList[n];
-  setT(vb,'translate3d('+(-dir*w)+'px,0,0)',220);
-  await new Promise(r=>setTimeout(r,200));
+  // La lettura del file parte insieme all'animazione d'uscita, non dopo.
+  preWarm(id);vMenuClose();
+  setT(vb,'translate3d('+(-dir*w)+'px,0,0)',170);
+  await new Promise(r=>setTimeout(r,150));
   if(seq!==vSeq||vw.hidden||vw._ct)return;
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
-  setT(vb,'translate3d('+(dir*w*.5)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',320)
+  setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
 function dismiss(){
   const seq=vSeq;
@@ -100,7 +102,7 @@ function vUp(e){
   if(g.t==='swipe'){const n=vList.indexOf(vId),dir=dx<0?1:-1,tgt=n+dir;if((Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45)&&tgt>=0&&tgt<vList.length)slideTo(tgt,dir);else setT(vb,'translate3d(0,0,0)',350)}
   else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
   else if(g.t==='pan')zSettle(e.clientX,e.clientY);
-  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;vw.classList.toggle('bare')}}
+  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400)vw.classList.toggle('bare')}}
 }
 function vCancel(e){PT.delete(e.pointerId);if(!G)return;const g=G;
   if(g.t==='swipe'||g.t==='down')vReset();

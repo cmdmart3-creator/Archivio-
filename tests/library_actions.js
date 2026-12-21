@@ -10,7 +10,7 @@ const ctx=vm.createContext({$,Blob,File,DOMException,document:{body:$('body'),ge
   toast:m=>messages.push(m),render(){},setTimeout(){},fList:()=>[{id:'old'}],FKEY:'folders',FOLDERS:new Map()});
 const run=s=>vm.runInContext(s,ctx);
 const src=name=>fs.readFileSync('src/'+name+'.js','utf8');
-for(const name of ['core/storage','library/rows','library/swipe','library/selection','library/trash','folders/dialogs'])run(src(name));
+for(const name of ['core/storage','ui/dock','library/rows','library/swipe','library/selection','library/trash','folders/dialogs'])run(src(name));
 run(src('backup/export').match(/^function fitsBlob[^\n]*/m)[0]);
 async function check(){
   assert.equal(run('availableFolders().size'),0);

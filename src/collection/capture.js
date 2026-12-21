@@ -7,7 +7,7 @@ const installedApp=()=>matchMedia('(display-mode: standalone)').matches||navigat
 function siriPrompt(){
   const base='Crea un comando rapido chiamato «Salva in Archivio». Deve comparire nel menu Condividi e accettare testo, URL e immagini. Quando lo uso deve copiare negli appunti quello che riceve dal menu Condividi';
   return installedApp()
-    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla dagli appunti».'
+    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla».'
     :base+' e poi aprire in Safari questo indirizzo: '+shareUrl
 }
 $('#shareGuide').onclick=()=>{
@@ -29,7 +29,7 @@ function receiveShared(){
     try{
       if(fragment.length>64000)throw Error();
       text=decodeURIComponent(fragment.slice('#raccolta='.length))
-    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla dagli appunti.');return}
+    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla.');return}
   }
   deliverShared(text,0)
 }
@@ -81,7 +81,7 @@ $('#pasteRead').onclick=async()=>{
     if(!current())return;
     if(!text)throw Error();
     box.value=text;$('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
-  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Importa file.';box.focus()}}
+  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Foto e file.';box.focus()}}
 };
 $('#pasteSave').onclick=()=>{
   const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();

@@ -5,13 +5,14 @@ const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.i
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}showImportMenu(m)});
-const importMenu=$('#importMenu'),pasteImageBox=$('#pasteImageBox'),pasteImageButton=$('#importClipboard');
+// Il menu offre una sola scelta per i file (il selettore di iOS distingue già foto, fotocamera e File) e Incolla.
+const importMenu=$('#importMenu'),pasteButton=$('#importClipboard');
 let importSession=null;
 function showImportMenu(mode){
   if(importMenu.open)return;
   importSession={mode,view:filter,arch:ARCH,trash:TRASH,cal:CAL,reading:false};
-  $('#importMedia').hidden=mode==='file';$('#importDocuments').hidden=mode==='media';
-  pasteImageBox.hidden=true;pasteImageBox.textContent='';$('#importStatus').textContent='';pasteImageButton.disabled=false;
+  $('#importAll').hidden=mode==='media'||mode==='file';$('#importMedia').hidden=mode!=='media';$('#importDocuments').hidden=mode!=='file';
+  $('#importStatus').textContent='';pasteButton.disabled=false;
   importMenu.showModal()
 }
 function importSessionCurrent(session){
@@ -28,68 +29,117 @@ function chooseImport(mode){
   if(!importSessionCurrent(importSession))return;
   importMenu.close();openFilePicker(mode)
 }
+$('#importAll').onclick=()=>chooseImport('all');
 $('#importMedia').onclick=()=>chooseImport('media');
-$('#importDocuments').onclick=()=>chooseImport(importSession?.mode==='file'?'file':'all');
-function imagePasteFallback(message){
-  $('#importStatus').textContent=message;pasteImageBox.hidden=false;
-  // Il fuoco evita un tocco in più prima di tenere premuto e scegliere Incolla.
-  try{pasteImageBox.focus({preventScroll:true})}catch(e){}
+// In File si apre direttamente l'app File: gli accept senza immagini evitano il menu di iOS.
+$('#importDocuments').onclick=()=>chooseImport('file');
+const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
+function clipboardFile(blob,type,index){
+  const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
+  const base=type.startsWith('image/')?'Foto-incollata':'File-incollato';
+  return new File([blob],base+'-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
-function clipboardImageFile(blob,type,index){
-  const ext=({'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico'})[type]||type.split('/')[1].replace(/[^a-z0-9]/gi,'')||'img';
-  return new File([blob],'Foto-incollata-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
+// Testo e link restano testo; ogni altro tipo diventa un file. Le immagini hanno la precedenza.
+const clipFileType=t=>!t.startsWith('text/')&&!t.startsWith('web ');
+const uriText=s=>s.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#')).join('\n');
+async function readClipboard(alive){
+  const out={files:[],text:'',unreadable:false};
+  if(!navigator.clipboard?.read){
+    if(!navigator.clipboard?.readText)throw Error('Appunti non disponibili');
+    out.text=await navigator.clipboard.readText();return out
+  }
+  // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
+  const clips=await navigator.clipboard.read();
+  const texts=[];
+  for(const clip of clips){
+    if(!alive())return null;
+    const types=[...(clip.types||[])];
+    const candidates=[...types.filter(t=>t.startsWith('image/')),...types.filter(t=>clipFileType(t)&&!t.startsWith('image/'))];
+    let found=false;
+    for(const type of candidates){
+      try{
+        const blob=await clip.getType(type);
+        if(!alive())return null;
+        if(blob.size){out.files.push(clipboardFile(blob,type,out.files.length));found=true;break}
+        out.unreadable=true
+      }catch(e){out.unreadable=true}
+    }
+    if(found)continue;
+    for(const type of ['text/plain','text/uri-list']){
+      if(!types.includes(type))continue;
+      try{
+        let t=await (await clip.getType(type)).text();
+        if(!alive())return null;
+        if(type==='text/uri-list')t=uriText(t);
+        if(t.trim()){texts.push(t);break}
+      }catch(e){out.unreadable=true}
+    }
+  }
+  out.text=texts.join('\n\n');return out
 }
-// Testi e link copiati (anche dal comando Salva in Archivio) passano dalla finestra di conferma.
-function pasteText(text){importMenu.close();showPaste(text)}
-function importClipboardImages(session,files){
-  if(!importSessionCurrent(session))return;
-  if(!files.length){imagePasteFallback('Appunti vuoti. Copia una foto, un testo o un link e riprova.');return}
-  importMenu.close();
-  // In File la foto non sarebbe visibile: portala nella sezione Foto. Le cartelle restano invariate.
-  if(filter==='file'){ARCH=TRASH=false;goView('media')}
+// Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
+async function savePastedText(text){
+  ARCH=TRASH=CAL=false;
+  if(filter==='media'||filter==='file')goView('note');
+  else if(filter==='fav')goView('all');
+  const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
+  try{await put('items',n)}catch(e){toast('Nota non salvata. Verifica lo spazio disponibile.',null,5000);return}
+  items.set(n.id,n);NEW.add(n.id);render();
+  toast(/^\s*https?:\/\/\S+\s*$/.test(text)?'Link salvato nelle note':'Testo salvato nelle note');
+  setTimeout(()=>{if(!PEND.length&&!NP.length)NEW.delete(n.id)},1500)
+}
+function savePastedFiles(files){
+  // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
+  const media=files.every(f=>/^(image|video)\//.test(f.type));
+  if(filter==='file'&&media)goView('media');
+  else if(filter==='media'&&!media)goView('file');
   addFiles(files)
 }
-pasteImageButton.onclick=async()=>{
+// Consegna il contenuto letto; restituisce un messaggio se non c'era nulla da salvare.
+function deliverClipboard(data){
+  if(data.files.length){savePastedFiles(data.files);return ''}
+  if(data.text.trim()){savePastedText(data.text);return ''}
+  return data.unreadable?'Impossibile leggere il contenuto copiato. Copialo di nuovo e riprova.':'Gli appunti sono vuoti. Copia una foto, un file, un testo o un link e riprova.'
+}
+pasteButton.onclick=async()=>{
   const session=importSession;
   if(!importSessionCurrent(session)||session.reading)return;
-  if(!navigator.clipboard?.read){imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.');return}
-  session.reading=true;pasteImageButton.disabled=true;
-  $('#importStatus').textContent='Autorizza Incolla se richiesto.';
+  session.reading=true;pasteButton.disabled=true;
+  $('#importStatus').textContent='Se compare, tocca Incolla.';
   try{
-    // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
-    const clips=await navigator.clipboard.read();
-    if(!importSessionCurrent(session))return;
-    const files=[];let unreadable=false,text='';
-    for(const clip of clips){
-      if(!text&&clip.types.includes('text/plain'))try{text=await (await clip.getType('text/plain')).text()}catch(e){}
-      for(const type of clip.types.filter(t=>t.startsWith('image/'))){
-        try{
-          const blob=await clip.getType(type);
-          if(!importSessionCurrent(session))return;
-          if(blob.size){files.push(clipboardImageFile(blob,type,files.length));break}
-          unreadable=true
-        }catch(e){unreadable=true}
-      }
-    }
-    if(!importSessionCurrent(session))return;
-    if(!files.length&&text.trim()){pasteText(text);return}
-    if(!files.length&&unreadable)imagePasteFallback('Impossibile leggere l’immagine. Prova a incollarla nel campo qui sotto.');
-    else importClipboardImages(session,files)
-  }catch(e){if(importSessionCurrent(session))imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.')}
-  finally{session.reading=false;if(importSession===session)pasteImageButton.disabled=false}
+    const data=await readClipboard(()=>importSession===session&&importMenu.open);
+    if(!data||!importSessionCurrent(session))return;
+    const empty=!data.files.length&&!data.text.trim();
+    if(empty){$('#importStatus').textContent=deliverClipboard(data);return}
+    importMenu.close();deliverClipboard(data)
+  }catch(e){
+    if(importSessionCurrent(session))$('#importStatus').textContent=navigator.clipboard?.read||navigator.clipboard?.readText?
+      'Accesso agli appunti non consentito. Tocca di nuovo Incolla e conferma.':'Questo browser non consente di leggere gli appunti. Usa Foto e file.'
+  }
+  finally{session.reading=false;if(importSession===session)pasteButton.disabled=false}
 };
-// Alternativa nativa per i browser che non espongono la Clipboard API o negano l'accesso.
+// Incolla da tastiera (⌘V o Ctrl+V): con il menu aperto o nell'archivio, senza campi di testo attivi.
+function pastedData(e){
+  const data=e.clipboardData;
+  let files=Array.from(data?.files||[]).filter(f=>f.size);
+  if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(f=>f?.size);
+  files=files.map((f,i)=>f.name&&!/^image\.(png|jpe?g|gif|webp|heic)$/i.test(f.name)?f:clipboardFile(f,f.type||'application/octet-stream',i));
+  return {files,text:files.length?'':String(data?.getData?.('text/plain')||''),unreadable:false}
+}
 importMenu.addEventListener('paste',e=>{
   const session=importSession;if(!importSessionCurrent(session))return;
-  e.preventDefault();
-  const data=e.clipboardData;
-  let files=Array.from(data?.files||[]).filter(f=>f.type.startsWith('image/')&&f.size);
-  if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(f=>f?.size);
-  const text=data?.getData?.('text/plain')||'';
-  if(!files.length&&text.trim()){pasteText(text);return}
-  importClipboardImages(session,files.map((f,i)=>clipboardImageFile(f,f.type,i)))
+  e.preventDefault();e.stopPropagation();
+  const data=pastedData(e);
+  if(!data.files.length&&!data.text.trim()){$('#importStatus').textContent=deliverClipboard(data);return}
+  importMenu.close();deliverClipboard(data)
 });
-pasteImageBox.addEventListener('input',()=>{pasteImageBox.textContent=''});
+const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
+document.addEventListener('paste',e=>{
+  if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!db||busy())return;
+  const mode=addMode();if(mode==='folder'||mode==='note'||mode==='cal')return;
+  const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
+  e.preventDefault();deliverClipboard(data)
+});
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});

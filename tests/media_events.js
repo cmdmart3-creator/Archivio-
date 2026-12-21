@@ -4,7 +4,7 @@ const elements=new Map();
 function $(id){
   if(!elements.has(id))elements.set(id,{
     style:{},classList:{add(){},remove(){},contains(){return false}},
-    addEventListener(type,fn){this['on'+type]=fn},dispatchEvent(){},querySelectorAll:()=>[],
+    addEventListener(type,fn){this['on'+type]=fn},dispatchEvent(){},querySelectorAll:()=>[],querySelector:()=>null,setAttribute(){},focus(){},
     showModal(){this.open=true},close(){this.open=false;this.onclose?.()}
   });
   return elements.get(id)
@@ -19,7 +19,7 @@ const ctx=vm.createContext({
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);
-for(const module of ['media/viewer','media/gestures','collection/capture']){
+for(const module of ['ui/dock','media/viewer','media/gestures','collection/capture']){
   run(fs.readFileSync('src/'+module+'.js','utf8'))
 }
 async function check(){

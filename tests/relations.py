@@ -13,6 +13,7 @@ def check_relations(page):
     page.click('[data-related-toggle="f"]')
     page.wait_for_selector('[data-related-toggle="f"][aria-pressed=true]')
     page.click('[data-related-open="f"]')
+    page.click('#vMore')
     page.click('#vRelations')
     assert page.locator('[data-related-toggle="n"]').get_attribute('aria-pressed') == 'true'
     page.click('[data-related-open="n"]')
@@ -40,6 +41,7 @@ def check_relations(page):
         fresh.close()
     click(page, '#setDone')
     click(page, '#list [data-id="f"]')
+    page.click('#vMore')
     page.click('#vRelations')
     page.click('[data-related-toggle="n"]')
     page.wait_for_selector('#relationStatus:has-text("rimosso")')
