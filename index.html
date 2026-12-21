@@ -549,7 +549,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #searchTools .qf.on{background:#65cef72e;color:#bfeaff;box-shadow:inset 0 0 0 1px #65cef799}
 #searchTools .qf.x{display:flex;align-items:center;gap:6px;padding-right:10px}
 #searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
-#searchTools .qf.clear{box-shadow:none;color:#b9b9be}
+/* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
+#searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
 #filterForm{overflow:auto;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
@@ -1993,7 +1994,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=115;
+const VERSION=116;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -4102,7 +4103,7 @@ function updateFilterBar(){
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
-    +(Object.keys(filters).length>1?'<button type="button" class="qf clear" data-clear>Azzera</button>':'');
+    +(Object.keys(filters).length?'<button type="button" class="qf clear" data-clear aria-label="Azzera filtri">'+ico('x',18)+'</button>':'');
   $('#clearFilters').hidden=!adv.length;
   const query=!!$('#sq').value.trim(),filtered=!!Object.keys(filters).length;
   $('#applyFilters').textContent=!query&&!filtered?'Fatto':searchCount?'Mostra '+searchCount+(searchCount===1?' risultato':' risultati'):'Nessun risultato'

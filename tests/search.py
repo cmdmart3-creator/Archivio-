@@ -75,8 +75,11 @@ def check_filters(page):
     click(page, '#applyFilters')
     assert page.locator('#sres .slabel').inner_text() == '3 risultati'
     # Filtri rapidi: un tocco applica, un altro toglie; i chip attivi vanno in testa.
+    assert page.locator('#quickFilters [data-clear]').count() == 0
     order = page.locator('#quickFilters .qf').all_inner_texts()
     click(page, '#quickFilters [data-flag="fav"]')
+    # Con un filtro attivo compare in fondo alla riga la X che li toglie tutti.
+    assert page.locator('#quickFilters .qf').last.get_attribute('aria-label') == 'Azzera filtri'
     assert page.locator('#sres [data-id]').count() == 1
     # Il chip toccato resta al suo posto e cambia solo colore.
     assert page.locator('#quickFilters .qf:not(.clear)').all_inner_texts() == order
