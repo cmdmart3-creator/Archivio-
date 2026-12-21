@@ -8,7 +8,8 @@ const CUSTOM_OPTIONS={
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
-  blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
+  blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']],
+  glass:[['solid','Nero'],['glass','Vetro'],['clear','Più trasparente']]
 };
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
 // preset. Numeri e scansione restano sempre quelli scelti dall'utente.
@@ -74,6 +75,7 @@ function cRender(fresh=false){
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento</small></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
+  const surfaces=cGroup('Superfici','<div class="cgrp">'+control('glass','Pannelli, pulsanti e menu')+'</div><p class="fn">Vetro rende traslucidi sfondo, pulsanti, barre, menu e pannelli. Riquadri, bagliori e colori non cambiano. Con Sfocatura ai bordi su No il vetro diventa pieno.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -87,7 +89,7 @@ function cRender(fresh=false){
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  b.innerHTML=page('style',glow+layout+colors)
+  b.innerHTML=page('style',glow+surfaces+layout+colors)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
     +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
