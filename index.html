@@ -948,13 +948,9 @@ html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-a
   0%{opacity:calc(.3 * var(--glow-intensity,1));transform:translate3d(9%,4%,0)}
   100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
 }
-/* Contorno ultrasottile: il riflesso ruota dietro un pannello scuro sagomato.
-   Il pannello è ritagliato sul figlio e sfocato sul genitore: niente bordo
-   tagliato né riduzione percentuale diversa nelle schede larghe. */
-.dglow-core{display:none}
-html[data-edge-width="micro"]{--edge-soft:.66px}
-html[data-edge-width="ultra"]{--edge-soft:.94px}
-html[data-edge-width="thin"]{--edge-soft:1.35px}
+/* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
+   (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
+html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow{-webkit-clip-path:var(--glow-ring,inset(50%))!important;clip-path:var(--glow-ring,inset(50%))!important}
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::before{
   inset:-125%;background:conic-gradient(transparent 0deg 100deg,color-mix(in srgb,var(--g1) 22%,transparent) 135deg,var(--g1) 180deg,color-mix(in srgb,var(--g1) 35%,#fff) 201deg,color-mix(in srgb,var(--g1) 60%,#fff) 212deg,var(--g1) 232deg,transparent 268deg);
   transform-origin:center;animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal;
@@ -965,11 +961,6 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
   -webkit-mask-composite:source-in;mask-composite:intersect
 }
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
-html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dglow-core{display:block;position:absolute;inset:0;pointer-events:none;filter:blur(var(--edge-soft,.94px))}
-.dglow-core::before{
-  content:"";position:absolute;inset:var(--edge-inset,.28px);background:#0b0b0d;
-  -webkit-clip-path:var(--glow-core-clip,inset(0 round 26px));clip-path:var(--glow-core-clip,inset(0 round 26px))
-}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
 html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
@@ -1024,6 +1015,10 @@ html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)
 /* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107).
    Vale solo per i riquadri: i colori salvati restano intatti e continuano a valere nel resto dell'app. */
 html[data-glow-style="minimal"] .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+
+/* Minimal non ha un bordo fermo: resta solo la striscia luminosa che gira (dalla v125).
+   Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
+html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent;box-shadow:none!important}
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
@@ -1127,6 +1122,12 @@ html[data-glass=glass] body.t2{--gl-btn:.32;--gl-card:.24;--gl-dock:.4;--gl-menu
 html[data-glass=clear] body.t2{--gl-btn:.24;--gl-card:.17;--gl-dock:.3;--gl-menu:.36;--gl-sheet:.3;--gl-panel:.32;--gl-ic:.24}
 html:is([data-glass=glass],[data-glass=clear]) body.t2{--gl-rgb:118,118,128;--gl-blur:blur(26px) saturate(180%);
  --gl-edge:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08)}
+/* Più trasparente: sfocature più leggere, così si riconosce meglio ciò che sta dietro */
+html[data-glass=clear] body.t2{--gl-blur:blur(12px) saturate(190%) brightness(1.1);--gl-blur-l:blur(22px) saturate(190%);
+ /* Ispirato a Liquid Glass: luce sul bordo in alto a sinistra e in basso a destra, alone interno.
+    La rifrazione vera non c'è: Safari non applica in modo affidabile i filtri SVG a backdrop-filter. */
+ --gl-edge:inset 1px 1px 1px rgba(255,255,255,.34),inset -1px -1px 1px rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 0 14px rgba(255,255,255,.07)}
+html[data-glass=glass] body.t2{--gl-blur-l:blur(38px) saturate(180%)}
 /* pulsanti tondi e capsule */
 /* #bSearch è un .pill: niente ID dentro :is(), che ne alzerebbe la specificità sopra le regole della capsula */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cb,.pill){background:rgba(var(--gl-rgb),var(--gl-btn));-webkit-backdrop-filter:var(--gl-blur);backdrop-filter:var(--gl-blur);box-shadow:var(--gl-edge),0 10px 30px rgba(0,0,0,.35)}
@@ -1135,35 +1136,32 @@ html:is([data-glass=glass],[data-glass=clear]) body.t2 #bAdd{background:rgba(255
 /* riquadri del cruscotto (Home, anteprima in Aspetto, Impostazioni): tinta di vetro sotto i bagliori, che restano come sono.
    Senza sfocatura: poggiano sul fondo nero, e gli angoli a superellisse (clip-path) non ritaglierebbero la sfocatura. */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .dcard{background:rgba(var(--gl-rgb),var(--gl-card))}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dcard:not(.on){box-shadow:var(--gl-edge)}
-/* Minimal e Bordi neon: il pannello interno copre il riflesso che ruota, quindi resta opaco;
-   prende il grigio che la tinta di vetro ha sul nero, più chiaro nei fogli */
-html[data-glass=glass] body.t2{--gl-core:#202024;--gl-core-sheet:#38383d}
-html[data-glass=clear] body.t2{--gl-core:#18181b;--gl-core-sheet:#2e2e33}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dglow-core::before{background:var(--gl-core)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .sheet .dglow-core::before{background:var(--gl-core-sheet)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .dcard:not(.on){box-shadow:inset 0 0 0 1px rgba(255,255,255,.11)}
+/* stesso riflesso sul contorno a superellisse, disegnato in SVG (gradiente #glRim in shell.html) */
+html[data-glass=clear] body.t2 :is(.group,.cal,.sortbar,.rrow,.trashbar){--rim:url(#glRim)}
+html[data-glass=clear] body.t2 .duebar .rrow{--rim:rgba(255,255,255,.08)}
 /* icone dei file negli elenchi: stessa tinta; le note mantengono il loro colore */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .ic:not(.note){background:rgba(var(--gl-rgb),var(--gl-ic));box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 /* barre a capsula e menu «…»: i pulsanti dentro la capsula restano senza fondo */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dock{background:rgba(var(--gl-rgb),var(--gl-dock))}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .dock{background:rgba(var(--gl-rgb),var(--gl-dock));box-shadow:var(--gl-edge),0 10px 30px rgba(0,0,0,.35)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .dockmenu{background:rgba(var(--gl-rgb),var(--gl-menu));-webkit-backdrop-filter:blur(34px) saturate(180%);backdrop-filter:blur(34px) saturate(180%)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .dockmenu{box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5);background:rgba(var(--gl-rgb),var(--gl-menu));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l)}
 /* gruppi di righe nella Home */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .group{background:rgba(var(--gl-rgb),var(--gl-card));-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--gl-edge)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
 /* fogli: la Home resta visibile e sfocata dietro; la barra in basso si nasconde per non trasparire */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .sheet{background:rgba(var(--gl-rgb),var(--gl-sheet));-webkit-backdrop-filter:blur(44px) saturate(180%);backdrop-filter:blur(44px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 -10px 40px rgba(0,0,0,.45)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .sheet{background:rgba(var(--gl-rgb),var(--gl-sheet));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 -10px 40px rgba(0,0,0,.45)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .grp{background:rgba(255,255,255,.06);box-shadow:none}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .grp .row:active{background:rgba(255,255,255,.1)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .seg{background:rgba(255,255,255,.07)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
 /* ricerca, avvisi e pannelli */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .ss{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:blur(38px) saturate(180%);backdrop-filter:blur(38px) saturate(180%);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .ss{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
 /* nel pannello di ricerca campo, X e Filtri mantengono lo stesso contorno sottile dello stile pieno */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .sf input,html:is([data-glass=glass],[data-glass=clear]) body.t2 #toggleFilters:not([aria-expanded=true]){background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 .ss .cb{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 .toast{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
-html:is([data-glass=glass],[data-glass=clear]) body.t2 dialog.toolpanel{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:blur(38px) saturate(180%);backdrop-filter:blur(38px) saturate(180%);border:0;border-radius:28px;box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 .toast{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 dialog.toolpanel{background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);border:0;border-radius:28px;box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 dialog.toolpanel::backdrop{background:rgba(0,0,0,.3);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* allegati della nota: righe come nel menu «…» */
 html:is([data-glass=glass],[data-glass=clear]) body.t2 #noteAttMenu .allbtn{background:none;box-shadow:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
@@ -1181,11 +1179,11 @@ html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cgrp,.cTabs){backgro
 html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.sws .swc,.cStyleSw){background:rgba(var(--gl-rgb),var(--gl-card))}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 #nbody{background:rgba(255,255,255,.06)}
 /* finestre: stesso vetro dei pannelli */
-html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:blur(38px) saturate(180%);backdrop-filter:blur(38px) saturate(180%);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
+html:is([data-glass=glass],[data-glass=clear]) body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:rgba(var(--gl-rgb),var(--gl-panel));-webkit-backdrop-filter:var(--gl-blur-l);backdrop-filter:var(--gl-blur-l);box-shadow:var(--gl-edge),0 18px 48px rgba(0,0,0,.5)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 #pdfTools .dlg-b{background:rgba(30,30,34,.92)}
 html:is([data-glass=glass],[data-glass=clear]) body.t2 #recognized article{background:rgba(255,255,255,.06)}
 /* Sfocatura ai bordi su No: niente sfocature; tinta scura quasi piena, così il testo resta leggibile */
-html.blur-off:is([data-glass=glass],[data-glass=clear]) body.t2{--gl-rgb:30,30,34;--gl-btn:.96;--gl-card:.96;--gl-dock:.97;--gl-menu:.98;--gl-sheet:.98;--gl-panel:.98;--gl-ic:.96;--gl-core:#1e1e22;--gl-core-sheet:#28282c}
+html.blur-off:is([data-glass=glass],[data-glass=clear]) body.t2{--gl-rgb:30,30,34;--gl-btn:.96;--gl-card:.96;--gl-dock:.97;--gl-menu:.98;--gl-sheet:.98;--gl-panel:.98;--gl-ic:.96}
 html.blur-off:is([data-glass=glass],[data-glass=clear]) body.t2 :is(.cb,.pill,.dock,.dockmenu,.group,.sheet,.ss,.toast,dialog.toolpanel,#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){-webkit-backdrop-filter:none;backdrop-filter:none}
 </style>
 <script>
@@ -1263,6 +1261,7 @@ try{uiApply(uiLoad())}catch(e){}
 </head>
 <body class="t2">
 <div class="bg"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="glRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".35" stop-color="#fff" stop-opacity=".09"/><stop offset=".65" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity=".24"/></linearGradient></svg>
 
 <header class="top">
   <button class="cb sm" id="bHome" aria-label="Torna alla home" hidden><i data-i="chev"></i></button><h1 class="ttl2">Archivio</h1>
@@ -2060,7 +2059,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=124;
+const VERSION=125;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2136,7 +2135,8 @@ function dash(preview=false){
   const size=f=>fmtSize(all.filter(f).reduce((t,i)=>t+(i.size||0),0));
   const lastNote=all.reduce((t,i)=>i.kind==='note'?Math.max(t,i.updatedAt||i.modAt||i.addedAt||0):t,0),nd=lastNote?calDays(lastNote):null;
   const noteSub=nd===null?'nessuna nota':nd===0?'ultima oggi':nd===1?'ultima ieri':'ultima '+nd+' gg fa';
-  const inFolders=all.filter(i=>i.kind!=='note'&&i.folderId&&FOLDERS.get(i.folderId)&&!FOLDERS.get(i.folderId).del).length;
+  // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
+  const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
   const info={media:['Foto',size(isMedia),'img'],file:['File',size(isFile),'doc'],note:['Note',noteSub,'pen'],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi','folder']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';
@@ -5998,20 +5998,30 @@ function sqPath(w,h,radii){
   return path+'Z'
 }
 const sqRadii=cs=>['TopLeft','TopRight','BottomRight','BottomLeft'].map(k=>{const v=cs['border'+k+'Radius']||'';return v.includes('%')?0:parseFloat(v)||0});
+// Angoli circolari semplici, per le forme che non usano la superellisse (capsule).
+function roundPath(w,h,radii){
+  const m=Math.min(w,h)/2,[a,b,c,d]=radii.map(x=>Math.max(0,Math.min(x,m)));
+  const arc=(r,x,y)=>r?'A'+r+' '+r+' 0 0 1 '+x+' '+y:'';
+  return 'M'+a+' 0L'+(w-b)+' 0'+arc(b,w,b)+'L'+w+' '+(h-c)+arc(c,w-c,h)+'L'+d+' '+h+arc(d,0,h-d)+'L0 '+a+arc(a,a,0)+'Z'
+}
 // Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
+// In Minimal e Bordi neon il riflesso si vede solo in un anello lungo il bordo (dalla v125):
+// il centro resta vuoto e lascia vedere il vetro del riquadro, senza un pannello che lo copra.
 function sqGlowClip(el,r,d,w=0,h=0){
   if(!el._dg)return;
   const clip=d?'path("'+d+'")':'inset(0 round '+r.map(x=>Math.max(0,x)+'px').join(' ')+')';
   el._dg.style.clipPath=el._dg.style.webkitClipPath=clip;
-  // Il pannello interno segue la stessa curva, con un rientro uniforme subpixel.
-  // La sua sfocatura viene applicata DOPO il ritaglio, sul genitore.
-  const inset={micro:.08,ultra:.28,thin:.5}[document.documentElement.dataset.edgeWidth]??.28;
-  const innerR=r.map(x=>Math.max(0,x-inset/1.42));
-  const innerClip=d&&w>2*inset&&h>2*inset
-    ?'path("'+cachedSqPath(w-2*inset,h-2*inset,innerR)+'")'
-    :'inset(0 round '+r.map(x=>Math.max(0,x-inset)+'px').join(' ')+')';
-  el._dg.style.setProperty('--edge-inset',inset+'px');
-  el._dg.style.setProperty('--glow-core-clip',innerClip)
+  const t={micro:.8,ultra:1.2,thin:1.8}[document.documentElement.dataset.edgeWidth]??1.2;
+  if(w<=2*t||h<=2*t){el._dg.style.setProperty('--glow-ring','inset(50%)');return}
+  // Anello: contorno esterno e contorno interno rientrato di t, traslato con le coordinate del wrapper.
+  const outer=d||roundPath(w,h,r),iw=w-2*t,ih=h-2*t;
+  const inner=d?cachedSqPath(iw,ih,r.map(x=>Math.max(0,x-t/1.42))):roundPath(iw,ih,r.map(x=>x-t));
+  el._dg.style.setProperty('--glow-ring','path(evenodd,"'+outer+shiftPath(inner,t)+'")')
+}
+// Sposta un tracciato di soli M, L e A assoluti.
+function shiftPath(d,t){
+  const n=v=>Math.round((Number(v)+t)*100)/100;
+  return d.replace(/([ML])([-\d.]+) ([-\d.]+)|(A\S+ \S+ 0 0 1 )([-\d.]+) ([-\d.]+)/g,(_,c,x,y,a,ax,ay)=>c?c+n(x)+' '+n(y):a+n(ax)+' '+n(ay))
 }
 // Le righe di una lista hanno spesso dimensioni identiche. Limita la memoria
 // anche dopo molti ridimensionamenti o cambi di orientamento.
@@ -6029,7 +6039,7 @@ function cachedSqPath(w,h,r){
 function sqRun(els){
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
-    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r);return}
+    if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';sqGlowClip(el,r,'',w,h);return}
     const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
     sqGlowClip(el,r,d,w,h);
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
@@ -6040,7 +6050,6 @@ function sqInit(list){
   rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
     if(el.classList.contains('dcard')){
       const glow=document.createElement('span');glow.className='dglow';glow.setAttribute('aria-hidden','true');
-      const core=document.createElement('span');core.className='dglow-core';glow.append(core);
       el.prepend(glow);el._dg=glow;sqGlowClip(el,r)
     }
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));

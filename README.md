@@ -67,6 +67,8 @@ Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) 
 - Con il vetro pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
 - Dalla v124 anche i riquadri del cruscotto e le icone dei file sono in vetro, e lo sfondo torna nero senza aloni. Bagliori, numeri e colori dei riquadri non cambiano.
 - Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
+- Dalla v125 anche in Minimal e Bordi neon il centro dei riquadri è trasparente e lascia vedere i puntini dello sfondo: la luce che gira è ritagliata ad anello, senza un pannello scuro sotto. In **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa. Con **Più trasparente** pulsanti, barre, menu e pannelli hanno una sfocatura più leggera e un riflesso sul bordo ispirato a Liquid Glass (senza rifrazione, che Safari non applica in modo affidabile alle pagine web).
+- Dalla v125 il conteggio di Cartelle comprende le note e gli elementi delle cartelle Smart, contati una volta sola.
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
 - Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
 

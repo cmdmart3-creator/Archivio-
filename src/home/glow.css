@@ -20,13 +20,9 @@
   0%{opacity:calc(.3 * var(--glow-intensity,1));transform:translate3d(9%,4%,0)}
   100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
 }
-/* Contorno ultrasottile: il riflesso ruota dietro un pannello scuro sagomato.
-   Il pannello è ritagliato sul figlio e sfocato sul genitore: niente bordo
-   tagliato né riduzione percentuale diversa nelle schede larghe. */
-.dglow-core{display:none}
-html[data-edge-width="micro"]{--edge-soft:.66px}
-html[data-edge-width="ultra"]{--edge-soft:.94px}
-html[data-edge-width="thin"]{--edge-soft:1.35px}
+/* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
+   (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
+html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow{-webkit-clip-path:var(--glow-ring,inset(50%))!important;clip-path:var(--glow-ring,inset(50%))!important}
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::before{
   inset:-125%;background:conic-gradient(transparent 0deg 100deg,color-mix(in srgb,var(--g1) 22%,transparent) 135deg,var(--g1) 180deg,color-mix(in srgb,var(--g1) 35%,#fff) 201deg,color-mix(in srgb,var(--g1) 60%,#fff) 212deg,var(--g1) 232deg,transparent 268deg);
   transform-origin:center;animation-name:edge-glow;animation-duration:calc(10s * var(--glow-tempo,1));animation-timing-function:linear;animation-direction:normal;
@@ -37,11 +33,6 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
   -webkit-mask-composite:source-in;mask-composite:intersect
 }
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
-html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dglow-core{display:block;position:absolute;inset:0;pointer-events:none;filter:blur(var(--edge-soft,.94px))}
-.dglow-core::before{
-  content:"";position:absolute;inset:var(--edge-inset,.28px);background:#0b0b0d;
-  -webkit-clip-path:var(--glow-core-clip,inset(0 round 26px));clip-path:var(--glow-core-clip,inset(0 round 26px))
-}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
 html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
@@ -96,6 +87,10 @@ html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)
 /* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107).
    Vale solo per i riquadri: i colori salvati restano intatti e continuano a valere nel resto dell'app. */
 html[data-glow-style="minimal"] .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+
+/* Minimal non ha un bordo fermo: resta solo la striscia luminosa che gira (dalla v125).
+   Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
+html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent;box-shadow:none!important}
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
