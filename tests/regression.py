@@ -397,7 +397,7 @@ def check_reorder(page):
     gesture('[data-key="loose"]', -104, cancel=True)
     assert order('home') == home
     gesture('[data-key="loose"]', -104)
-    # Dalla v134 Da smistare parte dal quinto posto: due righe più su è il terzo.
+    # Dalla v136 Da smistare parte dal quinto posto: due righe più su è il terzo.
     moved = [k for k in home if k != 'loose']
     moved.insert(home.index('loose') - 2, 'loose')
     assert order('home') == moved

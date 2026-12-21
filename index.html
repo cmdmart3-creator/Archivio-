@@ -89,7 +89,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .dcard.wide .num{font-size:78px}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
-/* Dalla v134 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
+/* Dalla v136 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
    Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
 .dash .dcard.wide{min-height:0;padding:14px 20px 17px;gap:12px}
 .dash .d-cat{min-height:112px;padding:16px 20px 15px}
@@ -933,7 +933,7 @@ html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-a
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-/* Neon (dalla v134): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
+/* Neon (dalla v136): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
    dietro il satinato. ::after è l'alone: chiaro nell'angolo, poi il colore pieno, poi il suo tono scuro,
    con molti passaggi perché non si vedano stacchi. ::before accende il bordo vicino alla luce. */
 html[data-glow-style="original"] .dcard>.dglow::after{
@@ -1038,7 +1038,7 @@ html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
 
-/* Libero (dalla v134): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
+/* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
    L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
    Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
 html[data-glow-style="free"] .dcard>.dglow{display:none}
@@ -1078,7 +1078,7 @@ body.t2.insec .top{justify-content:flex-start}
 .fcard.sel .fth{box-shadow:inset 0 0 0 2px #0a84ff}
 .favhint{display:flex;align-items:center;gap:10px;margin:18px 8px 0;color:var(--mute);font-size:13px;line-height:1.35}
 .favhint svg{flex:none}
-/* Foto recenti: una sola fila che scorre di lato, come i Preferiti (dalla v134). */
+/* Foto recenti: una sola fila che scorre di lato, come i Preferiti (dalla v136). */
 .pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 .pstrip::-webkit-scrollbar{display:none}
 .pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}
@@ -1310,7 +1310,7 @@ const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
-UI0.home={rev:134,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
+UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
@@ -1320,7 +1320,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v134 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
+ // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
  // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
  const oldStyle=o.glowStyle;
  o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['free','minimal','original','edge'],d.glowStyle);
@@ -1343,8 +1343,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
- // Dalla v134 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
- if(u.home?.rev!==134&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
+ // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
+ if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
@@ -2158,7 +2158,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=134;
+const VERSION=136;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||

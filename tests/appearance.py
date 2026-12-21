@@ -69,13 +69,13 @@ assert.equal(load({glowStyle:'fog'}).numScan,false);
 ui=load({glowStyle:'none',glowIntensity:80,numScan:true});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'original');assert.equal(ui.glowIntensity,0);assert(classes.has('g-off')&&classes.has('num-scan'));
 assert.equal(load({...ui,glowIntensity:45}).glowIntensity,45);
-// v134: Libero tiene sempre attivo il riflesso nei numeri, senza cambiare la preferenza salvata.
+// v136: Libero tiene sempre attivo il riflesso nei numeri, senza cambiare la preferenza salvata.
 ui=load({glowStyle:'free',numScan:false});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'free');assert.equal(ui.numScan,false);assert(classes.has('num-scan'));
-// v134: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
+// v136: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
 const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='due,soon,cards,quick,loose,resume,favorites,photos,recent';
 assert.equal(load({}).home.order.join(),newOrder);
 assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
-assert.equal(load({home:{rev:134,order:oldOrder}}).home.order.join(),oldOrder.join());
+assert.equal(load({home:{rev:136,order:oldOrder}}).home.order.join(),oldOrder.join());
 const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),mine.join());
 ui=load({glowStyle:'minimal'});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'minimal');assert(!classes.has('g-off'));
 ui=load({});assert.equal('meters' in ui,false);

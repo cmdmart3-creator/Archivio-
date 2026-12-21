@@ -7,7 +7,7 @@
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-/* Neon (dalla v134): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
+/* Neon (dalla v136): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
    dietro il satinato. ::after è l'alone: chiaro nell'angolo, poi il colore pieno, poi il suo tono scuro,
    con molti passaggi perché non si vedano stacchi. ::before accende il bordo vicino alla luce. */
 html[data-glow-style="original"] .dcard>.dglow::after{
@@ -112,7 +112,7 @@ html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
 
-/* Libero (dalla v134): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
+/* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
    L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
    Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
 html[data-glow-style="free"] .dcard>.dglow{display:none}
