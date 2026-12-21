@@ -23,7 +23,7 @@ function hole(el){if(vHole)vHole.style.visibility='';vHole=el;if(el)el.style.vis
 function thumbFrame(thumb,p){
   const a=thumb.getBoundingClientRect(),s=Math.max(a.width/p.w,a.height/p.h);
   return{transform:'translate('+(a.left+a.width/2-p.x)+'px,'+(a.top+a.height/2-p.y)+'px) scale('+s+')',
-    clipPath:'inset('+Math.max(0,(p.bh-a.height/s)/2)+'px '+Math.max(0,(p.bw-a.width/s)/2)+'px round '+(thumb.classList.contains('fth')?24/s:0)+'px)'}
+    clipPath:'inset('+Math.max(0,(p.bh-a.height/s)/2)+'px '+Math.max(0,(p.bw-a.width/s)/2)+'px round '+(thumb.matches('.fth,.pstrip .tile')?parseFloat(getComputedStyle(thumb).borderTopLeftRadius)/s:0)+'px)'}
 }
 const PIC_FULL={transform:'none',clipPath:'inset(0px 0px round 0px)'};
 function viewerGrow(thumb){

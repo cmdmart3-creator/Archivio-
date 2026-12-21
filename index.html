@@ -73,14 +73,12 @@ body.t2 #nbody,body.t2 .sf input,body.t2 .ss .rmsg{background:#0b0b0d;box-shadow
 body.t2 #toggleFilters:not([aria-expanded=true]){background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
 body.t2 .vbot .pill{background:rgba(17,17,19,.85);color:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
-body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:10px;margin:4px 0 6px}
+body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
 .dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12);min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
 /* Superficie di ritaglio ferma: Safari non deve ritagliare direttamente i gradienti animati. */
 .dcard>.dglow{position:absolute;inset:0;display:block;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;contain:paint;border-radius:inherit;clip-path:inset(0 round 26px);-webkit-clip-path:inset(0 round 26px);-webkit-mask-image:linear-gradient(#fff,#fff);mask-image:linear-gradient(#fff,#fff)}
-.dcard>.dglow::before{content:"";position:absolute;inset:0 -12%;z-index:-1;background:radial-gradient(60% 45% at 100% 105%,var(--g1),transparent 70%),linear-gradient(180deg,transparent 45%,var(--g3,transparent));opacity:1;transition:opacity .25s;animation:breathe var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s))}
-.dcard>.dglow::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-18%;z-index:-1;pointer-events:none;background:radial-gradient(62% 60% at calc(var(--gx,40%) * .6 + 20%) 100%,var(--g1) 0%,var(--g2) 40%,transparent 76%);transform-origin:50% 100%;animation:glow var(--gd,10s) ease-in-out infinite alternate;animation-delay:calc(var(--gdl,0s) + var(--ph,0s));will-change:transform;transition:opacity .25s}
-@keyframes glow{0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-8%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,3%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-5%,0) scale(1.22,1.12);opacity:1}}
-@keyframes breathe{0%{opacity:.3;transform:translate3d(9%,4%,0)}100%{opacity:1;transform:translate3d(-7%,0,0)}}
+/* I due livelli del bagliore: colori, posizione e movimento stanno in glow.css, uno stile alla volta. */
+.dcard>.dglow::before,.dcard>.dglow::after{content:"";position:absolute;z-index:-1;pointer-events:none;transition:opacity .25s}
 .d-all{--gd:9s;--gdl:-4s}.d-media{--gd:6.5s;--gdl:-2s}.d-file{--gd:7.5s;--gdl:-5s}.d-note{--gd:7s;--gdl:-3s}
 .icin{animation:icin .34s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes icin{from{transform:scale(.3) rotate(-70deg);opacity:0}}
@@ -91,7 +89,13 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .dcard.wide .num{font-size:78px}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
-.dash .dcard.wide{min-height:0;padding:14px 18px 13px;gap:8px}
+/* Dalla v136 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
+   Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
+.dash .dcard.wide{min-height:0;padding:14px 20px 17px;gap:12px}
+.dash .d-cat{min-height:112px;padding:16px 20px 15px}
+.dash:is([data-tiles="1"],[data-tiles="3"])>.d-cat:last-child{grid-column:1/-1}
+.dash .d-cat .num{display:block;font-size:38px}
+.dash .d-cat .sub{font-size:13px;line-height:1.2;margin-top:6px;color:rgba(255,255,255,.7)}
 .dash .dcard.wide .num{font-size:46px}
 .dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
@@ -99,33 +103,24 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 /* Bollino concentrico con l'angolo a superellisse del riquadro: stessa distanza dall'alto e da destra,
    scelta perché resti uguale anche lungo la curva (raggio 30: 21 px; in Fasce, raggio 26: 17 px).
    Il titolo resta centrato sul bollino. */
-.dash .d-all .top2{align-items:center;margin:7px 3px 0 0}
+.dash .d-all .top2{align-items:center;margin:7px 1px 0 0}
 .badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
 .dash.picked .dcard:not(.on):not(.wide)>.dglow::before,.dash.picked .dcard:not(.on):not(.wide)>.dglow::after{animation-play-state:paused}
 .dcard:active{transform:scale(.97)}
-.d-all{--g1:var(--all-g1);--g2:var(--all-g2);--g3:var(--all-g3);--gx:22%}
+.d-all{--g1:var(--all-g1);--g2:var(--all-g2);--g3:var(--all-g3)}
 .d-media{--g1:var(--media-g1);--g2:var(--media-g2);--g3:var(--media-g3)}
 .d-file{--g1:var(--file-g1);--g2:var(--file-g2);--g3:var(--file-g3)}
 .d-note{--g1:var(--note-g1);--g2:var(--note-g2);--g3:var(--note-g3)}
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--g3:var(--folder-g3);--gd:8s;--gdl:-6s}
 .dhead{display:flex;align-items:center;gap:9px}
-.dicon{display:flex;flex:none;align-items:center}
-.dash .d-cat .dicon{display:none}
 /* cartelle */
-.dash .dcard.fold{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;padding:13px 18px;border-radius:26px}
-.dash .dcard.fold svg{color:var(--folder-c);flex:none}
-.dash .dcard.fold>span:last-child{margin-left:auto;align-items:baseline}
-.dash .dcard.fold .num{font-size:30px}
-.dash .dcard.fold .sub{margin:0;font-size:12px}
 .folhead{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
 .folhead b{flex:1;min-width:0;font-size:24px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fc,#fff)}
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
-.folcard>.dglow::after{display:none}
-.folcard>.dglow::before{animation:none;opacity:.95}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -662,14 +657,15 @@ body.selecting #mainbar{display:none}
 html.sq body.t2 .media{border-radius:8px}
 html.blur-off body.t2 .top::before,html.blur-off .fadeB{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,monospace!important;font-weight:400!important;letter-spacing:.03em!important}
-html.num-jer .dcard .num{font-size:44px}html.num-jer .dcard.wide .num{font-size:96px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .dcard.fold .num{font-size:37px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
+html.num-jer .dcard .num{font-size:44px}html.num-jer .dcard.wide .num{font-size:96px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
 html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
 html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
 html.num-outfit .num{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
-html.num-outfit .dash .dcard.wide:not(.fold) .num{font-size:50px}
+html.num-outfit .dash .dcard.wide .num{font-size:50px}
+html.num-outfit .dash .d-cat .num{font-size:41px}
 html.num-sys .num{font-family:-apple-system,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums}
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
@@ -711,7 +707,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .sws::-webkit-scrollbar{display:none}
 .sws button{flex:none;width:68px;border:0;padding:0;background:none;color:rgba(255,255,255,.62);font:500 12px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;align-items:stretch;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
 .sws .swc{position:relative;display:block;height:52px;border-radius:16px;overflow:hidden;isolation:isolate;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
-.sws .swc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(90% 85% at 50% 125%,var(--g1) 0%,var(--g2) 45%,transparent 78%),linear-gradient(180deg,transparent 40%,var(--g3))}
+.sws .swc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 120% at 105% 110%,var(--g1),color-mix(in oklab,var(--g1) 60%,var(--g2)) 38%,var(--g2) 60%,transparent 95%)}
 .sws button.on .swc{outline:2px solid #fff;outline-offset:2px}
 .sws button.on{color:#fff}
 .sws button:active .swc{transform:scale(.95)}
@@ -806,13 +802,16 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
-/* Stile dei riquadri: tre campioni animati come i riquadri veri (Minimal, Bordi neon, Neon). */
-.cStyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+/* Stile dei riquadri: quattro campioni come i riquadri veri (Libero, Minimal, Bordi neon, Neon). */
+.cStyles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .cStyles button{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:0;border:0;background:none;color:rgba(255,255,255,.62);font:500 13px -apple-system,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
 .cStyles button.on{color:#fff}
 .cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
 .cStyleSw::before,.cStyleSw::after{content:"";position:absolute;pointer-events:none}
-.cStyleSw[data-sample="original"]::before{inset:-20% -30%;z-index:-1;background:radial-gradient(55% 60% at 30% 105%,var(--t1),transparent 70%),radial-gradient(50% 55% at 80% 100%,var(--t2),transparent 72%),radial-gradient(40% 40% at 60% 0%,color-mix(in srgb,var(--t3) 55%,transparent),transparent 75%);animation:cs-neon 3.2s ease-in-out infinite alternate}
+.cStyleSw[data-sample="original"]::before{width:150%;height:200%;right:-75%;bottom:-100%;z-index:-1;background:radial-gradient(closest-side,var(--t1),color-mix(in srgb,var(--t1) 62%,transparent) 30%,color-mix(in srgb,var(--t1) 22%,transparent) 62%,transparent);animation:cs-neon 3.2s ease-in-out infinite alternate}
+html:root body.t2 .cStyleSw[data-sample="free"]{background:none;box-shadow:none}
+.cStyleSw[data-sample="free"]::before{content:"24";inset:0;display:grid;place-items:center;font:900 32px/1 Doto,ui-monospace,monospace;color:#e6e6ea}
+.cStyleSw[data-sample="free"]::after{display:none}
 .cStyleSw[data-sample="minimal"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,#6e6e7d 140deg,#fff 215deg,#d0d0da 290deg,transparent 330deg);animation:edge-glow 6s linear infinite}
 .cStyleSw[data-sample="minimal"]::after{inset:1.5px;z-index:-1;border-radius:16.5px;background:#0b0b0d;filter:blur(.6px)}
 .cStyleSw[data-sample="edge"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,var(--all-c) 140deg,var(--media-c) 220deg,var(--file-c) 290deg,transparent 330deg);animation:edge-glow 4s linear infinite}
@@ -892,7 +891,7 @@ html[data-home-layout="fasce"] .dash .d-all{
   min-height:102px;border-radius:26px
 }
 html[data-home-layout="fasce"] .dash .d-all .top2{
-  flex-wrap:wrap;align-items:center;margin:3px -1px 0 0
+  flex-wrap:wrap;align-items:center;margin:3px -3px 0 0
 }
 html[data-home-layout="fasce"] .dash .d-all>.dstat{
   flex-wrap:wrap;gap:6px 12px
@@ -919,9 +918,8 @@ html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .sub{
 html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .lbl{
   overflow-wrap:anywhere
 }
-html[data-home-layout="fasce"] .dash>.dcard.fold .dicon svg{width:18px;height:18px}
 html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-all)>.dglow::after{
-  left:8%;right:-28%
+  --hw:380px;--hh:130px;bottom:calc(var(--hh) * -.68)
 }
 @media(max-width:365px){
   html[data-home-layout="fasce"] .dash>.dcard:not(.d-all){padding-inline:13px}
@@ -935,18 +933,39 @@ html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-a
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-.dcard>.dglow::before{animation-name:card-breathe}
-.dcard>.dglow::after{animation-name:card-glow}
-/* Riproduce il glow originale; l'animazione glow dei progressi/Telegram rimane intatta. */
+/* Neon (dalla v136): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
+   dietro il satinato. ::after è l'alone: chiaro nell'angolo, poi il colore pieno, poi il suo tono scuro,
+   con molti passaggi perché non si vedano stacchi. ::before accende il bordo vicino alla luce. */
+html[data-glow-style="original"] .dcard>.dglow::after{
+  --hw:290px;--hh:240px;
+  width:var(--hw);height:var(--hh);right:calc(var(--hw) * -.52);bottom:calc(var(--hh) * -.575);
+  animation-name:card-glow;transform-origin:50% 50%;
+  background:radial-gradient(closest-side,
+    color-mix(in oklab,var(--g1) 80%,#fff),var(--g1) 12%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 88%,var(--g2)) 90%,transparent) 22%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 72%,var(--g2)) 78%,transparent) 32%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 56%,var(--g2)) 64%,transparent) 42%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 42%,var(--g2)) 49%,transparent) 52%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 30%,var(--g2)) 34%,transparent) 62%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 20%,var(--g2)) 20%,transparent) 72%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 10%,var(--g2)) 9%,transparent) 82%,
+    color-mix(in srgb,var(--g2) 3%,transparent) 91%,transparent)
+}
+html[data-glow-style="original"] .dcard.wide>.dglow::after{--hw:520px;--hh:270px}
+html[data-glow-style="original"] .dcard>.dglow::before{
+  inset:0;z-index:1;animation-name:card-breathe;
+  -webkit-clip-path:var(--glow-ring,inset(50%));clip-path:var(--glow-ring,inset(50%));
+  background:radial-gradient(120% 110% at 100% 100%,color-mix(in srgb,var(--g1) 70%,#fff),var(--g1) 25%,transparent 72%)
+}
+/* Fondo appena più chiaro in alto: dà profondità al satinato. */
+html[data-glow-style="original"]:root body.t2 .dcard{background:linear-gradient(165deg,#232327,#18181b 55%,#151517)}
 @keyframes card-glow{
-  0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:calc(.7 * var(--glow-intensity,1))}
-  30%{transform:translate3d(-5%,-8%,0) scale(1.18,1.25);opacity:var(--glow-intensity,1)}
-  62%{transform:translate3d(13%,3%,0) scale(1.02,.92);opacity:calc(.82 * var(--glow-intensity,1))}
-  100%{transform:translate3d(24%,-5%,0) scale(1.22,1.12);opacity:var(--glow-intensity,1)}
+  0%{transform:translate3d(-14px,8px,0) scale(.94);opacity:calc(.72 * var(--glow-intensity,1))}
+  100%{transform:translate3d(10px,-8px,0) scale(1.1);opacity:var(--glow-intensity,1)}
 }
 @keyframes card-breathe{
-  0%{opacity:calc(.3 * var(--glow-intensity,1));transform:translate3d(9%,4%,0)}
-  100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
+  0%{opacity:calc(.45 * var(--glow-intensity,1))}
+  100%{opacity:calc(.9 * var(--glow-intensity,1))}
 }
 /* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
    (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
@@ -963,8 +982,8 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard>.dglow::after{display:none}
+html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.8 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::after{animation:none;opacity:calc(.9 * var(--glow-intensity,1))}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
 html.g-off .dcard>.dglow{visibility:hidden}
@@ -981,7 +1000,7 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
    conic-gradient parte a circa 210°. Non dipende dall'intensità; Fermo la ferma insieme al bagliore. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
   html.num-scan .dcard .num{
-    --ns:card-number-scan-glow;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
+    --ns:card-number-scan;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
     --ns-dl:calc(var(--gdl,0s) + var(--ph,0s));
     background-image:linear-gradient(112deg,#9b9b9e,#ddd 34%,var(--g1,#bfbfc5) 48%,#fff 54%,#b5b5b9 70%,#ddd);
     background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
@@ -998,10 +1017,6 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-/* Stessi passaggi orizzontali di card-glow (da -22% a +24%), riportati sul gradiente. */
-@keyframes card-number-scan-glow{
-  0%{background-position:100% 0}30%{background-position:63% 0}62%{background-position:24% 0}100%{background-position:0 0}
-}
 html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
@@ -1012,9 +1027,9 @@ html.g-still.num-scan .dcard .num{--ph:0s}
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
-/* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107).
+/* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107). Anche Libero è in bianco e nero.
    Vale solo per i riquadri: i colori salvati restano intatti e continuano a valere nel resto dell'app. */
-html[data-glow-style="minimal"] .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+html:is([data-glow-style="minimal"],[data-glow-style="free"]) .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
 
 /* Minimal non ha un bordo fermo: resta solo la striscia luminosa che gira (dalla v125).
    Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
@@ -1022,6 +1037,25 @@ html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
+
+/* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
+   L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
+   Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
+html[data-glow-style="free"] .dcard>.dglow{display:none}
+html[data-glow-style="free"]:root body.t2 :is(.dash .dcard,.dcard.rp){background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
+html[data-glow-style="free"] :is(.dash .dcard,.dcard.rp):not(.sel)>.sqr{display:none!important}
+html[data-glow-style="free"] .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
+html[data-glow-style="free"] .dash .dcard:active .lbl{color:#fff}
+html[data-glow-style="free"] .dash .dcard .num{--g1:#fff}
+html[data-glow-style="free"][data-home-layout="classic"] body.t2 .dash{gap:18px 10px;margin:14px 0}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .dcard{min-height:0;padding:4px 8px;gap:8px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all{padding-bottom:6px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all .top2{margin:0}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all .num{font-size:76px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-cat .num{font-size:44px}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash .dcard.dcard{padding-inline:8px}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash .d-all .top2{margin-right:0}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash>.d-cat+.d-cat::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:rgba(255,255,255,.08)}
 
 /* ===== home ordinata, sezioni e preferiti ===== */
 #bHome svg{transform:scaleX(-1)}
@@ -1042,7 +1076,13 @@ body.t2.insec .top{justify-content:flex-start}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 .fcard .mk{position:absolute;top:6px;right:6px;z-index:2}
 .fcard.sel .fth{box-shadow:inset 0 0 0 2px #0a84ff}
-.favhint{margin:0;padding:14px 18px;border-radius:24px;border:1px dashed rgba(255,255,255,.16);color:var(--mute);font-size:14px;line-height:1.45}
+.favhint{display:flex;align-items:center;gap:10px;margin:18px 8px 0;color:var(--mute);font-size:13px;line-height:1.35}
+.favhint svg{flex:none}
+/* Foto recenti: una sola fila che scorre di lato, come i Preferiti (dalla v136). */
+.pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
+.pstrip::-webkit-scrollbar{display:none}
+.pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}
+html.sq .pstrip .tile{border-radius:8px}
 .allbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;padding:0 18px;height:56px;border-radius:28px;background:#0e0e10;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-weight:500}
 .capture{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
 .capture .allbtn{justify-content:center;flex:1 1 105px;padding:0 6px;margin-top:8px}
@@ -1264,11 +1304,13 @@ window.PAL={
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
 window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'minimal',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-const HOME_LABELS={due:'Promemoria',cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',soon:'In scadenza',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+// L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
+const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
-UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
+UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
@@ -1278,10 +1320,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original); dalla v112 l'opzione Percentuali è tolta.
+ // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
  // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
  const oldStyle=o.glowStyle;
- o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['minimal','original','edge'],d.glowStyle);
+ o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['free','minimal','original','edge'],d.glowStyle);
  delete o.fogShape;delete o.meters;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
  o.numScan=typeof u.numScan==='boolean'?u.numScan:['nebula','wave','edge'].includes(oldStyle);
@@ -1301,6 +1343,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
+ // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
+ if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
@@ -1309,7 +1353,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.5,normal:.8,quick:.55,still:1}[u.glowMotion]||1);
- const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true||u.glowStyle==='free');c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
 </head>
@@ -2114,7 +2158,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=135;
+const VERSION=136;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2192,15 +2236,15 @@ function dash(preview=false){
   const noteSub=nd===null?'nessuna nota':nd===0?'ultima oggi':nd===1?'ultima ieri':'ultima '+nd+' gg fa';
   // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
   const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
-  const info={media:['Foto',size(isMedia),'img'],file:['File',size(isFile),'doc'],note:['Note',noteSub,'pen'],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi','folder']};
+  const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],note:['Note',noteSub],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
-    const [label,sub,icon]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    const [label,sub]=info[k],folder=k==='folder',f=folder?'folders':k;
+    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
@@ -2250,7 +2294,7 @@ const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
 const resumeKey='archivio.resume';
 function homeLimit(k){
-  return UI.limits[k]||({photos:UI.cols*2,resume:8,recent:8,favorites:12})[k]||Infinity
+  return UI.limits[k]||({photos:12,resume:8,recent:8,favorites:12})[k]||Infinity
 }
 function limitControl(k){
   if(!HOME_LIMITS.includes(k))return '';
@@ -2322,8 +2366,8 @@ function homeView(all){
       ORDER.fav=ORDER.fav.concat(uniqIds(list));
       return list.length?strip('Riprendi',list,''):''
     },
-    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<section class="hsec">'+hhead('Preferiti','','')+'<p class="favhint">Tieni premuto un elemento e tocca la stella: lo ritrovi qui.</p></section>':'',
-    photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+grid(media)+'</section>':'',
+    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<p class="favhint">'+ico('star',18)+'<span>Tieni premuto un elemento per i preferiti.</span></p>':'',
+    photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
   };
   const html=H.order.map(k=>H[k]?blocks[k]():'').join('');
@@ -3146,7 +3190,7 @@ function hole(el){if(vHole)vHole.style.visibility='';vHole=el;if(el)el.style.vis
 function thumbFrame(thumb,p){
   const a=thumb.getBoundingClientRect(),s=Math.max(a.width/p.w,a.height/p.h);
   return{transform:'translate('+(a.left+a.width/2-p.x)+'px,'+(a.top+a.height/2-p.y)+'px) scale('+s+')',
-    clipPath:'inset('+Math.max(0,(p.bh-a.height/s)/2)+'px '+Math.max(0,(p.bw-a.width/s)/2)+'px round '+(thumb.classList.contains('fth')?24/s:0)+'px)'}
+    clipPath:'inset('+Math.max(0,(p.bh-a.height/s)/2)+'px '+Math.max(0,(p.bw-a.width/s)/2)+'px round '+(thumb.matches('.fth,.pstrip .tile')?parseFloat(getComputedStyle(thumb).borderTopLeftRadius)/s:0)+'px)'}
 }
 const PIC_FULL={transform:'none',clipPath:'inset(0px 0px round 0px)'};
 function viewerGrow(thumb){
@@ -5591,6 +5635,7 @@ const CUSTOM_OPTIONS={
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
 // preset. Numeri e scansione restano sempre quelli scelti dall'utente.
 const TILE_STYLES=[
+  ['free','Libero',{glowMotion:'slow'}],
   ['minimal','Minimal',{glowIntensity:100,glowMotion:'normal'}],
   ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}],
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
@@ -5650,14 +5695,14 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div><p class="fn" id="cScanNote" hidden>Con Libero il riflesso nei numeri è sempre attivo. Per fermarlo scegli Movimento: Fermo.</p>');
   const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Libero e Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -5676,8 +5721,12 @@ function cRender(fresh=false){
 }
 function cGlowSync(){
   // Lo spessore vale per i contorni: Minimal e Bordi neon.
-  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original';
-  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal';
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original'||UI.glowStyle==='free';
+  // Libero non ha bagliore: l'intensità non avrebbe effetto e la scansione è sempre attiva.
+  const free=UI.glowStyle==='free',glow=$('#cGlowIntensity');if(glow)glow.hidden=free;
+  const scan=$('#cBody [data-k="numScan"]');if(scan)scan.closest('label').hidden=free;
+  const scanNote=$('#cScanNote');if(scanNote)scanNote.hidden=!free;
+  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal'&&!free;
   $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
 function cHomeSync(){

@@ -21,11 +21,13 @@ window.PAL={
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
 window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'minimal',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-const HOME_LABELS={due:'Promemoria',cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',soon:'In scadenza',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+// L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
+const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
-UI0.home={order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
+UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
 window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
@@ -35,10 +37,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original); dalla v112 l'opzione Percentuali è tolta.
+ // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
  // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
  const oldStyle=o.glowStyle;
- o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['minimal','original','edge'],d.glowStyle);
+ o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['free','minimal','original','edge'],d.glowStyle);
  delete o.fogShape;delete o.meters;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
  o.numScan=typeof u.numScan==='boolean'?u.numScan:['nebula','wave','edge'].includes(oldStyle);
@@ -58,6 +60,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
+ // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
+ if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
@@ -66,5 +70,5 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.5,normal:.8,quick:.55,still:1}[u.glowMotion]||1);
- const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true||u.glowStyle==='free');c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}

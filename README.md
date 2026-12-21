@@ -30,7 +30,7 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
+- In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon e, dalla v136, Libero) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha dalla v131 quattro schede brevi: Stile, Colori, Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
@@ -68,6 +68,14 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 ## Numeri Outfit dalla v125
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
+
+## Neon, Libero e Home dalla v136
+
+- **Neon** ha un bagliore nuovo: la luce arriva dall’angolo in basso a destra, passa dal colore pieno al suo tono scuro senza stacchi, accende il bordo vicino e lascia i testi sul grigio. Si muove come un respiro lento. Colori e Intensità restano quelli scelti.
+- **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
+- I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
+- **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
+- L’ordine iniziale della Home è: Promemoria, In scadenza, Riquadri, Accesso rapido, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
