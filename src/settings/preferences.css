@@ -112,7 +112,11 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
 #vVer{text-align:center;margin:24px 0 12px}
 .setInstall{margin-top:18px!important}
-/* Dettaglio spazio */
+/* Dettaglio spazio: i suoi titoli e gruppi si allineano come quelli della pagina. */
+#spaceReport{display:contents}
+#spaceReport>.cgt{margin:22px 14px 8px}
+#spaceReport>.grp{margin-bottom:8px}
+#spaceReport>.fn{margin:6px 14px 0}
 #spaceReport .row{min-height:48px;gap:10px}
 #spaceReport .row strong{flex:none;margin-left:auto;font-size:14px;font-weight:500;white-space:nowrap;color:#c7c7ce;font-variant-numeric:tabular-nums}
 #spaceReport .row .rt{min-width:0}
@@ -139,13 +143,9 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
 .setCta:active{transform:scale(.98)}
 .setMenu .row{min-height:60px}
-.setIc{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;overflow:hidden;color:#fff;isolation:isolate}
-.setIc::before{content:"";position:absolute;inset:-25%;z-index:-1;background:radial-gradient(circle at 50% 75%,var(--sc),color-mix(in srgb,var(--sc) 45%,#000) 58%,color-mix(in srgb,var(--sc) 18%,#000));animation:setic 3.8s ease-in-out infinite alternate}
-.setIc svg{width:19px;height:19px}
-@keyframes setic{from{transform:scale(.88);opacity:.8}to{transform:scale(1.1);opacity:1}}
-.setMenu .row:nth-child(2) .setIc::before{animation-delay:-.6s}.setMenu .row:nth-child(3) .setIc::before{animation-delay:-1.2s}
-.setMenu .row:nth-child(4) .setIc::before{animation-delay:-1.8s}.setMenu .row:nth-child(5) .setIc::before{animation-delay:-2.4s}.setMenu .row:nth-child(6) .setIc::before{animation-delay:-3s}
-.sheet:not(.on) .setIc::before,html.rm .setIc::before{animation-play-state:paused}
+/* Categorie: solo il simbolo, senza riquadro colorato né animazione. */
+.setIc{display:grid;place-items:center;flex:none;width:28px;height:28px;color:rgba(255,255,255,.82)}
+.setIc svg{width:22px;height:22px}
 .setLead{margin:2px 14px 4px!important}
 #featuresList>.cgt{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}

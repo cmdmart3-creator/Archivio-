@@ -135,4 +135,4 @@ html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .d
 }
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
-#settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after,#settings[inert] .setIc::before{animation-play-state:paused!important}
+#settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
