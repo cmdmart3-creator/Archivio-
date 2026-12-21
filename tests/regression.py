@@ -253,7 +253,7 @@ def check_settings(page):
     assert 'linear-gradient' in page.locator('#tgGrp .air').evaluate('el=>getComputedStyle(el).maskImage')
     click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
-    for key in ['round', 'tiny']:
+    for key in ['round', 'tiny', 'outfit']:
         assert page.locator(f'[data-k="num"] [data-v="{key}"]').count()
     touch = page.context.new_cdp_session(page)
     for sheet in ['#custom', '#settings']:

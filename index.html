@@ -664,8 +664,11 @@ html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,mon
 html.num-jer .dcard .num{font-size:44px}html.num-jer .dcard.wide .num{font-size:96px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .dcard.fold .num{font-size:37px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
+@font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
 html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
 html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
+html.num-outfit .num{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
+html.num-outfit .dash .dcard.wide:not(.fold) .num{font-size:50px}
 html.num-sys .num{font-family:-apple-system,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums}
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
@@ -696,9 +699,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr.sw2{padding-bottom:14px}
 .seg{display:flex;background:rgba(255,255,255,.06);border-radius:15px;padding:3px;gap:2px}
 .seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
-.seg[data-k="num"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.seg[data-k="num"] button{grid-column:span 2}
-.seg[data-k="num"] button:nth-child(n+4){grid-column:span 3}
+.seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .glowRange label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
@@ -828,6 +829,7 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 .seg[data-k="num"] [data-v="sys"] .nsam{font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em}
 .seg[data-k="num"] [data-v="round"] .nsam{font-family:"Round Pegs",Doto,monospace}
 .seg[data-k="num"] [data-v="tiny"] .nsam{font-family:"Tiny5 Mono",Doto,monospace;font-weight:700}
+.seg[data-k="num"] [data-v="outfit"] .nsam{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
 .cOrderBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 6px 10px;font-size:13px;color:var(--mute)}
 .cOrderBar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#232327;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}
 .cOrderBar button[aria-pressed="true"]{background:#fff;color:#000}
@@ -1217,7 +1219,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
- o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.glass=one(o.glass,['solid','glass','clear'],'clear');o.num=one(o.num,['dot','jer','sys','round','tiny'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
+ o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');o.glass=one(o.glass,['solid','glass','clear'],'clear');o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],'dot');o.rm=!!o.rm;o.sq=!!o.sq;
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
@@ -1252,7 +1254,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;r.dataset.glass=u.glass;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.5,normal:.8,quick:.55,still:1}[u.glowMotion]||1);
- const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
 </head>
@@ -2055,7 +2057,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=124;
+const VERSION=125;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5396,7 +5398,7 @@ const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sag
 let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
-  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
+  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
