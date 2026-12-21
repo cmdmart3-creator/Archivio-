@@ -61,6 +61,13 @@ Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Ne
 
 Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e dalla v116 una piccola X in un cerchio, come i pulsanti tondi dell’app, in fondo alla riga, presente appena c’è un filtro attivo, li toglie tutti (prima era il chip Azzera). Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
 
+## Superfici in vetro dalla v123
+
+- **Aspetto → Grafica → Superfici** offre tre scelte: **Nero** (lo stile pieno delle versioni precedenti), **Vetro** e **Più trasparente**, che è la scelta iniziale.
+- Con il vetro lo sfondo ha aloni morbidi presi dai colori della palette, e pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, pannello Aggiungi, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
+- Riquadri del cruscotto, bagliori, numeri, icone dei file e colori non cambiano.
+- Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
+
 ## Visore e barre a capsula dalla v116
 
 - **Una sola barra in basso**: nel visore, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Dalla v119 la barra della Home (Nuova nota, Cerca, Aggiungi) torna a elementi separati, come fino alla v115. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi, Promemoria e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.
