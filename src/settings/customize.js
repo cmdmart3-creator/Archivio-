@@ -13,6 +13,7 @@ const CUSTOM_OPTIONS={
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
 // preset. Numeri e scansione restano sempre quelli scelti dall'utente.
 const TILE_STYLES=[
+  ['free','Libero',{glowMotion:'slow'}],
   ['minimal','Minimal',{glowIntensity:70,glowMotion:'slow'}],
   ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}],
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
@@ -72,14 +73,14 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div><p class="fn" id="cScanNote" hidden>Con Libero il riflesso nei numeri è sempre attivo. Per fermarlo scegli Movimento: Fermo.</p>');
   const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Libero e Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -98,8 +99,12 @@ function cRender(fresh=false){
 }
 function cGlowSync(){
   // Lo spessore vale per i contorni: Minimal e Bordi neon.
-  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original';
-  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal';
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original'||UI.glowStyle==='free';
+  // Libero non ha bagliore: l'intensità non avrebbe effetto e la scansione è sempre attiva.
+  const free=UI.glowStyle==='free',glow=$('#cGlowIntensity');if(glow)glow.hidden=free;
+  const scan=$('#cBody [data-k="numScan"]');if(scan)scan.closest('label').hidden=free;
+  const scanNote=$('#cScanNote');if(scanNote)scanNote.hidden=!free;
+  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal'&&!free;
   $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
 function cHomeSync(){

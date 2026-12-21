@@ -7,7 +7,7 @@ html[data-home-layout="fasce"] .dash .d-all{
   min-height:102px;border-radius:26px
 }
 html[data-home-layout="fasce"] .dash .d-all .top2{
-  flex-wrap:wrap;align-items:center;margin:3px -1px 0 0
+  flex-wrap:wrap;align-items:center;margin:3px -3px 0 0
 }
 html[data-home-layout="fasce"] .dash .d-all>.dstat{
   flex-wrap:wrap;gap:6px 12px
@@ -34,9 +34,8 @@ html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .sub{
 html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .lbl{
   overflow-wrap:anywhere
 }
-html[data-home-layout="fasce"] .dash>.dcard.fold .dicon svg{width:18px;height:18px}
 html[data-home-layout="fasce"][data-glow-style="original"] .dash>.dcard:not(.d-all)>.dglow::after{
-  left:8%;right:-28%
+  --hw:380px;--hh:130px;bottom:calc(var(--hh) * -.68)
 }
 @media(max-width:365px){
   html[data-home-layout="fasce"] .dash>.dcard:not(.d-all){padding-inline:13px}

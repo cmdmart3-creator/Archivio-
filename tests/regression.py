@@ -397,7 +397,10 @@ def check_reorder(page):
     gesture('[data-key="loose"]', -104, cancel=True)
     assert order('home') == home
     gesture('[data-key="loose"]', -104)
-    assert order('home') == ['loose', *home[:2], *home[3:]]
+    # Dalla v132 Da smistare parte dal quinto posto: due righe più su è il terzo.
+    moved = [k for k in home if k != 'loose']
+    moved.insert(home.index('loose') - 2, 'loose')
+    assert order('home') == moved
     assert not page.locator('#home-loose').is_checked()
     open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
@@ -408,7 +411,7 @@ def check_reorder(page):
     ready(page)
     click(page, '#bSet')
     click(page, '#bCustom')
-    assert order('home')[0] == 'loose'
+    assert order('home') == moved
     assert order('dash') == ['file', 'media', 'note']
 
 

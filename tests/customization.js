@@ -32,7 +32,7 @@ context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
 assert.equal(ver.textContent,'Archivio · versione 101');
 // Stile dei riquadri (ex Temi ed ex Tipo di bagliore): tre stili e nessun residuo dei vecchi.
-assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['minimal','edge','original']);
+assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['free','minimal','edge','original']);
 for(const name of ['Minimal','Neon','Bordi neon','Stile dei riquadri'])assert(html.includes(name),name);
 for(const old of ['data-theme=','fogShape','Nebbia','Pastello','AI OS','Contorno sfumato','Tipo di bagliore','Nessuno','>Temi<'])assert(!html.includes(old),old);
 assert(html.includes('data-style="original" aria-pressed="true"'));
@@ -71,7 +71,7 @@ assert.equal(context.uiGet('edgeWidth'),'micro');
 context.uiSet('num','round');context.uiSet('numScan',false);context.uiSet('c.media','pink');
 const numbers=()=>[context.uiGet('num'),context.uiGet('numScan')].join();
 context.lastToast=null;
-for(const style of ['original','minimal','edge']){
+for(const style of ['original','free','minimal','edge']){
   context.cStyle(style);
   assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false',style);
   assert.equal(context.uiGet('glowIntensity'),style==='minimal'?70:100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');

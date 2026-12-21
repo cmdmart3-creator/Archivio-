@@ -69,6 +69,14 @@ assert.equal(load({glowStyle:'fog'}).numScan,false);
 ui=load({glowStyle:'none',glowIntensity:80,numScan:true});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'original');assert.equal(ui.glowIntensity,0);assert(classes.has('g-off')&&classes.has('num-scan'));
 assert.equal(load({...ui,glowIntensity:45}).glowIntensity,45);
+// v132: Libero tiene sempre attivo il riflesso nei numeri, senza cambiare la preferenza salvata.
+ui=load({glowStyle:'free',numScan:false});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'free');assert.equal(ui.numScan,false);assert(classes.has('num-scan'));
+// v132: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
+const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='due,soon,cards,quick,loose,resume,favorites,photos,recent';
+assert.equal(load({}).home.order.join(),newOrder);
+assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
+assert.equal(load({home:{rev:132,order:oldOrder}}).home.order.join(),oldOrder.join());
+const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),mine.join());
 ui=load({glowStyle:'minimal'});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'minimal');assert(!classes.has('g-off'));
 ui=load({});assert.equal('meters' in ui,false);
 assert.equal(props['--note-fink'],undefined);
@@ -237,8 +245,8 @@ def check_browser():
         assert page.locator('#cSelN').inner_text() == 'Foto'
         open_custom_panel(page, 'glow')
         choose('glowMotion', 'normal')
-        # Un solo controllo per lo stile: tre campioni, i vecchi temi e tipi di bagliore non ci sono più.
-        assert page.locator('.cStyles button').all_text_contents() == ['Minimal', 'Bordi neon', 'Neon']
+        # Un solo controllo per lo stile: quattro campioni, i vecchi temi e tipi di bagliore non ci sono più.
+        assert page.locator('.cStyles button').all_text_contents() == ['Libero', 'Minimal', 'Bordi neon', 'Neon']
         assert page.locator('[data-theme], .seg[data-k="glowStyle"], #row-fogShape').count() == 0
         assert page.locator('#cBody .cgt').first.inner_text().lower() == 'stile dei riquadri'
         number = preview.locator('.num')
@@ -258,6 +266,14 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
+        # Libero: niente fondo, contorno o bagliore; Intensità e Spessore non servono.
+        pick_style('free')
+        for selector in ['#list .dash .dcard', '#cPrev .dash [data-sec="media"]']:
+            free = page.locator(selector).first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.backgroundImage,c.boxShadow,c.clipPath,
+                getComputedStyle(el.querySelector(':scope>.dglow')).display]}''')
+            assert free == ['rgba(0, 0, 0, 0)', 'none', 'none', 'none', 'none'], free
+        assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
+        assert page.locator('#cGlowIntensity').is_hidden() and page.locator('#row-edgeWidth').is_hidden()
         # Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero; i colori salvati non cambiano.
         pick_style('minimal')
         assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before

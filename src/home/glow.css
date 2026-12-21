@@ -7,18 +7,39 @@
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-.dcard>.dglow::before{animation-name:card-breathe}
-.dcard>.dglow::after{animation-name:card-glow}
-/* Riproduce il glow originale; l'animazione glow dei progressi/Telegram rimane intatta. */
+/* Neon (dalla v132): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
+   dietro il satinato. ::after è l'alone: chiaro nell'angolo, poi il colore pieno, poi il suo tono scuro,
+   con molti passaggi perché non si vedano stacchi. ::before accende il bordo vicino alla luce. */
+html[data-glow-style="original"] .dcard>.dglow::after{
+  --hw:290px;--hh:240px;
+  width:var(--hw);height:var(--hh);right:calc(var(--hw) * -.52);bottom:calc(var(--hh) * -.575);
+  animation-name:card-glow;transform-origin:50% 50%;
+  background:radial-gradient(closest-side,
+    color-mix(in oklab,var(--g1) 80%,#fff),var(--g1) 12%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 88%,var(--g2)) 90%,transparent) 22%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 72%,var(--g2)) 78%,transparent) 32%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 56%,var(--g2)) 64%,transparent) 42%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 42%,var(--g2)) 49%,transparent) 52%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 30%,var(--g2)) 34%,transparent) 62%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 20%,var(--g2)) 20%,transparent) 72%,
+    color-mix(in srgb,color-mix(in oklab,var(--g1) 10%,var(--g2)) 9%,transparent) 82%,
+    color-mix(in srgb,var(--g2) 3%,transparent) 91%,transparent)
+}
+html[data-glow-style="original"] .dcard.wide>.dglow::after{--hw:520px;--hh:270px}
+html[data-glow-style="original"] .dcard>.dglow::before{
+  inset:0;z-index:1;animation-name:card-breathe;
+  -webkit-clip-path:var(--glow-ring,inset(50%));clip-path:var(--glow-ring,inset(50%));
+  background:radial-gradient(120% 110% at 100% 100%,color-mix(in srgb,var(--g1) 70%,#fff),var(--g1) 25%,transparent 72%)
+}
+/* Fondo appena più chiaro in alto: dà profondità al satinato. */
+html[data-glow-style="original"]:root body.t2 .dcard{background:linear-gradient(165deg,#232327,#18181b 55%,#151517)}
 @keyframes card-glow{
-  0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:calc(.7 * var(--glow-intensity,1))}
-  30%{transform:translate3d(-5%,-8%,0) scale(1.18,1.25);opacity:var(--glow-intensity,1)}
-  62%{transform:translate3d(13%,3%,0) scale(1.02,.92);opacity:calc(.82 * var(--glow-intensity,1))}
-  100%{transform:translate3d(24%,-5%,0) scale(1.22,1.12);opacity:var(--glow-intensity,1)}
+  0%{transform:translate3d(-14px,8px,0) scale(.94);opacity:calc(.72 * var(--glow-intensity,1))}
+  100%{transform:translate3d(10px,-8px,0) scale(1.1);opacity:var(--glow-intensity,1)}
 }
 @keyframes card-breathe{
-  0%{opacity:calc(.3 * var(--glow-intensity,1));transform:translate3d(9%,4%,0)}
-  100%{opacity:var(--glow-intensity,1);transform:translate3d(-7%,0,0)}
+  0%{opacity:calc(.45 * var(--glow-intensity,1))}
+  100%{opacity:calc(.9 * var(--glow-intensity,1))}
 }
 /* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
    (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
@@ -35,8 +56,8 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.95 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard>.dglow::after{display:none}
+html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.8 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::after{animation:none;opacity:calc(.9 * var(--glow-intensity,1))}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
 html.g-off .dcard>.dglow{visibility:hidden}
@@ -53,7 +74,7 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
    conic-gradient parte a circa 210°. Non dipende dall'intensità; Fermo la ferma insieme al bagliore. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
   html.num-scan .dcard .num{
-    --ns:card-number-scan-glow;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
+    --ns:card-number-scan;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
     --ns-dl:calc(var(--gdl,0s) + var(--ph,0s));
     background-image:linear-gradient(112deg,#9b9b9e,#ddd 34%,var(--g1,#bfbfc5) 48%,#fff 54%,#b5b5b9 70%,#ddd);
     background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
@@ -70,10 +91,6 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-/* Stessi passaggi orizzontali di card-glow (da -22% a +24%), riportati sul gradiente. */
-@keyframes card-number-scan-glow{
-  0%{background-position:100% 0}30%{background-position:63% 0}62%{background-position:24% 0}100%{background-position:0 0}
-}
 html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
@@ -84,9 +101,9 @@ html.g-still.num-scan .dcard .num{--ph:0s}
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
-/* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107).
+/* Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero (come il tema Minimal fino alla v107). Anche Libero è in bianco e nero.
    Vale solo per i riquadri: i colori salvati restano intatti e continuano a valere nel resto dell'app. */
-html[data-glow-style="minimal"] .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+html:is([data-glow-style="minimal"],[data-glow-style="free"]) .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--g3:rgba(60,60,70,.33)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
 
 /* Minimal non ha un bordo fermo: resta solo la striscia luminosa che gira (dalla v125).
    Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
@@ -94,3 +111,22 @@ html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
+
+/* Libero (dalla v132): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
+   L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
+   Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
+html[data-glow-style="free"] .dcard>.dglow{display:none}
+html[data-glow-style="free"]:root body.t2 :is(.dash .dcard,.dcard.rp){background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
+html[data-glow-style="free"] :is(.dash .dcard,.dcard.rp):not(.sel)>.sqr{display:none!important}
+html[data-glow-style="free"] .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
+html[data-glow-style="free"] .dash .dcard:active .lbl{color:#fff}
+html[data-glow-style="free"] .dash .dcard .num{--g1:#fff}
+html[data-glow-style="free"][data-home-layout="classic"] body.t2 .dash{gap:18px 10px;margin:14px 0}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .dcard{min-height:0;padding:4px 8px;gap:8px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all{padding-bottom:6px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all .top2{margin:0}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-all .num{font-size:76px}
+html[data-glow-style="free"][data-home-layout="classic"] .dash .d-cat .num{font-size:44px}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash .dcard.dcard{padding-inline:8px}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash .d-all .top2{margin-right:0}
+html[data-glow-style="free"][data-home-layout="fasce"] .dash>.d-cat+.d-cat::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:rgba(255,255,255,.08)}

@@ -1,6 +1,6 @@
 const resumeKey='archivio.resume';
 function homeLimit(k){
-  return UI.limits[k]||({photos:UI.cols*2,resume:8,recent:8,favorites:12})[k]||Infinity
+  return UI.limits[k]||({photos:12,resume:8,recent:8,favorites:12})[k]||Infinity
 }
 function limitControl(k){
   if(!HOME_LIMITS.includes(k))return '';
@@ -72,8 +72,8 @@ function homeView(all){
       ORDER.fav=ORDER.fav.concat(uniqIds(list));
       return list.length?strip('Riprendi',list,''):''
     },
-    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<section class="hsec">'+hhead('Preferiti','','')+'<p class="favhint">Tieni premuto un elemento e tocca la stella: lo ritrovi qui.</p></section>':'',
-    photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+grid(media)+'</section>':'',
+    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<p class="favhint">'+ico('star',18)+'<span>Tieni premuto un elemento per i preferiti.</span></p>':'',
+    photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
   };
   const html=H.order.map(k=>H[k]?blocks[k]():'').join('');
