@@ -1106,6 +1106,11 @@ html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webk
 .dockmenu .danger{position:relative;margin-top:7px;color:#ff6961}
 .dockmenu .danger svg{color:#ff6961}
 .dockmenu .danger::before{content:"";position:absolute;left:14px;right:14px;top:-4px;height:1px;background:rgba(255,255,255,.1)}
+/* Uscita morbida di menu e barra di selezione: lo stato cambia subito, sfuma solo l'aspetto.
+   Dove display non è animabile (Safari prima della 18) spariscono subito, come prima. */
+.dockmenu,#selbar.dock{transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete}
+.dockmenu[hidden]{opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
+#selbar.dock[hidden]{opacity:0;transform:translateY(14px);pointer-events:none}
 /* Superfici in vetro (Aspetto → Grafica → Superfici), dalla v123.
    Riquadri, pulsanti, barre, menu e pannelli traslucidi e sfocati, come il menu «…» del visore.
    Dalla v124 anche i riquadri del cruscotto sono in vetro e lo sfondo torna nero, senza aloni.
@@ -2243,6 +2248,8 @@ $('#list').addEventListener('click',e=>{
   else if(action==='cal')$('#bCal').click();
   else if(action==='files')$('#bAdd').click()
 });
+// Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
+const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all){
   const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
   const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!isMedia(i)).slice(0,homeLimit('recent')):[];
@@ -2383,7 +2390,7 @@ document.addEventListener('click',e=>{
   const id=t.dataset.id||t.dataset.note;
   if(SEL.on&&t.closest('#list')){toggleSel(id);return}
   const fromSearch=!!t.closest('#search');if(fromSearch)closeSearch();
-  if(t.dataset.id)openViewer(id,fromSearch?ORDER.search:t.closest('.favs')?[...t.closest('.favs').querySelectorAll('[data-id]')].map(el=>el.dataset.id):ORDER.list);else openNote(id);
+  if(t.dataset.id)openViewer(id,fromSearch?ORDER.search:t.closest('.favs')?[...t.closest('.favs').querySelectorAll('[data-id]')].map(el=>el.dataset.id):t.matches('#list .tile')&&filter==='all'&&!ARCH&&!TRASH?homeMediaIds():ORDER.list);else openNote(id);
 });
 
 /* ---------- archivio e swipe ---------- */
