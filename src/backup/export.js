@@ -20,7 +20,7 @@ async function settingsStorage(){
     $('#vStorageBar').hidden=false
   }
 }
-$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage()});
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage();setSummary()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;

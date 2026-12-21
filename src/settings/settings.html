@@ -1,14 +1,39 @@
-<!-- impostazioni -->
+<!-- impostazioni: prima schermata con due riquadri di stato e sei categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
-    <h3 class="cgt" id="setAppearance">Aspetto e funzionalità</h3>
-    <div class="grp" role="group" aria-labelledby="setAppearance">
-      <button class="row" id="bCustom"><i data-i="sliders"></i><span class="rt"><b>Personalizzazione</b><small>Grafica, contenuti Home, foto e testo</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bFeatures"><i data-i="gear"></i><span class="rt"><b>Funzionalità</b><small>Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+    <div class="setHero">
+      <button type="button" class="dcard setW" id="wBackup" aria-describedby="wBackupState">
+        <span class="lbl">Backup<small>Ultimo</small></span>
+        <span class="wVal"><span class="num" id="wBackupN">–</span><span class="wUnit" id="wBackupU"></span></span>
+        <span class="meter" aria-hidden="true" id="wBackupM"><i></i></span>
+        <span class="wState" id="wBackupState"></span>
+      </button>
+      <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
+        <span class="lbl">Spazio<small>Occupato</small></span>
+        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
+        <span class="meter" aria-hidden="true" id="wSpaceM"><i></i></span>
+        <span class="wState" id="wSpaceState"></span>
+      </button>
     </div>
+    <button type="button" class="setCta" id="wCreate"><i data-i="down"></i>Crea backup ora</button>
+    <h3 class="cgt" id="setMenu">Categorie</h3>
+    <div class="grp setMenu" role="group" aria-labelledby="setMenu">
+      <button class="row" id="bCustom"><span class="setIc" style="--sc:var(--media-c)"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bHomeSet"><span class="setIc" style="--sc:var(--all-c)"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bBackupSet"><span class="setIc" style="--sc:var(--note-c)"><i data-i="down"></i></span><span class="rt"><b>Backup</b><small id="sBackup">ZIP e Telegram</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bArchiveSet"><span class="setIc" style="--sc:var(--folder-c)"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bFeatures"><span class="setIc" style="--sc:var(--file-c)"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bInfoSet"><span class="setIc" style="--sc:var(--rem-c)"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setBackup">Backup e ripristino</h3>
+<!-- sottopagine: si aprono sopra le Impostazioni con il tasto Indietro -->
+<section class="sheet subp" id="pBackup" aria-labelledby="pBackupT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pBackupT">Backup</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt" id="setBackup">Sul dispositivo</h3>
     <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
       <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Crea backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
       <a id="bkFileDownload" download hidden aria-hidden="true" tabindex="-1"></a>
@@ -16,14 +41,19 @@
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
+    <h3 class="cgt">Telegram · copie cifrate</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
       <div class="tgp" id="tgP" hidden>
         <div id="tgOff">
-          <p class="tgx">1. Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.<br>2. Incollalo qui sotto e scegli una password per cifrare i backup.<br>3. Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</p>
-          <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password">
-          <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password">
+          <ol class="tgSteps">
+            <li><b>Crea il bot.</b> Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.</li>
+            <li><b>Codice e password.</b> Incolla il codice qui sotto e scegli una password per cifrare i backup.</li>
+            <li><b>Avvia il bot.</b> Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</li>
+          </ol>
+          <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Codice del bot">
+          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password" aria-label="Password dei backup">
+          <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password" aria-label="Ripeti la password">
           <p class="tgx warn">Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.</p>
           <div class="tgb"><a class="tgbtn sec" id="tgOpen" hidden target="_blank" rel="noopener">Apri il bot</a><button class="tgbtn" id="tgLink">Collega</button></div>
           <p class="tgx" id="tgMsg"></p>
@@ -37,8 +67,13 @@
       </div>
     </div>
     <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive. Su Telegram le copie sono cifrate.</p>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setArchive">Gestione archivio</h3>
+<section class="sheet subp" id="pArchive" aria-labelledby="pArchiveT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pArchiveT">Archivio</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt" id="setArchive">Spazio</h3>
     <div class="grp" role="group" aria-labelledby="setArchive">
       <dl class="setStats">
         <div><dt>Totale stimato</dt><dd id="vSpace">–</dd></div>
@@ -51,22 +86,40 @@
           <div><dt><i class="setStorageDot other" aria-hidden="true"></i>App e altri dati (stima)</dt><dd id="vOther">–</dd></div>
         </dl>
       </div>
-      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn">I contenuti comprendono file, note e cestino (30 giorni). La differenza stimata include cache, anteprime e altri dati locali, non solo il peso dell’app.</p>
+    <h3 class="cgt" id="setArchiveTools">Gestione</h3>
+    <div class="grp" role="group" aria-labelledby="setArchiveTools">
+      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <p class="fn">Controlli e Cassaforte compaiono quando li attivi in Strumenti.</p>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setTools">Ricerca e condivisione</h3>
+<section class="sheet subp" id="pTools" aria-labelledby="pToolsT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" id="featureDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pToolsT">Strumenti</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <p class="fn setLead">Attiva solo ciò che usi. Le opzioni di uno strumento compaiono sotto, quando è acceso.</p>
+    <h3 class="cgt" id="setTools">Ricerca nel testo</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
       <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
     </div>
-    <div class="grp" id="setOptionalTools" role="group" aria-labelledby="setTools">
-      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b></span><i data-i="chev" class="chev"></i></button>
+    <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
+    <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
+    <div id="featuresList"></div>
+    <div id="setOptionalTools" hidden>
+      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Apri le proposte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
+  </div>
+</section>
 
+<section class="sheet subp" id="pInfo" aria-labelledby="pInfoT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pInfoT">Info e accessibilità</h2><div class="side r"></div></div>
+  <div class="sh-b setBody" id="pInfoBody">
+    <div id="infoControls"></div>
     <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer"></p>
   </div>

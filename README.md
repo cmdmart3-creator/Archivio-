@@ -10,7 +10,7 @@ App personale per foto, video, documenti, note e promemoria. In Safari su iPhone
 
 ## Copie e ripristino
 
-In Impostazioni prepara e poi salva un file ZIP **non cifrato**. Se modifichi l’archivio prima del salvataggio, rigenera la copia. Gli elementi nel cestino sono esclusi. Dalla versione 97 **Ultimo backup** si aggiorna quando tocchi Scarica o completi Condividi con una copia completa; una copia parziale o un menu annullato non contano.
+In **Impostazioni → Backup** prepara e poi salva un file ZIP **non cifrato**. Se modifichi l’archivio prima del salvataggio, rigenera la copia. Gli elementi nel cestino sono esclusi. Dalla versione 97 **Ultimo backup** si aggiorna quando tocchi Scarica o completi Condividi con una copia completa; una copia parziale o un menu annullato non contano.
 
 Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla chat confermata. Conserva la password separatamente. Per ripristinare, seleziona tutte le parti dell’ultima copia completa e le successive copie incrementali. I frammenti incompleti dei file grandi vengono conservati per 24 ore. Verifica che i file si aprano su un archivio di prova prima di rimuovere vecchie copie.
 
@@ -22,9 +22,26 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Impostazioni dalla v98
+
+La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (contenuti dell’archivio e quota rispetto al limite del browser). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+
+- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi.
+- **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.
+- **Strumenti** sostituisce la finestra Funzionalità e comprende il Rilevamento del testo. Le scorciatoie di uno strumento (per esempio la guida di Condividi con Archivio) compaiono sotto il suo interruttore.
+- **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
+- In **Aspetto** i **Temi** (AI OS, Minimal, Neon, Pastello) cambiano insieme bagliore, numeri e colori; il messaggio che compare permette di annullare. Gli stili dei numeri mostrano un’anteprima.
+- In **Home** le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+
+### Nebbia e indicatori
+
+In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
+
+**Indicatori con dati reali** (spento per impostazione predefinita) aggiunge un righello con la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, l’indicatore dello spazio non compare.
+
 ## Funzionalità facoltative dalla v78
 
-In **Impostazioni → Funzionalità** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Personalizzazione → Contenuti Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
+In **Impostazioni → Strumenti** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
 
 - Per iPhone attiva **Raccolta** e **Condividi con Archivio**. Segui la guida in Impostazioni per creare un comando nel menu Condividi di iOS. I link e i testi brevi si possono passare a Safari con il frammento `#raccolta=` seguito dal testo codificato per URL. Conferma prima di salvare. Evita questo metodo per contenuti riservati. Safari e l’app installata possono avere archivi separati. Per l’app installata usa gli appunti e **Raccolta → Incolla**. Per altri file usa il selettore di File.
 - **Documenti e scadenze** applica regole locali al testo disponibile. Le date proposte richiedono conferma. Per le immagini serve **Rilevamento del testo**. Le ricorrenze avanzano quando completi il promemoria. L’esportazione verso app esterne riguarda la singola data.
@@ -41,13 +58,13 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 - **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.
 - Con **Raccolta** e **Salva posizione** attive, tocca **Posizione** per richiedere le coordinate al dispositivo. Conferma per creare una nota con un link a Mappe. La posizione salvata entra anche nei backup ordinari.
-- In **Personalizzazione → Contenuti Home** attiva **Accesso rapido**, poi scegli azioni e cartelle direttamente nella stessa scheda. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
+- In **Impostazioni → Home** attiva **Accesso rapido**, poi scegli azioni e cartelle direttamente nella stessa scheda. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
 - Le Cartelle Smart supportano **Solo preferiti** insieme agli altri criteri.
 - Il **Controllo automatico** facoltativo verifica una volta al giorno, mentre l’app è visibile, la presenza dei file e dei riferimenti agli allegati. Consulta l’esito in **Controlli e spazio**. Per controllare la leggibilità dei contenuti avvia la verifica completa manuale. I controlli non eliminano nulla.
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Personalizzazione → Grafica** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri.
+In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri.
 
 Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato, con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
 

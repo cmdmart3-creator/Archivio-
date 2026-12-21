@@ -12,33 +12,34 @@ def check_features(page):
     click(page, '#bSet')
     page.click('#bFeatures')
     assert page.locator('#feature-sharing').is_disabled()
-    # Simula le aree sicure iPhone, anche nei browser desktop di test.
-    page.evaluate("""()=>{
-      const dlg=document.querySelector('#featuresDlg');
-      dlg.style.setProperty('--feat-safe-t','64px');
-      dlg.style.setProperty('--feat-safe-b','34px');
-    }""")
+    # La pagina Strumenti scorre per intero, senza uscire dallo schermo.
     for width,height in [(320,650),(402,874),(650,320)]:
         page.set_viewport_size({'width':width,'height':height})
+        page.wait_for_timeout(450)
         assert page.evaluate("""()=>{
-          const d=document.querySelector('#featuresDlg'),b=document.querySelector('#featuresList');
-          const r=d.getBoundingClientRect(),h=d.querySelector('header').getBoundingClientRect();
+          const p=document.querySelector('#pTools'),b=p.querySelector('.sh-b');
+          const r=p.getBoundingClientRect();
           b.scrollTop=b.scrollHeight;
-          const last=b.querySelector('.grp:last-child label:last-child');
-          return r.top>=73&&r.bottom<=innerHeight-43&&r.left>=11&&r.right<=innerWidth-11&&
+          const last=b.querySelector('#featuresList .grp:last-child label:last-child');
+          return r.left>=0&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1&&
             b.scrollHeight>b.clientHeight&&b.scrollTop>0&&
-            last.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1&&
-            d.querySelector('header').getBoundingClientRect().top===h.top
+            last.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1
         }""")
     page.set_viewport_size({'width':320,'height':650})
-    page.evaluate("document.querySelector('#featuresList').scrollTop=0")
+    page.evaluate("document.querySelector('#pTools .sh-b').scrollTop=0")
 
     for control in page.locator('[data-feature]').all():
         control.check()
-    assert page.evaluate("document.querySelector('#featuresList').scrollWidth<=document.querySelector('#featuresList').clientWidth")
-    click(page, '#featureDone')
-    for button in ['#openHealth', '#openRecognition', '#openVault', '#shareGuide']:
+    # Le scorciatoie compaiono sotto lo strumento attivo; Controlli e Cassaforte in Archivio.
+    for button in ['#openRecognition', '#shareGuide']:
         assert page.locator(button).is_visible()
+    assert page.locator('#feature-sharing + #shareGuide, [data-row="sharing"] + #shareGuide').count() == 1
+    click(page, '#featureDone')
+    click(page, '#bArchiveSet')
+    for button in ['#openHealth', '#openVault']:
+        assert page.locator(button).is_visible()
+    click(page, '#pArchive .subBack')
+    click(page, '#bFeatures')
     click(page, '#shareGuide')
     assert page.input_value('#shareUrl') == URL + '#raccolta'
     page.reload()
@@ -73,6 +74,7 @@ def check_features(page):
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
     page.select_option('select[data-count="recent"]', '1')
+    click(page, '#cOrder')
     handle = page.locator('[data-key="recent"]')
     handle.press('Home')
     assert page.locator('select[data-count="recent"]').is_visible()

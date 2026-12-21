@@ -152,22 +152,10 @@ dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
 .toolbody .rt small{margin-top:4px}
 .toolbody .row{padding-block:14px}
 .toolbody .row:has(input:disabled){opacity:.5}
-/* Funzionalità: il dialogo resta nell'area sicura di iPhone, con un solo scorrimento. */
-#featuresDlg{
-  --feat-safe-t:env(safe-area-inset-top,0px);--feat-safe-b:env(safe-area-inset-bottom,0px);
-  --feat-safe-l:env(safe-area-inset-left,0px);--feat-safe-r:env(safe-area-inset-right,0px);
-  --feat-t:calc(var(--feat-safe-t) + 10px);--feat-b:calc(var(--feat-safe-b) + 10px);
-  --feat-l:calc(var(--feat-safe-l) + 12px);--feat-r:calc(var(--feat-safe-r) + 12px);
-  position:fixed;inset:var(--feat-t) var(--feat-r) var(--feat-b) var(--feat-l);
-  margin:auto;max-width:none;max-height:none;overflow:hidden;
-  width:min(480px,calc(100vw - var(--feat-l) - var(--feat-r)));
-  height:min(820px,calc(100vh - var(--feat-t) - var(--feat-b)));
-  height:min(820px,calc(100dvh - var(--feat-t) - var(--feat-b)));
-}
-#featuresDlg>header,#featureError{flex:none}
-#featuresDlg>header{padding-block:10px}
-#featuresList{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding-bottom:24px}
-#featuresList .grp:last-child{margin-bottom:0}
+/* Strumenti: l'elenco sta nella pagina e scorre con lei. */
+#featuresList .row{padding-block:14px}
+#featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+#featuresList .row:has(input:disabled){opacity:.5}
 
 #linksDlg{margin:auto;border:0;border-radius:28px;background:#161618;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg::backdrop{background:#000a}
@@ -695,7 +683,11 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .seg[data-k="num"] button{grid-column:span 2}
 .seg[data-k="num"] button:nth-child(n+4){grid-column:span 3}
-.seg[data-k="glowStyle"],.seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg[data-k="glowStyle"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg[data-k="fogShape"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.seg[data-k="fogShape"] button{grid-column:span 2;min-height:44px;height:auto;padding:7px 3px;white-space:normal;line-height:1.2}
+.seg[data-k="fogShape"] button:nth-child(n+4){grid-column:span 3}
 .seg[data-k="glowStyle"] button,.seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .glowRange label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
 .glowRange output{color:var(--mute);font-variant-numeric:tabular-nums}
@@ -729,40 +721,88 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cdanger:active{background:rgba(255,255,255,.06)}
 
 /* Impostazioni: gruppi per argomento, valori compatti e testo leggibile anche su schermi stretti. */
-#settings .setBody{min-height:0;overscroll-behavior:contain}
-#settings .setBody>.cgt{margin:22px 14px 8px}
-#settings .setBody>.cgt:first-child{margin-top:5px}
-#settings .setBody>.grp{margin-bottom:8px}
-#settings .setBody>.fn{margin:6px 14px 0}
-#settings .setBody .row{gap:12px;padding:12px 16px;min-height:56px}
-#settings .setBody .row>svg{flex:none}
-#settings .setBody .rt{min-width:0}
-#settings .setBody .rt b,#settings .setBody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.28}
-#settings .setBody .rt small{margin-top:3px}
-#settings .setBody .row .val{max-width:45%;text-align:right;overflow-wrap:anywhere}
-#settings .setBody .row+.row::before{content:none}
-#settings .setBody .row:not([hidden])~.row:not([hidden])::before,
-#settings .setStats~.row:not([hidden])::before{content:"";position:absolute;top:0;left:50px;right:16px;height:1px;background:var(--sep)}
-#settings .setStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:16px;gap:12px}
-#settings .setStats>div+div{border-left:1px solid var(--sep);padding-left:16px}
-#settings .setStats dt{font-size:13px;color:var(--mute)}
-#settings .setStats dd{font-size:clamp(20px,5.5vw,25px);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
-#settings .setStorage{padding:0 16px 14px}
-#settings .setStorageBar{display:flex;height:9px;overflow:hidden;border-radius:10px;background:#86868b;margin:0 0 12px}
-#settings .setStorageBar[hidden]{display:none}
-#settings .setStorageBar span{display:block;width:0;background:#8883ff}
-#settings .setStorageDetails{display:grid;gap:8px;margin:0}
-#settings .setStorageDetails>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
-#settings .setStorageDetails dt{display:flex;align-items:center;gap:8px;min-width:0;color:var(--mute)}
-#settings .setStorageDetails dd{margin:0;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
-#settings .setStorageDot{width:9px;height:9px;flex:none;border-radius:50%;background:#8883ff}
-#settings .setStorageDot.other{background:#86868b}
-#settings .setInfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 14px;margin:0 16px;padding:10px 0 13px;border-top:1px solid var(--sep);font-size:13px;color:var(--mute)}
-#settings .setInfo strong{font-weight:500;overflow-wrap:anywhere}
-#settings #setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
-#settings #vVer{text-align:center;margin:24px 0 12px}
-#settings .setInstall{margin-top:18px!important}
-@media (display-mode:standalone){#settings .setInstall{display:none}}
+.setBody{min-height:0;overscroll-behavior:contain}
+.setBody>.cgt{margin:22px 14px 8px}
+.setBody>.cgt:first-child{margin-top:5px}
+.setBody .row+.row.subopt::before{left:16px}
+.setBody>.grp{margin-bottom:8px}
+.setBody>.fn{margin:6px 14px 0}
+.setBody .row{gap:12px;padding:12px 16px;min-height:56px}
+.setBody .row>svg{flex:none}
+.setBody .rt{min-width:0}
+.setBody .rt b,.setBody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.28}
+.setBody .rt small{margin-top:3px}
+.setBody .row .val{max-width:45%;text-align:right;overflow-wrap:anywhere}
+.setBody .row+.row::before{content:none}
+.setBody .row:not([hidden])~.row:not([hidden])::before,
+.setStats~.row:not([hidden])::before{content:"";position:absolute;top:0;left:50px;right:16px;height:1px;background:var(--sep)}
+.setStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;padding:16px;gap:12px}
+.setStats>div+div{border-left:1px solid var(--sep);padding-left:16px}
+.setStats dt{font-size:13px;color:var(--mute)}
+.setStats dd{font-size:clamp(20px,5.5vw,25px);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
+.setStorage{padding:0 16px 14px}
+.setStorageBar{display:flex;height:9px;overflow:hidden;border-radius:10px;background:#86868b;margin:0 0 12px}
+.setStorageBar[hidden]{display:none}
+.setStorageBar span{display:block;width:0;background:#8883ff}
+.setStorageDetails{display:grid;gap:8px;margin:0}
+.setStorageDetails>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
+.setStorageDetails dt{display:flex;align-items:center;gap:8px;min-width:0;color:var(--mute)}
+.setStorageDetails dd{margin:0;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.setStorageDot{width:9px;height:9px;flex:none;border-radius:50%;background:#8883ff}
+.setStorageDot.other{background:#86868b}
+.setInfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 14px;margin:0 16px;padding:10px 0 13px;border-top:1px solid var(--sep);font-size:13px;color:var(--mute)}
+.setInfo strong{font-weight:500;overflow-wrap:anywhere}
+#setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
+#vVer{text-align:center;margin:24px 0 12px}
+.setInstall{margin-top:18px!important}
+@media (display-mode:standalone){.setInstall{display:none}}
+
+/* Prima schermata: due riquadri di stato, un'azione principale e sei categorie. */
+.subp{z-index:41}
+.subp .subBack svg{transform:scaleX(-1)}
+.setHero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 10px}
+.dcard.setW{min-height:170px;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:15px 15px 13px;gap:6px;justify-content:flex-start}
+.setW .lbl{font-size:16px;font-weight:600}
+.setW .lbl small{display:block;font-size:13px;font-weight:500;opacity:.68;margin-top:2px}
+.setW .wVal{display:flex;align-items:baseline;gap:6px;margin-top:auto;min-width:0}
+.setW .num{font-size:40px}
+.setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
+.setW .meter{flex:none;width:100%}
+.setW .meter[hidden]{display:block;visibility:hidden}
+.setW .wState{font-size:12px;font-weight:600;opacity:.85;line-height:1.25}
+.setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
+.setCta:active{transform:scale(.98)}
+.setMenu .row{min-height:60px}
+.setIc{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:11px;overflow:hidden;color:#fff;isolation:isolate}
+.setIc::before{content:"";position:absolute;inset:-25%;z-index:-1;background:radial-gradient(circle at 50% 75%,var(--sc),color-mix(in srgb,var(--sc) 45%,#000) 58%,color-mix(in srgb,var(--sc) 18%,#000));animation:setic 3.8s ease-in-out infinite alternate}
+.setIc svg{width:19px;height:19px}
+@keyframes setic{from{transform:scale(.88);opacity:.8}to{transform:scale(1.1);opacity:1}}
+.setMenu .row:nth-child(2) .setIc::before{animation-delay:-.6s}.setMenu .row:nth-child(3) .setIc::before{animation-delay:-1.2s}
+.setMenu .row:nth-child(4) .setIc::before{animation-delay:-1.8s}.setMenu .row:nth-child(5) .setIc::before{animation-delay:-2.4s}.setMenu .row:nth-child(6) .setIc::before{animation-delay:-3s}
+.sheet:not(.on) .setIc::before,html.rm .setIc::before{animation-play-state:paused}
+.setLead{margin:2px 14px 4px!important}
+#featuresList>.cgt{margin-top:24px}
+.tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
+.tgSteps b{color:#fff}
+/* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
+.cThemes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.cThemes button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border:0;background:none;color:rgba(255,255,255,.78);font:500 12px -apple-system,system-ui,sans-serif;text-align:center}
+.cThemeSw{display:block;height:58px;border-radius:18px;background:radial-gradient(70% 70% at 75% 80%,var(--t2),transparent 70%),radial-gradient(60% 60% at 20% 15%,var(--t3),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--t1) 70%,#000),color-mix(in srgb,var(--t1) 30%,#000));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.cThemes button:active .cThemeSw{transform:scale(.95)}
+.cThemes button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:18px}
+.nsam{display:block;font-size:22px;line-height:1.1;margin-bottom:2px;color:#fff}
+.seg[data-k="num"] [data-v="dot"] .nsam{font-family:Doto,ui-monospace,monospace;font-weight:900}
+.seg[data-k="num"] [data-v="jer"] .nsam{font-family:Jersey,Doto,monospace;font-size:26px}
+.seg[data-k="num"] [data-v="sys"] .nsam{font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em}
+.seg[data-k="num"] [data-v="round"] .nsam{font-family:"Round Pegs",Doto,monospace}
+.seg[data-k="num"] [data-v="tiny"] .nsam{font-family:"Tiny5 Mono",Doto,monospace;font-weight:700}
+.cOrderBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 6px 10px;font-size:13px;color:var(--mute)}
+.cOrderBar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#232327;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}
+.cOrderBar button[aria-pressed="true"]{background:#fff;color:#000}
+#cBody:not(.cOrdering) .grip{display:none}
+@keyframes cjig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
+#cBody.cOrdering .cgrp:not(.reordering) .dord{animation:cjig .26s ease-in-out infinite alternate}
+#cBody.cOrdering .cgrp:not(.reordering) .dord:nth-child(even){animation-delay:-.13s}
 
 /* Personalizzazione: tre destinazioni fisse, controlli direttamente visibili, nessuna fisarmonica. */
 #cBody{min-height:0;overscroll-behavior:contain}
@@ -924,6 +964,77 @@ html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num{animation-play-state:
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
+/* Nebbia: il colore della sezione riempie il riquadro e una forma morbida si muove dentro.
+   Quattro forme (Nucleo scuro, Luce interna, Diagonale, Barra luminosa); Automatica ne assegna
+   una per sezione. Si animano solo le trasformazioni dei due pseudo-elementi. */
+.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fmix:var(--all-fmix)}
+.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fmix:var(--media-fmix)}
+.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fmix:var(--file-fmix)}
+.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fmix:var(--note-fmix)}
+.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fmix:var(--folder-fmix)}
+.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fmix:var(--rem-fmix)}
+html[data-glow-style="fog"]:not(.g-off) .dcard{color:var(--fink,#fff)}
+html[data-glow-style="fog"]:not(.g-off) .dcard .sub{color:color-mix(in srgb,currentColor 76%,transparent)!important}
+html[data-glow-style="fog"]:not(.g-off) .dcard .badge:not(.warn){color:#fff;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+html[data-glow-style="fog"]:not(.g-off) .dcard .badge.warn{background:rgba(0,0,0,.55)}
+html[data-glow-style="fog"]:not(.g-off) :is(.folcard>svg,.cprev .rp svg,.dash .dcard.fold svg){color:currentColor}
+html[data-glow-style="fog"] .dcard>.dglow{--fb:color-mix(in srgb,var(--fc,#777) var(--fmix,62%),#000);background:var(--fb);opacity:var(--glow-intensity,1)}
+html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .dcard>.dglow::after{
+  content:"";display:block;position:absolute;inset:auto;opacity:1;filter:none;background:none;transform-origin:center;
+  animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
+  animation-duration:calc(var(--fd,8s) * var(--glow-tempo,1));animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
+}
+@keyframes fog-drift{0%{transform:translate3d(-16%,-6%,0) scale(1)}100%{transform:translate3d(14%,10%,0) scale(1.18)}}
+@keyframes fog-orbit{0%{transform:translate3d(10%,-12%,0) rotate(-12deg)}100%{transform:translate3d(-8%,10%,0) rotate(14deg) scale(1.08)}}
+@keyframes fog-spin{to{transform:rotate(360deg)}}
+@keyframes fog-bar{0%{transform:scaleX(.72);opacity:.7}100%{transform:scaleX(1.1);opacity:1}}
+/* Nucleo scuro: un'ombra scivola in alto a destra, una luce tenue in basso. */
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{
+  background:linear-gradient(180deg,color-mix(in srgb,var(--fb) 78%,#000),var(--fb) 50%,color-mix(in srgb,var(--fb) 78%,var(--fc,#777)))}
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::before{
+  left:38%;top:-30%;width:78%;height:72%;--fd:7s;animation-name:fog-drift;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--fb) 22%,#000),color-mix(in srgb,var(--fb) 55%,#000) 52%,transparent)}
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{
+  left:-25%;top:55%;width:95%;height:80%;--fd:9s;animation-name:fog-drift;animation-direction:alternate-reverse;opacity:.6;
+  background:radial-gradient(closest-side,var(--fc,#777),transparent)}
+/* Luce interna: una macchia del colore opposto ruota sul lato destro. */
+:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{
+  background:linear-gradient(160deg,var(--fb),color-mix(in srgb,var(--fb) 80%,#000))}
+:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::before{
+  left:42%;top:6%;width:64%;height:78%;--fd:8s;animation-name:fog-orbit;filter:hue-rotate(180deg) saturate(1.3);
+  background:radial-gradient(closest-side,var(--fc,#777) 25%,color-mix(in srgb,var(--fc,#777) 60%,transparent) 55%,transparent)}
+:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::after{display:none}
+/* Diagonale: un anello scuro decentrato ruota; due macchie complementari restano ai lati. */
+:is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::before{
+  left:-45%;top:-45%;width:190%;height:190%;--fd:22s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
+  background:radial-gradient(42% 42% at 38% 62%,transparent 58%,color-mix(in srgb,var(--fb) 28%,#000) 70%,color-mix(in srgb,var(--fb) 28%,#000) 78%,transparent 92%)}
+:is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::after{
+  inset:0;--fd:9s;animation-name:fog-drift;opacity:.7;filter:hue-rotate(150deg);
+  background:radial-gradient(30% 34% at 22% 26%,var(--fc,#777),transparent),radial-gradient(30% 34% at 82% 80%,var(--fc,#777),transparent)}
+/* Barra luminosa: fondo profondo e una barra di luce che respira al centro. Testo sempre chiaro. */
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem)){color:#fff}
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{
+  background:radial-gradient(120% 110% at 50% 50%,color-mix(in srgb,var(--fc,#777) 42%,#000),color-mix(in srgb,var(--fc,#777) 22%,#000) 65%,color-mix(in srgb,var(--fc,#777) 12%,#000))}
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::before{
+  left:14%;top:34%;width:72%;height:32%;--fd:3.8s;animation-name:fog-bar;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--fc,#777) 80%,#fff),color-mix(in srgb,var(--fc,#777) 70%,transparent) 55%,transparent)}
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::after{display:none}
+/* Con la scansione morbida i numeri seguono il colore del testo della nebbia. */
+@supports ((background-clip:text) or (-webkit-background-clip:text)){
+  html.num-scan[data-glow-style="fog"]:not(.g-off) .dcard .num{background-image:linear-gradient(112deg,currentColor 0 30%,color-mix(in srgb,currentColor 45%,transparent) 50%,currentColor 70%)}
+}
+
+/* Indicatori con dati reali: spazio occupato (Tutto l'archivio) e quota di elementi per sezione. */
+.dcard .mrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.dcard .meter{position:relative;flex:1;min-width:24px;height:14px;
+  background:repeating-linear-gradient(90deg,color-mix(in srgb,currentColor 55%,transparent) 0 1px,transparent 1px 6px);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.dcard .meter i{position:absolute;top:-2px;bottom:-2px;left:clamp(6%,var(--v,0%),94%);width:2px;border-radius:2px;background:#ffd84a;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px #ffd84a;transition:left .6s var(--ease)}
+.dcard .mlab{flex:none;color:color-mix(in srgb,currentColor 82%,transparent)}
+@keyframes meter-in{from{left:6%}}
+#list.enter .dcard .meter i{animation:meter-in .9s var(--ease) both}
+html[data-home-layout="fasce"] .dash>.dcard:not(.d-all)>.mrow{grid-column:1/-1}
+
 /* ===== home ordinata, sezioni e preferiti ===== */
 #bHome svg{transform:scaleX(-1)}
 body.insec .hb{display:none}
@@ -1005,7 +1116,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
+window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',fogShape:'auto',meters:false,numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
@@ -1021,7 +1132,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
  // Nebulosa e Onda liquida confluiscono nel nuovo contorno; la scansione resta indipendente.
- o.glowStyle=one(['nebula','wave'].includes(o.glowStyle)?'edge':o.glowStyle,['none','original','edge'],d.glowStyle);
+ o.glowStyle=one(['nebula','wave'].includes(o.glowStyle)?'edge':o.glowStyle,['none','original','edge','fog'],d.glowStyle);
+ o.fogShape=one(u.fogShape,['auto','core','light','diag','bar'],d.fogShape);o.meters=u.meters===true;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
  o.numScan=typeof u.numScan==='boolean'?u.numScan:o.glowStyle==='edge';
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];
@@ -1039,11 +1151,14 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
+// Nebbia: le tinte scure si scuriscono un po' e tengono il testo bianco; quelle luminose restano piene con testo scuro.
+window.fogTone=function(hex){const h=String(hex).replace('#',''),ch=i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};
+ const Y=.2126*ch(0)+.7152*ch(2)+.0722*ch(4);return Y<.52?['#fff','62%']:['#141414','92%']};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
- for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4])}
+ for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4]);const t=fogTone(v[4]);st.setProperty('--'+k+'-fink',t[0]);st.setProperty('--'+k+'-fmix',t[1])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
+ r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;r.dataset.fogShape=u.fogShape;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.8,normal:1,quick:.65,still:1}[u.glowMotion]||1);
  const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowStyle==='none'||u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
@@ -1126,17 +1241,42 @@ try{uiApply(uiLoad())}catch(e){}
   <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
-<!-- impostazioni -->
+<!-- impostazioni: prima schermata con due riquadri di stato e sei categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
-    <h3 class="cgt" id="setAppearance">Aspetto e funzionalità</h3>
-    <div class="grp" role="group" aria-labelledby="setAppearance">
-      <button class="row" id="bCustom"><i data-i="sliders"></i><span class="rt"><b>Personalizzazione</b><small>Grafica, contenuti Home, foto e testo</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bFeatures"><i data-i="gear"></i><span class="rt"><b>Funzionalità</b><small>Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+    <div class="setHero">
+      <button type="button" class="dcard setW" id="wBackup" aria-describedby="wBackupState">
+        <span class="lbl">Backup<small>Ultimo</small></span>
+        <span class="wVal"><span class="num" id="wBackupN">–</span><span class="wUnit" id="wBackupU"></span></span>
+        <span class="meter" aria-hidden="true" id="wBackupM"><i></i></span>
+        <span class="wState" id="wBackupState"></span>
+      </button>
+      <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
+        <span class="lbl">Spazio<small>Occupato</small></span>
+        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
+        <span class="meter" aria-hidden="true" id="wSpaceM"><i></i></span>
+        <span class="wState" id="wSpaceState"></span>
+      </button>
     </div>
+    <button type="button" class="setCta" id="wCreate"><i data-i="down"></i>Crea backup ora</button>
+    <h3 class="cgt" id="setMenu">Categorie</h3>
+    <div class="grp setMenu" role="group" aria-labelledby="setMenu">
+      <button class="row" id="bCustom"><span class="setIc" style="--sc:var(--media-c)"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bHomeSet"><span class="setIc" style="--sc:var(--all-c)"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bBackupSet"><span class="setIc" style="--sc:var(--note-c)"><i data-i="down"></i></span><span class="rt"><b>Backup</b><small id="sBackup">ZIP e Telegram</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bArchiveSet"><span class="setIc" style="--sc:var(--folder-c)"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bFeatures"><span class="setIc" style="--sc:var(--file-c)"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bInfoSet"><span class="setIc" style="--sc:var(--rem-c)"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setBackup">Backup e ripristino</h3>
+<!-- sottopagine: si aprono sopra le Impostazioni con il tasto Indietro -->
+<section class="sheet subp" id="pBackup" aria-labelledby="pBackupT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pBackupT">Backup</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt" id="setBackup">Sul dispositivo</h3>
     <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
       <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Crea backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
       <a id="bkFileDownload" download hidden aria-hidden="true" tabindex="-1"></a>
@@ -1144,14 +1284,19 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
+    <h3 class="cgt">Telegram · copie cifrate</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
       <div class="tgp" id="tgP" hidden>
         <div id="tgOff">
-          <p class="tgx">1. Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.<br>2. Incollalo qui sotto e scegli una password per cifrare i backup.<br>3. Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</p>
-          <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false">
-          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password">
-          <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password">
+          <ol class="tgSteps">
+            <li><b>Crea il bot.</b> Su Telegram scrivi a <b>@BotFather</b>, invia <b>/newbot</b> e scegli un nome: ti dà un codice.</li>
+            <li><b>Codice e password.</b> Incolla il codice qui sotto e scegli una password per cifrare i backup.</li>
+            <li><b>Avvia il bot.</b> Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</li>
+          </ol>
+          <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Codice del bot">
+          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password" aria-label="Password dei backup">
+          <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password" aria-label="Ripeti la password">
           <p class="tgx warn">Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.</p>
           <div class="tgb"><a class="tgbtn sec" id="tgOpen" hidden target="_blank" rel="noopener">Apri il bot</a><button class="tgbtn" id="tgLink">Collega</button></div>
           <p class="tgx" id="tgMsg"></p>
@@ -1165,8 +1310,13 @@ try{uiApply(uiLoad())}catch(e){}
       </div>
     </div>
     <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive. Su Telegram le copie sono cifrate.</p>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setArchive">Gestione archivio</h3>
+<section class="sheet subp" id="pArchive" aria-labelledby="pArchiveT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pArchiveT">Archivio</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt" id="setArchive">Spazio</h3>
     <div class="grp" role="group" aria-labelledby="setArchive">
       <dl class="setStats">
         <div><dt>Totale stimato</dt><dd id="vSpace">–</dd></div>
@@ -1179,22 +1329,40 @@ try{uiApply(uiLoad())}catch(e){}
           <div><dt><i class="setStorageDot other" aria-hidden="true"></i>App e altri dati (stima)</dt><dd id="vOther">–</dd></div>
         </dl>
       </div>
-      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn">I contenuti comprendono file, note e cestino (30 giorni). La differenza stimata include cache, anteprime e altri dati locali, non solo il peso dell’app.</p>
+    <h3 class="cgt" id="setArchiveTools">Gestione</h3>
+    <div class="grp" role="group" aria-labelledby="setArchiveTools">
+      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <p class="fn">Controlli e Cassaforte compaiono quando li attivi in Strumenti.</p>
+  </div>
+</section>
 
-    <h3 class="cgt" id="setTools">Ricerca e condivisione</h3>
+<section class="sheet subp" id="pTools" aria-labelledby="pToolsT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" id="featureDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pToolsT">Strumenti</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <p class="fn setLead">Attiva solo ciò che usi. Le opzioni di uno strumento compaiono sotto, quando è acceso.</p>
+    <h3 class="cgt" id="setTools">Ricerca nel testo</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
       <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
     </div>
-    <div class="grp" id="setOptionalTools" role="group" aria-labelledby="setTools">
-      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b></span><i data-i="chev" class="chev"></i></button>
+    <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
+    <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
+    <div id="featuresList"></div>
+    <div id="setOptionalTools" hidden>
+      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Apri le proposte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
+  </div>
+</section>
 
+<section class="sheet subp" id="pInfo" aria-labelledby="pInfoT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pInfoT">Info e accessibilità</h2><div class="side r"></div></div>
+  <div class="sh-b setBody" id="pInfoBody">
+    <div id="infoControls"></div>
     <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer"></p>
   </div>
@@ -1205,7 +1373,7 @@ try{uiApply(uiLoad())}catch(e){}
   <nav class="cTabs" id="cTabs" aria-label="Categorie di personalizzazione">
     <button type="button" data-custom-tab="style" aria-controls="c-style" aria-pressed="true"><i data-i="sliders"></i>Grafica</button>
     <button type="button" data-custom-tab="home" aria-controls="c-home" aria-pressed="false"><i data-i="archive"></i>Contenuti Home</button>
-    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false"><i data-i="img"></i>Foto e testo</button>
+    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false"><i data-i="img"></i>Foto</button>
   </nav>
   <div id="cPreviewDock" class="cPreviewDock">
     <div class="cPreviewHead"><h3>Anteprima riquadri</h3><span>Tocca per cambiare colore</span></div>
@@ -1339,11 +1507,6 @@ try{uiApply(uiLoad())}catch(e){}
     <div class="dlg-b"><button id="pasteRead" class="dlg-no">Incolla</button><button id="pasteSave" class="dlg-ok rok">Salva</button></div>
   </div>
 </dialog>
-<dialog id="featuresDlg" class="toolpanel" aria-labelledby="featTitle">
-  <header><h2 id="featTitle">Funzionalità</h2><button id="featureDone">Fine</button></header>
-  <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
-  <div id="featuresList" class="toolbody"></div>
-</dialog>
 <dialog id="relationsDlg" class="toolpanel" aria-labelledby="relationTitle">
   <header><h2 id="relationTitle">Collegamenti</h2><button id="relationClose">Fine</button></header>
   <div class="toolbody">
@@ -1453,6 +1616,7 @@ try{uiApply(uiLoad())}catch(e){}
 {
 let UI=uiLoad();
 const P={paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#0b0b0d"/><path d="M9 13h6M9 17h4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/>',bell:'<path d="M6.2 16.6V11a5.8 5.8 0 0 1 11.6 0v5.6l1.6 2.1H4.6z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',stack:'<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
+P.info='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
 
@@ -1501,13 +1665,14 @@ function featureButtons(){
     if(['sharing','location'].includes(el.dataset.feature))el.disabled=!UI.home.inbox
   })
 }
-function showFeatures(){
+// Elenco disegnato una volta: le scorciatoie di uno strumento stanno subito sotto il suo interruttore.
+function renderFeatures(){
   $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
-    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
-  featureButtons();$('#featuresDlg').showModal();$('#featuresList').scrollTop=0
+    '<label class="row" data-row="'+key+'"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
+  const after=(key,el)=>{const row=$('#featuresList [data-row="'+key+'"]');if(row){el.classList.add('subopt');row.after(el)}};
+  after('sharing',$('#shareGuide'));after('deadlines',$('#openRecognition'))
 }
-$('#bFeatures').onclick=showFeatures;
-$('#featureDone').onclick=()=>$('#featuresDlg').close();
+renderFeatures();
 $('#featuresList').onchange=e=>{
   const k=e.target.dataset.feature;if(!k)return;
   if(k==='inbox'){UI.home.inbox=e.target.checked;cApply('home.inbox')}
@@ -1822,7 +1987,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=97;
+const VERSION=98;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -1868,13 +2033,34 @@ function dash(preview=false){
   if(!showAll&&!small.length&&!showFolder)return '';
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
+  // Indicatori facoltativi: solo dati reali (quota di elementi, spazio rispetto al limite del browser).
+  const meter=(v,label)=>'<span class="mrow"><span class="meter" aria-hidden="true" style="--v:'+v.toFixed(1)+'%"><i></i></span><span class="mlab">'+label+'</span></span>';
+  const pct=v=>v>0&&v<1?'<1%':Math.round(v)+'%';
+  const share=k=>{if(!UI.meters||!all.length||!['media','file','note'].includes(k))return '';const v=100*counts[k]/all.length;return meter(v,pct(v))};
+  const space=()=>{if(!UI.meters)return '';const q=dashQuota();if(!q)return '';const v=100*q.usage/q.quota;return meter(v,pct(v)+' del limite')};
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub,icon]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+share(k)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+space()+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
+}
+
+// Stima dello spazio per l'indicatore: letta in background, al massimo una volta al minuto.
+let DASHQ=null,dashQuotaAt=0;
+function dashQuota(){
+  if(Date.now()-dashQuotaAt>6e4){
+    dashQuotaAt=Date.now();
+    archiveStorageEstimate().then(({usage,quota})=>{
+      const next=usage!==null&&quota>0?{usage,quota}:null,changed=JSON.stringify(next)!==JSON.stringify(DASHQ);
+      DASHQ=next;
+      if(!changed||!UI.meters)return;
+      if(filter==='all'&&!CAL&&!TRASH&&!ARCH)render();
+      if($('#custom').classList.contains('on'))$('#cPrev').innerHTML=cPrev()
+    })
+  }
+  return DASHQ
 }
 const pad2=n=>n<10?'0'+n:String(n);
 let ARCH=false,TRASH=false,CAL=false,CALM=null,CALD=0;
@@ -3542,7 +3728,7 @@ document.addEventListener('visibilitychange',refreshDue);
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
-function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom()}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
+function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')?'hidden':''}
 function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
@@ -4096,7 +4282,7 @@ async function settingsStorage(){
     $('#vStorageBar').hidden=false
   }
 }
-$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage()});
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage();setSummary()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
@@ -4829,7 +5015,7 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+';--fink:'+fogTone(v[4])[0]+';--fmix:'+fogTone(v[4])[1]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -4974,14 +5160,30 @@ const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal'
 let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
-  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']],
-  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato']],
+  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
+  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato'],['fog','Nebbia']],
+  fogShape:[['auto','Automatica'],['core','Nucleo scuro'],['light','Luce interna'],['diag','Diagonale'],['bar','Barra luminosa']],
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
+// Temi pronti: cambiano insieme bagliore, numeri e colori; si possono annullare dal messaggio.
+const CUSTOM_THEMES=[
+  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'}}],
+  ['minimal','Minimal',{glowStyle:'edge',edgeWidth:'ultra',num:'sys',numScan:false,meters:false,glowIntensity:70,glowMotion:'slow',c:{all:'silver',media:'silver',file:'silver',note:'silver',rem:'silver',folder:'silver'}}],
+  ['neon','Neon',{glowStyle:'original',num:'jer',numScan:true,meters:false,glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
+  ['pastel','Pastello',{glowStyle:'fog',fogShape:'core',num:'round',numScan:false,meters:false,glowIntensity:85,glowMotion:'slow',c:{all:'lavender',media:'pink',file:'sand',note:'rame',rem:'sky',folder:'sage'}}]
+];
+function cThemeH(){return '<div class="cThemes" role="group" aria-label="Temi">'+CUSTOM_THEMES.map(([id,name,t])=>{const g=['all','media','file'].map(k=>PAL[t.c[k]][4]);return '<button type="button" data-theme="'+id+'"><i class="cThemeSw" style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"></i>'+name+'</button>'}).join('')+'</div>'}
+function cTheme(id){
+  const th=CUSTOM_THEMES.find(([k])=>k===id);if(!th)return;
+  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=th[2];
+  Object.assign(UI,rest);UI.c={...UI.c,...c};cApply();cRender();
+  toast('Tema '+th[1]+' applicato',()=>{UI=prev;cApply();cRender()})
+}
+let cOrdering=false;
 let cTab='style';
 const CUSTOM_TABS=['style','home','app'];
 const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
@@ -5020,32 +5222,32 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Indicatori con dati reali')+'</div><p class="fn">Gli indicatori mostrano la quota di elementi di Foto, File e Note e lo spazio occupato rispetto al limite del browser.</p>');
   const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
-    +control('glowStyle','Tipo di bagliore')+control('edgeWidth','Spessore del contorno')
+    +control('glowStyle','Tipo di bagliore')+control('fogShape','Forma della nebbia')+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
-    +control('glowMotion','Movimento del bagliore')+swInl('rm','Riduci tutti i movimenti dell’app')+'</div>');
+    +control('glowMotion','Movimento del bagliore')+'</div><p class="fn">Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
-  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Trascina Foto, File e Note per riordinarli.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
+  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
     +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
     +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
-  const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni, trascinale per ordinarle e scegli quanti elementi mostrare.</p><div class="cgrp">'
+  const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni e scegli quanti elementi mostrare.</p><div class="cgrp">'
     +UI.home.order.map((k,n,a)=>{
       const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Raccolta non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  const reading=cGroup('Testo e interfaccia','<div class="cgrp">'+control('text','Dimensione del testo')+control('blur','Sfocatura ai bordi')+'</div>');
-  b.innerHTML=page('style',layout+glow+colors)
-    +page('home',sections+cards+quickControls())
-    +page('app',photos+reading)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
-  $('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
+  b.innerHTML=page('style',cGroup('Temi',cThemeH())+layout+glow+colors)
+    +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
+    +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
+  b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
 }
 function cGlowSync(){
   const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle!=='edge';
+  const fog=$('#row-fogShape');if(fog)fog.hidden=UI.glowStyle!=='fog';
   for(const id of ['#cGlowIntensity','#row-glowMotion']){const el=$(id);if(el)el.hidden=UI.glowStyle==='none'}
 }
 function cHomeSync(){
@@ -5075,9 +5277,10 @@ function cApply(k,save=true){
   if(['inbox','loose'].includes(filter)&&!UI.home[filter]){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
   uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
-function openCustom(){$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
-function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert)$('#bCustom').focus({preventScroll:true})}
-$('#bCustom').addEventListener('click',openCustom);
+let customOpener=null;
+function openCustom(tab,opener){if(CUSTOM_TABS.includes(tab))cTab=tab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
+function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
+$('#bCustom').addEventListener('click',e=>openCustom('style',e.currentTarget));
 $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
   const sec=e.target.closest('[data-sec]');
@@ -5085,9 +5288,9 @@ $('#cBody').addEventListener('click',e=>{
   const sw=e.target.closest('.sws button');
   if(sw){UI.c[cSel]=sw.dataset.v;cSelSync();cDots();cApply('c.'+cSel);return}
   const bt=e.target.closest('.seg button');
-  if(bt){const k=bt.parentElement.dataset.k;let v=bt.dataset.v;if(k==='cols'||k==='text')v=+v;else if(k==='sq')v=v==='true';uiSet(k,v);
-    bt.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===bt);x.setAttribute('aria-pressed',String(x===bt))});
-    cApply(k);return}
+  if(bt){segPick(bt);return}
+  const th=e.target.closest('[data-theme]');if(th){cTheme(th.dataset.theme);return}
+  if(e.target.closest('#cOrder')){finishOrder(false);cOrdering=!cOrdering;cRender();$('#cOrder').focus({preventScroll:true});return}
   if(e.target.closest('#cReset')){ask({title:'Ripristina',n:null,sub:'colori e opzioni tornano come all\'inizio',ok:'Ripristina'}).then(ok=>{if(!ok)return;UI=JSON.parse(JSON.stringify(UI0));cSel='all';cApply();cRender()});return}
 });
 // La luminosità segue il dito senza ricostruire i riquadri o riavviare il glow.
@@ -5101,6 +5304,20 @@ function cGlowInput(e){
 }
 $('#cBody').addEventListener('input',cGlowInput);
 $('#cBody').addEventListener('change',cGlowInput);
+
+function segPick(bt){
+  const k=bt.parentElement.dataset.k;let v=bt.dataset.v;if(k==='cols'||k==='text')v=+v;else if(k==='sq')v=v==='true';uiSet(k,v);
+  bt.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===bt);x.setAttribute('aria-pressed',String(x===bt))});
+  cApply(k)
+}
+// Info e accessibilità: preferenze valide per tutta l'app.
+function infoRender(){
+  const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
+  $('#infoControls').innerHTML=cGroup('Accessibilità','<div class="cgrp">'+swInl('rm','Riduci tutti i movimenti dell’app')+control('text','Dimensione del testo')+control('blur','Sfocatura ai bordi')+'</div>');
+  $('#vVer').textContent='Archivio · versione '+VERSION
+}
+$('#pInfoBody').addEventListener('click',e=>{const bt=e.target.closest('.seg button');if(bt)segPick(bt)});
+$('#pInfoBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.type!=='checkbox')return;uiSet(k,e.target.checked);cApply(k)});
 // La posizione di anteprima non cambia le preferenze fino al rilascio.
 const orderBody=$('#cBody');
 let dragOrder=null;
@@ -5196,6 +5413,69 @@ orderBody.addEventListener('keydown',e=>{
   if(Number.isInteger(to)){e.preventDefault();saveOrder(handle,to,true)}
 });
 $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.type!=='checkbox')return;uiSet(k,e.target.checked);cApply(k)});
+/* ---------- Impostazioni: prima schermata, riquadri di stato e sottopagine ---------- */
+// Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
+let subOpener=null;
+function openSub(id,opener){
+  closeSubs(false);
+  const el=$('#'+id);subOpener=opener||null;
+  $('#settings').inert=true;el.inert=false;el.classList.add('on');el.querySelector('.sh-b').scrollTop=0;
+  el.querySelector('.subBack').focus({preventScroll:true})
+}
+function closeSub(el,focus=true){
+  if(!el||!el.classList.contains('on'))return;
+  el.classList.remove('on');el.inert=true;
+  if($('#settings').classList.contains('on')){$('#settings').inert=false;setSummary()}
+  if(focus&&subOpener&&!$('#settings').inert)subOpener.focus({preventScroll:true});
+  subOpener=null
+}
+function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
+document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
+
+// Colori dei riquadri di stato: stessa resa dei riquadri della Home, Nebbia compresa.
+function setWidgetColor(el,id){
+  const v=PAL[id],t=fogTone(v[4]);
+  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fmix',t[1]]].forEach(([k,x])=>el.style.setProperty(k,x))
+}
+const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
+let setSpaceRun=0;
+async function setSpace(){
+  const run=++setSpaceRun,total=archiveContentBytes(),size=storageSize(total),cut=size.lastIndexOf(' ');
+  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):'';
+  $('#wSpaceState').textContent='Contenuti dell’archivio';$('#wSpaceM').hidden=true;
+  const {usage,quota}=await archiveStorageEstimate();
+  if(run!==setSpaceRun||usage===null||!(quota>0))return;
+  const v=100*usage/quota;
+  $('#wSpaceM').style.setProperty('--v',v.toFixed(1)+'%');$('#wSpaceM').hidden=false;
+  $('#wSpaceState').textContent=(v>0&&v<1?'<1%':Math.round(v)+'%')+' del limite del browser'
+}
+function setSummary(){
+  const a=backupAge(),warn=a===null||a>=7;
+  setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
+  $('#wBackupN').textContent=a===null?'–':String(a);
+  $('#wBackupU').textContent=a===null?'mai fatto':a===0?'oggi':a===1?'giorno fa':'giorni fa';
+  $('#wBackupM').style.setProperty('--v',(a===null?100:Math.min(100,a/30*100)).toFixed(1)+'%');
+  $('#wBackupState').textContent=BK?'Copia pronta da salvare':warn?'Da rifare · tocca':'Aggiornato';
+  setSpace();
+  $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
+  const sections=UI.home.order.filter(k=>UI.home[k]).length;
+  $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
+  $('#sBackup').textContent='Telegram: '+$('#tgS').textContent.toLowerCase();
+  const trash=[...items.values()].filter(inTrash).length;
+  $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
+  const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
+  $('#sTools').textContent=on+(on===1?' attivo':' attivi')+' su '+(keys.length+1);
+  $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
+}
+$('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
+$('#bBackupSet').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
+$('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
+$('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
+$('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
+$('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
+$('#wSpace').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
+// Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
+$('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});
 
 /* ---------- indietro con lo swipe verso destra ---------- */
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
@@ -5206,6 +5486,7 @@ function backTarget(){
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
+  {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;
@@ -5629,6 +5910,7 @@ document.addEventListener('keydown',e=>{
   if(!vw.hidden)return closeViewer();
   if(!$('#note').hidden)return closeNote();
   if(!$('#search').hidden)return closeSearch();
+  {const sp=document.querySelector('.subp.on');if(sp)return closeSub(sp)}
   if($('#custom').classList.contains('on'))return closeCustom();
   if($('#settings').classList.contains('on'))return closeSheet($('#settings'));
   if(SEL.on)endSel()

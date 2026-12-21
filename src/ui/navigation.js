@@ -7,6 +7,7 @@ function backTarget(){
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
+  {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;

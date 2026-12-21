@@ -57,6 +57,13 @@ for(const legacy of ['nebula','wave','edge']){
   assert.equal(load({...ui,numScan:false}).numScan,false);
 }
 assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
+// Nebbia e indicatori: valori validi, ripiego sicuro e attributo per i fogli di stile.
+ui=load({});assert.equal(ui.fogShape,'auto');assert.equal(ui.meters,false);
+ui=load({glowStyle:'fog',fogShape:'bar',meters:true});ctx.uiApply(ui);
+assert.equal(documentElement.dataset.glowStyle,'fog');assert.equal(documentElement.dataset.fogShape,'bar');assert.equal(ui.meters,true);
+assert.equal(load({fogShape:'spiral',meters:'yes'}).fogShape,'auto');assert.equal(load({meters:'yes'}).meters,false);
+assert.equal(ctx.fogTone('#ffd84a').join(),'#141414,92%');assert.equal(ctx.fogTone('#5b8cff').join(),'#fff,62%');
+assert.equal(props['--note-fink'],'#fff');
 assert.equal(load({numScan:'true'}).numScan,false);
 ctx.uiApply(load({glowStyle:'edge',numScan:true,glowIntensity:0}));
 assert(classes.has('g-off')&&classes.has('num-scan'));
@@ -88,6 +95,15 @@ assert(markup.includes('d-file d-cat'));assert(markup.includes('data-act="backup
 assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
 assert(markup.includes('02</span>'));assert(markup.includes('--ph:-2.00s'));
 assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
+assert(!markup.includes('class="meter"'));
+// Indicatori: quota reale di Foto, File e Note; lo spazio compare solo con una stima valida.
+ctx.UI.meters=true;let quota=null,renders=0;Object.assign(ctx,{CAL:false,TRASH:false,ARCH:false,render:()=>renders++,$:()=>({classList:{contains:()=>false}}),archiveStorageEstimate:()=>({then:f=>{quota=f}})});
+markup=ctx.dash();
+assert.equal((markup.match(/class="meter"/g)||[]).length,3);
+assert(markup.includes('--v:71.4%')&&markup.includes('>71%</span>')&&markup.includes('>14%</span>'));
+quota({usage:50,quota:1000});assert.equal(renders,1);
+markup=ctx.dash();assert.equal((markup.match(/class="meter"/g)||[]).length,4);assert(markup.includes('5% del limite'));
+ctx.UI.meters=false;
 markup=ctx.dash(true);
 assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
@@ -177,6 +193,15 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
+        # Nebbia: forma automatica per sezione (Foto = Luce interna) e forme scelte a mano.
+        choose('glowStyle', 'fog')
+        assert page.locator('#row-fogShape').is_visible()
+        assert css('animationName') == 'fog-orbit'
+        choose('fogShape', 'bar')
+        assert css('animationName') == 'fog-bar'
+        choose('fogShape', 'auto')
+        choose('glowStyle', 'edge')
+        assert page.locator('#row-fogShape').is_hidden()
         assert css('animationPlayState') == 'running'
         scan = page.locator('[data-k="numScan"]')
         number = preview.locator('.num')
@@ -227,11 +252,18 @@ def check_browser():
         }""")
         assert page.locator('#glowIntensityValue').inner_text() == '37%'
         assert css('animationPlayState') == 'running'
-        reduced = page.locator('[data-k="rm"]')
-        reduced.check()
+        # Riduci movimenti sta in Info e accessibilità e vale anche per l'anteprima.
+        def reduce_motion(on):
+            click(page, '#cBack')
+            click(page, '#bInfoSet')
+            box = page.locator('#pInfo [data-k="rm"]')
+            box.check() if on else box.uncheck()
+            click(page, '#pInfo .subBack')
+            click(page, '#bCustom')
+        reduce_motion(True)
         assert css('animationPlayState') == 'paused'
         assert number.evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
-        reduced.uncheck()
+        reduce_motion(False)
         open_custom_panel(page, 'cards')
         assert page.locator('#cPrev').is_hidden()
         assert page.locator('[data-k="home.cards"]').count() == 1

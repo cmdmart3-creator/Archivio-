@@ -7,6 +7,7 @@ document.addEventListener('keydown',e=>{
   if(!vw.hidden)return closeViewer();
   if(!$('#note').hidden)return closeNote();
   if(!$('#search').hidden)return closeSearch();
+  {const sp=document.querySelector('.subp.on');if(sp)return closeSub(sp)}
   if($('#custom').classList.contains('on'))return closeCustom();
   if($('#settings').classList.contains('on'))return closeSheet($('#settings'));
   if(SEL.on)endSel()

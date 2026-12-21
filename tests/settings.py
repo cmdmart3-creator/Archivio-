@@ -6,31 +6,35 @@ from html.parser import HTMLParser
 
 
 def check_markup():
+    # Ogni controllo resta nella pagina giusta: prima schermata o sottopagina.
     class Settings(HTMLParser):
         def __init__(self):
             super().__init__()
             self.ids = {}
-            self.heading = None
+            self.page = None
         def handle_starttag(self, tag, attrs):
             a = dict(attrs)
-            if tag == "h3":
-                self.heading = a.get("id")
+            if tag == "section":
+                self.page = a.get("id")
             if "id" in a:
                 assert a["id"] not in self.ids
-                self.ids[a["id"]] = (tag, self.heading, a)
+                self.ids[a["id"]] = (tag, self.page, a)
     root = Path(__file__).resolve().parents[1]
     parser = Settings()
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
-    groups = {
-        "setAppearance": ["bCustom", "bFeatures"],
-        "setBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "setArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openVault", "bTrash", "vTrash"],
-        "setTools": ["ocrT", "vOcr", "openRecognition", "shareGuide"],
+    pages = {
+        "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bBackupSet", "bArchiveSet", "bFeatures", "bInfoSet"],
+        "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
+        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openVault", "bTrash", "vTrash"],
+        "pTools": ["ocrT", "vOcr", "openRecognition", "shareGuide", "featuresList", "featureDone"],
+        "pInfo": ["infoControls", "vVer"],
     }
-    for heading, names in groups.items():
+    for page, names in pages.items():
         for name in names:
-            assert ids[name][1] == heading, (name, heading)
+            assert ids[name][1] == page, (name, page)
+    for sub in ["pBackup", "pArchive", "pTools", "pInfo"]:
+        assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
     for button in ["openHealth", "openVault", "openRecognition", "shareGuide"]:
         assert "hidden" in ids[button][2]
     assert ids["ocrT"][2]["type"] == "checkbox"
@@ -46,52 +50,104 @@ def check_settings(page):
     ready(page)
     click(page, '#bSet')
     page.wait_for_selector('#settings.on')
-    assert page.locator('#settings .cgt').all_text_contents() == [
-        'Aspetto e funzionalità', 'Backup e ripristino',
-        'Gestione archivio', 'Ricerca e condivisione']
-    assert page.locator('#setOptionalTools').is_hidden()
+    assert page.locator('#settings .cgt').all_text_contents() == ['Categorie']
+    assert page.locator('#wBackupU').inner_text() == 'mai fatto'
+    assert page.locator('#wBackupState').inner_text() == 'Da rifare · tocca'
+    assert page.locator('#sTools').inner_text().endswith('su 18')
     assert page.locator('#vCount').inner_text() == '0'
     assert page.locator('#vLast').inner_text() == 'Mai'
     assert page.locator('#bExport').inner_text() == 'Crea backup'
-    assert page.locator('#ocrT').is_visible()
+
+    # Il riquadro Backup apre la sua pagina; Indietro riporta alla voce di partenza.
+    click(page, '#wBackup')
+    page.wait_for_selector('#pBackup.on')
+    assert page.locator('#settings').evaluate('el=>el.inert')
+    assert page.locator('#bExport').is_visible()
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#pBackup:not(.on)')
+    assert page.locator('#settings.on').count() == 1
+    assert page.evaluate("document.activeElement.id") == 'wBackup'
 
     page.click('#bCustom')
     page.wait_for_selector('#custom.on')
+    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)')
+    page.click('#bHomeSet')
+    page.wait_for_selector('#custom.on')
+    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Contenuti Home'
+    click(page, '#cBack')
+    page.wait_for_selector('#custom:not(.on)')
+
     page.click('#bFeatures')
+    page.wait_for_selector('#pTools.on')
+    assert page.locator('#ocrT').is_visible()
     for key in ['inbox', 'sharing', 'recognition', 'storage', 'vault']:
         page.locator('#feature-' + key).check()
-    click(page, '#featureDone')
-    for selector in ['#openHealth', '#openVault', '#openRecognition', '#shareGuide']:
+    for selector in ['#openRecognition', '#shareGuide']:
         assert page.locator(selector).is_visible()
+    click(page, '#featureDone')
+    page.wait_for_selector('#pTools:not(.on)')
+    assert page.locator('#sTools').inner_text() == ('6' if page.locator('#ocrT').is_checked() else '5') + ' attivi su 18'
+    page.click('#bArchiveSet')
+    page.wait_for_selector('#pArchive.on')
+    for selector in ['#openHealth', '#openVault']:
+        assert page.locator(selector).is_visible()
+    click(page, '#pArchive .subBack')
 
-    for width, height in [(320, 650), (390, 844), (430, 932), (650, 320)]:
-        page.set_viewport_size(dict(width=width, height=height))
-        for zoom in [1, 1.2]:
-            page.evaluate("z=>document.documentElement.style.setProperty('--tz',z)", zoom)
-            page.wait_for_timeout(450)
-            assert page.evaluate("""()=>{
-                const body=document.querySelector('#settings .setBody');
-                const bounds=body.getBoundingClientRect();
-                const visible=[...body.querySelectorAll('.grp,.row,.setStats,.setInfo')].filter(el=>el.getClientRects().length);
-                return body.scrollWidth<=body.clientWidth+1&&visible.every(el=>{
-                    const r=el.getBoundingClientRect();
-                    return r.left>=bounds.left-1&&r.right<=bounds.right+1&&el.scrollWidth<=el.clientWidth+1;
-                })
-            }"""), (width, height, zoom)
-            page.evaluate("document.querySelector('#settings .setBody').scrollTop=1e6")
+    # Tutte le pagine restano dentro lo schermo, anche con il testo ingrandito.
+    for sheet, opener in [('#settings', None), ('#pBackup', '#bBackupSet'), ('#pArchive', '#bArchiveSet'),
+                          ('#pTools', '#bFeatures'), ('#pInfo', '#bInfoSet')]:
+        if opener:
+            page.set_viewport_size(dict(width=390, height=844))
+            click(page, opener)
+            page.wait_for_selector(sheet + '.on')
+        for width, height in [(320, 650), (390, 844), (430, 932), (650, 320)]:
+            page.set_viewport_size(dict(width=width, height=height))
+            for zoom in [1, 1.2]:
+                page.evaluate("z=>document.documentElement.style.setProperty('--tz',z)", zoom)
+                page.wait_for_timeout(450)
+                assert page.evaluate("""s=>{
+                    const body=document.querySelector(s+' .setBody');
+                    const bounds=body.getBoundingClientRect();
+                    const visible=[...body.querySelectorAll('.grp,.row,.setStats,.setInfo,.setW,.setCta')].filter(el=>el.getClientRects().length);
+                    return body.scrollWidth<=body.clientWidth+1&&visible.every(el=>{
+                        const r=el.getBoundingClientRect();
+                        return r.left>=bounds.left-1&&r.right<=bounds.right+1&&el.scrollWidth<=el.clientWidth+1;
+                    })
+                }""", sheet), (sheet, width, height, zoom)
+        if sheet == '#pInfo':
+            page.evaluate("document.querySelector('#pInfo .setBody').scrollTop=1e6")
             assert page.locator('#vVer').evaluate("""el=>el.getBoundingClientRect().bottom<=
-                document.querySelector('#settings .setBody').getBoundingClientRect().bottom+1""")
+                document.querySelector('#pInfo .setBody').getBoundingClientRect().bottom+1""")
+            assert page.locator('#vVer').inner_text().startswith('Archivio · versione')
+        if opener:
+            click(page, sheet + ' .subBack')
+            page.wait_for_selector(sheet + ':not(.on)')
     page.set_viewport_size(dict(width=390, height=844))
     page.evaluate("document.documentElement.style.setProperty('--tz',1);document.querySelector('#settings .setBody').scrollTop=0")
     page.wait_for_timeout(450)
     if os.getenv('SETTINGS_SCREENSHOT'):
         page.screenshot(path=os.environ['SETTINGS_SCREENSHOT'])
+
+    # Info e accessibilità: il testo ingrandito vale per tutta l'app.
+    click(page, '#bInfoSet')
+    click(page, '#pInfo .seg[data-k="text"] [data-v="1.2"]')
+    assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tz').trim()") == '1.2'
+    click(page, '#pInfo .seg[data-k="text"] [data-v="1"]')
+    click(page, '#pInfo .subBack')
+
+    click(page, '#bBackupSet')
     page.click('#bTg')
     assert page.locator('#tgP').is_visible()
     page.click('#bTg')
     assert page.locator('#tgP').is_hidden()
+    click(page, '#pBackup .subBack')
+    # Chiudere le Impostazioni chiude anche una sottopagina aperta.
+    click(page, '#bArchiveSet')
+    page.evaluate("closeSheet(document.querySelector('#settings'))")
+    page.wait_for_selector('#pArchive:not(.on)')
+    assert page.locator('#settings').evaluate('el=>!el.classList.contains("on")')
     assert not errors, errors
 
 
@@ -129,13 +185,16 @@ def check_archive_space(page):
     assert page.locator('#vCount').inner_text()=='2'
     assert page.locator('#vStorageBar').is_visible()
     assert abs(page.locator('#vStorageFill').evaluate('el=>parseFloat(el.style.width)')-55/127*100)<0.01
+    assert page.locator('#wSpaceN').inner_text()=='55' and page.locator('#wSpaceU').inner_text()=='KB'
     click(page, '#bFeatures')
     click(page, '#feature-storage')
     click(page, '#featureDone')
+    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')
     click(page, '#healthClose')
+    click(page, '#pArchive .subBack')
     click(page, '#setDone')
     # Una stima mancante o minore del peso dei file non deve diventare zero.
     for usage, label in [(None, '–'), (100, '100 B')]:

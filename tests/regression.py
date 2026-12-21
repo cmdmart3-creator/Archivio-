@@ -376,6 +376,9 @@ def check_reorder(page):
         return page.locator(f'[data-order="{group}"]').evaluate_all('els=>els.map(e=>e.dataset.key)')
 
     open_custom_panel(page, 'sections')
+    # Le maniglie compaiono solo in modalità Riordina.
+    assert page.locator('[data-key="inbox"]').is_hidden()
+    click(page, '#cOrder')
     home = order('home')
     gesture('[data-key="inbox"]', -104, cancel=True)
     assert order('home') == home
@@ -412,6 +415,7 @@ def check_collection(page):
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
+    click(page, '#cOrder')
     page.locator('[data-key="inbox"]').press('ArrowUp')
     page.reload()
     ready(page)

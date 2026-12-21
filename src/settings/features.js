@@ -42,13 +42,14 @@ function featureButtons(){
     if(['sharing','location'].includes(el.dataset.feature))el.disabled=!UI.home.inbox
   })
 }
-function showFeatures(){
+// Elenco disegnato una volta: le scorciatoie di uno strumento stanno subito sotto il suo interruttore.
+function renderFeatures(){
   $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
-    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
-  featureButtons();$('#featuresDlg').showModal();$('#featuresList').scrollTop=0
+    '<label class="row" data-row="'+key+'"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
+  const after=(key,el)=>{const row=$('#featuresList [data-row="'+key+'"]');if(row){el.classList.add('subopt');row.after(el)}};
+  after('sharing',$('#shareGuide'));after('deadlines',$('#openRecognition'))
 }
-$('#bFeatures').onclick=showFeatures;
-$('#featureDone').onclick=()=>$('#featuresDlg').close();
+renderFeatures();
 $('#featuresList').onchange=e=>{
   const k=e.target.dataset.feature;if(!k)return;
   if(k==='inbox'){UI.home.inbox=e.target.checked;cApply('home.inbox')}

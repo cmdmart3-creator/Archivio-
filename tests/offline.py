@@ -48,6 +48,7 @@ def check_offline(browser, url):
     page.click('#nDone')
     page.wait_for_selector('#note', state='hidden')
     page.click('#bSet')
+    page.click('#bBackupSet')
     page.click('#bExport')
     page.wait_for_selector('#bExport.ready')
     with page.expect_download() as downloaded:
@@ -56,9 +57,11 @@ def check_offline(browser, url):
     with zipfile.ZipFile(path) as z:
         assert not z.testzip()
     backup = dict(name='offline.zip', mimeType='application/zip', buffer=path.read_bytes())
+    page.click('#pBackup .subBack')
     page.click('#bFeatures')
     page.check('#feature-integrity')
     page.click('#featureDone')
+    page.click('#bArchiveSet')
     page.click('#openHealth')
     page.set_input_files('#healthZip', backup)
     page.wait_for_selector('#backupReport:has-text("Backup verificato")')

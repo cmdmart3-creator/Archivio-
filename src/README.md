@@ -15,7 +15,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
 | calendar | Scadenze suggerite, calendario, ricorrenze ed esportazione | reminders, notes |
 | media | Importazione, visore, gesti, PDF, EXIF e OCR | media, pdf |
-| settings | Preferenze iniziali, funzionalità opzionali, personalizzazione e riordino | features, regression |
+| settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance |
 | ui | Stili condivisi, animazioni, angoli, navigazione e tastiera | regression |
 | backup | Esportazione ZIP, Telegram e ripristino | backup, offline, regression |
 | health | Duplicati, spazio e integrità | health |
