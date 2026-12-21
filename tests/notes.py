@@ -10,6 +10,8 @@ def check_rich(page):
     page.reload()
     ready(page)
     click(page, '#bNote')
+    # La barra di lettura (Modifica) compare solo leggendo.
+    assert page.locator('.nbar').is_hidden()
     page.fill('#nbody', 'Pranzo\nPane')
     page.click('[data-action="task"]')
     assert page.input_value('#nbody') == 'Pranzo\n- [ ] Pane'
@@ -21,6 +23,7 @@ def check_rich(page):
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')
     click(page, '#list [data-note]')
+    assert page.locator('.nbar').is_visible()
     assert page.inner_text('#nview strong') == 'Frutta'
     assert page.inner_text('#nview mark') == 'tè'
     assert page.locator('#nview td').count() == 2
