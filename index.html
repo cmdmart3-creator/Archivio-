@@ -599,12 +599,13 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #pdfTools .dlg-b{position:sticky;bottom:-20px;background:#151517;padding:10px 0 16px}
 #pdfTools .dlg-b button{font-size:15px;height:50px}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
-.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
-.vtitle{display:block;max-width:100%;margin:0 auto;padding:2px 8px;border-radius:10px;text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px 20px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.vtitle{display:block;max-width:calc(100% + 8px);margin:0 0 0 -8px;padding:2px 8px;border-radius:10px;text-align:left;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
 .vtitle:active{background:rgba(255,255,255,.12)}
-.vrename{display:block;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:center;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
-.vtw{min-width:0}.vsp{width:46px}
-.vinfo{text-align:center;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrename{display:block;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:left;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+.vtw{min-width:0}
+.vrename{margin-left:-10px;width:calc(100% + 10px)}
+.vinfo{text-align:left;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .vbody.doc{justify-content:flex-start;padding:0}
@@ -645,7 +646,7 @@ body.selecting #mainbar{display:none}
 .viewer.bare .vpage{bottom:calc(var(--sab) + 18px)}
 /* orizzontale: il visore usa tutto lo schermo, i comandi restano sopra e rispettano la tacca */
 @media (orientation:landscape) and (max-height:560px){
-  .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left))}
   .vbot{bottom:calc(var(--sab) + 8px)}
   .dockmenu{bottom:calc(var(--sab) + 70px)}
   .vpage{bottom:calc(var(--sab) + 72px)}
@@ -1441,7 +1442,7 @@ try{uiApply(uiLoad())}catch(e){}
   </form>
 </dialog>
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
+  <div class="vtop"><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
   <div class="vpage" id="vPage" aria-hidden="true"></div>
