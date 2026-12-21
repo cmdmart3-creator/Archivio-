@@ -1,4 +1,4 @@
-"""Importazione dagli appunti, errori, cartelle, permessi e annullamento."""
+"""Pulsante + con selettore di sistema diretto e incolla da tastiera."""
 import os
 from regression import URL, ready, serve, items, click, sync_playwright
 
@@ -9,36 +9,35 @@ BLOB = """async id=>{
   db.close();return b instanceof Blob&&b.type==='image/png'&&b.size>0
 }"""
 
-MOCK = """()=>{
-  // Ogni immagine ha un colore diverso: i file identici attivano la richiesta sui duplicati, sempre attiva.
-  let shade=0;
-  window.makePhoto=async()=>{
-    const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
-    const ctx=canvas.getContext('2d');ctx.fillStyle='rgb('+(Date.now()%256)+','+(++shade)+','+((Date.now()>>8)%256)+')';ctx.fillRect(0,0,2,2);
-    return await (await fetch(canvas.toDataURL('image/png'))).blob()
-  };
-  window.clipMode='photo';window.clipCalls=0;
-  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{read:async()=>{
-    window.clipCalls++;
-    if(window.clipMode==='denied')throw new DOMException('Negato','NotAllowedError');
-    if(window.clipMode==='empty')return [];
-    if(window.clipMode==='slow')return new Promise(ok=>window.resolveClip=ok);
-    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>new Blob(['Testo incollato'],{type:'text/plain'})}];
-    const clip={types:['text/html','image/png','image/jpeg'],getType:async t=>{
-      if(t!=='image/png')throw Error('Tipo inatteso');return window.makePhoto()
-    }};
-    return window.clipMode==='multiple'?[clip,clip]:[clip]
-  }}})
+# Ogni immagine ha un colore diverso: i file identici attivano la richiesta sui duplicati, sempre attiva.
+PASTE = """async ([photos,text,target])=>{
+  const dt=new DataTransfer();
+  for(let i=0;i<photos;i++){
+    const shade=window.shade=(window.shade||0)+1;
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=2;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='rgb('+(Date.now()%256)+','+shade+','+((Date.now()>>8)%256)+')';ctx.fillRect(0,0,2,2);
+    const blob=await (await fetch(canvas.toDataURL('image/png'))).blob();
+    dt.items.add(new File([blob],'image.png',{type:'image/png'}));
+  }
+  if(text)dt.setData('text/plain',text);
+  document.querySelector(target).dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
 }"""
 
 
-def open_menu(page):
-    page.click('#bAdd')
-    page.wait_for_selector('#importMenu[open]')
+def paste(page, photos=0, text='', target='body'):
+    page.evaluate(PASTE, [photos, text, target])
 
 
-def wait_import(page, count):
-    page.wait_for_selector('#importMenu', state='hidden')
+def picker(page):
+    """Un solo tocco sul + apre il selettore, senza finestre intermedie."""
+    with page.expect_file_chooser() as chooser:
+        page.click('#bAdd')
+    assert page.locator('dialog[open]').count() == 0
+    assert chooser.value.is_multiple()
+    return chooser.value, page.locator('#fin').get_attribute('accept')
+
+
+def wait_items(page, count):
     page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
     for _ in range(50):
         if len(items(page)) == count:
@@ -50,54 +49,44 @@ def wait_import(page, count):
 def check_clipboard(page):
     page.goto(URL)
     ready(page)
-    page.evaluate(MOCK)
-    open_menu(page)
-    assert page.evaluate('window.clipCalls') == 0  # Nessun accesso al solo ingresso nel menu.
-    # Una sola voce per foto e file, più Incolla.
-    assert page.locator('#importAll').is_visible() and not page.locator('#importMedia').is_visible()
-    assert not page.locator('#importDocuments').is_visible()
-    page.click('#importClipboard')
-    wait_import(page, 1)
-    record = items(page)[0]
-    assert record['kind']=='image' and record['type']=='image/png' and record['size']>0
-    assert record['name'].endswith('.png') and not record.get('inbox')
+    assert page.locator('#importMenu').count() == 0
+    # Home: nessun filtro, quindi iOS offre Libreria foto, Fotocamera e File.
+    chooser, accept = picker(page)
+    assert accept is None
+    chooser.set_files([dict(name='nota.txt', mimeType='text/plain', buffer=b'prova')])
+    wait_items(page, 1)
+    # Incolla da tastiera: una foto diventa una foto.
+    paste(page, photos=1)
+    wait_items(page, 2)
+    record = next(i for i in items(page) if i['kind'] == 'image')
+    assert record['type'] == 'image/png' and record['size'] > 0
+    assert record['name'].startswith('Foto-incollata') and record['name'].endswith('.png')
     assert page.evaluate(BLOB, record['id'])
-    # La sezione Foto mostra solo il selettore pertinente e consente l'incolla.
+    # Foto: solo foto e video. Il testo incollato qui diventa una nota, visibile in Note.
     page.locator('[data-f2="media"]').first.click()
     photos_title = page.locator('.ttl2').inner_text()
-    open_menu(page)
-    assert page.locator('#importMedia').is_visible() and not page.locator('#importDocuments').is_visible()
-    page.evaluate("window.clipMode='empty'")
-    page.click('#importClipboard')
-    assert 'appunti sono vuoti' in page.locator('#importStatus').inner_text()
-    page.evaluate("window.clipMode='denied'")
-    page.click('#importClipboard')
-    page.wait_for_function("document.querySelector('#importStatus').textContent.includes('non consentito')")
-    assert page.locator('#importMenu [contenteditable], #importMenu textarea').count() == 0
-    # Il testo incollato da Foto diventa subito una nota, visibile in Note.
-    page.evaluate("window.clipMode='text'")
-    page.click('#importClipboard')
-    page.wait_for_selector('#importMenu', state='hidden')
-    for _ in range(50):
-        if any(i['kind'] == 'note' for i in items(page)):
-            break
-        page.wait_for_timeout(100)
-    note = next(i for i in items(page) if i['kind'] == 'note')
-    assert note['body'] == 'Testo incollato'
-    assert page.locator('.ttl2').inner_text() != photos_title  # Passa alla sezione Note.
-    # Incolla nativo da tastiera: il browser consegna un File mediante l'evento paste.
+    assert picker(page)[1] == 'image/*,video/*'
+    paste(page, text='Testo incollato')
+    wait_items(page, 3)
+    assert next(i for i in items(page) if i['kind'] == 'note')['body'] == 'Testo incollato'
+    assert page.locator('.ttl2').inner_text() != photos_title
+    # File: solo documenti, così iOS apre direttamente l'app File. Una foto incollata si vede in Foto.
     page.click('#bHome')
-    page.locator('[data-f2="media"]').first.click()
-    open_menu(page)
-    page.locator('#importMenu').evaluate("""async menu=>{
-      const dt=new DataTransfer();dt.items.add(new File([await makePhoto()],'foto.png',{type:'image/png'}));
-      menu.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
-    }""")
-    wait_import(page, 3)
+    page.locator('[data-f2="file"]').first.click()
+    accept = picker(page)[1]
+    assert '.pdf' in accept and 'image' not in accept and 'video' not in accept
+    paste(page, photos=1)
+    wait_items(page, 4)
+    assert page.locator('.ttl2').inner_text() == photos_title
+    # In una cartella aperta gli elementi incollati restano nella cartella.
     page.click('#bHome')
     page.locator('[data-f2="folders"]').first.click()
     page.click('#bAdd')
     page.fill('#fIn', 'Foto di prova')
+    # Con un campo attivo l'incolla resta al campo.
+    paste(page, photos=1, target='#fIn')
+    page.wait_for_timeout(150)
+    assert len(items(page)) == 4
     page.click('#fOk')
     page.wait_for_selector('#fdlg', state='hidden')
     # La creazione apre la cartella: se rimaniamo nella lista, aprila.
@@ -105,43 +94,12 @@ def check_clipboard(page):
         page.locator('[data-fopen]').first.click()
     assert page.locator('.ttl2').inner_text() == 'Foto di prova'
     folder = next(f['id'] for f in page.evaluate("JSON.parse(localStorage.getItem('archivio.folders')||'[]')") if f['name'] == 'Foto di prova')
-    page.evaluate("window.clipMode='multiple'")
-    open_menu(page)
-    page.click('#importClipboard')
-    wait_import(page, 5)
-    assert sum(i.get('folderId')==folder for i in items(page)) == 2
-    # La richiesta negata o annullata non va riutilizzata dopo una riapertura.
-    page.evaluate("window.clipMode='slow'")
-    open_menu(page)
-    page.click('#importClipboard')
-    page.wait_for_function('!!window.resolveClip')
-    page.click('#importCancel')
-    open_menu(page)
-    page.evaluate("window.resolveClip([{types:['image/png'],getType:()=>makePhoto()}])")
-    page.wait_for_timeout(150)
-    assert page.locator('#importMenu').is_visible() and len(items(page)) == 5
-    # Senza Clipboard API resta solo un messaggio, nessun campo di testo.
-    page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
-    page.click('#importClipboard')
-    assert 'non consente' in page.locator('#importStatus').inner_text()
-    page.click('#importCancel')
+    assert picker(page)[1] is None
+    paste(page, photos=2)
+    wait_items(page, 6)
     page.reload()
     ready(page)
-    assert sum(i.get('folderId')==folder for i in items(page)) == 2
-    # Si può incollare anche da File; il risultato è visibile in Foto.
-    page.evaluate(MOCK)
-    page.locator('[data-f2="file"]').first.click()
-    open_menu(page)
-    assert not page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
-    page.click('#importClipboard')
-    wait_import(page, 6)
-    assert page.locator('.ttl2').inner_text() == photos_title
-    # I selettori normali continuano a usare gli accept della sezione.
-    open_menu(page)
-    with page.expect_file_chooser() as chooser:
-        page.click('#importMedia')
-    assert page.locator('#fin').get_attribute('accept') == 'image/*,video/*'
-    chooser.value.set_files([])
+    assert sum(i.get('folderId') == folder for i in items(page)) == 2
 
 
 if __name__ == '__main__':

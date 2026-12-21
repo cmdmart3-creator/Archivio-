@@ -13,6 +13,8 @@ html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-b
 #selbar.dock .cb.cb{width:46px}
 /* Nota in lettura: Modifica resta il pulsante principale, dentro la stessa capsula */
 .nbar.dock{left:0;right:0;max-width:min(440px,calc(100% - 28px));padding:5px;margin:0 auto;gap:2px}
+/* solo in lettura: .dock{display:flex} la mostrava anche mentre si scrive */
+.nss:not(.ro)~.nbar.dock{display:none}
 .nbar.dock .cb.cb{width:46px}
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
