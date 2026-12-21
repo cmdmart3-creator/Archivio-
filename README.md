@@ -45,6 +45,8 @@ Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i ve
 - **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
 - **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
 
+Dalla v113 la **Scansione morbida dei numeri** va a tempo con lo stile scelto: in **Neon** segue lo spostamento del bagliore colorato (stessa durata e stesso ritmo), in **Minimal** e **Bordi neon** segue la luce che gira sul contorno, da sinistra a destra mentre passa in alto e al contrario mentre passa in basso. Cambia velocità con il Movimento e si ferma con Fermo, insieme al bagliore.
+
 Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero; nello Stile dei riquadri l’ordine è ora Minimal, Bordi neon, Neon. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
