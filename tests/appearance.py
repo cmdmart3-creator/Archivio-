@@ -96,13 +96,12 @@ assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>')
 assert(markup.includes('02</span>'));assert(markup.includes('--ph:-2.00s'));
 assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
 assert(!markup.includes('class="meter"'));
-// Indicatori: quota reale di Foto, File e Note; lo spazio compare solo con una stima valida.
-ctx.UI.meters=true;let quota=null,renders=0;Object.assign(ctx,{CAL:false,TRASH:false,ARCH:false,render:()=>renders++,$:()=>({classList:{contains:()=>false}}),archiveStorageEstimate:()=>({then:f=>{quota=f}})});
+// Percentuali: quota reale di Foto, File e Note; nessuna percentuale dello spazio.
+ctx.UI.meters=true;
 markup=ctx.dash();
 assert(!markup.includes('class="meter"'));
 assert(markup.includes('>71% del totale</span>')&&markup.includes('>14% del totale</span>')&&!markup.includes('>foto e video</span>'));
-quota({usage:50,quota:1000});assert.equal(renders,1);
-markup=ctx.dash();assert(!markup.includes('class="meter"'));assert(markup.includes(' · 5% del limite</span>'));
+assert(!markup.includes('del limite'));
 ctx.UI.meters=false;
 markup=ctx.dash(true);
 assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
