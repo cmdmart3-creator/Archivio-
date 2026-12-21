@@ -31,11 +31,11 @@ for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),
 context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
 assert.equal(ver.textContent,'Archivio · versione 101');
-// Stile dei riquadri (ex Temi ed ex Tipo di bagliore): tre stili e nessun residuo dei vecchi.
+// Stile dei riquadri (ex Temi ed ex Tipo di bagliore): quattro stili e nessun residuo dei vecchi.
 assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['free','minimal','edge','original']);
 for(const name of ['Minimal','Neon','Bordi neon','Stile dei riquadri'])assert(html.includes(name),name);
 for(const old of ['data-theme=','fogShape','Nebbia','Pastello','AI OS','Contorno sfumato','Tipo di bagliore','Nessuno','>Temi<'])assert(!html.includes(old),old);
-assert(html.includes('data-style="original" aria-pressed="true"'));
+assert(html.includes('data-style="minimal" aria-pressed="true"'));
 // Modalità Riordina.
 assert(html.includes('id="cOrder" aria-pressed="false"'));
 for(const key of ['due','soon','resume','favorites','photos','recent','quick'])assert(html.includes('data-count="'+key+'"'));
@@ -74,7 +74,7 @@ context.lastToast=null;
 for(const style of ['original','free','minimal','edge']){
   context.cStyle(style);
   assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false',style);
-  assert.equal(context.uiGet('glowIntensity'),style==='minimal'?70:100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
+  assert.equal(context.uiGet('glowIntensity'),100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
 }
 // Neon porta la sua palette; Bordi neon e Minimal lasciano i colori dell'utente.
 assert.equal(context.uiGet('c.media'),'fucsia');

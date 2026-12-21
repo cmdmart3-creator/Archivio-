@@ -20,9 +20,9 @@ ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),ctx);
 function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
-assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'original');
+assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'minimal');
 assert.equal(ui.glowIntensity,100);assert.equal(ui.glowMotion,'normal');
-assert.equal(ui.edgeWidth,'ultra');assert.equal(ui.numScan,false);
+assert.equal(ui.edgeWidth,'ultra');assert.equal(ui.numScan,false);assert.equal(ui.num,'outfit');
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.glowIntensity,50);assert.equal(ui.glowMotion,'slow');
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
@@ -38,7 +38,7 @@ assert.equal(documentElement.dataset.glowStyle,'edge');
 assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.55);assert(classes.has('g-off'));assert(!classes.has('g-still'));
 assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
 assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
-assert.equal(load({glowStyle:'unknown'}).glowStyle,'original');
+assert.equal(load({glowStyle:'unknown'}).glowStyle,'minimal');
 assert.equal(load({glowMotion:5}).glowMotion,'normal');
 // Stili dei riquadri e scansione sono indipendenti e resistono alla serializzazione.
 for(const style of ['minimal','edge','original'])for(const scan of [false,true]){
@@ -69,13 +69,13 @@ assert.equal(load({glowStyle:'fog'}).numScan,false);
 ui=load({glowStyle:'none',glowIntensity:80,numScan:true});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'original');assert.equal(ui.glowIntensity,0);assert(classes.has('g-off')&&classes.has('num-scan'));
 assert.equal(load({...ui,glowIntensity:45}).glowIntensity,45);
-// v132: Libero tiene sempre attivo il riflesso nei numeri, senza cambiare la preferenza salvata.
+// v134: Libero tiene sempre attivo il riflesso nei numeri, senza cambiare la preferenza salvata.
 ui=load({glowStyle:'free',numScan:false});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'free');assert.equal(ui.numScan,false);assert(classes.has('num-scan'));
-// v132: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
+// v134: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
 const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='due,soon,cards,quick,loose,resume,favorites,photos,recent';
 assert.equal(load({}).home.order.join(),newOrder);
 assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
-assert.equal(load({home:{rev:132,order:oldOrder}}).home.order.join(),oldOrder.join());
+assert.equal(load({home:{rev:134,order:oldOrder}}).home.order.join(),oldOrder.join());
 const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),mine.join());
 ui=load({glowStyle:'minimal'});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'minimal');assert(!classes.has('g-off'));
 ui=load({});assert.equal('meters' in ui,false);
@@ -416,7 +416,7 @@ def check_browser():
         click(page, '#cReset')
         click(page, '#dlgOk')
         page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")
-        assert page.locator('html').get_attribute('data-glow-style') == 'original'
+        assert page.locator('html').get_attribute('data-glow-style') == 'minimal'
         assert page.locator('#glowIntensity').input_value() == '100'
         assert page.locator('html').get_attribute('data-edge-width') == 'ultra'
         assert not page.locator('[data-k="numScan"]').is_checked()

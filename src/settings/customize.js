@@ -14,7 +14,7 @@ const CUSTOM_OPTIONS={
 // preset. Numeri e scansione restano sempre quelli scelti dall'utente.
 const TILE_STYLES=[
   ['free','Libero',{glowMotion:'slow'}],
-  ['minimal','Minimal',{glowIntensity:70,glowMotion:'slow'}],
+  ['minimal','Minimal',{glowIntensity:100,glowMotion:'normal'}],
   ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}],
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
 ];

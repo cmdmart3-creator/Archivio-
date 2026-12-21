@@ -4,6 +4,7 @@
 .ov{position:fixed;inset:0;z-index:45}
 .ov-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ss{position:absolute;left:8px;right:8px;top:calc(var(--sat) + 8px);max-height:calc(56vh - var(--sat));transition:max-height .3s ease;display:flex;flex-direction:column;background:rgba(44,44,46,.9);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);border-radius:34px;overflow:hidden;padding:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);max-width:704px;margin:0 auto}
+#search .ss:not(.full){max-height:min(56vh - var(--sat),var(--vvh,100vh) - var(--sat) - 16px)}
 .ss.full{max-height:calc(100vh - var(--sat) - var(--sab) - 24px)}
 .sf{display:flex;gap:8px;align-items:center}
 .sf .cb.sm{width:52px;height:52px}
@@ -25,7 +26,7 @@
 #searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
 #searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
-#filterForm{overflow:auto;padding:2px 6px 6px}
+#filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
 .rangeGrid .rmsg{box-sizing:border-box;min-width:0;max-width:100%;height:44px;font-size:16px;padding:0 8px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
@@ -38,7 +39,7 @@
 #clearFilters{color:#d7d7dc}
 #smartAdvanced summary{padding:10px 0;cursor:pointer}
 .rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
-#sres{overflow:auto;margin-top:4px}
+#sres{overflow:auto;min-height:0;overscroll-behavior:contain;margin-top:4px}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
