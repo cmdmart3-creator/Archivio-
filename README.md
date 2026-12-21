@@ -26,7 +26,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (quanto occupa l’app sul dispositivo e, sotto, quanto pesano foto, file e note; dalla v103 non c’è più il quadrante, perché l’unico limite è lo spazio libero del dispositivo). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
-- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi.
+- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Dalla v107 si apre toccando il riquadro **Ultimo backup** (o con **Crea backup ora**): la riga Backup tra le categorie è stata tolta perché ripeteva lo stesso accesso. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
 - **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.
 - **Strumenti** sostituisce la finestra Funzionalità e comprende il Rilevamento del testo. Le scorciatoie di uno strumento (per esempio la guida di Condividi con Archivio) compaiono sotto il suo interruttore.
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.

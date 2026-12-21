@@ -1258,7 +1258,7 @@ try{uiApply(uiLoad())}catch(e){}
   <nav class="nbar" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
-<!-- impostazioni: prima schermata con due riquadri di stato e sei categorie -->
+<!-- impostazioni: prima schermata con due riquadri di stato e cinque categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
@@ -1279,7 +1279,6 @@ try{uiApply(uiLoad())}catch(e){}
     <div class="grp setMenu" role="group" aria-labelledby="setMenu">
       <button class="row" id="bCustom"><span class="setIc"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bHomeSet"><span class="setIc"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bBackupSet"><span class="setIc"><i data-i="down"></i></span><span class="rt"><b>Backup</b><small id="sBackup">ZIP e Telegram</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bFeatures"><span class="setIc"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
@@ -2007,7 +2006,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=106;
+const VERSION=107;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -4300,7 +4299,9 @@ function jszip(){
   return zipP
 }
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}}};
-function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.floor((Date.now()-t)/864e5):null}
+// Giorni di calendario trascorsi: le 23:15 di ieri sono «ieri» anche dopo meno di 24 ore.
+function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5))}
+function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
@@ -4533,7 +4534,7 @@ function tgBar(p){
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
   const c=tgCfg(),sm=$('#tgS');if(!sm)return;$('#tgGrp').classList.toggle('ai-on',!!TGRUN);
-  const last=+LS.get('archivio.tgLast')||0,ago=last?Math.floor((Date.now()-last)/864e5):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
+  const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
@@ -5474,7 +5475,6 @@ function setSummary(){
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  $('#sBackup').textContent='Telegram: '+$('#tgS').textContent.toLowerCase();
   const trash=[...items.values()].filter(inTrash).length;
   $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
@@ -5482,7 +5482,6 @@ function setSummary(){
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
-$('#bBackupSet').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 $('#bArchiveSet').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});

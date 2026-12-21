@@ -27,7 +27,7 @@ function tgBar(p){
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
   const c=tgCfg(),sm=$('#tgS');if(!sm)return;$('#tgGrp').classList.toggle('ai-on',!!TGRUN);
-  const last=+LS.get('archivio.tgLast')||0,ago=last?Math.floor((Date.now()-last)/864e5):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
+  const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;

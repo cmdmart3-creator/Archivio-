@@ -48,7 +48,7 @@ def check_offline(browser, url):
     page.click('#nDone')
     page.wait_for_selector('#note', state='hidden')
     page.click('#bSet')
-    page.click('#bBackupSet')
+    page.click('#wBackup')
     page.click('#bExport')
     page.wait_for_selector('#bExport.ready')
     with page.expect_download() as downloaded:

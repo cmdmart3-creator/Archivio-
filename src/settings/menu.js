@@ -48,7 +48,6 @@ function setSummary(){
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  $('#sBackup').textContent='Telegram: '+$('#tgS').textContent.toLowerCase();
   const trash=[...items.values()].filter(inTrash).length;
   $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
@@ -56,7 +55,6 @@ function setSummary(){
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
-$('#bBackupSet').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 $('#bArchiveSet').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});

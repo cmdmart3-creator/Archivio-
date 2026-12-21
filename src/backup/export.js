@@ -32,7 +32,9 @@ function jszip(){
   return zipP
 }
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}}};
-function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?Math.floor((Date.now()-t)/864e5):null}
+// Giorni di calendario trascorsi: le 23:15 di ieri sono «ieri» anche dopo meno di 24 ore.
+function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5))}
+function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}

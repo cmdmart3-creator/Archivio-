@@ -24,7 +24,7 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bBackupSet", "bArchiveSet", "bFeatures", "bInfoSet"],
+        "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
         "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "openRecognition", "shareGuide", "featuresList", "featureDone"],
@@ -101,7 +101,7 @@ def check_settings(page):
     click(page, '#pArchive .subBack')
 
     # Tutte le pagine restano dentro lo schermo, anche con il testo ingrandito.
-    for sheet, opener in [('#settings', None), ('#pBackup', '#bBackupSet'), ('#pArchive', '#bArchiveSet'),
+    for sheet, opener in [('#settings', None), ('#pBackup', '#wBackup'), ('#pArchive', '#bArchiveSet'),
                           ('#pTools', '#bFeatures'), ('#pInfo', '#bInfoSet')]:
         if opener:
             page.set_viewport_size(dict(width=390, height=844))
@@ -142,7 +142,12 @@ def check_settings(page):
     click(page, '#pInfo .seg[data-k="text"] [data-v="1"]')
     click(page, '#pInfo .subBack')
 
-    click(page, '#bBackupSet')
+    # La categoria Backup non c'è più: la pagina si apre dal riquadro Ultimo backup.
+    assert page.locator('#bBackupSet').count() == 0
+    # Giorni di calendario: le 23:15 di ieri sono «ieri» anche dopo meno di 24 ore.
+    assert page.evaluate("(()=>{const d=new Date();d.setDate(d.getDate()-1);d.setHours(23,15,0,0);return calDays(+d)})()") == 1
+    assert page.evaluate("calDays(Date.now())") == 0 and page.evaluate("calDays(Date.now()+36e5*30)") == 0
+    click(page, '#wBackup')
     page.click('#bTg')
     assert page.locator('#tgP').is_visible()
     page.click('#bTg')
