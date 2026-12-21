@@ -6,7 +6,7 @@ from regression import URL, click, items, ready, serve
 
 
 def check_rich(page):
-    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({notes:true,history:true}))")
+    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({notes:true}))")
     page.reload()
     ready(page)
     click(page, '#bNote')
@@ -76,7 +76,7 @@ def check_rich(page):
 
 
 def check_preservation(page):
-    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({history:true}))")
+    page.evaluate("localStorage.setItem('archivio.features', '{}')")
     page.reload()
     ready(page)
     click(page, '#bNote')

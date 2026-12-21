@@ -26,8 +26,8 @@ def check_markup():
     pages = {
         "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openVault", "bTrash", "vTrash"],
-        "pTools": ["ocrT", "vOcr", "openRecognition", "shareGuide", "featuresList", "featureDone"],
+        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
+        "pTools": ["ocrT", "vOcr", "shareGuide", "featuresList", "featureDone"],
         "pInfo": ["infoControls", "vVer"],
     }
     for page, names in pages.items():
@@ -35,8 +35,11 @@ def check_markup():
             assert ids[name][1] == page, (name, page)
     for sub in ["pBackup", "pArchive", "pTools", "pInfo"]:
         assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
-    for button in ["openHealth", "openVault", "openRecognition", "shareGuide"]:
+    # Controlli e spazio e Documenti e scadenze sono sempre visibili; Cassaforte e guida dipendono dagli interruttori.
+    for button in ["openVault", "shareGuide"]:
         assert "hidden" in ids[button][2]
+    for button in ["openHealth", "openRecognition"]:
+        assert "hidden" not in ids[button][2]
     assert ids["ocrT"][2]["type"] == "checkbox"
     assert ids["bkStatus"][2]["role"] == "status"
     print("check_settings_markup OK")
@@ -54,7 +57,7 @@ def check_settings(page):
     assert page.locator('#wBackupU').inner_text() == 'mai fatto'
     assert page.evaluate("document.querySelector('#wBackup').offsetHeight") < 130
     assert page.locator('#wBackupState').inner_text() == 'Da rifare · tocca'
-    assert page.locator('#sTools').inner_text().endswith('su 18')
+    assert page.locator('#sTools').inner_text().endswith('su 4')
     assert page.locator('#vCount').inner_text() == '0'
     assert page.locator('#vLast').inner_text() == 'Mai'
     assert page.locator('#bExport').inner_text() == 'Crea backup'
@@ -87,16 +90,16 @@ def check_settings(page):
     page.click('#bFeatures')
     page.wait_for_selector('#pTools.on')
     assert page.locator('#ocrT').is_visible()
-    for key in ['inbox', 'sharing', 'recognition', 'storage', 'vault']:
+    assert page.locator('[data-feature]').count() == 3
+    for key in ['inbox', 'vault']:
         page.locator('#feature-' + key).check()
-    for selector in ['#openRecognition', '#shareGuide']:
-        assert page.locator(selector).is_visible()
+    assert page.locator('#shareGuide').is_visible()
     click(page, '#featureDone')
     page.wait_for_selector('#pTools:not(.on)')
-    assert page.locator('#sTools').inner_text() == ('6' if page.locator('#ocrT').is_checked() else '5') + ' attivi su 18'
+    assert page.locator('#sTools').inner_text() == ('3' if page.locator('#ocrT').is_checked() else '2') + ' scelte attive su 4'
     page.click('#bArchiveSet')
     page.wait_for_selector('#pArchive.on')
-    for selector in ['#openHealth', '#openVault']:
+    for selector in ['#openHealth', '#openRecognition', '#openVault']:
         assert page.locator(selector).is_visible()
     click(page, '#pArchive .subBack')
 
@@ -199,10 +202,6 @@ def check_archive_space(page):
     page.wait_for_function("document.querySelector('#wSpaceState').textContent==='Contenuti 55 KB'")
     assert page.locator('#wSpaceN').inner_text()=='127' and page.locator('#wSpaceU').inner_text()=='KB'
     assert page.locator('#wSpaceArc').count()==0
-    click(page, '#bFeatures')
-    click(page, '#feature-storage')
-    click(page, '#featureDone')
-    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')

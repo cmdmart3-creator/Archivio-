@@ -1257,7 +1257,7 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bCustom"><span class="setIc"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bHomeSet"><span class="setIc"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bFeatures"><span class="setIc"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bFeatures"><span class="setIc"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Raccolta, note, testo e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
@@ -1330,17 +1330,18 @@ try{uiApply(uiLoad())}catch(e){}
     <h3 class="cgt" id="setArchiveTools">Gestione</h3>
     <div class="grp" role="group" aria-labelledby="setArchiveTools">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Categorie e date di scadenza trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">Controlli e Cassaforte compaiono quando li attivi in Strumenti.</p>
+    <p class="fn">La Cassaforte compare quando la attivi in Strumenti.</p>
   </div>
 </section>
 
 <section class="sheet subp" id="pTools" aria-labelledby="pToolsT" inert>
   <div class="sh-h"><div class="side"><button class="cb sm subBack" id="featureDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pToolsT">Strumenti</h2><div class="side r"></div></div>
   <div class="sh-b setBody">
-    <p class="fn setLead">Attiva solo ciò che usi. Le opzioni di uno strumento compaiono sotto, quando è acceso.</p>
+    <p class="fn setLead">Qui restano solo le scelte personali. Collegamenti, cronologia delle note, filtri di ricerca, strumenti PDF, promemoria ricorrenti, duplicati, controlli e scadenze suggerite sono sempre disponibili e compaiono dove servono.</p>
     <h3 class="cgt" id="setTools">Ricerca nel testo</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
       <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
@@ -1349,7 +1350,6 @@ try{uiApply(uiLoad())}catch(e){}
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
     <div id="featuresList"></div>
     <div id="setOptionalTools" hidden>
-      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Apri le proposte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
@@ -1617,56 +1617,40 @@ const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
 
 const $=s=>document.querySelector(s);
+// Interruttori solo per le scelte reali: cambiano l'aspetto, scaricano dati o nascondono contenuti.
 const featureGroups=[
-  ['Raccolta e ricerca',[
-    ['inbox','Raccolta','Salva file, testi e link da organizzare.'],
-    ['location','Salva posizione','Aggiungi alla Raccolta una nota con le coordinate e un link alla mappa.'],
-    ['sharing','Condividi con Archivio','Ricevi contenuti nella Raccolta. Su iPhone configura Comandi Rapidi.'],
-    ['recognition','Riconosci documenti','Classifica i documenti in base al testo disponibile.'],
-    ['deadlines','Suggerisci scadenze','Controlla le date proposte prima di creare i promemoria.'],
-    ['search','Filtri di ricerca','Affina i risultati con più criteri.'],
-    ['smartRules','Regole Smart avanzate','Filtra per data e dimensione. Le regole salvate restano valide.']
+  ['Raccolta',[
+    ['inbox','Raccolta','Uno spazio per file, testi, link e posizioni da sistemare dopo. Riceve anche ciò che condividi da altre app.']
   ]],
-  ['Note e strumenti',[
-    ['relations','Collegamenti','Collega direttamente note, foto e documenti senza spostarli.'],
-    ['notes','Note evolute','Usa liste di controllo e strumenti di scrittura.'],
-    ['history','Cronologia note','Conserva versioni del testo delle note.'],
-    ['recurrence','Promemoria ricorrenti','Imposta ripetizioni nel calendario.'],
-    ['pdf','Strumenti PDF','Crea documenti modificati conservando gli originali.']
+  ['Note',[
+    ['notes','Strumenti di scrittura','Liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
   ]],
-  ['Spazio e privacy',[
-    ['duplicates','Duplicati','Controlla i file identici senza eliminarli.'],
-    ['storage','Gestione spazio','Esamina le dimensioni e i file più grandi.'],
-    ['integrity','Integrità e backup','Verifica i dati sul dispositivo e i backup.'],
-    ['autoIntegrity','Controllo automatico','Verifica periodicamente l’archivio locale e consulta il risultato in Controlli e spazio.'],
-    ['vault','Cassaforte privata','Archivio cifrato separato con backup dedicato.']
+  ['Privacy',[
+    ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']
   ]]
 ];
+// Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
+const alwaysOn=new Set(['location','sharing','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
   return {}
 }
 let features=readFeatures();
-window.enabled=key=>key==='inbox'?UI.home.inbox:features[key]===true;
+window.enabled=key=>key==='inbox'?UI.home.inbox:alwaysOn.has(key)||features[key]===true;
 function featureButtons(){
-  $('#openHealth').hidden=!['storage','duplicates','integrity','autoIntegrity'].some(enabled);
-  $('#openRecognition').hidden=!enabled('recognition')&&!enabled('deadlines');
   $('#openVault').hidden=!enabled('vault');
-  $('#shareGuide').hidden=!enabled('sharing')||!UI.home.inbox;
+  $('#shareGuide').hidden=!UI.home.inbox;
   if($('#shareGuide').hidden&&$('#sharePaste').open)$('#sharePaste').close();
-  if((!UI.home.inbox||!enabled('location'))&&$('#placeDlg').open)$('#placeDlg').close();
-  $('#featuresList').querySelectorAll('[data-feature]').forEach(el=>{
-    el.checked=enabled(el.dataset.feature);
-    if(['sharing','location'].includes(el.dataset.feature))el.disabled=!UI.home.inbox
-  })
+  if(!UI.home.inbox&&$('#placeDlg').open)$('#placeDlg').close();
+  $('#featuresList').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
 }
-// Elenco disegnato una volta: le scorciatoie di uno strumento stanno subito sotto il suo interruttore.
+// Elenco disegnato una volta: le opzioni di uno strumento stanno subito sotto il suo interruttore.
 function renderFeatures(){
   $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
     '<label class="row" data-row="'+key+'"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('');
-  const after=(key,el)=>{const row=$('#featuresList [data-row="'+key+'"]');if(row){el.classList.add('subopt');row.after(el)}};
-  after('sharing',$('#shareGuide'));after('deadlines',$('#openRecognition'))
+  const row=$('#featuresList [data-row="inbox"]');
+  $('#shareGuide').classList.add('subopt');row.after($('#shareGuide'))
 }
 renderFeatures();
 $('#featuresList').onchange=e=>{
@@ -1983,7 +1967,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=113;
+const VERSION=114;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2182,7 +2166,7 @@ function receiveShared(){
   if(fragment!=='#raccolta'&&!fragment.startsWith('#raccolta='))return;
   history.replaceState(null,'',location.pathname+location.search);
   if(!UI.home.inbox||!enabled('sharing')){
-    toast('Attiva Raccolta e Condividi con Archivio in Impostazioni → Funzionalità',null,6000);return
+    toast('Attiva Raccolta in Impostazioni → Strumenti',null,6000);return
   }
   let text='';
   if(fragment.startsWith('#raccolta=')){
@@ -3747,8 +3731,10 @@ async function attachFiles(files,session){
 const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
 function noteFeatures(){
   const rich=enabled('notes'),history=enabled('history');
-  noteTools.hidden=!rich&&!history;
-  for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!history:!rich;
+  // Senza strumenti di scrittura la Cronologia compare solo quando la nota ha versioni salvate.
+  const past=history&&(rich||versions(items.get(nId)).length>0);
+  noteTools.hidden=!rich&&!past;
+  for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!past:!rich;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)$('#nVoice').hidden=true
 }
 window.addEventListener('featureschange',noteFeatures);
@@ -5457,7 +5443,7 @@ function setSummary(){
   const trash=[...items.values()].filter(inTrash).length;
   $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
-  $('#sTools').textContent=on+(on===1?' attivo':' attivi')+' su '+(keys.length+1);
+  $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));

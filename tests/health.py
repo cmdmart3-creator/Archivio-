@@ -9,10 +9,13 @@ from regression import URL, DB, archive, items, ready, serve, click, load, os, s
 def check_health(page):
     load(page, archive(3))
     click(page, '#bSet')
-    assert page.locator('#openHealth').is_hidden()
+    # Controlli e spazio è sempre in Archivio, senza interruttori dedicati.
+    click(page, '#bArchiveSet')
+    assert page.locator('#openHealth').is_visible()
+    click(page, '#pArchive .subBack')
     click(page, '#bFeatures')
-    for feature in ['inbox', 'sharing', 'duplicates', 'integrity', 'storage']:
-        click(page, '#feature-' + feature)
+    assert page.locator('#feature-storage, #feature-integrity, #feature-duplicates, #feature-autoIntegrity').count() == 0
+    click(page, '#feature-inbox')
     click(page, '#featureDone')
     click(page, '#setDone')
 
@@ -50,6 +53,7 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
+    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     assert '18 B' in page.inner_text('#healthStorage')
     click(page, '#findDuplicates')
@@ -109,18 +113,13 @@ def check_health(page):
     page.wait_for_selector('#integrityReport:has-text("File mancante")')
     assert items(page) == snapshot
     click(page, '#healthClose')
-    click(page, '#bFeatures')
-    click(page, '#feature-storage')
-    click(page, '#featureDone')
-    click(page, '#openHealth')
-    assert page.locator('#healthStorage').is_hidden()
-    assert page.locator('#quickHealth').is_hidden()
-    click(page, '#healthClose')
-    click(page, '#bFeatures')
-    click(page, '#feature-integrity')
-    click(page, '#feature-duplicates')
-    click(page, '#feature-autoIntegrity')
-    click(page, '#featureDone')
+    # Il controllo automatico è sempre attivo: parte da solo alla riapertura, se l'ultimo ha più di un giorno.
+    page.evaluate("localStorage.removeItem('archivio.quickHealth')")
+    page.reload()
+    ready(page)
+    click(page, '#bSet')
+    click(page, '#bArchiveSet')
+    page.wait_for_function("document.querySelector('#quickHealthBadge').textContent.includes('Anomalie da verificare')", timeout=15000)
     click(page, '#openHealth')
     page.wait_for_selector('#quickHealth:has-text("File mancanti 1")')
     assert page.locator('#checkIntegrity').is_visible()
@@ -128,11 +127,9 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
+    click(page, '#bArchiveSet')
     assert 'Anomalie da verificare' in page.inner_text('#quickHealthBadge')
-    click(page, '#bFeatures')
-    click(page, '#feature-autoIntegrity')
-    click(page, '#featureDone')
-    assert page.locator('#openHealth').is_hidden()
+    assert page.locator('#openHealth').is_visible()
     assert items(page) == snapshot
 
 

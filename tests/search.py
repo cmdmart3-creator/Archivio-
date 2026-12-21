@@ -35,7 +35,6 @@ def check_corners(page):
 
 def check_filters(page):
     page.evaluate("""async()=>{
-      localStorage.setItem('archivio.features',JSON.stringify({smartRules:true,search:true}));
       const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
       const tx=db.transaction(['items'],'readwrite'), store=tx.objectStore('items');
       const now=Date.now(), date=new Date(2025,2,30,23,59,59).getTime();
@@ -113,14 +112,13 @@ def check_filters(page):
     }""")
     click(page, '#fOk')
     assert page.evaluate("JSON.parse(localStorage.getItem('archivio.folders')).some(f=>f.id==='other')")
-    page.evaluate("localStorage.setItem('archivio.features','{}')")
     page.reload()
     ready(page)
     click(page, '[data-f2="folders"]')
     click(page, '[data-fopen]')
     assert page.locator('#list [data-id]').count() == 1
     click(page, '[data-fedit]')
-    assert page.locator('#smartAdvanced').is_hidden()
+    assert page.locator('#smartAdvanced').is_visible()
     page.check('#smartFav')
     page.fill('#fIn', 'Archivio')
     click(page, '#fOk')
@@ -134,7 +132,7 @@ def check_filters(page):
     assert page.is_checked('#smartFav')
     click(page, '#fNo')
     click(page, '#bSearch')
-    assert page.locator('#searchTools').is_hidden()
+    assert page.locator('#searchTools').is_visible()
 
 
 if __name__ == '__main__':

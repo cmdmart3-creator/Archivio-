@@ -10,7 +10,7 @@ function receiveShared(){
   if(fragment!=='#raccolta'&&!fragment.startsWith('#raccolta='))return;
   history.replaceState(null,'',location.pathname+location.search);
   if(!UI.home.inbox||!enabled('sharing')){
-    toast('Attiva Raccolta e Condividi con Archivio in Impostazioni → Funzionalità',null,6000);return
+    toast('Attiva Raccolta in Impostazioni → Strumenti',null,6000);return
   }
   let text='';
   if(fragment.startsWith('#raccolta=')){

@@ -10,9 +10,13 @@ BLOB = """async id=>{
 }"""
 
 MOCK = """()=>{
-  const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
-  const photo=canvas.toDataURL('image/png');
-  window.makePhoto=async()=>await (await fetch(photo)).blob();
+  // Ogni immagine ha un colore diverso: i file identici attivano la richiesta sui duplicati, sempre attiva.
+  let shade=0;
+  window.makePhoto=async()=>{
+    const canvas=document.createElement('canvas');canvas.width=2;canvas.height=2;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='rgb('+(Date.now()%256)+','+(++shade)+','+((Date.now()>>8)%256)+')';ctx.fillRect(0,0,2,2);
+    return await (await fetch(canvas.toDataURL('image/png'))).blob()
+  };
   window.clipMode='photo';window.clipCalls=0;
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{read:async()=>{
     window.clipCalls++;

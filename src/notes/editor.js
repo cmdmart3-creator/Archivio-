@@ -41,8 +41,10 @@ async function attachFiles(files,session){
 const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
 function noteFeatures(){
   const rich=enabled('notes'),history=enabled('history');
-  noteTools.hidden=!rich&&!history;
-  for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!history:!rich;
+  // Senza strumenti di scrittura la Cronologia compare solo quando la nota ha versioni salvate.
+  const past=history&&(rich||versions(items.get(nId)).length>0);
+  noteTools.hidden=!rich&&!past;
+  for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!past:!rich;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)$('#nVoice').hidden=true
 }
 window.addEventListener('featureschange',noteFeatures);
