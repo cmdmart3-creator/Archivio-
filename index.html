@@ -653,6 +653,7 @@ body.selecting #mainbar{display:none}
   .vbot{bottom:calc(var(--sab) + 8px)}
   .dockmenu{bottom:calc(var(--sab) + 70px)}
   .vpage{bottom:calc(var(--sab) + 72px)}
+  .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .vbody.doc{padding:0}
   .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
@@ -1085,8 +1086,8 @@ body.t2.insec .top{justify-content:flex-start}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}
-/* Barre in basso a capsula: una sola superficie traslucida con pulsanti senza fondo.
-   Stesso aspetto per visore, Home, selezione e nota. Le azioni rare stanno nel menu «…». */
+/* Barre a capsula: una sola superficie traslucida con pulsanti senza fondo.
+   Visore, selezione e nota; la barra della Home resta a elementi separati. Le azioni rare stanno nel menu «…». */
 .dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:31px;background:rgba(28,28,32,.66);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.45)}
 html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
 .dock .cb.cb,.dock .pill.pill{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -1094,9 +1095,6 @@ html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-b
 .dock .pill.pill{height:46px;border-radius:23px}
 .dock .cb:active,.dock .pill:active,.dock .cb[aria-expanded=true]{background:rgba(255,255,255,.14)!important}
 .bar.dock{left:0;right:0;max-width:min(430px,calc(100% - 28px));padding:5px;margin:0 auto;justify-content:flex-start;gap:4px}
-/* Home: Cerca resta un campo ben visibile al centro della capsula */
-#mainbar.dock .pill{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.66);font-size:16px;font-weight:500}
-body.f-note #mainbar.dock #bNote{margin-right:-4px}
 /* Selezione: Annulla, conteggio, Preferiti, Condividi, Altre azioni */
 #selbar.dock .pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock .grp2{display:flex;gap:4px}
@@ -1201,7 +1199,7 @@ try{uiApply(uiLoad())}catch(e){}
 <main id="list"></main>
 
 <div class="fadeB" aria-hidden="true"></div>
-<nav class="bar dock" id="mainbar">
+<nav class="bar" id="mainbar">
   <button class="cb" id="bNote" aria-label="Nuova nota"><i data-i="pen"></i></button>
   <button class="pill" id="bSearch" aria-label="Cerca"><i data-i="search"></i><span>Cerca</span></button>
   <button class="cb" id="bAdd" aria-label="Aggiungi" aria-haspopup="dialog"><i data-i="plus"></i></button>
@@ -2035,7 +2033,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=116;
+const VERSION=117;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
