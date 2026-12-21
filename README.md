@@ -72,6 +72,16 @@ Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) 
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
 - Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
 
+## Movimenti e Impostazioni dalla v126
+
+- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Foto recenti** il visore scorre tutte le foto, non solo le anteprime.
+- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Calendario, Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
+- **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
+- **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
+- **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
+- **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così il testo resta leggibile sul vetro; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
+- Con **Riduci tutti i movimenti** foto e ricerca si aprono senza spostamenti.
+
 ## Visore e barre a capsula dalla v116
 
 - **Una sola barra in basso**: nel visore, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Dalla v119 la barra della Home (Nuova nota, Cerca, Aggiungi) torna a elementi separati, come fino alla v115. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi, Promemoria e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.

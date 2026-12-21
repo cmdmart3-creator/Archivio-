@@ -172,6 +172,11 @@ def check_browser():
         page.goto(URL)
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        # Primo avvio: un invito al posto dei riquadri a zero; con preferenze salvate tornano i riquadri.
+        assert page.locator('#list .hero button').count() == 3 and page.locator('#list .dcard').count() == 0
+        page.evaluate("localStorage.setItem('archivio.ui','{}')")
+        page.reload()
+        ready(page)
         check_badge(page)
         page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({layout:'aurora',glow:'soft',c:{media:'pink'}}))")
         page.reload()

@@ -142,6 +142,7 @@ function openSearch(){
   const resume=!!q.value.trim()||!!Object.keys(filters).length;
   ss.classList.toggle('full',resume);
   showOv(el);
+  pillFly(true);
   runSearch();
   clearTimeout(r._t);r.classList.remove('enter');
   if(resume){
@@ -154,11 +155,12 @@ function openSearch(){
     r._t=setTimeout(()=>r.classList.remove('enter'),600);
   }
 }
-function closeSearch(){
+// still: si esce aprendo un risultato, senza far tornare giù la capsula.
+function closeSearch(still){
   const el=$('#search');
   if(el.hidden||el.classList.contains('closing'))return;
   if(!$('#sres').hidden)searchScroll=$('#sres').scrollTop;
-  $('#sq').blur();$('#search .ss').classList.remove('ai-on');hideOv(el);
+  $('#sq').blur();$('#search .ss').classList.remove('ai-on');if(still===true)el.classList.remove('fly');else pillFly(false);hideOv(el);
 }
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
