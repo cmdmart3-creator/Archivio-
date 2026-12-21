@@ -64,7 +64,7 @@
 #rSuggest{display:flex;gap:8px;overflow-x:auto}
 #rSuggest:empty{display:none}
 #rSuggest button,.detect-action{padding:10px 14px;min-height:44px;background:rgba(255,255,255,.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
-#recognitionDlg{margin:auto;padding:18px;background:#111114;color:#fff;border:0;border-radius:30px;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
+#recognitionDlg{margin:auto;padding:16px;background:#111114;color:#fff;border:0;border-radius:39px;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
 #recognitionDlg::backdrop{background:#000b}
 #recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #recognitionDlg h2{margin:0;font-size:20px}

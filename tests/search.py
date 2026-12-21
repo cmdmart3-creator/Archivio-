@@ -2,6 +2,37 @@
 from regression import URL, ready, serve, click, sync_playwright, os
 
 
+CORNERS = """(sel)=>{
+  const px=v=>parseFloat(v)||0,box=el=>el.getBoundingClientRect();
+  const panel=document.querySelector(sel),P=box(panel),R=px(getComputedStyle(panel).borderTopLeftRadius);
+  // Ogni figlio tondo vicino a un angolo: raggio interno + distanza dai due lati = raggio esterno.
+  return {sqc:panel.classList.contains('sqc')||!!panel.querySelector(':scope>.sqr'),R,
+    fit:(child,corner)=>{const c=document.querySelector(child),B=box(c),r=Math.min(px(getComputedStyle(c).borderTopLeftRadius),B.height/2);
+      const dx=corner.includes('l')?B.left-P.left:P.right-B.right,dy=corner.includes('t')?B.top-P.top:P.bottom-B.bottom;
+      return [Math.round(dx*10)/10,Math.round(dy*10)/10,Math.round((r+dx)*10)/10]}}
+}"""
+
+
+def check_corners(page):
+    """Angoli concentrici e un solo contorno per i controlli del pannello di ricerca e dei fogli."""
+    # Misure a fine animazione di apertura (il pannello entra scalato).
+    page.wait_for_function("()=>!document.querySelector('#search .ss').getAnimations().length")
+    fit = lambda sel, child, corner: page.evaluate(
+        '([sel,child,corner])=>(' + CORNERS + ')(sel).fit(child,corner)', [sel, child, corner])
+    info = page.evaluate('(sel)=>{const r=(' + CORNERS + ')(sel);return {sqc:r.sqc,R:r.R}}', '#search .ss')
+    assert not info['sqc'] and info['R'] == 34, info
+    for child, corner in [('#sq', 'tl'), ('#sx', 'tr'), ('#toggleFilters', 'bl')]:
+        dx, dy, outer = fit('#search .ss', child, corner)
+        # Filtri tocca l'angolo in basso solo quando sotto non ci sono risultati.
+        assert (abs(dx - dy) <= .5 or corner == 'bl' and dy > 40) and abs(outer - 34) <= .5, (child, dx, dy, outer)
+    page.evaluate("document.querySelector('#sres').hidden=true")
+    dx, dy, outer = fit('#search .ss', '#toggleFilters', 'bl')
+    page.evaluate("document.querySelector('#sres').hidden=false")
+    assert abs(dx - dy) <= .5 and abs(outer - 34) <= .5, ('#toggleFilters', dx, dy, outer)
+    rings = page.evaluate(r"""()=>['#sq','#sx','#toggleFilters'].map(s=>getComputedStyle(document.querySelector(s)).boxShadow.split(/,(?![^(]*\))/)[0].trim())""")
+    assert len(set(rings)) == 1 and rings[0].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), rings
+
+
 def check_filters(page):
     page.evaluate("""async()=>{
       localStorage.setItem('archivio.features',JSON.stringify({smartRules:true,search:true}));
@@ -19,6 +50,7 @@ def check_filters(page):
     page.reload()
     ready(page)
     click(page, '#bSearch')
+    check_corners(page)
     click(page, '#toggleFilters')
     page.fill('#searchRange [data-rule="from"]', '2025-03-30')
     page.fill('#searchRange [data-rule="to"]', '2025-03-30')
@@ -117,5 +149,14 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_filters(tab)
+        # Fogli delle Impostazioni: angolo superiore = pulsante dell'intestazione + margine.
+        tab.reload()
+        ready(tab)
+        click(tab, '#bSet')
+        tab.wait_for_selector('#settings.on')
+        dx, dy, outer = tab.evaluate('([sel,child,corner])=>(' + CORNERS + ')(sel).fit(child,corner)', ['#settings', '#setDone', 'tr'])
+        radius = tab.evaluate("parseFloat(getComputedStyle(document.querySelector('#settings')).borderTopRightRadius)")
+        assert abs(dx - dy) <= .5 and abs(outer - radius) <= .5, (dx, dy, outer, radius)
+        assert not tab.locator('#settings').evaluate("el=>el.classList.contains('sqc')")
         browser.close()
         print('check_filters OK')

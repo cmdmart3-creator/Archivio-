@@ -8,6 +8,5 @@
 .media,.swr.rsw,.ic.note,.fopt{--rim:transparent}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
-.ss,.ach{--rim:rgba(255,255,255,.1)}
-.sheet{--rim:rgba(255,255,255,.13)}
+.ach{--rim:rgba(255,255,255,.1)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}

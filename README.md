@@ -49,6 +49,10 @@ Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo
 
 **Percentuali nei riquadri** (spenta per impostazione predefinita) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
+## Angoli e contorni dalla v109
+
+Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti e scadenze hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
+
 ## Funzionalità facoltative dalla v78
 
 In **Impostazioni → Strumenti** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.

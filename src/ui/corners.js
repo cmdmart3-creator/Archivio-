@@ -1,6 +1,9 @@
 /* ---------- angoli a superellisse ---------- */
 // Stessa curva per il ritaglio e il bordo su Safari e sugli altri browser.
-const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.ss,.sheet,.fth,.ic,.ach,.cal,.sortbar,.fopt,.swc';
+// Restano fuori i contenitori che hanno pulsanti o campi tondi negli angoli (ricerca, nota,
+// fogli delle Impostazioni): lì l'angolo è un arco normale, raggio interno + margine,
+// così la distanza dal bordo resta uguale lungo tutta la curva.
+const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.fth,.ic,.ach,.cal,.sortbar,.fopt,.swc';
 const SVGNS='http://www.w3.org/2000/svg';
 
 // Un quarto di superellisse |x|^n + |y|^n = 1, dal lato superiore a quello destro.
