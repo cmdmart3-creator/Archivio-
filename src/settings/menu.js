@@ -17,12 +17,12 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-// Colori dei riquadri di stato: stessa resa dei riquadri della Home, Nebbia compresa.
+// Colori dei riquadri di stato: stessa resa dei riquadri della Home, con lo stile scelto.
 function setWidgetColor(el,id){
-  const v=PAL[id],t=fogTone(v[4]);
-  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fc1',t[1]],['--fc2',t[2]],['--fsh',t[3]]].forEach(([k,x])=>el.style.setProperty(k,x))
+  const v=PAL[id];
+  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
-const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
+const GLOW_NAMES={minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;
 // Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
 // Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.

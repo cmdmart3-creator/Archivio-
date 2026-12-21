@@ -4,27 +4,31 @@ let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
-  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato'],['fog','Nebbia']],
-  fogShape:[['auto','Automatica'],['core','Nucleo scuro'],['light','Luce interna'],['diag','Diagonale'],['bar','Barra luminosa']],
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
-// Temi pronti: cambiano insieme bagliore, numeri e colori; si possono annullare dal messaggio.
-const CUSTOM_THEMES=[
-  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'lime',file:'sky',note:'fiamma',rem:'cobalto',folder:'teal'}}],
-  ['minimal','Minimal',{glowStyle:'edge',edgeWidth:'ultra',num:'sys',numScan:false,meters:false,glowIntensity:70,glowMotion:'slow',c:{all:'silver',media:'silver',file:'silver',note:'silver',rem:'silver',folder:'silver'}}],
-  ['neon','Neon',{glowStyle:'original',num:'jer',numScan:true,meters:false,glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
-  ['pastel','Pastello',{glowStyle:'fog',fogShape:'core',num:'round',numScan:false,meters:false,glowIntensity:85,glowMotion:'slow',c:{all:'lavender',media:'pink',file:'sand',note:'rame',rem:'sky',folder:'sage'}}]
+// Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
+// preset e si può annullare dal messaggio. Numeri, scansione e percentuali restano sempre quelli scelti dall'utente.
+const TILE_STYLES=[
+  ['minimal','Minimal',{glowIntensity:100}],
+  ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
+  ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}]
 ];
-function cThemeH(){return '<div class="cThemes" role="group" aria-label="Temi">'+CUSTOM_THEMES.map(([id,name,t])=>{const g=['all','media','file'].map(k=>PAL[t.c[k]][4]);return '<button type="button" data-theme="'+id+'"><i class="cThemeSw" style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"></i>'+name+'</button>'}).join('')+'</div>'}
-function cTheme(id){
-  const th=CUSTOM_THEMES.find(([k])=>k===id);if(!th)return;
-  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=th[2];
-  Object.assign(UI,rest);UI.c={...UI.c,...c};cApply();cRender();
-  toast('Tema '+th[1]+' applicato',()=>{UI=prev;cApply();cRender()})
+function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile dei riquadri" data-k="glowStyle">'+TILE_STYLES.map(([id,name,t])=>{
+  const on=UI.glowStyle===id,g=t.c?['all','media','file'].map(k=>PAL[t.c[k]][4]):null;
+  return '<button type="button" data-style="'+id+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i class="cStyleSw" data-sample="'+id+'" aria-hidden="true"'+(g?' style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"':'')+'></i>'+name+'</button>'}).join('')+'</div>'}
+function cStyle(id){
+  const st=TILE_STYLES.find(([k])=>k===id);if(!st)return;
+  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=st[2];
+  Object.assign(UI,rest,{glowStyle:id});
+  if(c)UI.c={...UI.c,...c};
+  // Bordi neon usa i colori dell'utente; solo una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali.
+  else if(id==='edge'&&Object.values(UI.c).every(v=>v==='silver'))UI.c={...UI0.c};
+  cApply();cRender();
+  toast('Stile '+st[1]+' applicato',()=>{UI=prev;cApply();cRender()})
 }
 let cOrdering=false;
 let cTab='style';
@@ -66,12 +70,12 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Percentuali nei riquadri')+'</div><p class="fn">Foto, File e Note mostrano la loro quota sul totale degli elementi.</p>');
-  const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
-    +control('glowStyle','Tipo di bagliore')+control('fogShape','Forma della nebbia')+control('edgeWidth','Spessore del contorno')
-    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
-    +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
+  const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
+    +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento; con Minimal il contorno resta tenue</small></div>'
+    +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -83,15 +87,16 @@ function cRender(fresh=false){
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Raccolta non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  b.innerHTML=page('style',cGroup('Temi',cThemeH())+layout+glow+colors)
+  b.innerHTML=page('style',glow+layout+colors)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
     +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
 }
 function cGlowSync(){
-  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle!=='edge';
-  const fog=$('#row-fogShape');if(fog)fog.hidden=UI.glowStyle!=='fog';
-  for(const id of ['#cGlowIntensity','#row-glowMotion']){const el=$(id);if(el)el.hidden=UI.glowStyle==='none'}
+  // Lo spessore vale per i contorni: Minimal e Bordi neon.
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original';
+  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal';
+  $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
@@ -137,7 +142,7 @@ $('#cBody').addEventListener('click',e=>{
   if(sw){UI.c[cSel]=sw.dataset.v;cSelSync();cDots();cApply('c.'+cSel);return}
   const bt=e.target.closest('.seg button');
   if(bt){segPick(bt);return}
-  const th=e.target.closest('[data-theme]');if(th){cTheme(th.dataset.theme);return}
+  const st=e.target.closest('[data-style]');if(st){cStyle(st.dataset.style);return}
   if(e.target.closest('#cOrder')){finishOrder(false);cOrdering=!cOrdering;cRender();$('#cOrder').focus({preventScroll:true});return}
   if(e.target.closest('#cReset')){ask({title:'Ripristina',n:null,sub:'colori e opzioni tornano come all\'inizio',ok:'Ripristina'}).then(ok=>{if(!ok)return;UI=JSON.parse(JSON.stringify(UI0));cSel='all';cApply();cRender()});return}
 });
@@ -147,7 +152,7 @@ function cGlowInput(e){
   UI.glowIntensity=Number(e.target.value);
   $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
   document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
-  document.documentElement.classList.toggle('g-off',UI.glowStyle==='none'||UI.glowIntensity===0);
+  document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
   if(e.type==='change')uiSave()
 }
 $('#cBody').addEventListener('input',cGlowInput);

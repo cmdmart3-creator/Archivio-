@@ -684,11 +684,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .seg[data-k="num"] button{grid-column:span 2}
 .seg[data-k="num"] button:nth-child(n+4){grid-column:span 3}
 .seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg[data-k="glowStyle"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.seg[data-k="fogShape"]{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
-.seg[data-k="fogShape"] button{grid-column:span 2;min-height:44px;height:auto;padding:7px 3px;white-space:normal;line-height:1.2}
-.seg[data-k="fogShape"] button:nth-child(n+4){grid-column:span 3}
-.seg[data-k="glowStyle"] button,.seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
 .glowRange label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
 .glowRange output{color:var(--mute);font-variant-numeric:tabular-nums}
 .glowRange input{width:100%;margin:0;min-height:32px;accent-color:var(--all-c);touch-action:pan-y}
@@ -794,11 +790,23 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
-.cThemes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.cThemes button{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;border:0;background:none;color:rgba(255,255,255,.78);font:500 12px -apple-system,system-ui,sans-serif;text-align:center}
-.cThemeSw{display:block;height:58px;border-radius:18px;background:radial-gradient(70% 70% at 75% 80%,var(--t2),transparent 70%),radial-gradient(60% 60% at 20% 15%,var(--t3),transparent 70%),linear-gradient(160deg,color-mix(in srgb,var(--t1) 70%,#000),color-mix(in srgb,var(--t1) 30%,#000));box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.cThemes button:active .cThemeSw{transform:scale(.95)}
-.cThemes button:focus-visible{outline:2px solid #fff;outline-offset:3px;border-radius:18px}
+/* Stile dei riquadri: tre campioni animati come i riquadri veri (Minimal, Neon, Bordi neon). */
+.cStyles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cStyles button{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:0;border:0;background:none;color:rgba(255,255,255,.62);font:500 13px -apple-system,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.cStyles button.on{color:#fff}
+.cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
+.cStyleSw::before,.cStyleSw::after{content:"";position:absolute;pointer-events:none}
+.cStyleSw[data-sample="minimal"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.9)}
+.cStyleSw[data-sample="original"]::before{inset:-20% -30%;z-index:-1;background:radial-gradient(55% 60% at 30% 105%,var(--t1),transparent 70%),radial-gradient(50% 55% at 80% 100%,var(--t2),transparent 72%),radial-gradient(40% 40% at 60% 0%,color-mix(in srgb,var(--t3) 55%,transparent),transparent 75%);animation:cs-neon 3.2s ease-in-out infinite alternate}
+.cStyleSw[data-sample="edge"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,var(--all-c) 140deg,var(--media-c) 220deg,var(--file-c) 290deg,transparent 330deg);animation:edge-glow 4s linear infinite}
+.cStyleSw[data-sample="edge"]::after{inset:1.5px;z-index:-1;border-radius:16.5px;background:#0b0b0d;filter:blur(.6px)}
+@keyframes cs-neon{from{transform:translate3d(-10%,6%,0) scale(.95);opacity:.75}to{transform:translate3d(10%,-4%,0) scale(1.15);opacity:1}}
+html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.cStyleSw::before{animation-play-state:paused!important}}
+.cStyles button.on .cStyleSw{outline:2px solid #fff;outline-offset:3px}
+.cStyles button:active .cStyleSw{transform:scale(.95)}
+.cStyles button:focus-visible{outline:none}
+.cStyles button:focus-visible .cStyleSw{outline:2px solid var(--all-c);outline-offset:3px}
 .nsam{display:block;font-size:22px;line-height:1.1;margin-bottom:2px;color:#fff}
 .seg[data-k="num"] [data-v="dot"] .nsam{font-family:Doto,ui-monospace,monospace;font-weight:900}
 .seg[data-k="num"] [data-v="jer"] .nsam{font-family:Jersey,Doto,monospace;font-size:26px}
@@ -953,7 +961,7 @@ html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:
 html[data-glow-style="original"] .folcard>.dglow::after{display:none}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
-html.g-off .dcard>.dglow,html[data-glow-style="none"] .dcard>.dglow{visibility:hidden}
+html.g-off .dcard>.dglow{visibility:hidden}
 html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
 html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 #custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after,
@@ -977,66 +985,22 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
-html.g-still.num-scan:not([data-glow-style="none"]) .dcard .num{animation-play-state:paused!important}
+html.g-still.num-scan .dcard .num{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){html.num-scan .dcard .num{animation-play-state:paused!important}}
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
-/* Nebbia: riproduce le quattro tavole della proposta (riquadro quadrato di 186 px, angoli 44 px).
-   Misure e sfocature sono quelle della tavola in --fu, un centesimo del lato corto (almeno il 34% della
-   larghezza nelle schede basse): le macchie restano tonde anche nelle schede larghe e nelle Fasce.
-   Si animano solo trasformazioni e opacità. Colori dalla palette della sezione. */
-.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fc1:var(--all-fc1);--fc2:var(--all-fc2);--fsh:var(--all-fsh)}
-.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fc1:var(--media-fc1);--fc2:var(--media-fc2);--fsh:var(--media-fsh)}
-.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fc1:var(--file-fc1);--fc2:var(--file-fc2);--fsh:var(--file-fsh)}
-.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fc1:var(--note-fc1);--fc2:var(--note-fc2);--fsh:var(--note-fsh)}
-.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fc1:var(--folder-fc1);--fc2:var(--folder-fc2);--fsh:var(--folder-fsh)}
-.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fc1:var(--rem-fc1);--fc2:var(--rem-fc2);--fsh:var(--rem-fsh)}
-html[data-glow-style="fog"]:not(.g-off) .dcard{color:var(--fink,#fff)}
-html[data-glow-style="fog"]:not(.g-off) .dcard .sub{color:color-mix(in srgb,currentColor 76%,transparent)!important}
-html[data-glow-style="fog"]:not(.g-off) .dcard .badge:not(.warn){color:#fff;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-html[data-glow-style="fog"]:not(.g-off) .dcard .badge.warn{background:rgba(0,0,0,.55)}
-html[data-glow-style="fog"]:not(.g-off) :is(.folcard>svg,.cprev .rp svg,.dash .dcard.fold svg){color:currentColor}
-html[data-glow-style="fog"] .dcard>.dglow{container-type:size;background:var(--fc,#777);opacity:var(--glow-intensity,1)}
-html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .dcard>.dglow::after{
-  --fu:max(1cqmin,.34cqw);content:"";display:block;position:absolute;inset:auto;margin:0;opacity:1;background:none;transform-origin:center;
-  animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
-  animation-duration:calc(var(--fd,8s) * var(--glow-tempo,1));animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
-}
-@keyframes fog-core{from{transform:translate(-20%,-6%)}to{transform:translate(18%,10%) scale(1.2)}}
-@keyframes fog-light{from{transform:translate(10%,-14%) rotate(-10deg)}to{transform:translate(-8%,12%) rotate(14deg)}}
-@keyframes fog-spin{to{transform:rotate(360deg)}}
-@keyframes fog-bar{from{transform:scaleX(.7);opacity:.75}to{transform:scaleX(1.12);opacity:1}}
-/* Nucleo scuro: fondo dal colore pieno a una luce calda in basso; un'ombra quasi nera scivola in alto.
-   Sulle tinte luminose, dove il testo è scuro, il nucleo diventa una luce per non coprire le scritte. */
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{background:linear-gradient(180deg,color-mix(in srgb,var(--fc,#777) 92%,#000),var(--fc,#777) 55%,color-mix(in srgb,var(--fc,#777) 72%,#ffd08a))}
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::before{
-  width:calc(80.6*var(--fu));height:calc(59.1*var(--fu));left:calc(51% - calc(40.3*var(--fu)));top:calc(8% - calc(29.6*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:7s;animation-name:fog-core;
-  background:radial-gradient(circle,color-mix(in srgb,var(--fc,#777) 4%,var(--fsh,#000)) 20%,color-mix(in srgb,var(--fc,#777) 20%,var(--fsh,#000)) 55%,transparent 75%)}
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{display:none}
-/* Luce interna: fondo chiaro in diagonale; una macchia del colore complementare ruota al centro. */
-:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{background:linear-gradient(160deg,color-mix(in srgb,var(--fc,#777) 80%,#fff),var(--fc,#777) 50%,color-mix(in srgb,var(--fc,#777) 86%,#000))}
-:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::before{
-  width:calc(64.5*var(--fu));height:calc(80.6*var(--fu));left:calc(59% - calc(32.3*var(--fu)));top:calc(62% - calc(40.3*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:8s;animation-name:fog-light;
-  background:radial-gradient(circle,var(--fc1) 25%,color-mix(in srgb,var(--fc1) 72%,#000) 50%,transparent 74%)}
-:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::after{display:none}
-/* Diagonale: colore pieno, un anello scuro sfocato attorno ai bordi che gira lento e due macchie complementari. */
-:is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::before{
-  width:calc(139.8*var(--fu));height:calc(139.8*var(--fu));left:calc(50% - calc(69.9*var(--fu)));top:calc(50% - calc(69.9*var(--fu)));filter:blur(calc(9.7*var(--fu)));--fd:18s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
-  background:radial-gradient(closest-side at 48% 52%,transparent 52%,color-mix(in srgb,var(--fc,#777) 6%,#000) 60%,color-mix(in srgb,var(--fc,#777) 6%,#000) 68%,transparent 76%)}
-:is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::after{
-  inset:0;filter:blur(calc(9.7*var(--fu)));animation:none;
-  background:radial-gradient(circle calc(24.2*var(--fu)) at 35% 40%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent),radial-gradient(circle calc(24.2*var(--fu)) at 70% 70%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent)}
-/* Barra luminosa: fondo profondo e una barra di luce che respira al centro. Testo sempre chiaro. */
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem)){color:#fff}
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{background:radial-gradient(120% 100% at 50% 50%,var(--fc,#777),color-mix(in srgb,var(--fc,#777) 44%,#000) 60%,color-mix(in srgb,var(--fc,#777) 22%,#000))}
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::before{
-  width:max(calc(80.6*var(--fu)),46%);height:calc(24.7*var(--fu));left:0;right:0;margin-inline:auto;top:calc(52% - calc(12.4*var(--fu)));border-radius:calc(12.9*var(--fu));filter:blur(calc(7.5*var(--fu)));--fd:3.6s;animation-name:fog-bar;
-  background:color-mix(in srgb,var(--fc,#777) 22%,#a6dcff)}
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::after{display:none}
-/* Con la scansione morbida i numeri seguono il colore del testo della nebbia. */
+/* Minimal: niente bagliore né colori, solo un contorno bianco sul riquadro nero (l'app è solo scura).
+   Lo spessore segue Spessore del contorno, la luminosità del contorno segue l'Intensità. */
+html[data-glow-style="minimal"]{--min-w:1px}
+html[data-glow-style="minimal"][data-edge-width="micro"]{--min-w:.75px}
+html[data-glow-style="minimal"][data-edge-width="thin"]{--min-w:1.5px}
+html[data-glow-style="minimal"] .dcard{--rim:rgba(255,255,255,calc(.16 + .74 * var(--glow-intensity,1)));--rimw:var(--min-w);box-shadow:inset 0 0 0 var(--min-w) var(--rim)}
+html[data-glow-style="minimal"] .dcard.on{--rim:#fff;--rimw:calc(var(--min-w) + 1.5px);box-shadow:inset 0 0 0 calc(var(--min-w) + 1.5px) #fff}
+html[data-glow-style="minimal"] .dcard>.dglow{display:none}
+html[data-glow-style="minimal"] :is(.dash .dcard.fold svg,.cprev .rp svg,.cprev .rp.d-folder svg,.folcard>svg){color:#fff}
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
-  html.num-scan[data-glow-style="fog"]:not(.g-off) .dcard .num{background-image:linear-gradient(112deg,currentColor 0 30%,color-mix(in srgb,currentColor 45%,transparent) 50%,currentColor 70%)}
+  html.num-scan[data-glow-style="minimal"] .dcard .num{background-image:linear-gradient(112deg,#8e8e92,#ddd 34%,#fff 52%,#b5b5b9 70%,#ddd)}
 }
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
@@ -1126,7 +1090,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',fogShape:'auto',meters:false,numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
+window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',meters:false,numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
@@ -1141,13 +1105,15 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Nebulosa e Onda liquida confluiscono nel nuovo contorno; la scansione resta indipendente.
- o.glowStyle=one(['nebula','wave'].includes(o.glowStyle)?'edge':o.glowStyle,['none','original','edge','fog'],d.glowStyle);
- o.fogShape=one(u.fogShape,['auto','core','light','diag','bar'],d.fogShape);o.meters=u.meters===true;
+ // Stili dei riquadri dalla v108: Minimal, Neon (original) e Bordi neon (edge).
+ // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
+ const oldStyle=o.glowStyle;
+ o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['minimal','original','edge'],d.glowStyle);
+ delete o.fogShape;o.meters=u.meters===true;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
- o.numScan=typeof u.numScan==='boolean'?u.numScan:o.glowStyle==='edge';
+ o.numScan=typeof u.numScan==='boolean'?u.numScan:['nebula','wave','edge'].includes(oldStyle);
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];
- o.glowIntensity=Number.isInteger(u.glowIntensity)&&u.glowIntensity>=0&&u.glowIntensity<=100?u.glowIntensity:intensity;
+ o.glowIntensity=oldStyle==='none'?0:Number.isInteger(u.glowIntensity)&&u.glowIntensity>=0&&u.glowIntensity<=100?u.glowIntensity:intensity;
  o.glowMotion=one(u.glowMotion,['slow','normal','quick','still'],motion);
  o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
  o.limits={};
@@ -1161,23 +1127,13 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
-// Nebbia: colore del testo leggibile sul colore pieno e due tinte complementari, come nella proposta
-// (sul giallo una macchia viola, sull'azzurro macchie rosa). Le tinte grigie restano neutre.
-window.fogTone=function(hex){const h=String(hex).replace('#',''),v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
- const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,Y=.2126*lin(v[0])+.7152*lin(v[1])+.0722*lin(v[2]);
- const mx=Math.max(...v),mn=Math.min(...v),d=mx-mn,l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0;
- let hue=!d?0:mx===v[0]?((v[1]-v[2])/d+6)%6:mx===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4;hue=Math.round(hue*60);
- const comp=(turn,s,li)=>sat<.15?(li>60?'#e6e6ee':'#8a8a98'):'hsl('+((hue+turn)%360)+' '+s+'% '+li+'%)';
- const dark=Y<.4;   // testo chiaro: il nucleo è un'ombra; testo scuro: il nucleo è una luce
- return [dark?'#fff':'#141414',comp(195,90,58),comp(120,100,68),dark?'#000':'#fff']};
-window.fogVars=hex=>{const t=fogTone(hex);return '--fink:'+t[0]+';--fc1:'+t[1]+';--fc2:'+t[2]+';--fsh:'+t[3]};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
- for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4]);const t=fogTone(v[4]);st.setProperty('--'+k+'-fink',t[0]);st.setProperty('--'+k+'-fc1',t[1]);st.setProperty('--'+k+'-fc2',t[2]);st.setProperty('--'+k+'-fsh',t[3])}
+ for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;r.dataset.fogShape=u.fogShape;
+ r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;
  st.setProperty('--glow-intensity',u.glowIntensity/100);st.setProperty('--glow-tempo',{slow:1.5,normal:.8,quick:.55,still:1}[u.glowMotion]||1);
- const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowStyle==='none'||u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('g-still',u.glowMotion==='still');c.toggle('g-off',u.glowIntensity===0);c.toggle('num-scan',u.numScan===true);c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
 </head>
@@ -2006,7 +1962,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=107;
+const VERSION=108;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5022,7 +4978,7 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+';'+fogVars(v[4])+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -5168,27 +5124,31 @@ let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
-  glowStyle:[['none','Nessuno'],['original','Originale'],['edge','Contorno sfumato'],['fog','Nebbia']],
-  fogShape:[['auto','Automatica'],['core','Nucleo scuro'],['light','Luce interna'],['diag','Diagonale'],['bar','Barra luminosa']],
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
-// Temi pronti: cambiano insieme bagliore, numeri e colori; si possono annullare dal messaggio.
-const CUSTOM_THEMES=[
-  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'lime',file:'sky',note:'fiamma',rem:'cobalto',folder:'teal'}}],
-  ['minimal','Minimal',{glowStyle:'edge',edgeWidth:'ultra',num:'sys',numScan:false,meters:false,glowIntensity:70,glowMotion:'slow',c:{all:'silver',media:'silver',file:'silver',note:'silver',rem:'silver',folder:'silver'}}],
-  ['neon','Neon',{glowStyle:'original',num:'jer',numScan:true,meters:false,glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
-  ['pastel','Pastello',{glowStyle:'fog',fogShape:'core',num:'round',numScan:false,meters:false,glowIntensity:85,glowMotion:'slow',c:{all:'lavender',media:'pink',file:'sand',note:'rame',rem:'sky',folder:'sage'}}]
+// Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
+// preset e si può annullare dal messaggio. Numeri, scansione e percentuali restano sempre quelli scelti dall'utente.
+const TILE_STYLES=[
+  ['minimal','Minimal',{glowIntensity:100}],
+  ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
+  ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}]
 ];
-function cThemeH(){return '<div class="cThemes" role="group" aria-label="Temi">'+CUSTOM_THEMES.map(([id,name,t])=>{const g=['all','media','file'].map(k=>PAL[t.c[k]][4]);return '<button type="button" data-theme="'+id+'"><i class="cThemeSw" style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"></i>'+name+'</button>'}).join('')+'</div>'}
-function cTheme(id){
-  const th=CUSTOM_THEMES.find(([k])=>k===id);if(!th)return;
-  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=th[2];
-  Object.assign(UI,rest);UI.c={...UI.c,...c};cApply();cRender();
-  toast('Tema '+th[1]+' applicato',()=>{UI=prev;cApply();cRender()})
+function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile dei riquadri" data-k="glowStyle">'+TILE_STYLES.map(([id,name,t])=>{
+  const on=UI.glowStyle===id,g=t.c?['all','media','file'].map(k=>PAL[t.c[k]][4]):null;
+  return '<button type="button" data-style="'+id+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i class="cStyleSw" data-sample="'+id+'" aria-hidden="true"'+(g?' style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"':'')+'></i>'+name+'</button>'}).join('')+'</div>'}
+function cStyle(id){
+  const st=TILE_STYLES.find(([k])=>k===id);if(!st)return;
+  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=st[2];
+  Object.assign(UI,rest,{glowStyle:id});
+  if(c)UI.c={...UI.c,...c};
+  // Bordi neon usa i colori dell'utente; solo una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali.
+  else if(id==='edge'&&Object.values(UI.c).every(v=>v==='silver'))UI.c={...UI0.c};
+  cApply();cRender();
+  toast('Stile '+st[1]+' applicato',()=>{UI=prev;cApply();cRender()})
 }
 let cOrdering=false;
 let cTab='style';
@@ -5230,12 +5190,12 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Percentuali nei riquadri')+'</div><p class="fn">Foto, File e Note mostrano la loro quota sul totale degli elementi.</p>');
-  const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
-    +control('glowStyle','Tipo di bagliore')+control('fogShape','Forma della nebbia')+control('edgeWidth','Spessore del contorno')
-    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
-    +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
+  const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
+    +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento; con Minimal il contorno resta tenue</small></div>'
+    +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div>','cColors');
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -5247,15 +5207,16 @@ function cRender(fresh=false){
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Raccolta non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  b.innerHTML=page('style',cGroup('Temi',cThemeH())+layout+glow+colors)
+  b.innerHTML=page('style',glow+layout+colors)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
     +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
 }
 function cGlowSync(){
-  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle!=='edge';
-  const fog=$('#row-fogShape');if(fog)fog.hidden=UI.glowStyle!=='fog';
-  for(const id of ['#cGlowIntensity','#row-glowMotion']){const el=$(id);if(el)el.hidden=UI.glowStyle==='none'}
+  // Lo spessore vale per i contorni: Minimal e Bordi neon.
+  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original';
+  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal';
+  $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
@@ -5301,7 +5262,7 @@ $('#cBody').addEventListener('click',e=>{
   if(sw){UI.c[cSel]=sw.dataset.v;cSelSync();cDots();cApply('c.'+cSel);return}
   const bt=e.target.closest('.seg button');
   if(bt){segPick(bt);return}
-  const th=e.target.closest('[data-theme]');if(th){cTheme(th.dataset.theme);return}
+  const st=e.target.closest('[data-style]');if(st){cStyle(st.dataset.style);return}
   if(e.target.closest('#cOrder')){finishOrder(false);cOrdering=!cOrdering;cRender();$('#cOrder').focus({preventScroll:true});return}
   if(e.target.closest('#cReset')){ask({title:'Ripristina',n:null,sub:'colori e opzioni tornano come all\'inizio',ok:'Ripristina'}).then(ok=>{if(!ok)return;UI=JSON.parse(JSON.stringify(UI0));cSel='all';cApply();cRender()});return}
 });
@@ -5311,7 +5272,7 @@ function cGlowInput(e){
   UI.glowIntensity=Number(e.target.value);
   $('#glowIntensityValue').textContent=UI.glowIntensity+'%';
   document.documentElement.style.setProperty('--glow-intensity',UI.glowIntensity/100);
-  document.documentElement.classList.toggle('g-off',UI.glowStyle==='none'||UI.glowIntensity===0);
+  document.documentElement.classList.toggle('g-off',UI.glowIntensity===0);
   if(e.type==='change')uiSave()
 }
 $('#cBody').addEventListener('input',cGlowInput);
@@ -5444,12 +5405,12 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-// Colori dei riquadri di stato: stessa resa dei riquadri della Home, Nebbia compresa.
+// Colori dei riquadri di stato: stessa resa dei riquadri della Home, con lo stile scelto.
 function setWidgetColor(el,id){
-  const v=PAL[id],t=fogTone(v[4]);
-  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fc1',t[1]],['--fc2',t[2]],['--fsh',t[3]]].forEach(([k,x])=>el.style.setProperty(k,x))
+  const v=PAL[id];
+  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
-const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
+const GLOW_NAMES={minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;
 // Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
 // Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.

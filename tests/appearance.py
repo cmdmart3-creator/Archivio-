@@ -40,13 +40,13 @@ assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMot
 assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
 assert.equal(load({glowStyle:'unknown'}).glowStyle,'original');
 assert.equal(load({glowMotion:5}).glowMotion,'normal');
-// Le quattro combinazioni sono indipendenti e resistono alla serializzazione.
-for(const style of ['none','edge','original'])for(const scan of [false,true]){
+// Stili dei riquadri e scansione sono indipendenti e resistono alla serializzazione.
+for(const style of ['minimal','edge','original'])for(const scan of [false,true]){
   ui=load({glowStyle:style,numScan:scan,edgeWidth:'micro',glowIntensity:100,glowMotion:'still'});
   ui=load(ui);ctx.uiApply(ui);
   assert.equal(documentElement.dataset.glowStyle,style);
   assert.equal(documentElement.dataset.edgeWidth,'micro');
-  assert.equal(classes.has('g-off'),style==='none');
+  assert(!classes.has('g-off'));
   assert.equal(classes.has('num-scan'),scan);
   assert(classes.has('g-still'));
 }
@@ -57,13 +57,19 @@ for(const legacy of ['nebula','wave','edge']){
   assert.equal(load({...ui,numScan:false}).numScan,false);
 }
 assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
-// Nebbia e indicatori: valori validi, ripiego sicuro e attributo per i fogli di stile.
-ui=load({});assert.equal(ui.fogShape,'auto');assert.equal(ui.meters,false);
-ui=load({glowStyle:'fog',fogShape:'bar',meters:true});ctx.uiApply(ui);
-assert.equal(documentElement.dataset.glowStyle,'fog');assert.equal(documentElement.dataset.fogShape,'bar');assert.equal(ui.meters,true);
-assert.equal(load({fogShape:'spiral',meters:'yes'}).fogShape,'auto');assert.equal(load({meters:'yes'}).meters,false);
-assert.equal(ctx.fogTone('#ffd84a').join(),'#141414,hsl(242 90% 58%),hsl(167 100% 68%),#fff');assert.equal(ctx.fogTone('#5b8cff')[0],'#fff');assert.equal(ctx.fogTone('#d0d0da')[1],'#8a8a98');
-assert.equal(props['--note-fink'],'#fff');
+// v108: Nebbia diventa Bordi neon con colori, numeri e intensità invariati; la forma della nebbia sparisce.
+ui=load({glowStyle:'fog',fogShape:'bar',meters:true,num:'round',numScan:false,glowIntensity:64,c:{note:'lime'}});ctx.uiApply(ui);
+assert.equal(ui.glowStyle,'edge');assert.equal(documentElement.dataset.glowStyle,'edge');assert.equal('fogShape' in ui,false);
+assert.equal(documentElement.dataset.fogShape,undefined);assert.equal(ui.meters,true);assert.equal(ui.num,'round');
+assert.equal(ui.numScan,false);assert.equal(ui.glowIntensity,64);assert.equal(ui.c.note,'lime');
+assert.equal(load({glowStyle:'fog'}).numScan,false);
+// Nessuno diventa Neon con il bagliore spento (intensità 0), una sola volta: poi vale l'intensità salvata.
+ui=load({glowStyle:'none',glowIntensity:80,numScan:true});ctx.uiApply(ui);
+assert.equal(ui.glowStyle,'original');assert.equal(ui.glowIntensity,0);assert(classes.has('g-off')&&classes.has('num-scan'));
+assert.equal(load({...ui,glowIntensity:45}).glowIntensity,45);
+ui=load({glowStyle:'minimal'});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'minimal');assert(!classes.has('g-off'));
+ui=load({});assert.equal(ui.meters,false);assert.equal(load({meters:'yes'}).meters,false);
+assert.equal(props['--note-fink'],undefined);
 assert.equal(load({numScan:'true'}).numScan,false);
 ctx.uiApply(load({glowStyle:'edge',numScan:true,glowIntensity:0}));
 assert(classes.has('g-off')&&classes.has('num-scan'));
@@ -148,6 +154,11 @@ def check_browser():
         def choose(key, value):
             click(page, f'.seg[data-k="{key}"] [data-v="{value}"]')
 
+        def pick_style(style):
+            click(page, f'.cStyles [data-style="{style}"]')
+            assert page.locator('html').get_attribute('data-glow-style') == style
+            assert page.locator(f'.cStyles [data-style="{style}"]').get_attribute('aria-pressed') == 'true'
+
         def css(prop):
             preview.locator(':scope > .dglow').wait_for(state='attached')
             return preview.evaluate('(el,p)=>getComputedStyle(el.querySelector(":scope > .dglow"),"::before")[p]', prop)
@@ -181,8 +192,18 @@ def check_browser():
         click(page, '#cPrev [data-sec="media"]')
         assert page.locator('#cSelN').inner_text() == 'Foto'
         choose('glowMotion', 'normal')
+        # Un solo controllo per lo stile: tre campioni, i vecchi temi e tipi di bagliore non ci sono più.
+        assert page.locator('.cStyles button').all_text_contents() == ['Minimal', 'Neon', 'Bordi neon']
+        assert page.locator('[data-theme], .seg[data-k="glowStyle"], #row-fogShape').count() == 0
+        assert page.locator('#cBody .cgt').first.inner_text().lower() == 'stile dei riquadri'
+        number = preview.locator('.num')
+        font_before = number.evaluate("el=>getComputedStyle(el).fontFamily")
+        scan_before = page.locator('[data-k="numScan"]').is_checked()
         for style, name in [('original', 'card-breathe'), ('edge', 'edge-glow')]:
-            choose('glowStyle', style)
+            pick_style(style)
+            # Lo stile non cambia mai i numeri.
+            assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
+            assert page.locator('[data-k="numScan"]').is_checked() == scan_before
             assert css('animationName') == name
             # La maschera ferma deve seguire sia le pillole che le schede.
             page.wait_for_function("""()=>[...document.querySelectorAll('#cPrev .dcard')].every(el=>{
@@ -192,18 +213,23 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
-        # Nebbia: forma automatica per sezione (Foto = Luce interna) e forme scelte a mano.
-        choose('glowStyle', 'fog')
-        assert page.locator('#row-fogShape').is_visible()
-        assert css('animationName') == 'fog-light'
-        choose('fogShape', 'bar')
-        assert css('animationName') == 'fog-bar'
-        choose('fogShape', 'auto')
-        choose('glowStyle', 'edge')
-        assert page.locator('#row-fogShape').is_hidden()
+        # Minimal: niente bagliore, contorno bianco su riquadro nero; lo spessore resta regolabile.
+        pick_style('minimal')
+        assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
+        assert preview.locator(':scope > .dglow').evaluate("el=>getComputedStyle(el).display") == 'none'
+        rim = page.locator('#cPrev [data-sec="file"]').evaluate("""el=>{const s=el.querySelector(':scope > .sqr');
+            return s&&getComputedStyle(s).display!=='none'?getComputedStyle(s).stroke:getComputedStyle(el).boxShadow}""")
+        assert '255, 255, 255' in rim, rim
+        assert page.locator('#row-edgeWidth').is_visible()
+        assert page.locator('#cMinimalNote').is_visible()
+        assert page.locator('#cPrev').is_visible()
+        pick_style('edge')
+        assert page.locator('#cMinimalNote').is_hidden()
         assert css('animationPlayState') == 'running'
+        # Neon ha portato la sua palette: rimetti il rosa a Foto per le verifiche successive.
+        click(page, '#cPrev [data-sec="media"]')
+        page.click('.sws [data-v="pink"]')
         scan = page.locator('[data-k="numScan"]')
-        number = preview.locator('.num')
         wrapper = preview.locator(':scope > .dglow')
         core = wrapper.locator('.dglow-core')
         assert not scan.is_checked()
@@ -214,14 +240,18 @@ def check_browser():
             assert core.evaluate("el=>getComputedStyle(el,'::before').clipPath") != 'none'
         scan.check()
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
-        choose('glowStyle', 'none')
-        assert wrapper.evaluate("el=>getComputedStyle(el).visibility") == 'hidden'
+        pick_style('original')
         assert page.locator('#row-edgeWidth').is_hidden()
-        assert page.locator('#cGlowIntensity').is_hidden()
+        assert page.locator('#cGlowIntensity').is_visible()
+        # La scansione scelta resta attiva anche cambiando stile.
+        assert scan.is_checked()
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
         scan.uncheck()
         assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
-        choose('glowStyle', 'edge')
+        pick_style('edge')
+        assert not scan.is_checked()
+        click(page, '#cPrev [data-sec="media"]')
+        page.click('.sws [data-v="pink"]')
         assert wrapper.evaluate("el=>getComputedStyle(el).visibility") == 'visible'
         assert page.locator('#row-edgeWidth').is_visible()
         scan.check()

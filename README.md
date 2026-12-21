@@ -30,18 +30,24 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 - **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.
 - **Strumenti** sostituisce la finestra Funzionalità e comprende il Rilevamento del testo. Le scorciatoie di uno strumento (per esempio la guida di Condividi con Archivio) compaiono sotto il suo interruttore.
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** i **Temi** (AI OS, Minimal, Neon, Pastello) cambiano insieme bagliore, numeri e colori; il messaggio che compare permette di annullare. Gli stili dei numeri mostrano un’anteprima.
+- In **Aspetto** lo **Stile dei riquadri** (Minimal, Neon, Bordi neon) sostituisce dalla v108 i Temi e il Tipo di bagliore; il messaggio che compare permette di annullare. Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha le schede Grafica e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
 
 In **Impostazioni → Archivio** il pulsante **Analizza lo spazio** mostra che cosa occupa spazio per questo sito: foto, file e note, l’app salvata per l’uso offline, le librerie scaricate (PDF, testo nelle foto, ZIP), la cassaforte, la copia di backup pronta, i residui di backup temporanei, le versioni precedenti e le preferenze. Elenca anche i dati di altre pagine pubblicate allo stesso indirizzo (per esempio altre app sullo stesso account GitHub Pages), che il browser conta insieme ad Archivio. In fondo confronta quanto misurato con la stima del browser e indica la parte non spiegata. **Libera i residui di Archivio** elimina residui di backup, versioni precedenti e librerie (si riscaricano quando servono); contenuti, cassaforte, copia di backup pronta e dati di altre pagine non vengono toccati. La voce «App e altri dati» si chiama ora **Altri dati del sito (stima)**. Dalla v106 le icone delle categorie della prima schermata delle Impostazioni sono solo simboli, senza riquadro colorato né animazione.
 
-### Nebbia e indicatori
+### Stile dei riquadri e indicatori
 
-In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile e, in quel caso, il Nucleo scuro diventa una luce. Dalla v101 le forme ripetono esattamente le quattro tavole della proposta (macchie tonde anche nelle schede larghe e nelle Fasce) e la palette ha tre colori in più, Fiamma, Lime e Cobalto, usati dal tema AI OS. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
+Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i vecchi Temi e il Tipo di bagliore, con un campione animato per ogni scelta e l’anteprima dei riquadri che si aggiorna subito:
 
-**Percentuali nei riquadri** (spenta per impostazione predefinita; il tema AI OS la accende) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
+- **Minimal**: nessun bagliore né colore nei riquadri, solo un contorno bianco sul fondo nero (l’app è solo scura). Lo spessore segue **Spessore del contorno**, la luminosità del contorno segue l’Intensità.
+- **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
+- **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
+
+Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida e le percentuali: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
+
+**Percentuali nei riquadri** (spenta per impostazione predefinita) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Funzionalità facoltative dalla v78
 
@@ -68,9 +74,9 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il Contorno sfumato richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo. Dalla v103 il movimento dei bagliori (Nebbia compresa) è circa il 20% più rapido in tutte e tre le velocità.
+In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre stili dei riquadri: Minimal, Neon e Bordi neon (fino alla v107 Nessuno, Originale, Contorno sfumato e Nebbia). Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il contorno colorato (oggi Bordi neon) richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo. Dalla v103 il movimento dei bagliori è circa il 20% più rapido in tutte e tre le velocità.
 
-Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato, con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
+Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato (dalla v108 Bordi neon), con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 
