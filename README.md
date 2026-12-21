@@ -31,7 +31,7 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
-- **Aspetto** ha dalla v129 quattro schede brevi: Stile, Colori, Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Aspetto** ha dalla v130 quattro schede brevi: Stile, Colori, Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
 
@@ -69,7 +69,7 @@ Cartella frontale in bianco e nero, a forme piene. In `icon-src/` ci sono l’SV
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
-## Aspetto e spazio dalla v129
+## Aspetto e spazio dalla v130
 
 - **Aspetto** è diviso in quattro schede: **Stile** (stile dei riquadri, intensità, movimento, layout), **Colori**, **Numeri** e **Foto**. L’anteprima è più compatta; toccando un riquadro si aprono i suoi colori. Il ripristino generale resta in fondo a Stile e a Home.
 - **Spazio e controlli** è l’unica voce sullo spazio: contenuti, analisi di app e altri dati con la pulizia dei residui, file più grandi, duplicati, integrità e verifica dei backup.

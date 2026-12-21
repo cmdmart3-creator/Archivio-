@@ -191,8 +191,8 @@ def check_search(page):
     assert page.locator('#sres .slabel').text_content() == '45 risultati'
     click(page, '#searchMore')
     assert page.locator('#sres [data-id]').count() == 45
-    # Il pannello si allarga quando il campo perde il fuoco: misura a pannello fermo.
-    page.wait_for_function("document.querySelector('#search .ss').offsetHeight>=innerHeight-25")
+    # Il pannello si allarga quando il campo perde il fuoco: misura a pannello fermo e righe entrate.
+    page.wait_for_function("document.querySelector('#search .ss').offsetHeight>=innerHeight-25&&!document.querySelector('#sres').classList.contains('enter')")
     page.locator('#sres [data-id]').last.scroll_into_view_if_needed()
     pos = page.locator('#sres').evaluate('el=>el.scrollTop')
     assert pos > 0
