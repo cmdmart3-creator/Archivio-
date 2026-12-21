@@ -1,4 +1,5 @@
 """Visore: menu Altre azioni, rinomina dal titolo, posizione di lettura e cambio file."""
+import base64
 import os
 from regression import URL, items, ready, serve, sync_playwright
 
@@ -22,7 +23,8 @@ def check_viewer(page):
     assert page.locator('#vRen').is_visible() and page.locator('#vDel').is_visible()
     assert not page.locator('#vTools').is_visible()
     page.keyboard.press('Escape')
-    assert page.locator('#vMenu').is_hidden() and page.locator('#viewer').is_visible()
+    page.wait_for_selector('#vMenu', state='hidden')  # esce sfumando
+    assert page.locator('#viewer').is_visible()
 
     # Rinomina dal titolo: selezione senza estensione, Esc annulla, Invio salva.
     page.click('#vTitle')
@@ -58,6 +60,35 @@ def check_viewer(page):
     page.wait_for_function(f"Math.abs(document.querySelector('#vBody').scrollTop-{top})<40")
 
 
+def check_home_photos(page):
+    # Dalla Home il visore scorre tutte le foto, non solo le anteprime di Foto recenti.
+    photos = [page.evaluate('''n=>{const c=document.createElement('canvas');c.width=c.height=8;
+        const x=c.getContext('2d');x.fillStyle=`hsl(${n*40} 70% 50%)`;x.fillRect(0,0,8,8);
+        return c.toDataURL('image/png').split(',')[1]}''', n) for n in range(8)]
+    page.set_input_files('#fin', [dict(name=f'foto{n}.png', mimeType='image/png', buffer=base64.b64decode(d))
+                                  for n, d in enumerate(photos)])
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    page.wait_for_selector('#list .tile[data-id]')
+    assert page.locator('#list .tile').count() < 8
+    page.locator('#list .tile[data-id]').first.click()
+    page.wait_for_selector('#vInfo:has-text("1 di 8")')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#viewer', state='hidden')
+
+
+def check_note_bar(page):
+    # La barra di lettura non compare mentre si scrive.
+    page.click('#bNote')
+    page.fill('#nbody', 'Prova barra')
+    assert page.locator('.nbar').is_hidden()
+    page.click('#nDone')
+    page.wait_for_selector('#note', state='hidden')
+    page.locator('#list [data-note]').first.click()
+    page.wait_for_selector('.nbar', state='visible')
+    page.click('.nbedit')
+    page.wait_for_selector('.nbar', state='hidden')
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -69,6 +100,10 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         check_viewer(page)
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#viewer', state='hidden')
+        check_home_photos(page)
+        check_note_bar(page)
         assert not errors, errors
-        print('check_viewer OK')
+        print('check_viewer, check_home_photos, check_note_bar OK')
         browser.close()

@@ -53,6 +53,8 @@ $('#list').addEventListener('click',e=>{
   else if(action==='cal')$('#bCal').click();
   else if(action==='files')$('#bAdd').click()
 });
+// Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
+const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all){
   const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
   const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!isMedia(i)).slice(0,homeLimit('recent')):[];

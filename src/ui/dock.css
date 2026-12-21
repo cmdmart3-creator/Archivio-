@@ -29,3 +29,10 @@ html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webk
 .dockmenu .danger{position:relative;margin-top:7px;color:#ff6961}
 .dockmenu .danger svg{color:#ff6961}
 .dockmenu .danger::before{content:"";position:absolute;left:14px;right:14px;top:-4px;height:1px;background:rgba(255,255,255,.1)}
+/* Mentre si scrive la barra di lettura della nota resta nascosta: .dock la mostrerebbe sempre. */
+.nss:not(.ro)~.nbar.dock{display:none}
+/* Uscita morbida di menu e barra di selezione: lo stato cambia subito, sfuma solo l'aspetto.
+   Dove display non è animabile (Safari prima della 18) spariscono subito, come prima. */
+.dockmenu,#selbar.dock{transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete}
+.dockmenu[hidden]{opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
+#selbar.dock[hidden]{opacity:0;transform:translateY(14px);pointer-events:none}
