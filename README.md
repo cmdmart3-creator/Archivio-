@@ -61,7 +61,7 @@ Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Ne
 
 Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e dalla v116 una piccola X in un cerchio, come i pulsanti tondi dell’app, in fondo alla riga, presente appena c’è un filtro attivo, li toglie tutti (prima era il chip Azzera). Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
 
-## Icona dalla v126
+## Icona dalla v128
 
 Cartella frontale in bianco e nero, a forme piene. In `icon-src/` ci sono l’SVG completo e i tre livelli separati (sfondo, retro, tasca), utilizzabili in Icon Composer per un’eventuale app nativa. I PNG alla radice derivano da `icona.svg`. Se cambi l’icona, aumenta il parametro `?v=` nel manifest e in `src/index.template.html`.
 
@@ -69,17 +69,30 @@ Cartella frontale in bianco e nero, a forme piene. In `icon-src/` ci sono l’SV
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
-## Superfici in vetro dalla v123
+## Un solo materiale e un solo movimento dalla v127
 
-- **Aspetto → Grafica → Superfici** offre tre scelte: **Nero** (lo stile pieno delle versioni precedenti), **Vetro** e **Più trasparente**, che è la scelta iniziale.
-- Con il vetro pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
-- Dalla v124 anche i riquadri del cruscotto e le icone dei file sono in vetro, e lo sfondo torna nero senza aloni. Bagliori, numeri e colori dei riquadri non cambiano.
+- Tutta l’app usa il grigio scuro denso della barra e del menu **…** del visore: riquadri, gruppi, pulsanti, barre, menu, fogli, finestre, ricerca e avvisi. La scelta **Superfici** (Nero, Vetro, Più trasparente) non c’è più e una preferenza salvata viene ignorata; anche in Minimal e Bordi neon i riquadri hanno un fondo pieno. Bagliori, numeri e colori non cambiano.
+- **Movimento**: menu, ricerca, note, finestre e fogli emergono dal basso ed escono sfumando, come il menu **…**. Sezioni e pagine delle Impostazioni fanno lo stesso gesto di lato, nel verso in cui stai andando.
+- Impostazioni e Aspetto sono pannelli staccati dai bordi. Al tocco righe e pulsanti si accendono con lo stesso velo chiaro; la scelta attiva è sempre un velo più chiaro con testo bianco.
+- Con **Sfocatura ai bordi** su **No** il grigio diventa pieno e senza sfocatura.
+
+## Riquadri, visore e note dalla v124
+
 - Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
-- Dalla v125 anche in Minimal e Bordi neon il centro dei riquadri è trasparente e lascia vedere i puntini dello sfondo: la luce che gira è ritagliata ad anello, senza un pannello scuro sotto. In **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa. Con **Più trasparente** pulsanti, barre, menu e pannelli hanno una sfocatura più leggera e un riflesso sul bordo ispirato a Liquid Glass (senza rifrazione, che Safari non applica in modo affidabile alle pagine web).
+- Dalla v125 in **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa.
 - Dalla v125, aprendo una foto da Foto recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
 - Dalla v125 il conteggio di Cartelle comprende le note e gli elementi delle cartelle Smart, contati una volta sola.
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
-- Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
+
+## Movimenti e Impostazioni dalla v126
+
+- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Foto recenti** il visore scorre tutte le foto, non solo le anteprime.
+- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Calendario, Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
+- **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
+- **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
+- **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
+- **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così si vede un pannello solo; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
+- Con **Riduci tutti i movimenti** foto e ricerca si aprono senza spostamenti.
 
 ## Visore e barre a capsula dalla v116
 

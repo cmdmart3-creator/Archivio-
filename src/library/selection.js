@@ -27,7 +27,9 @@ listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;con
 listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
-function selCount(){const n=SEL.ids.size;$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
+// Elementi della schermata: nella Home anche i Preferiti.
+const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
+function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id));$('#sAll').textContent=full?'Nessuno':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
 function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22)+'<span>'+(ARCH||TRASH?'Ripristina':'Archivia')+'</span>';$('#sDel').querySelector('span').textContent=TRASH?'Elimina per sempre':'Elimina';SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>SEL.on&&SEL.ids.size>0);
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
@@ -38,8 +40,7 @@ function toggleSel(id){
 }
 $('#sCancel').addEventListener('click',endSel);
 $('#sAll').addEventListener('click',()=>{
-  const home=filter==='all'&&!ARCH&&!TRASH&&!CAL;
-  const ids=home?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
+  const ids=selIds();
   SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();render()
 });
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();if(TRASH)await restoreItems(ids);else await toggleArchive(ids,to)});

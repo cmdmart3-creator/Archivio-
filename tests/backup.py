@@ -10,6 +10,9 @@ from regression import URL, archive, click, items, load, ready, serve, sync_play
 def check_backup_edges(page):
     page.goto(URL)
     ready(page)
+    page.evaluate("localStorage.setItem('archivio.ui','{}')")
+    page.reload()
+    ready(page)
     click(page, '[data-f2="folders"]')
     click(page, '#bAdd')
     click(page, '[data-kind="smart"]')

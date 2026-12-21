@@ -53,9 +53,9 @@ def check_settings(page):
     click(page, '#bSet')
     page.wait_for_selector('#settings.on')
     assert page.locator('#settings .cgt').all_text_contents() == ['Categorie']
-    assert page.locator('#wBackupU').inner_text() == 'mai fatto'
+    assert page.locator('#wBackupN').inner_text() == 'Mai'
     assert page.evaluate("document.querySelector('#wBackup').offsetHeight") < 130
-    assert page.locator('#wBackupState').inner_text() == 'Da rifare · tocca'
+    assert page.locator('#wBackupState').inner_text() == 'Crea la prima copia'
     assert page.locator('#sTools').inner_text().endswith('su 3')
     assert page.locator('#vCount').inner_text() == '0'
     assert page.locator('#vLast').inner_text() == 'Mai'

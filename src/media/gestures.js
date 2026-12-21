@@ -59,6 +59,7 @@ async function slideTo1(n,dir){
   setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
 function dismiss(){
+  if(viewerHome()){closeViewer();return}
   const seq=vSeq;
   setT(vb,'translate3d(0,'+innerHeight+'px,0) scale(.7)',260);vw.style.backgroundColor='rgba(0,0,0,0)';
   setTimeout(()=>{if(seq===vSeq)closeViewer()},250)

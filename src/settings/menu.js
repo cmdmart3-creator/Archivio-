@@ -41,9 +41,10 @@ async function setSpace(){
 function setSummary(){
   const a=backupAge(),warn=a===null||a>=7;
   setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
-  $('#wBackupN').textContent=a===null?'–':a===0?'Oggi':String(a);
-  $('#wBackupU').textContent=a===null?'mai fatto':a===0?'':a===1?'giorno fa':'giorni fa';
-  $('#wBackupState').textContent=BK?'Copia pronta da salvare':warn?'Da rifare · tocca':'Aggiornato';
+  $('#wBackupN').textContent=a===null?'Mai':a===0?'Oggi':String(a);
+  $('#wBackupU').textContent=a===null||a===0?'':a===1?'giorno fa':'giorni fa';
+  $('#wBackupState').textContent=BK?'Copia pronta da salvare':a===null?'Crea la prima copia':warn?'Da rifare · tocca':'Aggiornato';
+  $('#wCreate').classList.toggle('quiet',!warn&&!BK);
   setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
