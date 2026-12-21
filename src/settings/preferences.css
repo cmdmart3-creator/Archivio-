@@ -179,20 +179,17 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 #cBody.cOrdering .cgrp:not(.reordering) .dord{animation:cjig .26s ease-in-out infinite alternate}
 #cBody.cOrdering .cgrp:not(.reordering) .dord:nth-child(even){animation-delay:-.13s}
 
-/* Personalizzazione: tre destinazioni fisse, controlli direttamente visibili, nessuna fisarmonica. */
+/* il contorno di selezione nell'anteprima serve solo scegliendo i colori */
+#custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:rgba(255,255,255,.11);--rimw:1px;outline:none;box-shadow:none}
+/* Aspetto: quattro schede brevi, ognuna circa una schermata. */
 #cBody{min-height:0;overscroll-behavior:contain}
-.cTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
+.cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
 #custom .cTabs[hidden],.cTabs [hidden]{display:none}
-#custom[data-mode="look"] .cTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
-.cTabs button svg{width:18px;height:18px}
+.cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:44px;padding:6px 2px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
 .cTabs button[aria-pressed="true"]{color:white;background:#323236;box-shadow:inset 0 0 0 1px #ffffff12}
 .cTabs button:focus-visible,.cColorSections button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
 .cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.cPreviewHead{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:0 0 9px}
-.cPreviewHead h3{margin:0;font-size:12px;color:var(--ink);font-weight:600}
-.cPreviewHead span{font-size:11px;color:var(--mute)}
-.cPreviewDock .cprev{zoom:.67;margin:0 auto;max-width:530px}
+.cPreviewDock .cprev{zoom:.58;margin:0 auto;max-width:530px}
 .cPreviewDock .cprev .dcard.sel{box-shadow:inset 0 0 0 3px #fff,0 0 12px #fff1;outline:none}
 .cPreviewDock .cprev .dcard:focus-visible{outline:3px solid white;outline-offset:3px}
 .cBlock+.cBlock{margin-top:24px}
@@ -200,9 +197,9 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 .cBlock .cHint{margin:0 14px 10px}
 .cBlock>.fn:not(.cHint){margin:8px 14px 0}
 #cBody .seg button{min-height:42px;height:auto;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-#cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.cColorSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.cColorSections button{display:flex;align-items:center;gap:7px;padding:8px;min-height:42px;font-size:13px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
+#cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.cColorSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cColorSections button{display:flex;align-items:center;gap:5px;padding:8px 6px;min-height:42px;overflow-wrap:anywhere;font-size:12.5px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
 .cColorSections button[aria-pressed="true"]{border-color:#ffffff60;background:#ffffff12;color:white}
 .cColorDot{width:11px;height:11px;border-radius:50%;flex:none}
 .cPaletteHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;margin:6px 0 0}

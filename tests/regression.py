@@ -64,9 +64,9 @@ def click(page, selector):
 
 
 def open_custom_panel(page, panel):
-    tab = {'layout': 'style', 'glow': 'style', 'cards': 'home',
+    tab = {'layout': 'style', 'glow': 'style', 'colors': 'colors', 'numbers': 'numbers', 'cards': 'home',
            'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
-    # I contenuti della Home si aprono dalla voce Home; Aspetto ha solo Grafica e Foto.
+    # I contenuti della Home si aprono dalla voce Home; Aspetto ha Stile, Colori, Numeri e Foto.
     button = page.locator(f'[data-custom-tab="{tab}"]')
     if page.locator(f'[data-custom-page="{tab}"]').is_visible():
         return
@@ -191,8 +191,8 @@ def check_search(page):
     assert page.locator('#sres .slabel').text_content() == '45 risultati'
     click(page, '#searchMore')
     assert page.locator('#sres [data-id]').count() == 45
-    # Il pannello si allarga quando il campo perde il fuoco: misura a pannello fermo.
-    page.wait_for_function("document.querySelector('#search .ss').offsetHeight>=innerHeight-25")
+    # Il pannello si allarga quando il campo perde il fuoco: misura a pannello fermo e righe entrate.
+    page.wait_for_function("document.querySelector('#search .ss').offsetHeight>=innerHeight-25&&!document.querySelector('#sres').classList.contains('enter')")
     page.locator('#sres [data-id]').last.scroll_into_view_if_needed()
     pos = page.locator('#sres').evaluate('el=>el.scrollTop')
     assert pos > 0

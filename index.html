@@ -838,20 +838,17 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 #cBody.cOrdering .cgrp:not(.reordering) .dord{animation:cjig .26s ease-in-out infinite alternate}
 #cBody.cOrdering .cgrp:not(.reordering) .dord:nth-child(even){animation-delay:-.13s}
 
-/* Personalizzazione: tre destinazioni fisse, controlli direttamente visibili, nessuna fisarmonica. */
+/* il contorno di selezione nell'anteprima serve solo scegliendo i colori */
+#custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:rgba(255,255,255,.11);--rimw:1px;outline:none;box-shadow:none}
+/* Aspetto: quattro schede brevi, ognuna circa una schermata. */
 #cBody{min-height:0;overscroll-behavior:contain}
-.cTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
+.cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
 #custom .cTabs[hidden],.cTabs [hidden]{display:none}
-#custom[data-mode="look"] .cTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
-.cTabs button svg{width:18px;height:18px}
+.cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:44px;padding:6px 2px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
 .cTabs button[aria-pressed="true"]{color:white;background:#323236;box-shadow:inset 0 0 0 1px #ffffff12}
 .cTabs button:focus-visible,.cColorSections button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
 .cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.cPreviewHead{display:flex;align-items:baseline;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;margin:0 0 9px}
-.cPreviewHead h3{margin:0;font-size:12px;color:var(--ink);font-weight:600}
-.cPreviewHead span{font-size:11px;color:var(--mute)}
-.cPreviewDock .cprev{zoom:.67;margin:0 auto;max-width:530px}
+.cPreviewDock .cprev{zoom:.58;margin:0 auto;max-width:530px}
 .cPreviewDock .cprev .dcard.sel{box-shadow:inset 0 0 0 3px #fff,0 0 12px #fff1;outline:none}
 .cPreviewDock .cprev .dcard:focus-visible{outline:3px solid white;outline-offset:3px}
 .cBlock+.cBlock{margin-top:24px}
@@ -859,9 +856,9 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 .cBlock .cHint{margin:0 14px 10px}
 .cBlock>.fn:not(.cHint){margin:8px 14px 0}
 #cBody .seg button{min-height:42px;height:auto;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-#cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.cColorSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.cColorSections button{display:flex;align-items:center;gap:7px;padding:8px;min-height:42px;font-size:13px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
+#cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.cColorSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cColorSections button{display:flex;align-items:center;gap:5px;padding:8px 6px;min-height:42px;overflow-wrap:anywhere;font-size:12.5px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
 .cColorSections button[aria-pressed="true"]{border-color:#ffffff60;background:#ffffff12;color:white}
 .cColorDot{width:11px;height:11px;border-radius:50%;flex:none}
 .cPaletteHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;margin:6px 0 0}
@@ -1118,10 +1115,10 @@ html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webk
    pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
    Tre livelli soltanto:
    --s-base  ciò che poggia sulla pagina (riquadri, gruppi, calendario): pieno
-   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): lo stesso grigio, appena traslucido
+   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2{--s-base:#1a1a1d;--s-float:rgba(33,33,37,.92);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
- --s-blur:blur(26px) saturate(170%);--s-line:rgba(255,255,255,.09);
+:root body.t2{--s-base:#1a1a1d;--s-float:rgba(30,30,34,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+ --s-blur:blur(28px) saturate(160%) brightness(.85);--s-line:rgba(255,255,255,.09);
  --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
 /* Sfocatura ai bordi su No: stesso grigio, pieno */
@@ -1217,10 +1214,13 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
 body.t2:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:opacity .14s ease-in}
 /* testo secondario leggibile sul grigio dei pannelli */
-body.t2 .sheet{--mute:rgba(255,255,255,.68)}
-body.t2 .sheet .cgt{color:rgba(255,255,255,.62)}
+body.t2 :is(.sheet,dialog){--mute:rgba(255,255,255,.7)}
+body.t2 .dockmenu small{color:rgba(255,255,255,.76)}
+body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
 /* il backup è l'azione principale solo quando serve */
 .setCta.quiet{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+/* la nota sulla Cassaforte serve solo finché è spenta */
+.grp:has(#openVault:not([hidden]))+.vaultHint{display:none}
 /* Home: la quantità compare solo per le sezioni attive */
 .cHomeRow:has(input.sw:not(:checked)) .cCount{display:none}
 /* selezione: conteggio e Tutti */
@@ -1482,20 +1482,15 @@ try{uiApply(uiLoad())}catch(e){}
         </dl>
       </div>
     </div>
-    <p class="fn">I contenuti comprendono anche il cestino. Gli altri dati sono una stima del browser: per vedere che cosa sono usa Analizza lo spazio.</p>
-    <h3 class="cgt" id="setSpaceT">Dettaglio spazio</h3>
-    <div class="grp" role="group" aria-labelledby="setSpaceT">
-      <button class="row" id="bSpaceScan"><i data-i="disk"></i><span class="rt"><b>Analizza lo spazio</b><small id="vSpaceScan">Che cosa occupa spazio su questo dispositivo</small></span><i data-i="chev" class="chev"></i></button>
-    </div>
-    <div id="spaceReport" aria-live="polite"></div>
+    <p class="fn">I contenuti comprendono anche il cestino. Gli altri dati sono una stima del browser.</p>
     <h3 class="cgt" id="setArchiveTools">Gestione</h3>
     <div class="grp" role="group" aria-labelledby="setArchiveTools">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Spazio e controlli</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Categorie e date di scadenza trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">La Cassaforte compare quando la attivi in Strumenti.</p>
+    <p class="fn vaultHint">La Cassaforte compare quando la attivi in Strumenti.</p>
   </div>
 </section>
 
@@ -1524,12 +1519,12 @@ try{uiApply(uiLoad())}catch(e){}
 <section class="sheet" id="custom" aria-labelledby="cTitle" inert>
   <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Aspetto</h2><div class="side r"></div></div>
   <nav class="cTabs" id="cTabs" aria-label="Sezioni di Aspetto">
-    <button type="button" data-custom-tab="style" aria-controls="c-style" aria-pressed="true"><i data-i="sliders"></i>Grafica</button>
-    <button type="button" data-custom-tab="home" aria-controls="c-home" aria-pressed="false"><i data-i="archive"></i>Contenuti Home</button>
-    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false"><i data-i="img"></i>Foto</button>
+    <button type="button" data-custom-tab="style" aria-controls="c-style" aria-pressed="true">Stile</button>
+    <button type="button" data-custom-tab="colors" aria-controls="c-colors" aria-pressed="false">Colori</button>
+    <button type="button" data-custom-tab="numbers" aria-controls="c-numbers" aria-pressed="false">Numeri</button>
+    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false">Foto</button>
   </nav>
   <div id="cPreviewDock" class="cPreviewDock">
-    <div class="cPreviewHead"><h3>Anteprima riquadri</h3><span>Tocca per cambiare colore</span></div>
     <div class="cprev" id="cPrev"></div>
   </div>
   <div class="sh-b" id="cBody"></div>
@@ -1702,9 +1697,16 @@ try{uiApply(uiLoad())}catch(e){}
 #duplicatePrompt button{font-size:15px}
 </style>
 <dialog id="healthDialog" aria-labelledby="healthTitle">
-  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Stato dell’archivio</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
+  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Spazio e controlli</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
   <div class="sh-b">
-    <section id="healthStorage"></section>
+    <section id="healthStorage">
+      <div id="healthContent"></div>
+      <h3 class="cgt">App e altri dati</h3>
+      <div class="grp"><button class="row healthAction" id="bSpaceScan">Analizza lo spazio</button></div>
+      <p class="fn" id="vSpaceScan" role="status"></p>
+      <div id="spaceReport"></div>
+      <div id="healthFiles"></div>
+    </section>
     <section id="healthDuplicates">
       <h3 class="cgt">Duplicati</h3>
       <div class="grp"><button class="row healthAction" id="findDuplicates">Cerca file identici</button></div>
@@ -2111,7 +2113,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=130;
+const VERSION=131;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5565,7 +5567,7 @@ function cStyle(id){
 }
 let cOrdering=false;
 let cTab='style';
-const CUSTOM_TABS=['style','home','app'];
+const CUSTOM_TABS=['style','colors','numbers','home','app'];
 const segH=(k,opts)=>'<div class="seg" role="group" aria-labelledby="setting-'+k+'" data-k="'+k+'">'+opts.map(([v,l])=>{const on=String(uiGet(k))===String(v);return '<button data-v="'+v+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'>'+l+'</button>'}).join('')+'</div>';
 const swRow=(k,l,ctl)=>'<div class="cr" id="row-'+k+'"><span id="setting-'+k+'">'+l+'</span>'+ctl+'</div>';
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
@@ -5592,7 +5594,10 @@ const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':''
 function cTabSync(){
   $('#cTabs').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.customTab===cTab)));
   $('#cBody').querySelectorAll('[data-custom-page]').forEach(el=>el.hidden=el.dataset.customPage!==cTab);
-  $('#cPreviewDock').hidden=cTab!=='style';
+  $('#custom').dataset.tab=cTab;
+  $('#cPreviewDock').hidden=cTab==='home'||cTab==='app';
+  // Il ripristino riguarda tutto: compare una volta sola in Aspetto e nella Home.
+  const reset=$('#cResetGroup');if(reset)reset.hidden=cTab!=='style'&&cTab!=='home';
 }
 function cSwitchTab(tab){
   if(!CUSTOM_TABS.includes(tab)||tab===cTab)return;
@@ -5602,11 +5607,12 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div>');
+  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
-    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento</small></div>'
-    +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
+    +control('glowMotion','Movimento di bagliore e numeri')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -5620,9 +5626,9 @@ function cRender(fresh=false){
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
-  b.innerHTML=page('style',glow+layout+colors)
+  b.innerHTML=page('style',glow+layout)+page('colors',colors)+page('numbers',numbers)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
-    +page('app',photos)+'<div class="cgrp cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
+    +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
 }
 function cGlowSync(){
@@ -5641,8 +5647,8 @@ $('#cTabs').addEventListener('click',e=>{
 });
 $('#cPrev').addEventListener('click',e=>{
   const sec=e.target.closest('[data-sec]');if(!sec)return;
-  cSel=sec.dataset.sec;cSelSync();
-  const body=$('#cBody');body.scrollTop+=$('#cColors').getBoundingClientRect().top-body.getBoundingClientRect().top-6;
+  // Toccare un riquadro dell'anteprima porta ai suoi colori.
+  cSel=sec.dataset.sec;cSelSync();cSwitchTab('colors');
 });
 window.addEventListener('storage',e=>{
   if(e.key!=='archivio.ui')return;
@@ -5659,10 +5665,10 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 let customOpener=null;
-// Aspetto mostra Grafica e Foto; Home apre solo i contenuti della Home, senza schede.
+// Aspetto ha quattro schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){
   $('#custom').dataset.mode=home?'home':'look';$('#cTitle').textContent=home?'Home':'Aspetto';
-  $('#cTabs').hidden=home;$('#cTabs [data-custom-tab="home"]').hidden=!home
+  $('#cTabs').hidden=home
 }
 function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'style':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
 function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
@@ -5857,11 +5863,11 @@ function setSummary(){
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
-$('#bArchiveSet').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
+$('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
-$('#wSpace').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
+$('#wSpace').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});
 /* Dettaglio dello spazio: misura ciò che l'app può vedere su questo indirizzo e libera solo i residui di Archivio.
@@ -6005,13 +6011,14 @@ async function spaceAnalyze(){
   b.disabled=true;note.textContent='Analisi in corso…';
   try{
     const r=await spaceScan();if(run!==spaceRun)return;
-    spaceLast=r;spaceRender(r);note.textContent='Aggiornato ora · tocca per ripetere'
+    spaceLast=r;spaceRender(r);note.textContent='Aggiornato ora. Tocca di nuovo per ripetere.'
   }catch(e){if(run===spaceRun){note.textContent='Analisi non riuscita. Riprova.';$('#spaceReport').innerHTML=''}}
   finally{if(run===spaceRun)b.disabled=false}
 }
 async function spaceClean(){
   const r=spaceLast;if(!r||!spaceFree(r))return;
-  if(!await ask({title:'Libera spazio',n:null,sub:'Residui di backup, versioni precedenti e librerie scaricate. Contenuti e cassaforte restano.',ok:'Libera'}))return;
+  if(!await healthAside(()=>ask({title:'Libera spazio',n:null,sub:'Residui di backup, versioni precedenti e librerie scaricate. Contenuti e cassaforte restano.',ok:'Libera'})))return;
+  let freed='';
   const pending=spacePending();
   try{
     for(const name of r.oldCaches)await caches.delete(name);
@@ -6027,11 +6034,11 @@ async function spaceClean(){
         else for await(const [token] of dir.entries())if(token!==pending.diskToken)await dir.removeEntry(token,{recursive:true})
       }
     }
-    toast('Liberati '+storageSize(spaceFree(r)).replace(/,0(?= )/,''))
-  }catch(e){toast('Pulizia non completata. Riprova.')}
-  await spaceAnalyze();if(typeof setSummary==='function')setSummary()
+    freed='Liberati '+storageSize(spaceFree(r)).replace(/,0(?= )/,'')+'.'
+  }catch(e){freed='Pulizia non completata. Riprova.'}
+  await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }
-function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='Che cosa occupa spazio su questo dispositivo';$('#spaceReport').innerHTML=''}
+function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.';$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});
 
@@ -6310,6 +6317,7 @@ function healthShow(){
   healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
+  spaceReset();
   if(enabled('storage'))healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
@@ -6319,6 +6327,16 @@ window.addEventListener('featureschange',()=>{if(healthDialog.open)healthDialog.
 for(const dlg of [duplicatePrompt,healthDialog]){
   dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
   dlg.addEventListener('click',e=>e.stopPropagation())
+}
+// La conferma e gli avvisi stanno sotto un dialogo nativo: sospendilo, poi riaprilo dov'era.
+async function healthAside(work){
+  const body=healthDialog.querySelector('.sh-b'),scroll=body.scrollTop;
+  healthPreview=true;healthDialog.close();
+  try{return await work()}
+  finally{
+    healthPreview=false;
+    if($('#pArchive').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
+  }
 }
 healthDialog.addEventListener('click',async e=>{
   const b=e.target.closest('[data-health-file]');if(!b||healthPreview)return;
@@ -6353,10 +6371,10 @@ async function healthStorage(run){
   }
   const total=sizes.reduce((a,b)=>a+b,0);
   files.sort((a,b)=>b.size-a.size);
-  $('#healthStorage').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
+  $('#healthContent').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
-    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>'
-    +(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
+    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>';
+  $('#healthFiles').innerHTML=(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){
     const other=archiveOtherBytes(total,usage);

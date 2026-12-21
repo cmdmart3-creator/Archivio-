@@ -3,10 +3,10 @@
    pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
    Tre livelli soltanto:
    --s-base  ciò che poggia sulla pagina (riquadri, gruppi, calendario): pieno
-   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): lo stesso grigio, appena traslucido
+   --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2{--s-base:#1a1a1d;--s-float:rgba(33,33,37,.92);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
- --s-blur:blur(26px) saturate(170%);--s-line:rgba(255,255,255,.09);
+:root body.t2{--s-base:#1a1a1d;--s-float:rgba(30,30,34,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+ --s-blur:blur(28px) saturate(160%) brightness(.85);--s-line:rgba(255,255,255,.09);
  --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
 /* Sfocatura ai bordi su No: stesso grigio, pieno */

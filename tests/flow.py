@@ -65,7 +65,7 @@ def check_flow(page):
     # Un solo materiale per tutto ciò che sta sopra la pagina.
     tints = page.evaluate("""()=>['#bNote','#selbar','#sMenu','#search .ss','#note .ss','#settings','#pArchive','#custom','#toast','#noteAttMenu','#healthDialog','#pdfTools']
       .map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)""")
-    assert len(set(tints)) == 1, tints
+    assert len(set(tints)) == 1 and '0.72' in tints[0], tints
     cards = page.evaluate("[...document.querySelectorAll('#list .dcard')].map(x=>getComputedStyle(x).backgroundColor)")
     assert set(cards) == {'rgb(26, 26, 29)'}, cards
 
