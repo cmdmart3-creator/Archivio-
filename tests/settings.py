@@ -27,7 +27,7 @@ def check_markup():
         "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
         "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
-        "pTools": ["ocrT", "vOcr", "shareGuide", "featuresList", "featureDone"],
+        "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],
         "pInfo": ["infoControls", "vVer"],
     }
     for page, names in pages.items():
@@ -37,7 +37,7 @@ def check_markup():
         assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
     # Controlli e spazio, Documenti e scadenze e la guida di Condividi sono sempre visibili; la Cassaforte dipende dall'interruttore.
     assert "hidden" in ids["openVault"][2]
-    for button in ["openHealth", "openRecognition", "shareGuide"]:
+    for button in ["openHealth", "openRecognition"]:
         assert "hidden" not in ids[button][2]
     assert ids["ocrT"][2]["type"] == "checkbox"
     assert ids["bkStatus"][2]["role"] == "status"
@@ -92,7 +92,7 @@ def check_settings(page):
     assert page.locator('[data-feature]').count() == 2
     for key in ['notes', 'vault']:
         page.locator('#feature-' + key).check()
-    assert page.locator('#shareGuide').is_visible()
+    assert page.locator('#shareGuide').count() == 0
     click(page, '#featureDone')
     page.wait_for_selector('#pTools:not(.on)')
     assert page.locator('#sTools').inner_text() == ('3' if page.locator('#ocrT').is_checked() else '2') + ' scelte attive su 3'

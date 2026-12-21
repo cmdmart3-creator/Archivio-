@@ -145,15 +145,6 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr)
 .smart-info{margin:12px 4px}
 #smartFields select{color-scheme:dark}
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
-#shareText{height:150px;padding:12px;resize:vertical}
-#shareHelp .toolbody,#sharePaste .toolbody{padding:0 20px 20px;line-height:1.45;font-size:15px}
-#shareHelp ol{padding-left:22px}
-#shareHelp li{margin:12px 0}
-#shareHelp .shareStep{margin:18px 0 2px;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
-#siriPrompt{display:block;height:auto;min-height:176px;padding:12px 14px;resize:none;font-size:15px;line-height:1.4}
-#shareHelp .allbtn{justify-content:center;margin-top:10px}
-#shareHelp details{margin:16px 0}
-#shareHelp summary{cursor:pointer;font-weight:600}
 dialog.toolpanel{margin:auto;border:1px solid #ffffff18;border-radius:32px;background:#0b0b0d;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
 dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
@@ -608,12 +599,13 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #pdfTools .dlg-b{position:sticky;bottom:-20px;background:#151517;padding:10px 0 16px}
 #pdfTools .dlg-b button{font-size:15px;height:50px}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
-.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
-.vtitle{display:block;max-width:100%;margin:0 auto;padding:2px 8px;border-radius:10px;text-align:center;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
+.vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px 20px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+.vtitle{display:block;max-width:calc(100% + 8px);margin:0 0 0 -8px;padding:2px 8px;border-radius:10px;text-align:left;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
 .vtitle:active{background:rgba(255,255,255,.12)}
-.vrename{display:block;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:center;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
-.vtw{min-width:0}.vsp{width:46px}
-.vinfo{text-align:center;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vrename{display:block;box-sizing:border-box;width:100%;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:left;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+.vtw{min-width:0}
+.vrename{margin-left:-10px;width:calc(100% + 10px)}
+.vinfo{text-align:left;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .vbody.doc{justify-content:flex-start;padding:0}
@@ -654,7 +646,7 @@ body.selecting #mainbar{display:none}
 .viewer.bare .vpage{bottom:calc(var(--sab) + 18px)}
 /* orizzontale: il visore usa tutto lo schermo, i comandi restano sopra e rispettano la tacca */
 @media (orientation:landscape) and (max-height:560px){
-  .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left))}
+  .vtop{padding:8px max(14px,env(safe-area-inset-right)) 10px max(20px,env(safe-area-inset-left))}
   .vbot{bottom:calc(var(--sab) + 8px)}
   .dockmenu{bottom:calc(var(--sab) + 70px)}
   .vpage{bottom:calc(var(--sab) + 72px)}
@@ -748,8 +740,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setBody>.cgt{margin:22px 14px 8px}
 .setBody>.cgt:first-child{margin-top:5px}
 .setBody .row+.row.subopt::before{left:16px}
-/* Condividi con Archivio: icona a destra, centrata come gli interruttori. */
-.setBody #shareGuide .shareEnd{margin-right:14.5px}
 .setBody>.grp{margin-bottom:8px}
 .setBody>.fn{margin:6px 14px 0}
 .setBody .row{gap:12px;padding:12px 16px;min-height:56px}
@@ -1122,7 +1112,7 @@ html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webk
 .dockmenu .danger{position:relative;margin-top:7px;color:#ff6961}
 .dockmenu .danger svg{color:#ff6961}
 .dockmenu .danger::before{content:"";position:absolute;left:14px;right:14px;top:-4px;height:1px;background:rgba(255,255,255,.1)}
-/* Superfici in vetro (Aspetto → Grafica → Superfici), dalla v121.
+/* Superfici in vetro (Aspetto → Grafica → Superfici), dalla v123.
    Sfondo con aloni presi dalla palette e pannelli, pulsanti, barre e menu traslucidi e sfocati.
    Riquadri del cruscotto, bagliori, numeri, icone dei file e colori restano invariati.
    «Più trasparente» è la scelta iniziale; «Nero» lascia lo stile pieno delle versioni precedenti. */
@@ -1441,10 +1431,6 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
-    <h3 class="cgt">Condivisione</h3>
-    <div class="grp">
-      <button class="row" id="shareGuide"><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="share" class="shareEnd"></i></button>
-    </div>
     <div id="featuresList"></div>
   </div>
 </section>
@@ -1505,7 +1491,7 @@ try{uiApply(uiLoad())}catch(e){}
   </form>
 </dialog>
 <div class="viewer" id="viewer" hidden>
-  <div class="vtop"><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><span class="vsp"></span></div>
+  <div class="vtop"><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
   <div class="vpage" id="vPage" aria-hidden="true"></div>
@@ -1576,37 +1562,6 @@ try{uiApply(uiLoad())}catch(e){}
     <p id="placeStatus" role="status"></p>
     <p>Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.</p>
     <button class="allbtn" id="placeSave" disabled>Inserisci nella nota</button>
-  </div>
-</dialog>
-<dialog id="shareHelp" class="toolpanel" aria-labelledby="shareTitle">
-  <header><h2 id="shareTitle">Condividi con Archivio</h2><button onclick="this.closest('dialog').close()">Fine</button></header>
-  <div class="toolbody">
-    <p>Aggiungi «Salva in Archivio» al menu Condividi di iPhone: testi, link e foto condivisi da altre app arrivano in <b>Da smistare</b>.</p>
-    <h3 class="shareStep">Con Siri</h3>
-    <p>Su iOS 27.3 o successivo copia il prompt, poi incollalo a Siri oppure apri Comandi Rapidi, tocca + e descrivi il comando.</p>
-    <textarea id="siriPrompt" class="rmsg" readonly rows="6" aria-label="Prompt per Siri"></textarea>
-    <button class="allbtn" id="copySiri">Copia il prompt</button>
-    <p class="fn">Controlla la prima azione: deve dire «Receive … from Share Sheet» (menu Condividi). Se dice «from Nowhere», tocca Nowhere e scegli Share Sheet, oppure scrivi a Siri «Mostralo nel menu Condividi».</p>
-    <details><summary>Configurazione manuale</summary>
-      <ol>
-        <li>In <b>Comandi Rapidi</b> crea “Salva in Archivio”. Nei dettagli attiva <b>Mostra nel menu Condividi</b>.</li>
-        <li>Accetta testo, URL e immagini. Aggiungi <b>Copia negli appunti</b> con l’input del comando. Per maggiore riservatezza scegli “Solo locale”.</li>
-        <li>Se usi Archivio in Safari, aggiungi <b>URL</b> con questo indirizzo e poi <b>Apri URL</b>.</li>
-      </ol>
-      <input id="shareUrl" class="rmsg" readonly aria-label="Indirizzo per la condivisione">
-      <button class="allbtn" id="copyShare">Copia indirizzo</button>
-      <p><b>Testi e link senza appunti.</b> In un comando dedicato a testi e URL usa “Codifica URL” sull’input, poi “URL” con l’indirizzo qui sopra, un segno <b>=</b> e la variabile codificata, senza spazi. Termina con “Apri URL”. Evita dati sensibili: il testo passa nell’indirizzo e può restare nella cronologia del browser.</p>
-    </details>
-    <p><b>App sulla schermata Home?</b> Safari ha un archivio separato: il comando copia soltanto. Poi apri Archivio e tocca + → <b>Incolla</b>: testi e link diventano una nota, le foto vengono aggiunte.</p>
-    <p>In Safari Archivio chiede conferma prima di salvare un testo. Per PDF e altri file scegli Salva su File, poi + → Foto e file.</p>
-  </div>
-</dialog>
-<dialog id="sharePaste" class="toolpanel" aria-labelledby="pasteTitle">
-  <header><h2 id="pasteTitle">Salva in Archivio</h2><button onclick="this.closest('dialog').close()">Annulla</button></header>
-  <div class="toolbody">
-    <textarea id="shareText" class="rmsg" aria-label="Testo o link" placeholder="Testo o link"></textarea>
-    <p id="pasteMsg" role="status"></p><p>Le immagini incollate vengono salvate subito.</p>
-    <div class="dlg-b"><button id="pasteRead" class="dlg-no">Incolla</button><button id="pasteSave" class="dlg-ok rok">Salva</button></div>
   </div>
 </dialog>
 <dialog id="relationsDlg" class="toolpanel" aria-labelledby="relationTitle">
@@ -1736,7 +1691,7 @@ const featureGroups=[
   ]]
 ];
 // Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
-const alwaysOn=new Set(['location','sharing','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
+const alwaysOn=new Set(['location','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
@@ -2086,11 +2041,11 @@ let filter='all',PREVF='all';
     })
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
-  checkDue(true);render();receiveShared();restorePreparedBackup();
+  checkDue(true);render();restorePreparedBackup();
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=121;
+const VERSION=123;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2302,104 +2257,6 @@ function homeView(all){
   }
   return html
 }
-// Condividi con Archivio: ciò che arriva da altre app finisce in Da smistare, dopo una conferma.
-const shareUrl=location.href.split(/[?#]/)[0]+'#raccolta';
-$('#shareUrl').value=shareUrl;
-const installedApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-// Prompt per Siri (iOS 27.3 e successivi): con l'app sulla schermata Home Safari ha un archivio separato,
-// quindi il comando si limita a copiare negli appunti.
-function siriPrompt(){
-  // Senza l'origine esplicita Siri può lasciare l'azione Ricevi su «Nowhere» (nessuna origine): il comando non compare in Condividi.
-  const base='Crea un comando rapido chiamato «Salva in Archivio» che compaia nel menu Condividi. Nella prima azione, Ricevi, imposta come origine il menu Condividi (Share Sheet), non «Nowhere», e accetta solo testo, URL e immagini. Il comando deve copiare negli appunti l’input ricevuto (Shortcut Input)';
-  return installedApp()
-    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla».'
-    :base+' e poi aprire in Safari questo indirizzo: '+shareUrl
-}
-$('#shareGuide').onclick=()=>{
-  $('#siriPrompt').value=siriPrompt();$('#copySiri').textContent='Copia il prompt';$('#copyShare').textContent='Copia indirizzo';
-  $('#shareHelp').showModal()
-};
-async function copyField(field,button,done){
-  try{await navigator.clipboard.writeText(field.value);button.textContent=done}
-  catch{field.select()}
-}
-$('#copySiri').onclick=()=>copyField($('#siriPrompt'),$('#copySiri'),'Prompt copiato');
-$('#copyShare').onclick=()=>copyField($('#shareUrl'),$('#copyShare'),'Copiato');
-function receiveShared(){
-  const fragment=location.hash;
-  if(fragment!=='#raccolta'&&!fragment.startsWith('#raccolta='))return;
-  history.replaceState(null,'',location.pathname+location.search);
-  let text='';
-  if(fragment.startsWith('#raccolta=')){
-    try{
-      if(fragment.length>64000)throw Error();
-      text=decodeURIComponent(fragment.slice('#raccolta='.length))
-    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla.');return}
-  }
-  deliverShared(text,0)
-}
-function deliverShared(text,tries){
-  // Una nota appena salvata può essere ancora in chiusura (salvataggio o animazione): attendi invece di rifiutare.
-  if((nSession?.closing||$('#note').classList.contains('closing'))&&tries<20){setTimeout(()=>deliverShared(text,tries+1),150);return}
-  if(busy()){toast('Chiudi la schermata aperta e ripeti la condivisione');return}
-  ARCH=TRASH=CAL=false;goView('loose');showPaste(text)
-}
-window.addEventListener('hashchange',()=>{if(db)receiveShared()});
-// Finestra di conferma per testi e link: salva nella sezione aperta (in una cartella, se è aperta una cartella).
-let pasteRequest=0;
-function showPaste(text=''){
-  const dlg=$('#sharePaste');
-  if(dlg.open)return;
-  pasteRequest++;
-  dlg.view=filter;
-  $('#shareText').value=text;$('#pasteMsg').textContent=text?'Controlla il testo prima di salvarlo.':'Puoi anche incollare direttamente nel campo.';
-  $('#pasteRead').hidden=!navigator.clipboard?.read&&!navigator.clipboard?.readText;
-  dlg.showModal()
-}
-const pasteCurrent=()=>$('#sharePaste').view===filter&&!ARCH&&!TRASH&&!CAL;
-function incomingFile(file){
-  if(!pasteCurrent())return;
-  if(!file.size){$('#pasteMsg').textContent='File vuoto. Scegli un altro file.';return}
-  $('#sharePaste').close();addFiles([file])
-}
-$('#shareText').addEventListener('paste',e=>{
-  const f=e.clipboardData?.files[0];
-  if(f){e.preventDefault();incomingFile(f)}
-});
-$('#shareText').addEventListener('input',()=>{pasteRequest++});
-$('#pasteRead').onclick=async()=>{
-  const dlg=$('#sharePaste'),box=$('#shareText'),request=++pasteRequest;
-  const current=()=>request===pasteRequest&&dlg.open;
-  try{
-    let text='';
-    if(navigator.clipboard.read){
-      const [clip]=await navigator.clipboard.read();
-      if(!current())return;
-      const type=clip?.types.find(t=>t.startsWith('image/')||t==='application/pdf');
-      if(type){
-        const blob=await clip.getType(type);
-        if(current())incomingFile(new File([blob],'Condivisione-'+Date.now()+'.'+type.split('/')[1],{type}));
-        return
-      }
-      if(clip?.types.includes('text/plain'))text=await (await clip.getType('text/plain')).text()
-    }else text=await navigator.clipboard.readText();
-    if(!current())return;
-    if(!text)throw Error();
-    box.value=text;$('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
-  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Foto e file.';box.focus()}}
-};
-$('#pasteSave').onclick=()=>{
-  const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();
-  $('#sharePaste').close();
-  if(!pasteCurrent()){toast('Destinazione cambiata. Ripeti l’operazione.');return}
-  saveCapture(text)
-};
-function saveCapture(text){
-  if(nSession)return;
-  openNote(null);$('#nbody').value=text;
-  $('#nbody').dispatchEvent(new Event('input',{bubbles:true}));closeNote()
-}
-$('#sharePaste').onclose=()=>{if($('#sharePaste').open)return;$('#shareText').value=''};
 // Posizione attuale: chiede un nome e passa a done() il titolo e il link a Mappe.
 function pickPlace(isCurrent,done){
   const dialog=$('#placeDlg'),status=$('#placeStatus'),save=$('#placeSave'),name=$('#placeName');
@@ -2425,7 +2282,7 @@ function pickPlace(isCurrent,done){
   },{timeout:15000,maximumAge:0,enableHighAccuracy:true})
 }
 function sortHint(){
-  return '<p class="fn">Qui trovi tutto ciò che non è in una cartella, anche quello che condividi da altre app. Quando lo sposti in una cartella, sparisce da qui.</p>'
+  return '<p class="fn">Qui trovi tutto ciò che non è in una cartella. Quando lo sposti in una cartella, sparisce da qui.</p>'
 }
 // sezioni: stesso elenco, ordinabile per data, nome, peso o tipo
 function sectionView(all){

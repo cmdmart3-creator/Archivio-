@@ -8,7 +8,7 @@ const featureGroups=[
   ]]
 ];
 // Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
-const alwaysOn=new Set(['location','sharing','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
+const alwaysOn=new Set(['location','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
