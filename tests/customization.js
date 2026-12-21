@@ -68,10 +68,11 @@ assert.equal(context.uiGet('edgeWidth'),'micro');
 // Scegliere uno stile applica il suo preset ma non tocca mai numeri, scansione e percentuali.
 context.uiSet('num','round');context.uiSet('numScan',false);context.uiSet('meters',true);context.uiSet('c.media','pink');
 const numbers=()=>[context.uiGet('num'),context.uiGet('numScan'),context.uiGet('meters')].join();
-for(const [style,name] of [['original','Neon'],['minimal','Minimal'],['edge','Bordi neon']]){
+context.lastToast=null;
+for(const style of ['original','minimal','edge']){
   context.cStyle(style);
   assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false,true',style);
-  assert.equal(context.uiGet('glowIntensity'),100);assert.equal(context.lastToast[0],'Stile '+name+' applicato');
+  assert.equal(context.uiGet('glowIntensity'),style==='minimal'?70:100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
 }
 // Neon porta la sua palette; Bordi neon e Minimal lasciano i colori dell'utente.
 assert.equal(context.uiGet('c.media'),'fucsia');
@@ -79,8 +80,6 @@ context.uiSet('c.media','pink');context.cStyle('edge');assert.equal(context.uiGe
 context.cStyle('minimal');assert.equal(context.uiGet('c.media'),'pink');
 context.uiSet('num','jer');context.uiSet('numScan',true);context.cStyle('original');
 assert.equal(context.uiGet('num'),'jer');assert.equal(context.uiGet('numScan'),true);
-// Annulla dal messaggio: tornano stile e colori precedenti.
-context.lastToast[1]();assert.equal(context.uiGet('glowStyle'),'minimal');assert.equal(context.uiGet('c.media'),'pink');
 // Una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali con Bordi neon.
 for(const k of ['all','media','file','note','rem','folder'])context.uiSet('c.'+k,'silver');
 context.cStyle('edge');assert.equal(context.uiGet('c.media'),context.UI0.c.media);

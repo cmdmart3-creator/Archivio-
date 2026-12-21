@@ -241,13 +241,14 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
-        # Minimal: niente bagliore, contorno bianco su riquadro nero; lo spessore resta regolabile.
+        # Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero; i colori salvati non cambiano.
         pick_style('minimal')
         assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
-        assert preview.locator(':scope > .dglow').evaluate("el=>getComputedStyle(el).display") == 'none'
-        rim = page.locator('#cPrev [data-sec="file"]').evaluate("""el=>{const s=el.querySelector(':scope > .sqr');
-            return s&&getComputedStyle(s).display!=='none'?getComputedStyle(s).stroke:getComputedStyle(el).boxShadow}""")
-        assert '255, 255, 255' in rim, rim
+        assert preview.locator(':scope > .dglow').evaluate("el=>getComputedStyle(el).display") != 'none'
+        assert css('animationName') == 'edge-glow'
+        grey = page.locator('#cPrev [data-sec="media"]').evaluate("el=>getComputedStyle(el).getPropertyValue('--g1').trim()")
+        assert grey.replace(' ', '') == 'rgba(225,225,235,.75)', grey
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')||'{}').c?.media") != 'silver'
         assert page.locator('#row-edgeWidth').is_visible()
         assert page.locator('#cMinimalNote').is_visible()
         assert page.locator('#cPrev').is_visible()

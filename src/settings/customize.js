@@ -11,9 +11,9 @@ const CUSTOM_OPTIONS={
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
-// preset e si può annullare dal messaggio. Numeri, scansione e percentuali restano sempre quelli scelti dall'utente.
+// preset. Numeri, scansione e percentuali restano sempre quelli scelti dall'utente.
 const TILE_STYLES=[
-  ['minimal','Minimal',{glowIntensity:100}],
+  ['minimal','Minimal',{glowIntensity:70,glowMotion:'slow'}],
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
   ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}]
 ];
@@ -22,13 +22,13 @@ function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile d
   return '<button type="button" data-style="'+id+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i class="cStyleSw" data-sample="'+id+'" aria-hidden="true"'+(g?' style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"':'')+'></i>'+name+'</button>'}).join('')+'</div>'}
 function cStyle(id){
   const st=TILE_STYLES.find(([k])=>k===id);if(!st)return;
-  const prev=JSON.parse(JSON.stringify(UI)),{c,...rest}=st[2];
+  const {c,...rest}=st[2];
   Object.assign(UI,rest,{glowStyle:id});
   if(c)UI.c={...UI.c,...c};
   // Bordi neon usa i colori dell'utente; solo una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali.
   else if(id==='edge'&&Object.values(UI.c).every(v=>v==='silver'))UI.c={...UI0.c};
-  cApply();cRender();
-  toast('Stile '+st[1]+' applicato',()=>{UI=prev;cApply();cRender()})
+  // Nessun messaggio in basso: lo stile scelto si vede subito nell'anteprima.
+  cApply();cRender()
 }
 let cOrdering=false;
 let cTab='style';
@@ -72,7 +72,7 @@ function cRender(fresh=false){
   const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Percentuali nei riquadri')+'</div><p class="fn">Foto, File e Note mostrano la loro quota sul totale degli elementi.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
-    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento; con Minimal il contorno resta tenue</small></div>'
+    +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento</small></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div><p class="fn">Lo stile non cambia i numeri. Riduci tutti i movimenti e la dimensione del testo sono in Info e accessibilità.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');
