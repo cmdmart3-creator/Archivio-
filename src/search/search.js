@@ -58,9 +58,9 @@ function updateFilterBar(){
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
     chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)];
-  // Prima i filtri attivi, così restano visibili anche quando la riga scorre.
+  // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
-    +quick.filter(c=>c.on).concat(quick.filter(c=>!c.on)).map(c=>c.html).join('')
+    +quick.map(c=>c.html).join('')
     +(Object.keys(filters).length>1?'<button type="button" class="qf clear" data-clear>Azzera</button>':'');
   $('#clearFilters').hidden=!adv.length;
   const query=!!$('#sq').value.trim(),filtered=!!Object.keys(filters).length;
@@ -87,7 +87,7 @@ window.addEventListener('featureschange',()=>{
 });
 $('#quickFilters').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  const {kind,flag,drop}=b.dataset;
+  const {kind,flag,drop}=b.dataset,x=$('#quickFilters').scrollLeft;
   let f={...filters};
   if(kind){if(f.kind===kind)delete f.kind;else f.kind=kind}
   else if(flag){if(f[flag])delete f[flag];else f[flag]=true}
@@ -95,7 +95,7 @@ $('#quickFilters').onclick=e=>{
   else f={};
   setFilters(f);
   if(!$('#filterForm').hidden)fillFilterForm();
-  $('#quickFilters').scrollLeft=0;
+  $('#quickFilters').scrollLeft=x;
   // Il fuoco resta sul chip toccato (o su Filtri se il chip è sparito).
   const sel=kind?'[data-kind="'+kind+'"]':flag?'[data-flag="'+flag+'"]':'';
   (sel&&$('#quickFilters '+sel)||$('#toggleFilters')).focus({preventScroll:true})
