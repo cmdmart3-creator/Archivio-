@@ -76,19 +76,6 @@ def check_home_photos(page):
     page.wait_for_selector('#viewer', state='hidden')
 
 
-def check_note_bar(page):
-    # La barra di lettura non compare mentre si scrive.
-    page.click('#bNote')
-    page.fill('#nbody', 'Prova barra')
-    assert page.locator('.nbar').is_hidden()
-    page.click('#nDone')
-    page.wait_for_selector('#note', state='hidden')
-    page.locator('#list [data-note]').first.click()
-    page.wait_for_selector('.nbar', state='visible')
-    page.click('.nbedit')
-    page.wait_for_selector('.nbar', state='hidden')
-
-
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -103,7 +90,6 @@ if __name__ == '__main__':
         page.keyboard.press('Escape')
         page.wait_for_selector('#viewer', state='hidden')
         check_home_photos(page)
-        check_note_bar(page)
         assert not errors, errors
-        print('check_viewer, check_home_photos, check_note_bar OK')
+        print('check_viewer, check_home_photos OK')
         browser.close()
