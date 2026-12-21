@@ -30,15 +30,6 @@
 .smart-info{margin:12px 4px}
 #smartFields select{color-scheme:dark}
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
-#shareText{height:150px;padding:12px;resize:vertical}
-#shareHelp .toolbody,#sharePaste .toolbody{padding:0 20px 20px;line-height:1.45;font-size:15px}
-#shareHelp ol{padding-left:22px}
-#shareHelp li{margin:12px 0}
-#shareHelp .shareStep{margin:18px 0 2px;font-size:13px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
-#siriPrompt{display:block;height:auto;min-height:176px;padding:12px 14px;resize:none;font-size:15px;line-height:1.4}
-#shareHelp .allbtn{justify-content:center;margin-top:10px}
-#shareHelp details{margin:16px 0}
-#shareHelp summary{cursor:pointer;font-weight:600}
 dialog.toolpanel{margin:auto;border:1px solid #ffffff18;border-radius:32px;background:#0b0b0d;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
 dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}

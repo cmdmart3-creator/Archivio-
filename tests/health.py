@@ -21,11 +21,13 @@ def check_health(page):
     def upload(txt):
         page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain', buffer=txt))
 
-    page.evaluate('showPaste()')
+    # Un file incollato nel menu + passa dal controllo dei duplicati.
+    click(page, '#bAdd')
+    page.wait_for_selector('#importMenu[open]')
     page.evaluate('''() => {
         const data = new DataTransfer();
         data.items.add(new File(['FRASE1'], 'incollato.txt', {type:'text/plain'}));
-        document.querySelector('#shareText').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data}));
+        document.querySelector('#importMenu').dispatchEvent(new ClipboardEvent('paste',{clipboardData:data,bubbles:true,cancelable:true}));
     }''')
     page.click('#duplicatePrompt [value=skip]')
     assert len(items(page)) == 2
