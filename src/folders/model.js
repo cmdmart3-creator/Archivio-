@@ -11,7 +11,7 @@ function cleanRange(value){
   for(const field of ['min','max']){
     if(Number.isFinite(value[field])&&value[field]>=0&&value[field]<=1e9)r[field]=value[field]
   }
-  if([7,30,90,365].includes(value.days))r.days=value.days;
+  if([1,7,30,90,365].includes(value.days))r.days=value.days;
   if((r.from||r.to||r.days)&&value.basis==='taken')r.basis='taken';
   return Object.keys(r).length?r:null
 }
@@ -39,27 +39,52 @@ function rangeCaption(r){
   if(!r)return '';
   const date=d=>d.split('-').reverse().join('/');
   return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
-    r.days?'ultimi '+r.days+' giorni':'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
+    r.days?(r.days===1?'oggi':'ultimi '+r.days+' giorni'):'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
     r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
 }
+// Periodo e dimensione si scelgono da un menu; i campi manuali compaiono solo con «Personalizzato».
+const RANGE_SIZES=[['0-1','Fino a 1 MB',null,1],['1-10','Da 1 a 10 MB',1,10],['10-100','Da 10 a 100 MB',10,100],['100-','Oltre 100 MB',100,null]];
+function rangePick(r){
+  const size=r?.min!=null||r?.max!=null?RANGE_SIZES.find(([,,min,max])=>(r.min??null)===min&&(r.max??null)===max)?.[0]||'custom':'';
+  return {when:r?.from||r?.to?'custom':r?.days?String(r.days):'',size}
+}
+function syncRange(box){
+  const when=box.querySelector('[data-pick="when"]').value,size=box.querySelector('[data-pick="size"]').value;
+  for(const el of box.querySelectorAll('[data-show]')){
+    const [pick,value]=el.dataset.show.split(':'),cur=pick==='when'?when:size;
+    el.hidden=value==='any'?!cur:cur!==value
+  }
+}
 function setRange(prefix,r){
-  const box=$('#'+prefix+'Range');
-  box.innerHTML='<label>Data di<select class="rmsg" data-rule="basis"><option value="">Aggiunta</option><option value="taken">Scatto</option></select></label>'
-    +'<label>Periodo<select class="rmsg" data-rule="days"><option value="">Sempre</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'</select></label>'
-    +[['from','Dal'],['to','Al'],['min','Minimo (MB)'],['max','Massimo (MB)']].map(([key,title])=>
-      '<label>'+title+'<input class="rmsg" data-rule="'+key+'" '+(['min','max'].includes(key)?'type="number" step="any" min="0" max="1000000000" inputmode="decimal"':'type="date"')+'></label>').join('');
+  const box=$('#'+prefix+'Range'),pick=rangePick(r);
+  const input=(key,title,attrs,show)=>'<label data-show="'+show+'">'+title+'<input class="rmsg" data-rule="'+key+'" '+attrs+'></label>';
+  const num='type="number" step="any" min="0" max="1000000000" inputmode="decimal" placeholder="MB"';
+  box.innerHTML='<label>Periodo<select class="rmsg" data-pick="when"><option value="">Sempre</option><option value="1">Oggi</option>'+[7,30,90,365].map(n=>'<option value="'+n+'">Ultimi '+n+' giorni</option>').join('')+'<option value="custom">Personalizzato…</option></select></label>'
+    +'<label>Dimensione<select class="rmsg" data-pick="size"><option value="">Qualsiasi</option>'+RANGE_SIZES.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('')+'<option value="custom">Personalizzata…</option></select></label>'
+    +input('from','Dal','type="date"','when:custom')+input('to','Al','type="date"','when:custom')
+    +'<label class="both" data-show="when:any">Data di riferimento<select class="rmsg" data-rule="basis"><option value="">Aggiunta all’archivio</option><option value="taken">Scatto della foto</option></select></label>'
+    +input('min','Minimo (MB)',num,'size:custom')+input('max','Massimo (MB)',num,'size:custom');
+  box.querySelector('[data-pick="when"]').value=pick.when;
+  box.querySelector('[data-pick="size"]').value=pick.size;
   for(const el of box.querySelectorAll('[data-rule]'))el.value=r?.[el.dataset.rule]??'';
+  syncRange(box);
+  box.onchange=e=>{if(e.target.dataset.pick)syncRange(box)};
   $('#'+prefix+'Error').hidden=true
 }
 function readRange(prefix){
-  const value={},error=$('#'+prefix+'Error');
+  const value={},error=$('#'+prefix+'Error'),box=$('#'+prefix+'Range');
   const fail=msg=>{error.textContent=msg;error.hidden=false;error.scrollIntoView({block:'nearest'});return false};
   error.hidden=true;
-  for(const el of $('#'+prefix+'Range').querySelectorAll('[data-rule]')){
+  const when=box.querySelector('[data-pick="when"]').value,size=box.querySelector('[data-pick="size"]').value;
+  for(const el of box.querySelectorAll('[data-rule]')){
+    if(el.closest('[hidden]'))continue;
     if(!el.validity.valid)return fail('Controlla date e dimensioni inserite.');
     const key=el.dataset.rule;
-    if(el.value)value[key]=['days','min','max'].includes(key)?Number(el.value):el.value
+    if(el.value)value[key]=['min','max'].includes(key)?Number(el.value):el.value
   }
+  if(when&&when!=='custom')value.days=Number(when);
+  const preset=RANGE_SIZES.find(([v])=>v===size);
+  if(preset){if(preset[2]!=null)value.min=preset[2];if(preset[3]!=null)value.max=preset[3]}
   if(value.from&&value.to&&value.from>value.to)return fail('La data iniziale deve precedere quella finale.');
   if(value.min!=null&&value.max!=null&&value.min>value.max)return fail('Il minimo non può superare il massimo.');
   return cleanRange(value)

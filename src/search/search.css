@@ -13,10 +13,17 @@
 .sf input::placeholder{color:rgba(235,235,245,.45)}
 .sf input::-webkit-search-cancel-button{display:none}
 #search .sf input{min-width:0}
-#searchTools{padding:6px;display:flex;align-items:center;justify-content:space-between}
-#searchTools button,#applyFilters{min-height:40px;padding:0 12px;border:0;border-radius:20px;font-size:15px;background:#ffffff14;color:white}
-#searchTools button[aria-expanded=true],#applyFilters{background:#65cef7;color:#070708}
-#searchTools #clearFilters{background:none;color:#b9b9be}
+/* Filtri sempre a sinistra, poi i chip che scorrono in orizzontale fino al bordo del pannello. */
+#searchTools{padding:6px 0 6px 6px;display:flex;align-items:center;gap:8px;min-width:0}
+#searchTools button,#applyFilters,#clearFilters{min-height:40px;padding:0 12px;border:0;border-radius:20px;font-size:15px;background:#ffffff14;color:white;white-space:nowrap;flex:none}
+#searchTools #toggleFilters[aria-expanded=true],#applyFilters{background:#65cef7;color:#070708}
+#quickFilters{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;padding-right:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+#quickFilters::-webkit-scrollbar{display:none}
+#searchTools .qf{min-height:36px;padding:0 13px;font-size:14px;background:none;color:#d7d7dc;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+#searchTools .qf.on{background:#65cef72e;color:#bfeaff;box-shadow:inset 0 0 0 1px #65cef799}
+#searchTools .qf.x{display:flex;align-items:center;gap:6px;padding-right:10px}
+#searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
+#searchTools .qf.clear{box-shadow:none;color:#b9b9be}
 #filterForm{overflow:auto;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
@@ -25,10 +32,9 @@
 .rangeGrid option{background:#242426;color:#fff}
 .rangeGrid .both{grid-column:1/-1}
 @media(max-width:370px){.rangeGrid label:has(input[type=date]){grid-column:1/-1;align-items:center;grid-template-columns:52px minmax(0,1fr)}}
-.rangeChecks{display:flex;flex-wrap:wrap;gap:8px 15px;font-size:15px;margin:12px 0}
-.rangeChecks label{display:flex;gap:6px;align-items:center;min-height:34px}
-.rangeChecks input{width:20px;height:20px;accent-color:#30d158}
-#applyFilters{width:100%;font-weight:600}
+.filterActions{display:flex;gap:8px;margin-top:12px}
+#applyFilters{flex:1;font-weight:600}
+#clearFilters{color:#d7d7dc}
 #smartAdvanced summary{padding:10px 0;cursor:pointer}
 .rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
 #sres{overflow:auto;margin-top:4px}
