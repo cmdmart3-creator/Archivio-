@@ -63,7 +63,7 @@ Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) 
 
 ## Icona dalla v128
 
-Cartella frontale in bianco e nero, a forme piene. In `icon-src/` ci sono l’SVG completo e i tre livelli separati (sfondo, retro, tasca), utilizzabili in Icon Composer per un’eventuale app nativa. I PNG alla radice derivano da `icona.svg`. Se cambi l’icona, aumenta il parametro `?v=` nel manifest e in `src/index.template.html`.
+Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo scuro. In `icon-src/` ci sono l’SVG completo e i tre livelli separati (sfondo, retro, tasca), utilizzabili in Icon Composer per un’eventuale app nativa. I PNG alla radice derivano da `icona.svg`. Se cambi l’icona, aumenta il parametro `?v=` nel manifest e in `src/index.template.html`.
 
 ## Numeri Outfit dalla v125
 
