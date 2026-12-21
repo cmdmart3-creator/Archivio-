@@ -11,7 +11,7 @@ function $(id){
 }
 const ctx=vm.createContext({
   $,location:{href:'https://example.test/'},window:$('window'),document:$('document'),
-  enabled:()=>true,UI:{home:{inbox:true}},filter:'inbox',navigator:{clipboard:{}},
+  enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,CAL:false,navigator:{clipboard:{}},
   URL,Blob,Event,File,setTimeout,clearTimeout,innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',

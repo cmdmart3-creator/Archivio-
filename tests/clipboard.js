@@ -32,7 +32,7 @@ async function check(){
   ctx.filter='f:folder';clickAdd();ctx.navigator.clipboard.read=async()=>[clip('image/jpeg'),clip('image/png')];
   await button.onclick();assert.equal(saved[1].view,'f:folder');assert.equal(saved[1].files.length,2);
   assert.match(saved[1].files[0].name,/\.jpg$/);assert.match(saved[1].files[1].name,/\.png$/);
-  clickAdd();ctx.navigator.clipboard.read=async()=>[];await button.onclick();assert(menu.open);assert.match($('#importStatus').textContent,/Nessuna immagine/);
+  clickAdd();ctx.navigator.clipboard.read=async()=>[];await button.onclick();assert(menu.open);assert.match($('#importStatus').textContent,/Appunti vuoti/);
   ctx.navigator.clipboard.read=async()=>[{types:['text/plain'],getType:async()=>{throw Error('Non leggere testo')}}];await button.onclick();assert.equal(saved.length,2);
   ctx.navigator.clipboard.read=async()=>{throw Error('NotAllowed')};await button.onclick();assert(!$('#pasteImageBox').hidden);
   let defaultPrevented=false;menu.onpaste({preventDefault(){defaultPrevented=true},clipboardData:{files:[],items:[{kind:'file',type:'image/png',getAsFile:()=>new File([png],'p.png',{type:'image/png'})}]}});

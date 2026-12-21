@@ -15,15 +15,13 @@ def check_health(page):
     click(page, '#pArchive .subBack')
     click(page, '#bFeatures')
     assert page.locator('#feature-storage, #feature-integrity, #feature-duplicates, #feature-autoIntegrity').count() == 0
-    click(page, '#feature-inbox')
     click(page, '#featureDone')
     click(page, '#setDone')
 
     def upload(txt):
         page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain', buffer=txt))
 
-    click(page, '[data-f2="inbox"]')
-    click(page, '[data-capture="paste"]')
+    page.evaluate('showPaste()')
     page.evaluate('''() => {
         const data = new DataTransfer();
         data.items.add(new File(['FRASE1'], 'incollato.txt', {type:'text/plain'}));

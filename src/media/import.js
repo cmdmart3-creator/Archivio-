@@ -5,7 +5,6 @@ const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.i
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}showImportMenu(m)});
-// L'incolla è disponibile anche senza Raccolta o Condividi con Archivio.
 const importMenu=$('#importMenu'),pasteImageBox=$('#pasteImageBox'),pasteImageButton=$('#importClipboard');
 let importSession=null;
 function showImportMenu(mode){
@@ -40,9 +39,11 @@ function clipboardImageFile(blob,type,index){
   const ext=({'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico'})[type]||type.split('/')[1].replace(/[^a-z0-9]/gi,'')||'img';
   return new File([blob],'Foto-incollata-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
+// Testi e link copiati (anche dal comando Salva in Archivio) passano dalla finestra di conferma.
+function pasteText(text){importMenu.close();showPaste(text)}
 function importClipboardImages(session,files){
   if(!importSessionCurrent(session))return;
-  if(!files.length){imagePasteFallback('Nessuna immagine negli appunti. Copia una foto e riprova.');return}
+  if(!files.length){imagePasteFallback('Appunti vuoti. Copia una foto, un testo o un link e riprova.');return}
   importMenu.close();
   // In File la foto non sarebbe visibile: portala nella sezione Foto. Le cartelle restano invariate.
   if(filter==='file'){ARCH=TRASH=false;goView('media')}
@@ -58,8 +59,9 @@ pasteImageButton.onclick=async()=>{
     // La lettura va avviata direttamente dal tocco, senza attendere altre operazioni.
     const clips=await navigator.clipboard.read();
     if(!importSessionCurrent(session))return;
-    const files=[];let unreadable=false;
+    const files=[];let unreadable=false,text='';
     for(const clip of clips){
+      if(!text&&clip.types.includes('text/plain'))try{text=await (await clip.getType('text/plain')).text()}catch(e){}
       for(const type of clip.types.filter(t=>t.startsWith('image/'))){
         try{
           const blob=await clip.getType(type);
@@ -70,6 +72,7 @@ pasteImageButton.onclick=async()=>{
       }
     }
     if(!importSessionCurrent(session))return;
+    if(!files.length&&text.trim()){pasteText(text);return}
     if(!files.length&&unreadable)imagePasteFallback('Impossibile leggere l’immagine. Prova a incollarla nel campo qui sotto.');
     else importClipboardImages(session,files)
   }catch(e){if(importSessionCurrent(session))imagePasteFallback('Tieni premuto nel campo qui sotto e scegli Incolla.')}
@@ -82,6 +85,8 @@ importMenu.addEventListener('paste',e=>{
   const data=e.clipboardData;
   let files=Array.from(data?.files||[]).filter(f=>f.type.startsWith('image/')&&f.size);
   if(!files.length)files=Array.from(data?.items||[]).filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(f=>f?.size);
+  const text=data?.getData?.('text/plain')||'';
+  if(!files.length&&text.trim()){pasteText(text);return}
   importClipboardImages(session,files.map((f,i)=>clipboardImageFile(f,f.type,i)))
 });
 pasteImageBox.addEventListener('input',()=>{pasteImageBox.textContent=''});
@@ -177,7 +182,6 @@ async function addFiles(list,nid){
     const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
     if(nid)it.note=nid;
     else if(pe.links)it.links=pe.links;
-    else if(pe.inbox)it.inbox=true;
     else if(pe.folderId)it.folderId=pe.folderId;
     setPend(pe,.55);tprog((n-.5)/arr.length);
     if(kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}

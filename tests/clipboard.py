@@ -23,7 +23,7 @@ MOCK = """()=>{
     if(window.clipMode==='denied')throw new DOMException('Negato','NotAllowedError');
     if(window.clipMode==='empty')return [];
     if(window.clipMode==='slow')return new Promise(ok=>window.resolveClip=ok);
-    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>{throw Error('Testo letto')}}];
+    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>new Blob(['Ciao https://example.org'],{type:'text/plain'})}];
     const clip={types:['text/html','image/png','image/jpeg'],getType:async t=>{
       if(t!=='image/png')throw Error('Tipo inatteso');return window.makePhoto()
     }};
@@ -65,13 +65,17 @@ def check_clipboard(page):
     photos_title = page.locator('.ttl2').inner_text()
     open_menu(page)
     assert page.locator('#importMedia').is_visible() and not page.locator('#importDocuments').is_visible()
+    # Un testo o un link copiato (per esempio dal comando Salva in Archivio) passa dalla conferma.
     page.evaluate("window.clipMode='text'")
     page.click('#importClipboard')
-    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
+    page.wait_for_selector('#sharePaste[open]')
+    assert page.input_value('#shareText') == 'Ciao https://example.org'
+    page.click('#sharePaste header button')
     assert len(items(page)) == 1
+    open_menu(page)
     page.evaluate("window.clipMode='empty'")
     page.click('#importClipboard')
-    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
+    assert 'Appunti vuoti' in page.locator('#importStatus').inner_text()
     page.evaluate("window.clipMode='denied'")
     page.click('#importClipboard')
     page.wait_for_selector('#pasteImageBox')
