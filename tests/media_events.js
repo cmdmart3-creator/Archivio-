@@ -1,4 +1,4 @@
-/* Transizioni interrotte, richieste asincrone e annullamento di Incolla. */
+/* Transizioni interrotte e richieste asincrone. */
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const elements=new Map();
 function $(id){
@@ -47,25 +47,6 @@ async function check(){
   assert.equal($('#vTitle').textContent,'b');
   ctx.teardownViewer();
 
-  ctx.navigator.clipboard.read=()=>new Promise(r=>resolve=r);
-  ctx.showPaste();
-  const reading=$('#pasteRead').onclick();
-  $('#shareText').value='Modifica manuale';
-  $('#shareText').oninput();
-  resolve([{types:['text/plain'],getType:async()=>new Blob(['Vecchio'])}]);
-  await reading;
-  assert.equal($('#shareText').value,'Modifica manuale');
-  const image=$('#pasteRead').onclick();
-  $('#sharePaste').close();
-  ctx.showPaste('Nuovo');
-  resolve([{types:['image/png'],getType:async()=>new Blob(['Foto'])}]);
-  await image;
-  assert($('#sharePaste').open);
-  assert.equal($('#shareText').value,'Nuovo');
-  const fresh=$('#pasteRead').onclick();
-  resolve([{types:['text/plain'],getType:async()=>new Blob(['Testo'])}]);
-  await fresh;
-  assert.equal($('#shareText').value,'Testo');
   // Una copia saltata deve sparire dagli allegati già a fine importazione.
   let pending;
   Object.assign(ctx,{

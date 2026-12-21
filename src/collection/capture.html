@@ -7,34 +7,3 @@
     <button class="allbtn" id="placeSave" disabled>Inserisci nella nota</button>
   </div>
 </dialog>
-<dialog id="shareHelp" class="toolpanel" aria-labelledby="shareTitle">
-  <header><h2 id="shareTitle">Condividi con Archivio</h2><button onclick="this.closest('dialog').close()">Fine</button></header>
-  <div class="toolbody">
-    <p>Aggiungi «Salva in Archivio» al menu Condividi di iPhone: testi, link e foto condivisi da altre app arrivano in <b>Da smistare</b>.</p>
-    <h3 class="shareStep">Con Siri</h3>
-    <p>Su iOS 27.3 o successivo copia il prompt, poi incollalo a Siri oppure apri Comandi Rapidi, tocca + e descrivi il comando.</p>
-    <textarea id="siriPrompt" class="rmsg" readonly rows="6" aria-label="Prompt per Siri"></textarea>
-    <button class="allbtn" id="copySiri">Copia il prompt</button>
-    <p class="fn">Controlla la prima azione: deve dire «Receive … from Share Sheet» (menu Condividi). Se dice «from Nowhere», tocca Nowhere e scegli Share Sheet, oppure scrivi a Siri «Mostralo nel menu Condividi».</p>
-    <details><summary>Configurazione manuale</summary>
-      <ol>
-        <li>In <b>Comandi Rapidi</b> crea “Salva in Archivio”. Nei dettagli attiva <b>Mostra nel menu Condividi</b>.</li>
-        <li>Accetta testo, URL e immagini. Aggiungi <b>Copia negli appunti</b> con l’input del comando. Per maggiore riservatezza scegli “Solo locale”.</li>
-        <li>Se usi Archivio in Safari, aggiungi <b>URL</b> con questo indirizzo e poi <b>Apri URL</b>.</li>
-      </ol>
-      <input id="shareUrl" class="rmsg" readonly aria-label="Indirizzo per la condivisione">
-      <button class="allbtn" id="copyShare">Copia indirizzo</button>
-      <p><b>Testi e link senza appunti.</b> In un comando dedicato a testi e URL usa “Codifica URL” sull’input, poi “URL” con l’indirizzo qui sopra, un segno <b>=</b> e la variabile codificata, senza spazi. Termina con “Apri URL”. Evita dati sensibili: il testo passa nell’indirizzo e può restare nella cronologia del browser.</p>
-    </details>
-    <p><b>App sulla schermata Home?</b> Safari ha un archivio separato: il comando copia soltanto. Poi apri Archivio e tocca + → <b>Incolla</b>: testi e link diventano una nota, le foto vengono aggiunte.</p>
-    <p>In Safari Archivio chiede conferma prima di salvare un testo. Per PDF e altri file scegli Salva su File, poi + → Foto e file.</p>
-  </div>
-</dialog>
-<dialog id="sharePaste" class="toolpanel" aria-labelledby="pasteTitle">
-  <header><h2 id="pasteTitle">Salva in Archivio</h2><button onclick="this.closest('dialog').close()">Annulla</button></header>
-  <div class="toolbody">
-    <textarea id="shareText" class="rmsg" aria-label="Testo o link" placeholder="Testo o link"></textarea>
-    <p id="pasteMsg" role="status"></p><p>Le immagini incollate vengono salvate subito.</p>
-    <div class="dlg-b"><button id="pasteRead" class="dlg-no">Incolla</button><button id="pasteSave" class="dlg-ok rok">Salva</button></div>
-  </div>
-</dialog>

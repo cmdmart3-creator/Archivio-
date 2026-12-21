@@ -14,8 +14,6 @@ def check_features(page):
     # Solo quattro scelte personali: il resto è sempre attivo e non ha interruttore.
     assert sorted(c.get_attribute('data-feature') for c in page.locator('[data-feature]').all()) == ['notes', 'vault']
     assert page.locator('#feature-inbox, #feature-sharing, #feature-location, #feature-pdf').count() == 0
-    # Condividi con Archivio è sempre disponibile, senza attivare nulla.
-    assert page.locator('#shareGuide').is_visible()
     # La pagina Strumenti (ora breve) resta nello schermo e, se serve, scorre per intero.
     for width,height in [(320,650),(402,874),(650,320)]:
         page.set_viewport_size({'width':width,'height':height})
@@ -41,30 +39,20 @@ def check_features(page):
     for button in ['#openHealth', '#openRecognition', '#openVault']:
         assert page.locator(button).is_visible()
     click(page, '#pArchive .subBack')
+    # Condividi con Archivio è stato tolto: la guida non c'è e l'indirizzo #raccolta non apre nulla.
     click(page, '#bFeatures')
-    click(page, '#shareGuide')
-    assert page.input_value('#shareUrl') == URL + '#raccolta'
-    # In Safari il prompt per Siri apre l'indirizzo; nell'app installata copia soltanto.
-    prompt = page.input_value('#siriPrompt')
-    assert 'menu Condividi' in prompt and prompt.endswith(URL + '#raccolta')
-    page.reload()
-    ready(page)
-    page.evaluate("location.hash='raccolta'")
-    page.wait_for_selector('#sharePaste[open]')
-    page.fill('#shareText', 'https://example.org/a?b=1&c=2')
-    page.click('#pasteSave')
-    page.wait_for_selector('#list [data-note]')
-    # Ciò che arriva da altre app finisce in Da smistare, fuori da ogni cartella.
-    assert 'tutto ciò che non è in una cartella' in page.locator('#list .fn').first.inner_text()
-    assert not items(page)[0].get('folderId') and not items(page)[0].get('inbox')
-    assert items(page)[0]['body'] == 'https://example.org/a?b=1&c=2'
-    page.evaluate("location.hash='raccolta='+encodeURIComponent('Città & foto #2')")
-    page.wait_for_selector('#sharePaste[open]')
-    assert page.input_value('#shareText') == 'Città & foto #2'
-    assert len(items(page)) == 1
-    assert '#' not in page.url
-    page.click('#pasteSave')
-    page.wait_for_function("document.querySelectorAll('#list [data-note]').length===2")
+    assert page.locator('#shareGuide, #shareHelp, #sharePaste').count() == 0
+    click(page, '#featureDone')
+    click(page, '#setDone')
+    page.evaluate("location.hash='raccolta='+encodeURIComponent('Testo')")
+    page.wait_for_timeout(300)
+    assert page.locator('dialog[open]').count() == 0 and len(items(page)) == 0
+    for body in ['https://example.org/a?b=1&c=2', 'Città & foto #2']:
+        click(page, '#bNote')
+        page.fill('#nbody', body)
+        click(page, '#nDone')
+        page.wait_for_selector('#note', state='hidden')
+    assert len(items(page)) == 2
     page.context.grant_permissions(['geolocation'])
     page.context.set_geolocation({'latitude': 45.123, 'longitude': 9.345})
     # La posizione si allega a una nota dalla graffetta.

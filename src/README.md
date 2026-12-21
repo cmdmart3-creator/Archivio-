@@ -9,7 +9,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | core | Apertura IndexedDB, transazioni, avvio e aggiornamenti | storage, offline |
 | library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, regression |
 | home | Struttura principale, sezioni, limiti e accesso rapido | shortcuts, features |
-| collection | Da smistare, appunti, posizione e ingresso da Condividi | regression, shortcuts |
+| collection | Posizione nelle note e testo di Da smistare | regression, shortcuts |
 | folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | search, regression |
 | search | Ricerca, filtri, risultati e posizione di ritorno | search, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |

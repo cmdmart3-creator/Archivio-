@@ -29,7 +29,7 @@ assert.deepEqual(calls,['note','search']);
   const state={items:new Map(),TRASH_DAYS:30,tx:async store=>{
     if(store==='items')return [{id:'a'}];
     throw Error('Anteprime non disponibili')
-  },setTimeout(){},checkDue(){},render(){calls.push('render')},receiveShared(){},restorePreparedBackup(){},
+  },setTimeout(){},checkDue(){},render(){calls.push('render')},restorePreparedBackup(){},
   bgPump(){},tgAuto(){},toast(){calls.push('toast')},document:{addEventListener(){}}};
   await vm.runInNewContext(startup,state);
   assert(state.items.has('a'));
