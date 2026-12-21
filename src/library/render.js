@@ -68,7 +68,7 @@ function render0(){
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.d-all[data-f2]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});
 document.addEventListener('click',e=>{
   const capture=e.target.closest('[data-capture]');
-  if(capture){if(SEL.on)endSel();if(capture.dataset.capture==='place')capturePlace();else if(capture.dataset.capture==='paste')showPaste();else if(capture.dataset.capture==='note')openNote(null);else openFilePicker('all');return}
+  if(capture){if(SEL.on)endSel();if(capture.dataset.capture==='place')capturePlace();else if(capture.dataset.capture==='paste')pasteToCollection();else if(capture.dataset.capture==='note')openNote(null);else openFilePicker('all');return}
   const f2=e.target.closest('[data-f2]');
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
   const so=e.target.closest('[data-sort]');

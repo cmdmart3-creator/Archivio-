@@ -23,7 +23,7 @@ MOCK = """()=>{
     if(window.clipMode==='denied')throw new DOMException('Negato','NotAllowedError');
     if(window.clipMode==='empty')return [];
     if(window.clipMode==='slow')return new Promise(ok=>window.resolveClip=ok);
-    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>{throw Error('Testo letto')}}];
+    if(window.clipMode==='text')return [{types:['text/plain'],getType:async()=>new Blob(['Testo incollato'],{type:'text/plain'})}];
     const clip={types:['text/html','image/png','image/jpeg'],getType:async t=>{
       if(t!=='image/png')throw Error('Tipo inatteso');return window.makePhoto()
     }};
@@ -53,7 +53,9 @@ def check_clipboard(page):
     page.evaluate(MOCK)
     open_menu(page)
     assert page.evaluate('window.clipCalls') == 0  # Nessun accesso al solo ingresso nel menu.
-    assert page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
+    # Una sola voce per foto e file, più Incolla.
+    assert page.locator('#importAll').is_visible() and not page.locator('#importMedia').is_visible()
+    assert not page.locator('#importDocuments').is_visible()
     page.click('#importClipboard')
     wait_import(page, 1)
     record = items(page)[0]
@@ -65,23 +67,33 @@ def check_clipboard(page):
     photos_title = page.locator('.ttl2').inner_text()
     open_menu(page)
     assert page.locator('#importMedia').is_visible() and not page.locator('#importDocuments').is_visible()
-    page.evaluate("window.clipMode='text'")
-    page.click('#importClipboard')
-    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
-    assert len(items(page)) == 1
     page.evaluate("window.clipMode='empty'")
     page.click('#importClipboard')
-    assert 'Nessuna immagine' in page.locator('#importStatus').inner_text()
+    assert 'appunti sono vuoti' in page.locator('#importStatus').inner_text()
     page.evaluate("window.clipMode='denied'")
     page.click('#importClipboard')
-    page.wait_for_selector('#pasteImageBox')
-    assert 'Tieni premuto' in page.locator('#importStatus').inner_text()
-    # Incolla nativo: il browser consegna un File mediante l'evento paste.
-    page.locator('#pasteImageBox').evaluate("""async box=>{
+    page.wait_for_function("document.querySelector('#importStatus').textContent.includes('non consentito')")
+    assert page.locator('#importMenu [contenteditable], #importMenu textarea').count() == 0
+    # Il testo incollato da Foto diventa subito una nota, visibile in Note.
+    page.evaluate("window.clipMode='text'")
+    page.click('#importClipboard')
+    page.wait_for_selector('#importMenu', state='hidden')
+    for _ in range(50):
+        if any(i['kind'] == 'note' for i in items(page)):
+            break
+        page.wait_for_timeout(100)
+    note = next(i for i in items(page) if i['kind'] == 'note')
+    assert note['body'] == 'Testo incollato'
+    assert page.locator('.ttl2').inner_text() != photos_title  # Passa alla sezione Note.
+    # Incolla nativo da tastiera: il browser consegna un File mediante l'evento paste.
+    page.click('#bHome')
+    page.locator('[data-f2="media"]').first.click()
+    open_menu(page)
+    page.locator('#importMenu').evaluate("""async menu=>{
       const dt=new DataTransfer();dt.items.add(new File([await makePhoto()],'foto.png',{type:'image/png'}));
-      box.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
+      menu.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}))
     }""")
-    wait_import(page, 2)
+    wait_import(page, 3)
     page.click('#bHome')
     page.locator('[data-f2="folders"]').first.click()
     page.click('#bAdd')
@@ -96,7 +108,7 @@ def check_clipboard(page):
     page.evaluate("window.clipMode='multiple'")
     open_menu(page)
     page.click('#importClipboard')
-    wait_import(page, 4)
+    wait_import(page, 5)
     assert sum(i.get('folderId')==folder for i in items(page)) == 2
     # La richiesta negata o annullata non va riutilizzata dopo una riapertura.
     page.evaluate("window.clipMode='slow'")
@@ -107,11 +119,11 @@ def check_clipboard(page):
     open_menu(page)
     page.evaluate("window.resolveClip([{types:['image/png'],getType:()=>makePhoto()}])")
     page.wait_for_timeout(150)
-    assert page.locator('#importMenu').is_visible() and len(items(page)) == 4
-    # Fallback quando la Clipboard API non è esposta.
+    assert page.locator('#importMenu').is_visible() and len(items(page)) == 5
+    # Senza Clipboard API resta solo un messaggio, nessun campo di testo.
     page.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:undefined})")
     page.click('#importClipboard')
-    assert page.locator('#pasteImageBox').is_visible()
+    assert 'non consente' in page.locator('#importStatus').inner_text()
     page.click('#importCancel')
     page.reload()
     ready(page)
@@ -122,7 +134,7 @@ def check_clipboard(page):
     open_menu(page)
     assert not page.locator('#importMedia').is_visible() and page.locator('#importDocuments').is_visible()
     page.click('#importClipboard')
-    wait_import(page, 5)
+    wait_import(page, 6)
     assert page.locator('.ttl2').inner_text() == photos_title
     # I selettori normali continuano a usare gli accept della sezione.
     open_menu(page)

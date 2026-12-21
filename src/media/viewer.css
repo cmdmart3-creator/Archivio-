@@ -5,8 +5,6 @@
 #importMenu .allbtn:disabled{opacity:.55}
 #importStatus{color:var(--mute);font-size:14px;line-height:1.4;margin:12px 4px 0}
 #importStatus:empty{display:none}
-#pasteImageBox{min-height:58px;padding:14px;margin-top:12px;border-radius:16px;background:var(--fill);font-size:16px;outline-offset:3px;user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
-#pasteImageBox:empty::before{content:attr(data-placeholder);color:var(--mute);pointer-events:none}
 /* visore */
 #vTools{font:600 13px system-ui}
 .vsp:has(#vRelations:not([hidden])){display:flex;width:auto;gap:6px}
