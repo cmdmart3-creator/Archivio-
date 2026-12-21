@@ -52,21 +52,44 @@ def check_filters(page):
     click(page, '#bSearch')
     check_corners(page)
     click(page, '#toggleFilters')
+    page.select_option('#searchRange [data-pick="when"]', 'custom')
     page.fill('#searchRange [data-rule="from"]', '2025-03-30')
     page.fill('#searchRange [data-rule="to"]', '2025-03-30')
+    # Le scelte del pannello si applicano subito: il pulsante mostra già il conteggio.
+    assert page.inner_text('#applyFilters') == 'Mostra 2 risultati'
     click(page, '#applyFilters')
     assert page.locator('#sres [data-id]').count() == 2
     page.fill('#sq', 'casa')
     assert page.locator('#sres [data-id="b"]').count() == 1
     click(page, '#toggleFilters')
+    page.select_option('#searchRange [data-pick="size"]', 'custom')
     page.fill('#searchRange [data-rule="max"]', '0.5')
     click(page, '#applyFilters')
     assert page.locator('#sres .slabel').inner_text() == 'Nessun risultato'
-    click(page, '#clearFilters')
-    assert page.locator('#sres .slabel').inner_text() == '3 risultati'
+    # Ogni filtro attivo è un chip che si toglie da solo.
+    assert page.locator('#quickFilters [data-drop]').all_inner_texts() == ['Il 30/03/2025\n×', 'Fino a 0,5 MB\n×']
+    click(page, '#quickFilters [data-drop="range.size"]')
+    assert page.locator('#sres .slabel').inner_text() == '1 risultato'
     click(page, '#toggleFilters')
-    page.select_option('#searchRange [data-rule="days"]', '7')
+    click(page, '#clearFilters')
+    assert page.inner_text('#applyFilters') == 'Mostra 3 risultati'
     click(page, '#applyFilters')
+    assert page.locator('#sres .slabel').inner_text() == '3 risultati'
+    # Filtri rapidi: un tocco applica, un altro toglie; i chip attivi vanno in testa.
+    click(page, '#quickFilters [data-flag="fav"]')
+    assert page.locator('#sres [data-id]').count() == 1
+    assert page.locator('#quickFilters .qf').first.get_attribute('data-flag') == 'fav'
+    click(page, '#quickFilters [data-kind="note"]')
+    assert page.locator('#sres .slabel').inner_text() == 'Nessun risultato'
+    click(page, '#quickFilters [data-clear]')
+    assert page.locator('#sres .slabel').inner_text() == '3 risultati'
+    click(page, '#quickFilters [data-kind="note"]')
+    assert page.locator('#sres [data-note="a"]').count() == 1 and page.locator('#sres [data-id]').count() == 0
+    click(page, '#quickFilters [data-kind="note"]')
+    click(page, '#toggleFilters')
+    page.select_option('#searchRange [data-pick="when"]', '7')
+    page.keyboard.press('Escape')
+    assert page.locator('#filterForm').is_hidden() and page.locator('#search').is_visible()
     assert page.locator('#sres [data-note="a"]').count() == 1
     click(page, '#sx')
     page.wait_for_selector('#search', state='hidden')
@@ -75,11 +98,13 @@ def check_filters(page):
     click(page, '[data-kind="smart"]')
     page.fill('#fIn', 'File grandi')
     page.click('#smartAdvanced summary')
+    page.select_option('#smartRange [data-pick="size"]', 'custom')
     page.fill('#smartRange [data-rule="min"]', '1')
     page.fill('#smartRange [data-rule="max"]', '0.5')
     click(page, '#fOk')
     assert page.locator('#smartError').is_visible()
     page.fill('#smartRange [data-rule="max"]', '2')
+    page.select_option('#smartRange [data-pick="when"]', 'custom')
     page.fill('#smartRange [data-rule="to"]', '2025-03-30')
     click(page, '#fOk')
     page.wait_for_selector('[data-links]')

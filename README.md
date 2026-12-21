@@ -55,6 +55,10 @@ Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le fi
 
 Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro (21 px in Classico, 17 px in Fasce), con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
 
+## Filtri di ricerca dalla v113
+
+Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e un chip Azzera li toglie tutti. Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca.
+
 ## Funzionalità facoltative dalla v78
 
 In **Impostazioni → Strumenti** attiva solo gli strumenti che vuoi usare. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.

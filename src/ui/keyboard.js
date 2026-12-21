@@ -6,7 +6,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#fdlg').hidden)return $('#fNo').click();
   if(!vw.hidden)return closeViewer();
   if(!$('#note').hidden)return closeNote();
-  if(!$('#search').hidden)return closeSearch();
+  if(!$('#search').hidden)return $('#filterForm').hidden?closeSearch():closeFilters();
   {const sp=document.querySelector('.subp.on');if(sp)return closeSub(sp)}
   if($('#custom').classList.contains('on'))return closeCustom();
   if($('#settings').classList.contains('on'))return closeSheet($('#settings'));
