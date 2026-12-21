@@ -24,28 +24,25 @@ function setWidgetColor(el,id){
 }
 const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
 let setSpaceRun=0;
-// Quadrante: al centro lo spazio occupato, l'arco è la parte dovuta ai contenuti dell'archivio.
+// Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
+// Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.
 function setSpaceValue(bytes){
   const size=storageSize(bytes).replace(/,0(?= )/,''),cut=size.lastIndexOf(' ');
   $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):''
 }
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes(),arc=$('#wSpaceArc');
-  setSpaceValue(total);arc.style.strokeDasharray='0 100';arc.style.opacity=0;
-  $('#wSpaceState').textContent='Contenuti dell’archivio';
+  const run=++setSpaceRun,total=archiveContentBytes();
+  setSpaceValue(total);$('#wSpaceState').textContent='Foto, file e note';
   const {usage}=await archiveStorageEstimate();
   if(run!==setSpaceRun||archiveOtherBytes(total,usage)===null||!(usage>0))return;
-  const v=Math.min(100,100*total/usage);
   setSpaceValue(usage);
-  // Il fotogramma successivo fa partire l'animazione dell'arco da zero.
-  requestAnimationFrame(()=>{if(run!==setSpaceRun)return;arc.style.opacity=v>0?1:0;arc.style.strokeDasharray=v.toFixed(1)+' 100'});
-  $('#wSpaceState').textContent='Contenuti '+(v>0&&v<1?'<1%':Math.round(v)+'%')
+  $('#wSpaceState').textContent=total?'Contenuti '+storageSize(total).replace(/,0(?= )/,''):'Archivio vuoto'
 }
 function setSummary(){
   const a=backupAge(),warn=a===null||a>=7;
   setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
-  $('#wBackupN').textContent=a===null?'–':String(a);
-  $('#wBackupU').textContent=a===null?'mai fatto':a===0?'oggi':a===1?'giorno fa':'giorni fa';
+  $('#wBackupN').textContent=a===null?'–':a===0?'Oggi':String(a);
+  $('#wBackupU').textContent=a===null?'mai fatto':a===0?'':a===1?'giorno fa':'giorni fa';
   $('#wBackupState').textContent=BK?'Copia pronta da salvare':warn?'Da rifare · tocca':'Aggiornato';
   setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');

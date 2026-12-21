@@ -24,7 +24,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 ## Impostazioni dalla v99
 
-La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (un quadrante con lo spazio occupato al centro; l’arco e la scritta sotto indicano la quota dovuta ai contenuti dell’archivio). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (quanto occupa l’app sul dispositivo e, sotto, quanto pesano foto, file e note; dalla v103 non c’è più il quadrante, perché l’unico limite è lo spazio libero del dispositivo). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
 - **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi.
 - **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.
@@ -37,7 +37,7 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 
 In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile e, in quel caso, il Nucleo scuro diventa una luce. Dalla v101 le forme ripetono esattamente le quattro tavole della proposta (macchie tonde anche nelle schede larghe e nelle Fasce) e la palette ha tre colori in più, Fiamma, Lime e Cobalto, usati dal tema AI OS. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
 
-**Percentuali nei riquadri** (spenta per impostazione predefinita; il tema AI OS la accende) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, la percentuale dello spazio non compare. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra etichetta in alto, giorni al centro e stato in basso.
+**Percentuali nei riquadri** (spenta per impostazione predefinita; il tema AI OS la accende) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, la percentuale dello spazio non compare. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Funzionalità facoltative dalla v78
 
@@ -64,7 +64,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il Contorno sfumato richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo.
+In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre opzioni per i bagliori dei riquadri: Nessuno, Originale e Contorno sfumato. Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il Contorno sfumato richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo. Dalla v103 il movimento dei bagliori (Nebbia compresa) è circa il 20% più rapido in tutte e tre le velocità.
 
 Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato, con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
 

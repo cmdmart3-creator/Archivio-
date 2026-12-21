@@ -118,23 +118,16 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .subp{z-index:41}
 .subp .subBack svg{transform:scaleX(-1)}
 .setHero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 10px}
-.dcard.setW{min-height:170px;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:15px 15px 13px;gap:6px;justify-content:flex-start}
-.setW .lbl{font-size:16px;font-weight:600}
-.setW .lbl small{display:block;font-size:13px;font-weight:500;opacity:.68;margin-top:2px}
-/* Etichetta in alto, valore al centro, stato in basso: come il quadrante dello Spazio. */
-.setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:auto 0;min-width:0}
-.setW .num{font-size:52px;line-height:1}
-.setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
-.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:auto 0}
-.setW .wRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-.setW .wRing circle{fill:none;stroke-width:6}
-.setW .wRing .trk{stroke:color-mix(in srgb,currentColor 30%,transparent);stroke-dasharray:1 3}
-.setW .wRing .arc{stroke:color-mix(in srgb,var(--fc,#3cc8c8) 45%,#fff);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
-.setW .wRing .wVal{position:relative;margin:0;gap:3px;justify-content:center}
-.setW .wRing .num{font-size:25px}
-.setW .wRing .wVal{max-width:78px;flex-wrap:wrap}
-.setW .wRing .wUnit{font-size:11px}
-.setW .wState{font-size:12px;font-weight:600;opacity:.85;line-height:1.25}
+.dcard.setW{min-height:0;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:13px 14px 12px;gap:4px;justify-content:flex-start}
+/* Riga in alto: titolo e icona; sotto il valore su tutta la larghezza, poi lo stato. */
+.setW .wTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.setW .lbl{font-size:14px;font-weight:600;line-height:1.2;min-width:0}
+.setW .wIc,.setW .wIc{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
+.setW .wIc svg{width:17px;height:17px}
+.setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin-top:10px;min-width:0}
+.setW .num{font-size:32px;line-height:1.05;white-space:nowrap}
+.setW .wUnit{font-size:13px;font-weight:600;opacity:.85}
+.setW .wState{font-size:12px;font-weight:600;opacity:.8;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
 .setCta:active{transform:scale(.98)}
 .setMenu .row{min-height:60px}
