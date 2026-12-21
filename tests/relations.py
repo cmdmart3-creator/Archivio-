@@ -6,15 +6,7 @@ from regression import URL, ready, serve, click, archive, load, items, sync_play
 def check_relations(page):
     load(page, archive(3))
     click(page, '#list [data-note="n"]')
-    assert page.locator('#nRelations').is_hidden()
-    click(page, '#nClose')
-    page.wait_for_selector('#note', state='hidden')
-    click(page, '#bSet')
-    click(page, '#bFeatures')
-    click(page, '#feature-relations')
-    click(page, '#featureDone')
-    click(page, '#setDone')
-    click(page, '#list [data-note="n"]')
+    assert page.locator('#nRelations').is_visible()
     page.click('#nRelations')
     page.fill('#relationSearch', 'file.txt')
     assert page.locator('#relationList .rentry').count() == 1

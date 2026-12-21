@@ -51,7 +51,7 @@ function setSummary(){
   const trash=[...items.values()].filter(inTrash).length;
   $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
-  $('#sTools').textContent=on+(on===1?' attivo':' attivi')+' su '+(keys.length+1);
+  $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));

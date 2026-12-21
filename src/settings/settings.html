@@ -20,7 +20,7 @@
       <button class="row" id="bCustom"><span class="setIc"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bHomeSet"><span class="setIc"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bFeatures"><span class="setIc"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Scegli gli strumenti da attivare</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bFeatures"><span class="setIc"><i data-i="gear"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Raccolta, note, testo e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
@@ -93,17 +93,18 @@
     <h3 class="cgt" id="setArchiveTools">Gestione</h3>
     <div class="grp" role="group" aria-labelledby="setArchiveTools">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openHealth" hidden><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Controlli e spazio</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Categorie e date di scadenza trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
     </div>
-    <p class="fn">Controlli e Cassaforte compaiono quando li attivi in Strumenti.</p>
+    <p class="fn">La Cassaforte compare quando la attivi in Strumenti.</p>
   </div>
 </section>
 
 <section class="sheet subp" id="pTools" aria-labelledby="pToolsT" inert>
   <div class="sh-h"><div class="side"><button class="cb sm subBack" id="featureDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pToolsT">Strumenti</h2><div class="side r"></div></div>
   <div class="sh-b setBody">
-    <p class="fn setLead">Attiva solo ciò che usi. Le opzioni di uno strumento compaiono sotto, quando è acceso.</p>
+    <p class="fn setLead">Qui restano solo le scelte personali. Collegamenti, cronologia delle note, filtri di ricerca, strumenti PDF, promemoria ricorrenti, duplicati, controlli e scadenze suggerite sono sempre disponibili e compaiono dove servono.</p>
     <h3 class="cgt" id="setTools">Ricerca nel testo</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
       <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
@@ -112,7 +113,6 @@
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
     <div id="featuresList"></div>
     <div id="setOptionalTools" hidden>
-      <button class="row" id="openRecognition" hidden><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Apri le proposte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="shareGuide" hidden><i data-i="share"></i><span class="rt"><b>Condividi con Archivio</b><small>Configura il menu Condividi di iPhone</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>

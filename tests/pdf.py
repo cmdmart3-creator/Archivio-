@@ -31,8 +31,8 @@ def check_pdf(page):
     sel = f'#list [data-id="{db["a.pdf"]}"]'
     page.locator(sel).first.click()
     page.wait_for_selector('#viewer')
-    assert not page.locator('#vTools').is_visible()
-    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({pdf:true}))")
+    assert page.locator('#vTools').is_visible()
+    page.keyboard.press('Escape')
     page.reload()
     ready(page)
     page.locator(sel).first.click()

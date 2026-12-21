@@ -11,8 +11,11 @@ def check_features(page):
     ready(page)
     click(page, '#bSet')
     page.click('#bFeatures')
-    assert page.locator('#feature-sharing').is_disabled()
-    # La pagina Strumenti scorre per intero, senza uscire dallo schermo.
+    # Solo quattro scelte personali: il resto è sempre attivo e non ha interruttore.
+    assert sorted(c.get_attribute('data-feature') for c in page.locator('[data-feature]').all()) == ['inbox', 'notes', 'vault']
+    assert page.locator('#feature-sharing, #feature-location, #feature-pdf').count() == 0
+    assert page.locator('#shareGuide').is_hidden()
+    # La pagina Strumenti (ora breve) resta nello schermo e, se serve, scorre per intero.
     for width,height in [(320,650),(402,874),(650,320)]:
         page.set_viewport_size({'width':width,'height':height})
         page.wait_for_timeout(450)
@@ -22,7 +25,7 @@ def check_features(page):
           b.scrollTop=b.scrollHeight;
           const last=b.querySelector('#featuresList .grp:last-child label:last-child');
           return r.left>=0&&r.right<=innerWidth+1&&b.scrollWidth<=b.clientWidth+1&&
-            b.scrollHeight>b.clientHeight&&b.scrollTop>0&&
+            (b.scrollHeight<=b.clientHeight+1||b.scrollTop>0)&&
             last.getBoundingClientRect().bottom<=b.getBoundingClientRect().bottom+1
         }""")
     page.set_viewport_size({'width':320,'height':650})
@@ -30,13 +33,13 @@ def check_features(page):
 
     for control in page.locator('[data-feature]').all():
         control.check()
-    # Le scorciatoie compaiono sotto lo strumento attivo; Controlli e Cassaforte in Archivio.
-    for button in ['#openRecognition', '#shareGuide']:
-        assert page.locator(button).is_visible()
-    assert page.locator('#feature-sharing + #shareGuide, [data-row="sharing"] + #shareGuide').count() == 1
+    # La guida compare sotto Raccolta; Controlli, Documenti e scadenze e Cassaforte in Archivio.
+    assert page.locator('#shareGuide').is_visible()
+    assert page.locator('[data-row="inbox"] + #shareGuide').count() == 1
+    assert page.locator('#pTools #openRecognition').count() == 0
     click(page, '#featureDone')
     click(page, '#bArchiveSet')
-    for button in ['#openHealth', '#openVault']:
+    for button in ['#openHealth', '#openRecognition', '#openVault']:
         assert page.locator(button).is_visible()
     click(page, '#pArchive .subBack')
     click(page, '#bFeatures')

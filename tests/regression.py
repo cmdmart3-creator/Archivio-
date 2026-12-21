@@ -180,11 +180,8 @@ def check_notes(page):
 
 
 def check_search(page):
-    page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({search:true}))")
-    page.reload()
-    ready(page)
     page.set_input_files('#fin', [dict(name=f'match{i}.txt', mimeType='text/plain',
-                                       buffer=b'ciao') for i in range(45)])
+                                       buffer=f'ciao {i}'.encode()) for i in range(45)])
     page.wait_for_function("document.querySelector('#tm').textContent.includes('45 file aggiunti')")
     click(page, '#bSearch')
     page.fill('#sq', 'match')

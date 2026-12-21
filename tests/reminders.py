@@ -6,17 +6,15 @@ from regression import URL, click, items, ready, serve
 
 
 def check_recognition(page):
-    assert page.locator('#openRecognition').is_hidden()
     page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain',
                                       buffer=b'Fattura numero 32 del 12/01/2099. Scadenza 31 gennaio 2099. Scade il 31/02/2099.'))
     page.wait_for_selector('#list [data-id]')
-    assert not page.evaluate("documentCategory({name:'Fattura.pdf'})")
-    page.evaluate("""localStorage.setItem('archivio.features', JSON.stringify({
-        recurrence:true, recognition:true, deadlines:true
-    }))""")
+    assert page.evaluate("documentCategory({name:'Fattura.pdf'})")
     page.reload()
     ready(page)
     click(page, '#bSet')
+    click(page, '#bArchiveSet')
+    assert page.locator('#openRecognition').is_visible()
     click(page, '#openRecognition')
     page.wait_for_selector('#recognitionDlg[open]')
     assert 'Fattura' in page.inner_text('#recognized')
