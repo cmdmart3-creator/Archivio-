@@ -136,6 +136,16 @@ $('#clearFilters').onclick=()=>{
   setFilters(f);fillFilterForm()
 };
 $('#sq').addEventListener('focus',closeFilters);
+// Con la tastiera aperta iOS passa alla pagina dietro il trascinamento: resta solo a ciò che può davvero scorrere.
+let searchY=0;
+$('#search').addEventListener('touchstart',e=>{searchY=e.touches[0].clientY},{passive:true});
+$('#search').addEventListener('touchmove',e=>{
+  const dy=e.touches[0].clientY-searchY;
+  if(!dy||e.touches.length!==1||e.target.closest('#quickFilters,input,select'))return;
+  const box=e.target.closest('#sres,#filterForm');
+  const can=box&&(dy<0?box.scrollTop+box.clientHeight<box.scrollHeight-1:box.scrollTop>0);
+  if(!can&&e.cancelable)e.preventDefault()
+},{passive:false});
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
   prepareFilters();
