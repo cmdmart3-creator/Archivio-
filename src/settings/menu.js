@@ -46,7 +46,6 @@ function setSummary(){
   setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
   $('#wBackupN').textContent=a===null?'–':String(a);
   $('#wBackupU').textContent=a===null?'mai fatto':a===0?'oggi':a===1?'giorno fa':'giorni fa';
-  $('#wBackupM').style.setProperty('--v',(a===null?100:Math.min(100,a/30*100)).toFixed(1)+'%');
   $('#wBackupState').textContent=BK?'Copia pronta da salvare':warn?'Da rifare · tocca':'Aggiornato';
   setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');

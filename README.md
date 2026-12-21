@@ -37,7 +37,7 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 
 In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile e, in quel caso, il Nucleo scuro diventa una luce. Dalla v101 le forme ripetono esattamente le quattro tavole della proposta (macchie tonde anche nelle schede larghe e nelle Fasce) e la palette ha tre colori in più, Fiamma, Lime e Cobalto, usati dal tema AI OS. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
 
-**Indicatori con dati reali** (spento per impostazione predefinita) aggiunge un righello con la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, l’indicatore dello spazio non compare.
+**Percentuali nei riquadri** (spenta per impostazione predefinita; il tema AI OS la accende) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, la percentuale dello spazio non compare. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra etichetta in alto, giorni al centro e stato in basso.
 
 ## Funzionalità facoltative dalla v78
 

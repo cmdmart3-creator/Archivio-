@@ -764,12 +764,11 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .dcard.setW{min-height:170px;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:15px 15px 13px;gap:6px;justify-content:flex-start}
 .setW .lbl{font-size:16px;font-weight:600}
 .setW .lbl small{display:block;font-size:13px;font-weight:500;opacity:.68;margin-top:2px}
-.setW .wVal{display:flex;align-items:baseline;gap:6px;margin-top:auto;min-width:0}
-.setW .num{font-size:40px}
+/* Etichetta in alto, valore al centro, stato in basso: come il quadrante dello Spazio. */
+.setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:auto 0;min-width:0}
+.setW .num{font-size:52px;line-height:1}
 .setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
-.setW .meter{flex:none;width:100%}
-.setW .meter[hidden]{display:block;visibility:hidden}
-.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:2px 0}
+.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:auto 0}
 .setW .wRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .setW .wRing circle{fill:none;stroke-width:6}
 .setW .wRing .trk{stroke:color-mix(in srgb,currentColor 30%,transparent);stroke-dasharray:1 3}
@@ -1039,16 +1038,6 @@ html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .d
   html.num-scan[data-glow-style="fog"]:not(.g-off) .dcard .num{background-image:linear-gradient(112deg,currentColor 0 30%,color-mix(in srgb,currentColor 45%,transparent) 50%,currentColor 70%)}
 }
 
-/* Indicatori con dati reali: spazio occupato (Tutto l'archivio) e quota di elementi per sezione. */
-.dcard .mrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
-.dcard .meter{position:relative;flex:1;min-width:24px;height:14px;
-  background:repeating-linear-gradient(90deg,color-mix(in srgb,currentColor 55%,transparent) 0 1px,transparent 1px 6px);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.dcard .meter i{position:absolute;top:-2px;bottom:-2px;left:clamp(6%,var(--v,0%),94%);width:2px;border-radius:2px;background:#ffd84a;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 8px #ffd84a;transition:left .6s var(--ease)}
-.dcard .mlab{flex:none;color:color-mix(in srgb,currentColor 82%,transparent)}
-@keyframes meter-in{from{left:6%}}
-#list.enter .dcard .meter i{animation:meter-in .9s var(--ease) both}
-html[data-home-layout="fasce"] .dash>.dcard:not(.d-all)>.mrow{grid-column:1/-1}
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after,#settings[inert] .setIc::before{animation-play-state:paused!important}
 
@@ -1276,7 +1265,6 @@ try{uiApply(uiLoad())}catch(e){}
       <button type="button" class="dcard setW" id="wBackup" aria-describedby="wBackupState">
         <span class="lbl">Backup<small>Ultimo</small></span>
         <span class="wVal"><span class="num" id="wBackupN">–</span><span class="wUnit" id="wBackupU"></span></span>
-        <span class="meter" aria-hidden="true" id="wBackupM"><i></i></span>
         <span class="wState" id="wBackupState"></span>
       </button>
       <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
@@ -2016,7 +2004,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=101;
+const VERSION=102;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2065,17 +2053,16 @@ function dash(preview=false){
   if(!showAll&&!small.length&&!showFolder)return '';
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
-  // Indicatori facoltativi: solo dati reali (quota di elementi, spazio rispetto al limite del browser).
-  const meter=(v,label)=>'<span class="mrow"><span class="meter" aria-hidden="true" style="--v:'+v.toFixed(1)+'%"><i></i></span><span class="mlab">'+label+'</span></span>';
+  // Percentuali facoltative, solo dati reali e solo in testo: quota di elementi e spazio rispetto al limite del browser.
   const pct=v=>v>0&&v<1?'<1%':Math.round(v)+'%';
-  const share=k=>{if(!UI.meters||!all.length||!['media','file','note'].includes(k))return '';const v=100*counts[k]/all.length;return meter(v,pct(v))};
-  const space=()=>{if(!UI.meters)return '';const q=dashQuota();if(!q)return '';const v=100*q.usage/q.quota;return meter(v,pct(v)+' del limite')};
+  const share=k=>{if(!UI.meters||!all.length||!['media','file','note'].includes(k))return '';return pct(100*counts[k]/all.length)+' del totale'};
+  const space=()=>{if(!UI.meters)return '';const q=dashQuota();if(!q)return '';return ' · '+pct(100*q.usage/q.quota)+' del limite'};
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub,icon]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+share(k)+'</button>'
+    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],share(k)||sub)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+space()+'</'+(preview?'button':'div')+'>':'';
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes)+space())+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 
@@ -5255,7 +5242,7 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Indicatori con dati reali')+'</div><p class="fn">Gli indicatori mostrano la quota di elementi di Foto, File e Note e lo spazio occupato rispetto al limite del browser.</p>');
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Percentuali nei riquadri')+'</div><p class="fn">Foto, File e Note mostrano la loro quota sul totale; Tutto l’archivio lo spazio occupato rispetto al limite del browser.</p>');
   const glow=cGroup('Bagliori dei riquadri','<div class="cgrp">'
     +control('glowStyle','Tipo di bagliore')+control('fogShape','Forma della nebbia')+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = solo il bagliore dei riquadri spento</small></div>'
@@ -5499,7 +5486,6 @@ function setSummary(){
   setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
   $('#wBackupN').textContent=a===null?'–':String(a);
   $('#wBackupU').textContent=a===null?'mai fatto':a===0?'oggi':a===1?'giorno fa':'giorni fa';
-  $('#wBackupM').style.setProperty('--v',(a===null?100:Math.min(100,a/30*100)).toFixed(1)+'%');
   $('#wBackupState').textContent=BK?'Copia pronta da salvare':warn?'Da rifare · tocca':'Aggiornato';
   setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');

@@ -12,17 +12,16 @@ function dash(preview=false){
   if(!showAll&&!small.length&&!showFolder)return '';
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
-  // Indicatori facoltativi: solo dati reali (quota di elementi, spazio rispetto al limite del browser).
-  const meter=(v,label)=>'<span class="mrow"><span class="meter" aria-hidden="true" style="--v:'+v.toFixed(1)+'%"><i></i></span><span class="mlab">'+label+'</span></span>';
+  // Percentuali facoltative, solo dati reali e solo in testo: quota di elementi e spazio rispetto al limite del browser.
   const pct=v=>v>0&&v<1?'<1%':Math.round(v)+'%';
-  const share=k=>{if(!UI.meters||!all.length||!['media','file','note'].includes(k))return '';const v=100*counts[k]/all.length;return meter(v,pct(v))};
-  const space=()=>{if(!UI.meters)return '';const q=dashQuota();if(!q)return '';const v=100*q.usage/q.quota;return meter(v,pct(v)+' del limite')};
+  const share=k=>{if(!UI.meters||!all.length||!['media','file','note'].includes(k))return '';return pct(100*counts[k]/all.length)+' del totale'};
+  const space=()=>{if(!UI.meters)return '';const q=dashQuota();if(!q)return '';return ' · '+pct(100*q.usage/q.quota)+' del limite'};
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub,icon]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+share(k)+'</button>'
+    return '<button type="button" class="dcard d-'+k+(folder?' wide fold':' d-cat')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="dicon">'+ico(icon,22)+'</span><span class="lbl">'+label+'</span></span>'+stat(counts[k],share(k)||sub)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+space()+'</'+(preview?'button':'div')+'>':'';
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes)+space())+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--n:'+Math.max(1,small.length)+';--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 

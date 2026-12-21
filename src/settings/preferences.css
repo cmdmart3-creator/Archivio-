@@ -121,12 +121,11 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .dcard.setW{min-height:170px;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:15px 15px 13px;gap:6px;justify-content:flex-start}
 .setW .lbl{font-size:16px;font-weight:600}
 .setW .lbl small{display:block;font-size:13px;font-weight:500;opacity:.68;margin-top:2px}
-.setW .wVal{display:flex;align-items:baseline;gap:6px;margin-top:auto;min-width:0}
-.setW .num{font-size:40px}
+/* Etichetta in alto, valore al centro, stato in basso: come il quadrante dello Spazio. */
+.setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:auto 0;min-width:0}
+.setW .num{font-size:52px;line-height:1}
 .setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
-.setW .meter{flex:none;width:100%}
-.setW .meter[hidden]{display:block;visibility:hidden}
-.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:2px 0}
+.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:auto 0}
 .setW .wRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .setW .wRing circle{fill:none;stroke-width:6}
 .setW .wRing .trk{stroke:color-mix(in srgb,currentColor 30%,transparent);stroke-dasharray:1 3}
