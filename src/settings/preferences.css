@@ -112,6 +112,14 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
 #vVer{text-align:center;margin:24px 0 12px}
 .setInstall{margin-top:18px!important}
+/* Dettaglio spazio */
+#spaceReport .row{min-height:48px;gap:10px}
+#spaceReport .row strong{flex:none;margin-left:auto;font-size:14px;font-weight:500;white-space:nowrap;color:#c7c7ce;font-variant-numeric:tabular-nums}
+#spaceReport .row .rt{min-width:0}
+#spaceReport .row .rt b{overflow-wrap:anywhere}
+#spaceReport #bSpaceClean{color:#ff6a5a}
+#spaceReport #bSpaceClean:disabled{color:var(--mute)}
+#spaceReport #bSpaceClean .val{color:inherit}
 @media (display-mode:standalone){.setInstall{display:none}}
 
 /* Prima schermata: due riquadri di stato, un'azione principale e sei categorie. */

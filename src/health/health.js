@@ -159,7 +159,7 @@ async function healthStorage(run){
   if(healthActive(run)&&usage!==null){
     const other=archiveOtherBytes(total,usage);
     $('#healthQuota').innerHTML='<div class="grp">'+healthRow('Spazio totale stimato',healthSize(usage))
-      +healthRow('App e altri dati (stima)',other===null?'–':healthSize(other),'Differenza rispetto ai contenuti locali')
+      +healthRow('Altri dati del sito (stima)',other===null?'–':healthSize(other),'Stima del browser meno i contenuti locali')
       +(quota===null?'':healthRow('Quota residua stimata',healthSize(Math.max(0,quota-usage))))+'</div>'
   }
 }

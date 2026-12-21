@@ -26,7 +26,7 @@ def check_markup():
     pages = {
         "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bBackupSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openVault", "bTrash", "vTrash"],
+        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "openRecognition", "shareGuide", "featuresList", "featureDone"],
         "pInfo": ["infoControls", "vVer"],
     }
@@ -218,6 +218,57 @@ def check_archive_space(page):
     print('check_archive_space OK')
 
 
+def check_space_detail(page):
+    from regression import URL, ready, click
+    # Stima del browser molto più alta dei dati misurabili, come su iPhone.
+    page.add_init_script("navigator.storage.estimate=async()=>({usage:11.4*1024**3,quota:50*1024**3})")
+    page.goto(URL)
+    ready(page)
+    keep, stale = 'a'*32, 'b'*32
+    page.evaluate('''async ([keep,stale]) => {
+        const put=async(name,url,n)=>(await caches.open(name)).put(url,new Response(new Uint8Array(n)));
+        await put('archivio-v1','/vecchia.html',3000);
+        await put('archivio-lib','/lib.js',1000);
+        await put('altra-app','/altra.js',500);
+        const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('archivio-backup-temp-v1',{create:true});
+        for(const [t,n] of [[keep,4096],[stale,2048]]){
+            const f=await (await dir.getDirectoryHandle(t,{create:true})).getFileHandle('archivio-backup-2026-12-21.zip',{create:true});
+            const w=await f.createWritable();await w.write(new Uint8Array(n));await w.close()
+        }
+        localStorage.setItem('archivio.backupPronto',JSON.stringify({path:'x',name:'b.zip',at:Date.now(),expires:Date.now()+864e5,diskToken:keep}));
+        await new Promise(r=>{const q=indexedDB.open('altra-app-db');q.onsuccess=()=>{q.result.close();r()}});
+    }''', [keep, stale])
+    click(page, '#bSet')
+    click(page, '#bArchiveSet')
+    page.wait_for_selector('#pArchive.on')
+    assert page.locator('#vOther').evaluate("el=>el.closest('div').innerText").startswith('Altri dati del sito')
+    click(page, '#bSpaceScan')
+    page.wait_for_selector('#bSpaceClean')
+    report = page.inner_text('#spaceReport')
+    for text in ['Copia di backup pronta', '4 KB', 'Residui di backup', '2 KB', '1 file temporaneo', 'Versioni precedenti',
+                 'Cache «altra-app»', 'Database «altra-app-db»', 'Stima del browser', '11,40 GB', 'Non spiegato', 'non ha ancora liberato']:
+        assert text in report, (text, report)
+    assert page.locator('#bSpaceClean').is_enabled()
+    # La pagina resta dentro lo schermo anche con il dettaglio aperto.
+    assert page.evaluate("document.querySelector('#pArchive .sh-b').scrollWidth<=document.querySelector('#pArchive .sh-b').clientWidth")
+    click(page, '#bSpaceClean')
+    click(page, '#dlgOk')
+    page.wait_for_function("document.querySelector('#spaceReport').innerText.includes('Nessun residuo da liberare')")
+    left = page.evaluate('''async () => {
+        const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('archivio-backup-temp-v1'),tokens=[];
+        for await(const [t] of dir.entries())tokens.push(t);
+        return {caches:await caches.keys(),tokens,dbs:(await indexedDB.databases()).map(d=>d.name)}
+    }''')
+    assert 'archivio-v1' not in left['caches'] and 'archivio-lib' not in left['caches'], left
+    assert 'altra-app' in left['caches'] and 'altra-app-db' in left['dbs'], left
+    assert left['tokens'] == [keep], left
+    # Uscendo e rientrando il dettaglio si azzera.
+    click(page, '#pArchive .subBack')
+    click(page, '#bArchiveSet')
+    assert page.inner_text('#spaceReport') == ''
+    print('check_space_detail OK')
+
+
 if __name__ == '__main__':
     check_markup()
     if '--markup-only' in sys.argv:
@@ -234,5 +285,10 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_archive_space(page)
+        page.close()
+        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        check_space_detail(page)
         browser.close()
         print('check_settings OK')

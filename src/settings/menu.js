@@ -57,10 +57,10 @@ function setSummary(){
 }
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
 $('#bBackupSet').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
-$('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
+$('#bArchiveSet').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
-$('#wSpace').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
+$('#wSpace').addEventListener('click',e=>{spaceReset();openSub('pArchive',e.currentTarget)});
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});

@@ -81,11 +81,16 @@
         <div class="setStorageBar" id="vStorageBar" hidden aria-hidden="true"><span id="vStorageFill"></span></div>
         <dl class="setStorageDetails">
           <div><dt><i class="setStorageDot" aria-hidden="true"></i>Contenuti dell’archivio</dt><dd id="vContent">–</dd></div>
-          <div><dt><i class="setStorageDot other" aria-hidden="true"></i>App e altri dati (stima)</dt><dd id="vOther">–</dd></div>
+          <div><dt><i class="setStorageDot other" aria-hidden="true"></i>Altri dati del sito (stima)</dt><dd id="vOther">–</dd></div>
         </dl>
       </div>
     </div>
-    <p class="fn">I contenuti comprendono file, note e cestino (30 giorni). La differenza stimata include cache, anteprime e altri dati locali, non solo il peso dell’app.</p>
+    <p class="fn">I contenuti comprendono file, note e cestino (30 giorni). Il resto è la stima del browser per l’intero indirizzo del sito: può comprendere app, cache, spazio non ancora liberato e dati di altre pagine pubblicate allo stesso indirizzo.</p>
+    <h3 class="cgt" id="setSpaceT">Dettaglio spazio</h3>
+    <div class="grp" role="group" aria-labelledby="setSpaceT">
+      <button class="row" id="bSpaceScan"><i data-i="disk"></i><span class="rt"><b>Analizza lo spazio</b><small id="vSpaceScan">Che cosa occupa spazio su questo dispositivo</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div id="spaceReport" aria-live="polite"></div>
     <h3 class="cgt" id="setArchiveTools">Gestione</h3>
     <div class="grp" role="group" aria-labelledby="setArchiveTools">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
