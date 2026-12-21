@@ -37,6 +37,41 @@ def check_corners(page):
     assert len(set(rings)) == 1 and rings[0].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), rings
 
 
+def check_typing_scroll(page):
+    """Con il campo attivo la lista scorre da sola e il trascinamento non arriva mai alla pagina dietro."""
+    page.evaluate("""async()=>{
+      const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+      const tx=db.transaction(['items'],'readwrite');
+      for(let i=0;i<60;i++)tx.objectStore('items').put({id:'scr'+i,kind:'note',body:'Scorri '+i,addedAt:Date.now()+i});
+      await new Promise(ok=>tx.oncomplete=ok);db.close()
+    }""")
+    page.reload()
+    ready(page)
+    click(page, '#bSearch')
+    page.fill('#sq', 'scorri')
+    drag = """([sel,step])=>{
+      const el=document.querySelector(sel),list=document.querySelector('#sres'),out=[];
+      const fire=(type,y)=>{const e=new TouchEvent(type,{touches:type==='touchend'?[]:[new Touch({identifier:1,target:el,clientX:150,clientY:y})],bubbles:true,cancelable:true});el.dispatchEvent(e);return e.defaultPrevented};
+      fire('touchstart',300);for(let i=1;i<=6;i++)out.push(fire('touchmove',300+step*i));
+      const top=list.scrollTop;fire('touchend');return {top,blocked:out.every(Boolean)}
+    }"""
+    assert page.evaluate("document.activeElement.id") == 'sq'
+    assert page.evaluate(drag, ['#sres .row', -20]) == {'top': 120, 'blocked': True}
+    # Al rilascio prosegue per inerzia e un nuovo tocco la ferma.
+    page.wait_for_function("document.querySelector('#sres').scrollTop>130")
+    for target in ['#sq', '#sbg']:
+        assert page.evaluate(drag, [target, -20])['blocked'], target
+    click(page, '#sx')
+    page.evaluate("""async()=>{
+      const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+      const tx=db.transaction(['items'],'readwrite');
+      for(let i=0;i<60;i++)tx.objectStore('items').delete('scr'+i);
+      await new Promise(ok=>tx.oncomplete=ok);db.close()
+    }""")
+    page.reload()
+    ready(page)
+
+
 def check_filters(page):
     page.evaluate("""async()=>{
       const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
@@ -188,6 +223,7 @@ if __name__ == '__main__':
         tab.set_default_timeout(5000)
         tab.goto(URL)
         ready(tab)
+        check_typing_scroll(tab)
         check_filters(tab)
         # Fogli delle Impostazioni: angolo superiore = pulsante dell'intestazione + margine.
         tab.reload()

@@ -522,6 +522,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .ov{position:fixed;inset:0;z-index:45}
 .ov-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ss{position:absolute;left:8px;right:8px;top:calc(var(--sat) + 8px);max-height:calc(56vh - var(--sat));transition:max-height .3s ease;display:flex;flex-direction:column;background:rgba(44,44,46,.9);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);border-radius:34px;overflow:hidden;padding:8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);max-width:704px;margin:0 auto}
+#search .ss:not(.full){max-height:min(56vh - var(--sat),var(--vvh,100vh) - var(--sat) - 16px)}
 .ss.full{max-height:calc(100vh - var(--sat) - var(--sab) - 24px)}
 .sf{display:flex;gap:8px;align-items:center}
 .sf .cb.sm{width:52px;height:52px}
@@ -2113,7 +2114,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=132;
+const VERSION=133;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -4489,16 +4490,47 @@ $('#clearFilters').onclick=()=>{
   setFilters(f);fillFilterForm()
 };
 $('#sq').addEventListener('focus',closeFilters);
-// Con la tastiera aperta iOS passa alla pagina dietro il trascinamento: resta solo a ciò che può davvero scorrere.
-let searchY=0;
-$('#search').addEventListener('touchstart',e=>{searchY=e.touches[0].clientY},{passive:true});
+// Con la tastiera aperta iOS usa il trascinamento per spostare la pagina dietro, anche se la lista può scorrere.
+// Finché il campo è attivo il gesto non arriva a iOS: la lista si muove da qui, con la sua inerzia.
+let searchDrag=null,searchGlide=0;
+const stopGlide=()=>{cancelAnimationFrame(searchGlide);searchGlide=0};
+$('#search').addEventListener('touchstart',e=>{
+  stopGlide();const t=e.touches[0];
+  searchDrag=e.touches.length===1?{x:t.clientX,y:t.clientY,last:t.clientY,at:e.timeStamp,v:0,typing:document.activeElement===$('#sq'),
+    box:e.target.closest('#sres,#filterForm'),chips:!!e.target.closest('#quickFilters'),axis:''}:null
+},{passive:true});
 $('#search').addEventListener('touchmove',e=>{
-  const dy=e.touches[0].clientY-searchY;
-  if(!dy||e.touches.length!==1||e.target.closest('#quickFilters,input,select'))return;
-  const box=e.target.closest('#sres,#filterForm');
-  const can=box&&(dy<0?box.scrollTop+box.clientHeight<box.scrollHeight-1:box.scrollTop>0);
-  if(!can&&e.cancelable)e.preventDefault()
+  const d=searchDrag;if(!d||e.touches.length!==1)return;
+  const t=e.touches[0],dx=t.clientX-d.x,dy=t.clientY-d.y,box=d.box;
+  if(!dx&&!dy)return;
+  d.axis=d.axis||(Math.abs(dx)>Math.abs(dy)?'x':'y');
+  if(d.chips&&d.axis==='x')return;
+  if(!d.typing){
+    if(e.target.closest('input,select')||!dy)return;
+    const can=box&&(dy<0?box.scrollTop+box.clientHeight<box.scrollHeight-1:box.scrollTop>0);
+    if(!can&&e.cancelable)e.preventDefault();
+    return
+  }
+  if(e.cancelable)e.preventDefault();
+  if(!box)return;
+  const step=d.last-t.clientY,ms=Math.max(1,e.timeStamp-d.at);
+  box.scrollTop+=step;d.v=d.v*.3+step/ms*.7;d.last=t.clientY;d.at=e.timeStamp
 },{passive:false});
+$('#search').addEventListener('touchend',e=>{
+  const d=searchDrag;searchDrag=null;
+  if(!d?.typing||!d.box||e.timeStamp-d.at>80||Math.abs(d.v)<.1)return;
+  let v=Math.max(-4,Math.min(4,d.v)),pos=d.box.scrollTop,then=performance.now();
+  const glide=now=>{
+    const ms=Math.min(40,Math.max(0,now-then)),max=d.box.scrollHeight-d.box.clientHeight;then=now;
+    pos+=v*ms;v*=Math.pow(.998,ms);d.box.scrollTop=pos;
+    searchGlide=pos>0&&pos<max&&Math.abs(v)>.02?requestAnimationFrame(glide):0
+  };
+  searchGlide=requestAnimationFrame(glide)
+});
+$('#search').addEventListener('touchcancel',()=>{searchDrag=null});
+$('#sq').addEventListener('input',stopGlide);
+// Il pannello resta sopra la tastiera, così anche l'ultima riga è raggiungibile.
+window.visualViewport?.addEventListener('resize',()=>$('#search .ss').style.setProperty('--vvh',visualViewport.height+'px'));
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
   prepareFilters();
@@ -4522,6 +4554,7 @@ function openSearch(){
 function closeSearch(still){
   const el=$('#search');
   if(el.hidden||el.classList.contains('closing'))return;
+  stopGlide();
   if(!$('#sres').hidden)searchScroll=$('#sres').scrollTop;
   $('#sq').blur();$('#search .ss').classList.remove('ai-on');if(still===true)el.classList.remove('fly');else pillFly(false);hideOv(el);
 }
