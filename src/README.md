@@ -14,9 +14,9 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | search | Ricerca, filtri, risultati e posizione di ritorno | search, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
 | calendar | Scadenze suggerite, calendario, ricorrenze ed esportazione | reminders, notes |
-| media | Importazione, visore, gesti, PDF, EXIF e OCR | media, pdf |
+| media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, EXIF e OCR | media, pdf, viewer |
 | settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance |
-| ui | Stili condivisi, animazioni, angoli, navigazione e tastiera | regression |
+| ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`) | regression, viewer |
 | backup | Esportazione ZIP, Telegram e ripristino | backup, offline, regression |
 | health | Duplicati, spazio e integrità | health |
 | vault | Interfaccia e archivio separato della Cassaforte | vault |

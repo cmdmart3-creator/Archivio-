@@ -61,6 +61,15 @@ Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Ne
 
 Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e un chip Azzera li toglie tutti. Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
 
+## Visore e barre a capsula dalla v116
+
+- **Una sola barra in basso**: nel visore, nella Home, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi, Promemoria e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.
+- **Rinomina**: tocca il nome del file in alto e scrivi lì; Invio conferma, Esc annulla. L’estensione resta fuori dalla selezione. La penna resta solo per le note.
+- **Strumenti PDF** si chiama ora **Crea copia PDF** ed è nel menu **…**: crea una copia scegliendo, ruotando o unendo pagine, oppure con una firma disegnata. **Collegamenti** associa il file a note, foto o altri file.
+- **Lettura immersiva**: nei PDF e nei testi le barre si nascondono scorrendo verso il basso e tornano scorrendo verso l’alto, a fine documento o con un tocco. Nei PDF compare per un attimo il numero di pagina. Alla riapertura PDF e testi riprendono dal punto in cui li avevi lasciati (ultimi 150 file, solo su questo dispositivo).
+- **Testi più leggibili**: i file .txt e .md usano un carattere proporzionale in una colonna di lettura e seguono la Dimensione del testo; CSV, JSON, log e codice restano a spaziatura fissa.
+- **Cambio file più rapido**: il file successivo e quello precedente vengono preparati in anticipo (per i PDF fino a 40 MB, solo se PDF.js è già stato scaricato), e la lettura parte insieme all’animazione. Il passaggio fra due PDF scende da circa 340 a circa 165 ms nelle prove locali.
+
 ## Funzionalità facoltative dalla v78
 
 In **Impostazioni → Strumenti** restano quattro scelte personali: **Rilevamento del testo**, **Raccolta**, **Strumenti di scrittura** e **Cassaforte privata**. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
