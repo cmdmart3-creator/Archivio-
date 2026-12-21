@@ -185,7 +185,10 @@ def check_archive_space(page):
     assert page.locator('#vCount').inner_text()=='2'
     assert page.locator('#vStorageBar').is_visible()
     assert abs(page.locator('#vStorageFill').evaluate('el=>parseFloat(el.style.width)')-55/127*100)<0.01
-    assert page.locator('#wSpaceN').inner_text()=='55' and page.locator('#wSpaceU').inner_text()=='KB'
+    # Quadrante: al centro il totale stimato, l'arco e lo stato indicano la quota dei contenuti.
+    page.wait_for_function("document.querySelector('#wSpaceState').textContent==='Contenuti 43%'")
+    assert page.locator('#wSpaceN').inner_text()=='127' and page.locator('#wSpaceU').inner_text()=='KB'
+    page.wait_for_function("document.querySelector('#wSpaceArc').style.strokeDasharray.startsWith('43.3')")
     click(page, '#bFeatures')
     click(page, '#feature-storage')
     click(page, '#featureDone')
@@ -204,6 +207,7 @@ def check_archive_space(page):
         assert page.locator('#vContent').inner_text()=='55 KB'
         assert page.locator('#vOther').inner_text()=='–'
         assert page.locator('#vStorageBar').is_hidden()
+        assert page.locator('#wSpaceN').inner_text()=='55' and page.locator('#wSpaceState').inner_text()=='Contenuti dell’archivio'
         click(page, '#setDone')
     assert items(page)==snapshot
     print('check_archive_space OK')

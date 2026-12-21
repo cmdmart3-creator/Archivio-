@@ -5,7 +5,7 @@ const body={...empty,classList:{toggle(){}}},preview={...empty},tabs={...empty},
 const store={};
 const doc={documentElement:{dataset:{},style:{setProperty(){}},classList:{toggle(){}}}};
 const context={document:doc,window:null,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>store[k]||null},
-  $:s=>({'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#row-edgeWidth':edgeRow,'#cGlowIntensity':intensityRow,'#row-glowMotion':motionRow,'#row-fogShape':fogRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:99,
+  $:s=>({'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#row-edgeWidth':edgeRow,'#cGlowIntensity':intensityRow,'#row-glowMotion':motionRow,'#row-fogShape':fogRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:100,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
   fList:()=>[{id:'test',name:'Casa'}],
   addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){}};
@@ -28,7 +28,7 @@ assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
 for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
 context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
-assert.equal(ver.textContent,'Archivio · versione 99');
+assert.equal(ver.textContent,'Archivio · versione 100');
 // Temi pronti e modalità Riordina.
 assert.equal((html.match(/data-theme="/g)||[]).length,4);
 assert(html.includes('id="cOrder" aria-pressed="false"'));

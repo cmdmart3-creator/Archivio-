@@ -11,8 +11,10 @@
       </button>
       <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
         <span class="lbl">Spazio<small>Occupato</small></span>
-        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
-        <span class="meter" aria-hidden="true" id="wSpaceM"><i></i></span>
+        <span class="wRing" id="wSpaceRing">
+          <svg viewBox="0 0 92 92" aria-hidden="true"><circle class="trk" cx="46" cy="46" r="38"/><circle class="arc" id="wSpaceArc" cx="46" cy="46" r="38" pathLength="100"/></svg>
+          <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
+        </span>
         <span class="wState" id="wSpaceState"></span>
       </button>
     </div>

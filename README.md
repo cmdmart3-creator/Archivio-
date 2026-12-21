@@ -24,7 +24,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 ## Impostazioni dalla v99
 
-La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (contenuti dell’archivio e quota rispetto al limite del browser). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (un quadrante con lo spazio occupato al centro; l’arco e la scritta sotto indicano la quota dovuta ai contenuti dell’archivio). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
 - **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi.
 - **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.

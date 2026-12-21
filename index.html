@@ -769,6 +769,15 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
 .setW .meter{flex:none;width:100%}
 .setW .meter[hidden]{display:block;visibility:hidden}
+.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:2px 0}
+.setW .wRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.setW .wRing circle{fill:none;stroke-width:6}
+.setW .wRing .trk{stroke:color-mix(in srgb,currentColor 30%,transparent);stroke-dasharray:1 3}
+.setW .wRing .arc{stroke:color-mix(in srgb,var(--fc,#3cc8c8) 45%,#fff);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.setW .wRing .wVal{position:relative;margin:0;gap:3px;justify-content:center}
+.setW .wRing .num{font-size:25px}
+.setW .wRing .wVal{max-width:78px;flex-wrap:wrap}
+.setW .wRing .wUnit{font-size:11px}
 .setW .wState{font-size:12px;font-weight:600;opacity:.85;line-height:1.25}
 .setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
 .setCta:active{transform:scale(.98)}
@@ -1263,8 +1272,10 @@ try{uiApply(uiLoad())}catch(e){}
       </button>
       <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
         <span class="lbl">Spazio<small>Occupato</small></span>
-        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
-        <span class="meter" aria-hidden="true" id="wSpaceM"><i></i></span>
+        <span class="wRing" id="wSpaceRing">
+          <svg viewBox="0 0 92 92" aria-hidden="true"><circle class="trk" cx="46" cy="46" r="38"/><circle class="arc" id="wSpaceArc" cx="46" cy="46" r="38" pathLength="100"/></svg>
+          <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
+        </span>
         <span class="wState" id="wSpaceState"></span>
       </button>
     </div>
@@ -1996,7 +2007,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=99;
+const VERSION=100;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5452,15 +5463,22 @@ function setWidgetColor(el,id){
 }
 const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
 let setSpaceRun=0;
+// Quadrante: al centro lo spazio occupato, l'arco è la parte dovuta ai contenuti dell'archivio.
+function setSpaceValue(bytes){
+  const size=storageSize(bytes).replace(/,0(?= )/,''),cut=size.lastIndexOf(' ');
+  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):''
+}
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes(),size=storageSize(total),cut=size.lastIndexOf(' ');
-  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):'';
-  $('#wSpaceState').textContent='Contenuti dell’archivio';$('#wSpaceM').hidden=true;
-  const {usage,quota}=await archiveStorageEstimate();
-  if(run!==setSpaceRun||usage===null||!(quota>0))return;
-  const v=100*usage/quota;
-  $('#wSpaceM').style.setProperty('--v',v.toFixed(1)+'%');$('#wSpaceM').hidden=false;
-  $('#wSpaceState').textContent=(v>0&&v<1?'<1%':Math.round(v)+'%')+' del limite del browser'
+  const run=++setSpaceRun,total=archiveContentBytes(),arc=$('#wSpaceArc');
+  setSpaceValue(total);arc.style.strokeDasharray='0 100';arc.style.opacity=0;
+  $('#wSpaceState').textContent='Contenuti dell’archivio';
+  const {usage}=await archiveStorageEstimate();
+  if(run!==setSpaceRun||archiveOtherBytes(total,usage)===null||!(usage>0))return;
+  const v=Math.min(100,100*total/usage);
+  setSpaceValue(usage);
+  // Il fotogramma successivo fa partire l'animazione dell'arco da zero.
+  requestAnimationFrame(()=>{if(run!==setSpaceRun)return;arc.style.opacity=v>0?1:0;arc.style.strokeDasharray=v.toFixed(1)+' 100'});
+  $('#wSpaceState').textContent='Contenuti '+(v>0&&v<1?'<1%':Math.round(v)+'%')
 }
 function setSummary(){
   const a=backupAge(),warn=a===null||a>=7;

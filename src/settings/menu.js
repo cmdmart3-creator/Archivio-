@@ -24,15 +24,22 @@ function setWidgetColor(el,id){
 }
 const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
 let setSpaceRun=0;
+// Quadrante: al centro lo spazio occupato, l'arco è la parte dovuta ai contenuti dell'archivio.
+function setSpaceValue(bytes){
+  const size=storageSize(bytes).replace(/,0(?= )/,''),cut=size.lastIndexOf(' ');
+  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):''
+}
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes(),size=storageSize(total),cut=size.lastIndexOf(' ');
-  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):'';
-  $('#wSpaceState').textContent='Contenuti dell’archivio';$('#wSpaceM').hidden=true;
-  const {usage,quota}=await archiveStorageEstimate();
-  if(run!==setSpaceRun||usage===null||!(quota>0))return;
-  const v=100*usage/quota;
-  $('#wSpaceM').style.setProperty('--v',v.toFixed(1)+'%');$('#wSpaceM').hidden=false;
-  $('#wSpaceState').textContent=(v>0&&v<1?'<1%':Math.round(v)+'%')+' del limite del browser'
+  const run=++setSpaceRun,total=archiveContentBytes(),arc=$('#wSpaceArc');
+  setSpaceValue(total);arc.style.strokeDasharray='0 100';arc.style.opacity=0;
+  $('#wSpaceState').textContent='Contenuti dell’archivio';
+  const {usage}=await archiveStorageEstimate();
+  if(run!==setSpaceRun||archiveOtherBytes(total,usage)===null||!(usage>0))return;
+  const v=Math.min(100,100*total/usage);
+  setSpaceValue(usage);
+  // Il fotogramma successivo fa partire l'animazione dell'arco da zero.
+  requestAnimationFrame(()=>{if(run!==setSpaceRun)return;arc.style.opacity=v>0?1:0;arc.style.strokeDasharray=v.toFixed(1)+' 100'});
+  $('#wSpaceState').textContent='Contenuti '+(v>0&&v<1?'<1%':Math.round(v)+'%')
 }
 function setSummary(){
   const a=backupAge(),warn=a===null||a>=7;

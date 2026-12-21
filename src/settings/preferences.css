@@ -126,6 +126,15 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setW .wUnit{font-size:13px;font-weight:600;opacity:.85;overflow-wrap:anywhere}
 .setW .meter{flex:none;width:100%}
 .setW .meter[hidden]{display:block;visibility:hidden}
+.setW .wRing{position:relative;display:grid;place-items:center;width:100px;height:100px;align-self:center;margin:2px 0}
+.setW .wRing svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.setW .wRing circle{fill:none;stroke-width:6}
+.setW .wRing .trk{stroke:color-mix(in srgb,currentColor 30%,transparent);stroke-dasharray:1 3}
+.setW .wRing .arc{stroke:color-mix(in srgb,var(--fc,#3cc8c8) 45%,#fff);stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.setW .wRing .wVal{position:relative;margin:0;gap:3px;justify-content:center}
+.setW .wRing .num{font-size:25px}
+.setW .wRing .wVal{max-width:78px;flex-wrap:wrap}
+.setW .wRing .wUnit{font-size:11px}
 .setW .wState{font-size:12px;font-weight:600;opacity:.85;line-height:1.25}
 .setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
 .setCta:active{transform:scale(.98)}
