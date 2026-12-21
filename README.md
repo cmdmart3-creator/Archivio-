@@ -30,7 +30,7 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 - **Archivio** riunisce spazio occupato, Cestino, Controlli e spazio e Cassaforte privata.
 - **Strumenti** sostituisce la finestra Funzionalità e comprende il Rilevamento del testo. Le scorciatoie di uno strumento (per esempio la guida di Condividi con Archivio) compaiono sotto il suo interruttore.
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** lo **Stile dei riquadri** (Minimal, Neon, Bordi neon) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
+- In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha le schede Grafica e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
@@ -42,12 +42,12 @@ In **Impostazioni → Archivio** il pulsante **Analizza lo spazio** mostra che c
 Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i vecchi Temi e il Tipo di bagliore, con un campione animato per ogni scelta e l’anteprima dei riquadri che si aggiorna subito:
 
 - **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (Intensità 70%, movimento Lento). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
-- **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
 - **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
+- **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
 
-Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida e le percentuali: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
+Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
 
-**Percentuali nei riquadri** (spenta per impostazione predefinita) scrive sotto il numero la quota di elementi di Foto, File e Note sul totale. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
+Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero; nello Stile dei riquadri l’ordine è ora Minimal, Bordi neon, Neon. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Angoli e contorni dalla v109
 

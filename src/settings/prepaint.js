@@ -20,7 +20,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',meters:false,numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
+window.UI0={c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',glow:'vivid',glowStyle:'original',glowIntensity:100,glowMotion:'normal',edgeWidth:'ultra',numScan:false,rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'dot',text:1,blur:'n'};
 const HOME_LABELS={due:'Promemoria',cards:'Riquadri',inbox:'Raccolta',resume:'Riprendi',soon:'In scadenza',loose:'Da organizzare',quick:'Accesso rapido',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
@@ -35,11 +35,11 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Stili dei riquadri dalla v108: Minimal, Neon (original) e Bordi neon (edge).
+ // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original); dalla v112 l'opzione Percentuali è tolta.
  // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
  const oldStyle=o.glowStyle;
  o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['minimal','original','edge'],d.glowStyle);
- delete o.fogShape;o.meters=u.meters===true;
+ delete o.fogShape;delete o.meters;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
  o.numScan=typeof u.numScan==='boolean'?u.numScan:['nebula','wave','edge'].includes(oldStyle);
  const intensity={vivid:100,soft:50,still:55}[o.glow],motion={vivid:'normal',soft:'slow',still:'still'}[o.glow];

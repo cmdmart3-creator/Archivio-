@@ -11,11 +11,11 @@ const CUSTOM_OPTIONS={
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
 };
 // Stile dei riquadri: un solo controllo (ex Temi ed ex Tipo di bagliore). Ogni stile applica il suo
-// preset. Numeri, scansione e percentuali restano sempre quelli scelti dall'utente.
+// preset. Numeri e scansione restano sempre quelli scelti dall'utente.
 const TILE_STYLES=[
   ['minimal','Minimal',{glowIntensity:70,glowMotion:'slow'}],
-  ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
-  ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}]
+  ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}],
+  ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
 ];
 function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile dei riquadri" data-k="glowStyle">'+TILE_STYLES.map(([id,name,t])=>{
   const on=UI.glowStyle===id,g=t.c?['all','media','file'].map(k=>PAL[t.c[k]][4]):null;
@@ -69,7 +69,7 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+swInl('meters','Percentuali nei riquadri')+'</div><p class="fn">Foto, File e Note mostrano la loro quota sul totale degli elementi.</p>');
+  const layout=cGroup('Layout e numeri','<div class="cgrp">'+control('layout','Layout della Home')+control('num','Stile dei numeri')+swInl('numScan','Scansione morbida dei numeri')+'</div>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" aria-describedby="glowZero"><small id="glowZero">0% = bagliore spento</small></div>'

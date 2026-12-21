@@ -23,7 +23,8 @@ assert(!html.includes('data-v="aurora"')&&!html.includes('data-v="mosaico"'));
 assert(html.includes('data-v="classic"')&&html.includes('data-v="fasce"'));
 assert(preview.innerHTML.includes('data-sec="rem"'));
 assert(!dock.hidden);
-for(const key of ['layout','num','numScan','meters','glowStyle','edgeWidth','glowMotion','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
+assert(!html.includes('data-k="meters"'));
+for(const key of ['layout','num','numScan','glowStyle','edgeWidth','glowMotion','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
 assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
 // Testo, sfocatura e movimenti si regolano solo in Info e accessibilità.
 for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
@@ -31,7 +32,7 @@ context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
 assert.equal(ver.textContent,'Archivio · versione 101');
 // Stile dei riquadri (ex Temi ed ex Tipo di bagliore): tre stili e nessun residuo dei vecchi.
-assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['minimal','original','edge']);
+assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['minimal','edge','original']);
 for(const name of ['Minimal','Neon','Bordi neon','Stile dei riquadri'])assert(html.includes(name),name);
 for(const old of ['data-theme=','fogShape','Nebbia','Pastello','AI OS','Contorno sfumato','Tipo di bagliore','Nessuno','>Temi<'])assert(!html.includes(old),old);
 assert(html.includes('data-style="original" aria-pressed="true"'));
@@ -66,12 +67,12 @@ context.uiSet('glowStyle','original');context.cGlowSync();
 assert(edgeRow.hidden&&!intensityRow.hidden&&!motionRow.hidden&&noteRow.hidden);
 assert.equal(context.uiGet('edgeWidth'),'micro');
 // Scegliere uno stile applica il suo preset ma non tocca mai numeri, scansione e percentuali.
-context.uiSet('num','round');context.uiSet('numScan',false);context.uiSet('meters',true);context.uiSet('c.media','pink');
-const numbers=()=>[context.uiGet('num'),context.uiGet('numScan'),context.uiGet('meters')].join();
+context.uiSet('num','round');context.uiSet('numScan',false);context.uiSet('c.media','pink');
+const numbers=()=>[context.uiGet('num'),context.uiGet('numScan')].join();
 context.lastToast=null;
 for(const style of ['original','minimal','edge']){
   context.cStyle(style);
-  assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false,true',style);
+  assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false',style);
   assert.equal(context.uiGet('glowIntensity'),style==='minimal'?70:100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
 }
 // Neon porta la sua palette; Bordi neon e Minimal lasciano i colori dell'utente.

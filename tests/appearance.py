@@ -60,7 +60,7 @@ assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
 // v108: Nebbia diventa Bordi neon con colori, numeri e intensità invariati; la forma della nebbia sparisce.
 ui=load({glowStyle:'fog',fogShape:'bar',meters:true,num:'round',numScan:false,glowIntensity:64,c:{note:'lime'}});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'edge');assert.equal(documentElement.dataset.glowStyle,'edge');assert.equal('fogShape' in ui,false);
-assert.equal(documentElement.dataset.fogShape,undefined);assert.equal(ui.meters,true);assert.equal(ui.num,'round');
+assert.equal(documentElement.dataset.fogShape,undefined);assert.equal('meters' in ui,false);assert.equal(ui.num,'round');
 assert.equal(ui.numScan,false);assert.equal(ui.glowIntensity,64);assert.equal(ui.c.note,'lime');
 assert.equal(load({glowStyle:'fog'}).numScan,false);
 // Nessuno diventa Neon con il bagliore spento (intensità 0), una sola volta: poi vale l'intensità salvata.
@@ -68,7 +68,7 @@ ui=load({glowStyle:'none',glowIntensity:80,numScan:true});ctx.uiApply(ui);
 assert.equal(ui.glowStyle,'original');assert.equal(ui.glowIntensity,0);assert(classes.has('g-off')&&classes.has('num-scan'));
 assert.equal(load({...ui,glowIntensity:45}).glowIntensity,45);
 ui=load({glowStyle:'minimal'});ctx.uiApply(ui);assert.equal(documentElement.dataset.glowStyle,'minimal');assert(!classes.has('g-off'));
-ui=load({});assert.equal(ui.meters,false);assert.equal(load({meters:'yes'}).meters,false);
+ui=load({});assert.equal('meters' in ui,false);
 assert.equal(props['--note-fink'],undefined);
 assert.equal(load({numScan:'true'}).numScan,false);
 ctx.uiApply(load({glowStyle:'edge',numScan:true,glowIntensity:0}));
@@ -102,13 +102,12 @@ assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>')
 assert(markup.includes('02</span>'));assert(markup.includes('--ph:-2.00s'));
 assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
 assert(!markup.includes('class="meter"'));
-// Percentuali: quota reale di Foto, File e Note; nessuna percentuale dello spazio.
+// v112: niente più percentuali, anche se una preferenza vecchia le chiede.
 ctx.UI.meters=true;
 markup=ctx.dash();
-assert(!markup.includes('class="meter"'));
-assert(markup.includes('>71% del totale</span>')&&markup.includes('>14% del totale</span>')&&!markup.includes('>foto e video</span>'));
+assert(!markup.includes('del totale')&&markup.includes('>foto e video</span>'));
 assert(!markup.includes('del limite'));
-ctx.UI.meters=false;
+delete ctx.UI.meters;
 markup=ctx.dash(true);
 assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
@@ -221,7 +220,7 @@ def check_browser():
         assert page.locator('#cSelN').inner_text() == 'Foto'
         choose('glowMotion', 'normal')
         # Un solo controllo per lo stile: tre campioni, i vecchi temi e tipi di bagliore non ci sono più.
-        assert page.locator('.cStyles button').all_text_contents() == ['Minimal', 'Neon', 'Bordi neon']
+        assert page.locator('.cStyles button').all_text_contents() == ['Minimal', 'Bordi neon', 'Neon']
         assert page.locator('[data-theme], .seg[data-k="glowStyle"], #row-fogShape').count() == 0
         assert page.locator('#cBody .cgt').first.inner_text().lower() == 'stile dei riquadri'
         number = preview.locator('.num')
