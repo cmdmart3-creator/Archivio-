@@ -1,5 +1,5 @@
-/* Barre in basso a capsula: una sola superficie traslucida con pulsanti senza fondo.
-   Stesso aspetto per visore, Home, selezione e nota. Le azioni rare stanno nel menu «…». */
+/* Barre a capsula: una sola superficie traslucida con pulsanti senza fondo.
+   Visore, selezione e nota; la barra della Home resta a elementi separati. Le azioni rare stanno nel menu «…». */
 .dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:31px;background:rgba(28,28,32,.66);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.45)}
 html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
 .dock .cb.cb,.dock .pill.pill{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
@@ -7,9 +7,6 @@ html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-b
 .dock .pill.pill{height:46px;border-radius:23px}
 .dock .cb:active,.dock .pill:active,.dock .cb[aria-expanded=true]{background:rgba(255,255,255,.14)!important}
 .bar.dock{left:0;right:0;max-width:min(430px,calc(100% - 28px));padding:5px;margin:0 auto;justify-content:flex-start;gap:4px}
-/* Home: Cerca resta un campo ben visibile al centro della capsula */
-#mainbar.dock .pill{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.08);color:rgba(255,255,255,.66);font-size:16px;font-weight:500}
-body.f-note #mainbar.dock #bNote{margin-right:-4px}
 /* Selezione: Annulla, conteggio, Preferiti, Condividi, Altre azioni */
 #selbar.dock .pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock .grp2{display:flex;gap:4px}

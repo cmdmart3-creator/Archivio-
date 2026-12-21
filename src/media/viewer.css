@@ -86,6 +86,7 @@ body.selecting #mainbar{display:none}
   .vbot{bottom:calc(var(--sab) + 8px)}
   .dockmenu{bottom:calc(var(--sab) + 70px)}
   .vpage{bottom:calc(var(--sab) + 72px)}
+  .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
   .vbody.doc{padding:0}
   .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
