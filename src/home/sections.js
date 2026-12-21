@@ -63,8 +63,7 @@ function homeView(all){
   const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
     due:dueBar,cards:dash,soon:upcoming,
-    inbox:()=>link('inbox','Raccolta',all.filter(inInbox).length),
-    loose:()=>link('loose','Da organizzare',all.filter(isLoose).length),
+    loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     quick:quickView,
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);

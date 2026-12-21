@@ -78,6 +78,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setBody>.cgt{margin:22px 14px 8px}
 .setBody>.cgt:first-child{margin-top:5px}
 .setBody .row+.row.subopt::before{left:16px}
+/* Condividi con Archivio: icona a destra, centrata come gli interruttori. */
+.setBody #shareGuide .shareEnd{margin-right:14.5px}
 .setBody>.grp{margin-bottom:8px}
 .setBody>.fn{margin:6px 14px 0}
 .setBody .row{gap:12px;padding:12px 16px;min-height:56px}
@@ -105,7 +107,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setStorageDot.other{background:#86868b}
 .setInfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:5px 14px;margin:0 16px;padding:10px 0 13px;border-top:1px solid var(--sep);font-size:13px;color:var(--mute)}
 .setInfo strong{font-weight:500;overflow-wrap:anywhere}
-#setOptionalTools:not(:has(>.row:not([hidden]))){display:none}
 #vVer{text-align:center;margin:24px 0 12px}
 .setInstall{margin-top:18px!important}
 /* Dettaglio spazio: i suoi titoli e gruppi si allineano come quelli della pagina. */
@@ -142,7 +143,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Categorie: solo il simbolo, senza riquadro colorato né animazione. */
 .setIc{display:grid;place-items:center;flex:none;width:28px;height:28px;color:rgba(255,255,255,.82)}
 .setIc svg{width:22px;height:22px}
-.setLead{margin:2px 14px 4px!important}
 #featuresList>.cgt{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}

@@ -13,4 +13,3 @@ function favCard(i){
 }
 const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
-const inInbox=i=>i.inbox===true&&isLoose(i);
