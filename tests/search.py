@@ -75,9 +75,12 @@ def check_filters(page):
     click(page, '#applyFilters')
     assert page.locator('#sres .slabel').inner_text() == '3 risultati'
     # Filtri rapidi: un tocco applica, un altro toglie; i chip attivi vanno in testa.
+    order = page.locator('#quickFilters .qf').all_inner_texts()
     click(page, '#quickFilters [data-flag="fav"]')
     assert page.locator('#sres [data-id]').count() == 1
-    assert page.locator('#quickFilters .qf').first.get_attribute('data-flag') == 'fav'
+    # Il chip toccato resta al suo posto e cambia solo colore.
+    assert page.locator('#quickFilters .qf:not(.clear)').all_inner_texts() == order
+    assert page.locator('#quickFilters .qf.on').get_attribute('data-flag') == 'fav'
     click(page, '#quickFilters [data-kind="note"]')
     assert page.locator('#sres .slabel').inner_text() == 'Nessun risultato'
     click(page, '#quickFilters [data-clear]')
