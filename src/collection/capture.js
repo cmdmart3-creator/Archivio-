@@ -5,7 +5,8 @@ const installedApp=()=>matchMedia('(display-mode: standalone)').matches||navigat
 // Prompt per Siri (iOS 27.3 e successivi): con l'app sulla schermata Home Safari ha un archivio separato,
 // quindi il comando si limita a copiare negli appunti.
 function siriPrompt(){
-  const base='Crea un comando rapido chiamato «Salva in Archivio». Deve comparire nel menu Condividi e accettare testo, URL e immagini. Quando lo uso deve copiare negli appunti quello che riceve dal menu Condividi';
+  // Senza l'origine esplicita Siri può lasciare l'azione Ricevi su «Nowhere» (nessuna origine): il comando non compare in Condividi.
+  const base='Crea un comando rapido chiamato «Salva in Archivio» che compaia nel menu Condividi. Nella prima azione, Ricevi, imposta come origine il menu Condividi (Share Sheet), non «Nowhere», e accetta solo testo, URL e immagini. Il comando deve copiare negli appunti l’input ricevuto (Shortcut Input)';
   return installedApp()
     ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla».'
     :base+' e poi aprire in Safari questo indirizzo: '+shareUrl
