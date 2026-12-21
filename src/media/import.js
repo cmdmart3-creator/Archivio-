@@ -140,15 +140,6 @@ document.addEventListener('paste',e=>{
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();deliverClipboard(data)
 });
-// Incolla della Raccolta: stessa lettura diretta, con destinazione Raccolta.
-async function pasteToCollection(){
-  const view=filter,alive=()=>filter===view&&!busy();
-  try{
-    const data=await readClipboard(alive);
-    if(!data||!alive())return;
-    const msg=deliverClipboard(data);if(msg)toast(msg,null,4000)
-  }catch(e){if(alive())toast('Accesso agli appunti non consentito. Tocca di nuovo Incolla e conferma.',null,4000)}
-}
 $('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
@@ -241,7 +232,6 @@ async function addFiles(list,nid){
     const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
     if(nid)it.note=nid;
     else if(pe.links)it.links=pe.links;
-    else if(pe.inbox)it.inbox=true;
     else if(pe.folderId)it.folderId=pe.folderId;
     setPend(pe,.55);tprog((n-.5)/arr.length);
     if(kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}

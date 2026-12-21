@@ -1,45 +1,59 @@
+// Condividi con Archivio: ciò che arriva da altre app finisce in Da smistare, dopo una conferma.
 const shareUrl=location.href.split(/[?#]/)[0]+'#raccolta';
 $('#shareUrl').value=shareUrl;
-$('#shareGuide').onclick=()=>$('#shareHelp').showModal();
-$('#copyShare').onclick=async()=>{
-  try{await navigator.clipboard.writeText(shareUrl);$('#copyShare').textContent='Copiato'}
-  catch{$('#shareUrl').select()}
+const installedApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// Prompt per Siri (iOS 27.3 e successivi): con l'app sulla schermata Home Safari ha un archivio separato,
+// quindi il comando si limita a copiare negli appunti.
+function siriPrompt(){
+  const base='Crea un comando rapido chiamato «Salva in Archivio». Deve comparire nel menu Condividi e accettare testo, URL e immagini. Quando lo uso deve copiare negli appunti quello che riceve dal menu Condividi';
+  return installedApp()
+    ?base+' e poi mostrare una notifica con il testo «Copiato. Apri Archivio e tocca + → Incolla».'
+    :base+' e poi aprire in Safari questo indirizzo: '+shareUrl
+}
+$('#shareGuide').onclick=()=>{
+  $('#siriPrompt').value=siriPrompt();$('#copySiri').textContent='Copia il prompt';$('#copyShare').textContent='Copia indirizzo';
+  $('#shareHelp').showModal()
 };
+async function copyField(field,button,done){
+  try{await navigator.clipboard.writeText(field.value);button.textContent=done}
+  catch{field.select()}
+}
+$('#copySiri').onclick=()=>copyField($('#siriPrompt'),$('#copySiri'),'Prompt copiato');
+$('#copyShare').onclick=()=>copyField($('#shareUrl'),$('#copyShare'),'Copiato');
 function receiveShared(){
   const fragment=location.hash;
   if(fragment!=='#raccolta'&&!fragment.startsWith('#raccolta='))return;
   history.replaceState(null,'',location.pathname+location.search);
-  if(!UI.home.inbox||!enabled('sharing')){
-    toast('Attiva Raccolta in Impostazioni → Strumenti',null,6000);return
-  }
   let text='';
   if(fragment.startsWith('#raccolta=')){
     try{
       if(fragment.length>64000)throw Error();
       text=decodeURIComponent(fragment.slice('#raccolta='.length))
-    }catch{toast('Testo troppo lungo o non valido. Usa Incolla nella Raccolta.');return}
+    }catch{toast('Testo troppo lungo o non valido. Copialo e usa + → Incolla.');return}
   }
   deliverShared(text,0)
 }
 function deliverShared(text,tries){
   // Una nota appena salvata può essere ancora in chiusura (salvataggio o animazione): attendi invece di rifiutare.
   if((nSession?.closing||$('#note').classList.contains('closing'))&&tries<20){setTimeout(()=>deliverShared(text,tries+1),150);return}
-  if(!UI.home.inbox||!enabled('sharing'))return;
   if(busy()){toast('Chiudi la schermata aperta e ripeti la condivisione');return}
-  ARCH=TRASH=CAL=false;filter='all';goView('inbox');showPaste(text)
+  ARCH=TRASH=CAL=false;goView('loose');showPaste(text)
 }
 window.addEventListener('hashchange',()=>{if(db)receiveShared()});
+// Finestra di conferma per testi e link: salva nella sezione aperta (in una cartella, se è aperta una cartella).
 let pasteRequest=0;
 function showPaste(text=''){
   const dlg=$('#sharePaste');
   if(dlg.open)return;
   pasteRequest++;
-  $('#shareText').value=text;$('#pasteMsg').textContent=text?'Controlla il testo condiviso prima di salvarlo.':'Puoi anche incollare direttamente nel campo.';
+  dlg.view=filter;
+  $('#shareText').value=text;$('#pasteMsg').textContent=text?'Controlla il testo prima di salvarlo.':'Puoi anche incollare direttamente nel campo.';
   $('#pasteRead').hidden=!navigator.clipboard?.read&&!navigator.clipboard?.readText;
   dlg.showModal()
 }
+const pasteCurrent=()=>$('#sharePaste').view===filter&&!ARCH&&!TRASH&&!CAL;
 function incomingFile(file){
-  if(filter!=='inbox'||!UI.home.inbox||!enabled('sharing'))return;
+  if(!pasteCurrent())return;
   if(!file.size){$('#pasteMsg').textContent='File vuoto. Scegli un altro file.';return}
   $('#sharePaste').close();addFiles([file])
 }
@@ -50,7 +64,7 @@ $('#shareText').addEventListener('paste',e=>{
 $('#shareText').addEventListener('input',()=>{pasteRequest++});
 $('#pasteRead').onclick=async()=>{
   const dlg=$('#sharePaste'),box=$('#shareText'),request=++pasteRequest;
-  const current=()=>request===pasteRequest&&dlg.open&&UI.home.inbox&&enabled('sharing');
+  const current=()=>request===pasteRequest&&dlg.open;
   try{
     let text='';
     if(navigator.clipboard.read){
@@ -67,23 +81,24 @@ $('#pasteRead').onclick=async()=>{
     if(!current())return;
     if(!text)throw Error();
     box.value=text;$('#pasteMsg').textContent='Controlla il testo e tocca Salva.'
-  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa Foto e file.';box.focus()}}
+  }catch{if(current()){$('#pasteMsg').textContent='Tieni premuto nel campo e scegli Incolla. Per altri file usa + → Foto e file.';box.focus()}}
 };
 $('#pasteSave').onclick=()=>{
   const text=$('#shareText').value;if(!text.trim())return $('#shareText').focus();
-  if(filter!=='inbox'||!UI.home.inbox||!enabled('sharing'))return;
-  $('#sharePaste').close();saveCapture(text)
+  $('#sharePaste').close();
+  if(!pasteCurrent()){toast('Destinazione cambiata. Ripeti l’operazione.');return}
+  saveCapture(text)
 };
 function saveCapture(text){
-  if(nSession||filter!=='inbox'||!UI.home.inbox)return;
+  if(nSession)return;
   openNote(null);$('#nbody').value=text;
   $('#nbody').dispatchEvent(new Event('input',{bubbles:true}));closeNote()
 }
 $('#sharePaste').onclose=()=>{if($('#sharePaste').open)return;$('#shareText').value=''};
-function capturePlace(){
-  if(!enabled('location')||filter!=='inbox'||!UI.home.inbox)return;
+// Posizione attuale: chiede un nome e passa a done() il titolo e il link a Mappe.
+function pickPlace(isCurrent,done){
   const dialog=$('#placeDlg'),status=$('#placeStatus'),save=$('#placeSave'),name=$('#placeName');
-  const current=()=>dialog.open&&dialog.session===current&&enabled('location');
+  const current=()=>dialog.open&&dialog.session===current&&isCurrent();
   dialog.session=current;name.value='';save.disabled=true;
   status.textContent='Ricerca della posizione…';
   $('#placeCancel').onclick=()=>dialog.close();
@@ -98,12 +113,12 @@ function capturePlace(){
     save.onclick=()=>{
       if(!current())return;
       const title=name.value.trim()||'Posizione del '+new Date().toLocaleDateString('it-IT');
-      dialog.close();saveCapture(title+'\nhttps://maps.apple.com/?ll='+ll)
+      dialog.close();done(title,'https://maps.apple.com/?ll='+ll)
     }
   },error=>{
     if(current())status.textContent=error.code===1?'Accesso negato. Verifica i permessi di localizzazione.':'Posizione non disponibile. Riprova.'
   },{timeout:15000,maximumAge:0,enableHighAccuracy:true})
 }
-function collectionTools(){
-  return '<p class="fn">Aggiungi file con + o usa la matita per testi e link. Sposta gli elementi in una cartella per toglierli dalla Raccolta.</p><div class="capture"><button class="allbtn" data-capture="note">Testo o link</button><button class="allbtn" data-capture="files">Foto e file</button>'+(enabled('sharing')?'<button class="allbtn" data-capture="paste">Incolla</button>':'')+(enabled('location')?'<button class="allbtn" data-capture="place">Posizione</button>':'')+'</div>'
+function sortHint(){
+  return '<p class="fn">Qui trovi tutto ciò che non è in una cartella, anche quello che condividi da altre app. Quando lo sposti in una cartella, sparisce da qui.</p>'
 }

@@ -149,8 +149,11 @@ def check_notes(page):
     click(page, '#nEdit')
     page.fill('#nbody', 'Ultima versione')
     click(page, '#nAtt')
+    page.wait_for_selector('#noteAttMenu[open]')
     assert page.input_value('#nbody') == 'Ultima versione'
-    page.set_input_files('#ain', dict(name='test.txt', mimeType='text/plain', buffer=b'ciao'))
+    with page.expect_file_chooser() as chooser:
+        page.click('#noteAttFiles')
+    chooser.value.set_files(dict(name='test.txt', mimeType='text/plain', buffer=b'ciao'))
     page.wait_for_selector('[data-aid]', state='attached')
     click(other, '#list [data-note]')
     click(other, '#nbFav')
@@ -384,14 +387,14 @@ def check_reorder(page):
 
     open_custom_panel(page, 'sections')
     # Le maniglie compaiono solo in modalità Riordina.
-    assert page.locator('[data-key="inbox"]').is_hidden()
+    assert page.locator('[data-key="loose"]').is_hidden()
     click(page, '#cOrder')
     home = order('home')
-    gesture('[data-key="inbox"]', -104, cancel=True)
+    gesture('[data-key="loose"]', -104, cancel=True)
     assert order('home') == home
-    gesture('[data-key="inbox"]', -104)
-    assert order('home') == ['inbox', *home[:2], *home[3:]]
-    assert not page.locator('#home-inbox').is_checked()
+    gesture('[data-key="loose"]', -104)
+    assert order('home') == ['loose', *home[:2], *home[3:]]
+    assert not page.locator('#home-loose').is_checked()
     open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
     assert order('dash') == ['file', 'note', 'media']
@@ -401,7 +404,7 @@ def check_reorder(page):
     ready(page)
     click(page, '#bSet')
     click(page, '#bCustom')
-    assert order('home')[0] == 'inbox'
+    assert order('home')[0] == 'loose'
     assert order('dash') == ['file', 'media', 'note']
 
 
@@ -415,43 +418,57 @@ def check_collection(page):
         click(page, '#cBack')
         click(page, '#setDone')
 
-    inbox = '#list [data-f2="inbox"]'
-    assert not page.locator(inbox).count()
-    customize('#home-inbox', '#home-resume', '#home-loose', '#home-quick',
-              '#home-soon')
+    loose = '#list [data-f2="loose"]'
+    assert not page.locator(loose).count()
+    customize('#home-loose', '#home-resume', '#home-quick', '#home-soon')
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
     click(page, '#cOrder')
-    page.locator('[data-key="inbox"]').press('ArrowUp')
+    for _ in range(3):
+        page.locator('[data-key="loose"]').press('ArrowUp')
     page.reload()
     ready(page)
-    assert page.locator('#list > *').first.get_attribute('data-f2') == 'inbox'
-    click(page, inbox)
-    click(page, '[data-capture="note"]')
+    assert page.locator('#list > *').first.get_attribute('data-f2') == 'loose'
+    assert page.locator(loose).inner_text().startswith('Da smistare')
+    click(page, loose)
+    # Da smistare non ripete i pulsanti della barra: la matita crea la nota, il + importa.
+    assert not page.locator('[data-capture]').count()
+    click(page, '#bNote')
     page.fill('#nbody', 'Visita https://example.org')
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')
     page.set_input_files('#fin', dict(name='prova.txt', mimeType='text/plain', buffer=b'abc'))
     page.wait_for_selector('#list [data-id]', state='attached')
-    assert len(items(page)) == 2 and all(i.get('inbox') for i in items(page))
+    assert len(items(page)) == 2 and not any(i.get('folderId') or i.get('inbox') for i in items(page))
     click(page, '#list [data-note]')
     assert page.locator('#nview a').get_attribute('href') == 'https://example.org'
     click(page, '#nClose')
     page.wait_for_selector('#note', state='hidden')
     click(page, '#bHome')
     page.wait_for_selector('.favs [data-note]', state='attached')
-    customize('#home-inbox', '#home-resume')
+    customize('#home-loose', '#home-resume')
     page.reload()
     ready(page)
-    assert not page.locator(inbox).count()
+    assert not page.locator(loose).count()
     assert page.evaluate("localStorage.getItem('archivio.resume')") is None
     assert len(items(page)) == 2
-    customize('#home-inbox')
-    click(page, inbox)
+    # Le preferenze salvate con Raccolta passano a Da smistare, nella stessa posizione.
+    page.evaluate("""()=>{const u=JSON.parse(localStorage.getItem('archivio.ui'));
+      u.home.inbox=true;u.home.loose=false;u.home.order=['due','inbox','cards',...u.home.order.filter(k=>!['due','cards','loose'].includes(k)),'loose'];
+      localStorage.setItem('archivio.ui',JSON.stringify(u))}""")
+    page.reload()
+    ready(page)
+    assert page.locator('#list > *').first.get_attribute('data-f2') == 'loose'  # Promemoria è vuoto
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    open_custom_panel(page, 'sections')
+    assert page.locator('#home-loose').is_checked() and not page.locator('#home-inbox').count()
+    click(page, '#cBack')
+    click(page, '#setDone')
+    click(page, loose)
     assert page.locator('#list [data-note]').count() == 1
     assert page.locator('#list [data-id]').count() == 1
-
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

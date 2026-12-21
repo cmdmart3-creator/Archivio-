@@ -18,10 +18,26 @@ $('#natt').addEventListener('click',e=>{
   const d=e.target.closest('[data-adel]');if(d){e.stopPropagation();const c=d.closest('.ach');if(c)c.classList.add('gone');setTimeout(()=>removeItems([d.dataset.adel]),190);return}
   const a=e.target.closest('[data-aid]');if(a){$('#nbody').blur();openViewer(a.dataset.aid,attOf(nId).map(i=>i.id))}
 });
+// La graffetta offre file e posizione; la posizione diventa testo con un link a Mappe.
+const noteAttMenu=$('#noteAttMenu');
 $('#nAtt').addEventListener('click',()=>{
-  if(!nSession||nSession.closing)return;
-  // Conservo il gesto utente per Safari. La nota viene creata solo dopo la scelta.
-  const input=$('#ain');input.noteSession=nSession;input.click()
+  if(!nSession||nSession.closing||noteAttMenu.open)return;
+  noteAttMenu.session=nSession;noteAttMenu.showModal()
+});
+$('#noteAttCancel').onclick=()=>noteAttMenu.close();
+const attSession=()=>{const s=noteAttMenu.session;noteAttMenu.close();return s&&s===nSession&&!s.closing?s:null};
+$('#noteAttFiles').addEventListener('click',()=>{
+  const session=attSession();if(!session)return;
+  // Il tocco sulla voce è ancora un gesto utente per Safari. La nota viene creata solo dopo la scelta.
+  const input=$('#ain');input.noteSession=session;input.click()
+});
+$('#noteAttPlace').addEventListener('click',()=>{
+  const session=attSession();if(!session)return;
+  const ta=$('#nbody'),start=ta.selectionStart,end=ta.selectionEnd;
+  pickPlace(()=>session===nSession&&!session.closing,(title,link)=>{
+    const v=ta.value,from=Math.min(start,v.length),to=Math.min(end,v.length);
+    insertNote((from&&v[from-1]!=='\n'?'\n':'')+title+'\n'+link+(to<v.length&&v[to]!=='\n'?'\n':''),from,to)
+  })
 });
 $('#ain').addEventListener('change',async e=>{
   const input=e.target,session=input.noteSession,files=[...input.files];
@@ -29,7 +45,7 @@ $('#ain').addEventListener('change',async e=>{
   await attachFiles(files,session)
 });
 $('#nbody').addEventListener('paste',e=>{
-  if(!UI.home.inbox||filter!=='inbox'||!e.clipboardData?.files.length||e.clipboardData.getData('text/plain'))return;
+  if(!e.clipboardData?.files.length||e.clipboardData.getData('text/plain'))return;
   e.preventDefault();
   attachFiles([...e.clipboardData.files],nSession)
 });
