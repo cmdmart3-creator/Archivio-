@@ -20,9 +20,9 @@ ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),ctx);
 function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
-assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'original');
+assert.equal(ui.layout,'classic');assert.equal(ui.glowStyle,'minimal');
 assert.equal(ui.glowIntensity,100);assert.equal(ui.glowMotion,'normal');
-assert.equal(ui.edgeWidth,'ultra');assert.equal(ui.numScan,false);
+assert.equal(ui.edgeWidth,'ultra');assert.equal(ui.numScan,false);assert.equal(ui.num,'outfit');
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.glowIntensity,50);assert.equal(ui.glowMotion,'slow');
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
@@ -38,7 +38,7 @@ assert.equal(documentElement.dataset.glowStyle,'edge');
 assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.55);assert(classes.has('g-off'));assert(!classes.has('g-still'));
 assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
 assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
-assert.equal(load({glowStyle:'unknown'}).glowStyle,'original');
+assert.equal(load({glowStyle:'unknown'}).glowStyle,'minimal');
 assert.equal(load({glowMotion:5}).glowMotion,'normal');
 // Stili dei riquadri e scansione sono indipendenti e resistono alla serializzazione.
 for(const style of ['minimal','edge','original'])for(const scan of [false,true]){
@@ -400,7 +400,7 @@ def check_browser():
         click(page, '#cReset')
         click(page, '#dlgOk')
         page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")
-        assert page.locator('html').get_attribute('data-glow-style') == 'original'
+        assert page.locator('html').get_attribute('data-glow-style') == 'minimal'
         assert page.locator('#glowIntensity').input_value() == '100'
         assert page.locator('html').get_attribute('data-edge-width') == 'ultra'
         assert not page.locator('[data-k="numScan"]').is_checked()

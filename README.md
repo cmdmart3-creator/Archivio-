@@ -41,7 +41,7 @@ In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza l
 
 Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i vecchi Temi e il Tipo di bagliore, con un campione animato per ogni scelta e l’anteprima dei riquadri che si aggiorna subito:
 
-- **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (Intensità 70%, movimento Lento). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
+- **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (dalla v132 Intensità 100%, movimento Normale). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
 - **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
 - **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
 
@@ -68,6 +68,10 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 ## Numeri Outfit dalla v125
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
+
+## Predefiniti dalla v132
+
+Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa stile **Minimal**, Intensità 100%, movimento **Normale**, contorno **Ultrasottile** e numeri **Outfit**. Le preferenze già salvate non vengono cambiate.
 
 ## Aspetto e spazio dalla v131
 
