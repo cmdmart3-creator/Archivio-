@@ -187,7 +187,7 @@ def check_browser():
         assert page.locator('#custom details').count() == 0
         check_badge(page, '#cPrev .d-all')
         assert page.locator('#cPrev').is_visible()
-        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
+        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Stile'
         open_custom_panel(page, 'layout')
         preview = page.locator('#cPrev [data-sec="media"]')
         assert page.locator('#glowIntensity').input_value() == '50'
@@ -229,11 +229,13 @@ def check_browser():
             }""")
         open_custom_panel(page, 'glow')
         assert page.locator('#cPrev').is_visible()
+        open_custom_panel(page, 'colors')
         page.click('.cColorSections [data-sec="note"]')
         page.click('.sws [data-v="pink"]')
         assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.note") == 'pink'
         click(page, '#cPrev [data-sec="media"]')
         assert page.locator('#cSelN').inner_text() == 'Foto'
+        open_custom_panel(page, 'glow')
         choose('glowMotion', 'normal')
         # Un solo controllo per lo stile: tre campioni, i vecchi temi e tipi di bagliore non ci sono più.
         assert page.locator('.cStyles button').all_text_contents() == ['Minimal', 'Bordi neon', 'Neon']
@@ -265,14 +267,18 @@ def check_browser():
         assert grey.replace(' ', '') == 'rgba(225,225,235,.75)', grey
         assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')||'{}').c?.media") != 'silver'
         assert page.locator('#row-edgeWidth').is_visible()
+        open_custom_panel(page, 'colors')
         assert page.locator('#cMinimalNote').is_visible()
         assert page.locator('#cPrev').is_visible()
         pick_style('edge')
         assert page.locator('#cMinimalNote').is_hidden()
         assert css('animationPlayState') == 'running'
         # Neon ha portato la sua palette: rimetti il rosa a Foto per le verifiche successive.
+        # Toccare l'anteprima porta alla scheda Colori.
         click(page, '#cPrev [data-sec="media"]')
+        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Colori'
         page.click('.sws [data-v="pink"]')
+        open_custom_panel(page, 'glow')
         scan = page.locator('[data-k="numScan"]')
         wrapper = preview.locator(':scope > .dglow')
         assert not scan.is_checked()
@@ -286,7 +292,9 @@ def check_browser():
             assert ring.startswith('path(evenodd')
             rings.add(ring)
         assert len(rings) == 3
+        open_custom_panel(page, 'numbers')
         scan.check()
+        open_custom_panel(page, 'glow')
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
         pick_style('original')
         assert page.locator('#row-edgeWidth').is_hidden()
@@ -294,15 +302,22 @@ def check_browser():
         # La scansione scelta resta attiva anche cambiando stile.
         assert scan.is_checked()
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
+        open_custom_panel(page, 'numbers')
         scan.uncheck()
+        open_custom_panel(page, 'glow')
         assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
         pick_style('edge')
         assert not scan.is_checked()
+        # Toccare l'anteprima porta alla scheda Colori.
         click(page, '#cPrev [data-sec="media"]')
+        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Colori'
         page.click('.sws [data-v="pink"]')
+        open_custom_panel(page, 'glow')
         assert wrapper.evaluate("el=>getComputedStyle(el).visibility") == 'visible'
         assert page.locator('#row-edgeWidth').is_visible()
+        open_custom_panel(page, 'numbers')
         scan.check()
+        open_custom_panel(page, 'glow')
         families = []
         for font in ['dot','jer','sys','round','tiny','outfit']:
             choose('num', font)

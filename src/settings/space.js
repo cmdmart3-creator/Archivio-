@@ -139,13 +139,14 @@ async function spaceAnalyze(){
   b.disabled=true;note.textContent='Analisi in corso…';
   try{
     const r=await spaceScan();if(run!==spaceRun)return;
-    spaceLast=r;spaceRender(r);note.textContent='Aggiornato ora · tocca per ripetere'
+    spaceLast=r;spaceRender(r);note.textContent='Aggiornato ora. Tocca di nuovo per ripetere.'
   }catch(e){if(run===spaceRun){note.textContent='Analisi non riuscita. Riprova.';$('#spaceReport').innerHTML=''}}
   finally{if(run===spaceRun)b.disabled=false}
 }
 async function spaceClean(){
   const r=spaceLast;if(!r||!spaceFree(r))return;
-  if(!await ask({title:'Libera spazio',n:null,sub:'Residui di backup, versioni precedenti e librerie scaricate. Contenuti e cassaforte restano.',ok:'Libera'}))return;
+  if(!await healthAside(()=>ask({title:'Libera spazio',n:null,sub:'Residui di backup, versioni precedenti e librerie scaricate. Contenuti e cassaforte restano.',ok:'Libera'})))return;
+  let freed='';
   const pending=spacePending();
   try{
     for(const name of r.oldCaches)await caches.delete(name);
@@ -161,10 +162,10 @@ async function spaceClean(){
         else for await(const [token] of dir.entries())if(token!==pending.diskToken)await dir.removeEntry(token,{recursive:true})
       }
     }
-    toast('Liberati '+storageSize(spaceFree(r)).replace(/,0(?= )/,''))
-  }catch(e){toast('Pulizia non completata. Riprova.')}
-  await spaceAnalyze();if(typeof setSummary==='function')setSummary()
+    freed='Liberati '+storageSize(spaceFree(r)).replace(/,0(?= )/,'')+'.'
+  }catch(e){freed='Pulizia non completata. Riprova.'}
+  await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }
-function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='Che cosa occupa spazio su questo dispositivo';$('#spaceReport').innerHTML=''}
+function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.';$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});

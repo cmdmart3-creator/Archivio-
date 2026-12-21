@@ -108,6 +108,7 @@ function healthShow(){
   healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
+  spaceReset();
   if(enabled('storage'))healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
@@ -117,6 +118,16 @@ window.addEventListener('featureschange',()=>{if(healthDialog.open)healthDialog.
 for(const dlg of [duplicatePrompt,healthDialog]){
   dlg.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation()});
   dlg.addEventListener('click',e=>e.stopPropagation())
+}
+// La conferma e gli avvisi stanno sotto un dialogo nativo: sospendilo, poi riaprilo dov'era.
+async function healthAside(work){
+  const body=healthDialog.querySelector('.sh-b'),scroll=body.scrollTop;
+  healthPreview=true;healthDialog.close();
+  try{return await work()}
+  finally{
+    healthPreview=false;
+    if($('#pArchive').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
+  }
 }
 healthDialog.addEventListener('click',async e=>{
   const b=e.target.closest('[data-health-file]');if(!b||healthPreview)return;
@@ -151,10 +162,10 @@ async function healthStorage(run){
   }
   const total=sizes.reduce((a,b)=>a+b,0);
   files.sort((a,b)=>b.size-a.size);
-  $('#healthStorage').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
+  $('#healthContent').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
-    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>'
-    +(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
+    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>';
+  $('#healthFiles').innerHTML=(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){
     const other=archiveOtherBytes(total,usage);

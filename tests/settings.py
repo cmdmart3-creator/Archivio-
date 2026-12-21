@@ -26,7 +26,7 @@ def check_markup():
     pages = {
         "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "bSpaceScan", "vSpaceScan", "spaceReport", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
+        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],
         "pInfo": ["infoControls", "vVer"],
     }
@@ -35,7 +35,7 @@ def check_markup():
             assert ids[name][1] == page, (name, page)
     for sub in ["pBackup", "pArchive", "pTools", "pInfo"]:
         assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
-    # Controlli e spazio, Documenti e scadenze e la guida di Condividi sono sempre visibili; la Cassaforte dipende dall'interruttore.
+    # Spazio e controlli, Documenti e scadenze e la guida di Condividi sono sempre visibili; la Cassaforte dipende dall'interruttore.
     assert "hidden" in ids["openVault"][2]
     for button in ["openHealth", "openRecognition"]:
         assert "hidden" not in ids[button][2]
@@ -73,9 +73,9 @@ def check_settings(page):
 
     page.click('#bCustom')
     page.wait_for_selector('#custom.on')
-    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
+    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Stile'
     # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
-    assert page.locator('#cTabs button:visible').all_text_contents() == ['Grafica', 'Foto']
+    assert page.locator('#cTabs button:visible').all_text_contents() == ['Stile', 'Colori', 'Numeri', 'Foto']
     assert page.locator('#cTitle').inner_text() == 'Aspetto'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)')
@@ -245,6 +245,8 @@ def check_space_detail(page):
     click(page, '#bArchiveSet')
     page.wait_for_selector('#pArchive.on')
     assert page.locator('#vOther').evaluate("el=>el.closest('div').innerText").startswith('Altri dati del sito')
+    assert page.locator('#pArchive #bSpaceScan').count() == 0
+    click(page, '#openHealth')
     click(page, '#bSpaceScan')
     page.wait_for_selector('#bSpaceClean')
     report = page.inner_text('#spaceReport')
@@ -253,9 +255,12 @@ def check_space_detail(page):
         assert text in report, (text, report)
     assert page.locator('#bSpaceClean').is_enabled()
     # La pagina resta dentro lo schermo anche con il dettaglio aperto.
-    assert page.evaluate("document.querySelector('#pArchive .sh-b').scrollWidth<=document.querySelector('#pArchive .sh-b').clientWidth")
+    assert page.evaluate("document.querySelector('#healthDialog .sh-b').scrollWidth<=document.querySelector('#healthDialog .sh-b').clientWidth")
     click(page, '#bSpaceClean')
-    click(page, '#dlgOk')
+    # La conferma è visibile e toccabile davvero: il dialogo si sospende e poi torna.
+    page.click('#dlgOk')
+    page.wait_for_selector('#healthDialog[open]')
+    page.wait_for_function("document.querySelector('#vSpaceScan').textContent.startsWith('Liberati ')")
     page.wait_for_function("document.querySelector('#spaceReport').innerText.includes('Nessun residuo da liberare')")
     left = page.evaluate('''async () => {
         const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('archivio-backup-temp-v1'),tokens=[];
@@ -266,8 +271,8 @@ def check_space_detail(page):
     assert 'altra-app' in left['caches'] and 'altra-app-db' in left['dbs'], left
     assert left['tokens'] == [keep], left
     # Uscendo e rientrando il dettaglio si azzera.
-    click(page, '#pArchive .subBack')
-    click(page, '#bArchiveSet')
+    click(page, '#healthClose')
+    click(page, '#openHealth')
     assert page.inner_text('#spaceReport') == ''
     print('check_space_detail OK')
 

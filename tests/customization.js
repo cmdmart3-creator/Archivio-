@@ -5,7 +5,7 @@ const body={...empty,classList:{toggle(){}}},preview={...empty},tabs={...empty},
 const store={};
 const doc={documentElement:{dataset:{},style:{setProperty(){}},classList:{toggle(){}}}};
 const context={document:doc,window:null,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>store[k]||null},
-  $:s=>({'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#row-edgeWidth':edgeRow,'#cGlowIntensity':intensityRow,'#row-glowMotion':motionRow,'#cMinimalNote':noteRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
+  $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#row-edgeWidth':edgeRow,'#cGlowIntensity':intensityRow,'#row-glowMotion':motionRow,'#cMinimalNote':noteRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
   fList:()=>[{id:'test',name:'Casa'}],
   addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},
@@ -17,7 +17,7 @@ vm.runInContext(fs.readFileSync('src/home/sections.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/settings/customize.js','utf8'),context);
 context.cRender(true);
 const html=body.innerHTML;
-assert.deepEqual([...html.matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),['style','home','app']);
+assert.deepEqual([...html.matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),['style','colors','numbers','home','app']);
 assert(!html.includes('<details'));
 assert(!html.includes('data-v="aurora"')&&!html.includes('data-v="mosaico"'));
 assert(html.includes('data-v="classic"')&&html.includes('data-v="fasce"'));
@@ -48,6 +48,7 @@ assert(body.innerHTML.includes('data-shortcut="f:test"'));
 assert(body.innerHTML.includes('<option value="4" selected>4</option>'));
 assert(html.includes('id="glowIntensity"')&&html.includes('id="cSelN"')&&html.includes('id="cReset"'));
 for(const key of ['all','media','file','note','rem','folder'])assert(html.includes('data-sec="'+key+'"'));
+for(const tab of ['colors','numbers']){context.cSwitchTab(tab);assert(!dock.hidden,tab)}
 context.cSwitchTab('home');assert(dock.hidden);context.cRender();
 assert(body.innerHTML.includes('data-custom-page="home">'));
 context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('style');assert(!dock.hidden);

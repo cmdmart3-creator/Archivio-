@@ -1,7 +1,14 @@
 <dialog id="healthDialog" aria-labelledby="healthTitle">
-  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Stato dell’archivio</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
+  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Spazio e controlli</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
   <div class="sh-b">
-    <section id="healthStorage"></section>
+    <section id="healthStorage">
+      <div id="healthContent"></div>
+      <h3 class="cgt">App e altri dati</h3>
+      <div class="grp"><button class="row healthAction" id="bSpaceScan">Analizza lo spazio</button></div>
+      <p class="fn" id="vSpaceScan" role="status"></p>
+      <div id="spaceReport"></div>
+      <div id="healthFiles"></div>
+    </section>
     <section id="healthDuplicates">
       <h3 class="cgt">Duplicati</h3>
       <div class="grp"><button class="row healthAction" id="findDuplicates">Cerca file identici</button></div>
