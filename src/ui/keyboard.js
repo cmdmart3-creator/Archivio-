@@ -4,6 +4,7 @@ document.addEventListener('keydown',e=>{
   if(!$('#rdlg').hidden)return closeRem();
   if(!$('#pdlg').hidden)return $('#pNo').click();
   if(!$('#fdlg').hidden)return $('#fNo').click();
+  if(dockMenuClose())return;
   if(!vw.hidden)return closeViewer();
   if(!$('#note').hidden)return closeNote();
   if(!$('#search').hidden)return $('#filterForm').hidden?closeSearch():closeFilters();

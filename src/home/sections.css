@@ -30,17 +30,9 @@ body.t2.insec .top{justify-content:flex-start}
 .fv path{fill:currentColor}
 #vFav.faved,#nbFav.faved{color:#ffd60a}
 #vFav.faved path,#nbFav.faved path{fill:currentColor}
-.vbot{gap:8px}
 .nbar{gap:8px;padding:0 16px}
 .nbar .cb{width:50px;height:50px}
-#selbar .cb{width:44px;height:44px}
-#selbar .grp2{gap:6px}
-#selbar .pill{padding:0 4px;font-size:13px}
-.vbot .cb{width:46px;height:46px}
 .nbar .cb{width:46px;height:46px}
 .nbar{gap:6px}
 @media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}
 @media(max-width:363px){.nbar .nbedit span{display:none}.nbar .nbedit svg{display:block}.nbar{gap:4px;padding-inline:8px}.nbar .cb{width:44px;height:44px}}
-#selbar .cb{width:41px;height:41px}
-#selbar .pill{padding:0 4px}
-#selbar .grp2{gap:6px}

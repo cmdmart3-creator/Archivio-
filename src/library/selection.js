@@ -28,8 +28,9 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 function selCount(){const n=SEL.ids.size;$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').setAttribute('aria-label',ARCH||TRASH?'Ripristina selezionati':'Archivia selezionati');$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22);$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
-function endSel(){SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
+function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22)+'<span>'+(ARCH||TRASH?'Ripristina':'Archivia')+'</span>';$('#sDel').querySelector('span').textContent=TRASH?'Elimina per sempre':'Elimina';SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
+const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>SEL.on&&SEL.ids.size>0);
+function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
   const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"]');if(!els.length){render();return}

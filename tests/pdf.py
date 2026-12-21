@@ -31,11 +31,13 @@ def check_pdf(page):
     sel = f'#list [data-id="{db["a.pdf"]}"]'
     page.locator(sel).first.click()
     page.wait_for_selector('#viewer')
+    page.click('#vMore')
     assert page.locator('#vTools').is_visible()
     page.keyboard.press('Escape')
     page.reload()
     ready(page)
     page.locator(sel).first.click()
+    page.click('#vMore')
     page.click('#vTools')
     page.fill('#pdfSources input', '4')
     page.click('#pdfSave')
@@ -63,6 +65,7 @@ def check_pdf(page):
         assert [len(p.get_image_info()) for p in merged] == [1, 0, 0, 0]
 
     page.locator(sel).first.click()
+    page.click('#vMore')
     page.click('#vTools')
     page.fill('#pdfSources input', '2-3')
     page.check('#pdfSplit')

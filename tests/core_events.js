@@ -17,7 +17,7 @@ const calls=[],nodes={'#note':{hidden:false},'#search':{hidden:false}};
 const ctx=vm.createContext({
   document:{querySelector:()=>null,addEventListener:(type,fn)=>{if(type==='keydown')key=fn}},
   $:id=>nodes[id]||{hidden:true},vw:{hidden:true},
-  closeNote:()=>calls.push('note'),closeSearch:()=>calls.push('search')
+  dockMenuClose:()=>false,closeNote:()=>calls.push('note'),closeSearch:()=>calls.push('search')
 });
 vm.runInContext(source('ui/keyboard'),ctx);
 key({key:'Escape'});
