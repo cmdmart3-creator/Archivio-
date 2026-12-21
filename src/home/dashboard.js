@@ -12,7 +12,8 @@ function dash(preview=false){
   const size=f=>fmtSize(all.filter(f).reduce((t,i)=>t+(i.size||0),0));
   const lastNote=all.reduce((t,i)=>i.kind==='note'?Math.max(t,i.updatedAt||i.modAt||i.addedAt||0):t,0),nd=lastNote?calDays(lastNote):null;
   const noteSub=nd===null?'nessuna nota':nd===0?'ultima oggi':nd===1?'ultima ieri':'ultima '+nd+' gg fa';
-  const inFolders=all.filter(i=>i.kind!=='note'&&i.folderId&&FOLDERS.get(i.folderId)&&!FOLDERS.get(i.folderId).del).length;
+  // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
+  const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
   const info={media:['Foto',size(isMedia),'img'],file:['File',size(isFile),'doc'],note:['Note',noteSub,'pen'],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi','folder']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';

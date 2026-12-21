@@ -80,23 +80,26 @@ assert(classes.has('g-off')&&classes.has('num-scan'));
 Object.assign(ctx,{ResizeObserver:class{observe(){}},MutationObserver:class{observe(){}},document:{...ctx.document,body:{nodeType:0}}});
 vm.runInContext(fs.readFileSync('src/ui/corners.js','utf8'),ctx);
 const rim=[30,30,30,30],clipProps={},glow={_dg:{style:{setProperty:(k,v)=>clipProps[k]=v}}};
-for(const [width,inset] of [['micro',.08],['ultra',.28],['thin',.5]]){
+for(const [width,inset] of [['micro',.8],['ultra',1.2],['thin',1.8]]){
   documentElement.dataset.edgeWidth=width;
   for(const [w,h] of [[350,90],[110,126]]){
     const d=ctx.sqPath(w,h,rim);ctx.sqGlowClip(glow,rim,d,w,h);
     assert.equal(glow._dg.style.clipPath,'path("'+d+'")');
-    assert.equal(clipProps['--edge-inset'],inset+'px');
-    assert.equal(clipProps['--glow-core-clip'],'path("'+ctx.sqPath(w-2*inset,h-2*inset,rim.map(r=>r-inset/1.42))+'")');
+    const inner=ctx.shiftPath(ctx.sqPath(w-2*inset,h-2*inset,rim.map(r=>r-inset/1.42)),inset);
+    assert.equal(clipProps['--glow-ring'],'path(evenodd,"'+d+inner+'")');
+    // Il contorno interno sta dentro quello esterno, alla stessa distanza sui quattro lati.
+    const n=inner.match(/-?[\d.]+/g).map(Number),xs=n.filter((_,i)=>i%2===0),ys=n.filter((_,i)=>i%2);
+    for(const [v,e] of [[Math.min(...xs),inset],[Math.max(...xs),w-inset],[Math.min(...ys),inset],[Math.max(...ys),h-inset]])assert(Math.abs(v-e)<.011);
   }
   ctx.sqGlowClip(glow,rim);
-  assert(clipProps['--glow-core-clip'].startsWith('inset(0 round '));
+  assert.equal(clipProps['--glow-ring'],'inset(50%)');
 }
 const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
 Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
   backupAge:()=>null,BK:false,filter:'all',cSel:'file',isFView:()=>false,
   performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
-  ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,FOLDERS:new Map()});
+  ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,folderOf:()=>null,linked:()=>false});
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
 let markup=ctx.dash();
 assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
@@ -116,6 +119,10 @@ delete ctx.UI.meters;
 markup=ctx.dash(true);
 assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
+// v125: nelle cartelle contano anche note e cartelle Smart, ogni elemento una volta sola.
+Object.assign(ctx,{fList:()=>[{id:'a'},{id:'s',smart:{}}],folderOf:i=>i.kind==='note',linked:i=>i.kind==='note'||i.kind==='pdf'});
+assert(ctx.dash().includes('>2 elementi</span>'));
+Object.assign(ctx,{fList:()=>[{},{}],folderOf:()=>null,linked:()=>false});
 ctx.UI.dash.file=false;ctx.UI.dash.folder=false;
 markup=ctx.dash();assert(markup.includes('data-small="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
 ctx.UI.dash.media=ctx.UI.dash.note=ctx.UI.dash.all=false;
@@ -264,13 +271,17 @@ def check_browser():
         page.click('.sws [data-v="pink"]')
         scan = page.locator('[data-k="numScan"]')
         wrapper = preview.locator(':scope > .dglow')
-        core = wrapper.locator('.dglow-core')
         assert not scan.is_checked()
         assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
-        for width, blur in [('micro', '0.66px'), ('ultra', '0.94px'), ('thin', '1.35px')]:
+        # L'anello della luce cambia spessore e il centro resta trasparente: nessun pannello sotto.
+        assert page.locator('.dglow-core').count() == 0
+        rings = set()
+        for width in ['micro', 'ultra', 'thin']:
             choose('edgeWidth', width)
-            assert core.evaluate('el=>getComputedStyle(el).filter') == f'blur({blur})'
-            assert core.evaluate("el=>getComputedStyle(el,'::before').clipPath") != 'none'
+            ring = wrapper.evaluate('el=>getComputedStyle(el).clipPath')
+            assert ring.startswith('path(evenodd')
+            rings.add(ring)
+        assert len(rings) == 3
         scan.check()
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
         pick_style('original')
