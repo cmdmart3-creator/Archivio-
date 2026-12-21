@@ -71,11 +71,15 @@ def check_settings(page):
     page.click('#bCustom')
     page.wait_for_selector('#custom.on')
     assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Grafica'
+    # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
+    assert page.locator('#cTabs button:visible').all_text_contents() == ['Grafica', 'Foto']
+    assert page.locator('#cTitle').inner_text() == 'Aspetto'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)')
     page.click('#bHomeSet')
     page.wait_for_selector('#custom.on')
-    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Contenuti Home'
+    assert page.locator('#cTabs').is_hidden() and page.locator('#cTitle').inner_text() == 'Home'
+    assert page.locator('[data-custom-page="home"]').is_visible()
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)')
 

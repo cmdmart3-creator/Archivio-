@@ -62,7 +62,7 @@ ui=load({});assert.equal(ui.fogShape,'auto');assert.equal(ui.meters,false);
 ui=load({glowStyle:'fog',fogShape:'bar',meters:true});ctx.uiApply(ui);
 assert.equal(documentElement.dataset.glowStyle,'fog');assert.equal(documentElement.dataset.fogShape,'bar');assert.equal(ui.meters,true);
 assert.equal(load({fogShape:'spiral',meters:'yes'}).fogShape,'auto');assert.equal(load({meters:'yes'}).meters,false);
-assert.equal(ctx.fogTone('#ffd84a').join(),'#141414,92%');assert.equal(ctx.fogTone('#5b8cff').join(),'#fff,62%');
+assert.equal(ctx.fogTone('#ffd84a').join(),'#141414,hsl(242 90% 58%),hsl(167 100% 68%),#fff');assert.equal(ctx.fogTone('#5b8cff')[0],'#fff');assert.equal(ctx.fogTone('#d0d0da')[1],'#8a8a98');
 assert.equal(props['--note-fink'],'#fff');
 assert.equal(load({numScan:'true'}).numScan,false);
 ctx.uiApply(load({glowStyle:'edge',numScan:true,glowIntensity:0}));
@@ -196,7 +196,7 @@ def check_browser():
         # Nebbia: forma automatica per sezione (Foto = Luce interna) e forme scelte a mano.
         choose('glowStyle', 'fog')
         assert page.locator('#row-fogShape').is_visible()
-        assert css('animationName') == 'fog-orbit'
+        assert css('animationName') == 'fog-light'
         choose('fogShape', 'bar')
         assert css('animationName') == 'fog-bar'
         choose('fogShape', 'auto')

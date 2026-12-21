@@ -20,7 +20,7 @@ document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click
 // Colori dei riquadri di stato: stessa resa dei riquadri della Home, Nebbia compresa.
 function setWidgetColor(el,id){
   const v=PAL[id],t=fogTone(v[4]);
-  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fmix',t[1]]].forEach(([k,x])=>el.style.setProperty(k,x))
+  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fc1',t[1]],['--fc2',t[2]],['--fsh',t[3]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
 const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
 let setSpaceRun=0;

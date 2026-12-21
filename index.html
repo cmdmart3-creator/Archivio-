@@ -816,6 +816,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Personalizzazione: tre destinazioni fisse, controlli direttamente visibili, nessuna fisarmonica. */
 #cBody{min-height:0;overscroll-behavior:contain}
 .cTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
+#custom .cTabs[hidden],.cTabs [hidden]{display:none}
+#custom[data-mode="look"] .cTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:54px;padding:6px 2px;border-radius:16px;font-size:12px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
 .cTabs button svg{width:18px;height:18px}
 .cTabs button[aria-pressed="true"]{color:white;background:#323236;box-shadow:inset 0 0 0 1px #ffffff12}
@@ -980,60 +982,57 @@ html.g-still.num-scan:not([data-glow-style="none"]) .dcard .num{animation-play-s
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
-/* Nebbia: il colore della sezione riempie il riquadro e una forma morbida si muove dentro.
-   Quattro forme (Nucleo scuro, Luce interna, Diagonale, Barra luminosa); Automatica ne assegna
-   una per sezione. Si animano solo le trasformazioni dei due pseudo-elementi. */
-.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fmix:var(--all-fmix)}
-.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fmix:var(--media-fmix)}
-.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fmix:var(--file-fmix)}
-.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fmix:var(--note-fmix)}
-.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fmix:var(--folder-fmix)}
-.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fmix:var(--rem-fmix)}
+/* Nebbia: riproduce le quattro tavole della proposta (riquadro quadrato di 186 px, angoli 44 px).
+   Misure e sfocature sono quelle della tavola in --fu, un centesimo del lato corto (almeno il 34% della
+   larghezza nelle schede basse): le macchie restano tonde anche nelle schede larghe e nelle Fasce.
+   Si animano solo trasformazioni e opacità. Colori dalla palette della sezione. */
+.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fc1:var(--all-fc1);--fc2:var(--all-fc2);--fsh:var(--all-fsh)}
+.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fc1:var(--media-fc1);--fc2:var(--media-fc2);--fsh:var(--media-fsh)}
+.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fc1:var(--file-fc1);--fc2:var(--file-fc2);--fsh:var(--file-fsh)}
+.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fc1:var(--note-fc1);--fc2:var(--note-fc2);--fsh:var(--note-fsh)}
+.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fc1:var(--folder-fc1);--fc2:var(--folder-fc2);--fsh:var(--folder-fsh)}
+.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fc1:var(--rem-fc1);--fc2:var(--rem-fc2);--fsh:var(--rem-fsh)}
 html[data-glow-style="fog"]:not(.g-off) .dcard{color:var(--fink,#fff)}
 html[data-glow-style="fog"]:not(.g-off) .dcard .sub{color:color-mix(in srgb,currentColor 76%,transparent)!important}
 html[data-glow-style="fog"]:not(.g-off) .dcard .badge:not(.warn){color:#fff;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 html[data-glow-style="fog"]:not(.g-off) .dcard .badge.warn{background:rgba(0,0,0,.55)}
 html[data-glow-style="fog"]:not(.g-off) :is(.folcard>svg,.cprev .rp svg,.dash .dcard.fold svg){color:currentColor}
-html[data-glow-style="fog"] .dcard>.dglow{--fb:color-mix(in srgb,var(--fc,#777) var(--fmix,62%),#000);background:var(--fb);opacity:var(--glow-intensity,1)}
+html[data-glow-style="fog"] .dcard>.dglow{container-type:size;background:var(--fc,#777);opacity:var(--glow-intensity,1)}
 html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .dcard>.dglow::after{
-  content:"";display:block;position:absolute;inset:auto;opacity:1;filter:none;background:none;transform-origin:center;
+  --fu:max(1cqmin,.34cqw);content:"";display:block;position:absolute;inset:auto;margin:0;opacity:1;background:none;transform-origin:center;
   animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
   animation-duration:calc(var(--fd,8s) * var(--glow-tempo,1));animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
 }
-@keyframes fog-drift{0%{transform:translate3d(-16%,-6%,0) scale(1)}100%{transform:translate3d(14%,10%,0) scale(1.18)}}
-@keyframes fog-orbit{0%{transform:translate3d(10%,-12%,0) rotate(-12deg)}100%{transform:translate3d(-8%,10%,0) rotate(14deg) scale(1.08)}}
+@keyframes fog-core{from{transform:translate(-20%,-6%)}to{transform:translate(18%,10%) scale(1.2)}}
+@keyframes fog-light{from{transform:translate(10%,-14%) rotate(-10deg)}to{transform:translate(-8%,12%) rotate(14deg)}}
 @keyframes fog-spin{to{transform:rotate(360deg)}}
-@keyframes fog-bar{0%{transform:scaleX(.72);opacity:.7}100%{transform:scaleX(1.1);opacity:1}}
-/* Nucleo scuro: un'ombra scivola in alto a destra, una luce tenue in basso. */
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--fb) 78%,#000),var(--fb) 50%,color-mix(in srgb,var(--fb) 78%,var(--fc,#777)))}
+@keyframes fog-bar{from{transform:scaleX(.7);opacity:.75}to{transform:scaleX(1.12);opacity:1}}
+/* Nucleo scuro: fondo dal colore pieno a una luce calda in basso; un'ombra quasi nera scivola in alto.
+   Sulle tinte luminose, dove il testo è scuro, il nucleo diventa una luce per non coprire le scritte. */
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{background:linear-gradient(180deg,color-mix(in srgb,var(--fc,#777) 92%,#000),var(--fc,#777) 55%,color-mix(in srgb,var(--fc,#777) 72%,#ffd08a))}
 :is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::before{
-  left:38%;top:-30%;width:78%;height:72%;--fd:7s;animation-name:fog-drift;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--fb) 22%,#000),color-mix(in srgb,var(--fb) 55%,#000) 52%,transparent)}
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{
-  left:-25%;top:55%;width:95%;height:80%;--fd:9s;animation-name:fog-drift;animation-direction:alternate-reverse;opacity:.6;
-  background:radial-gradient(closest-side,var(--fc,#777),transparent)}
-/* Luce interna: una macchia del colore opposto ruota sul lato destro. */
-:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{
-  background:linear-gradient(160deg,var(--fb),color-mix(in srgb,var(--fb) 80%,#000))}
+  width:calc(80.6*var(--fu));height:calc(59.1*var(--fu));left:calc(51% - calc(40.3*var(--fu)));top:calc(8% - calc(29.6*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:7s;animation-name:fog-core;
+  background:radial-gradient(circle,color-mix(in srgb,var(--fc,#777) 4%,var(--fsh,#000)) 20%,color-mix(in srgb,var(--fc,#777) 20%,var(--fsh,#000)) 55%,transparent 75%)}
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{display:none}
+/* Luce interna: fondo chiaro in diagonale; una macchia del colore complementare ruota al centro. */
+:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{background:linear-gradient(160deg,color-mix(in srgb,var(--fc,#777) 80%,#fff),var(--fc,#777) 50%,color-mix(in srgb,var(--fc,#777) 86%,#000))}
 :is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::before{
-  left:42%;top:6%;width:64%;height:78%;--fd:8s;animation-name:fog-orbit;filter:hue-rotate(180deg) saturate(1.3);
-  background:radial-gradient(closest-side,var(--fc,#777) 25%,color-mix(in srgb,var(--fc,#777) 60%,transparent) 55%,transparent)}
+  width:calc(64.5*var(--fu));height:calc(80.6*var(--fu));left:calc(59% - calc(32.3*var(--fu)));top:calc(62% - calc(40.3*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:8s;animation-name:fog-light;
+  background:radial-gradient(circle,var(--fc1) 25%,color-mix(in srgb,var(--fc1) 72%,#000) 50%,transparent 74%)}
 :is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::after{display:none}
-/* Diagonale: un anello scuro decentrato ruota; due macchie complementari restano ai lati. */
+/* Diagonale: colore pieno, un anello scuro sfocato attorno ai bordi che gira lento e due macchie complementari. */
 :is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::before{
-  left:-45%;top:-45%;width:190%;height:190%;--fd:22s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
-  background:radial-gradient(42% 42% at 38% 62%,transparent 58%,color-mix(in srgb,var(--fb) 28%,#000) 70%,color-mix(in srgb,var(--fb) 28%,#000) 78%,transparent 92%)}
+  width:calc(139.8*var(--fu));height:calc(139.8*var(--fu));left:calc(50% - calc(69.9*var(--fu)));top:calc(50% - calc(69.9*var(--fu)));filter:blur(calc(9.7*var(--fu)));--fd:18s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
+  background:radial-gradient(closest-side at 48% 52%,transparent 52%,color-mix(in srgb,var(--fc,#777) 6%,#000) 60%,color-mix(in srgb,var(--fc,#777) 6%,#000) 68%,transparent 76%)}
 :is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::after{
-  inset:0;--fd:9s;animation-name:fog-drift;opacity:.7;filter:hue-rotate(150deg);
-  background:radial-gradient(30% 34% at 22% 26%,var(--fc,#777),transparent),radial-gradient(30% 34% at 82% 80%,var(--fc,#777),transparent)}
+  inset:0;filter:blur(calc(9.7*var(--fu)));animation:none;
+  background:radial-gradient(circle calc(24.2*var(--fu)) at 35% 40%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent),radial-gradient(circle calc(24.2*var(--fu)) at 70% 70%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent)}
 /* Barra luminosa: fondo profondo e una barra di luce che respira al centro. Testo sempre chiaro. */
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem)){color:#fff}
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{
-  background:radial-gradient(120% 110% at 50% 50%,color-mix(in srgb,var(--fc,#777) 42%,#000),color-mix(in srgb,var(--fc,#777) 22%,#000) 65%,color-mix(in srgb,var(--fc,#777) 12%,#000))}
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{background:radial-gradient(120% 100% at 50% 50%,var(--fc,#777),color-mix(in srgb,var(--fc,#777) 44%,#000) 60%,color-mix(in srgb,var(--fc,#777) 22%,#000))}
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::before{
-  left:14%;top:34%;width:72%;height:32%;--fd:3.8s;animation-name:fog-bar;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--fc,#777) 80%,#fff),color-mix(in srgb,var(--fc,#777) 70%,transparent) 55%,transparent)}
+  width:max(calc(80.6*var(--fu)),46%);height:calc(24.7*var(--fu));left:0;right:0;margin-inline:auto;top:calc(52% - calc(12.4*var(--fu)));border-radius:calc(12.9*var(--fu));filter:blur(calc(7.5*var(--fu)));--fd:3.6s;animation-name:fog-bar;
+  background:color-mix(in srgb,var(--fc,#777) 22%,#a6dcff)}
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::after{display:none}
 /* Con la scansione morbida i numeri seguono il colore del testo della nebbia. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
@@ -1120,11 +1119,14 @@ window.PAL={
  mint:['Menta','rgba(80,255,190,.95)','rgba(14,140,110,.55)','rgba(20,90,70,.35)','#4fe0b0'],
  sky:['Azzurro','rgba(100,210,255,.85)','rgba(10,110,180,.5)','rgba(5,70,120,.3)','#64d2ff'],
  blue:['Blu','rgba(90,140,255,1)','rgba(25,60,210,.6)','rgba(15,40,140,.35)','#5b8cff'],
+ cobalto:['Cobalto','rgba(60,90,230,1)','rgba(25,40,170,.6)','rgba(15,25,110,.35)','#2f45c8'],
  violet:['Viola','rgba(150,120,255,1)','rgba(70,50,220,.6)','rgba(60,40,180,.35)','#9d8cff'],
  pink:['Rosa','rgba(255,100,180,.95)','rgba(180,30,110,.55)','rgba(120,20,80,.33)','#ff6fb5'],
+ fiamma:['Fiamma','rgba(245,70,25,1)','rgba(160,25,5,.6)','rgba(120,20,5,.35)','#f03a10'],
  coral:['Corallo','rgba(255,95,70,1)','rgba(170,30,20,.6)','rgba(140,25,18,.35)','#ff6a4d'],
  orange:['Arancio','rgba(255,180,40,1)','rgba(210,80,10,.6)','rgba(160,70,10,.35)','#ffb340'],
  yellow:['Giallo','rgba(255,220,60,.95)','rgba(180,130,0,.55)','rgba(110,80,0,.33)','#ffd84a'],
+ lime:['Lime','rgba(175,235,30,.95)','rgba(95,150,5,.55)','rgba(60,100,5,.33)','#a6e614'],
  silver:['Argento','rgba(225,225,235,.75)','rgba(110,110,125,.5)','rgba(60,60,70,.33)','#d0d0da'],
  ruby:['Rubino','rgba(240,60,90,.95)','rgba(150,15,45,.55)','rgba(100,10,35,.33)','#f0506e'],
  rame:['Rame','rgba(235,130,80,.95)','rgba(160,70,30,.55)','rgba(110,50,20,.33)','#e8895a'],
@@ -1169,11 +1171,18 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
-// Nebbia: le tinte scure si scuriscono un po' e tengono il testo bianco; quelle luminose restano piene con testo scuro.
-window.fogTone=function(hex){const h=String(hex).replace('#',''),ch=i=>{const c=parseInt(h.slice(i,i+2),16)/255;return c<=.04045?c/12.92:((c+.055)/1.055)**2.4};
- const Y=.2126*ch(0)+.7152*ch(2)+.0722*ch(4);return Y<.52?['#fff','62%']:['#141414','92%']};
+// Nebbia: colore del testo leggibile sul colore pieno e due tinte complementari, come nella proposta
+// (sul giallo una macchia viola, sull'azzurro macchie rosa). Le tinte grigie restano neutre.
+window.fogTone=function(hex){const h=String(hex).replace('#',''),v=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255);
+ const lin=c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4,Y=.2126*lin(v[0])+.7152*lin(v[1])+.0722*lin(v[2]);
+ const mx=Math.max(...v),mn=Math.min(...v),d=mx-mn,l=(mx+mn)/2,sat=d?d/(1-Math.abs(2*l-1)):0;
+ let hue=!d?0:mx===v[0]?((v[1]-v[2])/d+6)%6:mx===v[1]?(v[2]-v[0])/d+2:(v[0]-v[1])/d+4;hue=Math.round(hue*60);
+ const comp=(turn,s,li)=>sat<.15?(li>60?'#e6e6ee':'#8a8a98'):'hsl('+((hue+turn)%360)+' '+s+'% '+li+'%)';
+ const dark=Y<.4;   // testo chiaro: il nucleo è un'ombra; testo scuro: il nucleo è una luce
+ return [dark?'#fff':'#141414',comp(195,90,58),comp(120,100,68),dark?'#000':'#fff']};
+window.fogVars=hex=>{const t=fogTone(hex);return '--fink:'+t[0]+';--fc1:'+t[1]+';--fc2:'+t[2]+';--fsh:'+t[3]};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
- for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4]);const t=fogTone(v[4]);st.setProperty('--'+k+'-fink',t[0]);st.setProperty('--'+k+'-fmix',t[1])}
+ for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-g3',v[3]);st.setProperty('--'+k+'-c',v[4]);const t=fogTone(v[4]);st.setProperty('--'+k+'-fink',t[0]);st.setProperty('--'+k+'-fc1',t[1]);st.setProperty('--'+k+'-fc2',t[2]);st.setProperty('--'+k+'-fsh',t[3])}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  r.dataset.homeLayout=u.layout;r.dataset.glowStyle=u.glowStyle;r.dataset.edgeWidth=u.edgeWidth;r.dataset.fogShape=u.fogShape;
@@ -1388,9 +1397,9 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </section>
 
-<section class="sheet" id="custom" aria-label="Personalizzazione" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2>Personalizzazione</h2><div class="side r"></div></div>
-  <nav class="cTabs" id="cTabs" aria-label="Categorie di personalizzazione">
+<section class="sheet" id="custom" aria-labelledby="cTitle" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Aspetto</h2><div class="side r"></div></div>
+  <nav class="cTabs" id="cTabs" aria-label="Sezioni di Aspetto">
     <button type="button" data-custom-tab="style" aria-controls="c-style" aria-pressed="true"><i data-i="sliders"></i>Grafica</button>
     <button type="button" data-custom-tab="home" aria-controls="c-home" aria-pressed="false"><i data-i="archive"></i>Contenuti Home</button>
     <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false"><i data-i="img"></i>Foto</button>
@@ -2007,7 +2016,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=100;
+const VERSION=101;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5039,7 +5048,7 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+';--fink:'+fogTone(v[4])[0]+';--fmix:'+fogTone(v[4])[1]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+';--fc:'+v[4]+';'+fogVars(v[4])+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -5180,7 +5189,7 @@ $('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.le
 $('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
 $('#nbFold').addEventListener('click',()=>{if(nId)chooseFolder([nId])});
 const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note','Note'],['rem','Promemoria'],['folder','Cartelle']];
-const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal','sky','blue','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
+const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
@@ -5195,7 +5204,7 @@ const CUSTOM_OPTIONS={
 };
 // Temi pronti: cambiano insieme bagliore, numeri e colori; si possono annullare dal messaggio.
 const CUSTOM_THEMES=[
-  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'}}],
+  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'lime',file:'sky',note:'fiamma',rem:'cobalto',folder:'teal'}}],
   ['minimal','Minimal',{glowStyle:'edge',edgeWidth:'ultra',num:'sys',numScan:false,meters:false,glowIntensity:70,glowMotion:'slow',c:{all:'silver',media:'silver',file:'silver',note:'silver',rem:'silver',folder:'silver'}}],
   ['neon','Neon',{glowStyle:'original',num:'jer',numScan:true,meters:false,glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
   ['pastel','Pastello',{glowStyle:'fog',fogShape:'core',num:'round',numScan:false,meters:false,glowIntensity:85,glowMotion:'slow',c:{all:'lavender',media:'pink',file:'sand',note:'rame',rem:'sky',folder:'sage'}}]
@@ -5302,7 +5311,12 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 let customOpener=null;
-function openCustom(tab,opener){if(CUSTOM_TABS.includes(tab))cTab=tab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
+// Aspetto mostra Grafica e Foto; Home apre solo i contenuti della Home, senza schede.
+function customMode(home){
+  $('#custom').dataset.mode=home?'home':'look';$('#cTitle').textContent=home?'Home':'Aspetto';
+  $('#cTabs').hidden=home;$('#cTabs [data-custom-tab="home"]').hidden=!home
+}
+function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'style':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
 function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
 $('#bCustom').addEventListener('click',e=>openCustom('style',e.currentTarget));
 $('#cBack').addEventListener('click',closeCustom);
@@ -5459,7 +5473,7 @@ document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click
 // Colori dei riquadri di stato: stessa resa dei riquadri della Home, Nebbia compresa.
 function setWidgetColor(el,id){
   const v=PAL[id],t=fogTone(v[4]);
-  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fmix',t[1]]].forEach(([k,x])=>el.style.setProperty(k,x))
+  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]],['--fink',t[0]],['--fc1',t[1]],['--fc2',t[2]],['--fsh',t[3]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
 const GLOW_NAMES={none:'Nessun bagliore',original:'Bagliore originale',edge:'Contorno sfumato',fog:'Nebbia'};
 let setSpaceRun=0;

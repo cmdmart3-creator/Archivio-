@@ -31,11 +31,11 @@ La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultim
 - **Strumenti** sostituisce la finestra Funzionalità e comprende il Rilevamento del testo. Le scorciatoie di uno strumento (per esempio la guida di Condividi con Archivio) compaiono sotto il suo interruttore.
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** i **Temi** (AI OS, Minimal, Neon, Pastello) cambiano insieme bagliore, numeri e colori; il messaggio che compare permette di annullare. Gli stili dei numeri mostrano un’anteprima.
-- In **Home** le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Aspetto** ha le schede Grafica e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Nebbia e indicatori
 
-In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
+In **Aspetto → Bagliori dei riquadri** il tipo **Nebbia** riempie ogni riquadro con il colore della sua sezione e muove lentamente una forma morbida all’interno. **Forma della nebbia** offre Automatica (una forma diversa per sezione), Nucleo scuro, Luce interna, Diagonale e Barra luminosa. I colori si cambiano come sempre in **Colori dei riquadri**; il testo diventa scuro sulle tinte luminose per restare leggibile e, in quel caso, il Nucleo scuro diventa una luce. Dalla v101 le forme ripetono esattamente le quattro tavole della proposta (macchie tonde anche nelle schede larghe e nelle Fasce) e la palette ha tre colori in più, Fiamma, Lime e Cobalto, usati dal tema AI OS. Intensità e movimento valgono anche per la Nebbia, che si ferma con Fermo o con Riduci tutti i movimenti.
 
 **Indicatori con dati reali** (spento per impostazione predefinita) aggiunge un righello con la quota di elementi di Foto, File e Note sul totale e, su Tutto l’archivio, lo spazio occupato rispetto al limite concesso dal browser. Se il browser non fornisce la stima, l’indicatore dello spazio non compare.
 

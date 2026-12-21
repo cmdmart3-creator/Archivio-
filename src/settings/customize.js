@@ -1,5 +1,5 @@
 const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note','Note'],['rem','Promemoria'],['folder','Cartelle']];
-const SWORD=['ruby','coral','rame','orange','yellow','sand','sage','mint','teal','sky','blue','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
+const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
@@ -14,7 +14,7 @@ const CUSTOM_OPTIONS={
 };
 // Temi pronti: cambiano insieme bagliore, numeri e colori; si possono annullare dal messaggio.
 const CUSTOM_THEMES=[
-  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'}}],
+  ['aios','AI OS',{glowStyle:'fog',fogShape:'auto',num:'dot',numScan:false,meters:true,glowIntensity:100,glowMotion:'normal',c:{all:'teal',media:'lime',file:'sky',note:'fiamma',rem:'cobalto',folder:'teal'}}],
   ['minimal','Minimal',{glowStyle:'edge',edgeWidth:'ultra',num:'sys',numScan:false,meters:false,glowIntensity:70,glowMotion:'slow',c:{all:'silver',media:'silver',file:'silver',note:'silver',rem:'silver',folder:'silver'}}],
   ['neon','Neon',{glowStyle:'original',num:'jer',numScan:true,meters:false,glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}],
   ['pastel','Pastello',{glowStyle:'fog',fogShape:'core',num:'round',numScan:false,meters:false,glowIntensity:85,glowMotion:'slow',c:{all:'lavender',media:'pink',file:'sand',note:'rame',rem:'sky',folder:'sage'}}]
@@ -121,7 +121,12 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 let customOpener=null;
-function openCustom(tab,opener){if(CUSTOM_TABS.includes(tab))cTab=tab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
+// Aspetto mostra Grafica e Foto; Home apre solo i contenuti della Home, senza schede.
+function customMode(home){
+  $('#custom').dataset.mode=home?'home':'look';$('#cTitle').textContent=home?'Home':'Aspetto';
+  $('#cTabs').hidden=home;$('#cTabs [data-custom-tab="home"]').hidden=!home
+}
+function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'style':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
 function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
 $('#bCustom').addEventListener('click',e=>openCustom('style',e.currentTarget));
 $('#cBack').addEventListener('click',closeCustom);

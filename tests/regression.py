@@ -66,7 +66,17 @@ def click(page, selector):
 def open_custom_panel(page, panel):
     tab = {'layout': 'style', 'glow': 'style', 'cards': 'home',
            'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
-    page.locator(f'[data-custom-tab="{tab}"]').click()
+    # I contenuti della Home si aprono dalla voce Home; Aspetto ha solo Grafica e Foto.
+    button = page.locator(f'[data-custom-tab="{tab}"]')
+    if page.locator(f'[data-custom-page="{tab}"]').is_visible():
+        return
+    if not button.is_visible():
+        page.locator('#cBack').click()
+        page.locator('#custom:not(.on)').wait_for(state='attached')
+        page.locator('#bHomeSet' if tab == 'home' else '#bCustom').click()
+        page.locator('#custom.on').wait_for(state='attached')
+    if tab != 'home':
+        button.click()
     page.locator(f'[data-custom-page="{tab}"]').wait_for(state='visible')
 
 

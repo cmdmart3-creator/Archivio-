@@ -77,60 +77,57 @@ html.g-still.num-scan:not([data-glow-style="none"]) .dcard .num{animation-play-s
 /* La selezione resta riconoscibile anche con tutti i bagliori spenti. */
 html.g-off .dcard.on:not(.sqc){box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 
-/* Nebbia: il colore della sezione riempie il riquadro e una forma morbida si muove dentro.
-   Quattro forme (Nucleo scuro, Luce interna, Diagonale, Barra luminosa); Automatica ne assegna
-   una per sezione. Si animano solo le trasformazioni dei due pseudo-elementi. */
-.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fmix:var(--all-fmix)}
-.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fmix:var(--media-fmix)}
-.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fmix:var(--file-fmix)}
-.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fmix:var(--note-fmix)}
-.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fmix:var(--folder-fmix)}
-.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fmix:var(--rem-fmix)}
+/* Nebbia: riproduce le quattro tavole della proposta (riquadro quadrato di 186 px, angoli 44 px).
+   Misure e sfocature sono quelle della tavola in --fu, un centesimo del lato corto (almeno il 34% della
+   larghezza nelle schede basse): le macchie restano tonde anche nelle schede larghe e nelle Fasce.
+   Si animano solo trasformazioni e opacità. Colori dalla palette della sezione. */
+.d-all{--fc:var(--all-c);--fink:var(--all-fink);--fc1:var(--all-fc1);--fc2:var(--all-fc2);--fsh:var(--all-fsh)}
+.d-media{--fc:var(--media-c);--fink:var(--media-fink);--fc1:var(--media-fc1);--fc2:var(--media-fc2);--fsh:var(--media-fsh)}
+.d-file{--fc:var(--file-c);--fink:var(--file-fink);--fc1:var(--file-fc1);--fc2:var(--file-fc2);--fsh:var(--file-fsh)}
+.d-note{--fc:var(--note-c);--fink:var(--note-fink);--fc1:var(--note-fc1);--fc2:var(--note-fc2);--fsh:var(--note-fsh)}
+.d-folder{--fc:var(--folder-c);--fink:var(--folder-fink);--fc1:var(--folder-fc1);--fc2:var(--folder-fc2);--fsh:var(--folder-fsh)}
+.d-rem{--fc:var(--rem-c);--fink:var(--rem-fink);--fc1:var(--rem-fc1);--fc2:var(--rem-fc2);--fsh:var(--rem-fsh)}
 html[data-glow-style="fog"]:not(.g-off) .dcard{color:var(--fink,#fff)}
 html[data-glow-style="fog"]:not(.g-off) .dcard .sub{color:color-mix(in srgb,currentColor 76%,transparent)!important}
 html[data-glow-style="fog"]:not(.g-off) .dcard .badge:not(.warn){color:#fff;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 html[data-glow-style="fog"]:not(.g-off) .dcard .badge.warn{background:rgba(0,0,0,.55)}
 html[data-glow-style="fog"]:not(.g-off) :is(.folcard>svg,.cprev .rp svg,.dash .dcard.fold svg){color:currentColor}
-html[data-glow-style="fog"] .dcard>.dglow{--fb:color-mix(in srgb,var(--fc,#777) var(--fmix,62%),#000);background:var(--fb);opacity:var(--glow-intensity,1)}
+html[data-glow-style="fog"] .dcard>.dglow{container-type:size;background:var(--fc,#777);opacity:var(--glow-intensity,1)}
 html[data-glow-style="fog"] .dcard>.dglow::before,html[data-glow-style="fog"] .dcard>.dglow::after{
-  content:"";display:block;position:absolute;inset:auto;opacity:1;filter:none;background:none;transform-origin:center;
+  --fu:max(1cqmin,.34cqw);content:"";display:block;position:absolute;inset:auto;margin:0;opacity:1;background:none;transform-origin:center;
   animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;
   animation-duration:calc(var(--fd,8s) * var(--glow-tempo,1));animation-delay:calc(var(--gdl,0s) + var(--ph,0s))
 }
-@keyframes fog-drift{0%{transform:translate3d(-16%,-6%,0) scale(1)}100%{transform:translate3d(14%,10%,0) scale(1.18)}}
-@keyframes fog-orbit{0%{transform:translate3d(10%,-12%,0) rotate(-12deg)}100%{transform:translate3d(-8%,10%,0) rotate(14deg) scale(1.08)}}
+@keyframes fog-core{from{transform:translate(-20%,-6%)}to{transform:translate(18%,10%) scale(1.2)}}
+@keyframes fog-light{from{transform:translate(10%,-14%) rotate(-10deg)}to{transform:translate(-8%,12%) rotate(14deg)}}
 @keyframes fog-spin{to{transform:rotate(360deg)}}
-@keyframes fog-bar{0%{transform:scaleX(.72);opacity:.7}100%{transform:scaleX(1.1);opacity:1}}
-/* Nucleo scuro: un'ombra scivola in alto a destra, una luce tenue in basso. */
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{
-  background:linear-gradient(180deg,color-mix(in srgb,var(--fb) 78%,#000),var(--fb) 50%,color-mix(in srgb,var(--fb) 78%,var(--fc,#777)))}
+@keyframes fog-bar{from{transform:scaleX(.7);opacity:.75}to{transform:scaleX(1.12);opacity:1}}
+/* Nucleo scuro: fondo dal colore pieno a una luce calda in basso; un'ombra quasi nera scivola in alto.
+   Sulle tinte luminose, dove il testo è scuro, il nucleo diventa una luce per non coprire le scritte. */
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow{background:linear-gradient(180deg,color-mix(in srgb,var(--fc,#777) 92%,#000),var(--fc,#777) 55%,color-mix(in srgb,var(--fc,#777) 72%,#ffd08a))}
 :is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::before{
-  left:38%;top:-30%;width:78%;height:72%;--fd:7s;animation-name:fog-drift;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--fb) 22%,#000),color-mix(in srgb,var(--fb) 55%,#000) 52%,transparent)}
-:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{
-  left:-25%;top:55%;width:95%;height:80%;--fd:9s;animation-name:fog-drift;animation-direction:alternate-reverse;opacity:.6;
-  background:radial-gradient(closest-side,var(--fc,#777),transparent)}
-/* Luce interna: una macchia del colore opposto ruota sul lato destro. */
-:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{
-  background:linear-gradient(160deg,var(--fb),color-mix(in srgb,var(--fb) 80%,#000))}
+  width:calc(80.6*var(--fu));height:calc(59.1*var(--fu));left:calc(51% - calc(40.3*var(--fu)));top:calc(8% - calc(29.6*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:7s;animation-name:fog-core;
+  background:radial-gradient(circle,color-mix(in srgb,var(--fc,#777) 4%,var(--fsh,#000)) 20%,color-mix(in srgb,var(--fc,#777) 20%,var(--fsh,#000)) 55%,transparent 75%)}
+:is(html[data-glow-style="fog"][data-fog-shape="core"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-note,.d-folder,.folcard,.setW))>.dglow::after{display:none}
+/* Luce interna: fondo chiaro in diagonale; una macchia del colore complementare ruota al centro. */
+:is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow{background:linear-gradient(160deg,color-mix(in srgb,var(--fc,#777) 80%,#fff),var(--fc,#777) 50%,color-mix(in srgb,var(--fc,#777) 86%,#000))}
 :is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::before{
-  left:42%;top:6%;width:64%;height:78%;--fd:8s;animation-name:fog-orbit;filter:hue-rotate(180deg) saturate(1.3);
-  background:radial-gradient(closest-side,var(--fc,#777) 25%,color-mix(in srgb,var(--fc,#777) 60%,transparent) 55%,transparent)}
+  width:calc(64.5*var(--fu));height:calc(80.6*var(--fu));left:calc(59% - calc(32.3*var(--fu)));top:calc(62% - calc(40.3*var(--fu)));filter:blur(calc(12.9*var(--fu)));--fd:8s;animation-name:fog-light;
+  background:radial-gradient(circle,var(--fc1) 25%,color-mix(in srgb,var(--fc1) 72%,#000) 50%,transparent 74%)}
 :is(html[data-glow-style="fog"][data-fog-shape="light"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-media)>.dglow::after{display:none}
-/* Diagonale: un anello scuro decentrato ruota; due macchie complementari restano ai lati. */
+/* Diagonale: colore pieno, un anello scuro sfocato attorno ai bordi che gira lento e due macchie complementari. */
 :is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::before{
-  left:-45%;top:-45%;width:190%;height:190%;--fd:22s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
-  background:radial-gradient(42% 42% at 38% 62%,transparent 58%,color-mix(in srgb,var(--fb) 28%,#000) 70%,color-mix(in srgb,var(--fb) 28%,#000) 78%,transparent 92%)}
+  width:calc(139.8*var(--fu));height:calc(139.8*var(--fu));left:calc(50% - calc(69.9*var(--fu)));top:calc(50% - calc(69.9*var(--fu)));filter:blur(calc(9.7*var(--fu)));--fd:18s;animation-name:fog-spin;animation-timing-function:linear;animation-direction:normal;
+  background:radial-gradient(closest-side at 48% 52%,transparent 52%,color-mix(in srgb,var(--fc,#777) 6%,#000) 60%,color-mix(in srgb,var(--fc,#777) 6%,#000) 68%,transparent 76%)}
 :is(html[data-glow-style="fog"][data-fog-shape="diag"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] .d-file)>.dglow::after{
-  inset:0;--fd:9s;animation-name:fog-drift;opacity:.7;filter:hue-rotate(150deg);
-  background:radial-gradient(30% 34% at 22% 26%,var(--fc,#777),transparent),radial-gradient(30% 34% at 82% 80%,var(--fc,#777),transparent)}
+  inset:0;filter:blur(calc(9.7*var(--fu)));animation:none;
+  background:radial-gradient(circle calc(24.2*var(--fu)) at 35% 40%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent),radial-gradient(circle calc(24.2*var(--fu)) at 70% 70%,color-mix(in srgb,var(--fc2) 75%,transparent) 99%,transparent)}
 /* Barra luminosa: fondo profondo e una barra di luce che respira al centro. Testo sempre chiaro. */
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem)){color:#fff}
-:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{
-  background:radial-gradient(120% 110% at 50% 50%,color-mix(in srgb,var(--fc,#777) 42%,#000),color-mix(in srgb,var(--fc,#777) 22%,#000) 65%,color-mix(in srgb,var(--fc,#777) 12%,#000))}
+:is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow{background:radial-gradient(120% 100% at 50% 50%,var(--fc,#777),color-mix(in srgb,var(--fc,#777) 44%,#000) 60%,color-mix(in srgb,var(--fc,#777) 22%,#000))}
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::before{
-  left:14%;top:34%;width:72%;height:32%;--fd:3.8s;animation-name:fog-bar;
-  background:radial-gradient(closest-side,color-mix(in srgb,var(--fc,#777) 80%,#fff),color-mix(in srgb,var(--fc,#777) 70%,transparent) 55%,transparent)}
+  width:max(calc(80.6*var(--fu)),46%);height:calc(24.7*var(--fu));left:0;right:0;margin-inline:auto;top:calc(52% - calc(12.4*var(--fu)));border-radius:calc(12.9*var(--fu));filter:blur(calc(7.5*var(--fu)));--fd:3.6s;animation-name:fog-bar;
+  background:color-mix(in srgb,var(--fc,#777) 22%,#a6dcff)}
 :is(html[data-glow-style="fog"][data-fog-shape="bar"] .dcard,html[data-glow-style="fog"][data-fog-shape="auto"] :is(.d-all,.d-rem))>.dglow::after{display:none}
 /* Con la scansione morbida i numeri seguono il colore del testo della nebbia. */
 @supports ((background-clip:text) or (-webkit-background-clip:text)){
