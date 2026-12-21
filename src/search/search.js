@@ -61,7 +61,7 @@ function updateFilterBar(){
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
-    +(Object.keys(filters).length>1?'<button type="button" class="qf clear" data-clear>Azzera</button>':'');
+    +(Object.keys(filters).length?'<button type="button" class="qf clear" data-clear aria-label="Azzera filtri">'+ico('x',18)+'</button>':'');
   $('#clearFilters').hidden=!adv.length;
   const query=!!$('#sq').value.trim(),filtered=!!Object.keys(filters).length;
   $('#applyFilters').textContent=!query&&!filtered?'Fatto':searchCount?'Mostra '+searchCount+(searchCount===1?' risultato':' risultati'):'Nessun risultato'
