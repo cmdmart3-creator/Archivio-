@@ -7,7 +7,13 @@ function dash(preview=false){
   const badgeLabel=BK?'Salva il backup':warn?(a===null?'Fai un backup':'Backup '+a+' gg fa'):(a===null?'Nessun backup':a===0?'Backup oggi':a===1?'Backup ieri':'Backup '+a+' gg fa');
   const badge=(!preview&&(BK||warn)?'<button type="button" class="badge warn" data-act="backup">'+badgeLabel+'</button>':'<span class="badge'+(warn||BK?' warn':'')+'">'+badgeLabel+'</span>');
   const counts={media:cnt(isMedia),file:cnt(isFile),note:cnt(i=>i.kind==='note'),folder:fList().length};
-  const info={media:['Foto','foto e video','img'],file:['File','documenti','doc'],note:['Note','note','pen'],folder:['Cartelle',counts.folder===1?'cartella':'cartelle','folder']};
+  // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
+  // spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
+  const size=f=>fmtSize(all.filter(f).reduce((t,i)=>t+(i.size||0),0));
+  const lastNote=all.reduce((t,i)=>i.kind==='note'?Math.max(t,i.updatedAt||i.modAt||i.addedAt||0):t,0),nd=lastNote?calDays(lastNote):null;
+  const noteSub=nd===null?'nessuna nota':nd===0?'ultima oggi':nd===1?'ultima ieri':'ultima '+nd+' gg fa';
+  const inFolders=all.filter(i=>i.kind!=='note'&&i.folderId&&FOLDERS.get(i.folderId)&&!FOLDERS.get(i.folderId).del).length;
+  const info={media:['Foto',size(isMedia),'img'],file:['File',size(isFile),'doc'],note:['Note',noteSub,'pen'],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi','folder']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';

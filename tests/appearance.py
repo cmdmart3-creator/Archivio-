@@ -96,7 +96,7 @@ Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
   backupAge:()=>null,BK:false,filter:'all',cSel:'file',isFView:()=>false,
   performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
-  ico:()=>'<svg></svg>',esc:s=>s});
+  ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,FOLDERS:new Map()});
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
 let markup=ctx.dash();
 assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
@@ -108,7 +108,9 @@ assert(!markup.includes('class="meter"'));
 // v112: niente più percentuali, anche se una preferenza vecchia le chiede.
 ctx.UI.meters=true;
 markup=ctx.dash();
-assert(!markup.includes('del totale')&&markup.includes('>foto e video</span>'));
+assert(!markup.includes('del totale')&&!markup.includes('>foto e video</span>'));
+// v124: sotto il numero un dato nuovo, non il titolo ripetuto.
+assert(markup.includes('>50 B</span>')&&markup.includes('>20 B</span>')&&markup.includes('>nessuna nota</span>')&&markup.includes('>0 elementi</span>'));
 assert(!markup.includes('del limite'));
 delete ctx.UI.meters;
 markup=ctx.dash(true);

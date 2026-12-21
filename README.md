@@ -3,7 +3,7 @@
 App personale per foto, video, documenti, note e promemoria. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati, calendario e cestino con conservazione per 30 giorni.
-- Il pulsante **+** apre due scelte: **Foto e file** (o **Foto e video** in Foto, **File** in File) e **Incolla**. Foto e file apre subito il selettore di iOS, che offre già Libreria foto, Fotocamera e File; in File si apre direttamente l’app File. Dalla v116 **Incolla** salva subito ciò che hai copiato: le foto diventano foto, testi e link diventano una nota (in Foto e File la nota compare in Note). Su iOS tocca la bolla **Incolla** di sistema se compare. Safari legge dagli appunti solo testo, link e immagini: un PDF copiato dall’app File non è leggibile, va aggiunto con Foto e file. Con una tastiera puoi anche premere ⌘V nell’archivio. Funziona anche in una cartella aperta; il browser può convertire l’immagine e rimuovere i metadati.
+- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video; in File direttamente l’app File. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
@@ -64,8 +64,10 @@ Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) 
 ## Superfici in vetro dalla v123
 
 - **Aspetto → Grafica → Superfici** offre tre scelte: **Nero** (lo stile pieno delle versioni precedenti), **Vetro** e **Più trasparente**, che è la scelta iniziale.
-- Con il vetro lo sfondo ha aloni morbidi presi dai colori della palette, e pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, pannello Aggiungi, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
-- Riquadri del cruscotto, bagliori, numeri, icone dei file e colori non cambiano.
+- Con il vetro pulsanti, barra della Home, ricerca, avvisi, fogli di Impostazioni e Aspetto, barre a capsula e menu **…** diventano traslucidi e sfocati, come il menu del visore. Con un foglio aperto la Home resta visibile, sfocata, dietro.
+- Dalla v124 anche i riquadri del cruscotto e le icone dei file sono in vetro, e lo sfondo torna nero senza aloni. Bagliori, numeri e colori dei riquadri non cambiano.
+- Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
+- Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
 - Con **Sfocatura ai bordi** su **No** (Info e accessibilità) le superfici restano grigie ma diventano piene e senza sfocatura, per risparmiare risorse.
 
 ## Visore e barre a capsula dalla v116

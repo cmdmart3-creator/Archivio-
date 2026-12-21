@@ -1,10 +1,7 @@
 /* Menu importazione: usa il pannello e le azioni già presenti nell'interfaccia. */
-#importMenu .toolbody,#noteAttMenu .toolbody{padding:0 16px 18px}
-#importMenu .allbtn,#noteAttMenu .allbtn{justify-content:flex-start;gap:12px;margin:8px 0 0;text-align:left;min-height:56px;height:auto;padding-block:12px}
-#importMenu .allbtn svg,#noteAttMenu .allbtn svg{flex:none;color:var(--mute)}
-#importMenu .allbtn:disabled{opacity:.55}
-#importStatus{color:var(--mute);font-size:14px;line-height:1.4;margin:12px 4px 0}
-#importStatus:empty{display:none}
+#noteAttMenu .toolbody{padding:0 16px 18px}
+#noteAttMenu .allbtn{justify-content:flex-start;gap:12px;margin:8px 0 0;text-align:left;min-height:56px;height:auto;padding-block:12px}
+#noteAttMenu .allbtn svg{flex:none;color:var(--mute)}
 /* visore */
 #nRelations{display:none}
 .nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
