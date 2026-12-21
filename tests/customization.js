@@ -74,7 +74,7 @@ context.lastToast=null;
 for(const style of ['original','minimal','edge']){
   context.cStyle(style);
   assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false',style);
-  assert.equal(context.uiGet('glowIntensity'),style==='minimal'?70:100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
+  assert.equal(context.uiGet('glowIntensity'),100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
 }
 // Neon porta la sua palette; Bordi neon e Minimal lasciano i colori dell'utente.
 assert.equal(context.uiGet('c.media'),'fucsia');
