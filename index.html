@@ -543,7 +543,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
 #searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
-#filterForm{overflow:auto;padding:2px 6px 6px}
+#filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
 .rangeGrid .rmsg{box-sizing:border-box;min-width:0;max-width:100%;height:44px;font-size:16px;padding:0 8px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
@@ -556,7 +556,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #clearFilters{color:#d7d7dc}
 #smartAdvanced summary{padding:10px 0;cursor:pointer}
 .rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
-#sres{overflow:auto;margin-top:4px}
+#sres{overflow:auto;min-height:0;overscroll-behavior:contain;margin-top:4px}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
@@ -2113,7 +2113,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=131;
+const VERSION=132;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -4489,6 +4489,16 @@ $('#clearFilters').onclick=()=>{
   setFilters(f);fillFilterForm()
 };
 $('#sq').addEventListener('focus',closeFilters);
+// Con la tastiera aperta iOS passa alla pagina dietro il trascinamento: resta solo a ciò che può davvero scorrere.
+let searchY=0;
+$('#search').addEventListener('touchstart',e=>{searchY=e.touches[0].clientY},{passive:true});
+$('#search').addEventListener('touchmove',e=>{
+  const dy=e.touches[0].clientY-searchY;
+  if(!dy||e.touches.length!==1||e.target.closest('#quickFilters,input,select'))return;
+  const box=e.target.closest('#sres,#filterForm');
+  const can=box&&(dy<0?box.scrollTop+box.clientHeight<box.scrollHeight-1:box.scrollTop>0);
+  if(!can&&e.cancelable)e.preventDefault()
+},{passive:false});
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
   prepareFilters();

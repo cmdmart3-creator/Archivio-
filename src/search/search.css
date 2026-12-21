@@ -25,7 +25,7 @@
 #searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
 #searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
-#filterForm{overflow:auto;padding:2px 6px 6px}
+#filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
 .rangeGrid .rmsg{box-sizing:border-box;min-width:0;max-width:100%;height:44px;font-size:16px;padding:0 8px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
@@ -38,7 +38,7 @@
 #clearFilters{color:#d7d7dc}
 #smartAdvanced summary{padding:10px 0;cursor:pointer}
 .rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
-#sres{overflow:auto;margin-top:4px}
+#sres{overflow:auto;min-height:0;overscroll-behavior:contain;margin-top:4px}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
