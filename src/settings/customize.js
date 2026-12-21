@@ -3,7 +3,7 @@ const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sag
 let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['fasce','Fasce']],
-  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
+  num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],

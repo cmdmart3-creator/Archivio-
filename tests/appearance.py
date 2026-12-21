@@ -305,11 +305,11 @@ def check_browser():
         assert page.locator('#row-edgeWidth').is_visible()
         scan.check()
         families = []
-        for font in ['dot','jer','sys','round','tiny']:
+        for font in ['dot','jer','sys','round','tiny','outfit']:
             choose('num', font)
             families.append(number.evaluate("el=>getComputedStyle(el).fontFamily"))
             assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
-        assert len(set(families)) == 5
+        assert len(set(families)) == 6
         duration = float(css('animationDuration').removesuffix('s'))
         choose('glowMotion', 'slow')
         assert float(css('animationDuration').removesuffix('s')) > duration
