@@ -250,6 +250,8 @@ def check_keyframes():
     names = {n for v in re.findall(r'animation(?:-name)?:([^;}]+)', css) for part in re.split(r',(?![^(]*\))', v)
              for n in re.findall(r'^\s*([a-z][\w-]*)', part)} - {'none', 'var'}
     assert names <= frames, names - frames
+    # «:has()» sulla pagina intera ricalcola tutti gli stili a ogni elemento inserito: rallenta ogni movimento.
+    assert not re.findall(r'(?:body|html)[^\s{},>+~]*:has\(', css)
     print('check_keyframes OK')
 
 

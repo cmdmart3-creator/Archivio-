@@ -170,8 +170,9 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #bArc[aria-pressed=true]{background:#fff;color:#000}
 .swr{position:relative;overflow:hidden}
 .group>.swr{content-visibility:auto;contain-intrinsic-height:var(--rowh,63px)}
-.swr.rin{animation:rin .4s cubic-bezier(.2,.8,.3,1) both}
-@keyframes rin{from{max-height:0;opacity:0}to{max-height:140px;opacity:1}}
+/* il posto lo fanno le altre righe, che scivolano (flow.js) */
+.swr.rin{animation:rin .3s var(--ease) both}
+@keyframes rin{from{opacity:0;transform:scale(.96)}}
 .trashbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px;padding:12px 12px 12px 18px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:14px;line-height:1.35;color:rgba(255,255,255,.6)}
 .vexif{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;text-align:center;font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);padding:0 24px;text-shadow:0 1px 10px rgba(0,0,0,.9);transition:opacity .25s;pointer-events:none}
 .vexif:empty{display:none}
@@ -198,7 +199,7 @@ body.t2 .group .row{padding-inline:8px}
 .ph-load{position:relative;overflow:hidden;background:#17171a!important}
 .ph-load::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.09) 50%,transparent 75%);transform:translateX(-100%);animation:shim 1.25s ease-in-out infinite;pointer-events:none}
 @keyframes shim{to{transform:translateX(100%)}}
-.ring{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:conic-gradient(from 0deg,#fff calc(var(--p,.08) * 360deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);animation:spin 1.1s linear infinite}
+.ring{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:conic-gradient(from 0deg,#fff calc(var(--p,.08) * 360deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);animation:spin 1.1s linear infinite;transition:--p .3s ease-out}
 .row .ring{position:static;margin:0;width:24px;height:24px;-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ph-load .pname{position:absolute;left:8px;right:8px;bottom:7px;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
@@ -251,7 +252,7 @@ body.intrash :is(#bNote,#bAdd){display:none}
 .tgp .rmsg{background:rgba(255,255,255,.07)}
 #bExport.ready{background:rgba(255,255,255,.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
-.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
+.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:--tp .3s ease-out}
 
 
 /* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */
@@ -300,6 +301,9 @@ body.f-note #bNote{width:0;margin-right:-14px;opacity:0;transform:scale(.4);poin
 body.f-note .bar .pill{flex-basis:100%}
 
 /* ---------- movimento ---------- */
+/* numeri veri: senza registrazione il browser salta da un valore all'altro invece di sfumare */
+@property --tp{syntax:"<number>";inherits:true;initial-value:0}
+@property --p{syntax:"<number>";inherits:true;initial-value:.08}
 :root{--spring:cubic-bezier(.2,.9,.3,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
 @keyframes fadein{from{opacity:0}}
 @keyframes fadeout{to{opacity:0}}
@@ -322,8 +326,8 @@ body.f-note .bar .pill{flex-basis:100%}
 .viewer:not([hidden]) .vbot{animation:barup .4s var(--spring)}
 .viewer.closing{animation:fadeout .2s ease-in forwards;pointer-events:none}
 /* elenco: ingresso a cascata quando cambi sezione */
-#list.enter>*{animation:rise .46s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
-#list.enter .dash .dcard{animation:rise .46s var(--ease) both;animation-delay:calc(var(--j,0) * 45ms)}
+#list.enter>*{animation:rise .36s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
+#list.enter .dash .dcard{animation:rise .36s var(--ease) both;animation-delay:calc(var(--j,0) * 30ms)}
 .dcard .num{display:inline-block}
 .dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
@@ -345,7 +349,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
 .cd:active{transform:scale(.9)}
-.cd.sel{animation:mkpop .3s var(--spring)}
+/* solo quando il giorno cambia: segnare un promemoria ridisegna il calendario ma non sceglie un altro giorno */
+#list.enter .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
 
@@ -446,13 +451,12 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 @keyframes poof{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(18px) scale(.8);filter:blur(8px)}}
 .poofh{animation:fadeout .3s .15s both}
 .empty.appear{animation:rise .5s var(--ease) both}
-.rrow.gone{animation:rgone .34s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
-@keyframes rgone{0%{opacity:1;transform:none;max-height:90px}60%{opacity:0;transform:translateX(40px) scale(.97)}100%{opacity:0;transform:translateX(40px) scale(.97);max-height:0;padding-top:0;padding-bottom:0;margin-top:-8px}}
+@keyframes rgone{to{opacity:0;transform:translateX(40px) scale(.97)}}
 .rrow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
 .rrow.rnew{animation:nvin .3s ease-out}
 .swr.rsw{border-radius:24px}
 .duebar .swr.rsw{--rowbg:#141416}
-.swr.rsw.gone{animation:rgone .34s cubic-bezier(.4,0,.2,1) forwards;pointer-events:none}
+.swr.rsw.gone{animation:rgone .2s ease-in forwards;pointer-events:none}
 .rchk{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(255,255,255,.4);background:none;color:#0b0b0b;display:grid;place-items:center;padding:0;transition:background-color .2s,transform .15s}
 .rchk:active{transform:scale(.85)}
 .rrow.done .rchk{background:var(--rem-c);border-color:var(--rem-c)}
@@ -899,7 +903,7 @@ html:root #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
 html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body.t2:has(#list>.dash.stuck) .top::before{opacity:0}
+html:root body.t2 .top.onpile::before{opacity:0}
 html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
@@ -1092,8 +1096,23 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 @keyframes flyin{from{opacity:0}}
 .ov.fly:not([hidden]) .ss{animation:flyin .2s .12s ease-out backwards}
 .ov.fly.closing .ss{animation:fadeout .12s ease-in forwards}
+/* elementi usciti dall'elenco: sfumano dov'erano, sopra quelli che prendono il loro posto (flow.js) */
+#list{position:relative}
+.leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
+.leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
+:is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
+.pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
+html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
+/* contenuti che compaiono dentro un pannello */
+@keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
+:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
+#bHome:not([hidden]){animation:fadein .2s ease-out}
+#calDot:not([hidden]){animation:mkpop .3s var(--spring)}
+.rchk.tick svg{animation:mkpop .3s var(--spring)}
+.cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
-body.t2:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:opacity .14s ease-in}
+body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
 /* testo secondario leggibile sul grigio dei pannelli */
 body.t2 :is(.sheet,dialog){--mute:rgba(255,255,255,.7)}
 body.t2 .dockmenu small{color:rgba(255,255,255,.76)}
@@ -2235,7 +2254,7 @@ const sched=(()=>{
   function sync(){
     const p=$('#list>.dash');
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
-    if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
+    if(!drawer){pile=null;pull=0;$('.top').classList.remove('onpile');cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
@@ -2284,7 +2303,7 @@ const sched=(()=>{
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
-    pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
+    {const on=top<=th+.5&&gone<open-.5;pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)}pile.classList.toggle('shut',gone<=shut+1);
     const grip=lip.firstElementChild,up=String(t>.5);
     if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }
@@ -2403,7 +2422,14 @@ function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
-function render(){render0();afterRender();backupDot()}
+// Ordinare non cambia schermata: gli elementi raggiungono il posto nuovo invece di rientrare a cascata.
+const viewPart=k=>k.split('|').filter((x,n)=>n!==4).join('|');
+function render(){
+  const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),day=afterRender.day,name=$('.ttl2'),title=name.textContent;
+  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view&&afterRender.day===day);
+  if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
+  backupDot()
+}
 // Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
 // Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
 let rowText=0;
@@ -2416,8 +2442,9 @@ function rowSize(){
 function afterRender(){
   const l=$('#list'),key=[CAL,TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join(),CAL&&CALM?+CALM:0].join('|'),day=CAL?CALD:0;
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
-  const deep=CAL||TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)):0;afterRender.deep=deep;
-  const all=key!==VIEWKEY,onlyDay=!all&&CAL&&day!==afterRender.day;VIEWKEY=key;afterRender.day=day;
+  const deep=CAL||TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,month=CAL&&CALM?+CALM:0,
+    way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)||(month&&afterRender.month?month-afterRender.month:0)):0;afterRender.deep=deep;afterRender.month=month;
+  const all=viewPart(key)!==viewPart(VIEWKEY),onlyDay=!all&&CAL&&day!==afterRender.day;VIEWKEY=key;afterRender.day=day;
   if(all||onlyDay){const kids=[...l.children];l.classList.remove('enter','fwd','back');void l.offsetWidth;
     kids.forEach((c,k)=>{c.style.setProperty('--i',Math.min(k,8));if(onlyDay&&k===0)c.style.animation='none'});
     l.querySelectorAll('.dash .dcard').forEach((c,k)=>c.style.setProperty('--j',k));
@@ -2848,7 +2875,7 @@ async function addFiles(list,nid){
   if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
   const base=Date.now();
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
-  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:'smooth'})}
+  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
@@ -2885,7 +2912,7 @@ async function addFiles(list,nid){
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
     PEND.splice(PEND.indexOf(pe),1);
     const el=document.querySelector('[data-pid="'+pe.id+'"]');
-    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);el.replaceWith(t.content.firstElementChild);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
+    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);const now=t.content.firstElementChild;el.replaceWith(now);born(now);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
     else render();
     tprog(n/arr.length);
   }}finally{
@@ -3636,6 +3663,85 @@ function pillFly(open){
   g.animate(open?[box(a,1),{...box(b,1),offset:.8},box(b,0)]:[box(b,0),{...box(b,1),offset:.15},box(a,1)],{duration:open?340:290,easing:FLOW_EASE,fill:'both'}).finished.then(end,end)
 }
 
+/* Elenchi che cambiano: chi resta scivola dal posto vecchio al nuovo, chi esce sfuma, chi entra compare.
+   Ogni disegno ricrea gli elementi, quindi si riconoscono dal tipo e dall'id. Si muove solo ciò che è in vista,
+   e solo con spostamento e opacità: la pagina non viene ricalcolata durante il movimento. */
+const SPOT='.swr,.tile,.fcard,.ach,.mh,.hh',BORN=new Map(),ENTER=500;
+const spotKey=el=>{
+  const d=el.dataset,id=d.sw||d.id||d.note||el.querySelector('[data-aid]')?.dataset.aid;
+  return id?(el.matches('.rsw')?'rsw':el.classList[0])+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
+};
+const born=el=>BORN.set(spotKey(el),performance.now());
+const inView=r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+// Misura solo gli elementi entro uno schermo da quello visibile: sono in ordine dall'alto, il primo si trova per bisezione.
+// Degli altri basta sapere se stanno sopra (-1) o sotto (1): con centinaia di righe misurarle tutte si sentirebbe.
+function nearby(box){
+  const els=[...box.querySelectorAll(SPOT)],rect=e=>e.getBoundingClientRect(),H=innerHeight;let a=0,b=els.length;
+  while(a<b){const m=a+b>>1;if(rect(els[m]).bottom<-H)a=m+1;else b=m}
+  let off=false;
+  return els.map((el,n)=>{if(n<a)return[el,-1];if(!off){const r=rect(el);if(r.top<=2*H)return[el,r];off=true}return[el,1]})
+}
+function spots(box){
+  const at=new Map(),go=!flowStill();
+  for(const [el,r] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){const k=spotKey(el);if(k&&!at.has(k))at.set(k,{el,r,in:el.parentElement.className})}
+  return at
+}
+function glideFrom(box,old,move=true){
+  const now=performance.now(),go=move&&!flowStill(),H=innerHeight,seen=new Set(),known=[],slide=[],show=[];
+  // Prima tutte le letture, poi tutte le scritture: un solo calcolo della pagina.
+  for(const [el,b] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){
+    const k=spotKey(el);if(!k||seen.has(k))continue;
+    const was=old.get(k),a=was?.r;
+    if(!was)BORN.set(k,now);else if(NEW.size)known.push([el,k]);
+    // Arrivato lontano da qui: per chi guarda è uscito, quindi sfuma al suo posto.
+    if(go&&typeof b==='number'&&typeof a==='object')continue;
+    seen.add(k);
+    if(!go||typeof b==='number')continue;
+    if(!was){if(inView(b)&&!el.matches('.pop,.rin')&&!el.querySelector('.rnew'))show.push(el);continue}
+    if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
+    const dx=a.left-b.left,dy=a.top-b.top;
+    if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
+  }
+  const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();
+  // Un nuovo disegno durante l'ingresso lo prosegue; a ingresso finito non lo ripete.
+  for(const [el,k] of known){
+    const e=el.matches('.pop,.rin')?el:el.querySelector('.rnew');
+    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin','rnew')}
+  }
+  // «translate» è separata da «transform», che serve già allo swipe e al tocco.
+  for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
+  for(const el of show)el.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});
+  if(gone.length){
+    const layer=document.createElement('div');layer.className='leaving';layer.inert=true;layer.setAttribute('aria-hidden','true');
+    for(const [,{el,r,in:cls}] of gone){
+      const w=document.createElement('div');w.className=cls;w.append(el);layer.append(w);
+      for(const e of [el,...el.querySelectorAll('[data-id],[data-note],[data-sw]')])for(const d of ['id','note','sw'])delete e.dataset[d];
+      Object.assign(el.style,{position:'absolute',margin:0,left:r.left-home.left+'px',top:r.top-home.top+'px',width:r.width+'px',height:r.height+'px'})
+    }
+    box.append(layer);
+    layer.animate([{},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}).then(()=>layer.remove())
+  }
+}
+
+/* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
+const PICKS='.seg,.rseg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
+document.addEventListener('click',e=>{
+  const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
+  const a=from.getBoundingClientRect(),value=from.textContent;
+  // Dopo la risposta al tocco: l'elenco può aver ridisegnato la barra.
+  setTimeout(()=>{
+    const bar=box.isConnected?box:box.matches('.sortbar')&&$('#list .sortbar'),to=bar&&bar.querySelector(PICKED);
+    if(!to||to===from||!to.offsetWidth||to.textContent===value)return;
+    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect(),css=getComputedStyle(to),veil=document.createElement('i');
+    bar.querySelector('.pickveil')?.remove();
+    veil.className='pickveil';veil.setAttribute('aria-hidden','true');
+    const k=o.width/bar.offsetWidth||1;   // Dimensione testo ingrandisce con zoom
+    Object.assign(veil.style,{left:(b.left-o.left)/k+'px',top:(b.top-o.top)/k+'px',width:b.width/k+'px',height:b.height/k+'px',borderRadius:css.borderRadius});
+    bar.classList.add('picking');bar.append(veil);
+    veil.animate([{transform:'translate('+(a.left-b.left)/k+'px,'+(a.top-b.top)/k+'px)'},{transform:'none'}],{duration:260,easing:FLOW_EASE}).finished.catch(()=>{}).then(()=>{veil.remove();if(!bar.querySelector('.pickveil'))bar.classList.remove('picking')})
+  })
+},true);
+
 /* Primo avvio: due azioni chiare al posto dei riquadri a zero.
    Chi ha già scelto come comporre la Home ritrova le sue sezioni anche ad archivio vuoto. */
 const firstRun=()=>{if(items.size||PEND.length||fList().length)return false;try{return localStorage.getItem('archivio.ui')===null}catch(_){return true}};
@@ -4304,7 +4410,7 @@ async function purge(ids,expected=items){
 function showBack(list){ // animazione di ricomparsa
   list.forEach(i=>NEW.add(i.id));render();
   const el=list.length&&document.querySelector('[data-id="'+list[0].id+'"],[data-note="'+list[0].id+'"]');
-  if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:'smooth'})}
+  if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:flowStill()?'auto':'smooth'})}
   setTimeout(()=>list.forEach(i=>NEW.delete(i.id)),900);
 }
 async function changeTrash(ids,remove){
@@ -4367,7 +4473,10 @@ async function destroyItems(ids,all){
   render();if(all){const em=$('#list .empty');if(em)em.classList.add('appear')}toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
 }
 function poofOut(ids,all){
-  const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>set.has(e.dataset.id||e.dataset.sw));
+  const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>{
+    // Solo ciò che si vede: animare centinaia di elementi fuori schermo rallenterebbe quelli in vista.
+    if(!set.has(e.dataset.id||e.dataset.sw))return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight
+  });
   if(!els.length)return Promise.resolve();
   const step=Math.min(28,420/els.length);
   els.forEach((e,k)=>{e.style.animationDelay=Math.round(k*step)+'ms';e.classList.add('poof')});
@@ -4616,7 +4725,7 @@ document.addEventListener('click',async e=>{
     clearTimeout(DONE_T.get(id));DONE_T.delete(id);
     if(done){
       // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
-      document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.setAttribute('aria-label','Segna da fare')});
+      document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.classList.add('tick');b.setAttribute('aria-label','Segna da fare')});
       scheduleDone(up);
       toast(repeatRule(up.rem)?'Fatto · prossima data tra 3 secondi':'Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
     }else render();
@@ -4643,7 +4752,7 @@ async function undoDone(id){
 async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
   const it=items.get(id);if(!it||!it.rem||it.trashedAt||!it.rem.done){DONE_T.delete(id);return}
   ARCHIVING.add(id);document.querySelectorAll('[data-sw="'+CSS.escape(id)+'"].rsw').forEach(w=>w.classList.add('gone'));
-  await new Promise(r=>setTimeout(r,340));DONE_T.delete(id);ARCHIVING.delete(id);
+  await new Promise(r=>setTimeout(r,200));DONE_T.delete(id);ARCHIVING.delete(id);
   const cur=items.get(id);if(!cur||!cur.rem||cur.trashedAt||!cur.rem.done){render();return}
   if(cur.rem.finishAt>Date.now()){scheduleDone(cur);return}
   // Non rimuovere una nota mentre l'utente ne modifica il contenuto.
@@ -4837,9 +4946,11 @@ function showNotePage(on){const pg=$('#note');if(on){document.body.classList.add
 function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
+  const old=spots(box);
   box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+'" aria-label="Apri '+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">':'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+'" aria-label="Rimuovi '+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
     +pend.map(x=>'<div class="ach ph-load" data-pid="'+esc(x.id)+'"><span class="ring" style="--p:'+(+x.p||0)+'"></span></div>').join('');
   $('.nss').classList.toggle('has-att',!!(list.length||pend.length));
+  glideFrom(box,old);
 }
 $('#natt').addEventListener('click',e=>{
   const d=e.target.closest('[data-adel]');if(d){e.stopPropagation();const c=d.closest('.ach');if(c)c.classList.add('gone');setTimeout(()=>removeItems([d.dataset.adel]),190);return}
@@ -6544,7 +6655,9 @@ function cTabSync(){
 }
 function cSwitchTab(tab){
   if(!CUSTOM_TABS.includes(tab)||tab===cTab)return;
+  const way=Math.sign(CUSTOM_TABS.indexOf(tab)-CUSTOM_TABS.indexOf(cTab));
   finishOrder(false);cTab=tab;cTabSync();$('#cBody').scrollTop=0;sqRescan();
+  if(!flowStill())$('#c-'+tab).animate([{opacity:0,transform:'translateX('+way*28+'px)'},{}],{duration:240,easing:FLOW_EASE});
 }
 function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
@@ -6598,8 +6711,8 @@ function customMode(home){
   $('#custom').dataset.mode=home?'home':'look';$('#cTitle').textContent=home?'Home':'Aspetto';
   $('#cTabs').hidden=home
 }
-function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'colors':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
-function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
+function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'colors':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})}
+function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
 $('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
 $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
@@ -6728,15 +6841,17 @@ $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.ta
 /* ---------- Impostazioni: prima schermata, stato del backup e sottopagine ---------- */
 // Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
+// Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
+const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on'));
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
-  $('#settings').inert=true;el.inert=false;el.classList.add('on');el.querySelector('.sh-b').scrollTop=0;
+  $('#settings').inert=true;el.inert=false;el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
 }
 function closeSub(el,focus=true){
   if(!el||!el.classList.contains('on'))return;
-  el.classList.remove('on');el.inert=true;
+  el.classList.remove('on');el.inert=true;coverSet();
   if($('#settings').classList.contains('on')){$('#settings').inert=false;setSummary()}
   if(focus&&subOpener&&!$('#settings').inert)subOpener.focus({preventScroll:true});
   subOpener=null

@@ -110,6 +110,14 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - **Spazio e controlli** è l’unica voce sullo spazio: contenuti, analisi di app e altri dati con la pulizia dei residui, file più grandi, duplicati, integrità e verifica dei backup.
 - Il nero satinato di barre, menu e pannelli è un po’ più trasparente.
 
+## Movimenti ovunque, più leggeri dalla v158
+
+- **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
+- **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto e i mesi del calendario scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
+- **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso, le barre di avanzamento crescono in modo continuo e nel calendario il giorno scelto non pulsa più quando un promemoria sparisce. L’ingresso a cascata è più breve.
+- **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
+- Con i **Movimenti** ridotti niente si sposta, neppure gli scorrimenti automatici della pagina.
+
 ## Un solo materiale e un solo movimento dalla v127
 
 - Tutta l’app usa il grigio scuro denso della barra e del menu **…** del visore: riquadri, gruppi, pulsanti, barre, menu, fogli, finestre, ricerca e avvisi. La scelta **Superfici** (Nero, Vetro, Più trasparente) non c’è più e una preferenza salvata viene ignorata; anche in Minimal e Bordi neon i riquadri hanno un fondo pieno. Bagliori, numeri e colori non cambiano.

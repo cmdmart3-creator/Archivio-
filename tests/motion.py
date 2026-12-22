@@ -1,0 +1,157 @@
+"""Movimento degli elenchi: chi resta scivola al suo posto, chi c'era già non rifà l'ingresso."""
+import base64
+import os
+from flow import PHOTO
+from regression import URL, click, ready, serve, sync_playwright
+
+# Registra ogni animazione avviata: nome, elemento e, per gli scivolamenti, lo spostamento iniziale.
+SPY = """()=>{window.ran=[];window.glides=[];window.smooth=[];
+  const who=e=>e.dataset?.id||e.dataset?.sw||e.className;
+  document.addEventListener('animationstart',e=>ran.push([e.animationName,who(e.target),e.elapsedTime]),true);
+  const go=Element.prototype.animate;
+  Element.prototype.animate=function(k,o){if(k[0]?.translate)glides.push([who(this),k[0].translate]);return go.call(this,k,o)};
+  const to=window.scrollTo;window.scrollTo=function(o,y){if(o?.behavior)smooth.push(o.behavior);return to.apply(window,arguments)}}"""
+
+
+def photos(page, first, count):
+    page.set_input_files('#fin', [dict(name=f'f{n}.jpg', mimeType='image/jpeg',
+                                       buffer=base64.b64decode(page.evaluate(PHOTO, n)))
+                                  for n in range(first, first + count)])
+    page.wait_for_function("n=>document.querySelectorAll('#list .tile[data-id]').length===n", arg=first + count)
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+
+
+def reset(page):
+    page.wait_for_timeout(350)
+    page.evaluate('()=>{ran.length=glides.length=smooth.length=0}')
+
+
+def go(page, selector):
+    if page.locator('#bHome').is_visible():
+        click(page, '#bHome')
+    click(page, selector)
+    page.wait_for_timeout(700)
+
+
+def ids_of(page):
+    return page.locator('#list .tile[data-id]').evaluate_all('l=>l.map(e=>e.dataset.id)')
+
+
+def remove_first(page):
+    """Elimina la prima foto dalla selezione, come fa l'utente."""
+    page.locator('#list .tile[data-id]').first.press('Space')
+    page.wait_for_selector('#selbar', state='visible')
+    reset(page)
+    click(page, '#sMore')
+    click(page, '#sDel')
+
+
+def check_import(page):
+    photos(page, 0, 4)
+    page.wait_for_timeout(700)
+    # Ogni foto entra una volta: gli altri disegni la trovano a metà ingresso o già arrivata.
+    pops = page.evaluate("ran.filter(r=>r[0]==='pop'&&r[2]===0).map(r=>r[1])")
+    seen = page.evaluate("[...new Set(ran.filter(r=>r[0]==='pop').map(r=>r[1]))].filter(id=>document.querySelector('#list .tile[data-id=\"'+id+'\"]')).length")
+    assert seen == 4 and len(pops) == len(set(pops)), (seen, pops)
+
+
+def check_glide(page):
+    # Tolta la prima foto, le altre scivolano di un posto e lei sfuma; annullando rientra solo lei.
+    go(page, '.d-media')
+    ids = ids_of(page)
+    page.evaluate("()=>{window.left=0;new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.className==='leaving')left+=n.children.length}))).observe(document.querySelector('#list'),{childList:true})}")
+    remove_first(page)
+    page.wait_for_function('document.querySelectorAll("#list .tile[data-id]").length===3')
+    assert set(ids[1:]) <= {g[0] for g in page.evaluate('glides')} and page.evaluate('left') == 1
+    page.wait_for_timeout(300)
+    assert page.locator('#list .leaving').count() == 0
+    reset(page)
+    page.click('#tu')
+    page.wait_for_function('document.querySelectorAll("#list .tile[data-id]").length===4')
+    page.wait_for_timeout(700)
+    assert {r[1] for r in page.evaluate("ran.filter(r=>r[0]==='pop')")} == {ids[0]}
+    assert set(ids[1:]) <= {g[0] for g in page.evaluate('glides')}
+
+
+def check_sort(page):
+    # L'ordine inverso sposta le foto, senza cascata; il velo della scelta scivola su Peso.
+    reset(page)
+    first = ids_of(page)
+    click(page, '#list .sortbar .on')
+    assert ids_of(page) == first[::-1] and page.evaluate('glides.length') >= 4
+    assert not page.evaluate("document.querySelector('#list').classList.contains('enter')")
+    click(page, '#list .sortbar button:not(.on)')
+    page.wait_for_selector('#list .sortbar.picking .pickveil', state='attached')
+    page.wait_for_function("!document.querySelector('.pickveil,.picking')")
+
+
+def check_progress(page):
+    # Le barre passano per i valori intermedi.
+    for prop, pseudo, make in [('--tp', '::after', "document.querySelector('#toast')"),
+                               ('--p', None, "document.body.appendChild(Object.assign(document.createElement('i'),{className:'ring'}))")]:
+        mid, end = page.evaluate("""async([prop,pseudo,make])=>{
+          const e=eval(make),read=()=>+getComputedStyle(e,pseudo).getPropertyValue(prop),wait=ms=>new Promise(r=>setTimeout(r,ms));
+          e.classList.add('prog','on');e.style.setProperty(prop,.1);await wait(400);
+          e.style.setProperty(prop,.9);await wait(60);const mid=read();await wait(400);const end=read();
+          e.classList.remove('prog','on');e.style.removeProperty(prop);if(prop==='--p')e.remove();return [mid,end]}""", [prop, pseudo, make])
+        assert .1 < mid < .9 and abs(end - .9) < .001, (prop, mid, end)
+
+
+def check_calendar(page):
+    go(page, '#bCal')
+    for n in range(2):
+        click(page, '#bAdd')
+        page.fill('#rMsg', f'Promemoria {n}')
+        click(page, '#rOk')
+        page.wait_for_selector('#rdlg', state='hidden')
+        page.wait_for_function('n=>document.querySelectorAll("#list .rsw").length===n', arg=n + 1)
+    page.wait_for_timeout(1200)
+    # Finita l'attesa la riga sfuma, quella sotto sale e il giorno scelto resta fermo.
+    reset(page)
+    page.locator('#list .rchk').first.click()
+    page.wait_for_function('document.querySelectorAll("#list .rsw").length===1')
+    page.wait_for_timeout(100)
+    assert page.evaluate('glides.length') >= 1
+    assert page.evaluate("ran.filter(r=>r[0]==='mkpop'&&String(r[1]).includes('cd')).length") == 0
+    # I mesi scorrono nel verso scelto.
+    for step, way in [(1, 'fwd'), (-1, 'back')]:
+        click(page, f'[data-cal="{step}"]')
+        assert page.evaluate("['fwd','back'].filter(c=>document.querySelector('#list').classList.contains(c))") == [way]
+        page.wait_for_timeout(50)
+
+
+def check_still(page):
+    # Movimenti su Ridotti: stessi risultati, nessuno spostamento.
+    go(page, '.d-media')
+    click(page, '#bSet')
+    click(page, '#bInfoSet')
+    click(page, '#pInfo .seg[data-k="rm"] [data-v="on"]')
+    page.wait_for_function("document.documentElement.classList.contains('rm')")
+    click(page, '#setDone')
+    page.wait_for_timeout(500)
+    page.evaluate('smooth.length=0')
+    photos(page, 4, 1)
+    remove_first(page)
+    page.wait_for_function('document.querySelectorAll("#list .tile[data-id]").length===4')
+    assert page.evaluate('glides.length') == 0 and page.locator('#list .leaving').count() == 0
+    assert 'smooth' not in page.evaluate('smooth')
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_still]
+
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.goto(URL)
+        ready(page)
+        page.evaluate(SPY)
+        for check in CHECKS:
+            check(page)
+            print(check.__name__, 'OK')
+        assert not errors, errors
+        browser.close()

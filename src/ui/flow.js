@@ -60,6 +60,85 @@ function pillFly(open){
   g.animate(open?[box(a,1),{...box(b,1),offset:.8},box(b,0)]:[box(b,0),{...box(b,1),offset:.15},box(a,1)],{duration:open?340:290,easing:FLOW_EASE,fill:'both'}).finished.then(end,end)
 }
 
+/* Elenchi che cambiano: chi resta scivola dal posto vecchio al nuovo, chi esce sfuma, chi entra compare.
+   Ogni disegno ricrea gli elementi, quindi si riconoscono dal tipo e dall'id. Si muove solo ciò che è in vista,
+   e solo con spostamento e opacità: la pagina non viene ricalcolata durante il movimento. */
+const SPOT='.swr,.tile,.fcard,.ach,.mh,.hh',BORN=new Map(),ENTER=500;
+const spotKey=el=>{
+  const d=el.dataset,id=d.sw||d.id||d.note||el.querySelector('[data-aid]')?.dataset.aid;
+  return id?(el.matches('.rsw')?'rsw':el.classList[0])+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
+};
+const born=el=>BORN.set(spotKey(el),performance.now());
+const inView=r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
+// Misura solo gli elementi entro uno schermo da quello visibile: sono in ordine dall'alto, il primo si trova per bisezione.
+// Degli altri basta sapere se stanno sopra (-1) o sotto (1): con centinaia di righe misurarle tutte si sentirebbe.
+function nearby(box){
+  const els=[...box.querySelectorAll(SPOT)],rect=e=>e.getBoundingClientRect(),H=innerHeight;let a=0,b=els.length;
+  while(a<b){const m=a+b>>1;if(rect(els[m]).bottom<-H)a=m+1;else b=m}
+  let off=false;
+  return els.map((el,n)=>{if(n<a)return[el,-1];if(!off){const r=rect(el);if(r.top<=2*H)return[el,r];off=true}return[el,1]})
+}
+function spots(box){
+  const at=new Map(),go=!flowStill();
+  for(const [el,r] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){const k=spotKey(el);if(k&&!at.has(k))at.set(k,{el,r,in:el.parentElement.className})}
+  return at
+}
+function glideFrom(box,old,move=true){
+  const now=performance.now(),go=move&&!flowStill(),H=innerHeight,seen=new Set(),known=[],slide=[],show=[];
+  // Prima tutte le letture, poi tutte le scritture: un solo calcolo della pagina.
+  for(const [el,b] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){
+    const k=spotKey(el);if(!k||seen.has(k))continue;
+    const was=old.get(k),a=was?.r;
+    if(!was)BORN.set(k,now);else if(NEW.size)known.push([el,k]);
+    // Arrivato lontano da qui: per chi guarda è uscito, quindi sfuma al suo posto.
+    if(go&&typeof b==='number'&&typeof a==='object')continue;
+    seen.add(k);
+    if(!go||typeof b==='number')continue;
+    if(!was){if(inView(b)&&!el.matches('.pop,.rin')&&!el.querySelector('.rnew'))show.push(el);continue}
+    if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
+    const dx=a.left-b.left,dy=a.top-b.top;
+    if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
+  }
+  const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();
+  // Un nuovo disegno durante l'ingresso lo prosegue; a ingresso finito non lo ripete.
+  for(const [el,k] of known){
+    const e=el.matches('.pop,.rin')?el:el.querySelector('.rnew');
+    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin','rnew')}
+  }
+  // «translate» è separata da «transform», che serve già allo swipe e al tocco.
+  for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
+  for(const el of show)el.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});
+  if(gone.length){
+    const layer=document.createElement('div');layer.className='leaving';layer.inert=true;layer.setAttribute('aria-hidden','true');
+    for(const [,{el,r,in:cls}] of gone){
+      const w=document.createElement('div');w.className=cls;w.append(el);layer.append(w);
+      for(const e of [el,...el.querySelectorAll('[data-id],[data-note],[data-sw]')])for(const d of ['id','note','sw'])delete e.dataset[d];
+      Object.assign(el.style,{position:'absolute',margin:0,left:r.left-home.left+'px',top:r.top-home.top+'px',width:r.width+'px',height:r.height+'px'})
+    }
+    box.append(layer);
+    layer.animate([{},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}).then(()=>layer.remove())
+  }
+}
+
+/* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
+const PICKS='.seg,.rseg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
+document.addEventListener('click',e=>{
+  const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
+  const a=from.getBoundingClientRect(),value=from.textContent;
+  // Dopo la risposta al tocco: l'elenco può aver ridisegnato la barra.
+  setTimeout(()=>{
+    const bar=box.isConnected?box:box.matches('.sortbar')&&$('#list .sortbar'),to=bar&&bar.querySelector(PICKED);
+    if(!to||to===from||!to.offsetWidth||to.textContent===value)return;
+    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect(),css=getComputedStyle(to),veil=document.createElement('i');
+    bar.querySelector('.pickveil')?.remove();
+    veil.className='pickveil';veil.setAttribute('aria-hidden','true');
+    const k=o.width/bar.offsetWidth||1;   // Dimensione testo ingrandisce con zoom
+    Object.assign(veil.style,{left:(b.left-o.left)/k+'px',top:(b.top-o.top)/k+'px',width:b.width/k+'px',height:b.height/k+'px',borderRadius:css.borderRadius});
+    bar.classList.add('picking');bar.append(veil);
+    veil.animate([{transform:'translate('+(a.left-b.left)/k+'px,'+(a.top-b.top)/k+'px)'},{transform:'none'}],{duration:260,easing:FLOW_EASE}).finished.catch(()=>{}).then(()=>{veil.remove();if(!bar.querySelector('.pickveil'))bar.classList.remove('picking')})
+  })
+},true);
+
 /* Primo avvio: due azioni chiare al posto dei riquadri a zero.
    Chi ha già scelto come comporre la Home ritrova le sue sezioni anche ad archivio vuoto. */
 const firstRun=()=>{if(items.size||PEND.length||fList().length)return false;try{return localStorage.getItem('archivio.ui')===null}catch(_){return true}};

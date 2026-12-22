@@ -26,7 +26,7 @@
 .tgp .rmsg{background:rgba(255,255,255,.07)}
 #bExport.ready{background:rgba(255,255,255,.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
-.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:background .3s}
+.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,#fff calc(var(--tp,0) * 100%),rgba(255,255,255,.16) 0);transition:--tp .3s ease-out}
 
 
 /* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */

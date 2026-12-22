@@ -24,7 +24,7 @@ async function purge(ids,expected=items){
 function showBack(list){ // animazione di ricomparsa
   list.forEach(i=>NEW.add(i.id));render();
   const el=list.length&&document.querySelector('[data-id="'+list[0].id+'"],[data-note="'+list[0].id+'"]');
-  if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:'smooth'})}
+  if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:flowStill()?'auto':'smooth'})}
   setTimeout(()=>list.forEach(i=>NEW.delete(i.id)),900);
 }
 async function changeTrash(ids,remove){
@@ -87,7 +87,10 @@ async function destroyItems(ids,all){
   render();if(all){const em=$('#list .empty');if(em)em.classList.add('appear')}toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
 }
 function poofOut(ids,all){
-  const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>set.has(e.dataset.id||e.dataset.sw));
+  const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>{
+    // Solo ciò che si vede: animare centinaia di elementi fuori schermo rallenterebbe quelli in vista.
+    if(!set.has(e.dataset.id||e.dataset.sw))return false;const r=e.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight
+  });
   if(!els.length)return Promise.resolve();
   const step=Math.min(28,420/els.length);
   els.forEach((e,k)=>{e.style.animationDelay=Math.round(k*step)+'ms';e.classList.add('poof')});
