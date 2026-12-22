@@ -37,7 +37,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 /* selezione tenendo premuto: scale è separato da transform, che serve allo swipe */
 @keyframes grab{0%{scale:.94}45%{scale:1.025}72%{scale:.993}100%{scale:1}}
 @keyframes mkin{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.15)}100%{transform:none}}
-#list :is(.row,.tile,.fcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
+#list :is(.row,.tile,.fcard,.folcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
 #list .row.hold{background:rgba(255,255,255,.1);border-radius:20px}
 #list .grab{animation:grab .5s var(--ease)}
 #list .mk.mkin{animation:mkin .34s var(--ease) both}

@@ -92,6 +92,9 @@ document.addEventListener('click',e=>{
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort,[by,rev]=sortOf(skey());SORT[skey()]=[k,k===by&&k!=='type'?!rev:false];try{localStorage.setItem('archivio.sort',JSON.stringify(SORT))}catch(_){}render();return}
+  const fc=e.target.closest('.folcard');
+  if(fc&&suppressClick){suppressClick=false;return}
+  if(fc&&SEL.on){toggleSel(fc.dataset.fopen);return}
   const fb=e.target.closest('[data-fopen],[data-fnew],[data-fedit]');
   if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder(d.fnew==='smart'?'smart':'classic');else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
