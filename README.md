@@ -34,7 +34,7 @@ Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stan
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon e, dalla v136, Libero) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
+- In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha dalla v131 quattro schede brevi: Stile, Colori, Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
@@ -43,25 +43,16 @@ In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza l
 
 ### Stile dei riquadri e indicatori
 
-Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i vecchi Temi e il Tipo di bagliore, con un campione animato per ogni scelta e l’anteprima dei riquadri che si aggiorna subito:
+Dalla v150 i riquadri della Home hanno un solo stile, l’ex **Libero**: numeri e testo sulla pagina, in bianco e nero, senza schede, bordi o bagliori. **Minimal**, **Neon** e **Bordi neon** non ci sono più, e con loro Intensità, Spessore del contorno e Scansione morbida: chi li usava, anche in una vecchia copia, passa allo stile unico e conserva colori e numeri. Il riflesso nelle cifre è sempre attivo; la velocità si regola in **Aspetto → Numeri → Movimento dei numeri** e con Fermo si ferma. Anche la disposizione **Fasce** è stata tolta: chi la usava torna a Classico. Le note più vecchie qui sotto possono ancora nominarli.
 
-- **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (dalla v132 Intensità 100%, movimento Normale). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
-- **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
-- **Neon**: dalla v139 lo stesso bagliore della ricerca mentre lavora, su tutti i riquadri (vedi sotto). Porta la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) nel resto dell’app e il movimento Vivace.
-
-Dalla v113 la **Scansione morbida dei numeri** va a tempo con lo stile scelto: in **Neon** segue lo spostamento del bagliore colorato (stessa durata e stesso ritmo), in **Minimal** e **Bordi neon** segue la luce che gira sul contorno, da sinistra a destra mentre passa in alto e al contrario mentre passa in basso. Cambia velocità con il Movimento e si ferma con Fermo, insieme al bagliore.
-
-Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
-
-Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero; nello Stile dei riquadri l’ordine è ora Minimal, Bordi neon, Neon. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
+Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Schedario dalla v149
 
-In **Impostazioni → Aspetto → Disposizione** c’è una terza scelta, **Schedario**, accanto a Classico e Fasce. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
+In **Impostazioni → Aspetto → Disposizione** si sceglie tra Classico e **Schedario**. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione. Dalla v150 i fogli sono più bassi: il dettaglio sta accanto all’icona e i riquadri aperti occupano circa 80 px in meno.
 
 - Scorrendo, i fogli si infilano uno dietro l’altro fino a due file sottili con icona e numero, e ciò che sta sotto sale. **Tutto l’archivio** e l’avviso di backup si nascondono finché la pila è chiusa.
 - Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
-- **Neon**: il bagliore esce dalle fessure solo mentre i fogli si muovono e non colora i bordi. **Bordi neon** e **Minimal** tengono il contorno animato sui fogli. **Libero** resta senza superfici né bordi. Con Movimento su Fermo o con i movimenti ridotti la luce di Neon non si accende.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo stanno nel cassetto sotto la pila. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
@@ -70,7 +61,7 @@ Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/sc
 
 Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti e scadenze hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
 
-Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro (21 px in Classico, 17 px in Fasce), con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
+Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro, con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
 
 ## Filtri di ricerca dalla v113
 
@@ -84,17 +75,8 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
-## Neon con i colori della Home dalla v140
+## Libero e Home dalla v136
 
-Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. Dalla v142 le luci sono più piene e vive, senza bianco, con la stessa fusione luminosa della ricerca. Nelle cartelle e nella ricerca continua a cambiare da sola.
-
-## Neon come la ricerca dalla v139
-
-Con **Neon** tutti i riquadri (Home, Cartelle e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. Sostituisce la luce nell’angolo della v136.
-
-## Neon, Libero e Home dalla v136
-
-- **Neon** ha un bagliore nuovo (sostituito nella v139): la luce arriva dall’angolo in basso a destra, passa dal colore pieno al suo tono scuro senza stacchi, accende il bordo vicino e lascia i testi sul grigio. Si muove come un respiro lento. Colori e Intensità restano quelli scelti.
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
@@ -186,12 +168,10 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi combinare il layout Classico o Fasce (riquadri orizzontali, contatori a destra) con tre stili dei riquadri: Minimal, Neon e Bordi neon (fino alla v107 Nessuno, Originale, Contorno sfumato e Nebbia). Il contorno è disponibile in tre spessori (Micro, Ultrasottile e Sottile), con sfumatura verso l'interno; puoi regolare l'intensità da 0 a 100% e il movimento (Lento, Normale, Vivace o Fermo). La scansione morbida dei numeri è un interruttore separato e funziona con tutti e cinque i font, anche senza alcun bagliore dei riquadri. Dalla versione 98 Fermo ferma anche la scansione dei numeri, il contorno colorato (oggi Bordi neon) richiede circa metà del lavoro grafico e bagliori e numeri si fermano quando i riquadri escono dallo schermo. Dalla v103 il movimento dei bagliori è circa il 20% più rapido in tutte e tre le velocità.
-
-Dalla versione 95, Nebulosa e Onda liquida vengono migrate al Contorno sfumato (dalla v108 Bordi neon), con scansione dei numeri attiva per le vecchie preferenze Contorno, Nebulosa e Onda liquida; il bagliore Originale e le altre preferenze restano invariati.
+In **Impostazioni → Aspetto** puoi scegliere la disposizione della Home (Classico o Schedario), i colori, lo stile e il movimento dei numeri.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 
-Dalla versione 94, le preferenze Aurora e Mosaico vengono migrate automaticamente in Fasce; Classico rimane invariato.
+Le vecchie disposizioni Aurora, Mosaico e, dalla v150, Fasce passano automaticamente a Classico.
 
 Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine, quantità per sezione e accesso rapido, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.

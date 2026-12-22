@@ -20,7 +20,6 @@
 .viewer:not([hidden]) .vtop{animation:slidedn .36s var(--ease)}
 .viewer:not([hidden]) .vbot{animation:barup .4s var(--spring)}
 .viewer.closing{animation:fadeout .2s ease-in forwards;pointer-events:none}
-body.ovopen #list .dcard>.dglow::before,body.ovopen #list .dcard>.dglow::after,body.shopen #list .dcard>.dglow::before,body.shopen #list .dcard>.dglow::after{animation-play-state:paused}
 /* elenco: ingresso a cascata quando cambi sezione */
 #list.enter>*{animation:rise .46s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
 #list.enter .dash .dcard{animation:rise .46s var(--ease) both;animation-delay:calc(var(--j,0) * 45ms)}

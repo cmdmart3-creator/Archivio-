@@ -20,10 +20,6 @@ body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
 .dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
-/* Superficie di ritaglio ferma: Safari non deve ritagliare direttamente i gradienti animati. */
-.dcard>.dglow{position:absolute;inset:0;display:block;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;contain:paint;border-radius:inherit;clip-path:inset(0 round 26px);-webkit-clip-path:inset(0 round 26px);-webkit-mask-image:linear-gradient(#fff,#fff);mask-image:linear-gradient(#fff,#fff)}
-/* I due livelli del bagliore: colori, posizione e movimento stanno in glow.css, uno stile alla volta. */
-.dcard>.dglow::before,.dcard>.dglow::after{content:"";position:absolute;z-index:-1;pointer-events:none;transition:opacity .25s}
 .d-all{--gd:9s;--gdl:-4s}.d-media{--gd:6.5s;--gdl:-2s}.d-file{--gd:7.5s;--gdl:-5s}.d-note{--gd:7s;--gdl:-3s}
 .icin{animation:icin .34s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes icin{from{transform:scale(.3) rotate(-70deg);opacity:0}}
@@ -45,13 +41,12 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
 .badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 /* Bollino concentrico con l'angolo a superellisse del riquadro: stessa distanza dall'alto e da destra,
-   scelta perché resti uguale anche lungo la curva (raggio 30: 21 px; in Fasce, raggio 26: 17 px).
+   scelta perché resti uguale anche lungo la curva (raggio 30: 21 px).
    Il titolo resta centrato sul bollino. */
 .dash .d-all .top2{align-items:center;margin:7px 1px 0 0}
 .badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
-.dash.picked .dcard:not(.on):not(.wide)>.dglow::before,.dash.picked .dcard:not(.on):not(.wide)>.dglow::after{animation-play-state:paused}
 .dcard:active{transform:scale(.97)}
 .d-all{--g1:var(--all-g1);--g2:var(--all-g2)}
 .d-media{--g1:var(--media-g1);--g2:var(--media-g2)}
