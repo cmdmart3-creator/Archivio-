@@ -295,6 +295,41 @@ def check_zip_text(page):
     close(page)
 
 
+def check_unzip(page):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('pezzi/cubo.stl', stl() + b'\0')
+        z.writestr('pezzi/cubo.step', step() + b'\n')
+        z.writestr('note/perché.txt', 'contenuto estratto')
+        z.writestr(zipfile.ZipInfo('intero.csv'), 'a;b')  # non compresso
+        z.writestr('.DS_Store', 'x')
+        z.writestr('guasto.txt', 'GUASTO' * 50)
+        broken = z.getinfo('guasto.txt')
+    data = bytearray(out.getvalue())
+    data[broken.header_offset + 30 + len('guasto.txt') + 2] ^= 0xff
+    db = add(page, [('kit.zip', 'application/zip', bytes(data))])
+    before = set(i['id'] for i in db.values())
+    for folder in ['kit', 'kit 2']:
+        show(page, db['kit.zip'])
+        page.click('.vunzip')
+        page.wait_for_selector('#viewer', state='hidden')
+        if folder == 'kit 2':  # gli stessi file: l'avviso sui duplicati vale anche qui
+            for _ in range(4):
+                page.wait_for_selector('#duplicatePrompt[open]')
+                page.evaluate("document.querySelector('#duplicatePrompt').close('keep')")
+        page.wait_for_selector('#toast:has-text("1 file dello ZIP era danneggiato")')
+        assert app(page, "FOLDERS.get(filter.slice(2)).name") == folder
+        new = [i for i in items(page) if i['id'] not in before]
+        before |= {i['id'] for i in new}
+        assert sorted(i['name'] for i in new) == ['cubo.step', 'cubo.stl', 'intero.csv', 'perché.txt'], new
+        assert len({i['folderId'] for i in new}) == 1
+        note = next(i for i in new if i['name'] == 'perché.txt')
+        assert note['kind'] == 'text' and note['text'] == 'contenuto estratto'
+        assert app(page, "async id=>(await get('blobs',id)).text()", note['id']) == 'contenuto estratto'
+        page.wait_for_timeout(1000)
+    app(page, "()=>goView('all')")
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -310,7 +345,7 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb,
-                      lambda p: check_step(p, context, requests), check_zip_text):
+                      lambda p: check_step(p, context, requests), check_zip_text, check_unzip):
             check(page)
         assert not errors, errors
         browser.close()
