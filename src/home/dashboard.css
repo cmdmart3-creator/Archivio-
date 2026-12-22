@@ -3,6 +3,9 @@
    come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
 body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--page:radial-gradient(75% 26% at 88% 13%,rgba(255,255,255,.055),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),linear-gradient(180deg,#1f2024 0%,#1c1c20 32%,#323237 61%,#2d2d30 78%,#232222 100%)}
 html.blur-off body.t2{--veil:#1f1f23}
+/* Sfondo nero: pagina piena, senza tinte né sfumature. */
+html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
+html[data-bg="black"].blur-off body.t2{--veil:#000}
 body.t2 .bg{background:var(--page),var(--bg)}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso */

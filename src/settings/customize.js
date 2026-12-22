@@ -2,6 +2,7 @@ const ZONES=[['top','In alto'],['mid','Al centro'],['low','In basso']];
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cZone='top';
 const CUSTOM_OPTIONS={
+  'bg.kind':[['glass','Satinato'],['black','Nero']],
   'bg.amount':[['soft','Tenue'],['mid','Media'],['full','Intensa']],
   layout:[['classic','Classico'],['schedario','Schedario']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
@@ -59,7 +60,7 @@ function cRender(fresh=false){
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nessuno la zona resta grigia.</p>','cColors');
+  const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nessuno la zona resta grigia.</p>','cColors')+'</div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -76,7 +77,7 @@ function cRender(fresh=false){
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cLayoutSync();cDots();cZoneSync();b.scrollTop=y;
 }
-function cLayoutSync(){const n=$('#cSchedNote');if(n)n.hidden=UI.layout!=='schedario'}
+function cLayoutSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const n=$('#cSchedNote');if(n)n.hidden=UI.layout!=='schedario'}
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
   // Le preferenze dei riquadri restano modificabili anche quando sono nascosti.
