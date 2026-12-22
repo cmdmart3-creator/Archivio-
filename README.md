@@ -26,6 +26,11 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Cestino e testata dalla v165
+
+- **Svuota** nel cestino mostra per 5 secondi **Annulla**, che rimette tutto com’era. L’avviso resta anche se tocchi altrove o scorri; la cancellazione vera avviene allo scadere, oppure subito se metti l’app in secondo piano. **Elimina per sempre** su singoli elementi resta immediato.
+- La sfocatura in alto finisce con la testata e non copre più la prima riga del contenuto.
+
 ## Accesso rapido, tolto dalla v164
 
 La sezione facoltativa Accesso rapido della Home e il suo elenco nelle Impostazioni non ci sono più, perché ripetevano comandi già presenti: la penna crea una nota, **+** aggiunge file, il riquadro Cartelle apre le cartelle e lì **+** ne crea una. Le cartelle e le altre impostazioni della Home non cambiano.

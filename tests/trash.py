@@ -32,6 +32,8 @@ def check(page):
     click(page, '#bArc')
     page.locator('.tolink').click()
     assert title(page) == 'Cestino'
+    # Il velo della testata non copre ciò che sta appena sotto.
+    assert page.evaluate("getComputedStyle(document.querySelector('.top'),'::before').bottom") == '0px'
     assert page.locator('#list .tleft').all_inner_texts() == ['29 g', '2 g']
     assert page.locator('#list .tleft.soon').count() == 1
     assert page.locator('#bSearch').is_visible()
@@ -121,7 +123,34 @@ def check(page):
     page.locator('#bEmpty').click()
     page.locator('#dlgOk').click()
     page.wait_for_function("document.querySelector('#list .empty')")
-    assert not trashed(page) and page.locator('#bEmpty').is_hidden() and page.locator('#bSearch').is_visible()
+    assert page.locator('#bEmpty').is_hidden() and page.locator('#bSearch').is_visible()
+    # Per 5 secondi si può annullare, anche dopo aver toccato altrove; nel frattempo niente è cancellato.
+    page.wait_for_timeout(600)
+    page.mouse.click(195, 500)
+    assert page.locator('#toast.on').count() == 1 and trashed(page) == {'p2'}
+    page.locator('#tu').click()
+    page.locator('#list [data-id=p2]').wait_for()
+    page.wait_for_timeout(5300)
+    assert trashed(page) == {'p2'} and page.locator('#bEmpty').is_visible()
+    # Senza Annulla si cancella allo scadere e l'avviso sparisce.
+    page.locator('#bEmpty').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#list .empty')")
+    page.wait_for_timeout(4000)
+    assert trashed(page) == {'p2'} and page.locator('#toast.on').count() == 1
+    page.wait_for_timeout(1500)
+    assert not trashed(page) and page.locator('#toast.on').count() == 0
+    # Se l'app va in secondo piano si cancella subito.
+    page.evaluate(SEED)
+    page.reload()
+    ready(page)
+    click(page, '#bTrash')
+    page.locator('#bEmpty').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#list .empty')")
+    page.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden")
+    page.wait_for_timeout(500)
+    assert not trashed(page)
     click(page, '#bHome')
     page.locator('#pArchive.on').wait_for()
     # Fatta una copia, il puntino sparisce.

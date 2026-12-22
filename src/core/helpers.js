@@ -59,7 +59,9 @@ const archiveOtherBytes=(total,usage)=>usage!==null&&usage>=total?usage-total:nu
 const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
 const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
-const inTrash=i=>!!i.trashedAt&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
+// Elementi di un cestino appena svuotato: nascosti finché si può annullare (trash.js).
+const VOID=new Set();
+const inTrash=i=>!!i.trashedAt&&!VOID.has(i.id)&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
 let ATTC=new Map();
 let ARCH=false,TRASH=false;
 const pad2=n=>n<10?'0'+n:String(n);

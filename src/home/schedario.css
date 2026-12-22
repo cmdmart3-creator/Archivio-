@@ -17,7 +17,6 @@ html:root .dash>.d-cat .num{flex:none;width:max-content}
 html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
-html:root body.t2:not(.insec) .top::before{bottom:0}
 /* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
 html:root body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html:root #list>.dash:has(+.drawer)>*{pointer-events:auto}
