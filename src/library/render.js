@@ -24,7 +24,7 @@ function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
-function render(){render0();afterRender()}
+function render(){render0();afterRender();backupDot()}
 // Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
 // Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
 let rowText=0;
@@ -56,14 +56,14 @@ function render0(){
   {const m=addMode(),direct={note:'Nuova nota',cal:'Nuovo promemoria',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi');
   $('#bAdd').removeAttribute('aria-haspopup')}
-  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
-  const top=()=>TRASH?trashBar():'';
+  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
+  const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
   if(CAL){ORDER.list=[];$('#list').innerHTML=calView();return}
   const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
-  if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui '+TRASH_DAYS+' giorni,<br>poi spariscono per sempre.</p>';return}
-  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
+  if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui<br>per '+TRASH_DAYS+' giorni, poi spariscono.</p>';return}
+  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
@@ -87,7 +87,7 @@ document.addEventListener('click',e=>{
   const fb=e.target.closest('[data-fopen],[data-fnew],[data-fedit]');
   if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder(d.fnew==='smart'?'smart':'classic');else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='backup')doBackup();else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
+  if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
   if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#rdlg,#pdlg,#fdlg,.cal,.rrow,.duebar,.sortbar,.favs'))endSel();suppressClick=false;return}
   if(suppressClick){suppressClick=false;return}

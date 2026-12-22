@@ -37,8 +37,9 @@ def check(page):
     load(page)
     s = page.evaluate(STATE)
     assert s['vis'] == OPEN and s['lip'] == OPEN, s
-    # Icone al posto dei nomi, che restano leggibili da VoiceOver.
-    assert page.locator('#list .d-cat .lico:visible').count() == 4
+    # Il nome in ogni riquadro, senza simbolo.
+    assert page.locator('#list .d-cat .dhead svg').count() == 0
+    assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Foto', 'File', 'Note', 'Cartelle']
     assert page.get_by_role('button', name='File').first.is_visible()
     # Scorrendo si schiaccia e resta sotto la testata.
     page.evaluate('scrollTo(0,80)')
@@ -144,8 +145,8 @@ def check_variants(page):
             page.evaluate('y=>scrollTo(0,y)', y)
             page.wait_for_timeout(700)
             bad = page.evaluate('''()=>{const d=document.querySelector('#list>.dash'),lip=d.querySelector('.lip').getBoundingClientRect().top;
-              const out=[...d.querySelectorAll('.d-cat')].filter(c=>{const a=c.getBoundingClientRect(),n=c.querySelector('.num').getBoundingClientRect(),i=c.querySelector('.lico').getBoundingClientRect();
-                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<i.right||b.bottom>n.top+6))return true;if(scrollY>600&&c.offsetWidth>100&&Math.abs(a.right-8-n.right)>3)return true;return n.right>a.right||n.left<a.left||n.bottom>Math.min(lip,a.bottom)+3||over}).map(c=>c.className);
+              const out=[...d.querySelectorAll('.d-cat')].filter(c=>{const a=c.getBoundingClientRect(),n=c.querySelector('.num').getBoundingClientRect(),i=c.querySelector('.lbl').getBoundingClientRect();
+                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<n.right||b.right>a.right+1))return true;if(scrollY>600&&c.offsetWidth>100&&Math.abs(a.right-8-n.right)>3)return true;return n.right>a.right||n.left<a.left||n.bottom>Math.min(lip,a.bottom)+3||over}).map(c=>c.className);
               return out.length||document.documentElement.scrollWidth>innerWidth?out.concat(document.documentElement.scrollWidth):0}''')
             assert not bad, (combo, y, bad)
     # Senza contenuti sotto i riquadri non c'è niente da schiacciare.

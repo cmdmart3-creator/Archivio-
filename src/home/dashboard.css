@@ -26,7 +26,6 @@ body.t2 #bAdd{box-shadow:0 10px 26px rgba(255,255,255,.14)}
 body.t2 .media{border-radius:28px;gap:3px}
 body.t2 .mh{font-size:15px;font-weight:500;color:var(--mute);margin:26px 8px 10px}
 body.t2 .ic{border-radius:12px;color:var(--file-c)}
-body.t2 .ic.note{background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--note-c) 80%,#fff),color-mix(in srgb,var(--note-c) 55%,#000));color:var(--note-ink,#fff);box-shadow:none}
 /* Nella ricerca i menu dei filtri hanno lo stesso contorno sottile del campo. */
 body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
@@ -50,12 +49,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .dash .dcard.wide .num{font-size:46px}
 .dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
-.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-/* Bollino concentrico con l'angolo a superellisse del riquadro: stessa distanza dall'alto e da destra,
-   scelta perché resti uguale anche lungo la curva (raggio 30: 21 px).
-   Il titolo resta centrato sul bollino. */
 .dash .d-all .top2{align-items:center;margin:7px 1px 0 0}
-.badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
 .dcard:active{transform:scale(.97)}
@@ -65,3 +59,5 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .d-note{--g1:var(--note-g1);--g2:var(--note-g2)}
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2)}
 .dhead{display:flex;align-items:center;gap:9px}
+
+#bSet.todo::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 2px #17171a}

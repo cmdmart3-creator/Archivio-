@@ -28,10 +28,12 @@ html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-w
 html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
+/* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
+html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:#2b2b30}
 html:root body.t2 :is(.dcard,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
-html:root body.t2 .ic:not(.note){background:rgba(255,255,255,.09);box-shadow:none}
+html:root body.t2 .ic{background:rgba(255,255,255,.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
 
 /* ---- dentro un pannello ---- */

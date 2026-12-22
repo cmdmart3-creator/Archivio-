@@ -1,6 +1,9 @@
 /* ---------- impostazioni e backup ---------- */
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
-$('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
+// Il cestino si apre dalle Impostazioni o dagli Archiviati: Indietro riporta da dove si era partiti.
+let TRASHFROM='';
+function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
+$('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
 let settingsStorageRun=0;
 async function settingsStorage(){

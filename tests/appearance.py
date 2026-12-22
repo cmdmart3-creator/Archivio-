@@ -69,7 +69,7 @@ Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
 let markup=ctx.dash();
 assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
-assert(markup.includes('d-file d-cat'));assert(markup.includes('data-act="backup"'));
+assert(markup.includes('d-file d-cat'));assert(!markup.includes('data-act="backup"'));
 assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
 assert(markup.includes('02</span>'));assert(!markup.includes('--ph'));
 assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));

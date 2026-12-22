@@ -32,10 +32,10 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .row.sel,.tile.sel{transition:background-color .2s}
 .tile .mk{transition:background-color .2s,border-color .2s}
 /* tocco */
-.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard,.badge{transition:transform .16s var(--ease),background-color .2s}
+.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard{transition:transform .16s var(--ease),background-color .2s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
-.ach:active,.rquick button:active,.badge:active{transform:scale(.95)}
+.ach:active,.rquick button:active{transform:scale(.95)}
 .cd:active{transform:scale(.9)}
 .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}

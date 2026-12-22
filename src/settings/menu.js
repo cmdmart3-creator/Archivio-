@@ -27,10 +27,19 @@ async function setSpace(){
   if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
 }
 // Backup: il pulsante e il rosso compaiono solo se c'è qualcosa da copiare o una copia da salvare.
-function setBackup(){
-  const a=backupAge(),n=liveItems().length,due=n>0&&(a===null||a>=7);
+function backupState(){
+  const a=backupAge(),n=liveItems().length;
   // Una copia già salvata o superata da modifiche non è più «da salvare».
-  const ready=BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0));
+  return {a,n,due:n>0&&(a===null||a>=7),ready:!!BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0))}
+}
+// Nella Home basta un puntino sull'ingranaggio: stato e pulsante stanno nella riga Backup delle Impostazioni.
+function backupDot(){
+  const {due,ready}=backupState(),b=$('#bSet');
+  b.classList.toggle('todo',due||ready);
+  b.setAttribute('aria-label','Impostazioni'+(ready?', backup da salvare':due?', backup da fare':''))
+}
+function setBackup(){
+  const {a,n,due,ready}=backupState();backupDot();
   const last=a===null?'':'Ultima copia '+(a===0?'oggi':a===1?'ieri':a+' giorni fa');
   const [title,text,action]=BKRUN?['Backup in corso','Preparo la copia…','']
     :ready?['Backup pronto','Copia da salvare','Salva']
