@@ -77,6 +77,20 @@ async function check(){
   assert.equal(big.text,all);assert.equal(big.partial,false);
   assert.equal(whole,0);assert.equal(opened.length,3);assert(opened.every(t=>!t.open));
   assert.equal((await ctx.pdfInfo(new Blob(['piccolo']))).text,all);assert.equal(whole,1);
+  // Indice danneggiato: PDF.js chiede tutto il file, l'app riapre con l'indice ricostruito. Se non riesce, risponde come prima.
+  for(const repairable of [true,false]){
+    const asked=[],tasks=[];
+    const M={PDFDataRangeTransport:Range,getDocument({range}){
+      const damaged=range.size===17*1048576,task={open:true,destroy:async()=>{task.open=false}};
+      task.promise=new Promise(ok=>{range.got=(from,bytes)=>{asked.push(bytes.length);ok({size:range.size})};setTimeout(()=>range.requestDataRange(0,damaged?range.size:1000),0)});
+      tasks.push(task);return task
+    }};
+    ctx.pdfRepair=async b=>{if(!repairable)throw Error('no');return {size:b.size+9,slice:(a,z)=>b.slice(a,z)}};
+    const blob=new Blob([new Uint8Array(17*1048576)]),task=await ctx.pdfOpen(M,blob),doc=await task.promise;
+    assert.equal(doc.size,blob.size+(repairable?9:0));assert.deepEqual(asked,[repairable?1000:blob.size]);
+    assert.deepEqual(tasks.map(t=>t.open),repairable?[false,true]:[true]);
+    if(repairable){await (await ctx.pdfOpen(M,blob)).promise;assert.equal(tasks.length,3)}
+  }
   console.log('check_media_events OK')
 }
 check().catch(e=>{console.error(e);process.exitCode=1});

@@ -74,14 +74,27 @@ async function textPreview(blob,limit){
    per questo sono piccoli. task.loaded conta i byte letti dopo l'apertura, che il suo worker trattiene:
    oltre PDF_HOLD chi legge riapre il documento, così la memoria non cresce quanto il file. */
 const PDF_RANGE=16*1048576,PDF_HOLD=64*1048576;
+const PDF_FIXED=new WeakMap();
 async function pdfOpen(L,blob){
   if(blob.size<=PDF_RANGE||!L.PDFDataRangeTransport)return L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
-  const range=new L.PDFDataRangeTransport(blob.size,null);let task;
-  range.requestDataRange=(from,to)=>{
+  if(PDF_FIXED.has(blob))return pdfRange(L,PDF_FIXED.get(blob));
+  // Con l'indice danneggiato PDF.js chiede tutto il file in una volta: prima si prova a ricostruirlo.
+  let broken;const damage=new Promise(r=>broken=r),task=pdfRange(L,blob,broken);
+  const resume=await Promise.race([damage,task.promise.then(()=>null,()=>null),new Promise(r=>setTimeout(r,20000))]);
+  if(!resume)return task;
+  try{PDF_FIXED.set(blob,await pdfRepair(blob))}
+  catch(e){resume();return task}
+  await task.destroy().catch(()=>{});
+  return pdfRange(L,PDF_FIXED.get(blob))
+}
+function pdfRange(L,blob,broken){
+  const range=new L.PDFDataRangeTransport(blob.size,null);let task,ready=false;
+  range.requestDataRange=function load(from,to,anyway){
+    if(broken&&!ready&&!anyway&&to-from>blob.size/3){broken(()=>load(from,to,true));return}
     blob.slice(from,to).arrayBuffer().then(b=>{task.loaded+=b.byteLength;range.onDataRange(from,new Uint8Array(b))}).catch(()=>task.destroy().catch(()=>{}))
   };
   task=L.getDocument({range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false});task.loaded=0;
-  task.promise.then(()=>{task.loaded=0},()=>{});
+  task.promise.then(()=>{task.loaded=0;ready=true},()=>{});
   return task
 }
 async function pdfInfo(blob){

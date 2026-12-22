@@ -2,7 +2,7 @@
 (()=>{
   const dlg=$('#pdfTools'),form=$('#pdfForm'),fields=$('#pdfFields'),sources=$('#pdfSources');
   const pad=$('#pdfPad'),ctx=pad.getContext('2d'),other=$('#pdfOther'),status=$('#pdfStatus');
-  let ink=false,stroke=null,busy=false,library;
+  let ink=false,stroke=null,busy=false;
   const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId))&&enabled('pdf'));
   window.addEventListener('featureschange',syncTools);
   vw.addEventListener('viewerfile',syncTools);
@@ -73,23 +73,17 @@
     const image=await doc.embedPng(pad.toDataURL('image/png'));
     page.drawImage(image,{x:x+box.x,y:y+box.y,width,height,rotate:L.degrees(angle)})
   }
-  // I documenti piccoli si aprono interi. Per gli altri basta la struttura, salvo file con indici danneggiati.
+  // I documenti piccoli si aprono interi, per gli altri basta la struttura. Se è danneggiata si ricostruisce dal contenuto.
   async function openSource(L,blob){
-    if(blob.size<=PDF_RANGE)return L.PDFDocument.load(await blob.arrayBuffer());
-    try{return await pdfLazy(L,blob)}
-    catch(e){
-      if(e.locked)throw e;
-      heavy(blob.size,'Questo PDF ha una struttura irregolare e va caricato intero');
-      return L.PDFDocument.load(await blob.arrayBuffer())
-    }
+    try{return blob.size<=PDF_RANGE?await L.PDFDocument.load(await blob.arrayBuffer()):await pdfLazy(L,blob)}
+    catch(e){if(e.locked)throw e;return pdfLazy(L,blob,true)}
   }
   function heavy(size,why){
     if(size>PDF_HEAVY&&!confirm(why+' ('+fmtSize(size)+'). L’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))throw new PdfError('Copia annullata.')
   }
   async function build(specs,split,name,temp){
-    if(!library)library=loadScript('./vendor/pdf-lib-1.17.1.min.js').then(()=>window.PDFLib).catch(()=>{library=null});
-    const L=await library;
-    if(!L){library=null;throw new PdfError('Strumenti PDF non disponibili. Riapri Archivio con la connessione attiva.')}
+    const L=await pdfLib().catch(()=>null);
+    if(!L)throw new PdfError('Strumenti PDF non disponibili. Riapri Archivio con la connessione attiva.');
     const signingPage=Number($('#pdfPage').value);
     let doc=await L.PDFDocument.create(),number=0,large=false;
     const copies=[];
@@ -101,8 +95,9 @@
     for(const source of specs){
       const blob=await get('blobs',source.id);
       if(!blob)throw new PdfError('File non disponibile. Riapri il documento.');
-      if(blob.size>PDF_RANGE)large=true;
       const original=await openSource(L,blob);
+      if(original.lazy)large=true;
+      if(original.damage?.partial)copies.damage=original.damage;
       const ids=pageIndices(source.pages,original.getPageCount());
       if(!ids.length)throw new PdfError('Il PDF non contiene pagine.');
       if(split&&number+ids.length>100)throw new PdfError('Per dividere più di 100 pagine, seleziona un intervallo alla volta.');
@@ -134,9 +129,10 @@
     let temp;
     try{
       const weight=specs.reduce((n,s)=>n+(items.get(s.id)?.size||0),0);
-      if(specs.some(s=>items.get(s.id)?.size>PDF_RANGE))temp=await pdfTemp();
+      const big=specs.some(s=>items.get(s.id)?.size>PDF_RANGE);
+      temp=await pdfTemp(big);
       // Senza scrittura su disco la copia si compone in memoria.
-      if(temp&&!temp.disk)heavy(weight,'Questo browser compone la copia in memoria');
+      if(big&&!temp.disk)heavy(weight,'Questo browser compone la copia in memoria');
       const copies=await build(specs,split,name,temp);
       status.textContent='Salvataggio in corso…';
       const now=Date.now();
@@ -154,7 +150,8 @@
         throw new PdfError('Il dispositivo non ha salvato correttamente la copia. Gli originali sono intatti.')
       }
       records.forEach(it=>items.set(it.id,it));
-      dlg.close();closeViewer();render();toast(records.length===1?'Copia salvata in File':records.length+' copie salvate in File');
+      dlg.close();closeViewer();render();const d=copies.damage;
+      toast((records.length===1?'Copia salvata in File':records.length+' copie salvate in File')+(d?' · PDF danneggiato: '+(d.expected>d.pages?'recuperate '+d.pages+' pagine su '+d.expected:'controlla che le pagine ci siano tutte'):''));
       setTimeout(bgPump,1500);setTimeout(tgAuto,4000)
     }catch(error){
       status.textContent=error instanceof PdfError?error.message:error.name==='QuotaExceededError'?'Spazio insufficiente.':'Impossibile creare la copia. Controlla che il PDF sia leggibile e senza password.';
