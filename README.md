@@ -55,6 +55,17 @@ Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero; nello Stile dei riquadri l’ordine è ora Minimal, Bordi neon, Neon. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
+## Schedario dalla v149
+
+In **Impostazioni → Aspetto → Disposizione** c’è una terza scelta, **Schedario**, accanto a Classico e Fasce. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
+
+- Scorrendo, i fogli si infilano uno dietro l’altro fino a due file sottili con icona e numero, e ciò che sta sotto sale. **Tutto l’archivio** e l’avviso di backup si nascondono finché la pila è chiusa.
+- Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
+- **Neon**: il bagliore esce dalle fessure solo mentre i fogli si muovono e non colora i bordi. **Bordi neon** e **Minimal** tengono il contorno animato sui fogli. **Libero** resta senza superfici né bordi. Con Movimento su Fermo o con i movimenti ridotti la luce di Neon non si accende.
+- Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo stanno nel cassetto sotto la pila. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
+
+Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
+
 ## Angoli e contorni dalla v109
 
 Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti e scadenze hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
