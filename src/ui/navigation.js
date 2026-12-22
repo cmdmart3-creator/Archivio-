@@ -15,7 +15,19 @@ function backTarget(){
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
-const sbDrop=()=>{if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+// Il visore esce come una pagina di iOS: segue il dito senza sfumare e al rilascio prosegue alla velocità del dito.
+// Niente opacità: su un documento intero costa molto e cambia la sfocatura delle barre a metà gesto.
+const vwAt=(x,ms)=>{vw.style.transition=ms?'transform '+ms+'ms cubic-bezier(.25,.6,.3,1)':'none';vw.style.transform=x?'translate3d('+x+'px,0,0)':'translate3d(0,0,0)'};
+function vwRelease(s,ended){
+  const w=innerWidth,p=s.path,a=p[0],b=p.at(-1),v=performance.now()-b.t<80&&b.t>a.t?(b.x-a.x)/(b.t-a.t):0;   // px/ms negli ultimi istanti; end: oltre il bordo, ombra compresa
+  const out=ended&&(v>.35||s.dx>w*.35&&v>-.15),end=w+50,rest=out?end-s.dx:s.dx;
+  // 2,4 è la pendenza iniziale della curva: con questa durata la velocità non cambia quando il dito si stacca.
+  const ms=flowStill()?0:Math.round(Math.max(140,Math.min(320,2.4*rest/Math.max(Math.abs(v),.5))));
+  if(out){vwAt(end,ms);leaveViewer(ms);return}
+  vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
+}
+function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -27,21 +39,26 @@ document.addEventListener('touchstart',e=>{
     &&(header||(body&&body.scrollTop<=1))
     &&!e.target.closest('button,a,input,textarea,select,label,summary,[contenteditable]');
   SB={...c,x:t.clientX,y:t.clientY,t0:performance.now(),dx:0,dy:0,axis:'',down,on:false};
-  if(edge){SW=null;if(c.el===vw){vGest();e.stopPropagation()}}   // il bordo è riservato al ritorno
+  if(edge){SW=null;if(c.el===vw){viewerBackEnd();vw.classList.add('back');vGest();e.stopPropagation()}}   // il bordo è riservato al ritorno
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
   if(!SB)return;if(e.touches.length!==1){sbDrop();return}
   const t=e.touches[0],dx=t.clientX-SB.x,dy=t.clientY-SB.y,flat=dx>0&&dx>Math.abs(dy)*1.3;
   const down=SB.down&&dy>0&&dy>Math.abs(dx)*1.3;
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
-    if(!flat&&(!down||!e.cancelable)){SB=null;return}
+    if(!flat&&(!down||!e.cancelable)){sbDrop();return}
+    if(SB.el===vw){SB.x=t.clientX;SB.path=[]}   // parte da qui: senza lo scatto dei primi 10 px
     SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
+  if(SB.el===vw){
+    const now=performance.now(),p=SB.path;SB.dx=Math.max(0,t.clientX-SB.x);p.push({x:t.clientX,t:now});while(p.length>2&&now-p[0].t>50)p.shift();
+    vwAt(SB.dx,0);return
+  }
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on)return;e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.
@@ -53,6 +70,7 @@ function sbEnd(e){
     }
     return
   }
+  if(el===vw){vwRelease(s,e.type==='touchend');return}
   const ok=e.type==='touchend'&&(s.dx>innerWidth*.3||(s.dx>40&&s.dx/Math.max(1,performance.now()-s.t0)>.5));
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
