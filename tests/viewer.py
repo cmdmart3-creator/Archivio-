@@ -76,6 +76,81 @@ def check_home_photos(page):
     page.wait_for_selector('#viewer', state='hidden')
 
 
+def check_interrupted(page):
+    # Gesti interrotti, frecce dentro una finestra, letture non riuscite e testo ingrandito.
+    page.reload()
+    ready(page)
+    page.locator('#list [data-f2="file"]').first.click()
+    page.set_input_files('#fin', [text('uno.txt', 600)] + [
+        dict(name=n + '.bin', mimeType='application/x-prova', buffer=n.encode()) for n in ('due', 'tre')])
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    db = {i['name']: i['id'] for i in items(page)}
+    body = "document.querySelector('#vBody')"
+
+    def open_file(name):
+        page.locator(f'#list [data-id="{db[name]}"]').first.click()
+        page.wait_for_selector('#viewer')
+        page.evaluate("""()=>{const t=document.querySelector('#vBody').firstElementChild;
+            window.touch=(type,...pts)=>{const touches=pts.map(([x,y],n)=>new Touch({identifier:n,target:t,clientX:x,clientY:y}));
+                t.dispatchEvent(new TouchEvent(type,{bubbles:true,cancelable:true,touches,changedTouches:touches}))};
+            window.tap=(type,x,y)=>t.dispatchEvent(new PointerEvent(type,{bubbles:true,pointerId:1,isPrimary:true,clientX:x,clientY:y}))}""")
+
+    def close():
+        page.click('#vClose')
+        page.wait_for_selector('#viewer', state='hidden')
+
+    def centered():
+        page.wait_for_timeout(500)
+        assert page.locator('#viewer').is_visible()
+        assert page.evaluate(body + ".style.transform") == 'translate3d(0px, 0px, 0px)'
+
+    drag = "touch('touchstart',[200,100]);touch('touchmove',[200,150]);touch('touchmove',[200,280]);"
+    open_file('due.bin')
+    page.evaluate(drag + "touch('touchcancel')")
+    centered()
+    page.evaluate(drag + "touch('touchstart',[200,280],[90,300]);touch('touchend',[200,280]);touch('touchend')")
+    centered()
+    page.evaluate("tap('pointerdown',200,100);tap('pointermove',120,100);"
+                  "window.dispatchEvent(new Event('resize'));tap('pointerup',120,100)")
+    centered()
+
+    # Le frecce spostano il cursore nel testo, non il file sotto la finestra.
+    page.click('#vRem')
+    page.fill('#rMsg', 'Prova')
+    for key in ('ArrowLeft', 'ArrowRight'):
+        page.locator('#rMsg').press(key)
+        page.wait_for_timeout(500)
+        assert page.inner_text('#vTitle') == 'due.bin'
+    page.click('#rNo')
+    page.wait_for_selector('#rdlg', state='hidden')
+    close()
+
+    # Un errore di lettura passeggero non resta memorizzato.
+    page.evaluate("""()=>{const get=IDBObjectStore.prototype.get;
+        IDBObjectStore.prototype.get=function(){
+            if(window.unreadable&&this.name==='blobs')throw new DOMException('prova','UnknownError');
+            return get.apply(this,arguments)}}""")
+    open_file('due.bin')
+    page.evaluate('window.unreadable=true')
+    page.keyboard.press('ArrowRight')
+    page.wait_for_function("document.querySelector('#tm').textContent==='Impossibile leggere il file'")
+    page.evaluate('window.unreadable=false')
+    page.wait_for_timeout(400)
+    page.keyboard.press('ArrowRight')
+    page.wait_for_function("document.querySelector('#vTitle').textContent==='tre.bin'")
+    close()
+
+    # Chiudendo un testo ingrandito la posizione di lettura resta.
+    open_file('uno.txt')
+    page.evaluate(body + '.scrollTop=4000')
+    page.evaluate("for(let n=0;n<2;n++){tap('pointerdown',200,300);tap('pointerup',200,300)}")
+    page.wait_for_selector('#vBody.zm')
+    page.wait_for_timeout(450)
+    close()
+    open_file('uno.txt')
+    page.wait_for_function(body + '.scrollTop>3900')
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -90,6 +165,7 @@ if __name__ == '__main__':
         page.keyboard.press('Escape')
         page.wait_for_selector('#viewer', state='hidden')
         check_home_photos(page)
+        check_interrupted(page)
         assert not errors, errors
-        print('check_viewer, check_home_photos OK')
+        print('check_viewer, check_home_photos, check_interrupted OK')
         browser.close()

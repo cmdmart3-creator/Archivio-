@@ -35,7 +35,7 @@ async function pdfRender(c,tw,seq,tok){const pg=await vPdf.getPage(c._n),v1=pg.g
   try{await pg.render({canvasContext:o.getContext('2d'),viewport:vp}).promise;
     if(vSeq!==seq||hrTok!==tok||!c._near)return false;
     c.width=o.width;c.height=o.height;c.getContext('2d').drawImage(o,0,0);return true}
-  finally{o.width=o.height=0}}
+  finally{o.width=o.height=0;pg.cleanup()}}
 async function zHi(){if(!vPdf||Z.s<1.3)return;const seq=vSeq,tok=++hrTok,vr=vb.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
   for(const c of [...vb.querySelectorAll('.vdoc canvas')]){
     if(vSeq!==seq||hrTok!==tok)return;if(!c._near||c._drawing||!c.width)continue;const r=c.getBoundingClientRect();if(r.bottom<vr.top-60||r.top>vr.bottom+60){if(c._hi){try{if(await pdfRender(c,c._bw,seq,tok))c._hi=0}catch(e){return}}continue}
@@ -118,7 +118,8 @@ const tMid=e=>{const a=e.touches[0],c=e.touches[1];return{x:(a.clientX+c.clientX
 vb.addEventListener('touchstart',e=>{
   if(e.target.closest('video,audio')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
-  if(doc&&e.touches.length===2){if(TD&&TD.on)vReset();TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
+  if(TD?.on)vReset();   // un altro dito interrompe la chiusura
+  if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
   if(doc&&Z.s>1.01&&e.touches.length===1){TD=null;zBegin();const t=e.touches[0];DG={t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()};return}
   if(vb.classList.contains('pic')||vb.classList.contains('zm')||e.touches.length!==1){TD=null;return}
   const t=e.touches[0];TD={x0:t.clientX,y0:t.clientY,t0:performance.now(),top:vb.scrollTop<=0,on:false}},{passive:true});
@@ -129,7 +130,7 @@ vb.addEventListener('touchmove',e=>{
     else{const t=e.touches[0];zFit(DG.g,Z.s,DG.zx+t.clientX-DG.x0,DG.zy+t.clientY-DG.y0,true);applyZ(0)}
     return}
   if(vb.classList.contains('pic')){e.preventDefault();return}
-  if(!TD)return;if(e.touches.length!==1){TD=null;return}
+  if(!TD)return;if(e.touches.length!==1){if(TD.on)vReset();TD=null;return}
   const t=e.touches[0],dx=t.clientX-TD.x0,dy=t.clientY-TD.y0;
   if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null}else{TD=null;return}}
   e.preventDefault();const y=Math.max(0,dy);TD.dy=y;TD.dx=dx;
@@ -140,7 +141,7 @@ function tdEnd(e){
     if(d.t==='pinch'&&e.touches.length<2){zEnd(d.lm.x,d.lm.y);const t=e.touches[0];DG=t&&Z.s>=1.03?{t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()}:null}
     else if(d.t==='pan'&&!e.touches.length){zSettle(vb.clientWidth/2,vb.clientHeight/2);DG=null}
     return}
-  if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
+  if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(e.type!=='touchcancel'&&(dy>110||(dy>40&&dy/dt>.5)))dismiss();else vReset()}
 vb.addEventListener('touchend',tdEnd);vb.addEventListener('touchcancel',tdEnd);
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||vw.hidden||e.target.closest?.('audio,video')||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open],.dlg:not([hidden])')||vw.hidden||e.target.closest?.('audio,video')||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
 $('#vClose').addEventListener('click',closeViewer);
