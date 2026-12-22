@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Rigenera vendor/three-0.170.0-archivio.min.js: npm install && npm run build",
+  "scripts": {
+    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=Archivio3D --legal-comments=none --target=safari15 --outfile=../../vendor/three-0.170.0-archivio.min.js"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.170.0" }
+}

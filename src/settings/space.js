@@ -111,7 +111,7 @@ function spaceRender(r){
   let h='<div class="grp">'
     +row('Foto, file e note',size(r.content),'Compreso il cestino')
     +row('App per l’uso offline',r.app?size(r.app.bytes):'–','Versione '+VERSION)
-    +row('Librerie scaricate',lib,'PDF, testo nelle foto, formato ZIP')
+    +row('Librerie scaricate',lib,'Testo nelle foto, convertitore STEP')
     +(r.vault!==null?row('Cassaforte privata',size(r.vault),'Dati cifrati'):'')
     +row('Copia di backup pronta',r.ready?size(r.ready):'Nessuna')
     +row('Residui di backup',r.left?size(r.left):'Nessuno',r.leftFiles?r.leftFiles+(r.leftFiles===1?' file temporaneo':' file temporanei'):'')

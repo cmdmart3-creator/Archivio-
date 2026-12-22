@@ -170,6 +170,15 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 - Un motore PDF resta pronto per l’apertura successiva e si spegne quando l’app va in background. Il file si comincia a leggere quando il dito tocca la riga.
 - Finché la pagina nitida non è disegnata si vede la miniatura. Ogni PDF fino a 48 MB si legge intero, oltre a blocchi.
 
+## Modelli 3D, ZIP e testo dalla v156
+
+- I file **STL, OBJ, 3MF, GLB e STEP** (`.step`, `.stp`) si aprono nel visore: un dito ruota, due dita ingrandiscono e spostano, il doppio tocco torna alla vista iniziale. Per passare a un altro file chiudi il modello con la X. In alto si leggono i triangoli e, per STL, 3MF e STEP, le misure X × Y × Z (nell’unità del file; in millimetri per STEP). La miniatura si crea all’importazione o, per i file già salvati, alla prima apertura.
+- Oltre 100 MB per STL e GLB, 40 MB per OBJ e 30 MB per 3MF il modello non si apre, per non esaurire la memoria. Gli OBJ appaiono senza i materiali, che stanno in un file separato. I GLB con compressione Draco o texture KTX2 non sono supportati. Le risorse in rete indicate da un modello non vengono scaricate.
+- Per gli **STEP** l’app scarica un convertitore di circa 8 MB alla prima apertura, poi lo conserva e funziona anche offline; aggiungere un file non lo scarica. **Libera i residui di Archivio** lo elimina: si riscarica quando serve. Il limite è 20 MB per file. Il convertitore è occt-import-js 0.0.23 con Open CASCADE, licenza LGPL 2.1, in file separati e non modificati dentro `vendor/`.
+- Gli **ZIP** mostrano l’elenco dei file contenuti, letto dall’indice senza estrarre nulla.
+- XML, HTML, YAML, sottotitoli, G-code e i principali file di codice si leggono come testo e, se aggiunti da questa versione, si trovano con la ricerca.
+- three.js 0.170.0 è incluso in `vendor/` con licenza MIT e funziona offline. Si rigenera da `tools/vendor3d` con `npm install && npm run build`.
+
 ## Completamenti della v80
 
 - **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.

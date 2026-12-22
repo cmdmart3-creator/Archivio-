@@ -150,10 +150,12 @@ const isFView=()=>filter==='folders'||filter.startsWith('f:');
 function fNew(){const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
 function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
+// .ts resta fuori: per i browser è anche un formato video.
+const TEXT_EXT=new Set('txt md markdown csv tsv json log xml html htm css js mjs jsx tsx yaml yml toml ini conf srt vtt ics vcf sql sh py rb php java kt swift c h cpp hpp cs go rs tex mtl gcode'.split(' '));
 function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t=f.type||'';
   if(t.startsWith('image/')||['heic','heif','jpg','jpeg','png','gif','webp','avif'].includes(e))return'image';
   if(t.startsWith('audio/'))return'doc';
   if(t.startsWith('video/')||['mov','mp4','m4v','webm'].includes(e))return'video';
   if(t==='application/pdf'||e==='pdf')return'pdf';
-  if(t.startsWith('text/')||['txt','md','markdown','csv','json','log'].includes(e))return'text';
+  if(t.startsWith('text/')||TEXT_EXT.has(e))return'text';
   return'doc'}

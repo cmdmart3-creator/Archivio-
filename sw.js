@@ -1,10 +1,13 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v155';
+const C = 'archivio-v156';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
 // Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.
-const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js'];
+const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js', './vendor/three-0.170.0-archivio.min.js'];
+// Convertitore STEP, circa 8 MB: si scarica e si conserva solo al primo uso.
+const ON_DEMAND = ['./vendor/occt-import-js-0.0.23.js', './vendor/occt-import-js-0.0.23.wasm'];
+const demandUrls=new Set(ON_DEMAND.map(path=>new URL(path,self.registration.scope).href));
 const fixedUrls=new Set(FIXED.map(path=>new URL(path,self.registration.scope).href));
 // I parametri di versione non devono creare copie illimitate della stessa risorsa.
 const coreUrls=new Set(CORE.map(path=>new URL(path,self.registration.scope).href));
@@ -113,6 +116,7 @@ self.addEventListener('fetch', e => {
   if(local){
     url.search='';url.hash='';
     if(fixedUrls.has(url.href)){e.respondWith(localFirst(request,url.href,C,e));return}
+    if(demandUrls.has(url.href)){e.respondWith(localFirst(request,url.href,LIB,e));return}
     if(!coreUrls.has(url.href))return;
     if(url.href===self.registration.scope)url.pathname+='index.html';
     e.respondWith(networkFirst(request,url.href,e))
