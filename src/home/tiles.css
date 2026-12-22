@@ -1,39 +1,13 @@
-/* Riquadri (dalla v150 un solo stile, l'ex Libero): niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
-   L'unico movimento è il riflesso argento nelle cifre. Cartelle e finestre tengono il fondo pieno.
-   Vale solo per i riquadri: i colori scelti restano nel resto dell'app. */
+/* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni.
+   Le tinte dell’app valgono per promemoria, note e gli altri dettagli. */
 html:root .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
-html:root:root body.t2 :is(.dash .dcard,.dcard.rp){background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
-html:root :is(.dash .dcard,.dcard.rp):not(.sel)>.sqr{display:none!important}
+html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
+html:root .dash .dcard>.sqr{display:none!important}
 html:root .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
 html:root .dash .dcard:active .lbl{color:#fff}
-html:root .dash .dcard .num{--g1:#fff}
 html:root[data-home-layout="classic"] body.t2 .dash{gap:18px 10px;margin:14px 0}
 html:root[data-home-layout="classic"] .dash .dcard{min-height:0;padding:4px 8px;gap:8px}
 html:root[data-home-layout="classic"] .dash .d-all{padding-bottom:6px}
 html:root[data-home-layout="classic"] .dash .d-all .top2{margin:0}
 html:root[data-home-layout="classic"] .dash .d-all .num{font-size:76px}
 html:root[data-home-layout="classic"] .dash .d-cat .num{font-size:44px}
-
-/* Riflesso nei numeri: il gradiente segue i glifi del font scelto. La velocità segue Movimento dei numeri (--glow-tempo). */
-@supports ((background-clip:text) or (-webkit-background-clip:text)){
-  html:root .dcard .num{
-    --ns:card-number-scan;--ns-d:calc(var(--gd,10s) * var(--glow-tempo,1));--ns-e:ease-in-out;
-    --ns-dl:calc(var(--gdl,0s) + var(--ph,0s));
-    background-image:linear-gradient(112deg,#9b9b9e,#ddd 34%,var(--g1,#bfbfc5) 48%,#fff 54%,#b5b5b9 70%,#ddd);
-    background-size:230% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
-    animation:var(--ns) var(--ns-d) var(--ns-e) infinite alternate;
-    animation-delay:var(--ns-dl)
-  }
-  html:root .dcard .num.bump{
-    animation:bump .5s var(--ease),var(--ns) var(--ns-d) var(--ns-e) infinite alternate;
-    animation-delay:0s,var(--ns-dl)
-  }
-}
-@keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-html.rm:root .dcard .num,html:root #custom:not(.on) .dcard .num,
-html:root body.ovopen #list .dcard .num,html:root body.shopen #list .dcard .num,
-html:root .dash.picked .dcard:not(.on):not(.wide) .num,html:root .dash.offview .dcard .num,
-html.g-still:root .dcard .num{animation-play-state:paused!important}
-/* Fermo: sempre lo stesso fotogramma, anche se la Home viene rigenerata. */
-html.g-still:root .dcard .num{--ph:0s}
-@media(prefers-reduced-motion:reduce){html:root .dcard .num{animation-play-state:paused!important}}

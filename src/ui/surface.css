@@ -2,15 +2,15 @@
    Il riferimento sono la barra e il menu «…» del visore: grigio scuro denso, filo di luce sul bordo,
    pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
    Tre livelli soltanto:
-   --s-base  ciò che poggia sulla pagina (riquadri, gruppi, calendario): pieno
+   --s-base  ciò che poggia sulla pagina (riquadri, calendario; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2{--s-base:#1a1a1d;--s-float:rgba(30,30,34,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+:root body.t2{--s-base:rgba(255,255,255,.065);--s-float:rgba(42,42,47,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
  --s-blur:blur(28px) saturate(160%) brightness(.85);--s-line:rgba(255,255,255,.09);
  --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
 /* Sfocatura ai bordi su No: stesso grigio, pieno */
-html.blur-off:root body.t2{--s-float:#212125;--s-blur:none}
+html.blur-off:root body.t2{--s-float:#2b2b30;--s-blur:none}
 
 /* ---- sopra la pagina ---- */
 html:root body.t2 :is(.cb,.pill,.dock,.dockmenu,.sheet,.ss,.toast,dialog){background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur)}
@@ -22,16 +22,15 @@ html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#du
 html:root body.t2 dialog::backdrop{background:rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 #bSearch{color:rgba(255,255,255,.75);background:var(--s-float);box-shadow:var(--s-low)}
 html:root body.t2 #bAdd{background:#fff;color:#000}
-html:root body.t2 #pdfTools .dlg-b{background:#212125}
+html:root body.t2 #pdfTools .dlg-b{background:#2b2b30}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
-html:root body.t2 :is(.dcard,.group,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
-html:root body.t2 .dcard:not(.on){box-shadow:inset 0 0 0 1px var(--s-line)}
-html:root body.t2 .group{-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.group,.hero){box-shadow:var(--s-edge)}
+html:root body.t2 :is(.dcard,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
+html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
+html:root body.t2 .hero{box-shadow:var(--s-edge)}
 html:root body.t2 .ic:not(.note){background:rgba(255,255,255,.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
 

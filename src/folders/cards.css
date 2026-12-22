@@ -46,4 +46,3 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #linksDlg .dlg-b button{min-height:44px}
 #fdlg .sws{margin-top:2px}
 #vFold.on,#nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
-.cprev .rp.d-folder svg{color:var(--folder-c)}

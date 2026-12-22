@@ -13,7 +13,7 @@ STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector(
   return {vis:parseFloat(p.style.getPropertyValue('--vis')),
     lip:Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top),top:Math.round(p.getBoundingClientRect().top),
     head:Math.round(document.querySelector('.top').getBoundingClientRect().bottom),y:Math.round(scrollY)}}'''
-OPEN, SHUT = 264, 88
+OPEN, SHUT = 268, 92
 
 
 def load(page, **ui):
@@ -51,6 +51,10 @@ def check(page):
     page.wait_for_timeout(1500)
     s = page.evaluate(STATE)
     assert s['vis'] == SHUT and s['top'] == s['head'] and s['y'] == 900, s
+    # Il velo sfoca ciò che scorre sotto i numeri, senza schede, e lascia toccare l'elenco appena più in basso.
+    pane = page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),c=getComputedStyle(p),b=p.getBoundingClientRect();
+      return [c.backdropFilter.includes('blur'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
+    assert pane == [True, 'rgba(0, 0, 0, 0)', True], pane
     # Tirata giù a metà elenco: si apre senza spostare l'elenco né aprire una sezione.
     drag(page, 180)
     page.wait_for_timeout(700)
@@ -131,7 +135,7 @@ def check_variants(page):
             page.wait_for_timeout(700)
             bad = page.evaluate('''()=>{const d=document.querySelector('#list>.dash'),lip=d.querySelector('.lip').getBoundingClientRect().top;
               const out=[...d.querySelectorAll('.d-cat')].filter(c=>{const a=c.getBoundingClientRect(),n=c.querySelector('.num').getBoundingClientRect(),i=c.querySelector('.lico').getBoundingClientRect();
-                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<i.right||b.bottom>n.top+6))return true;if(scrollY>600&&c.offsetWidth>100&&Math.abs(a.right-18-n.right)>3)return true;return n.right>a.right||n.left<a.left||n.bottom>lip+3||over}).map(c=>c.className);
+                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<i.right||b.bottom>n.top+6))return true;if(scrollY>600&&c.offsetWidth>100&&Math.abs(a.right-8-n.right)>3)return true;return n.right>a.right||n.left<a.left||n.bottom>Math.min(lip,a.bottom)+3||over}).map(c=>c.className);
               return out.length||document.documentElement.scrollWidth>innerWidth?out.concat(document.documentElement.scrollWidth):0}''')
             assert not bad, (combo, y, bad)
     # Senza contenuti sotto i riquadri non c'è niente da schiacciare.
