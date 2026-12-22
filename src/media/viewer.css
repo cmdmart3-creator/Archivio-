@@ -46,6 +46,7 @@
 .vdoc{flex:none;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px);transform-origin:0 0}
 .vbody.ifr{padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px)}
 .vbody canvas{width:100%;max-width:900px;height:auto;border-radius:6px;background:#fff}
+.vdoc .pdfpre{display:block;width:100%;max-width:900px;height:auto;max-height:none;border-radius:6px;background:#fff;pointer-events:none}
 .vbody iframe{width:100%;flex:1;border:0;background:#fff}
 .vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
 /* testo semplice e Markdown: colonna di lettura con carattere proporzionale; dati e log restano a spaziatura fissa */

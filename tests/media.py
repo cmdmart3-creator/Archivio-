@@ -35,7 +35,7 @@ def check_media(page):
     page.wait_for_selector('#viewer', state='hidden')
 
     # Un caricamento lento viene annullato alla chiusura del lettore.
-    page.route('**/pdf.min.js', lambda r: r.fulfill(
+    page.route('**/vendor/pdfjs-3.11.174.min.js', lambda r: r.fulfill(
         content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
         body="""window.pdfjsLib={GlobalWorkerOptions:{},getDocument(options){
             window.pdfOptions=options;
@@ -61,7 +61,7 @@ def check_background(page):
         dict(name='attesa.pdf', mimeType='application/pdf', buffer=b'%PDF-1.5'),
     ])
     page.wait_for_function('window.reading')
-    page.route('**/pdf.min.js', lambda r: r.fulfill(
+    page.route('**/vendor/pdfjs-3.11.174.min.js', lambda r: r.fulfill(
         content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
         body="""window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({destroy:async()=>{},promise:Promise.resolve({
             numPages:1,getPage:async()=>({cleanup(){},getViewport:()=>({width:9,height:9}),
@@ -89,7 +89,7 @@ if __name__ == '__main__':
             page.goto(URL)
             ready(page)
             check_background(page)
-            page.unroute('**/pdf.min.js')
+            page.unroute('**/vendor/pdfjs-3.11.174.min.js')
             page.reload()
             ready(page)
             check_media(page)

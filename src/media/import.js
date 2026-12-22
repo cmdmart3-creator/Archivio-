@@ -55,7 +55,25 @@ function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=s
 function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
 function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'){const u=v.src;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}if(v.tagName==='CANVAS'){v.width=v.height=0}}catch(e){}}
 let pdfP=null;
-function pdfjs(){if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{const L=window.pdfjsLib;if(!L){pdfP=null;return rej(new Error('pdf'))}L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(L)};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
+function pdfjs(){
+  return pdfP??=loadScript('./vendor/pdfjs-3.11.174.min.js').then(()=>{
+    const L=window.pdfjsLib;if(!L)throw Error('pdf');
+    L.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdfjs-worker-3.11.174.min.js',location.href).href;return L
+  }).catch(e=>{pdfP=null;throw e})
+}
+/* Avviare il motore di PDF.js costa più che leggere quasi ogni documento: uno resta acceso per la prossima apertura.
+   Ogni documento usa il suo e lo chiude con sé, così la memoria torna libera. In background non se ne tengono. */
+let pdfSpare=null;
+const pdfWarm=()=>pdfjs().then(L=>{if(!pdfSpare&&L.PDFWorker&&document.visibilityState!=='hidden')pdfSpare=new L.PDFWorker()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){pdfSpare?.destroy();pdfSpare=null}else if(pdfP)setTimeout(pdfWarm,600)
+});
+function pdfStart(L,options,fast){
+  const worker=fast?pdfSpare:null;if(!worker)return L.getDocument(options);
+  pdfSpare=null;
+  const task=L.getDocument({...options,worker}),end=task.destroy.bind(task);
+  task.destroy=()=>end().finally(()=>worker.destroy());return task
+}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 // Limita la lettura, anche se il file originale supera la memoria disponibile.
 async function textPreview(blob,limit){
@@ -73,13 +91,14 @@ async function textPreview(blob,limit){
 /* PDF grandi: PDF.js chiede solo i blocchi che servono, letti dal disco. All'apertura ne tocca uno per pagina:
    per questo sono piccoli. task.loaded conta i byte letti dopo l'apertura, che il suo worker trattiene:
    oltre PDF_HOLD chi legge riapre il documento, così la memoria non cresce quanto il file. */
-const PDF_RANGE=16*1048576,PDF_HOLD=64*1048576;
+// Fino a PDF_WHOLE la lettura intera è più rapida: a blocchi PDF.js fa un'andata e ritorno per pagina già all'apertura.
+const PDF_RANGE=16*1048576,PDF_WHOLE=48*1048576,PDF_HOLD=64*1048576;
 const PDF_FIXED=new WeakMap();
-async function pdfOpen(L,blob){
-  if(blob.size<=PDF_RANGE||!L.PDFDataRangeTransport)return L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
-  if(PDF_FIXED.has(blob))return pdfRange(L,PDF_FIXED.get(blob));
+async function pdfOpen(L,blob,fast=false){
+  if(blob.size<=PDF_WHOLE||!L.PDFDataRangeTransport)return pdfStart(L,{data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false},fast);
+  if(PDF_FIXED.has(blob))return pdfRange(L,PDF_FIXED.get(blob),null,fast);
   // Con l'indice danneggiato PDF.js chiede tutto il file in una volta: prima si prova a ricostruirlo.
-  let broken;const damage=new Promise(r=>broken=r),task=pdfRange(L,blob,broken);
+  let broken;const damage=new Promise(r=>broken=r),task=pdfRange(L,blob,broken,fast);
   const resume=await Promise.race([damage,task.promise.then(()=>null,()=>null),new Promise(r=>setTimeout(r,20000))]);
   if(!resume)return task;
   try{PDF_FIXED.set(blob,await pdfRepair(blob))}
@@ -87,13 +106,13 @@ async function pdfOpen(L,blob){
   await task.destroy().catch(()=>{});
   return pdfRange(L,PDF_FIXED.get(blob))
 }
-function pdfRange(L,blob,broken){
+function pdfRange(L,blob,broken,fast){
   const range=new L.PDFDataRangeTransport(blob.size,null);let task,ready=false;
   range.requestDataRange=function load(from,to,anyway){
     if(broken&&!ready&&!anyway&&to-from>blob.size/3){broken(()=>load(from,to,true));return}
     blob.slice(from,to).arrayBuffer().then(b=>{task.loaded+=b.byteLength;range.onDataRange(from,new Uint8Array(b))}).catch(()=>task.destroy().catch(()=>{}))
   };
-  task=L.getDocument({range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false});task.loaded=0;
+  task=pdfStart(L,{range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false},fast);task.loaded=0;
   task.promise.then(()=>{task.loaded=0;ready=true},()=>{});
   return task
 }

@@ -14,6 +14,7 @@ const ctx=vm.createContext({
   enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,CAL:false,navigator:{clipboard:{}},
   URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
+  SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
   syncRemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
@@ -55,7 +56,8 @@ async function check(){
     setTimeout(){},bgPump(){},tgAuto(){}
   });
   $('#toast').style.setProperty=()=>{};
-  run(fs.readFileSync('src/media/import.js','utf8'));
+  // Soglia abbassata per provare la lettura a blocchi con file piccoli.
+  run(fs.readFileSync('src/media/import.js','utf8').replace('PDF_WHOLE=48*','PDF_WHOLE=16*'));
   await ctx.addFiles([new File(['test'],'test.txt')],'note');
   assert.equal(pending,0);
 

@@ -580,6 +580,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .vdoc{flex:none;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px);transform-origin:0 0}
 .vbody.ifr{padding:calc(var(--sat) + 70px) 10px calc(var(--sab) + 90px)}
 .vbody canvas{width:100%;max-width:900px;height:auto;border-radius:6px;background:#fff}
+.vdoc .pdfpre{display:block;width:100%;max-width:900px;height:auto;max-height:none;border-radius:6px;background:#fff;pointer-events:none}
 .vbody iframe{width:100%;flex:1;border:0;background:#fff}
 .vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
 /* testo semplice e Markdown: colonna di lettura con carattere proporzionale; dati e log restano a spaziatura fissa */
@@ -2074,9 +2075,10 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
   checkDue(true);render();restorePreparedBackup();
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
+  setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=145;
+const VERSION=146;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2655,7 +2657,25 @@ function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=s
 function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
 function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'){const u=v.src;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}if(v.tagName==='CANVAS'){v.width=v.height=0}}catch(e){}}
 let pdfP=null;
-function pdfjs(){if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=()=>{const L=window.pdfjsLib;if(!L){pdfP=null;return rej(new Error('pdf'))}L.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(L)};s.onerror=()=>{pdfP=null;rej(new Error('pdf'))};document.head.appendChild(s)});return pdfP}
+function pdfjs(){
+  return pdfP??=loadScript('./vendor/pdfjs-3.11.174.min.js').then(()=>{
+    const L=window.pdfjsLib;if(!L)throw Error('pdf');
+    L.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdfjs-worker-3.11.174.min.js',location.href).href;return L
+  }).catch(e=>{pdfP=null;throw e})
+}
+/* Avviare il motore di PDF.js costa più che leggere quasi ogni documento: uno resta acceso per la prossima apertura.
+   Ogni documento usa il suo e lo chiude con sé, così la memoria torna libera. In background non se ne tengono. */
+let pdfSpare=null;
+const pdfWarm=()=>pdfjs().then(L=>{if(!pdfSpare&&L.PDFWorker&&document.visibilityState!=='hidden')pdfSpare=new L.PDFWorker()}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){pdfSpare?.destroy();pdfSpare=null}else if(pdfP)setTimeout(pdfWarm,600)
+});
+function pdfStart(L,options,fast){
+  const worker=fast?pdfSpare:null;if(!worker)return L.getDocument(options);
+  pdfSpare=null;
+  const task=L.getDocument({...options,worker}),end=task.destroy.bind(task);
+  task.destroy=()=>end().finally(()=>worker.destroy());return task
+}
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 // Limita la lettura, anche se il file originale supera la memoria disponibile.
 async function textPreview(blob,limit){
@@ -2673,13 +2693,14 @@ async function textPreview(blob,limit){
 /* PDF grandi: PDF.js chiede solo i blocchi che servono, letti dal disco. All'apertura ne tocca uno per pagina:
    per questo sono piccoli. task.loaded conta i byte letti dopo l'apertura, che il suo worker trattiene:
    oltre PDF_HOLD chi legge riapre il documento, così la memoria non cresce quanto il file. */
-const PDF_RANGE=16*1048576,PDF_HOLD=64*1048576;
+// Fino a PDF_WHOLE la lettura intera è più rapida: a blocchi PDF.js fa un'andata e ritorno per pagina già all'apertura.
+const PDF_RANGE=16*1048576,PDF_WHOLE=48*1048576,PDF_HOLD=64*1048576;
 const PDF_FIXED=new WeakMap();
-async function pdfOpen(L,blob){
-  if(blob.size<=PDF_RANGE||!L.PDFDataRangeTransport)return L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
-  if(PDF_FIXED.has(blob))return pdfRange(L,PDF_FIXED.get(blob));
+async function pdfOpen(L,blob,fast=false){
+  if(blob.size<=PDF_WHOLE||!L.PDFDataRangeTransport)return pdfStart(L,{data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false},fast);
+  if(PDF_FIXED.has(blob))return pdfRange(L,PDF_FIXED.get(blob),null,fast);
   // Con l'indice danneggiato PDF.js chiede tutto il file in una volta: prima si prova a ricostruirlo.
-  let broken;const damage=new Promise(r=>broken=r),task=pdfRange(L,blob,broken);
+  let broken;const damage=new Promise(r=>broken=r),task=pdfRange(L,blob,broken,fast);
   const resume=await Promise.race([damage,task.promise.then(()=>null,()=>null),new Promise(r=>setTimeout(r,20000))]);
   if(!resume)return task;
   try{PDF_FIXED.set(blob,await pdfRepair(blob))}
@@ -2687,13 +2708,13 @@ async function pdfOpen(L,blob){
   await task.destroy().catch(()=>{});
   return pdfRange(L,PDF_FIXED.get(blob))
 }
-function pdfRange(L,blob,broken){
+function pdfRange(L,blob,broken,fast){
   const range=new L.PDFDataRangeTransport(blob.size,null);let task,ready=false;
   range.requestDataRange=function load(from,to,anyway){
     if(broken&&!ready&&!anyway&&to-from>blob.size/3){broken(()=>load(from,to,true));return}
     blob.slice(from,to).arrayBuffer().then(b=>{task.loaded+=b.byteLength;range.onDataRange(from,new Uint8Array(b))}).catch(()=>task.destroy().catch(()=>{}))
   };
-  task=L.getDocument({range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false});task.loaded=0;
+  task=pdfStart(L,{range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false},fast);task.loaded=0;
   task.promise.then(()=>{task.loaded=0;ready=true},()=>{});
   return task
 }
@@ -2887,6 +2908,36 @@ function pdfScale(v){
   const w=Math.min(900,(vb.clientWidth||innerWidth)-20)*(window.devicePixelRatio||1);
   return Math.min(w/v.width,4096/Math.max(v.width,v.height),Math.sqrt(4e6/(v.width*v.height)))
 }
+function preOpen(e,it){
+  if(it.kind==='pdf'){
+    e.docP=(async()=>{
+      const L=await withTimeout(pdfjs(),15000),blob=await e.blobP;
+      if(e.dead||!blob)throw Error('chiuso');
+      const task=await pdfOpen(L,blob,true);
+      if(e.dead){task.destroy().catch(()=>{});throw Error('chiuso')}
+      e.task=task;return e.doc=await withTimeout(task.promise,25000)
+    })();
+    e.docP.catch(()=>{})
+  }else if(it.kind==='image')e.blobP.then(blob=>{
+    if(e.dead||e.taken||!blob||blob.size>PRE_MAX)return;
+    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;im.decode().catch(()=>{})
+  })
+}
+/* Il file si comincia a leggere quando il dito tocca, non quando si alza. Se era uno scorrimento si lascia perdere. */
+let preTouch=null;
+function preDrop(){
+  const e=preTouch;preTouch=null;if(!e)return;
+  clearTimeout(e.t1);clearTimeout(e.t2);
+  if(!e.taken&&VPRE.get(e.id)===e){VPRE.delete(e.id);preFree(e)}
+}
+document.addEventListener('pointerdown',ev=>{
+  const id=ev.isPrimary!==false&&vw.hidden&&!SEL.on&&ev.target.closest?.('[data-id]')?.dataset.id,it=id&&items.get(id);
+  if(!it||it.kind==='note'||VPRE.has(id))return;
+  preDrop();const e=preTouch=preWarm(id);
+  e.t1=setTimeout(()=>{if(preTouch===e&&!e.taken&&!e.dead)preOpen(e,it)},45);
+  e.t2=setTimeout(()=>{if(preTouch===e)preDrop()},1500)
+},{passive:true,capture:true});
+document.addEventListener('pointercancel',preDrop,{passive:true,capture:true});
 async function prefetch(seq){
   for(const id of vNear(vId)){
     if(seq!==vSeq||vw.hidden||VPRE.has(id))continue;
@@ -2961,8 +3012,13 @@ async function loadViewer(id,order=vList){
   else if(String(it.type||blob.type).startsWith('audio/')){
     vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
   }
-  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
-  else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq,pre)}
+  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
+  else if(it.kind==='pdf'){
+    vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
+    // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
+    if(thumbs.has(id)&&!pre?.page&&!(rpGet(id)?.p>1)){const im=new Image();im.alt='';im.draggable=false;im.className='pdfpre';im.src=thumbs.get(id);d.append(im)}
+    showPdf(blob,d,vSeq,pre)
+  }
   else if(it.kind==='text'){
     vb.classList.add('doc');
     const seq=vSeq,d=document.createElement('div'),pre2=document.createElement('pre');d.className='vdoc';
@@ -2993,15 +3049,15 @@ async function showPdf(blob,b,seq,pre){
   try{
     let doc=null;
     if(pre?.docP){
-      pdfLoading=pre.task||null;
+      pdfLoading={destroy:async()=>{pre.dead=true;await pre.task?.destroy()}};
       doc=await withTimeout(pre.docP,25000).catch(()=>null);
-      if(vSeq!==seq){if(doc&&!pre.task)doc.destroy().catch(()=>{});return}
+      if(vSeq!==seq){(pre.task||doc)?.destroy().catch(()=>{});return}
       if(!doc&&pre.task)pre.task.destroy().catch(()=>{});
     }
     if(!doc){
       const L=await withTimeout(pdfjs(),15000);
       if(vSeq!==seq)return;
-      const task=await pdfOpen(L,blob);
+      const task=await pdfOpen(L,blob,true);
       if(vSeq!==seq){task.destroy().catch(()=>{});return}
       pdfLoading=task;
       doc=await withTimeout(task.promise,25000);
@@ -3031,7 +3087,9 @@ async function showPdf(blob,b,seq,pre){
       painting=true;
       try{
         while(pending.size&&seq===vSeq&&doc===vPdf){
-          const c=pending.values().next().value;pending.delete(c);
+          // Prima la pagina che si sta guardando, poi quelle appena fuori dallo schermo.
+          const mid=vb.scrollTop+vb.clientHeight/2,far=c=>Math.max(c.offsetTop-mid,mid-c.offsetTop-c.offsetHeight,0);
+          const c=[...pending].reduce((a,b)=>far(b)<far(a)?b:a);pending.delete(c);
           const pg=await doc.getPage(c._n);
           if(seq!==vSeq||doc!==vPdf)return;
           if(!c._near)continue;
@@ -3059,7 +3117,7 @@ async function showPdf(blob,b,seq,pre){
         else{pending.delete(c);if(!c._drawing)release(c)}
       }
       if(pending.size)paint();
-    },{root:vb,rootMargin:'500px 0px'});
+    },{root:vb,rootMargin:'900px 0px'});
     const frag=document.createDocumentFragment(),ratio=first?first.width+' / '+first.height:ready.canvas.style.aspectRatio;
     for(let n=1;n<=doc.numPages;n++){
       // La pagina già disegnata in anticipo entra subito, senza attendere PDF.js.
@@ -3069,7 +3127,10 @@ async function showPdf(blob,b,seq,pre){
       c.setAttribute('aria-label','Pagina '+n+' di '+doc.numPages);
       frag.append(c);pdfObserver.observe(c);
     }
+    const quick=b.querySelector('.pdfpre');
+    if(quick){frag.firstChild.style.background='#fff url("'+quick.src+'") 0 0/100% 100%';quick.remove()}
     b.append(frag);
+    setTimeout(pdfWarm,900);
     if(pos&&pos.p&&pos.p<=doc.numPages&&(pos.p>1||pos.f>0)){
       if(vw.hidden)await new Promise(r=>setTimeout(r,0));
       if(vSeq!==seq)return;

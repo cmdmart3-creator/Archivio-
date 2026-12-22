@@ -52,5 +52,12 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   // Né rete né cache: errore di rete, mai una pagina sbagliata.
   entries.clear();next=async()=>{throw new TypeError('offline')};
   r=await run();assert.equal(r.response.type,'error');
+  // Librerie con versione nel nome: dalla copia locale senza toccare la rete, che serve solo la prima volta.
+  entries.clear();let calls=0;const fixed=scope+'vendor/pdfjs-3.11.174.min.js';
+  const local=async()=>{const waits=[],r=await sw.localFirst(new Request(fixed),fixed,'x',{waitUntil:p=>waits.push(p)});await Promise.all(waits);return r};
+  next=async()=>{calls++;return new Response('errore',{status:503})};
+  assert.equal((await local()).status,503);assert.equal(entries.size,0);
+  next=async()=>{calls++;return new Response('libreria')};
+  assert.equal(await (await local()).text(),'libreria');assert.equal(await (await local()).text(),'libreria');assert.equal(calls,2);
   console.log('check_sw_network OK');
 })().catch(e=>{console.error(e);process.exit(1)});

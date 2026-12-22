@@ -1,17 +1,35 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v145';
+const C = 'archivio-v146';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
-const CORE = ['./vendor/jszip.min.js', './vendor/pdf-lib-1.17.1.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
+const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
+// Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.
+const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js'];
+const fixedUrls=new Set(FIXED.map(path=>new URL(path,self.registration.scope).href));
 // I parametri di versione non devono creare copie illimitate della stessa risorsa.
 const coreUrls=new Set(CORE.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install', e => {
   // se una parte essenziale non si scarica, l'installazione fallisce e resta la versione precedente
-  e.waitUntil(caches.open(C).then(c => Promise.all(CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(C).then(c => Promise.all([...[...fixedUrls].map(async u => {
+    const r = await caches.match(u) || await fetch(u, { cache: 'no-store' });if (!r.ok) throw new Error(u);await c.put(u, r);
+  }), ...CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && /^archivio-v[0-9]+$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && /^archivio-v[0-9]+$/.test(k)).map(k => caches.delete(k)))).then(dropOld).catch(() => {}).then(() => self.clients.claim()));
 });
+// PDF.js arrivava da cdnjs: ora è dentro l'app.
+async function dropOld(){
+  if(!await caches.has(LIB))return;
+  const cache=await caches.open(LIB);
+  for(const r of await cache.keys())if(new URL(r.url).hostname==='cdnjs.cloudflare.com')await cache.delete(r)
+}
+async function localFirst(request,key,name,event){
+  const hit=await caches.open(name).then(c=>c.match(key)).catch(()=>null);
+  if(hit)return hit;
+  const response=await fetch(request);
+  if(response.ok&&response.status!==206){const copy=response.clone();event.waitUntil(caches.open(name).then(c=>c.put(key,copy)).catch(()=>{}))}
+  return response
+}
 // Se la cache è piena, restituisci comunque la risposta della rete.
 // Una pagina di errore del server non sostituisce la copia locale.
 // Se la rete è lenta o non risponde, dopo NET_WAIT usa la copia locale; la rete aggiorna la cache in seguito.
@@ -94,10 +112,12 @@ self.addEventListener('fetch', e => {
   const url=new URL(request.url),local=url.origin===location.origin;
   if(local){
     url.search='';url.hash='';
+    if(fixedUrls.has(url.href)){e.respondWith(localFirst(request,url.href,C,e));return}
     if(!coreUrls.has(url.href))return;
     if(url.href===self.registration.scope)url.pathname+='index.html';
     e.respondWith(networkFirst(request,url.href,e))
-  }else if(url.hostname==='cdnjs.cloudflare.com'||url.hostname==='cdn.jsdelivr.net'){
-    e.respondWith(networkFirst(request,request,e))
+  }else if(url.hostname==='cdn.jsdelivr.net'){
+    // Anche qui ogni indirizzo contiene la versione esatta.
+    e.respondWith(localFirst(request,request,LIB,e))
   }
 });

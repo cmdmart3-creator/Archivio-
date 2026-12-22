@@ -73,6 +73,36 @@ function pdfScale(v){
   const w=Math.min(900,(vb.clientWidth||innerWidth)-20)*(window.devicePixelRatio||1);
   return Math.min(w/v.width,4096/Math.max(v.width,v.height),Math.sqrt(4e6/(v.width*v.height)))
 }
+function preOpen(e,it){
+  if(it.kind==='pdf'){
+    e.docP=(async()=>{
+      const L=await withTimeout(pdfjs(),15000),blob=await e.blobP;
+      if(e.dead||!blob)throw Error('chiuso');
+      const task=await pdfOpen(L,blob,true);
+      if(e.dead){task.destroy().catch(()=>{});throw Error('chiuso')}
+      e.task=task;return e.doc=await withTimeout(task.promise,25000)
+    })();
+    e.docP.catch(()=>{})
+  }else if(it.kind==='image')e.blobP.then(blob=>{
+    if(e.dead||e.taken||!blob||blob.size>PRE_MAX)return;
+    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;im.decode().catch(()=>{})
+  })
+}
+/* Il file si comincia a leggere quando il dito tocca, non quando si alza. Se era uno scorrimento si lascia perdere. */
+let preTouch=null;
+function preDrop(){
+  const e=preTouch;preTouch=null;if(!e)return;
+  clearTimeout(e.t1);clearTimeout(e.t2);
+  if(!e.taken&&VPRE.get(e.id)===e){VPRE.delete(e.id);preFree(e)}
+}
+document.addEventListener('pointerdown',ev=>{
+  const id=ev.isPrimary!==false&&vw.hidden&&!SEL.on&&ev.target.closest?.('[data-id]')?.dataset.id,it=id&&items.get(id);
+  if(!it||it.kind==='note'||VPRE.has(id))return;
+  preDrop();const e=preTouch=preWarm(id);
+  e.t1=setTimeout(()=>{if(preTouch===e&&!e.taken&&!e.dead)preOpen(e,it)},45);
+  e.t2=setTimeout(()=>{if(preTouch===e)preDrop()},1500)
+},{passive:true,capture:true});
+document.addEventListener('pointercancel',preDrop,{passive:true,capture:true});
 async function prefetch(seq){
   for(const id of vNear(vId)){
     if(seq!==vSeq||vw.hidden||VPRE.has(id))continue;
@@ -147,8 +177,13 @@ async function loadViewer(id,order=vList){
   else if(String(it.type||blob.type).startsWith('audio/')){
     vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
   }
-  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.src=vURL;vb.append(v)}
-  else if(it.kind==='pdf'){vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);showPdf(blob,d,vSeq,pre)}
+  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
+  else if(it.kind==='pdf'){
+    vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
+    // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
+    if(thumbs.has(id)&&!pre?.page&&!(rpGet(id)?.p>1)){const im=new Image();im.alt='';im.draggable=false;im.className='pdfpre';im.src=thumbs.get(id);d.append(im)}
+    showPdf(blob,d,vSeq,pre)
+  }
   else if(it.kind==='text'){
     vb.classList.add('doc');
     const seq=vSeq,d=document.createElement('div'),pre2=document.createElement('pre');d.className='vdoc';
@@ -179,15 +214,15 @@ async function showPdf(blob,b,seq,pre){
   try{
     let doc=null;
     if(pre?.docP){
-      pdfLoading=pre.task||null;
+      pdfLoading={destroy:async()=>{pre.dead=true;await pre.task?.destroy()}};
       doc=await withTimeout(pre.docP,25000).catch(()=>null);
-      if(vSeq!==seq){if(doc&&!pre.task)doc.destroy().catch(()=>{});return}
+      if(vSeq!==seq){(pre.task||doc)?.destroy().catch(()=>{});return}
       if(!doc&&pre.task)pre.task.destroy().catch(()=>{});
     }
     if(!doc){
       const L=await withTimeout(pdfjs(),15000);
       if(vSeq!==seq)return;
-      const task=await pdfOpen(L,blob);
+      const task=await pdfOpen(L,blob,true);
       if(vSeq!==seq){task.destroy().catch(()=>{});return}
       pdfLoading=task;
       doc=await withTimeout(task.promise,25000);
@@ -217,7 +252,9 @@ async function showPdf(blob,b,seq,pre){
       painting=true;
       try{
         while(pending.size&&seq===vSeq&&doc===vPdf){
-          const c=pending.values().next().value;pending.delete(c);
+          // Prima la pagina che si sta guardando, poi quelle appena fuori dallo schermo.
+          const mid=vb.scrollTop+vb.clientHeight/2,far=c=>Math.max(c.offsetTop-mid,mid-c.offsetTop-c.offsetHeight,0);
+          const c=[...pending].reduce((a,b)=>far(b)<far(a)?b:a);pending.delete(c);
           const pg=await doc.getPage(c._n);
           if(seq!==vSeq||doc!==vPdf)return;
           if(!c._near)continue;
@@ -245,7 +282,7 @@ async function showPdf(blob,b,seq,pre){
         else{pending.delete(c);if(!c._drawing)release(c)}
       }
       if(pending.size)paint();
-    },{root:vb,rootMargin:'500px 0px'});
+    },{root:vb,rootMargin:'900px 0px'});
     const frag=document.createDocumentFragment(),ratio=first?first.width+' / '+first.height:ready.canvas.style.aspectRatio;
     for(let n=1;n<=doc.numPages;n++){
       // La pagina già disegnata in anticipo entra subito, senza attendere PDF.js.
@@ -255,7 +292,10 @@ async function showPdf(blob,b,seq,pre){
       c.setAttribute('aria-label','Pagina '+n+' di '+doc.numPages);
       frag.append(c);pdfObserver.observe(c);
     }
+    const quick=b.querySelector('.pdfpre');
+    if(quick){frag.firstChild.style.background='#fff url("'+quick.src+'") 0 0/100% 100%';quick.remove()}
     b.append(frag);
+    setTimeout(pdfWarm,900);
     if(pos&&pos.p&&pos.p<=doc.numPages&&(pos.p>1||pos.f>0)){
       if(vw.hidden)await new Promise(r=>setTimeout(r,0));
       if(vSeq!==seq)return;
