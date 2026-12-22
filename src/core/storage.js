@@ -1,5 +1,7 @@
 /* ---------- archivio sul dispositivo (IndexedDB) ---------- */
 let db;
+// Elementi caricati in memoria. La connessione può chiudersi in seguito: tx() la riapre da sola.
+let BOOTED=false;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('archivio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function hookDB(d){d.onclose=()=>{if(db===d)db=null};d.onversionchange=()=>{d.close();if(db===d)db=null};return d}
 let DBP=null;

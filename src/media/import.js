@@ -42,16 +42,19 @@ function pastedData(e){
 }
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 document.addEventListener('paste',e=>{
-  if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!db||busy())return;
+  if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!BOOTED||busy())return;
   const mode=addMode();if(mode==='folder'||mode==='note')return;
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });
 $('#fin').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';if(files.length)(filter==='file'?savePastedFiles:addFiles)(files)});
-document.addEventListener('dragover',e=>e.preventDefault());
-document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+// Il testo trascinato in un campo segue il comportamento normale del browser.
+const dragText=e=>editable(e.target)&&!e.dataTransfer?.types.includes('Files');
+document.addEventListener('dragover',e=>{if(!dragText(e))e.preventDefault()});
+document.addEventListener('drop',e=>{if(dragText(e))return;e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 async function decode(blob){try{return await createImageBitmap(blob)}catch(e){}return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=e=>{URL.revokeObjectURL(u);rej(e)};im.src=u})}
-function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('canvas')),'image/jpeg',.78))}
+// Il JPEG non ha trasparenza: senza fondo un disegno nero su PNG trasparente diventerebbe tutto nero.
+function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#98989d';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('canvas')),'image/jpeg',.78))}
 function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
 function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'){const u=v.src;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}if(v.tagName==='CANVAS'){v.width=v.height=0}}catch(e){}}
 let pdfP=null;
@@ -77,7 +80,15 @@ function pdfStart(L,options,fast){
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 // Limita la lettura, anche se il file originale supera la memoria disponibile.
 async function textPreview(blob,limit){
-  const dec=new TextDecoder(),step=65536;
+  const [a,b]=new Uint8Array(await blob.slice(0,2).arrayBuffer());
+  const wide=a===255&&b===254?'utf-16le':a===254&&b===255?'utf-16be':'';
+  const out=await textRead(blob,limit,wide||'utf-8');
+  // I CSV di Excel in italiano sono spesso in Windows-1252: le lettere accentate risulterebbero illeggibili.
+  const bad=(out.text.match(/\uFFFD/g)||[]).length;
+  return !wide&&bad&&bad>(out.text.match(/[^\x00-\x7F\uFFFD]/g)||[]).length?textRead(blob,limit,'windows-1252'):out
+}
+async function textRead(blob,limit,charset){
+  const dec=new TextDecoder(charset),step=65536;
   let str='',pos=0;
   while(pos<blob.size&&str.length<=limit){
     const end=Math.min(pos+step,blob.size);
@@ -135,10 +146,10 @@ async function pdfInfo(blob){
         text+=(tc.items.map(o=>o.str).join(' ')+' ').replace(/\s+/g,' ');
         pg.cleanup();
         if(text.length>60000){partial=true;break}
-        if(task.loaded===undefined||n===doc.numPages)continue;
-        // Un PDF grande si indicizza fin dove il tempo lo permette, invece di riprovare da capo ogni volta.
+        if(n===doc.numPages)continue;
+        // Un PDF lento si indicizza fin dove il tempo lo permette, invece di riprovare da capo ogni volta.
         if(Date.now()-start>15000){partial=true;break}
-        if(task.loaded>PDF_HOLD){
+        if(task.loaded!==undefined&&task.loaded>PDF_HOLD){
           await task.destroy();if(ended)break;
           task=await pdfOpen(L,blob);if(ended){task.destroy().catch(()=>{});break}
           doc=await task.promise
@@ -176,7 +187,7 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
+  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
     toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
@@ -213,7 +224,8 @@ async function addFiles(list,nid,into){
     PEND.splice(PEND.indexOf(pe),1);
     const el=document.querySelector('[data-pid="'+pe.id+'"]');
     if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);const now=t.content.firstElementChild;el.replaceWith(now);born(now);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
-    else render();
+    // Con molti file un ridisegno al secondo basta: alla fine l'elenco si aggiorna comunque.
+    else if(Date.now()-drawn>1000){render();drawn=Date.now()}
     tprog(n/arr.length);
   }}finally{
     for(const pe of pend){let k=PEND.indexOf(pe);if(k>=0)PEND.splice(k,1);k=NP.indexOf(pe);if(k>=0)NP.splice(k,1)}

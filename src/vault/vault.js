@@ -25,7 +25,8 @@ function resetTimer(){
   if(dlg.open)timer=setTimeout(lock,120000)
 }
 el('vaultClose').onclick=lock;
-dlg.oncancel=e=>{e.preventDefault();lock()};
+// Anche annullare la scelta di un file emette «cancel», che risale fin qui: non deve bloccare la Cassaforte.
+dlg.oncancel=e=>{if(e.target!==dlg)return;e.preventDefault();lock()};
 dlg.addEventListener('keydown',e=>{e.stopPropagation();resetTimer()});
 for(const event of ['pointerdown','input','scroll'])dlg.addEventListener(event,resetTimer,true);
 window.addEventListener('pagehide',lock);

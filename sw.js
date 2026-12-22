@@ -1,7 +1,8 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v166';
+const C = 'archivio-v167';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
+// './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
 // Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.
 const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js', './vendor/three-0.170.0-archivio.min.js'];
@@ -15,7 +16,7 @@ self.addEventListener('install', e => {
   // se una parte essenziale non si scarica, l'installazione fallisce e resta la versione precedente
   e.waitUntil(caches.open(C).then(c => Promise.all([...[...fixedUrls].map(async u => {
     const r = await caches.match(u) || await fetch(u, { cache: 'no-store' });if (!r.ok) throw new Error(u);await c.put(u, r);
-  }), ...CORE.map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))])).then(() => self.skipWaiting()));
+  }), ...CORE.filter(u => u !== './').map(u => fetch(u, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(u); return c.put(u, r); }))])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && /^archivio-v[0-9]+$/.test(k)).map(k => caches.delete(k)))).then(dropOld).catch(() => {}).then(() => self.clients.claim()));
@@ -38,9 +39,8 @@ async function localFirst(request,key,name,event){
 // Se la rete è lenta o non risponde, dopo NET_WAIT usa la copia locale; la rete aggiorna la cache in seguito.
 const NET_WAIT=4000;
 async function networkFirst(request,key,event){
-  const local=typeof key==="string";
-  const cache=await caches.open(local?C:LIB).catch(()=>null);
-  const network=fetch(request,local?{cache:'no-store'}:{}).then(response=>{
+  const cache=await caches.open(C).catch(()=>null);
+  const network=fetch(request,{cache:'no-store'}).then(response=>{
     if(cache&&response.ok&&response.status!==206){
       const copy=response.clone();
       event.waitUntil(cache.put(key,copy).catch(()=>{}))
@@ -52,7 +52,7 @@ async function networkFirst(request,key,event){
     const hit=cache&&await cache.match(key);
     if(hit)return hit;
     // Un asset assente non deve essere interpretato come una pagina HTML valida.
-    if(local&&request.mode==='navigate'&&cache)return await cache.match('./index.html')||null;
+    if(request.mode==='navigate'&&cache)return await cache.match('./index.html')||null;
     return null
   };
   let timer;
@@ -119,7 +119,9 @@ self.addEventListener('fetch', e => {
     if(demandUrls.has(url.href)){e.respondWith(localFirst(request,url.href,LIB,e));return}
     if(!coreUrls.has(url.href))return;
     if(url.href===self.registration.scope)url.pathname+='index.html';
-    e.respondWith(networkFirst(request,url.href,e))
+    // Font, icone e JSZip si riscaricano a ogni versione dell'app: nel frattempo basta la copia locale.
+    if(/\.(woff2|png|js)$/.test(url.pathname))e.respondWith(localFirst(request,url.href,C,e));
+    else e.respondWith(networkFirst(request,url.href,e))
   }else if(url.hostname==='cdn.jsdelivr.net'){
     // Anche qui ogni indirizzo contiene la versione esatta.
     e.respondWith(localFirst(request,request,LIB,e))

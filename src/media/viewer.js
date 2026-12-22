@@ -117,7 +117,10 @@ async function prefetch(seq){
       // PDF.js solo se già scaricato: il precaricamento non consuma rete.
       else if(it.kind==='pdf'&&pdfP&&blob.size<=PRE_MAX){
         const L=await pdfP;if(e.dead||e.taken)continue;
-        e.task=await pdfOpen(L,blob);if(e.dead){e.task.destroy().catch(()=>{});continue}
+        const task=await pdfOpen(L,blob);
+        // Il visore può averne già aperto uno suo: questo non lo chiuderebbe più nessuno.
+        if(e.dead||e.taken){task.promise.catch(()=>{});task.destroy().catch(()=>{});continue}
+        e.task=task;
         e.docP=withTimeout(e.task.promise,25000).then(d=>e.doc=d);
         const doc=await e.docP;if(e.dead||e.taken)continue;
         const n=Math.min(doc.numPages,Math.max(1,rpGet(id)?.p||1)),pg=await doc.getPage(n);
@@ -166,7 +169,7 @@ async function loadViewer(id,order=vList){
   stash(id,order);
   vList=order;
   vb.querySelectorAll('video,audio').forEach(v=>v.pause());if(vURL)URL.revokeObjectURL(vURL);vURL=null;
-  rememberOpen(it);vId=id;vBlob=blob;vText=null;vLastY=vAcc=0;vw.dispatchEvent(new Event('viewerfile'));vSeq++;prePrune();
+  rememberOpen(it);vId=id;vBlob=blob;vText=null;vLastY=vAcc=vWide=0;vAt=null;vw.dispatchEvent(new Event('viewerfile'));vSeq++;prePrune();
   if(pre?.url){vURL=pre.url}
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
@@ -317,6 +320,8 @@ function pdfFree(){
 }
 /* Lettura immersiva: scorrendo verso il basso le barre si nascondono, verso l'alto tornano. */
 let vLastY=0,vAcc=0,vRaf=0,vPageT=0;
+// Punto di lettura e larghezza a cui vale: servono quando si ruota il dispositivo.
+let vAt=null,vWide=0;
 function vPage(text,ms){
   const el=$('#vPage');clearTimeout(vPageT);
   if(!text){el.classList.remove('on');return}
@@ -326,7 +331,9 @@ function vScroll(){
   vRaf=0;
   if(vw.hidden||vw._ct||!vb.classList.contains('doc')||vb.classList.contains('zm'))return;
   const st=vb.scrollTop,dy=st-vLastY;vLastY=st;
-  if(vPdf){const p=pdfPos();if(p)vPage(p.p+' / '+p.n)}
+  if(vPdf){const p=pdfPos();if(p){vAt=p;vPage(p.p+' / '+p.n)}}
+  else vAt={f:st/Math.max(1,vb.scrollHeight-vb.clientHeight)};
+  vWide=vb.clientWidth;
   if(Date.now()<vQuietUntil||TD?.on)return;
   const end=st+vb.clientHeight>=vb.scrollHeight-4;
   if(dy>0){
@@ -384,4 +391,13 @@ function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
 const vDrag=()=>TD?.on||G?.t==='swipe'||G?.t==='down';
-window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}});
+window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}else vTurn()});
+// Cambiata la larghezza le pagine hanno un'altra altezza: si torna dove si leggeva e si ridisegnano quelle in vista.
+function vTurn(){
+  if(!vb.classList.contains('doc')||vb.clientWidth===vWide)return;
+  const at=vAt;vWide=vb.clientWidth;
+  if(!vPdf){if(at){vQuiet();vb.scrollTop=at.f*(vb.scrollHeight-vb.clientHeight)}return}
+  const pages=vDoc().children,c=at&&pages[at.p-1];
+  if(c){vQuiet();vb.scrollTop=c.offsetTop+at.f*c.offsetHeight-vb.clientHeight*.3}
+  for(const k of pages)if(k._near&&!k._drawing&&k.width){k.width=k.height=0;k._hi=0;pdfObserver?.unobserve(k);pdfObserver?.observe(k)}
+}

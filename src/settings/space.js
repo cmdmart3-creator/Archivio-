@@ -8,6 +8,8 @@ const spaceOwnCache=n=>/^archivio[-.]/.test(n);
 const spaceAppCache=n=>Number(/^archivio-v(\d+)$/.exec(n)?.[1])>=VERSION;
 function spacePending(){
   // Una copia di backup ancora valida resta: l'utente potrebbe doverla salvare.
+  // Quella in uso conta anche se il suo segno non è stato salvato, per esempio con le preferenze piene.
+  if(BK?.cachePath&&!bkExpired(BK))return {path:BK.cachePath,diskToken:BK.diskToken};
   try{const b=JSON.parse(LS.get(BK_KEY)||'null');return b&&b.expires>Date.now()?b:null}catch(e){return null}
 }
 async function spaceCache(name,skip){

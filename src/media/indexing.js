@@ -40,8 +40,10 @@ function ocrWords(d){
   for(const b of d.blocks||[])for(const pa of b.paragraphs||[])for(const l of pa.lines||[]){const w=(l.words||[]).filter(x=>x.confidence>=60&&/[\p{L}\p{N}]{2,}/u.test(x.text)).map(x=>x.text);if(w.length)out.push(w.join(' '))}
   const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
 }
-const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!!db;
+const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!IMPORTING&&BOOTED;
 let BG=false,BGNEXT=false;
+// PDF con password: inutile riaprirli a ogni passaggio.
+const PDF_LOCKED=new Set();
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
   let updated;
@@ -64,7 +66,7 @@ async function updateIndex(it,fields){
 window.addEventListener('online',()=>setTimeout(bgPump,500));
 async function bgPump(){
   // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
-  if(BG){BGNEXT=true;return}if(!db)return;BG=true;
+  if(BG){BGNEXT=true;return}if(!BOOTED)return;BG=true;
   try{
     // 1. dati di scatto delle foto già presenti (veloce)
     let moved=false;
@@ -79,12 +81,13 @@ async function bgPump(){
     // Un solo tentativo per documento a ogni passaggio. Include i PDF delle versioni precedenti.
     for(const it of items.values()){
       if(!idle())break;
-      if(it.kind!=='pdf'||it.trashedAt||it.pdfIndex==='done'||it.pdfIndex==='partial')continue;
+      if(it.kind!=='pdf'||it.trashedAt||it.pdfIndex==='done'||it.pdfIndex==='partial'||PDF_LOCKED.has(it.id))continue;
       try{
         const blob=await get('blobs',it.id);if(!blob)continue;
-        const p=await pdfInfo(blob);dropVis(p.canvas);
+        const p=await pdfInfo(blob);
+        if(thumbs.has(it.id))dropVis(p.canvas);else await keepThumb(it.id,p.canvas);
         await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
-      }catch(e){if(!navigator.onLine||!pdfP)break}
+      }catch(e){if(e?.name==='PasswordException')PDF_LOCKED.add(it.id);if(!pdfP)break}
     }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
     if(ocrOn()){
@@ -93,7 +96,9 @@ async function bgPump(){
         for(const it of items.values()){
           if(!idle()||!ocrOn())break;
           if(it.kind!=='image'||it.trashedAt||(it.ocr&&it.ocr!==-1))continue;
-          if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib();OCR.w=await withTimeout(T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}}),120000)}
+          if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib(),worker=T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}});
+            // Un motore pronto dopo il limite va chiuso, o resterebbe acceso.
+            try{OCR.w=await withTimeout(worker,120000)}catch(e){worker.then(w=>w.terminate()).catch(()=>{});throw e}}
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');

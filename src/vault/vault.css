@@ -1,5 +1,4 @@
-#vaultDlg{width:min(94vw,440px);max-height:85dvh;margin:auto;padding:20px;border:1px solid #ffffff14;border-radius:28px;background:#151517;color:#fff;overscroll-behavior:contain}
-#vaultDlg::backdrop{background:#000b;backdrop-filter:blur(8px)}
+#vaultDlg{width:min(94vw,440px);max-height:85dvh;margin:auto;padding:20px;color:#fff;overscroll-behavior:contain}
 #vaultDlg header,#vaultDlg .vline{display:flex;align-items:center;gap:8px}
 #vaultDlg h2{flex:1;font-size:21px;margin:0}
 #vaultDlg p{color:#bbb;font-size:14px;line-height:1.45;margin:12px 0}

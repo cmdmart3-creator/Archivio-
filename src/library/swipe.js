@@ -16,9 +16,8 @@ async function toggleArchive(ids,to){
   const before=new Map();
   try{
     const changed=await changeItems(ids,it=>{
-      const v=to===undefined?!it.archived:to;
-      if(!!it.archived===v)return false;
-      before.set(it.id,!!it.archived);it.archived=v;return true
+      if(!!it.archived===to)return false;
+      before.set(it.id,!!it.archived);it.archived=to;return true
     });
     render();if(!changed.length)return;
     const n=changed.length,arc=changed[0].archived;

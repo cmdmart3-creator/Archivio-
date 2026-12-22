@@ -66,7 +66,7 @@ const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.o
 const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
 Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
-  backupAge:()=>null,BK:false,filter:'all',isFView:()=>false,
+  backupAge:()=>null,BK:false,filter:'all',
   performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
   ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,folderOf:()=>null,linked:()=>false});
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);

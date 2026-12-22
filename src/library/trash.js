@@ -62,7 +62,7 @@ async function removeItems(ids){
 async function restoreItems(ids,quiet){
   let back;
   try{back=await changeTrash(ids,false)}
-  catch(e){toast('Ripristino non riuscito');return}
+  catch(e){render();toast('Ripristino non riuscito');return}
   if(!back.length){render();return}
   showBack(back);
   if(!quiet)toast(back.length>1?back.length+' elementi ripristinati':'Ripristinato',()=>removeItems(back.map(i=>i.id)));

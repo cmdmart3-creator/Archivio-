@@ -59,7 +59,7 @@ const fAuto=()=>setTimeout(()=>{try{tgAuto()}catch(e){}},4000);
 function fDialog(o){
   if(fDialog.cur)fDialog.cur(null);
   return new Promise(res=>{
-    const d=$('#fdlg'),card=$('#fCard'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=PAL[o.c]?o.c:'teal';
+    const d=$('#fdlg'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=PAL[o.c]?o.c:'teal';
     let smart=!!o.smart;
     const mode=$('#folderKind');
     $('#fdlg .dlg-c').scrollTop=0;
@@ -77,7 +77,7 @@ function fDialog(o){
     }
     mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
     clearTimeout(d._t);
-    const tint=id=>{const v=PAL[id]||PAL.teal;[1,2,3].forEach(n=>card.style.setProperty('--g'+n,v[n]));$('#fOk').style.setProperty('background',v[4],'important')};
+    const tint=id=>{const v=PAL[id]||PAL.teal;$('#fOk').style.setProperty('background',v[4],'important')};
     $('#fT').textContent=o.title;$('#fForm').hidden=move;mv.hidden=!move;$('#fOk').hidden=move;$('#fDel').hidden=!o.del;$('#fOk').textContent=o.ok||'Salva';
     $('#fdlg .dlg-b').style.gridTemplateColumns=move?'1fr':'1fr 1fr';
     $('#fOk').style.removeProperty('background');
@@ -85,7 +85,6 @@ function fDialog(o){
       const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'" data-fid="'+esc(id)+'"><i class="'+(c?'':'none')+'" style="--sw:'+(c||'transparent')+'"></i><span>'+esc(name)+'</span>'+(n==null?'':'<small>'+n+'</small>')+'</button>';
       const counts=folderCounts();
       mv.innerHTML=fList().filter(f=>!f.smart).map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
-      card.style.removeProperty('--g1');card.style.removeProperty('--g2');
     }else{
       inp.value=o.name||'';tint(col);
       sws.innerHTML=SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(id===col)+'"'+(id===col?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+'"></i>'+esc(v[0])+'</button>'}).join('');

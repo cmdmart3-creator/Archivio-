@@ -38,9 +38,11 @@ def check_structure():
     for path in [ROOT / 'sw.js', *sorted((ROOT / 'src').rglob('*.js'))]:
         subprocess.run(['node', '--check', str(path)], check=True)
     worker = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    core = re.search(r'const CORE\s*=\s*\[([^\]]+)\]', worker)
-    assert core
-    paths = re.findall(r"""['"]([^'"]+)['"]""", core[1])
+    paths = []
+    for name in ('CORE', 'FIXED', 'ON_DEMAND'):
+        group = re.search(r'const ' + name + r'\s*=\s*\[([^\]]+)\]', worker)
+        assert group, name
+        paths += re.findall(r"""['"]([^'"]+)['"]""", group[1])
     assert './index.html' in paths
     for path in paths:
         assert (ROOT / path).exists(), path

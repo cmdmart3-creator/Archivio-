@@ -6,7 +6,7 @@ function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=
 function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')?'hidden':''}
 function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
 function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');updOv()},220)}
-function showNotePage(on){const pg=$('#note');if(on){document.body.classList.add('editing');pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);document.body.classList.remove('editing');updOv()}}
+function showNotePage(on){const pg=$('#note');if(on){pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);updOv()}}
 function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
@@ -52,8 +52,9 @@ $('#nbody').addEventListener('paste',e=>{
   attachFiles([...e.clipboardData.files],nSession)
 });
 async function attachFiles(files,session){
-  if(!files.length||!session||session!==nSession||session.closing)return;
-  if(await saveNote(true)&&session===nSession&&nId)addFiles(files,nId)
+  if(!files.length||!session||session!==nSession||session.closing)return false;
+  if(!await saveNote(true,()=>attachFiles(files,session))||session!==nSession||!nId)return false;
+  addFiles(files,nId);return true
 }
 // Il testo rimane leggibile anche nelle esportazioni .txt e senza strumenti avanzati.
 const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
@@ -95,7 +96,7 @@ function richNote(text){
 }
 $('#nview').addEventListener('change',async e=>{
   const box=e.target,session=nSession,ta=$('#nbody');
-  if(!box.matches('[data-task]')||!session||session.closing)return;
+  if(!box.matches('[data-task]')||!session||session.closing||items.get(nId)?.trashedAt)return;
   const lines=ta.value.split('\n'),i=+box.dataset.task;
   if(!taskLine.test(lines[i]))return;
   lines[i]=lines[i].replace(taskLine,(_,a,b,c,text)=>a+(box.checked?'x':' ')+c+text);
@@ -174,7 +175,12 @@ async function recordNote(){
       const file=new File(chunks,'Voce-'+start+'.'+extension,{type});
       const player=document.createElement('audio');player.controls=true;player.src=url=URL.createObjectURL(file);
       button.before(player);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
-      button.onclick=()=>{notePanel.close();attachFiles([file],session)}
+      // Il pannello si chiude solo con la nota salvata: altrimenti la registrazione andrebbe persa.
+      button.onclick=async()=>{
+        button.disabled=true;const ok=await attachFiles([file],session);button.disabled=false;
+        if(!valid())return;
+        if(ok)notePanel.close();else status.textContent='Nota non salvata: la registrazione è ancora qui. Riprova.'
+      }
     };
     button.onclick=()=>{if(rec.state==='recording')rec.stop()};
     rec.start();button.textContent='Ferma';noteContent.append(button);status.textContent='Registrazione in corso…';
@@ -236,23 +242,23 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);if(n.trashedAt)$('#nview').querySelectorAll('[data-task]').forEach(b=>b.disabled=true);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
-function saveNote(attach=false){
+function saveNote(attach=false,retry){
   const session=nSession;
   if(!session||session.closing||$('#note').hidden)return Promise.resolve(false);
   clearTimeout(nT);
-  const run=()=>saveNote1(session,attach===true);
+  const run=()=>saveNote1(session,attach===true,retry);
   SAVING=SAVING.then(run,run);return SAVING
 }
-async function saveNote1(session,attach){
+async function saveNote1(session,attach,retry=()=>saveNote()){
   if(session!==nSession)return false;
   const body=$('#nbody').value;
   try{
     if(!nId){
       if(!attach&&!body.trim())return true;
       const now=Date.now(),n={id:uid(),kind:'note',body,addedAt:now,updatedAt:now,...fNew()};
-      await put('items',n);items.set(n.id,n);nId=n.id;
+      await put('items',n);items.set(n.id,n);nId=n.id;syncItemBtns();
     }else{
       const changed=body!==session.base;
       if(!changed&&!attach)return true;
@@ -274,7 +280,7 @@ async function saveNote1(session,attach){
     session.base=body;return true
   }catch(e){
     if(e?.name==='ConflictError')toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);
-    else toast('Nota non salvata',()=>{if(session===nSession)saveNote()},6000,'Riprova');
+    else toast('Nota non salvata',()=>{if(session===nSession)retry()},6000,'Riprova');
     return false
   }
 }

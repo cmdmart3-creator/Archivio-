@@ -27,12 +27,12 @@
     })
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
-  render();restorePreparedBackup();
+  BOOTED=true;render();restorePreparedBackup();
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=166;
+const VERSION=167;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -47,5 +47,9 @@ document.addEventListener('visibilitychange',()=>{
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtl=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})})}).catch(()=>{});
-  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||done)return;done=true;pendingReload=true;maybeReload()});
+  let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadCtl||done)return;done=true;
+    // Se la pagina è già arrivata nuova dalla rete non serve ricaricarla.
+    caches.has('archivio-v'+VERSION).catch(()=>false).then(same=>{if(same)done=false;else{pendingReload=true;maybeReload()}})
+  });
 }

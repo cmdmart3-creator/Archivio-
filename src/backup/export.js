@@ -46,7 +46,8 @@ const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):
 const BK_CACHE='archivio-backup-ready-v1',BK_KEY='archivio.backupPronto',BK_TTL=864e5;
 const bkPrefix=()=>new URL('./__backup_local__/',location.href).href;
 const bkStamp=()=>[LS.get('archivio.revision')||'',(LS.get('archivio.folders')||'')+prefKey(prefsNow())];
-const bkFresh=b=>b.rev===bkRev&&(!b.stamp||b.stamp.every((v,i)=>v===bkStamp()[i]));
+const bkExpired=b=>Date.now()-b.at>=BK_TTL;
+const bkFresh=b=>!bkExpired(b)&&b.rev===bkRev&&(!b.stamp||b.stamp.every((v,i)=>v===bkStamp()[i]));
 const bkFile=(blob,name)=>{try{return blob instanceof File&&blob.name===name?blob:new File([blob],name,{type:'application/zip'})}catch(e){return null}};
 const bkShareSupported=b=>{
   try{return !!b.file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[b.file]}))}catch(e){return false}
@@ -115,7 +116,7 @@ async function restorePreparedBackup(){
     const local=await bkWorkerReady(!!record.diskToken);if(BK||BKRUN)return;
     BK={rev:bkRev,stamp:record.stamp,at:record.at,bad:record.bad,name:record.name,desc:record.desc,diskToken:record.diskToken||null,
       url:URL.createObjectURL(blob),file:bkFile(blob,record.name),cachePath:record.path,localURL:local?record.path:null,status:'ZIP recuperato. Tocca il pulsante per salvarlo.'};
-    bkUI();if(db)render()
+    bkUI();render()
   }catch(e){/* una copia temporanea mancante non impedisce un nuovo backup */}
 }
 function bkUI(){
@@ -129,7 +130,7 @@ function bkUI(){
   else if(BK){
     const stale=!bkFresh(BK);
     t.textContent=stale?'Crea backup':BK.bad.length?'Salva copia parziale':BK.useDownload||!bkShareSupported(BK)?'Scarica backup':'Salva in File';
-    sm.textContent=(stale?'Archivio modificato · ':'')+BK.desc;sm.hidden=false
+    sm.textContent=(!stale?'':bkExpired(BK)?'Copia scaduta · ':'Archivio modificato · ')+BK.desc;sm.hidden=false
   }else{t.textContent='Crea backup';sm.hidden=true}
   setBackup()
 }
@@ -171,7 +172,11 @@ async function shareBackup(b,automatic){
     b.status='Nel menu di iOS, scegli Salva in File.';
     bkUI();
     await pending;
-    if(current()){b.status='Lo ZIP resta disponibile. Controlla la copia in File.';bkMark(b)}
+    // Vale anche se la scelta della cartella ha richiesto più del tempo limite.
+    if(BK===b){
+      if(current()||!b.saving){b.useDownload=false;b.status='Lo ZIP resta disponibile. Controlla la copia in File.'}
+      bkMark(b);bkUI()
+    }
   }catch(e){
     if(current()){
       if(e?.name==='AbortError')b.status='Lo ZIP è ancora pronto.';
@@ -214,10 +219,10 @@ async function doBackup(){
     // Ogni file viene letto e scritto una sola volta; su iPhone con OPFS non si accumulano gli array in RAM.
     const clean=zclean,uniq=znamer(),meta=[],bad=[];let nf=0,nn=0,i=0;
     for(const it of list){
-      i++;BKRUN.msg=i+' di '+list.length;bkUI();
+      i++;BKRUN.msg=i+' di '+list.length;if(i===1)bkUI();else $('#bxS').textContent=BKRUN.msg;
       const dir=zdir(it),date=new Date(it.updatedAt||it.addedAt||Date.now());
       if(it.kind==='note'){
-        const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim(),path=uniq(dir,(zcut(clean(first),50)||'Nota')+'.txt');
+        const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');
         await writer.add(path,String(it.body||''),date);meta.push({...it,zipPath:path});nn++;continue
       }
       let blob=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it))blob=b}catch(e){}

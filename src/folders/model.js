@@ -98,7 +98,16 @@ function autoLink(i,s){
   if(!s||!(s.query||s.type||s.fav||s.range)||!inRange(i,s.range))return false;
   if(s.fav&&!i.fav)return false;
   if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
-  return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
+  return !s.query||queryHit(i,s.query)
+}
+// Le parole di una cartella Smart si cercano una volta per elemento: la Home le richiede a ogni disegno.
+const QHIT=new Map();
+function queryHit(i,query){
+  let hits=QHIT.get(query);
+  if(!hits){if(QHIT.size>100)QHIT.clear();QHIT.set(query,hits=new WeakMap())}
+  let hit=hits.get(i);
+  if(hit===undefined)hits.set(i,hit=norm(query).split(/\s+/).every(t=>searchText(i).includes(t)));
+  return hit
 }
 const hasLink=(i,key,id)=>Array.isArray(i[key])&&i[key].includes(id);
 function linked(i,f){
@@ -140,14 +149,13 @@ function fPutAll(pairs){
 }
 window.addEventListener('storage',e=>{
   if(e.key===FKEY||e.key===null){
-    try{if(refreshFolders()){backupChanged();if(db)render()}}catch(_){}
+    try{if(refreshFolders()){backupChanged();if(BOOTED)render()}}catch(_){}
   }else if(e.key==='archivio.revision')backupChanged()
 });
 function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true,sensitivity:'base'}))}
 function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del&&!f.smart?f:null}
 function inFolder(i,id){if(i.note)return false;const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
 function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}
-const isFView=()=>filter==='folders'||filter.startsWith('f:');
 function fNew(){const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
 function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
