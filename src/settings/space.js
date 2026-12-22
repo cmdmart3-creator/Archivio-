@@ -4,6 +4,8 @@
 const SPACE_DB=['archivio','archivio-cassaforte'],SPACE_LIB='archivio-lib';
 let spaceRun=0,spaceLast=null;
 const spaceOwnCache=n=>/^archivio[-.]/.test(n);
+// Se un aggiornamento è già installato, la cache della versione nuova è quella che serve offline: non è un residuo.
+const spaceAppCache=n=>Number(/^archivio-v(\d+)$/.exec(n)?.[1])>=VERSION;
 function spacePending(){
   // Una copia di backup ancora valida resta: l'utente potrebbe doverla salvare.
   try{const b=JSON.parse(LS.get(BK_KEY)||'null');return b&&b.expires>Date.now()?b:null}catch(e){return null}
@@ -55,7 +57,7 @@ function spaceSize(v,depth=0){
   return 8
 }
 async function spaceScan(){
-  const pending=spacePending(),current='archivio-v'+VERSION;
+  const pending=spacePending();
   const r={content:archiveContentBytes(),app:null,lib:null,old:0,oldCaches:[],ready:0,left:0,leftFiles:0,vault:null,prefs:0,
     foreign:[],foreignDB:[],scopes:[],opaque:0,usage:null};
   if('caches' in window){
@@ -63,7 +65,7 @@ async function spaceScan(){
       if(name===BK_CACHE){
         const c=await spaceCache(name,url=>url!==pending?.path);
         r.ready+=c.bytes-c.staleBytes;r.left+=c.staleBytes;r.leftFiles+=c.stale
-      }else if(name===current){r.app=await spaceCache(name);r.opaque+=r.app.opaque}
+      }else if(spaceAppCache(name)){const c=await spaceCache(name);r.app={bytes:(r.app?.bytes||0)+c.bytes};r.opaque+=c.opaque}
       else if(name===SPACE_LIB){r.lib=await spaceCache(name);r.opaque+=r.lib.opaque}
       else if(spaceOwnCache(name)){const c=await spaceCache(name);r.old+=c.bytes;r.oldCaches.push(name)}
       else{const c=await spaceCache(name);r.foreign.push(['Cache «'+name+'»',c.bytes]);r.opaque+=c.opaque}
@@ -146,6 +148,8 @@ async function spaceAnalyze(){
 async function spaceClean(){
   const r=spaceLast;if(!r||!spaceFree(r))return;
   if(!await healthAside(()=>ask({title:'Libera spazio',n:null,sub:'Residui di backup, versioni precedenti e librerie scaricate. Contenuti e cassaforte restano.',ok:'Libera'})))return;
+  // Il file ZIP in preparazione non è ancora registrato come copia pronta: sembrerebbe un residuo.
+  if(BKRUN){$('#vSpaceScan').textContent='Attendi la fine del backup, poi riprova.';return}
   let freed='';
   const pending=spacePending();
   try{
