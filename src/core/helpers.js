@@ -61,3 +61,7 @@ const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split(
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
 const inTrash=i=>!!i.trashedAt&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
 let ATTC=new Map();
+let ARCH=false,TRASH=false;
+const pad2=n=>n<10?'0'+n:String(n);
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const itemTitle=i=>i.kind==='note'?(String(i.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):i.name;

@@ -92,12 +92,11 @@ function readRange(prefix){
 function smartData(v){
   if(!v||typeof v!=='object'||Array.isArray(v))return null;
   const text=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
-  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',fav:v.fav===true,rem:v.rem===true,range:cleanRange(v.range)}
+  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',fav:v.fav===true,range:cleanRange(v.range)}
 }
 function autoLink(i,s){
-  if(!s||!(s.query||s.type||s.fav||s.rem||s.range)||!inRange(i,s.range))return false;
+  if(!s||!(s.query||s.type||s.fav||s.range)||!inRange(i,s.range))return false;
   if(s.fav&&!i.fav)return false;
-  if(s.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
   if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
   return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
 }

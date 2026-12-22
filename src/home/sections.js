@@ -21,12 +21,7 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-function upcoming(){
-  const start=endToday(),end=new Date(start);end.setDate(end.getDate()+7);
-  const rows=remItems().filter(i=>!i.rem.done&&i.rem.at>start&&i.rem.at<=+end).sort((a,b)=>a.rem.at-b.rem.at);
-  return rows.length?'<section class="hsec">'+hhead('In scadenza','','')+'<div class="rlist">'+rows.slice(0,homeLimit('soon')).map(remRow).join('')+'</div></section>':''
-}
-const quickActions={note:'Nuova nota',files:'Aggiungi file',cal:'Calendario',folder:'Nuova cartella'};
+const quickActions={note:'Nuova nota',files:'Aggiungi file',folder:'Nuova cartella'};
 function quickChoices(){
   return [...Object.entries(quickActions),...fList().map(f=>['f:'+f.id,f.name])]
 }
@@ -42,7 +37,7 @@ function quickView(){
   return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
     const folder=k.startsWith('f:');
     const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
-    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',cal:'cal',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
+    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
   }).join('')+'</div></section>'
 }
 $('#list').addEventListener('click',e=>{
@@ -50,7 +45,6 @@ $('#list').addEventListener('click',e=>{
   if(SEL.on)endSel();
   if(action==='folder')newFolder();
   else if(action==='note')openNote(null);
-  else if(action==='cal')$('#bCal').click();
   else if(action==='files')$('#bAdd').click()
 });
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
@@ -64,7 +58,7 @@ function homeView(all){
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
   const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
-    due:dueBar,cards:dash,soon:upcoming,
+    cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     quick:quickView,
     resume:()=>{

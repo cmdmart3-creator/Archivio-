@@ -14,10 +14,9 @@ function matchesFilters(i){
     if(f.folder==='*' ? folderOf(i) : !folder||folder.del||!inFolder(i,f.folder))return false
   }
   if(f.fav&&!i.fav)return false;
-  if(f.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
   return inRange(i,f.range)
 }
-// Filtri rapidi (tipo, preferiti, promemoria) sempre visibili; gli altri nel pannello Filtri.
+// Filtri rapidi (tipo, preferiti) sempre visibili; gli altri nel pannello Filtri.
 // Ogni scelta si applica subito; i filtri attivi compaiono come chip rimovibili.
 const QUICK_KINDS=[['image','Foto'],['video','Video'],['pdf','PDF'],['note','Note'],['text','Testo'],['doc','Altri file']];
 let searchCount=0;
@@ -59,7 +58,7 @@ function updateFilterBar(){
   const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)])];
+    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
@@ -114,7 +113,7 @@ function fillFilterForm(){
 function readFilterForm(){
   const range=readRange('search');if(range===false)return null;
   const f={};
-  for(const k of ['kind','fav','rem'])if(filters[k])f[k]=filters[k];
+  for(const k of ['kind','fav'])if(filters[k])f[k]=filters[k];
   if(range)f.range=range;
   for(const k of ['Scope','Category','Folder']){
     const v=$('#search'+k).value;if(v)f[k.toLowerCase()]=v
@@ -134,7 +133,7 @@ $('#filterForm').onsubmit=e=>{
   const f=readFilterForm();if(f)applyFilters(f)
 };
 $('#clearFilters').onclick=()=>{
-  const f={};for(const k of ['kind','fav','rem'])if(filters[k])f[k]=filters[k];
+  const f={};for(const k of ['kind','fav'])if(filters[k])f[k]=filters[k];
   setFilters(f);fillFilterForm()
 };
 $('#sq').addEventListener('focus',closeFilters);
@@ -217,7 +216,7 @@ $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
-function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.rem?.msg,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
+function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
   const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;

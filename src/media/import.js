@@ -1,13 +1,13 @@
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
 const ACC={media:'image/*,video/*'};
-const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
+const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
 // nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}openFilePicker(m)});
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
 function clipboardFile(blob,type,index){
   const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
@@ -16,7 +16,7 @@ function clipboardFile(blob,type,index){
 }
 // Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
 async function savePastedText(text){
-  ARCH=TRASH=CAL=false;
+  ARCH=TRASH=false;
   if(filter==='media'||filter==='file')goView('note');
   else if(filter==='fav')goView('all');
   const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
@@ -43,7 +43,7 @@ function pastedData(e){
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 document.addEventListener('paste',e=>{
   if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!db||busy())return;
-  const mode=addMode();if(mode==='folder'||mode==='note'||mode==='cal')return;
+  const mode=addMode();if(mode==='folder'||mode==='note')return;
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });
@@ -150,7 +150,7 @@ async function pdfInfo(blob){
   finally{ended=true;task.destroy().catch(()=>{})}
 }
 async function publishFile(it,f,thumb){
-  it.modAt=Date.now();let parentStamp;
+  it.modAt=Date.now();
   await tx(['items','blobs','thumbs'],'readwrite',t=>{
     const records=t.objectStore('items');
     const write=()=>{
@@ -161,23 +161,16 @@ async function publishFile(it,f,thumb){
     if(!it.note){write();return}
     onRead(records.get(it.note),parent=>{
       if(!parent||parent.trashedAt)throw conflict();
-      if(parent.rem?.solo){
-        checkVersion(parent,items.get(it.note));
-        delete parent.rem.solo;
-        parentStamp=parent.modAt=nextStamp(parent);records.put(parent)
-      }
       write()
     })
   });
-  const parent=items.get(it.note);
-  if(parentStamp&&parent?.rem){delete parent.rem.solo;parent.modAt=parentStamp}
 }
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const NP=[];   // allegati in caricamento
 async function addFiles(list,nid){
   const arr=[...list];if(!arr.length)return;
-  if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
+  if(!nid){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}

@@ -28,15 +28,13 @@ html[data-bg-move="on"] body.ovopen .bg::before,html[data-bg-move="on"] body.ovo
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
 html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
-:is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
+:is(.seg,.cTabs,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
 :is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
-#calDot:not([hidden]){animation:mkpop .3s var(--spring)}
-.rchk.tick svg{animation:mkpop .3s var(--spring)}
 .cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
 body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}

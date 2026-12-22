@@ -16,7 +16,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
 #list .rt,#list .mh,#sres .rt,#nview,.sh-b .cgrp,.sh-b .cgt,.sh-b .grp,.sh-b .fn{zoom:var(--tz)}
 #nbody{font-size:calc(17px * var(--tz))!important}
-/* rotella e archivio: si animano come il calendario */
+/* rotella e archivio: si animano quando cambiano */
 #bSet svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
 #bSet.spun svg{transform:rotate(120deg)}
 #custom{z-index:41}

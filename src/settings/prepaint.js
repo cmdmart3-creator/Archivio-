@@ -24,14 +24,15 @@ window.PAL={
  nero:['Nero','#000','#000','#000','#000000'],
  grafite:['Grigio scuro','#45454b','#38383d','#2c2c30','#45454b'],
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
+// La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-// L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
-const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
-const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
+// L'ordine delle voci è quello iniziale della Home: prima i riquadri e le azioni, poi i contenuti.
+const HOME_LABELS={cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_ORDER_V131='cards,loose,resume,quick,favorites,photos,recent';
+const HOME_LIMITS=['resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
-UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
+UI0.home={rev:136,order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,quick:false};
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();

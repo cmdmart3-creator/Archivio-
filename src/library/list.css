@@ -16,7 +16,7 @@
 body.t2 .swr{--rowbg:var(--bg);border-radius:18px}
 body.t2 .group .row{padding-inline:8px}
 .swr .row{touch-action:pan-y}
-.swr :is(.row,.rrow)[style*="translate3d"]{background:var(--rowbg)!important}
+.swr .row[style*="translate3d"]{background:var(--rowbg)!important}
 .swr.drag .row{will-change:transform}
 .swr+.swr .row::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:rgba(255,255,255,.07)}
 .act{position:absolute;inset:0;display:flex;align-items:center;font-weight:600;font-size:12px;color:#fff;opacity:0;pointer-events:none;border:0;padding:0;font-family:inherit}
@@ -50,7 +50,7 @@ button.trashbar.tolink{width:100%;height:auto;border:0;background:var(--s-base);
 .kill{display:none!important}
 .trashed .undel{display:flex}
 .trashed .kill{display:grid!important;color:#ff6961}
-.viewer.trashed :is(#vFav,#vRem,#vMore),#note.trashed :is(#nbFav,#nbRem,#nbFold,.nbedit,#nRelations,#nAtt,#nRem,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
+.viewer.trashed :is(#vFav,#vMore),#note.trashed :is(#nbFav,#nbFold,.nbedit,#nRelations,#nAtt,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
 /* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
 html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#ff6961}

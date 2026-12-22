@@ -334,7 +334,7 @@ async function unzipAll(it,blob,list,seq,button){
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
   if(!fPut(f))return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
-  ARCH=TRASH=CAL=false;goView('f:'+f.id);fAuto();
+  ARCH=TRASH=false;goView('f:'+f.id);fAuto();
   await addFiles(files);
   if(bad)toast(bad===1?'1 file dello ZIP era danneggiato o non leggibile':bad+' file dello ZIP erano danneggiati o non leggibili',null,5000)
 }

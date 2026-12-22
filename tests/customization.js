@@ -35,7 +35,7 @@ assert.equal(ver.textContent,'Archivio · versione 101');
 for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','glowIntensity','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
 // Modalità Riordina.
 assert(html.includes('id="cOrder" aria-pressed="false"'));
-for(const key of ['due','soon','resume','favorites','photos','recent','quick'])assert(html.includes('data-count="'+key+'"'));
+for(const key of ['resume','favorites','photos','recent','quick'])assert(html.includes('data-count="'+key+'"'));
 assert(html.includes('id="quickChoices" class="cBlock" hidden'));
 context.uiSet('home.quick',true);
 context.uiSet('limits.quick',4);

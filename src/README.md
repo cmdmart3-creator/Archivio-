@@ -11,9 +11,8 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | home | Struttura principale, sezioni, limiti e accesso rapido | shortcuts, features, schedario |
 | collection | Posizione nelle note | regression, shortcuts |
 | folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | search, regression |
-| search | Ricerca, filtri, risultati e posizione di ritorno | search, regression |
+| search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
-| calendar | Scadenze suggerite, calendario, ricorrenze ed esportazione | reminders, notes |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, modelli 3D e indice degli ZIP (`model3d.js`), EXIF e OCR | media, pdf, viewer, model3d |
 | settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance |
 | ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow |

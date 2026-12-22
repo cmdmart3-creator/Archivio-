@@ -97,29 +97,6 @@ def check_progress(page):
         assert .1 < mid < .9 and abs(end - .9) < .001, (prop, mid, end)
 
 
-def check_calendar(page):
-    go(page, '#bCal')
-    for n in range(2):
-        click(page, '#bAdd')
-        page.fill('#rMsg', f'Promemoria {n}')
-        click(page, '#rOk')
-        page.wait_for_selector('#rdlg', state='hidden')
-        page.wait_for_function('n=>document.querySelectorAll("#list .rsw").length===n', arg=n + 1)
-    page.wait_for_timeout(1200)
-    # Finita l'attesa la riga sfuma, quella sotto sale e il giorno scelto resta fermo.
-    reset(page)
-    page.locator('#list .rchk').first.click()
-    page.wait_for_function('document.querySelectorAll("#list .rsw").length===1')
-    page.wait_for_timeout(100)
-    assert page.evaluate('glides.length') >= 1
-    assert page.evaluate("ran.filter(r=>r[0]==='mkpop'&&String(r[1]).includes('cd')).length") == 0
-    # I mesi scorrono nel verso scelto.
-    for step, way in [(1, 'fwd'), (-1, 'back')]:
-        click(page, f'[data-cal="{step}"]')
-        assert page.evaluate("['fwd','back'].filter(c=>document.querySelector('#list').classList.contains(c))") == [way]
-        page.wait_for_timeout(50)
-
-
 SWIPE = """async xs=>{const el=document.querySelector('#vBody'),vw=document.querySelector('#viewer'),out=[];
   const send=(type,x)=>el.dispatchEvent(new TouchEvent(type,{touches:x==null?[]:[new Touch({identifier:1,target:el,clientX:x,clientY:400})],bubbles:true,cancelable:true}));
   const at=()=>new DOMMatrix(getComputedStyle(vw).transform).e;
@@ -221,7 +198,7 @@ def check_added(page):
     assert not page.locator('.fresh').count() and page.locator('#bHome').is_hidden()
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_swipe_out, check_still, check_added]
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
