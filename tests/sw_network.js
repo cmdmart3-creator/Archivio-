@@ -33,10 +33,21 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   next=async()=>{throw new TypeError('offline')};
   r=await run();assert.equal(await text(r.response),'nuova');
 
+  // Errore del server: resta la copia locale e la cache non cambia.
+  for(const status of [404,503]){
+    next=async()=>new Response('errore',{status});
+    r=await run();assert.equal(await text(r.response),'nuova');await r.settle();
+    assert.equal(await (await cache.match(page)).text(),'nuova')
+  }
+
   // Senza copia locale una rete lenta va comunque attesa.
   entries.clear();
   next=()=>new Promise(ok=>setTimeout(()=>ok(new Response('tardiva')),80));
   r=await run();assert.equal(await text(r.response),'tardiva');await r.settle();
+
+  // Senza copia locale si vede la risposta del server.
+  entries.clear();next=async()=>new Response('errore',{status:503});
+  r=await run();assert.equal(r.response.status,503);
 
   // Né rete né cache: errore di rete, mai una pagina sbagliata.
   entries.clear();next=async()=>{throw new TypeError('offline')};

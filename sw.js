@@ -13,6 +13,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && /^archivio-v[0-9]+$/.test(k)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 // Se la cache è piena, restituisci comunque la risposta della rete.
+// Una pagina di errore del server non sostituisce la copia locale.
 // Se la rete è lenta o non risponde, dopo NET_WAIT usa la copia locale; la rete aggiorna la cache in seguito.
 const NET_WAIT=4000;
 async function networkFirst(request,key,event){
@@ -35,7 +36,10 @@ async function networkFirst(request,key,event){
   };
   let timer;
   const slow=new Promise(ok=>{timer=setTimeout(ok,NET_WAIT)}).then(saved).then(hit=>hit||network);
-  try{return await Promise.race([network,slow])}
+  try{
+    const response=await Promise.race([network,slow]);
+    return response.status>=400&&await saved().catch(()=>null)||response
+  }
   catch{return await saved().catch(()=>null)||Response.error()}
   finally{clearTimeout(timer)}
 }
