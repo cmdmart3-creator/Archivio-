@@ -84,23 +84,13 @@ def check_preservation(page):
     ready(page)
     click(page, '#bNote')
     page.fill('#nbody', 'Prima stesura')
-    # Aprendo il promemoria prima del salvataggio automatico, salva subito la nota.
-    click(page, '#nRem')
-    page.wait_for_selector('#rdlg')
+    page.wait_for_timeout(800)
     assert items(page)[0]['body'] == 'Prima stesura'
-    click(page, '#rOk')
-    page.wait_for_selector('#rdlg', state='hidden')
-    click(page, '#nRem')
-    click(page, '#rDel')
-    page.wait_for_function("document.querySelector('#tm').textContent==='Promemoria rimosso'")
-    page.fill('#nbody', 'Aggiornata dopo la rimozione')
+    page.fill('#nbody', 'Seconda stesura')
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')
-    click(page, '#tu')
-    page.wait_for_function("document.querySelector('#list [data-note]')!==null")
     record = items(page)[0]
-    assert record.get('rem')
-    assert record['body'] == 'Aggiornata dopo la rimozione', record
+    assert record['body'] == 'Seconda stesura', record
     assert record['history'][0]['body'] == 'Prima stesura'
     click(page, '#bNote')
     page.fill('#nbody', 'Testo da recuperare')

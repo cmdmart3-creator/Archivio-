@@ -353,7 +353,7 @@ async function unzipAll(it,blob,list,seq,button){
   if(!out.files.length){toast('Nessun file leggibile in questo ZIP');return}
   const f=unzipFolder(it);if(!f)return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
-  ARCH=TRASH=CAL=false;goView('f:'+f.id);fAuto();
+  ARCH=TRASH=false;goView('f:'+f.id);fAuto();
   await addFiles(out.files);
   if(out.bad)toast(badFiles(out.bad),null,5000)
 }
@@ -391,7 +391,7 @@ async function unzipMany(ids){
   const show=made.length&&!panelOpen()?()=>{
     if(SEL.on)endSel();
     const to=made.length===1&&FOLDERS.get(made[0])&&!FOLDERS.get(made[0]).del?'f:'+made[0]:'folders';
-    ARCH=TRASH=CAL=false;if(filter===to)render();else goView(to)
+    ARCH=TRASH=false;if(filter===to)render();else goView(to)
   }:null;
   const text=[];
   if(made.length)text.push((added===1?'1 file estratto':added+' file estratti')+' in '+(made.length===1?'una cartella':made.length+' cartelle')+(skipped?' · Duplicati saltati '+skipped:'')+'.');

@@ -139,7 +139,7 @@ async function noteHistory(){
   if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
   const list=versions(items.get(nId));
   panel('Cronologia');
-  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati e i promemoria.</p>'+
+  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>'+
     (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString('it-IT'))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
@@ -236,7 +236,7 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false){
   const session=nSession;
@@ -260,7 +260,7 @@ async function saveNote1(session,attach){
       if(!n||String(n.body||'').replace(/\r\n?/g,'\n')!==session.base){
         toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);return false
       }
-      if(!changed&&!n.rem?.solo)return true;
+      if(!changed)return true;
       const up={...n,body,updatedAt:Date.now()};
       // Un punto di ripristino per sessione e poi ogni cinque minuti di modifiche.
       const snapshot=changed&&enabled('history')&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
@@ -268,7 +268,6 @@ async function saveNote1(session,attach){
         const prev={body:session.base,at:n.updatedAt||n.addedAt||up.updatedAt};
         up.history=[prev,...versions(n)].slice(0,20)
       }
-      if(n.rem?.solo){up.rem={...n.rem};delete up.rem.solo}
       await put('items',up);items.set(up.id,up);
       if(snapshot)session.snapshotAt=up.updatedAt;
     }
@@ -288,7 +287,7 @@ async function closeNote(deleting=false){
     if(!await saved||session!==nSession)return;
     const id=nId,n=id&&items.get(id);
     if(deleting===true&&n?.trashedAt&&!await destroyItems([id]))return;
-    if(deleting!==true&&session.fresh&&n&&!n.trashedAt&&!n.rem&&!String(n.body||'').trim()&&!versions(n).length
+    if(deleting!==true&&session.fresh&&n&&!n.trashedAt&&!String(n.body||'').trim()&&!versions(n).length
         &&![...items.values()].some(a=>a.note===id)&&!NP.some(x=>x.note===id)){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }

@@ -132,7 +132,7 @@ async function tgRun(manual,full){
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
   try{
     const Z=await jszip(),key=await aesKey(b64d(LS.get('archivio.tgKey'))),salt=b64d(c.salt);
-    const d=new Date(),stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+'.'+pad(d.getMinutes())+'.'+pad(d.getSeconds());
+    const d=new Date(),stamp=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+'.'+pad2(d.getMinutes())+'.'+pad2(d.getSeconds());
     const when=d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const clean=zclean;let zip,uniq,meta,bytes,done;
     const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();

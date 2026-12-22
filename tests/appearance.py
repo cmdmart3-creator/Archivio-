@@ -54,12 +54,14 @@ for(const [saved,device,want,still] of [[true,false,'on',true],[true,true,'auto'
 sys=false;
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
+// v163: Promemoria e In scadenza non ci sono più, il resto dell'ordine salvato rimane.
+const kept=list=>list.filter(k=>!['due','soon'].includes(k)).join();
 // v136: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
-const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='due,soon,cards,quick,loose,resume,favorites,photos,recent';
+const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,quick,loose,resume,favorites,photos,recent';
 assert.equal(load({}).home.order.join(),newOrder);
 assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
-assert.equal(load({home:{rev:136,order:oldOrder}}).home.order.join(),oldOrder.join());
-const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),mine.join());
+assert.equal(load({home:{rev:136,order:oldOrder}}).home.order.join(),kept(oldOrder));
+const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),kept(mine));
 const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
 Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],

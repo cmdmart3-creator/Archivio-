@@ -9,7 +9,7 @@ async function setFav(ids){ // se sono già tutti preferiti li toglie, altriment
     });n=changed.length
   }
   catch(e){render();toast('Non riesco a salvare: riprova');return}
-  render();syncRemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
+  render();syncItemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
 }
 $('#vFav').addEventListener('click',()=>{if(vId)setFav([vId])});
 $('#nbFav').addEventListener('click',()=>{if(nId)setFav([nId])});
@@ -32,7 +32,7 @@ function selIn(id){
 }
 const listEl=$('#list'),SELQ='[data-id],[data-note],.folcard',selKey=e=>e.dataset.id||e.dataset.note||e.dataset.fopen;
 // In Cartelle si scelgono le cartelle: l'unica azione è Elimina.
-const selFold=()=>filter==='folders'&&!ARCH&&!TRASH&&!CAL;
+const selFold=()=>filter==='folders'&&!ARCH&&!TRASH;
 listEl.addEventListener('keydown',e=>{
   const row=e.target.closest(SELQ);
   if(!row||e.key!==' '||SEL.on)return;
@@ -43,7 +43,7 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,lpEnd));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
-const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
+const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{

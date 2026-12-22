@@ -11,12 +11,12 @@ function $(id){
 }
 const ctx=vm.createContext({
   $,location:{href:'https://example.test/'},window:$('window'),document:$('document'),
-  enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,CAL:false,navigator:{clipboard:{}},
+  enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,navigator:{clipboard:{}},
   URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},kindOf:i=>i.kind,fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
-  syncRemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
+  syncItemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);

@@ -8,7 +8,7 @@ for(const [now,yesterday] of [['2026-03-30T00:15','2026-03-29'],['2026-10-25T23:
     static now(){return +new Date(now)}
   }
   const ctx=vm.createContext({Date:Clock,document:{addEventListener(){}}});
-  vm.runInContext(source('core/helpers')+'\n'+source('calendar/views').match(/^const dayKey=.*$/m)[0],ctx);
+  vm.runInContext(source('core/helpers'),ctx);
   assert.equal(ctx.dayLabel(yesterday+'T12:00'),'Ieri');
   assert.equal(ctx.dayLabel(now),'Oggi')
 }
@@ -29,7 +29,7 @@ assert.deepEqual(calls,['note','search']);
   const state={items:new Map(),TRASH_DAYS:30,tx:async store=>{
     if(store==='items')return [{id:'a'}];
     throw Error('Anteprime non disponibili')
-  },setTimeout(){},checkDue(){},render(){calls.push('render')},restorePreparedBackup(){},
+  },setTimeout(){},render(){calls.push('render')},restorePreparedBackup(){},
   bgPump(){},tgAuto(){},toast(){calls.push('toast')},document:{addEventListener(){}}};
   await vm.runInNewContext(startup,state);
   assert(state.items.has('a'));

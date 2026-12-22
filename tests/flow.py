@@ -45,7 +45,7 @@ def check_flow(page):
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('#bHome')
     assert page.locator('#list.back').count() == 1
-    for opener, title in [('#bCal', 'Calendario'), ('#bArc', 'Archiviati')]:
+    for opener, title in [('#bArc', 'Archiviati')]:
         click(page, opener)
         assert page.inner_text('.ttl2') == title and page.locator('.hb').is_hidden()
         page.click('#bHome')
@@ -101,7 +101,7 @@ def check_gestures(page):
       const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
       const tx=db.transaction(['items'],'readwrite'),now=Date.now();
       for(const [n,kind] of ['note','note','pdf','text','doc','image','video'].entries())
-        tx.objectStore('items').put({id:'g'+n,kind,name:'g'+n,body:'Gesto '+n,size:1,addedAt:now,...(n?{}:{rem:{at:now}})});
+        tx.objectStore('items').put({id:'g'+n,kind,name:'g'+n,body:'Gesto '+n,size:1,addedAt:now});
       await new Promise(ok=>tx.oncomplete=ok);db.close()
     }""")
     page.reload()
@@ -123,12 +123,6 @@ def check_gestures(page):
     assert page.locator('#search').is_visible()
     page.evaluate("swipe(document.querySelector('#sres .slabel'),150,310)")
     page.wait_for_selector('#search', state='hidden')
-    # Un promemoria scoperto si richiude senza uscire dal calendario.
-    click(page, '#bCal')
-    for start, end, opened in [(300, 200, 1), (200, 340, 0)]:
-        page.evaluate("([a,b])=>swipe(document.querySelector('#list .rsw .rbody'),a,b)", [start, end])
-        assert page.inner_text('.ttl2') == 'Calendario' and page.locator('#list .rsw.open').count() == opened
-    click(page, '#bHome')
     # Un secondo dito rimette a posto la riga trascinata.
     click(page, '#list .d-all')
     assert page.evaluate("""()=>{

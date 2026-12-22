@@ -1,8 +1,8 @@
 # Archivio
 
-App personale per foto, video, documenti, note e promemoria. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
+App personale per foto, video, documenti e note. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
-- Preferiti, cartelle, allegati, calendario e cestino con conservazione per 30 giorni.
+- Preferiti, cartelle, allegati e cestino con conservazione per 30 giorni.
 - Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
@@ -16,7 +16,7 @@ Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla ch
 
 Dalla versione 138 l’importazione legge a blocchi gli ZIP creati dall’app: anche le copie oltre 2 GB si possono ripristinare. Prima di scrivere controlla l’integrità di ogni file, quindi una copia grande richiede più tempo.
 
-Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto, Home, funzioni facoltative, ordinamenti, avviso dei promemoria e rilevamento del testo. Su un dispositivo mai personalizzato si applicano da sole; altrimenti, se sono diverse, l’app chiede prima di sostituirle. Restano fuori il collegamento Telegram, la sua password e la Cassaforte. Un cambio di sole preferenze non fa partire l’invio automatico su Telegram: viaggia con il successivo, oppure con **Invia ora**.
+Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto, Home, funzioni facoltative, ordinamenti e rilevamento del testo. Su un dispositivo mai personalizzato si applicano da sole; altrimenti, se sono diverse, l’app chiede prima di sostituirle. Restano fuori il collegamento Telegram, la sua password e la Cassaforte. Un cambio di sole preferenze non fa partire l’invio automatico su Telegram: viaggia con il successivo, oppure con **Invia ora**.
 
 ## Sviluppo
 
@@ -26,12 +26,16 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Calendario e promemoria, tolti dalla v163
+
+Calendario, promemoria, ricorrenze, date di scadenza suggerite, sezioni Promemoria e In scadenza della Home, filtro Promemoria e regola «Solo con promemoria attivi» delle cartelle Smart non ci sono più. Le note nate come promemoria restano note normali. Le date già salvate non vengono cancellate: restano nei dati e nei backup, ma l’app non le mostra e non le usa. Una cartella Smart che aveva solo quella regola conserva i collegamenti manuali.
+
 ## Impostazioni dalla v99
 
 Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stanno in basso, a portata di pollice; Aspetto e Home restano a tutta altezza. La prima schermata mostra dalla v144 una riga per il **Backup** e cinque categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Archivio**, **Strumenti** e **Info e accessibilità**. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Lo spazio occupato è nel sottotitolo di **Archivio**, con il cestino. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
 - **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Si apre dalla riga del backup in cima alle Impostazioni. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
-- **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
+- **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti riconosciuti e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Movimenti (dalla v154 Sistema, Completi o Ridotti; prima un interruttore), Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
@@ -74,7 +78,7 @@ Gli elementi archiviati che appartenevano alla cartella restano negli Archiviati
 ## Cestino e avviso di backup dalla v155
 
 - Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.
-- Le miniature mostrano i giorni rimasti, in rosso da 3 in giù. Foto, file e note aperti dal cestino hanno **Ripristina** ed **Elimina per sempre**; preferiti, promemoria, cartelle, nuovo nome e modifica tornano dopo il ripristino.
+- Le miniature mostrano i giorni rimasti, in rosso da 3 in giù. Foto, file e note aperti dal cestino hanno **Ripristina** ed **Elimina per sempre**; preferiti, cartelle, nuovo nome e modifica tornano dopo il ripristino.
 - In basso ci sono **Cerca**, che dal cestino trova soltanto gli elementi eliminati, e dalla v158 **Svuota**, prima in alto.
 - La conferma di eliminazione ha un fondo pieno.
 - Negli elenchi un file senza anteprima è una paginetta con l’estensione, tinta per tipo (PDF rosso, fogli di calcolo verde, Word blu); una nota è un foglietto con le righe.
@@ -83,13 +87,13 @@ Gli elementi archiviati che appartenevano alla cartella restano negli Archiviati
 
 ## Angoli e contorni dalla v109
 
-Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti e scadenze hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
+Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti riconosciuti hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
 
 Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (tolto nella v155; per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro, con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
 
 ## Filtri di ricerca dalla v113
 
-Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti, Promemoria) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e dalla v116 una piccola X in un cerchio, come i pulsanti tondi dell’app, in fondo alla riga, presente appena c’è un filtro attivo, li toglie tutti (prima era il chip Azzera). Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
+Sotto il campo di ricerca i filtri rapidi (tipo di file, Preferiti) sono sempre visibili e si applicano con un tocco; un secondo tocco li toglie. I filtri attivi compaiono in testa come chip con ×, che li rimuove da soli, e dalla v116 una piccola X in un cerchio, come i pulsanti tondi dell’app, in fondo alla riga, presente appena c’è un filtro attivo, li toglie tutti (prima era il chip Azzera). Il pannello Filtri contiene solo Cartella, Posizione, Categoria, Periodo e Dimensione: le scelte si applicano subito e il pulsante in basso mostra il conteggio (per esempio «Mostra 2 risultati»). Periodo e Dimensione offrono valori predefiniti; le date e i megabyte manuali compaiono solo con Personalizzato, anche nelle Cartelle Smart. Dalla v114 il Periodo comprende anche **Oggi**, nelle ricerche e nelle Cartelle Smart. Esc chiude prima il pannello dei filtri e poi la ricerca. Dalla v115 un filtro rapido toccato resta al suo posto nella riga e cambia solo colore.
 
 ## Icona dalla v128
 
@@ -104,7 +108,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Promemoria, In scadenza, Riquadri, Accesso rapido, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- L’ordine iniziale della Home è: Riquadri, Accesso rapido, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
@@ -120,8 +124,8 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
 - **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
-- **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto e i mesi del calendario scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
-- **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso, le barre di avanzamento crescono in modo continuo e nel calendario il giorno scelto non pulsa più quando un promemoria sparisce. L’ingresso a cascata è più breve.
+- **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
+- **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso e le barre di avanzamento crescono in modo continuo. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
 - **Uscita dal visore** (dalla v161): scorrendo dal bordo sinistro il file segue il dito senza sfumare, al rilascio prosegue alla stessa velocità e l’elenco risponde subito. Se torni indietro con il dito prima di lasciare, il file resta aperto.
 - Con i **Movimenti** ridotti niente si sposta, neppure gli scorrimenti automatici della pagina.
@@ -144,7 +148,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 ## Movimenti e Impostazioni dalla v126
 
 - **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Foto recenti** il visore scorre tutte le foto, non solo le anteprime.
-- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Calendario, Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
+- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
 - **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
@@ -153,7 +157,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 
 ## Visore e barre a capsula dalla v116
 
-- **Una sola barra in basso**: nel visore, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Dalla v119 la barra della Home (Nuova nota, Cerca, Aggiungi) torna a elementi separati, come fino alla v115. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi, Promemoria e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.
+- **Una sola barra in basso**: nel visore, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Dalla v119 la barra della Home (Nuova nota, Cerca, Aggiungi) torna a elementi separati, come fino alla v115. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.
 - **Testata**: dalla v121 il nome del file e i dettagli sono allineati a sinistra e la X per chiudere sta a destra.
 - **Rinomina**: tocca il nome del file in alto e scrivi lì; Invio conferma, Esc annulla. L’estensione resta fuori dalla selezione. La penna resta solo per le note.
 - **Strumenti PDF** si chiama ora **Crea copia PDF** ed è nel menu **…**: crea una copia scegliendo, ruotando o unendo pagine, oppure con una firma disegnata. **Collegamenti** associa il file a note, foto o altri file.
@@ -165,11 +169,11 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 
 In **Impostazioni → Strumenti** restano tre scelte personali: **Rilevamento del testo**, **Strumenti di scrittura** e **Cassaforte privata**. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
 
-Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento di date e documenti (Documenti e scadenze), scadenze e ricorrenze, ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti e scadenze** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
+Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 
 - **Da smistare** (dalla v118) riunisce le vecchie sezioni Raccolta e Da organizzare: mostra tutto ciò che non è in una cartella. Spostando un elemento in una cartella sparisce da qui. Si attiva in **Impostazioni → Home**; chi aveva Raccolta visibile ritrova Da smistare al suo posto. Non ripete più i pulsanti Testo o link, Foto e file e Incolla: usa la matita e il +.
 - **Condividi con Archivio** è stato tolto nella v122, con la guida, il prompt per Siri, l’indirizzo `#raccolta` e la finestra di conferma. Su iPhone Safari non consente alle web app di comparire nel menu Condividi, e il comando rapido che lo sostituiva si è rivelato poco affidabile. Per portare qualcosa da un’altra app: copia e poi in Archivio tocca **+ → Incolla**; per PDF e altri file usa Salva su File e poi **+ → Foto e file**.
-- **Documenti e scadenze** applica regole locali al testo disponibile. Le date proposte richiedono conferma. Per le immagini serve **Rilevamento del testo**. Le ricorrenze avanzano quando completi il promemoria. L’esportazione verso app esterne riguarda la singola data.
+- **Documenti riconosciuti** applica regole locali al testo disponibile e assegna una categoria (bolletta, fattura, contratto e altre), usata anche nei filtri di ricerca. Per le immagini serve **Rilevamento del testo**.
 - I filtri di ricerca e le regole Smart combinano criteri di data e dimensione. Le regole già salvate continuano a funzionare anche con i controlli avanzati nascosti.
 - Le note possono contenere checklist, modelli, tabelle, formattazione e registrazioni fino a cinque minuti. Per registrare serve il permesso del microfono. La cronologia conserva fino a 20 versioni del testo. Le versioni salvate restano nei backup ordinari anche se disattivi la funzione.
 - Nel visualizzatore PDF puoi produrre copie, estrarre, riordinare, dividere, unire e ruotare pagine e aggiungere una firma disegnata. Le copie possono perdere firme digitali, segnalibri e moduli. I PDF protetti da password sono esclusi. La libreria pdf-lib è inclusa con licenza MIT nella cartella vendor.
@@ -179,12 +183,11 @@ Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento di 
 
 Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
 
-## PDF grandi, Cassaforte e ricorrenze dalla v141
+## PDF grandi e Cassaforte dalla v141
 
 - I PDF oltre 48 MB si leggono a blocchi dal disco, sia nel visore sia per la ricerca, e la memoria usata viene liberata durante la lettura. Se l’indicizzazione di un PDF grande richiede troppo tempo, la ricerca copre solo la prima parte. Dalla v143 anche unire, dividere, ruotare e firmare leggono solo la struttura del documento: immagini e contenuti passano dal disco alla copia pochi MB alla volta. Serve spazio libero per un file provvisorio grande quanto la copia, cancellato subito dopo. Se il browser non permette la scrittura su disco, si usa la memoria e sopra i 150 MB l’app avvisa prima.
 - Se l’indice interno di un PDF grande è danneggiato, l’app lo ricostruisce leggendo il file a blocchi, sia per aprirlo sia per le copie. L’originale non cambia. Da un file interrotto si recuperano le pagine complete e un messaggio segnala quante.
 - Nella **Cassaforte** la nota che stai scrivendo viene conservata cifrata, con la stessa chiave, mentre scrivi. Dopo un blocco automatico si riapre allo sblocco. **Annulla** la elimina. La bozza non entra nella copia `.avlt` finché non salvi.
-- Un promemoria ripetuto fra le 2 e le 3 di notte slitta di un’ora solo nella notte dell’ora legale, poi torna all’orario scelto.
 
 ## Apertura rapida dalla v147
 
@@ -199,7 +202,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 - Gli OBJ appaiono senza i materiali, che stanno in un file separato. I GLB con compressione Draco o texture KTX2 non sono supportati. Le risorse in rete indicate da un modello non vengono scaricate.
 - Per gli **STEP** l’app scarica un convertitore di circa 8 MB alla prima apertura, poi lo conserva e funziona anche offline; aggiungere un file non lo scarica. **Libera i residui di Archivio** lo elimina: si riscarica quando serve. Il convertitore è occt-import-js 0.0.23 con Open CASCADE, licenza LGPL 2.1, in file separati e non modificati dentro `vendor/`.
 - Gli **ZIP** mostrano l’elenco dei file contenuti, letto dall’indice. Dalla v157 **Estrai in una cartella** aggiunge i file all’archivio in una nuova cartella con il nome dello ZIP, che resta dov’è: fino a 500 file e 300 MB per ZIP. Le sottocartelle non vengono ricreate. Sono esclusi gli ZIP protetti da password, quelli allegati a una nota e quelli nel cestino. Serve iOS 16.4 o successivo.
-- Dalla v163 si estraggono **più ZIP insieme**: selezionali, tocca i tre puntini e poi **Estrai**. Ogni ZIP ha la sua cartella e i limiti valgono per ciascuno. La voce compare solo se la selezione contiene soltanto ZIP. Se uno non si può estrarre, gli altri proseguono e l’avviso finale dice quale è rimasto fuori.
+- Dalla v164 si estraggono **più ZIP insieme**: selezionali, tocca i tre puntini e poi **Estrai**. Ogni ZIP ha la sua cartella e i limiti valgono per ciascuno. La voce compare solo se la selezione contiene soltanto ZIP. Se uno non si può estrarre, gli altri proseguono e l’avviso finale dice quale è rimasto fuori.
 - XML, HTML, YAML, sottotitoli, G-code e i principali file di codice si leggono come testo e, se aggiunti da questa versione, si trovano con la ricerca.
 - three.js 0.170.0 è incluso in `vendor/` con licenza MIT e funziona offline. Si rigenera da `tools/vendor3d` con `npm install && npm run build`.
 

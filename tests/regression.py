@@ -245,12 +245,12 @@ def check_settings(page):
     assert not page.locator('#list .allbtn[data-f2="every"]').count()
     assert 'Schede Smart' not in page.inner_text('#list')
     click(page, '#bArc')
-    assert page.locator('#bCal').is_hidden()
+    assert page.locator('#bSet').is_hidden()
     click(page, '#bArc')
-    assert page.locator('#bCal').is_visible()
+    assert page.locator('#bSet').is_visible()
     click(page, '#bSet')
     click(page, '#bTrash')
-    assert page.locator('#bCal').is_hidden()
+    assert page.locator('#bSet').is_hidden()
     # Uscendo dal cestino si torna alla pagina Archivio delle Impostazioni.
     click(page, '#bArc')
     page.locator('#pArchive.on').wait_for()
@@ -279,28 +279,6 @@ def check_settings(page):
         page.wait_for_selector(sheet+'.on', state='detached')
         if sheet == '#custom':
             assert page.locator('#settings.on').count() == 1
-
-
-def check_reminder(page):
-    click(page, '#bCal')
-    click(page, '#bAdd')
-    page.fill('#rMsg', 'Promemoria')
-    click(page, '#rOk')
-    page.wait_for_selector('[data-ropen]')
-    click(page, '[data-ropen]')
-    click(page, '#nEdit')
-    page.fill('#nbody', 'Testo da conservare')
-    click(page, '#nDone')
-    page.wait_for_selector('#note', state='hidden')
-    click(page, '[data-rdone]')
-    page.wait_for_selector('.rrow.done', state='attached')
-    page.reload()
-    ready(page)
-    click(page, '#bCal')
-    page.wait_for_selector('[data-rdone]', state='detached')
-    record = items(page)[0]
-    assert record['body'] == 'Testo da conservare'
-    assert 'trashedAt' not in record and 'rem' not in record
 
 
 def check_smart(page):
@@ -405,7 +383,7 @@ def check_reorder(page):
     gesture('[data-key="loose"]', -104, cancel=True)
     assert order('home') == home
     gesture('[data-key="loose"]', -104)
-    # Dalla v136 Da smistare parte dal quinto posto: due righe più su è il terzo.
+    # Da smistare parte dal terzo posto, dopo Riquadri e Accesso rapido: due righe più su è il primo.
     moved = [k for k in home if k != 'loose']
     moved.insert(home.index('loose') - 2, 'loose')
     assert order('home') == moved
@@ -435,7 +413,7 @@ def check_collection(page):
 
     loose = '#list [data-f2="loose"]'
     assert not page.locator(loose).count()
-    customize('#home-loose', '#home-resume', '#home-quick', '#home-soon')
+    customize('#home-loose', '#home-resume', '#home-quick')
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
@@ -470,11 +448,11 @@ def check_collection(page):
     assert len(items(page)) == 2
     # Le preferenze salvate con Raccolta passano a Da smistare, nella stessa posizione.
     page.evaluate("""()=>{const u=JSON.parse(localStorage.getItem('archivio.ui'));
-      u.home.inbox=true;u.home.loose=false;u.home.order=['due','inbox','cards',...u.home.order.filter(k=>!['due','cards','loose'].includes(k)),'loose'];
+      u.home.inbox=true;u.home.loose=false;u.home.order=['inbox','cards',...u.home.order.filter(k=>!['cards','loose'].includes(k)),'loose'];
       localStorage.setItem('archivio.ui',JSON.stringify(u))}""")
     page.reload()
     ready(page)
-    assert page.locator('#list > *').first.get_attribute('data-f2') == 'loose'  # Promemoria è vuoto
+    assert page.locator('#list > *').first.get_attribute('data-f2') == 'loose'
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
@@ -488,7 +466,7 @@ def check_collection(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_restore_children, check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search, check_reminder]:
+        for check in [check_restore_children, check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search]:
             context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
