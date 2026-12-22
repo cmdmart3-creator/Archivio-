@@ -405,6 +405,9 @@ def check_browser():
         page.wait_for_selector('#list .dash:not(.offview)', state='attached')
         assert card.evaluate(play) == ['running', 'running']
         page.evaluate("document.querySelector('#spacer').remove()")
+        # Anche i numeri delle Impostazioni chiuse restano fermi: la scansione ridisegna a ogni fotogramma.
+        assert page.locator('#wBackup > .dglow').evaluate("el=>getComputedStyle(el).visibility") == 'hidden'
+        assert page.locator('#wBackupN').evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
         for width in [320, 390, 768]:
             page.set_viewport_size(dict(width=width, height=844))
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
@@ -426,7 +429,19 @@ def check_browser():
     print('check_appearance_browser OK')
 
 
+def check_keyframes():
+    # Un'animazione senza @keyframes non dà errori, semplicemente non si muove.
+    import re
+    css = re.sub(r'/\*.*?\*/', '', '\n'.join(p.read_text() for p in (ROOT / 'src').rglob('*.css')), flags=re.S)
+    frames = set(re.findall(r'@keyframes ([\w-]+)', css))
+    names = {n for v in re.findall(r'animation(?:-name)?:([^;}]+)', css) for part in re.split(r',(?![^(]*\))', v)
+             for n in re.findall(r'^\s*([a-z][\w-]*)', part)} - {'none', 'var'}
+    assert names <= frames, names - frames
+    print('check_keyframes OK')
+
+
 if __name__ == '__main__':
+    check_keyframes()
     check_logic()
     if '--logic-only' not in sys.argv:
         check_browser()

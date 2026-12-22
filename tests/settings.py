@@ -77,8 +77,12 @@ def check_settings(page):
     # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
     assert page.locator('#cTabs button:visible').all_text_contents() == ['Stile', 'Colori', 'Numeri', 'Foto']
     assert page.locator('#cTitle').inner_text() == 'Aspetto'
+    click(page, '.cStyles [data-style="free"]')
+    # Fuori dalla scheda Colori l'anteprima non mostra la selezione: in Libero nessun riquadro ha un contorno.
+    assert page.locator('#cPrev .d-all').evaluate("el=>getComputedStyle(el).getPropertyValue('--rim').trim()") == 'transparent'
     click(page, '#cBack')
-    page.wait_for_selector('#custom:not(.on)')
+    page.wait_for_selector('#custom:not(.on)', state='attached')
+    assert page.locator('#sAspetto').inner_text() == 'Libero · Classico'
     page.click('#bHomeSet')
     page.wait_for_selector('#custom.on')
     assert page.locator('#cTabs').is_hidden() and page.locator('#cTitle').inner_text() == 'Home'
@@ -231,6 +235,7 @@ def check_space_detail(page):
     page.evaluate('''async ([keep,stale]) => {
         const put=async(name,url,n)=>(await caches.open(name)).put(url,new Response(new Uint8Array(n)));
         await put('archivio-v1','/vecchia.html',3000);
+        await put('archivio-v9999','/nuova.html',700);   // aggiornamento già installato: serve offline
         await put('archivio-lib','/lib.js',1000);
         await put('altra-app','/altra.js',500);
         const root=await navigator.storage.getDirectory(),dir=await root.getDirectoryHandle('archivio-backup-temp-v1',{create:true});
@@ -268,8 +273,27 @@ def check_space_detail(page):
         return {caches:await caches.keys(),tokens,dbs:(await indexedDB.databases()).map(d=>d.name)}
     }''')
     assert 'archivio-v1' not in left['caches'] and 'archivio-lib' not in left['caches'], left
+    assert 'archivio-v9999' in left['caches'], left
     assert 'altra-app' in left['caches'] and 'altra-app-db' in left['dbs'], left
     assert left['tokens'] == [keep], left
+    # Durante la preparazione di un backup il file parziale non è un residuo da cancellare.
+    page.set_input_files('#fin', dict(name='a.txt', mimeType='text/plain', buffer=b'ciao'))
+    page.wait_for_function("document.querySelector('#list').textContent.includes('a.txt')")
+    page.evaluate("localStorage.removeItem('archivio.backupPronto')")
+    page.evaluate('''async()=>{
+        const w=FileSystemWritableFileStream.prototype,write=w.write;window.release=null;
+        w.write=async function(...a){if(!window.release)await new Promise(r=>window.release=r);return write.apply(this,a)};
+        await (await caches.open('archivio-v1')).put('/vecchia.html',new Response('x'));
+        document.querySelector('#bExport').click()
+    }''')
+    page.wait_for_function('!!window.release')
+    click(page, '#bSpaceScan')
+    page.wait_for_selector('#bSpaceClean:enabled')
+    click(page, '#bSpaceClean')
+    page.click('#dlgOk')
+    page.wait_for_function("document.querySelector('#vSpaceScan').textContent.startsWith('Attendi')")
+    page.evaluate('window.release()')
+    page.wait_for_selector('#bExport.ready', state='attached')
     # Uscendo e rientrando il dettaglio si azzera.
     click(page, '#healthClose')
     click(page, '#openHealth')
