@@ -124,17 +124,19 @@ function fSave(){
   catch(e){return false}
   backupChanged();return true
 }
-function fPut(f,expected){
+const fPut=(f,expected)=>fPutAll([[f,expected]]);
+// Più cartelle si salvano insieme: tutte o nessuna.
+function fPutAll(pairs){
   // L'evento storage di un'altra scheda potrebbe essere ancora in coda.
   try{if(refreshFolders()){backupChanged();render()}}
   catch(e){toast('Non riesco a leggere le cartelle. Riapri Archivio.');return false}
-  const prev=FOLDERS.get(f.id);
-  if(prev!==expected&&JSON.stringify(fClean(prev))!==JSON.stringify(fClean(expected))){
+  const prev=pairs.map(([f])=>FOLDERS.get(f.id));
+  if(pairs.some(([,expected],n)=>prev[n]!==expected&&JSON.stringify(fClean(prev[n]))!==JSON.stringify(fClean(expected)))){
     toast('Cartella modificata altrove. Riaprila prima di salvare.');return false
   }
-  f.modAt=Math.max(Date.now(),(prev?.modAt||0)+1);FOLDERS.set(f.id,f);
+  pairs.forEach(([f],n)=>{f.modAt=Math.max(Date.now(),(prev[n]?.modAt||0)+1);FOLDERS.set(f.id,f)});
   if(fSave())return true;
-  if(prev)FOLDERS.set(f.id,prev);else FOLDERS.delete(f.id);
+  pairs.forEach(([f],n)=>{if(prev[n])FOLDERS.set(f.id,prev[n]);else FOLDERS.delete(f.id)});
   toast('Cartella non salvata. Controlla lo spazio disponibile.');return false
 }
 window.addEventListener('storage',e=>{

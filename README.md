@@ -65,6 +65,12 @@ Con uno o più elementi selezionati la barra in basso ha **Condividi** ed **Elim
 
 Tenendo premuto un elemento questo si stringe, poi rimbalza quando viene selezionato e i cerchietti compaiono a cascata. Con i movimenti ridotti la selezione è immediata.
 
+## Eliminare le cartelle dalla v160
+
+In **Cartelle** tieni premuta una cartella per selezionarla, poi tocca le altre da aggiungere. Il cestino nella barra chiede cosa eliminare: **Solo la cartella** lascia gli elementi nell’archivio, **Cartella e contenuti** li sposta anche nel cestino, dove restano 30 giorni. La stessa scelta appare con la matita dentro la cartella → **Elimina cartella**. **Annulla** nel messaggio rimette a posto cartella e contenuti.
+
+Gli elementi archiviati che appartenevano alla cartella restano negli Archiviati. Delle schede Smart si elimina solo la scheda: i suoi elementi stanno altrove.
+
 ## Cestino e avviso di backup dalla v155
 
 - Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.

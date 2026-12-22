@@ -49,7 +49,9 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  // Una cartella eliminata altrove esce anche dalla selezione.
+  if(SEL.on){for(const id of SEL.ids)if(!L.some(f=>f.id===id))SEL.ids.delete(id);selCount()}
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard'+selc(f)+'" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+mk(f)+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -113,23 +115,50 @@ async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
   const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
   if(!r)return;
-  if(r==='del'){
-    if(f.smart){
-      if(!await ask({title:'Elimina scheda',n:null,sub:'File, note e promemoria resteranno in Archivio.',ok:'Elimina'}))return;
-      if(fPut({id:f.id,name:'',c:f.c,at:f.at,del:1},f)){goView('folders');fAuto()}return
-    }
-    const n=fCount(id);
-    if(!await ask({title:'Elimina cartella',n,sub:(n===1?'elemento':'elementi')+' · restano nell\'archivio',ok:'Elimina'}))return;
-    if(!fPut({...f,del:1},f))return;
-    // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
-    const ids=[...items.values()].filter(i=>i.folderId===id).map(i=>i.id);
-    let ok=true;
-    try{await changeFolders(ids,cur=>cur===id?'':null)}catch(e){ok=false}
-    if(filter==='f:'+id){PREVF='all';goView('folders')}else render();
-    toast(ok?'Cartella eliminata':'Cartella eliminata, alcuni riferimenti non sono stati aggiornati');
-    fAuto();return}
+  if(r==='del'){await deleteFolders([id]);return}
   if(!fPut({...f,...r},f))return;
   render();fAuto()}
+
+// Elimina le cartelle e, se richiesto, sposta nel cestino gli elementi che mostrano.
+// Le schede Smart mostrano elementi che stanno altrove: si elimina sempre soltanto la scheda.
+async function deleteFolders(ids){
+  const list=ids.map(id=>FOLDERS.get(id)).filter(f=>f&&!f.del);if(!list.length)return false;
+  const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
+  const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
+  const title='Elimina '+(many?list.length+(only?' schede':' cartelle'):only?'scheda':'cartella');
+  const keep=smart?'Gli elementi '+(smart>1?'delle schede Smart':'della scheda Smart')+' restano in Archivio.':'';
+  const answer=await ask(n?{title,n,sub:(n===1?'elemento all’interno. Se elimini anche il contenuto, resta':'elementi all’interno. Se elimini anche i contenuti, restano')+' nel cestino per '+TRASH_DAYS+' giorni.'+(keep?' '+keep:''),
+    alt:many?'Solo le cartelle':'Solo la cartella',ok:many?'Cartelle e contenuti':'Cartella e contenuti'}
+    :{title,n:null,sub:keep||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
+  if(!answer)return false;
+  let gone=[];
+  if(n&&answer!=='alt'){
+    try{gone=await changeTrash(inside,true)}
+    catch(e){render();toast('Niente eliminato. Riapri Archivio e riprova.');return false}
+  }
+  const dead=list.map(f=>({id:f.id,name:f.name,c:f.c,at:f.at,del:1}));
+  if(!fPutAll(dead.map((d,k)=>[d,list[k]]))){
+    // Le cartelle restano: rimetti a posto anche i contenuti.
+    if(gone.length)try{await changeTrash(gone.map(i=>i.id),false)}catch(e){toast('Cartella non eliminata. I contenuti sono nel cestino.')}
+    render();return false
+  }
+  // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
+  let ok=true,prev=new Map();
+  try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
+  if(SEL.on)endSel();
+  if(list.some(f=>filter==='f:'+f.id)){PREVF='all';goView('folders')}else render();
+  const what=many?list.length+(only?' schede eliminate':' cartelle eliminate'):only?'Scheda eliminata':'Cartella eliminata';
+  toast(!ok?what+', alcuni riferimenti non sono stati aggiornati':gone.length?what+', contenuti nel cestino':what,async()=>{
+    if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;
+    try{
+      if(gone.length)await changeTrash(gone.map(i=>i.id),false);
+      // Non toccare ciò che nel frattempo è stato spostato in un'altra cartella.
+      await changeFolders([...prev.keys()],(cur,id)=>cur?null:prev.get(id))
+    }catch(e){toast('Cartella ripristinata, ma non tutti i contenuti')}
+    render();fAuto()
+  });
+  fAuto();return true
+}
 
 // Ogni spostamento legge la versione corrente e conserva i campi modificati in altre schede.
 // Restituire null dalla funzione di scelta lascia invariata la cartella.
