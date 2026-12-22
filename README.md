@@ -116,6 +116,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto e i mesi del calendario scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso, le barre di avanzamento crescono in modo continuo e nel calendario il giorno scelto non pulsa più quando un promemoria sparisce. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
+- **Uscita dal visore** (dalla v160): scorrendo dal bordo sinistro il file segue il dito senza sfumare, al rilascio prosegue alla stessa velocità e l’elenco risponde subito. Se torni indietro con il dito prima di lasciare, il file resta aperto.
 - Con i **Movimenti** ridotti niente si sposta, neppure gli scorrimenti automatici della pagina.
 
 ## Un solo materiale e un solo movimento dalla v127
