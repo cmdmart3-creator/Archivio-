@@ -7,7 +7,6 @@ const doc={documentElement:{dataset:{},style:{setProperty(){}},classList:{toggle
 const context={document:doc,window:null,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>store[k]||null},
   $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
-  fList:()=>[{id:'test',name:'Casa'}],
   addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},rowSize(){},flowStill:()=>true,
   featureButtons(){},uiSave(){},render(){},filter:'all',toast(msg,undo){context.lastToast=[msg,undo]}};
 context.window=context;vm.createContext(context);
@@ -35,13 +34,11 @@ assert.equal(ver.textContent,'Archivio · versione 101');
 for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','glowIntensity','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
 // Modalità Riordina.
 assert(html.includes('id="cOrder" aria-pressed="false"'));
-for(const key of ['resume','favorites','photos','recent','quick'])assert(html.includes('data-count="'+key+'"'));
-assert(html.includes('id="quickChoices" class="cBlock" hidden'));
-context.uiSet('home.quick',true);
-context.uiSet('limits.quick',4);
+for(const key of ['resume','favorites','photos','recent'])assert(html.includes('data-count="'+key+'"'));
+context.uiSet('limits.recent',4);
 context.cRender();
-assert(body.innerHTML.includes('id="quickChoices" class="cBlock">'));
-assert(body.innerHTML.includes('data-shortcut="f:test"'));
+// v164: Accesso rapido non c'è più.
+for(const old of ['quickChoices','data-shortcut','home.quick','Accesso rapido'])assert(!body.innerHTML.includes(old),old);
 assert(body.innerHTML.includes('<option value="4" selected>4</option>'));
 assert(html.includes('id="cReset"'));
 for(const key of ['top','mid','low'])assert(html.includes('data-zone="'+key+'"'));

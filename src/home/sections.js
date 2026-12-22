@@ -21,32 +21,6 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-const quickActions={note:'Nuova nota',files:'Aggiungi file',folder:'Nuova cartella'};
-function quickChoices(){
-  return [...Object.entries(quickActions),...fList().map(f=>['f:'+f.id,f.name])]
-}
-function quickControls(){
-  return '<section id="quickChoices" class="cBlock"'+(UI.home.quick?'':' hidden')+'><h3 class="cgt">Azioni e cartelle di accesso rapido</h3><p class="fn cHint">Seleziona le azioni e le cartelle da mostrare. Senza selezione vedrai tutte le cartelle e il pulsante per crearne una.</p><div class="cgrp">'+
-    quickChoices().map(([k,name])=>'<label class="cr inl"><span>'+esc(name)+'</span><input type="checkbox" class="sw" switch data-shortcut="'+esc(k)+'"'+(UI.shortcuts.includes(k)?' checked':'')+'></label>').join('')+'</div></section>'
-}
-function quickView(){
-  const choices=new Map(quickChoices());
-  let keys=UI.shortcuts.filter(k=>choices.has(k));
-  if(!keys.length)keys=[...choices.keys()].filter(k=>k.startsWith('f:')).concat('folder');
-  keys=keys.slice(0,homeLimit('quick'));
-  return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
-    const folder=k.startsWith('f:');
-    const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
-    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
-  }).join('')+'</div></section>'
-}
-$('#list').addEventListener('click',e=>{
-  const action=e.target.closest('[data-action-quick]')?.dataset.actionQuick;if(!action)return;
-  if(SEL.on)endSel();
-  if(action==='folder')newFolder();
-  else if(action==='note')openNote(null);
-  else if(action==='files')$('#bAdd').click()
-});
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all){
@@ -60,7 +34,6 @@ function homeView(all){
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
-    quick:quickView,
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
       ORDER.fav=ORDER.fav.concat(uniqIds(list));

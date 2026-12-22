@@ -26,6 +26,10 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Accesso rapido, tolto dalla v164
+
+La sezione facoltativa Accesso rapido della Home e il suo elenco nelle Impostazioni non ci sono più, perché ripetevano comandi già presenti: la penna crea una nota, **+** aggiunge file, il riquadro Cartelle apre le cartelle e lì **+** ne crea una. Le cartelle e le altre impostazioni della Home non cambiano.
+
 ## Calendario e promemoria, tolti dalla v163
 
 Calendario, promemoria, ricorrenze, date di scadenza suggerite, sezioni Promemoria e In scadenza della Home, filtro Promemoria e regola «Solo con promemoria attivi» delle cartelle Smart non ci sono più. Le note nate come promemoria restano note normali. Le date già salvate non vengono cancellate: restano nei dati e nei backup, ma l’app non le mostra e non le usa. Una cartella Smart che aveva solo quella regola conserva i collegamenti manuali.
@@ -39,7 +43,7 @@ Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stan
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Movimenti (dalla v154 Sistema, Completi o Ridotti; prima un interruttore), Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
-- **Aspetto** ha dalla v131 quattro schede brevi: Stile, Sfondo (Colori fino alla v150), Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Aspetto** ha dalla v131 quattro schede brevi: Stile, Sfondo (Colori fino alla v150), Numeri e Foto. **Home** apre direttamente sezioni e riquadri, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
 
@@ -108,7 +112,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Riquadri, Accesso rapido, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
@@ -210,7 +214,6 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 - **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.
 - In una nota tocca la graffetta → **Posizione attuale** per richiedere le coordinate al dispositivo. Dai un nome al luogo e conferma: nella nota vengono inseriti il nome e un link a Mappe. La posizione salvata entra anche nei backup ordinari.
-- In **Impostazioni → Home** attiva **Accesso rapido**, poi scegli azioni e cartelle direttamente nella stessa scheda. Azioni e cartelle appaiono nell’ordine di selezione. Se non selezioni nulla vengono mostrate le cartelle e l’azione per crearne una.
 - Le Cartelle Smart supportano **Solo preferiti** insieme agli altri criteri.
 - Il **Controllo automatico** facoltativo verifica una volta al giorno, mentre l’app è visibile, la presenza dei file e dei riferimenti agli allegati. Consulta l’esito in **Spazio e controlli**. Per controllare la leggibilità dei contenuti avvia la verifica completa manuale. I controlli non eliminano nulla.
 
@@ -222,4 +225,4 @@ L'anteprima usa i conteggi reali senza aprire le sezioni. Le precedenti scelte d
 
 Le vecchie disposizioni (Aurora, Mosaico, Fasce e, dalla v154, Classico) passano automaticamente allo Schedario.
 
-Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine, quantità per sezione e accesso rapido, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.
+Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine e quantità per sezione, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.

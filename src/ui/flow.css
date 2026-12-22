@@ -33,7 +33,7 @@ html.rm .fresh{animation:none!important}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
-:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
+:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
 .cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
