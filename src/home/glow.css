@@ -56,15 +56,15 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
 /* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard>.dglow::before{animation:none;opacity:calc(.8 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard>.dglow::after{animation:none;opacity:calc(.9 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::before{animation:none;will-change:auto;opacity:calc(.8 * var(--glow-intensity,1))}
+html[data-glow-style="original"] .folcard>.dglow::after{animation:none;will-change:auto;opacity:calc(.9 * var(--glow-intensity,1))}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
-html.g-off .dcard>.dglow{visibility:hidden}
+html.g-off .dcard>.dglow,.folcard.offview>.dglow{visibility:hidden}
 html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
 html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 #custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after,
-.dash.offview .dcard>.dglow::before,.dash.offview .dcard>.dglow::after{animation-play-state:paused!important}
+.dash.offview .dcard>.dglow::before,.dash.offview .dcard>.dglow::after,.folcard.offview>.dglow::before{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}
 /* Scansione morbida dei numeri: il gradiente segue i glifi del font scelto.
    Va a tempo con lo stile dei riquadri: in Neon segue lo spostamento del bagliore
@@ -91,7 +91,7 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
+html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,html.num-scan #settings[inert] .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
 html.g-still.num-scan .dcard .num{animation-play-state:paused!important}
@@ -110,6 +110,8 @@ html:is([data-glow-style="minimal"],[data-glow-style="free"]) .dcard{--g1:rgba(2
 html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent;box-shadow:none!important}
 
 /* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
+/* Nei pannelli chiusi il bagliore non tiene livelli grafici in memoria; sparisce a chiusura finita. */
+.sheet:not(.on) .dcard>.dglow{visibility:hidden;transition:visibility 0s .24s}
 #settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
 
 /* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
