@@ -9,20 +9,20 @@ SEED = '''async()=>{const r=indexedDB.open('archivio');const db=await new Promis
   const tx=db.transaction('items','readwrite');
   for(let i=0;i<40;i++)tx.objectStore('items').put({id:'x'+i,kind:i%4===3?'note':'text',body:'Nota '+i,name:'Documento '+i+'.txt',size:9000,addedAt:Date.now()-i*1e6,fav:i<4,text:'a'});
   await new Promise(a=>tx.oncomplete=a);db.close()}'''
-STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector('.lip'),c=p.querySelector('.d-file');
-  return {vis:parseFloat(p.style.getPropertyValue('--vis')),ring:getComputedStyle(c.querySelector('.dglow'),'::before').animationPlayState,
+STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector('.lip');
+  return {vis:parseFloat(p.style.getPropertyValue('--vis')),
     lip:Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top),top:Math.round(p.getBoundingClientRect().top),
     head:Math.round(document.querySelector('.top').getBoundingClientRect().bottom),y:Math.round(scrollY)}}'''
 OPEN, SHUT = 264, 88
 
 
 def load(page, **ui):
-    ui = dict(layout='schedario', glowStyle='minimal', glowMotion='normal', limits={'recent': 40}, **ui)
+    ui = dict(layout='schedario', limits={'recent': 40}, **ui)
     page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
     page.reload()
     ready(page)
     page.evaluate('scrollTo(0,0)')
-    page.wait_for_timeout(3300)
+    page.wait_for_timeout(300)
 
 
 def drag(page, dy, start=20):
@@ -36,27 +36,21 @@ def drag(page, dy, start=20):
 def check(page):
     load(page)
     s = page.evaluate(STATE)
-    assert s['vis'] == OPEN and s['lip'] == OPEN and s['ring'] == 'paused', s
+    assert s['vis'] == OPEN and s['lip'] == OPEN, s
     # Icone al posto dei nomi, che restano leggibili da VoiceOver.
     assert page.locator('#list .d-cat .lico:visible').count() == 4
     assert page.get_by_role('button', name='File').first.is_visible()
-    # Mentre si muove il contorno gira; poi si ferma. Schiacciata resta sotto la testata.
+    # Scorrendo si schiaccia e resta sotto la testata.
     page.evaluate('scrollTo(0,80)')
     page.wait_for_timeout(50)
     s = page.evaluate(STATE)
-    assert SHUT < s['vis'] < OPEN and s['ring'] == 'running', s
+    assert SHUT < s['vis'] < OPEN, s
     page.wait_for_timeout(1200)      # a metà corsa si completa da sola
     assert page.evaluate(STATE)['vis'] in (OPEN, SHUT)
     page.evaluate('scrollTo(0,900)')
     page.wait_for_timeout(1500)
     s = page.evaluate(STATE)
-    assert s['vis'] == SHUT and s['ring'] == 'running' and s['top'] == s['head'] and s['y'] == 900, s
-    # Tre secondi dopo l'ultimo movimento il contorno è fermo, ma ancora visibile.
-    page.wait_for_timeout(900)
-    assert page.evaluate(STATE)['ring'] == 'running'
-    page.wait_for_timeout(1100)
-    assert page.evaluate(STATE)['ring'] == 'paused'
-    assert page.locator('#list .d-file>.dglow').evaluate('e=>getComputedStyle(e).visibility') == 'visible'
+    assert s['vis'] == SHUT and s['top'] == s['head'] and s['y'] == 900, s
     # Tirata giù a metà elenco: si apre senza spostare l'elenco né aprire una sezione.
     drag(page, 180)
     page.wait_for_timeout(700)
@@ -123,9 +117,8 @@ def check_touch(page):
 
 
 def check_variants(page):
-    # Ogni combinazione di stile, numeri e riquadri: niente uscite laterali, numeri dentro i fogli.
-    combos = [dict(glowStyle=g) for g in ('minimal', 'free')]
-    combos += [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit')]
+    # Ogni combinazione di numeri e riquadri: niente uscite laterali, numeri dentro i fogli.
+    combos = [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit')]
     combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, note=False),
                                       dict(media=False, file=False, note=False, folder=False))]
     for combo in combos:
@@ -167,48 +160,6 @@ def check_variants(page):
     assert page.locator('.drawer').count() == 1
 
 
-def check_neon(page):
-    # Neon: luce della ricerca sullo sfondo, accesa muovendo la Home o tornandoci, mai dentro i riquadri.
-    ui = dict(layout='schedario', glowStyle='original', glowMotion='normal', limits={'recent': 40})
-    page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
-    page.reload()
-    ready(page)
-    lit = """()=>['.homeair','.pileair'].map(s=>getComputedStyle(document.querySelector(s)).visibility==='visible')"""
-
-    def on(why):
-        page.wait_for_timeout(150)
-        assert page.evaluate(lit) == [True, True], why
-
-    def off(why):
-        page.wait_for_timeout(3400)
-        assert page.evaluate(lit) == [False, False], why
-
-    off('avvio')
-    assert page.locator('#list .d-file>.dglow').is_hidden()
-    page.evaluate('scrollTo(0,400)')
-    on('scorrimento')
-    # Dietro la testata la luce arriva ai bordi dello schermo, senza tagli.
-    clip = page.evaluate("getComputedStyle(document.querySelector('#list>.dash')).clipPath")
-    assert 'calc(50% - 195px)' in clip, clip
-    # La luce non intercetta i tocchi e sta sotto la barra.
-    assert page.evaluate("document.elementFromPoint(195,800).closest('#mainbar')!==null")
-    off('fine scorrimento')
-    page.click('#bSet')
-    page.wait_for_timeout(300)
-    page.click('#setDone')
-    on('impostazioni')
-    off('impostazioni')
-    page.locator('#list .d-file').click(position={'x': 60, 'y': 20})
-    page.click('#bHome')
-    on('sezione')
-    off('sezione')
-    page.locator('.drawer .fcard').first.click()
-    page.wait_for_timeout(500)
-    page.keyboard.press('Escape')
-    page.wait_for_function("!document.body.classList.contains('ovopen')")
-    on('file')
-
-
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -229,18 +180,16 @@ def main():
         print('check_schedario OK')
         check_variants(page)
         print('check_schedario_variants OK')
-        check_neon(new(reduced_motion='no-preference'))
-        print('check_schedario_neon OK')
         page = new(reduced_motion='no-preference', is_mobile=True)
         check_touch(page)
         print('check_schedario_touch OK')
-        # Movimento ridotto: la pila funziona, senza contorno che gira né scorrimenti animati.
+        # Movimento ridotto: la pila funziona, senza scorrimenti animati.
         page = new(reduced_motion='reduce')
         load(page)
         page.evaluate('scrollTo(0,900)')
         page.wait_for_timeout(60)
         s = page.evaluate(STATE)
-        assert s['vis'] == SHUT and s['ring'] == 'paused', s
+        assert s['vis'] == SHUT, s
         print('check_schedario_reduced OK')
         assert not errors, errors
         browser.close()

@@ -59,7 +59,7 @@ def check_preferences(browser):
         return page.evaluate('k=>localStorage.getItem(k)', key)
 
     chosen = {
-        'archivio.ui': json.dumps(dict(glowStyle='original', num='dot', text=1.1, c=dict(all='yellow'), home=dict(quick=True))),
+        'archivio.ui': json.dumps(dict(layout='schedario', num='dot', text=1.1, c=dict(all='yellow'), home=dict(quick=True))),
         'archivio.features': json.dumps(dict(notes=True)),
         'archivio.sort': json.dumps(dict(note=['name', True])),
         'archivio.remOut': 'cal',
@@ -118,7 +118,7 @@ def check_preferences(browser):
                   'archivio.tgKey': 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA='})
     load(page, dict(name='test.arcv', mimeType='application/octet-stream', buffer=encrypted))
     page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
-    assert page.evaluate("document.documentElement.dataset.glowStyle") == 'original' and stored(page, 'archivio.ocr') == '0'
+    assert page.evaluate("document.documentElement.dataset.homeLayout") == 'schedario' and stored(page, 'archivio.ocr') == '0'
     page.context.close()
 
     backup = dict(name='copia.zip', mimeType='application/zip', buffer=payload)
@@ -126,7 +126,7 @@ def check_preferences(browser):
     page = fresh({})
     load(page, backup)
     page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
-    assert page.evaluate("document.documentElement.dataset.glowStyle") == 'original'
+    assert page.evaluate("document.documentElement.dataset.homeLayout") == 'schedario'
     ui = json.loads(stored(page, 'archivio.ui'))
     assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['quick'] is True
     assert json.loads(stored(page, 'archivio.sort')) == dict(note=['name', True])
@@ -138,15 +138,15 @@ def check_preferences(browser):
     page.context.close()
 
     # Dispositivo già personalizzato: decide l'utente.
-    mine = json.dumps(dict(glowStyle='free'))
-    for answer, style in [('#dlgNo', 'free'), ('#dlgOk', 'original')]:
+    mine = json.dumps(dict(layout='classic'))
+    for answer, style in [('#dlgNo', 'classic'), ('#dlgOk', 'schedario')]:
         page = fresh({'archivio.ui': mine})
         page.set_input_files('#zin', backup)
         page.wait_for_selector('#dlg:not([hidden]) :text("Ripristinare le impostazioni?")')
         assert len(items(page)) == 1
         click(page, answer)
         page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
-        assert page.evaluate("document.documentElement.dataset.glowStyle") == style
+        assert page.evaluate("document.documentElement.dataset.homeLayout") == style
         assert answer == '#dlgOk' or stored(page, 'archivio.ui') == mine
         page.context.close()
 

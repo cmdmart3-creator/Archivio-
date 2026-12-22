@@ -78,12 +78,11 @@ def check_settings(page):
     # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
     assert page.locator('#cTabs button:visible').all_text_contents() == ['Stile', 'Colori', 'Numeri', 'Foto']
     assert page.locator('#cTitle').inner_text() == 'Aspetto'
-    click(page, '.cStyles [data-style="free"]')
-    # Fuori dalla scheda Colori l'anteprima non mostra la selezione: in Libero nessun riquadro ha un contorno.
+    # Fuori dalla scheda Colori l'anteprima non mostra la selezione: nessun riquadro ha un contorno.
     assert page.locator('#cPrev .d-all').evaluate("el=>getComputedStyle(el).getPropertyValue('--rim').trim()") == 'transparent'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)', state='attached')
-    assert page.locator('#sAspetto').inner_text() == 'Libero · Classico'
+    assert page.locator('#sAspetto').inner_text() == 'Classico'
     page.click('#bHomeSet')
     page.wait_for_selector('#custom.on')
     assert page.locator('#cTabs').is_hidden() and page.locator('#cTitle').inner_text() == 'Home'

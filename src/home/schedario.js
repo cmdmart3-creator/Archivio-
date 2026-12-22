@@ -1,7 +1,7 @@
 // Schedario: la pila dei riquadri segue lo scorrimento. Aperta mostra tutto; scorrendo i fogli
 // si infilano uno dietro l'altro; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
-  const SHUT=44,NUM=.56,LIVE=3000,SLOW=700,LIT=2000,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SHUT=44,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   let pile=null,drawer=null,lip=null,fade=null,cards=[],open=0,shut=0,span=0,th=0;
   let pull=0,t=1,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(draw)};
@@ -9,8 +9,6 @@ const sched=(()=>{
   // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
   function sync(){
     const p=UI.layout==='schedario'?$('#list>.dash'):null;
-    if(p)p.classList.toggle('live',performance.now()<until);
-    if(!p||UI.glowStyle!=='original')dark();document.body.classList.remove('piletop');
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');fade=drawer.querySelector('.dfade');th=$('.top').offsetHeight;
@@ -29,38 +27,10 @@ const sched=(()=>{
     span=open-shut;drawer.style.setProperty('--shut',shut+'px');
     draw()
   }
-  // Il contorno di Minimal si muove con la Home e per altri 3 secondi, rallentando alla fine.
-  let until=0,liveId=0;
-  function wake(){
-    const p=UI.layout==='schedario'?$('#list>.dash'):null;if(!p)return;
-    if(UI.glowStyle==='original')return light();
-    if(UI.glowStyle!=='minimal')return;
-    until=performance.now()+LIVE;p.classList.add('live');clearTimeout(liveId);pace(p,1);liveId=setTimeout(slow,LIVE-SLOW)
-  }
-  // Neon: la luce della ricerca si accende sullo sfondo mentre si usa la Home, poi sfuma.
-  let litId=0;
-  function light(){
-    if(still()||UI.glowMotion==='still'||!UI.glowIntensity)return;
-    document.body.classList.add('homelit');clearTimeout(litId);litId=setTimeout(dark,LIT)
-  }
-  const dark=()=>{clearTimeout(litId);document.body.classList.remove('homelit')};
-  // Ritorno alla Home da una sezione, dalle Impostazioni, da un file, dalla ricerca o da un'altra app.
-  function back(){if(UI.layout==='schedario'&&UI.glowStyle==='original'&&$('#list>.dash')&&!document.body.matches('.ovopen,.shopen'))light()}
-  let busy=false;
-  new MutationObserver(()=>{const on=document.body.matches('.ovopen,.shopen');if(busy&&!on)back();busy=on}).observe(document.body,{attributes:true,attributeFilter:['class']});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)back()});
-  function pace(p,rate){
-    for(const a of p.getAnimations?.({subtree:true})||[])if(a.animationName==='edge-glow'||a.animationName==='card-number-scan')a.playbackRate=rate
-  }
-  function slow(){
-    const p=$('#list>.dash'),left=until-performance.now();if(!p||left>SLOW+50)return;
-    if(left<=0){p.classList.remove('live');pace(p,1);return}
-    pace(p,Math.max(.05,left/SLOW));liveId=setTimeout(slow,32)
-  }
   function draw(){
     frame=0;if(!pile?.isConnected)return;
     const top=pile.getBoundingClientRect().top,gone=drawer.getBoundingClientRect().top-top;   // spazio lasciato dallo scorrimento
-    const last=t;t=clamp(Math.max((gone-shut)/span,pull/span));if(Math.abs(t-last)>.001)wake();
+    t=clamp(Math.max((gone-shut)/span,pull/span));
     const mix=(a,b)=>a+(b-a)*t,vis=mix(shut,open),u=(1-t)*1.9;
     for(const c of cards){
       const r=c.row;
@@ -74,7 +44,6 @@ const sched=(()=>{
     const s=pile.style;
     s.setProperty('--vis',vis.toFixed(1)+'px');s.setProperty('--cut',(open-vis-30).toFixed(1)+'px');
     fade.style.top=(th+vis+30).toFixed(1)+'px';
-    document.body.classList.toggle('piletop',top<=th+.5);
     pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
     lip.firstElementChild.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri');
     lip.firstElementChild.setAttribute('aria-expanded',String(t>.5));
@@ -104,7 +73,7 @@ const sched=(()=>{
     if(shut-gone()<60){homing=true;glide(span);smooth(openAt());settle()}else glide(span)
   }
   window.addEventListener('scroll',()=>{
-    wake();if(!pile)return;
+    if(!pile)return;
     if(pull&&!drag&&!homing&&Math.abs(window.scrollY-from)>8){from=window.scrollY;glide(0)}
     ask();settle()
   },{passive:true});
@@ -139,5 +108,5 @@ const sched=(()=>{
   // Le cifre cambiano larghezza quando il loro font è pronto.
   document.fonts?.ready.then(()=>{if(pile)sync()});
   document.fonts?.addEventListener?.('loadingdone',()=>{if(pile)sync()});
-  return {sync,back}
+  return {sync}
 })();

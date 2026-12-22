@@ -7,7 +7,7 @@ function node(){
     append(n){this.children.push(n);this.firstChild=this.children[0]},prepend(n){this.children.unshift(n);this.firstChild=this.children[0]},
     addEventListener:(k,fn)=>handlers[k]=fn,click(){return handlers.click?.({preventDefault(){}})},querySelectorAll:()=>[],matches:()=>false,nodeType:1};
 }
-const corners={document:{body:node(),documentElement:{dataset:{edgeWidth:"ultra"}},createElement:node,createElementNS:node,querySelectorAll:()=>[]},
+const corners={document:{body:node(),documentElement:{dataset:{}},createElement:node,createElementNS:node,querySelectorAll:()=>[]},
   getComputedStyle:el=>({zoom:'1',position:'relative',borderTopLeftRadius:el.radius+'px',borderTopRightRadius:el.radius+'px',borderBottomLeftRadius:el.radius+'px',borderBottomRightRadius:el.radius+'px'}),
   MutationObserver:class{observe(){}},ResizeObserver:class{observe(){}}};
 vm.createContext(corners);
@@ -16,15 +16,12 @@ for(let w=100;w<200;w++)assert.equal(corners.cachedSqPath(w,50,[12,12,12,12]),co
 assert.equal(vm.runInContext('sqPaths.size',corners),64);
 const card=node();card.classList.add('dcard');card.radius=26;card.offsetWidth=368;card.offsetHeight=52;
 corners.sqInit([card]);corners.sqRun([card]);
-assert(card._dg);assert.equal(card._dg.className,'dglow');assert.equal(card._dg.children.length,0);assert.equal(card._dg.getAttribute('aria-hidden'),'true');
-assert(!card.classList.contains('sqc'));assert(card._dg.style['--glow-ring'].startsWith('path(evenodd,"M26 0L342 0A26 26 0 0 1 368 26'));assert.equal(card._dg.style.clipPath,'inset(0 round 26px 26px 26px 26px)');
+assert(!card.classList.contains('sqc'));assert.equal(card.children.length,1);
 card.offsetHeight=125;corners.sqRun([card]);
-assert(card.classList.contains('sqc'));assert(card._dg.style.clipPath.startsWith('path("M'));assert.equal(card.style.clipPath,card._dg.style.webkitClipPath);
+assert(card.classList.contains('sqc'));assert(card.style.clipPath.startsWith('path("M'));
 assert.equal(card._ss.firstChild.getAttribute('d'),card.style.clipPath.slice(6,-2));
-assert(card._dg.style['--glow-ring'].startsWith('path(evenodd,"'+card.style.clipPath.slice(6,-2)+'M'));
-card.offsetHeight=0;corners.sqRun([card]);assert.equal(card._dg.style['--glow-ring'],'inset(50%)');assert(card._dg.style.clipPath.startsWith('inset('));
-card._sr=[0,0,0,0];card.offsetHeight=98;corners.sqRun([card]);assert.equal(card._dg.style.clipPath,'inset(0 round 0px 0px 0px 0px)');
-console.log('check_glow_clip OK');
+card.offsetHeight=0;corners.sqRun([card]);assert(!card.classList.contains('sqc'));assert.equal(card.style.clipPath,'');
+console.log('check_corner_clip OK');
 
 async function backup(){
   const storage=new Map(),entries=new Map(),messages=[],released=[];

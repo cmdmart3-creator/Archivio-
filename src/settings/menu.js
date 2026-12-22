@@ -17,7 +17,6 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon'};
 let setSpaceRun=0;
 // Archivio: quanto occupa l'app sul dispositivo e il cestino. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){
@@ -43,7 +42,7 @@ function setBackup(){
 }
 function setSummary(){
   setBackup();setSpace();
-  $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+CUSTOM_OPTIONS.layout.find(([k])=>k===UI.layout)[1];
+  $('#sAspetto').textContent=CUSTOM_OPTIONS.layout.find(([k])=>k===UI.layout)[1];
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
