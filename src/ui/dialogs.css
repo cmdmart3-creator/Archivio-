@@ -1,13 +1,13 @@
 /* finestra di conferma nello stile dell'app */
 .dlg{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(var(--sab) + 10px)}
-.dlg-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);opacity:0;transition:opacity .22s}
-.dlg-c{position:relative;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;transform:translateY(40px) scale(.96);opacity:0;transition:transform .34s cubic-bezier(.2,.9,.3,1.12),opacity .2s}
+.dlg-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s}
+.dlg-c{position:relative;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;opacity:0}
 .dlg.in .dlg-bg{opacity:1}.dlg.in .dlg-c{transform:none;opacity:1}
-.dlg.out .dlg-c{transform:translateY(30px) scale(.97);opacity:0;transition-duration:.2s}
+.dlg.out .dlg-c{opacity:0}
 .dlg .dcard{min-height:170px;cursor:default}.dlg .dcard:active{transform:none}
 .dlg .dcard .num{font-size:72px}
 .dlg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg-b button{height:58px;border:0;border-radius:29px;font:600 17px -apple-system,system-ui,sans-serif;touch-action:manipulation;transition:transform .15s}
 .dlg-b button:active{transform:scale(.95)}
-.dlg-no{background:#1c1c1f;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.dlg-no{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .dlg-ok{background:#ff453a;color:#fff;box-shadow:0 10px 30px -10px rgba(255,69,58,.8)}

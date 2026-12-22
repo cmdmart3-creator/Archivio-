@@ -19,8 +19,8 @@ const TILE_STYLES=[
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
 ];
 function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile dei riquadri" data-k="glowStyle">'+TILE_STYLES.map(([id,name,t])=>{
-  const on=UI.glowStyle===id,g=t.c?['all','media','file'].map(k=>PAL[t.c[k]][4]):null;
-  return '<button type="button" data-style="'+id+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i class="cStyleSw" data-sample="'+id+'" aria-hidden="true"'+(g?' style="--t1:'+g[0]+';--t2:'+g[1]+';--t3:'+g[2]+'"':'')+'></i>'+name+'</button>'}).join('')+'</div>'}
+  const on=UI.glowStyle===id,g=t.c?PAL[t.c.all][4]:'';
+  return '<button type="button" data-style="'+id+'" aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i class="cStyleSw" data-sample="'+id+'" aria-hidden="true"'+(g?' style="--t1:'+g+'"':'')+'></i>'+name+'</button>'}).join('')+'</div>'}
 function cStyle(id){
   const st=TILE_STYLES.find(([k])=>k===id);if(!st)return;
   const {c,...rest}=st[2];
@@ -43,7 +43,7 @@ function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o
 function cPrev(){
   return dash(true)+'<button type="button" data-sec="rem" aria-pressed="'+(cSel==='rem')+'" aria-label="Colore: Promemoria" class="dcard rp d-rem'+(cSel==='rem'?' sel':'')+'">'+ico('bell',20)+'<span class="lbl">Promemoria</span><span class="sub">per oggi</span></button>';
 }
-function cSwatches(){return SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(UI.c[cSel]===id)+'"'+(UI.c[cSel]===id?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+';--g3:'+v[3]+'"></i>'+esc(v[0])+'</button>'}).join('')}
+function cSwatches(){return SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(UI.c[cSel]===id)+'"'+(UI.c[cSel]===id?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+'"></i>'+esc(v[0])+'</button>'}).join('')}
 function cSelSync(){   // aggiorna selezione carta e riga colori senza ridisegnare
   $('#cPrev').querySelectorAll('[data-sec]').forEach(x=>{const on=x.dataset.sec===cSel;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});
   $('#cBody').querySelectorAll('.cColorSections [data-sec]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.sec===cSel)));

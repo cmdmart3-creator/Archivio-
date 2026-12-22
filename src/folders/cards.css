@@ -15,7 +15,7 @@
 .fopt small{color:rgba(255,255,255,.55);font-size:13px}
 .fopt.cur{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
 .fopt.add{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:rgba(255,255,255,.8)}
-.fform{display:flex;flex-direction:column;gap:12px;min-width:0}.fform[hidden]{display:none}
+.fform{display:flex;flex-direction:column;gap:12px;min-width:0}
 #fdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
 #fdlg .dlg-c>*{flex:none}
 #smartFields{display:grid;gap:10px}
@@ -23,12 +23,11 @@
 .smart-info{margin:12px 4px}
 #smartFields select{color-scheme:dark}
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
-dialog.toolpanel{margin:auto;border:1px solid #ffffff18;border-radius:32px;background:#0b0b0d;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
+dialog.toolpanel{margin:auto;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
-dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
 .toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
 .toolpanel h2{flex:1;font-size:19px;margin:0}
-.toolpanel header button{padding:10px;color:#65cef7;font-weight:600;min-height:44px}
+.toolpanel header button{font-weight:600}
 .toolbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px}
 .toolbody .rt b,.toolbody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .toolbody .rt small{margin-top:4px}
@@ -39,7 +38,7 @@ dialog.toolpanel::backdrop{background:#000b;backdrop-filter:blur(8px)}
 #featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 #featuresList .row:has(input:disabled){opacity:.5}
 
-#linksDlg{margin:auto;border:0;border-radius:28px;background:#161618;color:white;width:min(94vw,420px);padding:18px}
+#linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg::backdrop{background:#000a}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}

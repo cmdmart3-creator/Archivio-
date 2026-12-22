@@ -2,7 +2,7 @@
 html.sq body.t2 .media{border-radius:8px}
 html.blur-off body.t2 .top::before,html.blur-off .fadeB{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,monospace!important;font-weight:400!important;letter-spacing:.03em!important}
-html.num-jer .dcard .num{font-size:44px}html.num-jer .dcard.wide .num{font-size:96px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
+html.num-jer .dcard .num{font-size:44px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
@@ -21,16 +21,13 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #bSet.spun svg{transform:rotate(120deg)}
 #custom{z-index:41}
 #cBack svg{transform:scaleX(-1)}
-.cprev{margin:0 0 12px}
-.cprev .dash{margin:0}
 .cprev .dcard{width:100%;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cprev .dcard.sel{outline:2px solid #fff;outline-offset:3px}
 .cprev .dcard.rp{min-height:0;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;margin-top:10px;padding:15px 20px;border-radius:26px}
 .cprev .rp svg{color:var(--rem-c);flex:none}
 .cprev .rp .sub{margin:0 0 0 auto}
 .cgt{margin:26px 18px 8px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:rgba(255,255,255,.45)}
 .cgt:first-child{margin-top:6px}
-.cgrp{background:#151517;border-radius:26px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);overflow:hidden}
+.cgrp{border-radius:26px;overflow:hidden}
 .cgrp+.fn{margin:8px 18px 0}
 .cr{position:relative;display:flex;flex-direction:column;gap:10px;padding:12px 16px;min-height:52px;justify-content:center}
 .cr+.cr::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep)}
@@ -39,19 +36,16 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr.inl>span,.cr.inl .dl{flex:1}
 .cr small{font-size:13px;color:var(--mute);font-weight:400;display:block}
 .cr.sw2{padding-bottom:14px}
-.seg{display:flex;background:rgba(255,255,255,.06);border-radius:15px;padding:3px;gap:2px}
+.seg{display:flex;border-radius:15px;padding:3px;gap:2px}
 .seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
-.seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg[data-k="edgeWidth"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg[data-k="edgeWidth"] button,.seg[data-k="glowMotion"] button,.seg[data-k="layout"] button{min-height:44px;height:auto;padding:7px 3px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.seg:is([data-k="num"],[data-k="edgeWidth"]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .glowRange label{display:flex;align-items:center;justify-content:space-between;font-size:16px}
 .glowRange output{color:var(--mute);font-variant-numeric:tabular-nums}
 .glowRange input{width:100%;margin:0;min-height:32px;accent-color:var(--all-c);touch-action:pan-y}
-.seg button.on{background:#2c2c30;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .sws{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 6px;margin:0 -16px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
 .sws::-webkit-scrollbar{display:none}
 .sws button{flex:none;width:68px;border:0;padding:0;background:none;color:rgba(255,255,255,.62);font:500 12px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;align-items:stretch;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
-.sws .swc{position:relative;display:block;height:52px;border-radius:16px;overflow:hidden;isolation:isolate;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
+.sws .swc{position:relative;display:block;height:52px;border-radius:16px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
 .sws .swc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 120% at 105% 110%,var(--g1),color-mix(in oklab,var(--g1) 60%,var(--g2)) 38%,var(--g2) 60%,transparent 95%)}
 .sws button.on .swc{outline:2px solid #fff;outline-offset:2px}
 .sws button.on{color:#fff}
@@ -79,7 +73,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setBody{min-height:0;overscroll-behavior:contain}
 .setBody>.cgt{margin:22px 14px 8px}
 .setBody>.cgt:first-child{margin-top:5px}
-.setBody .row+.row.subopt::before{left:16px}
 .setBody>.grp{margin-bottom:8px}
 .setBody>.fn{margin:6px 14px 0}
 .setBody .row{gap:12px;padding:12px 16px;min-height:56px}
@@ -97,7 +90,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setStats dd{font-size:clamp(20px,5.5vw,25px);font-weight:600;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.2;margin:5px 0 0;overflow-wrap:anywhere}
 .setStorage{padding:0 16px 14px}
 .setStorageBar{display:flex;height:9px;overflow:hidden;border-radius:10px;background:#86868b;margin:0 0 12px}
-.setStorageBar[hidden]{display:none}
 .setStorageBar span{display:block;width:0;background:#8883ff}
 .setStorageDetails{display:grid;gap:8px;margin:0}
 .setStorageDetails>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px}
@@ -109,15 +101,9 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setInfo strong{font-weight:500;overflow-wrap:anywhere}
 #vVer{text-align:center;margin:24px 0 12px}
 .setInstall{margin-top:18px!important}
-/* Dettaglio spazio: i suoi titoli e gruppi si allineano come quelli della pagina. */
+/* Dettaglio spazio: titoli, gruppi e righe seguono la finestra Spazio e controlli (health.css). */
 #spaceReport{display:contents}
-#spaceReport>.cgt{margin:22px 14px 8px}
-#spaceReport>.grp{margin-bottom:8px}
-#spaceReport>.fn{margin:6px 14px 0}
-#spaceReport .row{min-height:48px;gap:10px}
-#spaceReport .row strong{flex:none;margin-left:auto;font-size:14px;font-weight:500;white-space:nowrap;color:#c7c7ce;font-variant-numeric:tabular-nums}
-#spaceReport .row .rt{min-width:0}
-#spaceReport .row .rt b{overflow-wrap:anywhere}
+#spaceReport .row strong{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
 #spaceReport #bSpaceClean{color:#ff6a5a}
 #spaceReport #bSpaceClean:disabled{color:var(--mute)}
 #spaceReport #bSpaceClean .val{color:inherit}
@@ -131,7 +117,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Riga in alto: titolo e icona; sotto il valore su tutta la larghezza, poi lo stato. */
 .setW .wTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .setW .lbl{font-size:14px;font-weight:600;line-height:1.2;min-width:0}
-.setW .wIc,.setW .wIc{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
+.setW .wIc{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
 .setW .wIc svg{width:17px;height:17px}
 .setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin-top:10px;min-width:0}
 .setW .num{font-size:32px;line-height:1.05;white-space:nowrap}
@@ -151,16 +137,15 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cStyles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .cStyles button{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:0;border:0;background:none;color:rgba(255,255,255,.62);font:500 13px -apple-system,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
 .cStyles button.on{color:#fff}
-.cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
+.cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
 .cStyleSw::before,.cStyleSw::after{content:"";position:absolute;pointer-events:none}
 .cStyleSw[data-sample="original"]::before{width:150%;height:200%;right:-75%;bottom:-100%;z-index:-1;background:radial-gradient(closest-side,var(--t1),color-mix(in srgb,var(--t1) 62%,transparent) 30%,color-mix(in srgb,var(--t1) 22%,transparent) 62%,transparent);animation:cs-neon 3.2s ease-in-out infinite alternate}
-html:root body.t2 .cStyleSw[data-sample="free"]{background:none;box-shadow:none}
+.cStyleSw[data-sample="free"]{box-shadow:none}
 .cStyleSw[data-sample="free"]::before{content:"24";inset:0;display:grid;place-items:center;font:900 32px/1 Doto,ui-monospace,monospace;color:#e6e6ea}
 .cStyleSw[data-sample="free"]::after{display:none}
 .cStyleSw[data-sample="minimal"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,#6e6e7d 140deg,#fff 215deg,#d0d0da 290deg,transparent 330deg);animation:edge-glow 6s linear infinite}
-.cStyleSw[data-sample="minimal"]::after{inset:1.5px;z-index:-1;border-radius:16.5px;background:#0b0b0d;filter:blur(.6px)}
 .cStyleSw[data-sample="edge"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,var(--all-c) 140deg,var(--media-c) 220deg,var(--file-c) 290deg,transparent 330deg);animation:edge-glow 4s linear infinite}
-.cStyleSw[data-sample="edge"]::after{inset:1.5px;z-index:-1;border-radius:16.5px;background:#0b0b0d;filter:blur(.6px)}
+.cStyleSw:is([data-sample="minimal"],[data-sample="edge"])::after{inset:1.5px;z-index:-1;border-radius:16.5px;filter:blur(.6px)}
 @keyframes cs-neon{from{transform:translate3d(-10%,6%,0) scale(.95);opacity:.75}to{transform:translate3d(10%,-4%,0) scale(1.15);opacity:1}}
 html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.cStyleSw::before{animation-play-state:paused!important}}
@@ -188,10 +173,8 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 html:is([data-glow-style="minimal"],[data-glow-style="free"]) #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:transparent}
 /* Aspetto: quattro schede brevi, ognuna circa una schermata. */
 #cBody{min-height:0;overscroll-behavior:contain}
-.cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
-#custom .cTabs[hidden],.cTabs [hidden]{display:none}
+.cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;border-radius:20px;flex-shrink:0}
 .cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:44px;padding:6px 2px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
-.cTabs button[aria-pressed="true"]{color:white;background:#323236;box-shadow:inset 0 0 0 1px #ffffff12}
 .cTabs button:focus-visible,.cColorSections button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
 .cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cPreviewDock .cprev{zoom:.58;margin:0 auto;max-width:530px}

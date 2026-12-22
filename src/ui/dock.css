@@ -1,14 +1,12 @@
 /* Barre a capsula: una sola superficie traslucida con pulsanti senza fondo.
    Visore, selezione e nota; la barra della Home resta a elementi separati. Le azioni rare stanno nel menu «…». */
-.dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:31px;background:rgba(28,28,32,.66);backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.45)}
-html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-backdrop-filter:none}
-.dock .cb.cb,.dock .pill.pill{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.dock{display:flex;align-items:center;gap:4px;padding:5px;border-radius:31px}
 .dock .cb.cb{width:50px;height:46px;border-radius:23px}
 .dock .pill.pill{height:46px;border-radius:23px}
 .dock .cb:active,.dock .pill:active,.dock .cb[aria-expanded=true]{background:rgba(255,255,255,.14)!important}
 .bar.dock{left:0;right:0;max-width:min(430px,calc(100% - 28px));padding:5px;margin:0 auto;justify-content:flex-start;gap:4px}
 /* Selezione: Annulla, conteggio, Preferiti, Condividi, Altre azioni */
-#selbar.dock .pill{flex:1 1 auto;min-width:0;padding:0 8px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#selbar.dock .pill{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock .grp2{display:flex;gap:4px}
 #selbar.dock .cb.cb{width:46px}
 /* Nota in lettura: Modifica resta il pulsante principale, dentro la stessa capsula */
@@ -19,14 +17,12 @@ html.blur-off .dock{background:rgba(22,22,26,.97);backdrop-filter:none;-webkit-b
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
 /* menu Altre azioni sopra la capsula */
-.dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px;background:rgba(38,38,42,.88);backdrop-filter:blur(30px) saturate(170%);-webkit-backdrop-filter:blur(30px) saturate(170%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 18px 48px rgba(0,0,0,.55);transform-origin:50% 100%;animation:dockmenu .22s var(--ease)}
-html.blur-off .dockmenu{background:rgba(34,34,38,.98);backdrop-filter:none;-webkit-backdrop-filter:none}
-@keyframes dockmenu{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px}
 .dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:#fff;font-size:16px}
 .dockmenu button:active,.dockmenu button:focus-visible{background:rgba(255,255,255,.1);outline:none}
 .dockmenu svg{flex:none;color:rgba(255,255,255,.72)}
 .dockmenu span{min-width:0}
-.dockmenu small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.55)}
+.dockmenu small{display:block;margin-top:2px;font-size:12.5px;line-height:1.3}
 .dockmenu small:empty{display:none}
 .dockmenu .danger{position:relative;margin-top:7px;color:#ff6961}
 .dockmenu .danger svg{color:#ff6961}

@@ -20,7 +20,7 @@ document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click
 // Colori dei riquadri di stato: stessa resa dei riquadri della Home, con lo stile scelto.
 function setWidgetColor(el,id){
   const v=PAL[id];
-  [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
+  [['--g1',v[1]],['--g2',v[2]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
 const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;

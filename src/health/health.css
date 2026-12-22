@@ -1,4 +1,4 @@
-#healthDialog,#duplicatePrompt{margin:auto;padding:0;border:1px solid #ffffff24;background:#0d0d10;color:#fff;width:min(94vw,540px);max-width:100%;border-radius:39px}
+#healthDialog,#duplicatePrompt{margin:auto;padding:0;color:#fff;width:min(94vw,540px);max-width:100%}
 #healthDialog::backdrop,#duplicatePrompt::backdrop{background:#000a;backdrop-filter:blur(8px)}
 #healthDialog{max-height:88dvh}
 #healthDialog[open]{display:flex;flex-direction:column}

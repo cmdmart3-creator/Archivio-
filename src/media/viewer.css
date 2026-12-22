@@ -1,7 +1,7 @@
 /* Menu importazione: usa il pannello e le azioni già presenti nell'interfaccia. */
 #noteAttMenu .toolbody{padding:0 16px 18px}
-#noteAttMenu .allbtn{justify-content:flex-start;gap:12px;margin:8px 0 0;text-align:left;min-height:56px;height:auto;padding-block:12px}
-#noteAttMenu .allbtn svg{flex:none;color:var(--mute)}
+#noteAttMenu .allbtn{justify-content:flex-start;text-align:left;min-height:56px;height:auto;padding-block:12px}
+#noteAttMenu .allbtn svg{flex:none}
 /* visore */
 #nRelations{display:none}
 .nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
@@ -14,7 +14,7 @@
 #relationsDlg .rentry button[aria-pressed=true]{color:#ff8984}
 #relationsDlg #relationStatus{color:#bbb;font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
-#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;border:0;border-radius:28px;background:#151517;color:white;overscroll-behavior:contain}
+#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:white;overscroll-behavior:contain}
 #pdfTools::backdrop{background:#000a;backdrop-filter:blur(8px)}
 #pdfTools h2{margin:0;font-size:21px}
 #pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
@@ -30,7 +30,7 @@
 #pdfSign .pdfPair{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
 #pdfSign summary{cursor:pointer;padding:12px 0;color:var(--rem-c)}
 #pdfPad{display:block;touch-action:none;width:100%;height:auto;border-radius:14px;background:white;cursor:crosshair}
-#pdfTools .dlg-b{position:sticky;bottom:-20px;background:#151517;padding:10px 0 16px}
+#pdfTools .dlg-b{position:sticky;bottom:-20px;padding:10px 0 16px}
 #pdfTools .dlg-b button{font-size:15px;height:50px}
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 .vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px 20px;background:linear-gradient(rgba(0,0,0,.6),transparent)}

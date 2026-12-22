@@ -1,5 +1,4 @@
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
-.ttl2,.dash{display:none}
 body.t2{--bg:#050506}
 body.t2 .bg{background:radial-gradient(70% 30% at 50% -6%,rgba(255,255,255,.07),transparent 70%),#050506}
 body.t2 .bg::after{background:radial-gradient(circle,rgba(255,255,255,.075) 1px,transparent 1.4px) 0 0/18px 18px}
@@ -8,30 +7,19 @@ body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(rgba(5,5,6,.94) 0%,rgba(5,5,6,.82) 50%,rgba(5,5,6,0) 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
 .fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,rgba(5,5,6,.92) 0%,rgba(5,5,6,.7) 45%,rgba(5,5,6,0) 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
 body.t2 .ttl2{display:block;margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em}
-body.t2 .cb,body.t2 .pill{background:#111113;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08);transform:none;transition:transform .15s ease,background-color .15s}
-body.t2 #bSearch{background:#18181b;color:rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.07),0 12px 30px rgba(0,0,0,.55)}
-body.t2 #bSearch:active{background:#222226}
-body.t2 #bAdd{background:#fff;color:#000;box-shadow:0 10px 26px rgba(255,255,255,.14)}
-body.t2 .group{background:#0e0e10;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+body.t2 .cb,body.t2 .pill{transform:none;transition:transform .15s ease,background-color .15s}
+body.t2 #bSearch{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500}
+body.t2 #bAdd{box-shadow:0 10px 26px rgba(255,255,255,.14)}
+body.t2 .group{border-radius:28px}
 body.t2 .media{border-radius:28px;gap:3px}
-body.t2 .tile{background:#141416}
 body.t2 .mh{font-size:15px;font-weight:500;color:var(--mute);margin:26px 8px 10px}
-body.t2 .ic{border-radius:12px;background:#19191c;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--file-c)}
+body.t2 .ic{border-radius:12px;color:var(--file-c)}
 body.t2 .ic.note{background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--note-c) 80%,#fff),color-mix(in srgb,var(--note-c) 55%,#000));color:var(--note-ink,#fff);box-shadow:none}
-body.t2 .row+.row::before{background:rgba(255,255,255,.07)}
-body.t2 .ss{background:rgba(17,17,19,.96);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-body.t2 .toast{background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-/* Fogli: angolo 39px = pulsante dell'intestazione (23px) + margine 16px. */
-body.t2 .sheet{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.12)}
-body.t2 .grp{background:#151517;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-/* Nei pannelli campi e pulsanti hanno lo stesso contorno sottile dei pulsanti tondi:
-   campo di ricerca, X, Filtri, menu dei filtri e testo della nota. */
-body.t2 #nbody,body.t2 .sf input,body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-body.t2 #toggleFilters:not([aria-expanded=true]){background:#111113;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
-body.t2 .vbot .pill{background:rgba(17,17,19,.85);color:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+/* Nella ricerca i menu dei filtri hanno lo stesso contorno sottile del campo. */
+body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
-.dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12);min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
+.dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
 /* Superficie di ritaglio ferma: Safari non deve ritagliare direttamente i gradienti animati. */
 .dcard>.dglow{position:absolute;inset:0;display:block;z-index:-1;pointer-events:none;overflow:hidden;isolation:isolate;contain:paint;border-radius:inherit;clip-path:inset(0 round 26px);-webkit-clip-path:inset(0 round 26px);-webkit-mask-image:linear-gradient(#fff,#fff);mask-image:linear-gradient(#fff,#fff)}
 /* I due livelli del bagliore: colori, posizione e movimento stanno in glow.css, uno stile alla volta. */
@@ -39,11 +27,10 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .d-all{--gd:9s;--gdl:-4s}.d-media{--gd:6.5s;--gdl:-2s}.d-file{--gd:7.5s;--gdl:-5s}.d-note{--gd:7s;--gdl:-3s}
 .icin{animation:icin .34s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes icin{from{transform:scale(.3) rotate(-70deg);opacity:0}}
-.dcard.wide{grid-column:1/-1;min-height:178px;padding:18px 20px}
-.dcard .top2{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dcard.wide{grid-column:1/-1;padding:18px 20px}
+.dcard .top2{display:flex;justify-content:space-between;gap:8px}
 .dcard .lbl{font-size:15px;font-weight:500;line-height:1.2}
 .dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:36px;line-height:.9;letter-spacing:.02em}
-.dcard.wide .num{font-size:78px}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
 /* Dalla v136 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
@@ -66,9 +53,9 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
 .dash.picked .dcard:not(.on):not(.wide)>.dglow::before,.dash.picked .dcard:not(.on):not(.wide)>.dglow::after{animation-play-state:paused}
 .dcard:active{transform:scale(.97)}
-.d-all{--g1:var(--all-g1);--g2:var(--all-g2);--g3:var(--all-g3)}
-.d-media{--g1:var(--media-g1);--g2:var(--media-g2);--g3:var(--media-g3)}
-.d-file{--g1:var(--file-g1);--g2:var(--file-g2);--g3:var(--file-g3)}
-.d-note{--g1:var(--note-g1);--g2:var(--note-g2);--g3:var(--note-g3)}
-.d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--g3:var(--folder-g3);--gd:8s;--gdl:-6s}
+.d-all{--g1:var(--all-g1);--g2:var(--all-g2)}
+.d-media{--g1:var(--media-g1);--g2:var(--media-g2)}
+.d-file{--g1:var(--file-g1);--g2:var(--file-g2)}
+.d-note{--g1:var(--note-g1);--g2:var(--note-g2)}
+.d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2);--gd:8s;--gdl:-6s}
 .dhead{display:flex;align-items:center;gap:9px}
