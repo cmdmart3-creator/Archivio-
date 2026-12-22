@@ -255,7 +255,7 @@ async function scanIntegrity(active,progress){
 async function verifyBackup(file,active,progress){
   const Zip=await jszip();
   try{
-    const zip=await Zip.loadAsync(file,{checkCRC32:true});
+    const zip=await bkZipOpen(file)||await Zip.loadAsync(file,{checkCRC32:true});
     const manifest=zip.file('_archivio/archivio.json')||zip.file('archivio.json');
     if(!manifest)return healthMsg('Indice di Archivio mancante.');
     const m=JSON.parse(await manifest.async('string'));
@@ -270,11 +270,11 @@ async function verifyBackup(file,active,progress){
       if(typeof i.id!=='string'||!/^[\w-]{1,80}$/.test(i.id)||!['image','video','pdf','text','doc','note'].includes(i.kind)||i.note&&ids.get(i.note)?.kind!=='note')throw Error();
       if(i.kind==='note'&&(typeof i.body!=='string'||i.note))throw Error();
       if(i.metaOnly||i.chunks)throw Error();
-      const entry=i.zipPath?zip.file(i.zipPath):zip.file('files/'+i.id);
+      const entry=i.zipPath?zfile(zip,i.zipPath):zip.file('files/'+i.id);
       if(i.kind==='note'&&!i.zipPath)continue;
       if(!entry||paths.has(entry.name))throw Error();
       paths.add(entry.name);
-      if(i.kind==='note'){if(await entry.async('string')!==i.body)throw Error()}
+      if(i.kind==='note'){if(!zsame(await entry.async('string'),i.body))throw Error()}
       else if(i.size==null||(await entry.async('uint8array')).length!==Number(i.size))throw Error()
     }
     return healthMsg('Backup verificato · '+n+' elementi. Indice, dimensioni e CRC coerenti.')

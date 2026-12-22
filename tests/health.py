@@ -140,6 +140,14 @@ def check_health(page):
     page.wait_for_selector('#backupReport:has-text("Backup verificato")')
     page.set_input_files('#healthZip', archive(3, damaged=True))
     page.wait_for_selector('#backupReport:has-text("Verifica non riuscita")')
+    # Una copia con mezza emoji si ripristina: la verifica non deve dichiararla danneggiata.
+    note = dict(id='n', kind='note', body='taglio \ud83d qui', zipPath='Note/n\ud83d.txt', addedAt=1, modAt=1)
+    broken = io.BytesIO()
+    with zipfile.ZipFile(broken, 'w') as target:
+        target.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=10, items=[note], all=['n'])))
+        target.writestr('Note/n\ufffd.txt', 'taglio \ufffd qui')
+    page.set_input_files('#healthZip', dict(backup, buffer=broken.getvalue()))
+    page.wait_for_selector('#backupReport:has-text("Backup verificato")')
     assert items(page) == snapshot
     page.evaluate(DB, ['blobs', 'delete', 'f'])
     click(page, '#checkIntegrity')
