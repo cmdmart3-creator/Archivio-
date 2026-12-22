@@ -111,6 +111,11 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 
 /* Prima schermata: una riga per il backup e cinque categorie. */
 .subp{z-index:41}
+/* Alto quanto il contenuto e ancorato in basso: le voci stanno dove arriva il pollice.
+   Se non ci sta (testo grande, schermo basso) si ferma sotto la barra di stato e scorre. */
+:is(#settings,.subp){top:auto;max-height:calc(100% - var(--sat) - 20px)}
+:is(#settings,.subp) .sh-b{padding-bottom:max(12px,calc(var(--sab) - 14px))}
+:is(#settings,.subp) .setBody>.grp:last-child{margin-bottom:0}
 .subp .subBack svg{transform:scaleX(-1)}
 /* Il pulsante compare solo quando serve una copia e prende il posto della freccia. */
 .grp.bkState.bkState{display:flex;align-items:center;margin:4px 0 14px}
