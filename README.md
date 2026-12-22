@@ -28,9 +28,9 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 ## Impostazioni dalla v99
 
-La prima schermata mostra due riquadri di stato: **Backup** (giorni dall’ultima copia) e **Spazio** (quanto occupa l’app sul dispositivo e, sotto, quanto pesano foto, file e note; dalla v103 non c’è più il quadrante, perché l’unico limite è lo spazio libero del dispositivo). Sotto ci sono **Crea backup ora** e sei categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Backup**, **Archivio**, **Strumenti** e **Info e accessibilità**. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+La prima schermata mostra dalla v144 una riga per il **Backup** e cinque categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Archivio**, **Strumenti** e **Info e accessibilità**. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Lo spazio occupato è nel sottotitolo di **Archivio**, con il cestino. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
-- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Dalla v107 si apre toccando il riquadro **Ultimo backup** (o con **Crea backup ora**): la riga Backup tra le categorie è stata tolta perché ripeteva lo stesso accesso. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
+- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Si apre dalla riga del backup in cima alle Impostazioni. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
@@ -75,11 +75,11 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 
 ## Neon con i colori della Home dalla v140
 
-Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. Dalla v142 le luci sono più piene e vive, senza bianco, con la stessa fusione luminosa della ricerca. In Cartelle, Impostazioni e ricerca continua a cambiare da sola.
+Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. Dalla v142 le luci sono più piene e vive, senza bianco, con la stessa fusione luminosa della ricerca. Nelle cartelle e nella ricerca continua a cambiare da sola.
 
 ## Neon come la ricerca dalla v139
 
-Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. Sostituisce la luce nell’angolo della v136.
+Con **Neon** tutti i riquadri (Home, Cartelle e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. Sostituisce la luce nell’angolo della v136.
 
 ## Neon, Libero e Home dalla v136
 

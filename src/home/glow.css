@@ -27,7 +27,7 @@ html[data-glow-style="original"] .dcard>.dglow::after{
 }
 /* Home e anteprima (dalla v140): ogni riquadro tiene il colore scelto dall'utente, senza giro di tinta.
    Le due luci sono piene e senza bianco, che le annebbia: sopra c’è il colore
-   esatto, sotto una tinta appena vicina e fissa. Cartelle e Impostazioni continuano a cambiare tinta. */
+   esatto, sotto una tinta appena vicina e fissa. Le cartelle continuano a cambiare tinta. */
 html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before,html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{
   --a1:color-mix(in srgb,var(--g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--g1) 45%,var(--g2)) 66%,transparent);animation-name:air-glow
 }
@@ -83,7 +83,7 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,html.num-scan #settings[inert] .dcard .num,
+html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
 html.g-still.num-scan .dcard .num{animation-play-state:paused!important}
@@ -101,14 +101,12 @@ html:is([data-glow-style="minimal"],[data-glow-style="free"]) .dcard{--g1:rgba(2
    Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
 html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent;box-shadow:none!important}
 
-/* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 /* Nei pannelli chiusi il bagliore non tiene livelli grafici in memoria; sparisce a chiusura finita. */
 .sheet:not(.on) .dcard>.dglow{visibility:hidden;transition:visibility 0s .24s}
-#settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
 
 /* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
    L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
-   Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
+   Cartelle e finestre tengono il fondo pieno, senza bagliore. */
 html[data-glow-style="free"] .dcard>.dglow{display:none}
 html[data-glow-style="free"]:root body.t2 :is(.dash .dcard,.dcard.rp){background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html[data-glow-style="free"] :is(.dash .dcard,.dcard.rp):not(.sel)>.sqr{display:none!important}

@@ -1,4 +1,4 @@
-/* ---------- Impostazioni: prima schermata, riquadri di stato e sottopagine ---------- */
+/* ---------- Impostazioni: prima schermata, stato del backup e sottopagine ---------- */
 // Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 function openSub(id,opener){
@@ -17,40 +17,35 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-// Colori dei riquadri di stato: stessa resa dei riquadri della Home, con lo stile scelto.
-function setWidgetColor(el,id){
-  const v=PAL[id];
-  [['--g1',v[1]],['--g2',v[2]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
-}
 const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;
-// Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
-// Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.
-function setSpaceValue(bytes){
-  const size=storageSize(bytes).replace(/,0(?= )/,''),cut=size.lastIndexOf(' ');
-  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):''
-}
+// Archivio: quanto occupa l'app sul dispositivo e il cestino. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes();
-  setSpaceValue(total);$('#wSpaceState').textContent='Foto, file e note';
+  const run=++setSpaceRun,total=archiveContentBytes(),trash=[...items.values()].filter(inTrash).length;
+  const show=bytes=>$('#sArchive').textContent=storageSize(bytes).replace(/,0(?= )/,'')+' · '+(trash?'cestino: '+trash+(trash===1?' elemento':' elementi'):'cestino vuoto');
+  show(total);
   const {usage}=await archiveStorageEstimate();
-  if(run!==setSpaceRun||archiveOtherBytes(total,usage)===null||!(usage>0))return;
-  setSpaceValue(usage);
-  $('#wSpaceState').textContent=total?'Contenuti '+storageSize(total).replace(/,0(?= )/,''):'Archivio vuoto'
+  if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
+}
+// Backup: il pulsante e il rosso compaiono solo se c'è qualcosa da copiare o una copia da salvare.
+function setBackup(){
+  const a=backupAge(),n=liveItems().length,due=n>0&&(a===null||a>=7);
+  // Una copia già salvata o superata da modifiche non è più «da salvare».
+  const ready=BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0));
+  const last=a===null?'':'Ultima copia '+(a===0?'oggi':a===1?'ieri':a+' giorni fa');
+  const [title,text,action]=BKRUN?['Backup in corso','Preparo la copia…','']
+    :ready?['Backup pronto','Copia da salvare','Salva']
+    :a===null?['Nessun backup',n?n+(n===1?' elemento':' elementi')+' senza una copia':'Archivio vuoto',n?'Crea':'']
+    :due?['Backup da rifare',last,'Crea']:['Backup aggiornato',last,''];
+  $('#bkState').dataset.state=BKRUN?'':ready||due?'warn':a===null?'':'ok';
+  $('#wBackupT').textContent=title;$('#wBackupState').textContent=text;
+  const b=$('#wCreate');b.hidden=!action;b.textContent=action;b.setAttribute('aria-label',action==='Salva'?'Salva il backup':'Crea backup ora')
 }
 function setSummary(){
-  const a=backupAge(),warn=a===null||a>=7;
-  setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
-  $('#wBackupN').textContent=a===null?'Mai':a===0?'Oggi':String(a);
-  $('#wBackupU').textContent=a===null||a===0?'':a===1?'giorno fa':'giorni fa';
-  $('#wBackupState').textContent=BK?'Copia pronta da salvare':a===null?'Crea la prima copia':warn?'Da rifare · tocca':'Aggiornato';
-  $('#wCreate').classList.toggle('quiet',!warn&&!BK);
-  setSpace();
+  setBackup();setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  const trash=[...items.values()].filter(inTrash).length;
-  $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
   $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
@@ -60,6 +55,5 @@ $('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
-$('#wSpace').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});

@@ -739,22 +739,17 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #spaceReport #bSpaceClean .val{color:inherit}
 @media (display-mode:standalone){.setInstall{display:none}}
 
-/* Prima schermata: due riquadri di stato, un'azione principale e sei categorie. */
+/* Prima schermata: una riga per il backup e cinque categorie. */
 .subp{z-index:41}
 .subp .subBack svg{transform:scaleX(-1)}
-.setHero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 10px}
-.dcard.setW{min-height:0;width:100%;border:0;color:#fff;font:inherit;text-align:left;cursor:pointer;padding:13px 14px 12px;gap:4px;justify-content:flex-start}
-/* Riga in alto: titolo e icona; sotto il valore su tutta la larghezza, poi lo stato. */
-.setW .wTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
-.setW .lbl{font-size:14px;font-weight:600;line-height:1.2;min-width:0}
-.setW .wIc{display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,currentColor 16%,transparent)}
-.setW .wIc svg{width:17px;height:17px}
-.setW .wVal{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;margin-top:10px;min-width:0}
-.setW .num{font-size:32px;line-height:1.05;white-space:nowrap}
-.setW .wUnit{font-size:13px;font-weight:600;opacity:.85}
-.setW .wState{font-size:12px;font-weight:600;opacity:.8;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.setCta{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;margin:0 0 6px;border:0;border-radius:26px;background:#fff;color:#000;font:600 16px -apple-system,system-ui,sans-serif}
-.setCta:active{transform:scale(.98)}
+/* Il pulsante compare solo quando serve una copia e prende il posto della freccia. */
+.grp.bkState.bkState{display:flex;align-items:center;margin:4px 0 14px}
+.bkState .row{flex:1;width:auto;min-height:72px}
+.bkState[data-state="warn"] .setIc{color:#ff6a4d}
+.bkState[data-state="ok"] .setIc{color:#4fe0b0}
+.bkNow{flex:none;min-height:44px;margin-right:14px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font:600 15px -apple-system,system-ui,sans-serif;transition:transform .15s}
+.bkNow:active{transform:scale(.96)}
+.bkState:has(.bkNow:not([hidden])) .chev{display:none}
 .setMenu .row{min-height:60px}
 /* Categorie: solo il simbolo, senza riquadro colorato né animazione. */
 .setIc{display:grid;place-items:center;flex:none;width:28px;height:28px;color:rgba(255,255,255,.82)}
@@ -910,7 +905,7 @@ html[data-glow-style="original"] .dcard>.dglow::after{
 }
 /* Home e anteprima (dalla v140): ogni riquadro tiene il colore scelto dall'utente, senza giro di tinta.
    Le due luci sono piene e senza bianco, che le annebbia: sopra c’è il colore
-   esatto, sotto una tinta appena vicina e fissa. Cartelle e Impostazioni continuano a cambiare tinta. */
+   esatto, sotto una tinta appena vicina e fissa. Le cartelle continuano a cambiare tinta. */
 html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before,html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{
   --a1:color-mix(in srgb,var(--g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--g1) 45%,var(--g2)) 66%,transparent);animation-name:air-glow
 }
@@ -966,7 +961,7 @@ html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
   }
 }
 @keyframes card-number-scan{from{background-position:100% 0}to{background-position:0 0}}
-html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,html.num-scan #settings[inert] .dcard .num,
+html.rm.num-scan .dcard .num,html.num-scan #custom:not(.on) .dcard .num,
 html.num-scan body.ovopen #list .dcard .num,html.num-scan body.shopen #list .dcard .num,
 html.num-scan .dash.picked .dcard:not(.on):not(.wide) .num,html.num-scan .dash.offview .dcard .num,
 html.g-still.num-scan .dcard .num{animation-play-state:paused!important}
@@ -984,14 +979,12 @@ html:is([data-glow-style="minimal"],[data-glow-style="free"]) .dcard{--g1:rgba(2
    Il riquadro attivo e quello scelto in Aspetto mantengono il contorno bianco. */
 html[data-glow-style="minimal"] body .dcard:not(.on):not(.sel){--rim:transparent;box-shadow:none!important}
 
-/* I riquadri delle Impostazioni si animano solo quando la prima schermata è visibile. */
 /* Nei pannelli chiusi il bagliore non tiene livelli grafici in memoria; sparisce a chiusura finita. */
 .sheet:not(.on) .dcard>.dglow{visibility:hidden;transition:visibility 0s .24s}
-#settings[inert] .dcard>.dglow::before,#settings[inert] .dcard>.dglow::after{animation-play-state:paused!important}
 
 /* Libero (dalla v136): nella Home niente schede, bordi o bagliori, solo numeri e testo sulla pagina.
    L'unico movimento è il riflesso argento nelle cifre (la scansione, sempre attiva con questo stile).
-   Cartelle, finestre e Impostazioni tengono il fondo pieno, senza bagliore. */
+   Cartelle e finestre tengono il fondo pieno, senza bagliore. */
 html[data-glow-style="free"] .dcard>.dglow{display:none}
 html[data-glow-style="free"]:root body.t2 :is(.dash .dcard,.dcard.rp){background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html[data-glow-style="free"] :is(.dash .dcard,.dcard.rp):not(.sel)>.sqr{display:none!important}
@@ -1197,8 +1190,6 @@ body.t2:not(.peek):has(.subp.on,#custom.on) #settings{opacity:0;transition:opaci
 body.t2 :is(.sheet,dialog){--mute:rgba(255,255,255,.7)}
 body.t2 .dockmenu small{color:rgba(255,255,255,.76)}
 body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
-/* il backup è l'azione principale solo quando serve */
-.setCta.quiet{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 /* la nota sulla Cassaforte serve solo finché è spenta */
 .grp:has(#openVault:not([hidden]))+.vaultHint{display:none}
 /* Home: la quantità compare solo per le sezioni attive */
@@ -1380,25 +1371,15 @@ try{uiApply(uiLoad())}catch(e){}
   <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
-<!-- impostazioni: prima schermata con due riquadri di stato e cinque categorie -->
+<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
-    <div class="setHero">
-      <button type="button" class="dcard setW" id="wBackup" aria-describedby="wBackupState">
-        <span class="wTop"><span class="lbl">Ultimo backup</span><span class="wIc" aria-hidden="true"><i data-i="down"></i></span></span>
-        <span class="wVal"><span class="num" id="wBackupN">–</span><span class="wUnit" id="wBackupU"></span></span>
-        <span class="wState" id="wBackupState"></span>
-      </button>
-      <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
-        <span class="wTop"><span class="lbl">Spazio usato</span><span class="wIc" aria-hidden="true"><i data-i="archive"></i></span></span>
-        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
-        <span class="wState" id="wSpaceState"></span>
-      </button>
+    <div class="grp bkState" id="bkState">
+      <button type="button" class="row" id="wBackup"><span class="setIc"><i data-i="down"></i></span><span class="rt"><b id="wBackupT">Backup</b><small id="wBackupState"></small></span><i data-i="chev" class="chev"></i></button>
+      <button type="button" class="bkNow" id="wCreate" hidden>Crea</button>
     </div>
-    <button type="button" class="setCta" id="wCreate"><i data-i="down"></i>Crea backup ora</button>
-    <h3 class="cgt" id="setMenu">Categorie</h3>
-    <div class="grp setMenu" role="group" aria-labelledby="setMenu">
+    <div class="grp setMenu" role="group" aria-label="Categorie">
       <button class="row" id="bCustom"><span class="setIc"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bHomeSet"><span class="setIc"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
@@ -2095,7 +2076,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=143;
+const VERSION=144;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -5190,6 +5171,7 @@ function bkUI(){
     t.textContent=stale?'Crea backup':BK.bad.length?'Salva copia parziale':BK.useDownload||!bkShareSupported(BK)?'Scarica backup':'Salva in File';
     sm.textContent=(stale?'Archivio modificato · ':'')+BK.desc;sm.hidden=false
   }else{t.textContent='Crea backup';sm.hidden=true}
+  setBackup()
 }
 function releaseBackup(b){
   if(BK!==b)return;
@@ -5202,7 +5184,7 @@ function releaseBackup(b){
 // Una copia completa conta come backup quando si tocca Scarica o si conclude Condividi.
 function bkMark(b){
   if(b.bad.length)return;
-  LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));lastLabel();render()
+  LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));lastLabel();setBackup();render()
 }
 function downloadBackup(b){
   const a=$('#bkFileDownload');
@@ -6048,7 +6030,7 @@ function cRender(fresh=false){
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
     +control('glowMotion','Movimento di bagliore e numeri')+'</div>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Libero e Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p><p class="fn" id="cNeonNote" hidden>Con Neon ogni riquadro della Home ha il bagliore del suo colore. In Cartelle e Impostazioni la tinta cambia da sola, come nella ricerca.</p>','cColors');
+  const colors=cGroup('Colori dei riquadri','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn" id="cMinimalNote" hidden>Con Libero e Minimal i riquadri restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p><p class="fn" id="cNeonNote" hidden>Con Neon ogni riquadro della Home ha il bagliore del suo colore. Nelle cartelle la tinta cambia da sola, come nella ricerca.</p>','cColors');
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -6244,7 +6226,7 @@ orderBody.addEventListener('keydown',e=>{
   if(Number.isInteger(to)){e.preventDefault();saveOrder(handle,to,true)}
 });
 $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.type!=='checkbox')return;uiSet(k,e.target.checked);cApply(k)});
-/* ---------- Impostazioni: prima schermata, riquadri di stato e sottopagine ---------- */
+/* ---------- Impostazioni: prima schermata, stato del backup e sottopagine ---------- */
 // Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 function openSub(id,opener){
@@ -6263,40 +6245,35 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-// Colori dei riquadri di stato: stessa resa dei riquadri della Home, con lo stile scelto.
-function setWidgetColor(el,id){
-  const v=PAL[id];
-  [['--g1',v[1]],['--g2',v[2]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
-}
 const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;
-// Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
-// Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.
-function setSpaceValue(bytes){
-  const size=storageSize(bytes).replace(/,0(?= )/,''),cut=size.lastIndexOf(' ');
-  $('#wSpaceN').textContent=cut>0?size.slice(0,cut):size;$('#wSpaceU').textContent=cut>0?size.slice(cut+1):''
-}
+// Archivio: quanto occupa l'app sul dispositivo e il cestino. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes();
-  setSpaceValue(total);$('#wSpaceState').textContent='Foto, file e note';
+  const run=++setSpaceRun,total=archiveContentBytes(),trash=[...items.values()].filter(inTrash).length;
+  const show=bytes=>$('#sArchive').textContent=storageSize(bytes).replace(/,0(?= )/,'')+' · '+(trash?'cestino: '+trash+(trash===1?' elemento':' elementi'):'cestino vuoto');
+  show(total);
   const {usage}=await archiveStorageEstimate();
-  if(run!==setSpaceRun||archiveOtherBytes(total,usage)===null||!(usage>0))return;
-  setSpaceValue(usage);
-  $('#wSpaceState').textContent=total?'Contenuti '+storageSize(total).replace(/,0(?= )/,''):'Archivio vuoto'
+  if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
+}
+// Backup: il pulsante e il rosso compaiono solo se c'è qualcosa da copiare o una copia da salvare.
+function setBackup(){
+  const a=backupAge(),n=liveItems().length,due=n>0&&(a===null||a>=7);
+  // Una copia già salvata o superata da modifiche non è più «da salvare».
+  const ready=BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0));
+  const last=a===null?'':'Ultima copia '+(a===0?'oggi':a===1?'ieri':a+' giorni fa');
+  const [title,text,action]=BKRUN?['Backup in corso','Preparo la copia…','']
+    :ready?['Backup pronto','Copia da salvare','Salva']
+    :a===null?['Nessun backup',n?n+(n===1?' elemento':' elementi')+' senza una copia':'Archivio vuoto',n?'Crea':'']
+    :due?['Backup da rifare',last,'Crea']:['Backup aggiornato',last,''];
+  $('#bkState').dataset.state=BKRUN?'':ready||due?'warn':a===null?'':'ok';
+  $('#wBackupT').textContent=title;$('#wBackupState').textContent=text;
+  const b=$('#wCreate');b.hidden=!action;b.textContent=action;b.setAttribute('aria-label',action==='Salva'?'Salva il backup':'Crea backup ora')
 }
 function setSummary(){
-  const a=backupAge(),warn=a===null||a>=7;
-  setWidgetColor($('#wBackup'),warn?'coral':'mint');setWidgetColor($('#wSpace'),'teal');
-  $('#wBackupN').textContent=a===null?'Mai':a===0?'Oggi':String(a);
-  $('#wBackupU').textContent=a===null||a===0?'':a===1?'giorno fa':'giorni fa';
-  $('#wBackupState').textContent=BK?'Copia pronta da salvare':a===null?'Crea la prima copia':warn?'Da rifare · tocca':'Aggiornato';
-  $('#wCreate').classList.toggle('quiet',!warn&&!BK);
-  setSpace();
+  setBackup();setSpace();
   $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  const trash=[...items.values()].filter(inTrash).length;
-  $('#sArchive').textContent=trash?'Cestino: '+trash+(trash===1?' elemento':' elementi'):'Cestino vuoto';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
   $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
@@ -6306,7 +6283,6 @@ $('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget
 $('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
 $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
-$('#wSpace').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});
 /* Dettaglio dello spazio: misura ciò che l'app può vedere su questo indirizzo e libera solo i residui di Archivio.
