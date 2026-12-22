@@ -324,6 +324,12 @@ def check_glow(page):
         assert first == dict(states=[], rest=True) if still else first['states'].count('running') >= 3, (still, first)
         glow = page.evaluate("(e=>[e.offsetWidth,e.offsetHeight])(document.querySelector('.v3d.ai-on>.air'))")
         assert glow == [390, 844] and (moving == 0 if still else moving >= 3), (still, moving, glow)
+        # La sfumatura finisce prima del bordo del livello, che durante il movimento entra nello schermo.
+        for part in ['::before', '::after']:
+            image = page.evaluate("p=>getComputedStyle(document.querySelector('.v3d.ai-on>.air'),p).backgroundImage", part)
+            radii = re.search(r'radial-gradient\(([\d.]+)% ([\d.]+)%', image)
+            end = float(re.search(r'([\d.]+)%\)$', image)[1])
+            assert all(float(r) * end / 100 < 50 for r in radii.groups()), (part, image)
         page.evaluate("()=>{const f=window.go;window.go=null;f()}")
         app_wait(page, '()=>!!m3dNow')
         page.wait_for_selector('.v3d .air', state='detached')
