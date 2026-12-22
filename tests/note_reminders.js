@@ -1,4 +1,5 @@
 /* Condivisione, ricerca e cambio di giornata senza servizi esterni. */
+process.env.TZ='Europe/Rome';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const els=new Map(),events={},shared=[],messages=[];
 function $(id){
@@ -45,6 +46,15 @@ async function test(){
   await share();
   assert.match(messages.at(-1)[0],/caricamento/);
   assert.equal(shared.length,2);
+  // La notte del ritorno all'ora solare la fine dell'evento non precede l'inizio.
+  const night=ctx.icsFor({...note,rem:{at:Date.parse('2026-10-25T02:50:00+02:00')}});
+  assert.match(night,/DTSTART:20261025T025000\r\nDTEND:20261025T030500\r\n/);
+  assert.match(night,/END:VCALENDAR\r\n$/);
+  // Un promemoria scaduto durante un avanzamento viene annunciato al termine, una volta sola.
+  note.rem.at=Date.now()-1000;ctx.tSticky=true;messages.length=0;
+  ctx.tick();assert.equal(messages.length,0);
+  ctx.tSticky=false;ctx.tick();ctx.tick();
+  assert.deepEqual(messages.map(m=>m[0]),['Promemoria: Rinnovare patente']);
   console.log('Condivisione note, ricerca e promemoria OK')
 }
 test().catch(err=>{console.error(err);process.exitCode=1});

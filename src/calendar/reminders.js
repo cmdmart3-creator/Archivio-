@@ -114,12 +114,13 @@ function quickDate(q){if(/^d\d+$/.test(q)&&RD&&RD.day){const d=keyDate(RD.day);d
   else if(q==='weekend'){d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(10,0)}
   else if(q==='monday'){d.setDate(d.getDate()+((1-d.getDay()+7)%7||7));d.setHours(9,0)}return d}
 function icsFor(it){
-  const t=new Date(it.rem.at),e=new Date(it.rem.at+15*60000),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
+  // Orari locali senza fuso: anche la fine segue l'orologio, così non precede l'inizio quando torna l'ora solare.
+  const t=new Date(it.rem.at),e=new Date(t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes()+15),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
   const x=v=>String(v).replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/([,;])/g,'\\$1');
   const title=it.rem.msg||itemTitle(it);
   const desc=it.kind==='note'?String(it.body||'').slice(0,800):'File in Archivio: '+it.name;
   const z=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Archivio//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+it.id+'-'+it.rem.at+'@archivio','DTSTAMP:'+z,'DTSTART:'+f(t),'DTEND:'+f(e),'SUMMARY:'+x(title),'DESCRIPTION:'+x(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Archivio//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+it.id+'-'+it.rem.at+'@archivio','DTSTAMP:'+z,'DTSTART:'+f(t),'DTEND:'+f(e),'SUMMARY:'+x(title),'DESCRIPTION:'+x(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 function sendIcs(it){ // deve partire dal tocco su Salva
   const f=new File([icsFor(it)],'Promemoria.ics',{type:'text/calendar'});
@@ -146,8 +147,7 @@ $('#rSuggest').onclick=e=>{
 $('#rOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
 function sendShortcut(it){
   const d=new Date(it.rem.at),title=it.rem.msg||itemTitle(it);
-  const when=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes());
-  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(title+'\n'+when);
+  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(title+'\n'+dateVal(d)+' '+timeVal(d));
 }
 function editRem(id,day){
   const it=id&&items.get(id),r=it&&it.rem,dl=$('#rdlg');
@@ -237,8 +237,10 @@ $('#vRem').addEventListener('click',()=>{if(vId)editRem(vId)});
 const ALERTED=new Set();
 function checkDue(first){
   resumeDone();
-  for(const i of remItems()){if(i.rem.done||i.rem.at>Date.now()||ALERTED.has(i.id))continue;ALERTED.add(i.id);
-    if(!first&&!tSticky)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri')}
+  for(const i of remItems()){if(i.rem.done||i.rem.at>Date.now()||ALERTED.has(i.id))continue;
+    if(!first&&tSticky)continue; // un avanzamento è in corso: l'avviso resta in attesa del prossimo controllo
+    ALERTED.add(i.id);
+    if(!first)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri')}
 }
 let VDAY=new Date().toDateString();
 function refreshDue(){
