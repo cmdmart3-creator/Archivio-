@@ -1,11 +1,10 @@
-/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti, avviso dei promemoria e lettura del testo.
+/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti e lettura del testo.
    Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
 const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
 const PREFS={
   ui:['archivio.ui',prefObj,true],
   features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
   sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
-  remOut:['archivio.remOut',v=>['none','rem','cal'].includes(v)?v:null],
   ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
 };
 // Legge o ripulisce: solo le voci note e valide, le altre si ignorano.

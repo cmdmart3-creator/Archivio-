@@ -1,7 +1,6 @@
 // Chiudi un solo livello, nello stesso ordine del gesto Indietro.
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]')||!$('#dlg').hidden)return;
-  if(!$('#rdlg').hidden)return closeRem();
   if(!$('#pdlg').hidden)return $('#pNo').click();
   if(!$('#fdlg').hidden)return $('#fNo').click();
   if(dockMenuClose())return;

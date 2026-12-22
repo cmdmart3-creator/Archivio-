@@ -3,7 +3,7 @@
 // Restano fuori i contenitori che hanno pulsanti o campi tondi negli angoli (ricerca, nota,
 // fogli delle Impostazioni, allegati della nota): lì l'angolo è un arco normale, raggio interno + margine,
 // così la distanza dal bordo resta uguale lungo tutta la curva.
-const SQS='.dcard,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.fth,.ic,.cal,.sortbar,.fopt,.swc';
+const SQS='.dcard,.media,.trashbar,.grp,.cgrp,.fth,.ic,.sortbar,.fopt,.swc';
 const SVGNS='http://www.w3.org/2000/svg';
 
 // Un quarto di superellisse |x|^n + |y|^n = 1, dal lato superiore a quello destro.

@@ -16,7 +16,7 @@ const ctx=vm.createContext({
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},kindOf:i=>i.kind,fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
-  syncRemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
+  syncItemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);

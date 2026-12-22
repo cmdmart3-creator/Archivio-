@@ -62,7 +62,6 @@ def check_preferences(browser):
         'archivio.ui': json.dumps(dict(bg=dict(kind='black'), num='dot', text=1.1, c=dict(all='yellow'), home=dict(quick=True))),
         'archivio.features': json.dumps(dict(notes=True)),
         'archivio.sort': json.dumps(dict(note=['name', True])),
-        'archivio.remOut': 'cal',
         'archivio.ocr': '0',
         'archivio.tgKey': 'SEGRETO',
     }
@@ -82,7 +81,7 @@ def check_preferences(browser):
         index = z.read('_archivio/archivio.json').decode()
     assert 'SEGRETO' not in index
     prefs = json.loads(index)['prefs']
-    assert set(prefs) == {'ui', 'features', 'sort', 'remOut', 'ocr'}
+    assert set(prefs) == {'ui', 'features', 'sort', 'ocr'}
     # Una preferenza cambiata dopo la preparazione rende vecchio lo ZIP pronto.
     page.evaluate("localStorage.setItem('archivio.ocr','1')")
     click(page, '#bExport')
@@ -130,7 +129,7 @@ def check_preferences(browser):
     ui = json.loads(stored(page, 'archivio.ui'))
     assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['quick'] is True
     assert json.loads(stored(page, 'archivio.sort')) == dict(note=['name', True])
-    assert (stored(page, 'archivio.remOut'), stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('cal', '0', None)
+    assert (stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('0', None)
     assert page.evaluate("enabled('notes')") is True
     # La stessa copia non chiede e non cambia nulla.
     load(page, backup)
@@ -153,7 +152,7 @@ def check_preferences(browser):
     # Valori non validi o sconosciuti si ignorano.
     page = fresh({})
     load(page, packed([dict(id='n', kind='note', body='Prova', addedAt=1, modAt=1)],
-                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(note=['<b>'], altro=1), remOut='x', ocr=1, tg='x')))
+                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(note=['<b>'], altro=1), remOut='cal', ocr=1, tg='x')))
     page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
     assert [stored(page, 'archivio.' + k) for k in ('ui', 'remOut', 'ocr', 'tg')] == [None] * 4
     page.context.close()

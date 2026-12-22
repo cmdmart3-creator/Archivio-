@@ -66,7 +66,7 @@ function pillFly(open){
 const SPOT='.swr,.tile,.fcard,.ach,.mh,.hh',BORN=new Map(),ENTER=500;
 const spotKey=el=>{
   const d=el.dataset,id=d.sw||d.id||d.note||el.querySelector('[data-aid]')?.dataset.aid;
-  return id?(el.matches('.rsw')?'rsw':el.classList[0])+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
+  return id?el.classList[0]+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
 };
 const born=el=>BORN.set(spotKey(el),performance.now());
 const inView=r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
@@ -94,7 +94,7 @@ function glideFrom(box,old,move=true){
     if(go&&typeof b==='number'&&typeof a==='object')continue;
     seen.add(k);
     if(!go||typeof b==='number')continue;
-    if(!was){if(inView(b)&&!el.matches('.pop,.rin')&&!el.querySelector('.rnew'))show.push(el);continue}
+    if(!was){if(inView(b)&&!el.matches('.pop,.rin'))show.push(el);continue}
     if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
     const dx=a.left-b.left,dy=a.top-b.top;
     if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
@@ -102,8 +102,8 @@ function glideFrom(box,old,move=true){
   const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();
   // Un nuovo disegno durante l'ingresso lo prosegue; a ingresso finito non lo ripete.
   for(const [el,k] of known){
-    const e=el.matches('.pop,.rin')?el:el.querySelector('.rnew');
-    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin','rnew')}
+    const e=el.matches('.pop,.rin')?el:null;
+    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin')}
   }
   // «translate» è separata da «transform», che serve già allo swipe e al tocco.
   for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
@@ -121,7 +121,7 @@ function glideFrom(box,old,move=true){
 }
 
 /* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
-const PICKS='.seg,.rseg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
+const PICKS='.seg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
 document.addEventListener('click',e=>{
   const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
   const a=from.getBoundingClientRect(),value=from.textContent;

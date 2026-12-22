@@ -1,0 +1,17 @@
+/* campi, pulsanti e righe di scelta condivisi da finestre e pannelli */
+.poof{animation:poof .42s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes poof{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(18px) scale(.8);filter:blur(8px)}}
+.poofh{animation:fadeout .3s .15s both}
+.empty.appear{animation:rise .5s var(--ease) both}
+.dlg.attop{align-items:flex-start;padding:calc(var(--sat) + 10px) 10px 0}
+.dlg.attop .dlg-c{transform:translateY(-40px) scale(.96)}
+.dlg.attop.in .dlg-c{transform:none}
+.dlg.attop.out .dlg-c{transform:translateY(-30px) scale(.97)}
+.dlg .rcard{min-height:0;gap:12px;justify-content:flex-start}
+.rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
+.rmsg::placeholder{color:rgba(255,255,255,.45)}
+.rquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.rquick::-webkit-scrollbar{display:none}
+.rquick button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px -apple-system,system-ui,sans-serif}
+.rok{background:var(--rem-c)!important;color:#0b0b0b!important;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--rem-c) 60%,transparent)!important}
+.rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}

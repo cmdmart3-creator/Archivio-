@@ -76,7 +76,7 @@ def check(page):
     # Foto: eliminazione annullabile, poi ripristino.
     page.locator('#list [data-id=p1]').click()
     page.locator('#vBack').wait_for()
-    assert all(page.locator(s).is_hidden() for s in ('#vFav', '#vRem', '#vMore'))
+    assert all(page.locator(s).is_hidden() for s in ('#vFav', '#vMore'))
     page.locator('#vTitle').click()
     assert page.locator('#vName').is_hidden()
     page.locator('#vKill').click()

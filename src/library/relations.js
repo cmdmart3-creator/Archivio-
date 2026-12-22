@@ -47,7 +47,7 @@ function manageRelations(id){
       dlg.close();
       if(nSession){await closeNote();if(nSession)return}
       if(!vw.hidden)teardownViewer();
-      openRem(dest);return
+      openItem(dest);return
     }
     const remove=areRelated(src,other);saving=done.disabled=true;
     try{

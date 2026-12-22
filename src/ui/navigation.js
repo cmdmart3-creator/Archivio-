@@ -3,7 +3,7 @@
 const EDGE=32;let SB=null;
 function backTarget(){
   if(document.querySelector('dialog[open]'))return null;
-  if(!$('#dlg').hidden||!$('#rdlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
+  if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
@@ -11,7 +11,7 @@ function backTarget(){
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;
-  const go=CAL?()=>$('#bCal').click():TRASH||ARCH?()=>$('#bArc').click():filter!=='all'?()=>goView(backView()):null;
+  const go=TRASH||ARCH?()=>$('#bArc').click():filter!=='all'?()=>goView(backView()):null;
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
@@ -32,7 +32,7 @@ document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
   const t=e.touches[0],edge=t.clientX<=EDGE;
-  if(!edge&&(c.edge||e.target.closest('.swr:not(.rsw),.swr.open,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
+  if(!edge&&(c.edge||e.target.closest('.swr,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
   const body=e.target.closest('.sh-b'),header=e.target.closest('.sh-h');
   const down=c.el.classList.contains('sheet')&&c.el.contains(e.target)

@@ -114,15 +114,16 @@ def check_interrupted(page):
                   "window.dispatchEvent(new Event('resize'));tap('pointerup',120,100)")
     centered()
 
-    # Le frecce spostano il cursore nel testo, non il file sotto la finestra.
-    page.click('#vRem')
-    page.fill('#rMsg', 'Prova')
+    # Le frecce non cambiano il file sotto una finestra aperta.
+    page.click('#vMore')
+    page.click('#vFold')
+    page.wait_for_selector('#fdlg')
     for key in ('ArrowLeft', 'ArrowRight'):
-        page.locator('#rMsg').press(key)
+        page.locator('#fNo').press(key)
         page.wait_for_timeout(500)
         assert page.inner_text('#vTitle') == 'due.bin'
-    page.click('#rNo')
-    page.wait_for_selector('#rdlg', state='hidden')
+    page.click('#fNo')
+    page.wait_for_selector('#fdlg', state='hidden')
     close()
 
     # Un errore di lettura passeggero non resta memorizzato.

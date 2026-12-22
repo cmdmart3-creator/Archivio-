@@ -68,7 +68,7 @@ function fDialog(o){
     $('#smartAdvanced').hidden=!enabled('smartRules');
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
-    $('#smartType').value=o.smart?.type||'';$('#smartRem').checked=!!o.smart?.rem;$('#smartFav').checked=!!o.smart?.fav;
+    $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
@@ -100,7 +100,7 @@ function fDialog(o){
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
       const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
       if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
-      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked,rem:$('#smartRem').checked})}:{})})};
+      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
@@ -192,7 +192,7 @@ async function moveItems(ids,fid){
     if(fid&&(!f||f.del||!availableFolders().has(fid))){toast('Cartella non disponibile');return false}
     prev=await changeFolders(ids,()=>fid);
   }catch(e){render();toast('Non riesco a salvare: riprova');return false}
-  render();syncRemBtns();
+  render();syncItemBtns();
   const n=prev.size;if(!n)return true;fAuto();
   toast(n>1?n+(fid?' elementi in «'+f.name+'»':' elementi tolti dalla cartella'):(fid?'Spostato in «'+f.name+'»':'Tolto dalla cartella'),async()=>{
     try{
@@ -205,7 +205,7 @@ async function moveItems(ids,fid){
       });
       if(undone.size!==prev.size)toast('Alcuni elementi sono cambiati nel frattempo');
     }catch(e){toast('Non riesco a salvare: riprova')}
-    render();syncRemBtns();fAuto()});
+    render();syncItemBtns();fAuto()});
   return true}
 async function chooseFolder(ids){
   ids=ids.filter(id=>{const it=items.get(id);return it&&!it.note});

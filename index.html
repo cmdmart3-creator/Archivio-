@@ -189,7 +189,7 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 body.t2 .swr{--rowbg:var(--bg);border-radius:18px}
 body.t2 .group .row{padding-inline:8px}
 .swr .row{touch-action:pan-y}
-.swr :is(.row,.rrow)[style*="translate3d"]{background:var(--rowbg)!important}
+.swr .row[style*="translate3d"]{background:var(--rowbg)!important}
 .swr.drag .row{will-change:transform}
 .swr+.swr .row::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:rgba(255,255,255,.07)}
 .act{position:absolute;inset:0;display:flex;align-items:center;font-weight:600;font-size:12px;color:#fff;opacity:0;pointer-events:none;border:0;padding:0;font-family:inherit}
@@ -223,7 +223,7 @@ button.trashbar.tolink{width:100%;height:auto;border:0;background:var(--s-base);
 .kill{display:none!important}
 .trashed .undel{display:flex}
 .trashed .kill{display:grid!important;color:#ff6961}
-.viewer.trashed :is(#vFav,#vRem,#vMore),#note.trashed :is(#nbFav,#nbRem,#nbFold,.nbedit,#nRelations,#nAtt,#nRem,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
+.viewer.trashed :is(#vFav,#vMore),#note.trashed :is(#nbFav,#nbFold,.nbedit,#nRelations,#nAtt,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
 /* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
 html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#ff6961}
@@ -350,13 +350,10 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #list .grab{animation:grab .5s var(--ease)}
 #list .mk.mkin{animation:mkin .34s var(--ease) both}
 /* tocco */
-.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard{transition:transform .16s var(--ease),scale .2s var(--ease),background-color .2s}
+.tile,.row,.ach,.rquick button,.dcard{transition:transform .16s var(--ease),scale .2s var(--ease),background-color .2s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
-.cd:active{transform:scale(.9)}
-/* solo quando il giorno cambia: segnare un promemoria ridisegna il calendario ma non sceglie un altro giorno */
-#list.enter .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
 
@@ -420,7 +417,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .nss.ro~.nbar{animation:nvin .25s ease-out}
 .nbar .nbedit{flex:1;border:0;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px -apple-system,system-ui,sans-serif;transition:transform .15s}
 .nbar .cb:active,.nbar .nbedit:active{transform:scale(.94)}
-#nbRem.on{background:var(--rem-c);color:#0b0b0b}
 .ss.full.nss.ro{max-height:calc(100vh - var(--sat) - var(--sab) - 100px)}
 .nss.ro #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 190px)}
 .nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 330px)}
@@ -432,85 +428,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .nss.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
 #nview a,#nview .tag{color:var(--rem-c)}
 #nview .nv-empty{color:var(--mute)}
-/* calendario e promemoria */
-#bCal{position:relative}
-#calDot{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#ff453a;color:#fff;font:700 11px/19px -apple-system,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #050506}
-.nss:not(.ro) #nRem{display:none}
-#vRem.on{background:var(--rem-c);color:#0b0b0b}
-.cal{margin:2px 0 18px;padding:12px 10px 10px;border-radius:30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
-.calh{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px}
-.calh b{font-size:18px;font-weight:600;text-transform:capitalize}
-.calh button{width:42px;height:42px;border-radius:21px;border:0;color:#fff;display:grid;place-items:center;padding:0}
-.calw,.calg{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
-.calw span{font-size:12px;font-weight:600;color:var(--mute);padding:2px 0 6px}
-.cd{position:relative;width:44px;height:44px;justify-self:center;border:0;background:none;color:#fff;font:500 16px -apple-system,system-ui,sans-serif;border-radius:50%;margin:1px 0;padding:0;transition:background-color .2s}
-.cd.past span{color:rgba(255,255,255,.45)}
-.cd.today span{color:var(--rem-c);font-weight:700}
-.cd.sel{background:#fff}.cd.sel span{color:#0b0b0b!important}
-.cd i{position:absolute;left:50%;bottom:5px;width:5px;height:5px;margin-left:-2.5px;border-radius:3px;background:var(--rem-c)}
-.cd i.dn{background:rgba(255,255,255,.35)}
-.cd.sel i{background:#0b0b0b}
-.rsec{font-size:15px;font-weight:600;margin:6px 6px 10px;text-transform:capitalize}
-.rsec.late{color:#ff6961}
-.rlist{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
-.poof{animation:poof .42s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
-@keyframes poof{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(18px) scale(.8);filter:blur(8px)}}
-.poofh{animation:fadeout .3s .15s both}
-.empty.appear{animation:rise .5s var(--ease) both}
-@keyframes rgone{to{opacity:0;transform:translateX(40px) scale(.97)}}
-.rrow{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.rrow.rnew{animation:nvin .3s ease-out}
-.swr.rsw{border-radius:24px}
-.duebar .swr.rsw{--rowbg:#141416}
-.swr.rsw.gone{animation:rgone .2s ease-in forwards;pointer-events:none}
-.rchk{flex:none;width:30px;height:30px;border-radius:15px;border:1.5px solid rgba(255,255,255,.4);background:none;color:#0b0b0b;display:grid;place-items:center;padding:0;transition:background-color .2s,transform .15s}
-.rchk:active{transform:scale(.85)}
-.rrow.done .rchk{background:var(--rem-c);border-color:var(--rem-c)}
-.rbody{flex:1;min-width:0;text-align:left;background:none;border:0;color:#fff;padding:4px 0;font:inherit}
-.rbody b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rbody small{display:block;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.rrow.done .rbody b{text-decoration:line-through;color:var(--mute)}
-.rrow.late .rbody small{color:#ff6961}
-.rmore{flex:none;width:40px;height:40px;border-radius:20px;border:0;color:#fff;display:grid;place-items:center;padding:0}
-.duebar{margin:2px 0 14px;padding:12px 10px 4px;border-radius:30px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rem-c) 30%,transparent),0 10px 34px -16px color-mix(in srgb,var(--rem-c) 50%,transparent)}
-.duebar .dt{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--rem-c);margin:2px 6px 10px}
-.cempty{color:var(--mute);font-size:15px;text-align:center;padding:18px 10px 26px;line-height:1.5}
-.dlg.attop{align-items:flex-start;padding:calc(var(--sat) + 10px) 10px 0}
-.dlg.attop .dlg-c{transform:translateY(-40px) scale(.96)}
-.dlg.attop.in .dlg-c{transform:none}
-.dlg.attop.out .dlg-c{transform:translateY(-30px) scale(.97)}
-.d-rem{--g1:var(--rem-g1);--g2:var(--rem-g2)}
-.dlg .rcard{min-height:0;gap:12px;justify-content:flex-start}
-.rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
-.rmsg::placeholder{color:rgba(255,255,255,.45)}
-.rquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.rquick::-webkit-scrollbar{display:none}
-.rquick button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px -apple-system,system-ui,sans-serif}
-.rdt{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
-.rdt input{height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:500 17px -apple-system,system-ui,sans-serif;padding:0 12px;width:100%;min-width:0;color-scheme:dark;-webkit-appearance:none;appearance:none}
-#rdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
-#rdlg .dlg-c>*{flex:none}
-#rRepeatRow{display:flex;align-items:center;gap:8px;font-size:15px}
-#rRepeatRow .rmsg{min-width:0;height:42px;padding:0 10px;font-size:15px;color-scheme:dark;flex:1}
-#rRepeatRow #rInterval{width:62px;flex:none}
-#rSuggest{display:flex;gap:8px;overflow-x:auto}
-#rSuggest:empty{display:none}
-#rSuggest button,.detect-action{padding:10px 14px;min-height:44px;background:rgba(255,255,255,.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
-#recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
-#recognitionDlg::backdrop{background:#000b}
-#recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
-#recognitionDlg h2{margin:0;font-size:20px}
-#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}
-#recognized article{border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
-#recognized article b{display:block;font-size:16px}
-#recognized .detect-action{margin:6px 6px 0 0}
-.rout{display:flex;flex-direction:column;gap:8px;font-size:14px;color:rgba(255,255,255,.78)}
-.rseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:20px;background:rgba(255,255,255,.08)}
-.rseg button{height:36px;border:0;border-radius:16px;background:none;color:rgba(255,255,255,.75);font:600 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
-.rout small{font-size:12px;line-height:1.35;color:rgba(255,255,255,.55)}
-.rout small:empty{display:none}
-.rok{background:var(--rem-c)!important;color:#0b0b0b!important;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--rem-c) 60%,transparent)!important}
-.rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}
 .ss.full.nss.has-att #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
 /* Allegati: angoli concentrici con il pannello della nota (34 = 26 + 8), come il testo sopra.
    Anche la striscia che scorre ha gli stessi angoli, così un allegato tagliato non tocca la curva. */
@@ -533,6 +450,23 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .ach .ax{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ach.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25)}
 #nbody::placeholder{color:rgba(235,235,245,.45)}
+/* campi, pulsanti e righe di scelta condivisi da finestre e pannelli */
+.poof{animation:poof .42s cubic-bezier(.4,0,.2,1) both;pointer-events:none}
+@keyframes poof{0%{opacity:1;transform:none;filter:none}100%{opacity:0;transform:translateY(18px) scale(.8);filter:blur(8px)}}
+.poofh{animation:fadeout .3s .15s both}
+.empty.appear{animation:rise .5s var(--ease) both}
+.dlg.attop{align-items:flex-start;padding:calc(var(--sat) + 10px) 10px 0}
+.dlg.attop .dlg-c{transform:translateY(-40px) scale(.96)}
+.dlg.attop.in .dlg-c{transform:none}
+.dlg.attop.out .dlg-c{transform:translateY(-30px) scale(.97)}
+.dlg .rcard{min-height:0;gap:12px;justify-content:flex-start}
+.rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
+.rmsg::placeholder{color:rgba(255,255,255,.45)}
+.rquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.rquick::-webkit-scrollbar{display:none}
+.rquick button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px -apple-system,system-ui,sans-serif}
+.rok{background:var(--rem-c)!important;color:#0b0b0b!important;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--rem-c) 60%,transparent)!important}
+.rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}
 
 /* ricerca */
 /* Angoli concentrici: pannello 34px = campo e X (26px) + margine 8px; Filtri e Applica (20px)
@@ -579,6 +513,16 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
+/* documenti riconosciuti */
+#recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
+#recognitionDlg::backdrop{background:#000b}
+#recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
+#recognitionDlg h2{margin:0;font-size:20px}
+#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}
+#recognized article{border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
+#recognized article b{display:block;font-size:16px}
+#recognized .detect-action{margin:6px 6px 0 0}
+.detect-action{padding:10px 14px;min-height:44px;background:rgba(255,255,255,.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
 
 /* Menu importazione: usa il pannello e le azioni già presenti nell'interfaccia. */
 #noteAttMenu .toolbody{padding:0 16px 18px}
@@ -711,7 +655,7 @@ html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
 #list .rt,#list .mh,#sres .rt,#nview,.sh-b .cgrp,.sh-b .cgt,.sh-b .grp,.sh-b .fn{zoom:var(--tz)}
 #nbody{font-size:calc(17px * var(--tz))!important}
-/* rotella e archivio: si animano come il calendario */
+/* rotella e archivio: si animano quando cambiano */
 #bSet svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
 #bSet.spun svg{transform:rotate(120deg)}
 #custom{z-index:41}
@@ -882,7 +826,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 @media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}
 
 /* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni.
-   Le tinte dell’app valgono per promemoria, note e gli altri dettagli. */
+   Le tinte dell’app valgono per note e gli altri dettagli. */
 html:root .dcard{--g1:rgba(225,225,235,.75)!important;--g2:rgba(110,110,125,.5)!important;--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
 html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html:root .dash .dcard>.sqr{display:none!important}
@@ -971,9 +915,8 @@ html.sq .pstrip .tile{border-radius:8px}
 .dcard{--rim:rgba(255,255,255,.11)}
 .dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
 .grp,.cgrp{--rim:rgba(255,255,255,.07)}
-.media,.swr.rsw,.fopt{--rim:transparent}
-.duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
-.trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
+.media,.fopt{--rim:transparent}
+.trashbar,.fth,.ic{--rim:rgba(255,255,255,.08)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}
 /* Barre a capsula: una sola superficie traslucida con pulsanti senza fondo.
    Visore, selezione e nota; la barra della Home resta a elementi separati. Le azioni rare stanno nel menu «…». */
@@ -1013,7 +956,7 @@ html.sq .pstrip .tile{border-radius:8px}
    Il riferimento sono la barra e il menu «…» del visore: grigio scuro denso, filo di luce sul bordo,
    pannelli che emergono dal basso ed escono sfumando. Nessuna imitazione del vetro.
    Tre livelli soltanto:
-   --s-base  ciò che poggia sulla pagina (riquadri, calendario; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
+   --s-base  ciò che poggia sulla pagina (riquadri; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
 :root body.t2{--s-base:rgba(255,255,255,.065);--s-float:rgba(42,42,47,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
@@ -1041,18 +984,18 @@ html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-we
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
 html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:#2b2b30}
-html:root body.t2 :is(.dcard,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
+html:root body.t2 :is(.dcard,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
 html:root body.t2 .ic{background:rgba(255,255,255,.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
 
 /* ---- dentro un pannello ---- */
-html:root body.t2 :is(.grp,.cgrp,.cTabs,.seg,#nbody,#nview,.duebar .rrow,#recognized article,.calh button,.rmore,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
+html:root body.t2 :is(.grp,.cgrp,.cTabs,.seg,#nbody,#nview,#recognized article,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
 html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 html:root body.t2 .toolpanel header button{color:rgba(255,255,255,.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
 /* scelta attiva: sempre un velo più chiaro con testo bianco */
-html:root body.t2 :is(.seg button.on,.sortbar button.on,.rseg button[aria-checked=true],.cTabs button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
+html:root body.t2 :is(.seg button.on,.sortbar button.on,.cTabs button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
 /* scelte della nota: righe come nel menu «…» */
 html:root body.t2 #noteAttMenu .allbtn{background:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
 html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
@@ -1118,15 +1061,13 @@ html[data-bg-move="on"] body.ovopen .bg::before,html[data-bg-move="on"] body.ovo
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
-:is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
+:is(.seg,.cTabs,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
 :is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
-#calDot:not([hidden]){animation:mkpop .3s var(--spring)}
-.rchk.tick svg{animation:mkpop .3s var(--spring)}
 .cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
 body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
@@ -1181,14 +1122,15 @@ window.PAL={
  nero:['Nero','#000','#000','#000','#000000'],
  grafite:['Grigio scuro','#45454b','#38383d','#2c2c30','#45454b'],
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
+// La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-// L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
-const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
-const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
+// L'ordine delle voci è quello iniziale della Home: prima i riquadri e le azioni, poi i contenuti.
+const HOME_LABELS={cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_ORDER_V131='cards,loose,resume,quick,favorites,photos,recent';
+const HOME_LIMITS=['resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
-UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
+UI0.home={rev:136,order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,quick:false};
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
@@ -1246,7 +1188,7 @@ try{uiApply(uiLoad())}catch(e){}
 
 <header class="top">
   <button class="cb sm" id="bHome" aria-label="Torna alla home" hidden><i data-i="chev"></i></button><h1 class="ttl2">Archivio</h1>
-  <div class="hb"><button class="cb sm" id="bCal" aria-label="Calendario"><i data-i="cal"></i><span id="calDot" hidden></span></button><button class="cb sm" id="bArc" aria-label="Archiviati" aria-pressed="false"><i data-i="archive"></i></button><button class="cb sm" id="bSet" aria-label="Impostazioni"><i data-i="gear"></i></button></div>
+  <div class="hb"><button class="cb sm" id="bArc" aria-label="Archiviati" aria-pressed="false"><i data-i="archive"></i></button><button class="cb sm" id="bSet" aria-label="Impostazioni"><i data-i="gear"></i></button></div>
 </header>
 
 <main id="list"></main>
@@ -1312,7 +1254,7 @@ try{uiApply(uiLoad())}catch(e){}
 <div class="ov" id="note" hidden role="dialog" aria-modal="true" aria-label="Nota">
   <div class="ov-bg" id="nbg"></div>
   <div class="ss nss">
-    <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button hidden id="nRelations" aria-label="Collegamenti"><i data-i="chain"></i>Collegamenti</button><button class="cb sm" id="nAtt" aria-label="Allega foto, file o posizione"><i data-i="clip"></i></button><button class="cb sm" id="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
+    <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button hidden id="nRelations" aria-label="Collegamenti"><i data-i="chain"></i>Collegamenti</button><button class="cb sm" id="nAtt" aria-label="Allega foto, file o posizione"><i data-i="clip"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
     <div id="noteTools" class="rquick" role="group" aria-label="Strumenti della nota" hidden>
       <button data-action="task">☑ Lista</button><button data-action="history">Cronologia</button>
       <button data-action="bold">Grassetto</button><button data-action="mark">Evidenzia</button>
@@ -1323,7 +1265,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
-  <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="undel" id="nBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb kill" data-nb="nDel" aria-label="Elimina per sempre"><i data-i="trash"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
+  <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="undel" id="nBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb kill" data-nb="nDel" aria-label="Elimina per sempre"><i data-i="trash"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
 <!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
@@ -1407,7 +1349,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div class="grp" role="group" aria-labelledby="setArchiveTools">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Spazio e controlli</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti e scadenze</b><small>Categorie e date di scadenza trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti riconosciuti</b><small>Bollette, fatture, contratti e altre categorie trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn vaultHint">La Cassaforte compare quando la attivi in Strumenti.</p>
@@ -1493,7 +1435,7 @@ try{uiApply(uiLoad())}catch(e){}
     <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
     <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
   </div>
-  <div class="vbot dock"><button class="undel" id="vBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button><button class="cb kill" id="vKill" aria-label="Elimina per sempre"><i data-i="trash"></i></button></div>
+  <div class="vbot dock"><button class="undel" id="vBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button><button class="cb kill" id="vKill" aria-label="Elimina per sempre"><i data-i="trash"></i></button></div>
 </div>
 
 <input type="file" id="fin" multiple hidden>
@@ -1501,31 +1443,10 @@ try{uiApply(uiLoad())}catch(e){}
 <input type="file" id="zin" multiple hidden>
 
 <dialog id="recognitionDlg" aria-labelledby="detectTitle">
-  <header><h2 id="detectTitle">Documenti e scadenze</h2><button class="cb sm" id="detectDone" aria-label="Chiudi"><i data-i="x"></i></button></header>
-  <p id="detectHelp"></p>
+  <header><h2 id="detectTitle">Documenti riconosciuti</h2><button class="cb sm" id="detectDone" aria-label="Chiudi"><i data-i="x"></i></button></header>
+  <p>Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.</p>
   <div id="recognized"></div>
 </dialog>
-
-<div class="dlg attop" id="rdlg" hidden role="dialog" aria-modal="true" aria-labelledby="rT">
-  <div class="dlg-bg" id="rBg"></div>
-  <div class="dlg-c">
-    <div class="dcard wide d-rem rcard">
-      <span class="lbl" id="rT">Promemoria</span>
-      <input class="rmsg" id="rMsg" placeholder="Cosa ricordare?" autocomplete="off" enterkeyhint="done">
-      <div class="rquick" id="rQuick"><button data-q="tonight">Stasera 20:00</button><button data-q="tomorrow">Domani 9:00</button><button data-q="weekend">Sabato 10:00</button><button data-q="monday">Lunedì 9:00</button></div>
-      <div class="rdt"><input type="date" id="rDate" aria-label="Giorno"><input type="time" id="rTime" aria-label="Ora"></div>
-      <div id="rSuggest"></div>
-      <div id="rRepeatRow" hidden>
-        <label for="rRepeat">Ripeti</label>
-        <input id="rInterval" class="rmsg" type="number" required min="1" max="365" value="1" step="1" inputmode="numeric" aria-label="Intervallo di ripetizione" hidden>
-        <select id="rRepeat" class="rmsg"><option value="">Mai</option><option value="day">Giorni</option><option value="week">Settimane</option><option value="month">Mesi</option><option value="year">Anni</option></select>
-      </div>
-      <div class="rout"><span>Avviso sull'iPhone</span><div class="rseg" id="rOut" role="radiogroup"><button data-o="none" role="radio">Nessuno</button><button data-o="rem" role="radio">Promemoria</button><button data-o="cal" role="radio">Calendario</button></div><small id="rHint"></small></div>
-    </div>
-    <div class="dlg-b"><button class="dlg-no" id="rNo">Annulla</button><button class="dlg-ok rok" id="rOk">Salva</button></div>
-    <button class="rdel" id="rDel" hidden>Rimuovi promemoria</button>
-  </div>
-</div>
 
 <div class="dlg attop" id="pdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="dlg-bg" id="pBg"></div>
@@ -1572,7 +1493,6 @@ try{uiApply(uiLoad())}catch(e){}
         <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option><option value="note">Note</option></select>
         <details id="smartAdvanced" hidden><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         <label><input id="smartFav" type="checkbox"> Solo preferiti</label>
-        <label><input id="smartRem" type="checkbox"> Solo con promemoria attivi</label>
         <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
       </div><div class="sws" id="fSws"></div></div>
     </div>
@@ -1659,7 +1579,7 @@ try{uiApply(uiLoad())}catch(e){}
 <script>
 {
 let UI=uiLoad();
-const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.4"/>',pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#0b0b0d"/><path d="M9 13h6M9 17h4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M3.5 10.2h17M8.2 3v4M15.8 3v4"/>',bell:'<path d="M6.2 16.6V11a5.8 5.8 0 0 1 11.6 0v5.6l1.6 2.1H4.6z"/><path d="M10 20.6a2.1 2.1 0 0 0 4 0"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',stack:'<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
+const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.4"/>',pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',paste:'<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="#0b0b0d"/><path d="M9 13h6M9 17h4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',stack:'<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
 P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
 P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
@@ -1679,7 +1599,7 @@ const featureGroups=[
   ]]
 ];
 // Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
-const alwaysOn=new Set(['location','recognition','deadlines','search','smartRules','relations','history','recurrence','pdf','duplicates','storage','integrity','autoIntegrity']);
+const alwaysOn=new Set(['location','recognition','search','smartRules','relations','history','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
@@ -1771,6 +1691,10 @@ const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split(
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
 const inTrash=i=>!!i.trashedAt&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
 let ATTC=new Map();
+let ARCH=false,TRASH=false;
+const pad2=n=>n<10?'0'+n:String(n);
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const itemTitle=i=>i.kind==='note'?(String(i.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):i.name;
 /* ---------- cartelle (un livello, un elemento in una sola cartella) ---------- */
 const FKEY='archivio.folders',FID=/^[\w-]{1,40}$/,FOLDERS=new Map();
 // Intervalli condivisi da ricerca e schede Smart. Le date usano giorni locali inclusivi.
@@ -1865,12 +1789,11 @@ function readRange(prefix){
 function smartData(v){
   if(!v||typeof v!=='object'||Array.isArray(v))return null;
   const text=(x,n)=>typeof x==='string'?x.trim().slice(0,n):'';
-  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',fav:v.fav===true,rem:v.rem===true,range:cleanRange(v.range)}
+  return {info:text(v.info,240),query:text(v.query,100),type:['file','media','pdf','note'].includes(v.type)?v.type:'',fav:v.fav===true,range:cleanRange(v.range)}
 }
 function autoLink(i,s){
-  if(!s||!(s.query||s.type||s.fav||s.rem||s.range)||!inRange(i,s.range))return false;
+  if(!s||!(s.query||s.type||s.fav||s.range)||!inRange(i,s.range))return false;
   if(s.fav&&!i.fav)return false;
-  if(s.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
   if(s.type&&!(s.type==='file'?isFile(i):s.type==='media'?isMedia(i):i.kind===s.type))return false;
   return !s.query||norm(s.query).split(/\s+/).every(t=>searchText(i).includes(t))
 }
@@ -2031,12 +1954,12 @@ let filter='all',PREVF='all';
     })
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
-  checkDue(true);render();restorePreparedBackup();
+  render();restorePreparedBackup();
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=161;
+const VERSION=162;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2128,34 +2051,6 @@ function dash(preview=false){
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'"">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
-const pad2=n=>n<10?'0'+n:String(n);
-let ARCH=false,TRASH=false,CAL=false,CALM=null,CALD=0;
-const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const keyDate=k=>new Date(Math.floor(k/10000),Math.floor(k/100)%100-1,k%100);
-const endToday=()=>{const d=new Date();d.setHours(23,59,59,999);return +d};
-const itemTitle=i=>i.kind==='note'?(String(i.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):i.name;
-const remItems=()=>liveItems().filter(i=>i.rem&&i.rem.at&&!i.rem.arch);
-const dueRems=()=>remItems().filter(i=>!i.rem.done&&i.rem.at<=endToday()).sort((a,b)=>a.rem.at-b.rem.at);
-const fmtWhen=t=>{const d=new Date(t),k=dayKey(t),today=dayKey(Date.now()),tom=dayKey(quickDate('tomorrow')),h=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});return (k===today?'Oggi':k===tom?'Domani':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}))+', '+h};
-function remRow(i){
-  const r=i.rem,late=!r.done&&r.at<Date.now(),title=r.msg&&i.kind!=='note'?r.msg:itemTitle(i);
-  const sub=(late?'In ritardo · ':'')+repeatLabel(r)+fmtWhen(r.at)+(i.kind!=='note'?' · '+i.name:'')+(r.msg&&i.kind==='note'&&r.msg!==title?' · '+r.msg:'');
-  return '<div class="swr rsw'+(ARCHIVING.has(i.id)?' gone':'')+'" data-sw="'+esc(i.id)+'" data-swk="rem"><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button><div class="rrow'+(r.done?' done':'')+(late?' late':'')+(NEW.has(i.id)?' rnew':'')+'"><button class="rchk" data-rdone="'+esc(i.id)+'" aria-label="'+(r.done?'Segna da fare':'Segna come fatto')+'">'+(r.done?ico('check',16):'')+'</button><button class="rbody" data-ropen="'+esc(i.id)+'"><b>'+esc(title)+'</b><small>'+esc(sub)+'</small></button><button class="rmore" data-redit="'+esc(i.id)+'" aria-label="Cambia promemoria">'+ico('bell',18)+'</button></div></div>';
-}
-function dueBar(){const d=dueRems();if(!d.length)return '';return '<div class="duebar"><div class="dt">'+ico('bell',18)+(d.length===1?'1 promemoria per oggi':d.length+' promemoria per oggi')+'</div><div class="rlist">'+d.slice(0,homeLimit('due')).map(remRow).join('')+'</div></div>'}
-function calView(){
-  const y=CALM.getFullYear(),m=CALM.getMonth(),off=(new Date(y,m,1).getDay()+6)%7,n=new Date(y,m+1,0).getDate(),today=dayKey(Date.now());
-  const map=new Map();for(const i of remItems()){const k=dayKey(i.rem.at);const v=map.get(k)||{open:0,done:0};i.rem.done?v.done++:v.open++;map.set(k,v)}
-  let g='';for(let k=0;k<off;k++)g+='<span></span>';
-  for(let d=1;d<=n;d++){const k=y*10000+(m+1)*100+d,v=map.get(k);g+='<button class="cd'+(k===today?' today':'')+(k<today?' past':'')+(k===CALD?' sel':'')+'" data-day="'+k+'"><span>'+d+'</span>'+(v?'<i class="'+(v.open?'':'dn')+'"></i>':'')+'</button>'}
-  const day=remItems().filter(i=>dayKey(i.rem.at)===CALD).sort((a,b)=>a.rem.at-b.rem.at);
-  const late=CALD===today?remItems().filter(i=>!i.rem.done&&dayKey(i.rem.at)<today).sort((a,b)=>a.rem.at-b.rem.at):[];
-  const lbl=keyDate(CALD).toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  return '<div class="cal"><div class="calh"><button data-cal="-1" aria-label="Mese precedente">'+ico('chev',18).replace('<svg','<svg style="transform:scaleX(-1)"')+'</button><b>'+esc(monthLabel(+CALM))+'</b><button data-cal="1" aria-label="Mese successivo">'+ico('chev',18)+'</button></div><div class="calw"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div><div class="calg">'+g+'</div></div>'
-    +(late.length?'<div class="rsec late">In ritardo</div><div class="rlist">'+late.map(remRow).join('')+'</div>':'')
-    +'<div class="rsec">'+esc(CALD===today?'Oggi · '+lbl:lbl)+'</div>'
-    +(day.length?'<div class="rlist">'+day.map(remRow).join('')+'</div>':'<p class="cempty">Nessun promemoria in questo giorno.<br>Tocca il pulsante bianco per aggiungerne uno.</p>');
-}
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
@@ -2195,12 +2090,7 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-function upcoming(){
-  const start=endToday(),end=new Date(start);end.setDate(end.getDate()+7);
-  const rows=remItems().filter(i=>!i.rem.done&&i.rem.at>start&&i.rem.at<=+end).sort((a,b)=>a.rem.at-b.rem.at);
-  return rows.length?'<section class="hsec">'+hhead('In scadenza','','')+'<div class="rlist">'+rows.slice(0,homeLimit('soon')).map(remRow).join('')+'</div></section>':''
-}
-const quickActions={note:'Nuova nota',files:'Aggiungi file',cal:'Calendario',folder:'Nuova cartella'};
+const quickActions={note:'Nuova nota',files:'Aggiungi file',folder:'Nuova cartella'};
 function quickChoices(){
   return [...Object.entries(quickActions),...fList().map(f=>['f:'+f.id,f.name])]
 }
@@ -2216,7 +2106,7 @@ function quickView(){
   return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
     const folder=k.startsWith('f:');
     const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
-    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',cal:'cal',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
+    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
   }).join('')+'</div></section>'
 }
 $('#list').addEventListener('click',e=>{
@@ -2224,7 +2114,6 @@ $('#list').addEventListener('click',e=>{
   if(SEL.on)endSel();
   if(action==='folder')newFolder();
   else if(action==='note')openNote(null);
-  else if(action==='cal')$('#bCal').click();
   else if(action==='files')$('#bAdd').click()
 });
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
@@ -2238,7 +2127,7 @@ function homeView(all){
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
   const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
-    due:dueBar,cards:dash,soon:upcoming,
+    cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     quick:quickView,
     resume:()=>{
@@ -2440,12 +2329,12 @@ function sectionView(all){
 function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
-$('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
+$('#bHome').addEventListener('click',()=>ARCH||TRASH?$('#bArc').click():goView(backView()));
 // Ordinare non cambia schermata: gli elementi raggiungono il posto nuovo invece di rientrare a cascata.
-const viewPart=k=>k.split('|').filter((x,n)=>n!==4).join('|');
+const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
-  const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),day=afterRender.day,name=$('.ttl2'),title=name.textContent;
-  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view&&afterRender.day===day);
+  const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
+  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
   backupDot()
 }
@@ -2459,33 +2348,31 @@ function rowSize(){
   if(h){rowText=UI.text;document.documentElement.style.setProperty('--rowh',h+'px')}
 }
 function afterRender(){
-  const l=$('#list'),key=[CAL,TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join(),CAL&&CALM?+CALM:0].join('|'),day=CAL?CALD:0;
+  const l=$('#list'),key=[TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join()].join('|');
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
-  const deep=CAL||TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,month=CAL&&CALM?+CALM:0,
-    way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)||(month&&afterRender.month?month-afterRender.month:0)):0;afterRender.deep=deep;afterRender.month=month;
-  const all=viewPart(key)!==viewPart(VIEWKEY),onlyDay=!all&&CAL&&day!==afterRender.day;VIEWKEY=key;afterRender.day=day;
-  if(all||onlyDay){const kids=[...l.children];l.classList.remove('enter','fwd','back');void l.offsetWidth;
-    kids.forEach((c,k)=>{c.style.setProperty('--i',Math.min(k,8));if(onlyDay&&k===0)c.style.animation='none'});
+  const deep=TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,
+    way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)):0;afterRender.deep=deep;
+  const all=viewPart(key)!==viewPart(VIEWKEY);VIEWKEY=key;
+  if(all){const kids=[...l.children];l.classList.remove('enter','fwd','back');void l.offsetWidth;
+    kids.forEach((c,k)=>c.style.setProperty('--i',Math.min(k,8)));
     l.querySelectorAll('.dash .dcard').forEach((c,k)=>c.style.setProperty('--j',k));
-    if(all&&way)l.classList.add(way>0?'fwd':'back');
-    l.classList.add('enter');clearTimeout(l._et);l._et=setTimeout(()=>{l.classList.remove('enter');kids.forEach(c=>c.style.animation='')},1100)}
+    if(way)l.classList.add(way>0?'fwd':'back');
+    l.classList.add('enter');clearTimeout(l._et);l._et=setTimeout(()=>{l.classList.remove('enter')},1100)}
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
 rowSize();sched.sync();
 }
 function render0(){
-  {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}
-  document.body.classList.toggle('f-note',addMode()==='note');{const ai=addMode()==='note'?'pen':addMode()==='cal'?'bell':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}$('#bNote').tabIndex=addMode()==='note'?-1:0;
-  // Foto, file e Archivio aprono il selettore di sistema; note, promemoria e cartelle creano subito l'elemento.
-  {const m=addMode(),direct={note:'Nuova nota',cal:'Nuovo promemoria',folder:'Nuova cartella'}[m];
+  document.body.classList.toggle('f-note',addMode()==='note');{const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}$('#bNote').tabIndex=addMode()==='note'?-1:0;
+  // Foto, file e Archivio aprono il selettore di sistema; note e cartelle creano subito l'elemento.
+  {const m=addMode(),direct={note:'Nuova nota',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi');
   $('#bAdd').removeAttribute('aria-haspopup')}
-  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
+  const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
-  if(CAL){ORDER.list=[];$('#list').innerHTML=calView();return}
   const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
   if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui<br>per '+TRASH_DAYS+' giorni, poi spariscono.</p>';return}
   if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
@@ -2517,13 +2404,29 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
-  if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#rdlg,#pdlg,#fdlg,.cal,.rrow,.duebar,.sortbar,.favs'))endSel();suppressClick=false;return}
+  if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#pdlg,#fdlg,.sortbar,.favs'))endSel();suppressClick=false;return}
   if(suppressClick){suppressClick=false;return}
   const id=t.dataset.id||t.dataset.note;
   if(SEL.on&&t.closest('#list')){toggleSel(id);return}
   const fromSearch=!!t.closest('#search');if(fromSearch)closeSearch(true);else vTap=thumbBox(e.target.closest('.tile,.fcard'));
   if(t.dataset.id)openViewer(id,fromSearch?ORDER.search:t.closest('.favs')?[...t.closest('.favs').querySelectorAll('[data-id]')].map(el=>el.dataset.id):t.matches('#list .tile')&&filter==='all'&&!ARCH&&!TRASH?homeMediaIds():ORDER.list);else openNote(id);
 });
+function openItem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')openNote(id);else openViewer(id,[id])}
+function syncItemBtns(){
+  syncRelations();
+  const n=nId&&items.get(nId),v=vId&&items.get(vId);
+  [['#vFav',v],['#nbFav',n]].forEach(([q,i])=>{const b=$(q),on=!!(i&&i.fav);b.classList.toggle('faved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Togli dai preferiti':'Aggiungi ai preferiti')});
+  $('#vFold').classList.toggle('on',!!folderOf(v));$('#nbFold').classList.toggle('on',!!folderOf(n));
+}
+// A mezzanotte cambiano «Oggi», «Ieri» e i giorni rimasti nel cestino.
+let VDAY=new Date().toDateString();
+function refreshDay(){
+  if(document.hidden||!db)return;
+  const day=new Date().toDateString();
+  if(day!==VDAY){VDAY=day;render()}
+}
+setInterval(refreshDay,30000);
+document.addEventListener('visibilitychange',refreshDay);
 
 /* ---------- archivio e swipe ---------- */
 async function changeItems(ids,edit){
@@ -2555,13 +2458,13 @@ async function toggleArchive(ids,to){
     })
   }catch(e){render();toast('Non riesco a salvare. Riapri Archivio e riprova.')}
 }
-$('#bArc').addEventListener('click',()=>{const from=TRASH?TRASHFROM:'';if(CAL){CAL=false;ARCH=true}else if(TRASH){TRASH=false;ARCH=from==='arch'}else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0});if(from==='set'){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}});
-let SW=null,SWO=null,SWEND=0;const REV=92;
+$('#bArc').addEventListener('click',()=>{const from=TRASH?TRASHFROM:'';if(TRASH){TRASH=false;ARCH=from==='arch'}else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0});if(from==='set'){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}});
+let SW=null,SWO=null;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1),background-color 0s .35s';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}
 function swClose(){if(SWO){swReset(SWO);SWO=null}}
 function swOpen(s,dir){s.row.style.transition='transform .3s cubic-bezier(.3,1.2,.5,1)';s.row.style.transform='translate3d('+(dir*REV)+'px,0,0)';s.r.classList.add('open',dir>0?'open-l':'open-r');s.r.classList.remove(dir>0?'open-r':'open-l','armed','full');const a=s.r.querySelector(dir>0?'.act.l':'.act.r'),o=s.r.querySelector(dir>0?'.act.r':'.act.l');if(a)a.style.opacity=1;if(o)o.style.opacity=0;s.t=Date.now();SWO=s}
 function swDo(s,dir){const restoring=TRASH,archive=!ARCH;s.row.style.transition='transform .2s ease-out';s.row.style.transform='translate3d('+(dir*s.r.clientWidth)+'px,0,0)';(dir>0?s.r.querySelector('.act.l'):s.r.querySelector('.act.r')).style.opacity=1;SWO=null;
-  setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{if(s.r.dataset.swk){deleteRem(s.id,'del');return}dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},200)},190)}
+  setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},200)},190)}
 document.getElementById('list').addEventListener('pointerdown',e=>{
   if(SW?.on){SW.r.classList.remove('drag');swReset(SW);SW=null}   // un secondo dito interrompe lo swipe in corso
   if(e.target.closest('.act'))return;
@@ -2569,21 +2472,20 @@ document.getElementById('list').addEventListener('pointerdown',e=>{
   const r=e.target.closest('.swr');if(SWO&&(!r||r!==SWO.r)){swClose();e.swClosed=true;suppressClick=true;SW=null;return}
   if(!r||SEL.on||(e.pointerType==='mouse'&&e.button>0)){SW=null;return}
   const base=SWO&&SWO.r===r?(SWO.r.classList.contains('open')?parseFloat((SWO.row.style.transform.match(/translate3d\((-?[\d.]+)px/)||[0,0])[1]):0):0;
-  SW={r,row:r.querySelector('.row,.rrow'),id:r.dataset.sw,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,dx:base,base};
+  SW={r,row:r.querySelector('.row'),id:r.dataset.sw,x0:e.clientX,y0:e.clientY,pid:e.pointerId,on:false,dx:base,base};
 });
 document.getElementById('list').addEventListener('pointermove',e=>{
   if(!SW||e.pointerId!==SW.pid)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
   if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){SW=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;SW.on=true;SW.r.classList.add('drag');SW.w=SW.r.clientWidth;SWO=null;try{SW.r.setPointerCapture(SW.pid)}catch(_){}lpEnd();SW.r.classList.remove('open','open-l','open-r');SW.r.querySelectorAll('.act').forEach(a=>a.style.transition='none')}
   const w=SW.w;let x=SW.base+dx;
   if(x<0){const lim=REV*1.6;if(-x>lim)x=-(lim+(-x-lim)*.2)}       // a sinistra: si blocca, Elimina va confermato col tocco
-  else if(SW.r.dataset.swk){x=0}
   else{const lim=w*.85;if(x>lim)x=lim+(x-lim)*.25}
   SW.dx=x;SW.row.style.transition='none';SW.row.style.transform='translate3d('+x+'px,0,0)';
   {const al=SW.r.querySelector('.act.l');if(al)al.style.opacity=x>0?Math.min(1,x/50):0}SW.r.querySelector('.act.r').style.opacity=x<0?Math.min(1,-x/50):0;
   SW.r.classList.toggle('full',x>w*.66);SW.r.classList.toggle('armed',x>w*.66);
 });
 function swEnd(e){
-  if(!SW||e.pointerId!==SW.pid)return;const s=SW;SW=null;s.r.classList.remove('drag');if(!s.on){if(s.base){swClose();suppressClick=true;SWEND=Date.now()}return}suppressClick=true;SWEND=Date.now();
+  if(!SW||e.pointerId!==SW.pid)return;const s=SW;SW=null;s.r.classList.remove('drag');if(!s.on){if(s.base){swClose();suppressClick=true}return}suppressClick=true;
   const x=s.dx,w=s.w;
   if(e.type==='pointercancel'){swReset(s);return}
   if(x>w*.66)swDo(s,1);                 // archivia solo con swipe lunghissimo
@@ -2595,7 +2497,7 @@ document.addEventListener('pointerdown',e=>{if(SWO&&!SWO.r.contains(e.target)&&!
 document.addEventListener('click',e=>{const a=e.target.closest('[data-swact]');if(!a)return;e.stopPropagation();e.preventDefault();const r=a.closest('.swr'),dir=a.dataset.swact==='arc'?1:-1;
   if(!SWO||SWO.r!==r||!r.classList.contains(dir>0?'open-l':'open-r')||Date.now()-(SWO.t||0)<300)return;
   const rb=r.getBoundingClientRect(),hit=dir>0?e.clientX<=rb.left+REV:e.clientX>=rb.right-REV;if(e.clientX&&!hit){swClose();return}
-  const s={r,row:r.querySelector('.row,.rrow'),id:r.dataset.sw};if(TRASH&&dir<0&&!r.dataset.swk){swClose();destroyItems([s.id]);return}SWO=null;swDo(s,dir)},true);
+  const s={r,row:r.querySelector('.row'),id:r.dataset.sw};if(TRASH&&dir<0){swClose();destroyItems([s.id]);return}SWO=null;swDo(s,dir)},true);
 document.getElementById('list').addEventListener('pointerup',swEnd);
 document.getElementById('list').addEventListener('pointercancel',swEnd);
 document.getElementById('list').addEventListener('touchmove',e=>{if(SW&&SW.on)e.preventDefault()},{passive:false});
@@ -2611,7 +2513,7 @@ async function setFav(ids){ // se sono già tutti preferiti li toglie, altriment
     });n=changed.length
   }
   catch(e){render();toast('Non riesco a salvare: riprova');return}
-  render();syncRemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
+  render();syncItemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
 }
 $('#vFav').addEventListener('click',()=>{if(vId)setFav([vId])});
 $('#nbFav').addEventListener('click',()=>{if(nId)setFav([nId])});
@@ -2634,7 +2536,7 @@ function selIn(id){
 }
 const listEl=$('#list'),SELQ='[data-id],[data-note],.folcard',selKey=e=>e.dataset.id||e.dataset.note||e.dataset.fopen;
 // In Cartelle si scelgono le cartelle: l'unica azione è Elimina.
-const selFold=()=>filter==='folders'&&!ARCH&&!TRASH&&!CAL;
+const selFold=()=>filter==='folders'&&!ARCH&&!TRASH;
 listEl.addEventListener('keydown',e=>{
   const row=e.target.closest(SELQ);
   if(!row||e.key!==' '||SEL.on)return;
@@ -2645,7 +2547,7 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,lpEnd));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
-const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
+const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
@@ -2720,13 +2622,13 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
 const ACC={media:'image/*,video/*'};
-const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
+const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
 // nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}openFilePicker(m)});
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
 function clipboardFile(blob,type,index){
   const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
@@ -2735,7 +2637,7 @@ function clipboardFile(blob,type,index){
 }
 // Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
 async function savePastedText(text){
-  ARCH=TRASH=CAL=false;
+  ARCH=TRASH=false;
   if(filter==='media'||filter==='file')goView('note');
   else if(filter==='fav')goView('all');
   const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
@@ -2762,7 +2664,7 @@ function pastedData(e){
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 document.addEventListener('paste',e=>{
   if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!db||busy())return;
-  const mode=addMode();if(mode==='folder'||mode==='note'||mode==='cal')return;
+  const mode=addMode();if(mode==='folder'||mode==='note')return;
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });
@@ -2869,7 +2771,7 @@ async function pdfInfo(blob){
   finally{ended=true;task.destroy().catch(()=>{})}
 }
 async function publishFile(it,f,thumb){
-  it.modAt=Date.now();let parentStamp;
+  it.modAt=Date.now();
   await tx(['items','blobs','thumbs'],'readwrite',t=>{
     const records=t.objectStore('items');
     const write=()=>{
@@ -2880,23 +2782,16 @@ async function publishFile(it,f,thumb){
     if(!it.note){write();return}
     onRead(records.get(it.note),parent=>{
       if(!parent||parent.trashedAt)throw conflict();
-      if(parent.rem?.solo){
-        checkVersion(parent,items.get(it.note));
-        delete parent.rem.solo;
-        parentStamp=parent.modAt=nextStamp(parent);records.put(parent)
-      }
       write()
     })
   });
-  const parent=items.get(it.note);
-  if(parentStamp&&parent?.rem){delete parent.rem.solo;parent.modAt=parentStamp}
 }
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const NP=[];   // allegati in caricamento
 async function addFiles(list,nid){
   const arr=[...list];if(!arr.length)return;
-  if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
+  if(!nid){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
   const base=Date.now();
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
@@ -3287,7 +3182,7 @@ async function unzipAll(it,blob,list,seq,button){
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
   if(!fPut(f))return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
-  ARCH=TRASH=CAL=false;goView('f:'+f.id);fAuto();
+  ARCH=TRASH=false;goView('f:'+f.id);fAuto();
   await addFiles(files);
   if(bad)toast(bad===1?'1 file dello ZIP era danneggiato o non leggibile':bad+' file dello ZIP erano danneggiati o non leggibili',null,5000)
 }
@@ -3483,7 +3378,7 @@ async function loadViewer(id,order=vList){
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
   vGest();zReset();pdfFree();vPage('',0);
-  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncRemBtns();
+  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
   if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(String(it.type||blob.type).startsWith('audio/')){
@@ -3765,7 +3660,7 @@ function pillFly(open){
 const SPOT='.swr,.tile,.fcard,.ach,.mh,.hh',BORN=new Map(),ENTER=500;
 const spotKey=el=>{
   const d=el.dataset,id=d.sw||d.id||d.note||el.querySelector('[data-aid]')?.dataset.aid;
-  return id?(el.matches('.rsw')?'rsw':el.classList[0])+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
+  return id?el.classList[0]+' '+id:el.matches('.mh,.hh')?'h '+(el.querySelector('h2')||el).textContent:''
 };
 const born=el=>BORN.set(spotKey(el),performance.now());
 const inView=r=>r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;
@@ -3793,7 +3688,7 @@ function glideFrom(box,old,move=true){
     if(go&&typeof b==='number'&&typeof a==='object')continue;
     seen.add(k);
     if(!go||typeof b==='number')continue;
-    if(!was){if(inView(b)&&!el.matches('.pop,.rin')&&!el.querySelector('.rnew'))show.push(el);continue}
+    if(!was){if(inView(b)&&!el.matches('.pop,.rin'))show.push(el);continue}
     if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
     const dx=a.left-b.left,dy=a.top-b.top;
     if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
@@ -3801,8 +3696,8 @@ function glideFrom(box,old,move=true){
   const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();
   // Un nuovo disegno durante l'ingresso lo prosegue; a ingresso finito non lo ripete.
   for(const [el,k] of known){
-    const e=el.matches('.pop,.rin')?el:el.querySelector('.rnew');
-    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin','rnew')}
+    const e=el.matches('.pop,.rin')?el:null;
+    if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin')}
   }
   // «translate» è separata da «transform», che serve già allo swipe e al tocco.
   for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
@@ -3820,7 +3715,7 @@ function glideFrom(box,old,move=true){
 }
 
 /* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
-const PICKS='.seg,.rseg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
+const PICKS='.seg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
 document.addEventListener('click',e=>{
   const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
   const a=from.getBoundingClientRect(),value=from.textContent;
@@ -4696,7 +4591,7 @@ async function bgPump(){
     }
   }finally{BG=false;if(BGNEXT){BGNEXT=false;setTimeout(bgPump,500)}}
 }
-/* ---------- suggerimenti locali sul testo indicizzato ---------- */
+/* ---------- categorie dei documenti, dal testo indicizzato ---------- */
 const documentRules=[
   ['Bolletta',/\b(bolletta|utenza|fornitura (di )?(luce|gas|energia|acqua)|energia elettrica)\b/],
   ['Assicurazione',/\b(assicurazione|polizza|rc auto|rca)\b/],
@@ -4708,7 +4603,7 @@ const documentRules=[
   ['Ricevuta',/\b(scontrino|ricevuta|documento commerciale|receipt)\b/],
   ['Contratto',/\b(contratto|locazione|affitto|comodato)\b/]
 ];
-const categoryCache=new WeakMap(),deadlineCache=new WeakMap();
+const categoryCache=new WeakMap();
 function recognitionText(i){
   return norm([i.name,i.body,i.text].join(' ')).replace(/_/g,' ')
 }
@@ -4720,37 +4615,18 @@ window.documentCategory=i=>{
   }
   return categoryCache.get(i)
 };
-function candidateDates(i){
-  if(!i||!enabled('deadlines')||i.rem||i.kind==='video')return [];
-  if(!deadlineCache.has(i)){
-    const dates=new Set(),monthNames='gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'.split(' ');
-    // Richiedi una dicitura di scadenza per non proporre date di emissione o di nascita.
-    const re=/\b(?:scadenz[ae]|scade|scad\.|pagare entro|entro (?:il|la data del)|valid[oa] fino (?:a|al)|da saldare entro|due date|expires?)[^\d]{0,32}(?:(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})|(\d{1,2})(?:\s*[-/.]\s*|\s+)(\d{1,2}|[a-z]+)(?:\s*[-/.]\s*|\s+)(\d{4}))\b/g;
-    for(const m of recognitionText(i).matchAll(re)){
-      const y=+(m[1]||m[6]),mo=+(m[2]||m[5])||monthNames.indexOf(m[5])+1,d=+(m[3]||m[4]);
-      const at=new Date(y,mo-1,d,9);
-      if(y>=2000&&dayKey(+at)===y*10000+mo*100+d)dates.add(dayKey(+at))
-    }
-    deadlineCache.set(i,[...dates].sort((a,b)=>a-b))
-  }
-  const today=dayKey(Date.now());
-  return deadlineCache.get(i).filter(day=>day>=today)
-}
-const suggestedLabel=k=>keyDate(k).toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
 function showRecognition(){
-  if(!enabled('deadlines')&&!enabled('recognition'))return;
+  if(!enabled('recognition'))return;
   const dlg=$('#recognitionDlg'),list=$('#recognized'),found=[];
-  $('#detectTitle').textContent=enabled('recognition')?(enabled('deadlines')?'Documenti e scadenze':'Documenti riconosciuti'):'Scadenze suggerite';
-  $('#detectHelp').textContent='Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. '+(enabled('deadlines')?'Controlla le date proposte. Solo Salva crea un promemoria.':'Le categorie sono indicative.');
   for(const i of liveItems()){
     if(i.archived||i.note)continue;
-    const category=window.documentCategory(i),dates=candidateDates(i);
-    if(category||dates.length)found.push({i,category,dates})
+    const category=window.documentCategory(i);
+    if(category)found.push({i,category})
   }
-  found.sort((a,b)=>(a.dates[0]??Infinity)-(b.dates[0]??Infinity)||b.i.addedAt-a.i.addedAt);
+  found.sort((a,b)=>b.i.addedAt-a.i.addedAt);
   let limit=30;
   function paint(){
-    list.innerHTML=found.slice(0,limit).map(({i,category,dates})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category||'Possibile scadenza')+'</small><button class="detect-action" data-doc="'+esc(i.id)+'">Apri</button>'+dates.map(d=>'<button class="detect-action" data-doc="'+esc(i.id)+'" data-deadline="'+d+'">Ricorda il '+suggestedLabel(d)+'</button>').join('')+'</article>').join('')||'<p>Nessun suggerimento disponibile.</p>';
+    list.innerHTML=found.slice(0,limit).map(({i,category})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category)+'</small><button class="detect-action" data-doc="'+esc(i.id)+'">Apri</button></article>').join('')||'<p>Nessun documento riconosciuto.</p>';
     if(found.length>limit)list.insertAdjacentHTML('beforeend','<button class="detect-action" id="detectMore">Mostra altri</button>')
   }
   paint();dlg.showModal();dlg.scrollTop=0;
@@ -4758,278 +4634,13 @@ function showRecognition(){
     if(e.target.closest('#detectMore')){limit+=30;paint();return}
     const b=e.target.closest('[data-doc]');if(!b)return;
     const i=items.get(b.dataset.doc);
-    if(!i||!live(i)||i.archived||(b.dataset.deadline&&!candidateDates(i).includes(+b.dataset.deadline))){showRecognition();return}
-    dlg.close();
-    if(b.dataset.deadline)editRem(i.id,+b.dataset.deadline);
-    else{closeSheet($('#settings'));openRem(i.id)}
+    if(!i||!live(i)||i.archived){showRecognition();return}
+    dlg.close();closeSheet($('#settings'));openItem(i.id)
   };
 }
 $('#detectDone').onclick=()=>$('#recognitionDlg').close();
 $('#recognitionDlg').onclose=()=>{if($('#recognitionDlg').open)return;$('#recognized').onclick=null;$('#recognized').replaceChildren()};
 document.addEventListener('click',e=>{if(e.target.closest('#openRecognition'))showRecognition()});
-
-/* Una sola prossima occorrenza per elemento. Conserva il giorno originale nei mesi corti. */
-const repeatNames={day:['giorno','giorni'],week:['settimana','settimane'],month:['mese','mesi'],year:['anno','anni']};
-function repeatRule(r){
-  const q=r?.repeat;
-  return q&&typeof q.unit==='string'&&Object.hasOwn(repeatNames,q.unit)&&Number.isInteger(q.step)&&q.step>=1&&q.step<=365?q:null
-}
-function repeatLabel(r){
-  const q=repeatRule(r);
-  return q?'Ogni '+(q.step===1?repeatNames[q.unit][0]:q.step+' '+repeatNames[q.unit][1])+' · ':''
-}
-const repeatHour=r=>{const h=r?.repeat?.hour;return Number.isInteger(h)&&h>=0&&h<1440?h:null};
-function nextOccurrence(r,now){
-  const q=repeatRule(r),hour=repeatHour(r),start=new Date(r.at),target=new Date(Math.max(now,r.at));
-  const month=q.unit==='month'||q.unit==='year',stride=q.step*(q.unit==='year'?12:q.unit==='week'?7:1);
-  const localDays=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
-  const elapsed=month?(target.getFullYear()-start.getFullYear())*12+target.getMonth()-start.getMonth():localDays(target)-localDays(start);
-  const anchor=Number.isInteger(q.anchor)&&q.anchor>=1&&q.anchor<=31?q.anchor:start.getDate();
-  let n=Math.max(1,Math.floor(elapsed/stride)),next;
-  do{
-    next=new Date(start);
-    if(month){
-      next.setMonth(start.getMonth()+n*stride,1);
-      const last=new Date(next.getFullYear(),next.getMonth()+1,0).getDate();
-      next.setDate(Math.min(anchor,last))
-    }else next.setDate(start.getDate()+n*stride);
-    n++
-    if(hour!==null)next.setHours(Math.floor(hour/60),hour%60)
-  }while(next<=target);
-  return +next
-}
-/* Passo successivo. Un orario che non esiste nella notte dell'ora legale slitta solo quel giorno: hour ricorda i minuti scelti. */
-function nextRem(r,now){
-  const minutes=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
-  const {hour,...rule}=r.repeat,wanted=repeatHour(r)??minutes(r.at),at=nextOccurrence(r,now);
-  return {...r,at,done:false,repeat:minutes(at)===wanted?rule:{...rule,hour:wanted}}
-}
-/* ---------- calendario e promemoria ---------- */
-$('#bCal').addEventListener('click',()=>{CAL=!CAL;if(CAL){TRASH=false;ARCH=false;const d=new Date();CALM=new Date(d.getFullYear(),d.getMonth(),1);CALD=dayKey(+d)}if(SEL.on)endSel();render();window.scrollTo({top:0})});
-document.addEventListener('click',async e=>{
-  const c=e.target.closest('[data-cal]');if(c){
-    CALM=new Date(CALM.getFullYear(),CALM.getMonth()+(+c.dataset.cal),1);
-    const last=new Date(CALM.getFullYear(),CALM.getMonth()+1,0).getDate();
-    CALD=dayKey(+new Date(CALM.getFullYear(),CALM.getMonth(),Math.min(CALD%100||1,last)));
-    render();return
-  }
-  const d=e.target.closest('[data-day]');if(d){CALD=+d.dataset.day;render();return}
-  if((e.target.closest('[data-rdone],[data-ropen],[data-redit]'))&&Date.now()-SWEND<400)return;
-  const k=e.target.closest('[data-rdone]');if(k){
-    const id=k.dataset.rdone,it=items.get(id);if(!it||!it.rem)return;const done=!it.rem.done,up={...it,rem:{...it.rem,done}};
-    if(done)up.rem.finishAt=Date.now()+3000;else delete up.rem.finishAt;
-    try{await put('items',up);items.set(id,up)}catch(err){toast('Non riesco a salvare: riprova');return}
-    clearTimeout(DONE_T.get(id));DONE_T.delete(id);
-    if(done){
-      // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
-      document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.classList.add('tick');b.setAttribute('aria-label','Segna da fare')});
-      scheduleDone(up);
-      toast(repeatRule(up.rem)?'Fatto · prossima data tra 3 secondi':'Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
-    }else render();
-    return}
-  const o=e.target.closest('[data-ropen]');if(o){openRem(o.dataset.ropen);return}
-  const r=e.target.closest('[data-redit]');if(r){editRem(r.dataset.redit);return}
-});
-const DONE_T=new Map(),ARCHIVING=new Set();
-function scheduleDone(i){
-  if(DONE_T.has(i.id)||ARCHIVING.has(i.id))return;
-  const delay=Math.max(0,Math.min(3000,(Number(i.rem.finishAt)||0)-Date.now()));
-  DONE_T.set(i.id,setTimeout(()=>archiveRem(i.id),delay));
-}
-function resumeDone(){
-  for(const i of remItems())if(i.rem.done)scheduleDone(i)
-}
-async function undoDone(id){
-  clearTimeout(DONE_T.get(id));DONE_T.delete(id);
-  const it=items.get(id);if(!it||!it.rem)return;
-  const up={...it,rem:{...it.rem,done:false}};delete up.rem.finishAt;
-  try{await put('items',up);items.set(id,up)}catch(e){toast('Non riesco ad annullare: riprova')}
-  render()
-}
-async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
-  const it=items.get(id);if(!it||!it.rem||it.trashedAt||!it.rem.done){DONE_T.delete(id);return}
-  ARCHIVING.add(id);document.querySelectorAll('[data-sw="'+CSS.escape(id)+'"].rsw').forEach(w=>w.classList.add('gone'));
-  await new Promise(r=>setTimeout(r,200));DONE_T.delete(id);ARCHIVING.delete(id);
-  const cur=items.get(id);if(!cur||!cur.rem||cur.trashedAt||!cur.rem.done){render();return}
-  if(cur.rem.finishAt>Date.now()){scheduleDone(cur);return}
-  // Non rimuovere una nota mentre l'utente ne modifica il contenuto.
-  if(nId===id||RD?.id===id){DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));return}
-  if(repeatRule(cur.rem)){
-    const rem=nextRem(cur.rem,Date.now()),at=rem.at;
-    if(!Number.isFinite(at)||new Date(at).getFullYear()>9999){toast('Modifica la data del promemoria');render();return}
-    const up={...cur,rem};delete up.rem.finishAt;
-    try{await put('items',up);items.set(id,up);ALERTED.delete(id)}
-    catch(e){toast('Impossibile aggiornare la prossima data');render();return}
-    render();syncRemBtns();toast('Prossima data · '+fmtWhen(at));return
-  }
-  await deleteRem(id,'done');
-}
-// Anche per i vecchi promemoria autonomi conserviamo note modificate e allegati.
-async function deleteRem(id,why){
-  const it=items.get(id);if(!it||!it.rem||it.trashedAt)return;
-  clearTimeout(DONE_T.get(id));DONE_T.delete(id);
-  const solo=it.rem.solo&&it.kind==='note'&&!(it.updatedAt>it.addedAt)
-    &&!NP.some(p=>p.note===id)&&![...items.values()].some(a=>a.note===id);
-  const up={...it};delete up.rem;
-  if(solo)up.trashedAt=Date.now();
-  try{await put('items',up);items.set(id,up)}
-  catch(e){toast('Non riesco a eliminare: riprova');render();return}
-  render();syncRemBtns();
-  toast(why==='done'?'Promemoria completato':'Promemoria eliminato',async()=>{
-    const cur=items.get(id);
-    if(!cur||cur.rem||cur.trashedAt!==up.trashedAt){toast('Elemento cambiato: impossibile annullare');return}
-    const back={...cur,rem:{...it.rem,done:false}};delete back.rem.finishAt;
-    if(solo)delete back.trashedAt;
-    try{await put('items',back);items.set(id,back)}catch(e){toast('Ripristino non riuscito');return}
-    NEW.add(id);render();setTimeout(()=>NEW.delete(id),900);syncRemBtns()
-  });
-}
-function openRem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')openNote(id);else openViewer(id,[id])}
-const pad=n=>String(n).padStart(2,'0');
-const dateVal=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),timeVal=d=>pad(d.getHours())+':'+pad(d.getMinutes());
-function quickDate(q){if(/^d\d+$/.test(q)&&RD&&RD.day){const d=keyDate(RD.day);d.setHours(+q.slice(1),0,0,0);return d}const d=new Date();d.setSeconds(0,0);
-  if(q==='tonight'){d.setHours(20,0)}else if(q==='tomorrow'){d.setDate(d.getDate()+1);d.setHours(9,0)}
-  else if(q==='weekend'){d.setDate(d.getDate()+((6-d.getDay()+7)%7||7));d.setHours(10,0)}
-  else if(q==='monday'){d.setDate(d.getDate()+((1-d.getDay()+7)%7||7));d.setHours(9,0)}return d}
-function icsFor(it){
-  // Orari locali senza fuso: anche la fine segue l'orologio, così non precede l'inizio quando torna l'ora solare.
-  const t=new Date(it.rem.at),e=new Date(t.getFullYear(),t.getMonth(),t.getDate(),t.getHours(),t.getMinutes()+15),f=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'T'+pad(d.getHours())+pad(d.getMinutes())+'00';
-  const x=v=>String(v).replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/([,;])/g,'\\$1');
-  const title=it.rem.msg||itemTitle(it);
-  const desc=it.kind==='note'?String(it.body||'').slice(0,800):'File in Archivio: '+it.name;
-  const z=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Archivio//IT','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+it.id+'-'+it.rem.at+'@archivio','DTSTAMP:'+z,'DTSTART:'+f(t),'DTEND:'+f(e),'SUMMARY:'+x(title),'DESCRIPTION:'+x(desc),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x(title),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
-}
-function sendIcs(it){ // deve partire dal tocco su Salva
-  const f=new File([icsFor(it)],'Promemoria.ics',{type:'text/calendar'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='Promemoria.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000);
-}
-let RD=null;  // promemoria in modifica
-// "Promemoria": l'app avvia il comando rapido «Archivio Promemoria», che crea il promemoria nell'app Promemoria
-const SC_NAME='Archivio Promemoria';
-let OUT='none';
-function setOut(o){OUT=o;$('#rOut').querySelectorAll('button').forEach(b=>b.setAttribute('aria-checked',b.dataset.o===o?'true':'false'));
-  $('#rHint').textContent=o==='rem'?'Usa il comando rapido «'+SC_NAME+'» (da creare una volta sola in Comandi).':o==='cal'?'Crea un evento con avviso: tocca Calendario nel menu che si apre.':'';
-  if($('#rRepeat').value)$('#rHint').textContent+=' In Archivio la prossima data viene calcolata al completamento. Gli avvisi esterni valgono solo per questa data.'
-}
-function syncRepeat(){
-  $('#rInterval').hidden=!$('#rRepeat').value;
-  setOut(OUT)
-}
-$('#rRepeat').onchange=syncRepeat;
-$('#rSuggest').onclick=e=>{
-  const b=e.target.closest('[data-suggestion]');if(!b)return;
-  $('#rDate').value=dateVal(keyDate(+b.dataset.suggestion));$('#rTime').value='09:00'
-};
-$('#rOut').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(b)setOut(b.dataset.o)});
-function sendShortcut(it){
-  const d=new Date(it.rem.at),title=it.rem.msg||itemTitle(it);
-  location.href='shortcuts://run-shortcut?name='+encodeURIComponent(SC_NAME)+'&input=text&text='+encodeURIComponent(title+'\n'+dateVal(d)+' '+timeVal(d));
-}
-function editRem(id,day){
-  const it=id&&items.get(id),r=it&&it.rem,dl=$('#rdlg');
-  let at;if(r&&r.at)at=new Date(r.at);else if(day){at=keyDate(day);at.setHours(9,0,0,0);if(day===dayKey(Date.now())&&at<Date.now()){at=new Date();if(at.getHours()<23){at.setMinutes(0,0,0);at.setHours(at.getHours()+1)}else at.setMinutes(59,0,0)}}else at=quickDate('tomorrow');
-  RD={id:id||null,day:day&&!it&&day!==dayKey(Date.now())?day:0};
-  const dayLbl=RD.day?keyDate(RD.day).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}):'';
-  $('#rT').textContent=it?(r?'Promemoria · ':'Ricordami · ')+itemTitle(it).slice(0,40):'Nuovo promemoria'+(dayLbl?' · '+dayLbl:'');
-  // giorno scelto nel calendario: le scelte rapide sono orari di quel giorno
-  $('#rQuick').innerHTML=RD.day?'<button data-q="d9">Mattina 9:00</button><button data-q="d15">Pomeriggio 15:00</button><button data-q="d20">Sera 20:00</button>':'<button data-q="tonight">Stasera 20:00</button><button data-q="tomorrow">Domani 9:00</button><button data-q="weekend">Sabato 10:00</button><button data-q="monday">Lunedì 9:00</button>';
-  $('#rMsg').value=r&&r.msg||'';$('#rMsg').placeholder=it?'Nota per il promemoria (facoltativa)':'Cosa ricordare?';
-  const repeat=repeatRule(r);
-  $('#rRepeatRow').hidden=!enabled('recurrence')&&!repeat;
-  $('#rRepeat').value=repeat?.unit||'';$('#rInterval').value=repeat?.step||1;syncRepeat();
-  $('#rSuggest').innerHTML=candidateDates(it).map(k=>'<button data-suggestion="'+k+'">Usa '+suggestedLabel(k)+'</button>').join('');
-  $('#rDate').value=dateVal(at);$('#rTime').value=timeVal(at);setOut(LS.get('archivio.remOut')||(LS.get('archivio.remIcs')==='1'?'cal':'none'));$('#rDel').hidden=!r;
-  clearTimeout(dl._t);dl.hidden=false;dl.classList.remove('out');void dl.offsetWidth;dl.classList.add('in');
-  if(!it)setTimeout(()=>$('#rMsg').focus(),60);
-}
-function closeRem(){const dl=$('#rdlg');$('#rMsg').blur();dl.classList.remove('in');dl.classList.add('out');clearTimeout(dl._t);dl._t=setTimeout(()=>{dl.hidden=true;dl.classList.remove('out')},220);RD=null}
-$('#rQuick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const d=quickDate(b.dataset.q);$('#rDate').value=dateVal(d);$('#rTime').value=timeVal(d)});
-$('#rNo').addEventListener('click',closeRem);$('#rBg').addEventListener('click',closeRem);
-$('#rMsg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#rMsg').blur()}});
-$('#rDel').addEventListener('click',async()=>{
-  if(!RD||!RD.id||RD.busy)return;
-  const it=items.get(RD.id);closeRem();if(!it?.rem)return;
-  const up={...it};delete up.rem;
-  try{await put('items',up);items.set(up.id,up)}
-  catch(e){toast('Non riesco a salvare: riprova');return}
-  render();syncRemBtns();
-  toast('Promemoria rimosso',async()=>{
-    // Ripristina soltanto il promemoria, mantenendo le modifiche successive alla nota.
-    const cur=items.get(it.id);
-    if(!cur||cur.rem||cur.trashedAt!==up.trashedAt){toast('Elemento cambiato: impossibile annullare');return}
-    const back={...cur,rem:{...it.rem}};
-    if(cur.body!==up.body||cur.updatedAt!==up.updatedAt)delete back.rem.solo;
-    try{await put('items',back);items.set(back.id,back)}
-    catch(e){toast('Ripristino non riuscito');return}
-    render();syncRemBtns()
-  })
-});
-$('#rOk').addEventListener('click',async()=>{
-  if(!RD||RD.busy)return;
-  const dialog=RD,isNew=!RD.id,msg=$('#rMsg').value.trim(),dv=$('#rDate').value,tv=$('#rTime').value||'09:00';
-  if(!dv){toast('Scegli un giorno');return}
-  const date=new Date(dv+'T'+tv),at=+date;
-  // Evita la normalizzazione silenziosa delle ore inesistenti al cambio d'ora.
-  if(!at||dateVal(date)!==dv||timeVal(date)!==tv||date.getFullYear()>9999){toast('Data o ora non valida');return}
-  if(!RD.id&&!msg){toast('Scrivi cosa ricordare');$('#rMsg').focus();return}
-  const out=OUT;LS.set('archivio.remOut',out);
-  const now=Date.now();let up;
-  if(RD.id){const it=items.get(RD.id);if(!it){closeRem();return}up={...it,rem:{at,done:false,msg:msg||undefined,solo:it.rem&&it.rem.solo||undefined}};if(!up.rem.solo)delete up.rem.solo}
-  else up={id:uid(),kind:'note',body:msg,addedAt:now,updatedAt:now,rem:{at,done:false,solo:true}};
-  const unit=$('#rRepeat').value;
-  if(unit){
-    const step=Number($('#rInterval').value);
-    if(!Number.isInteger(step)||step<1||step>365){$('#rInterval').focus();$('#rInterval').reportValidity();return}
-    const prev=items.get(up.id)?.rem,rule=repeatRule(prev);
-    const anchor=rule?.unit===unit&&dayKey(prev.at)===dayKey(at)?rule.anchor:null;
-    up.rem.repeat={unit,step,anchor:anchor||new Date(at).getDate()};
-    if(rule&&prev.at===at&&repeatHour(prev)!==null)up.rem.repeat.hour=rule.hour
-  }
-  if(!up.rem.msg)delete up.rem.msg;
-  dialog.busy=true;
-  try{
-    if(out==='cal')sendIcs(up);else if(out==='rem')sendShortcut(up);   // prima di ogni attesa: serve il tocco
-    await put('items',up);items.set(up.id,up)
-  }catch(e){toast('Non riesco a salvare: riprova');return}
-  finally{dialog.busy=false}
-  ALERTED.delete(up.id);if(RD===dialog)closeRem();
-  if(CAL){const d=new Date(at);CALD=dayKey(at);CALM=new Date(d.getFullYear(),d.getMonth(),1)}
-  if(isNew){NEW.add(up.id);setTimeout(()=>NEW.delete(up.id),900)}render();syncRemBtns();
-  toast('Promemoria: '+fmtWhen(at));
-});
-function syncRemBtns(){
-  syncRelations();
-  const n=nId&&items.get(nId),v=vId&&items.get(vId);
-  [['#vFav',v],['#nbFav',n]].forEach(([q,i])=>{const b=$(q),on=!!(i&&i.fav);b.classList.toggle('faved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Togli dai preferiti':'Aggiungi ai preferiti')});
-  $('#nRem').classList.toggle('on',!!(n&&n.rem&&!n.rem.done));$('#nbRem').classList.toggle('on',!!(n&&n.rem&&!n.rem.done));$('#vRem').classList.toggle('on',!!(v&&v.rem&&!v.rem.done));$('#vFold').classList.toggle('on',!!folderOf(v));$('#nbFold').classList.toggle('on',!!folderOf(n));
-}
-$('#nRem').addEventListener('click',async()=>{
-  const session=nSession;
-  if(!await saveNote()||session!==nSession||session.closing||RD)return;
-  if(nId)editRem(nId);
-  else{toast('Scrivi la nota prima di aggiungere un promemoria');$('#nbody').focus()}
-});
-$('#vRem').addEventListener('click',()=>{if(vId)editRem(vId)});
-// avviso dentro l'app quando scade un promemoria mentre è aperta
-const ALERTED=new Set();
-function checkDue(first){
-  resumeDone();
-  for(const i of remItems()){if(i.rem.done||i.rem.at>Date.now()||ALERTED.has(i.id))continue;
-    if(!first&&tSticky)continue; // un avanzamento è in corso: l'avviso resta in attesa del prossimo controllo
-    ALERTED.add(i.id);
-    if(!first)toast('Promemoria: '+(i.rem.msg||itemTitle(i)).slice(0,40),()=>openRem(i.id),10000,'Apri')}
-}
-let VDAY=new Date().toDateString();
-function refreshDue(){
-  if(document.hidden||!db)return;
-  const day=new Date().toDateString(),count=ALERTED.size;
-  checkDue(false);
-  if(day!==VDAY||count!==ALERTED.size){VDAY=day;render()}
-}
-setInterval(refreshDue,30000);
-document.addEventListener('visibilitychange',refreshDue);
 
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
@@ -5172,7 +4783,7 @@ async function noteHistory(){
   if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
   const list=versions(items.get(nId));
   panel('Cronologia');
-  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati e i promemoria.</p>'+
+  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>'+
     (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString('it-IT'))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
@@ -5269,7 +4880,7 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false){
   const session=nSession;
@@ -5293,7 +4904,7 @@ async function saveNote1(session,attach){
       if(!n||String(n.body||'').replace(/\r\n?/g,'\n')!==session.base){
         toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);return false
       }
-      if(!changed&&!n.rem?.solo)return true;
+      if(!changed)return true;
       const up={...n,body,updatedAt:Date.now()};
       // Un punto di ripristino per sessione e poi ogni cinque minuti di modifiche.
       const snapshot=changed&&enabled('history')&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
@@ -5301,7 +4912,6 @@ async function saveNote1(session,attach){
         const prev={body:session.base,at:n.updatedAt||n.addedAt||up.updatedAt};
         up.history=[prev,...versions(n)].slice(0,20)
       }
-      if(n.rem?.solo){up.rem={...n.rem};delete up.rem.solo}
       await put('items',up);items.set(up.id,up);
       if(snapshot)session.snapshotAt=up.updatedAt;
     }
@@ -5321,7 +4931,7 @@ async function closeNote(deleting=false){
     if(!await saved||session!==nSession)return;
     const id=nId,n=id&&items.get(id);
     if(deleting===true&&n?.trashedAt&&!await destroyItems([id]))return;
-    if(deleting!==true&&session.fresh&&n&&!n.trashedAt&&!n.rem&&!String(n.body||'').trim()&&!versions(n).length
+    if(deleting!==true&&session.fresh&&n&&!n.trashedAt&&!String(n.body||'').trim()&&!versions(n).length
         &&![...items.values()].some(a=>a.note===id)&&!NP.some(x=>x.note===id)){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }
@@ -5389,10 +4999,9 @@ function matchesFilters(i){
     if(f.folder==='*' ? folderOf(i) : !folder||folder.del||!inFolder(i,f.folder))return false
   }
   if(f.fav&&!i.fav)return false;
-  if(f.rem&&(!i.rem?.at||i.rem.done||i.rem.arch))return false;
   return inRange(i,f.range)
 }
-// Filtri rapidi (tipo, preferiti, promemoria) sempre visibili; gli altri nel pannello Filtri.
+// Filtri rapidi (tipo, preferiti) sempre visibili; gli altri nel pannello Filtri.
 // Ogni scelta si applica subito; i filtri attivi compaiono come chip rimovibili.
 const QUICK_KINDS=[['image','Foto'],['video','Video'],['pdf','PDF'],['note','Note'],['text','Testo'],['doc','Altri file']];
 let searchCount=0;
@@ -5434,7 +5043,7 @@ function updateFilterBar(){
   const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)])];
+    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
@@ -5489,7 +5098,7 @@ function fillFilterForm(){
 function readFilterForm(){
   const range=readRange('search');if(range===false)return null;
   const f={};
-  for(const k of ['kind','fav','rem'])if(filters[k])f[k]=filters[k];
+  for(const k of ['kind','fav'])if(filters[k])f[k]=filters[k];
   if(range)f.range=range;
   for(const k of ['Scope','Category','Folder']){
     const v=$('#search'+k).value;if(v)f[k.toLowerCase()]=v
@@ -5509,7 +5118,7 @@ $('#filterForm').onsubmit=e=>{
   const f=readFilterForm();if(f)applyFilters(f)
 };
 $('#clearFilters').onclick=()=>{
-  const f={};for(const k of ['kind','fav','rem'])if(filters[k])f[k]=filters[k];
+  const f={};for(const k of ['kind','fav'])if(filters[k])f[k]=filters[k];
   setFilters(f);fillFilterForm()
 };
 $('#sq').addEventListener('focus',closeFilters);
@@ -5592,7 +5201,7 @@ $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
-function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.rem?.msg,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
+function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
   const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;
@@ -5742,14 +5351,13 @@ async function bkMakeWriter(name){
     zip.file(path,value,{date,binary:typeof value!=='string'})
   },finish:()=>zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true,mimeType:'application/zip'}),abort:async()=>{}}
 }
-/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti, avviso dei promemoria e lettura del testo.
+/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti e lettura del testo.
    Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
 const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
 const PREFS={
   ui:['archivio.ui',prefObj,true],
   features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
   sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
-  remOut:['archivio.remOut',v=>['none','rem','cal'].includes(v)?v:null],
   ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
 };
 // Legge o ripulisce: solo le voci note e valide, le altre si ignorano.
@@ -5792,7 +5400,7 @@ async function prefsRestore(raw,at){
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 // Il cestino si apre dalle Impostazioni o dagli Archiviati: Indietro riporta da dove si era partiti.
 let TRASHFROM='';
-function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
+function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
 let settingsStorageRun=0;
@@ -6166,7 +5774,7 @@ async function tgRun(manual,full){
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
   try{
     const Z=await jszip(),key=await aesKey(b64d(LS.get('archivio.tgKey'))),salt=b64d(c.salt);
-    const d=new Date(),stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+'.'+pad(d.getMinutes())+'.'+pad(d.getSeconds());
+    const d=new Date(),stamp=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+'.'+pad2(d.getMinutes())+'.'+pad2(d.getSeconds());
     const when=d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const clean=zclean;let zip,uniq,meta,bytes,done;
     const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();
@@ -6427,12 +6035,11 @@ function secTitle(){if(filter.startsWith('f:')){const f=FOLDERS.get(filter.slice
 const skey=()=>filter.startsWith('f:')?'every':filter;
 const backView=()=>filter.startsWith('f:')&&PREVF==='folders'?'folders':'all';
 function smartHeader(f,list){
-  const s=f.smart,rem=list.filter(i=>i.rem?.at&&!i.rem.done&&!i.rem.arch).sort((a,b)=>a.rem.at-b.rem.at);
-  const rules=[s.query,({file:'File',media:'Foto e video',pdf:'PDF',note:'Note'})[s.type],s.fav?'Preferiti':'',s.rem?'Promemoria attivi':'',rangeCaption(s.range)].filter(Boolean);
+  const s=f.smart;
+  const rules=[s.query,({file:'File',media:'Foto e video',pdf:'PDF',note:'Note'})[s.type],s.fav?'Preferiti':'',rangeCaption(s.range)].filter(Boolean);
   return folhead(f.id,list.length)+(s.info?'<p class="smart-info">'+esc(s.info)+'</p>':'')
     +'<p class="smart-info">'+(rules.length?'Regole · '+esc(rules.join(' · ')):'Collegamenti manuali')+'</p>'
     +'<button class="allbtn" data-links="'+esc(f.id)+'">Gestisci collegamenti'+chev()+'</button>'
-    +(rem.length?'<div class="duebar"><div class="dt">Scadenze</div><div class="rlist">'+rem.map(remRow).join('')+'</div></div>':'')
 }
 /* Collegamenti tra elementi indipendenti. Un solo riferimento salvato,
    consultabile in entrambi i sensi. Cestino e allegati restano esclusi. */
@@ -6483,7 +6090,7 @@ function manageRelations(id){
       dlg.close();
       if(nSession){await closeNote();if(nSession)return}
       if(!vw.hidden)teardownViewer();
-      openRem(dest);return
+      openItem(dest);return
     }
     const remove=areRelated(src,other);saving=done.disabled=true;
     try{
@@ -6577,7 +6184,7 @@ function fDialog(o){
     $('#smartAdvanced').hidden=!enabled('smartRules');
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
-    $('#smartType').value=o.smart?.type||'';$('#smartRem').checked=!!o.smart?.rem;$('#smartFav').checked=!!o.smart?.fav;
+    $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
@@ -6609,7 +6216,7 @@ function fDialog(o){
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
       const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
       if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
-      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked,rem:$('#smartRem').checked})}:{})})};
+      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
@@ -6701,7 +6308,7 @@ async function moveItems(ids,fid){
     if(fid&&(!f||f.del||!availableFolders().has(fid))){toast('Cartella non disponibile');return false}
     prev=await changeFolders(ids,()=>fid);
   }catch(e){render();toast('Non riesco a salvare: riprova');return false}
-  render();syncRemBtns();
+  render();syncItemBtns();
   const n=prev.size;if(!n)return true;fAuto();
   toast(n>1?n+(fid?' elementi in «'+f.name+'»':' elementi tolti dalla cartella'):(fid?'Spostato in «'+f.name+'»':'Tolto dalla cartella'),async()=>{
     try{
@@ -6714,7 +6321,7 @@ async function moveItems(ids,fid){
       });
       if(undone.size!==prev.size)toast('Alcuni elementi sono cambiati nel frattempo');
     }catch(e){toast('Non riesco a salvare: riprova')}
-    render();syncRemBtns();fAuto()});
+    render();syncItemBtns();fAuto()});
   return true}
 async function chooseFolder(ids){
   ids=ids.filter(id=>{const it=items.get(id);return it&&!it.note});
@@ -7214,7 +6821,7 @@ $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean
 const EDGE=32;let SB=null;
 function backTarget(){
   if(document.querySelector('dialog[open]'))return null;
-  if(!$('#dlg').hidden||!$('#rdlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
+  if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
@@ -7222,7 +6829,7 @@ function backTarget(){
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;
-  const go=CAL?()=>$('#bCal').click():TRASH||ARCH?()=>$('#bArc').click():filter!=='all'?()=>goView(backView()):null;
+  const go=TRASH||ARCH?()=>$('#bArc').click():filter!=='all'?()=>goView(backView()):null;
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
@@ -7243,7 +6850,7 @@ document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
   const t=e.touches[0],edge=t.clientX<=EDGE;
-  if(!edge&&(c.edge||e.target.closest('.swr:not(.rsw),.swr.open,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
+  if(!edge&&(c.edge||e.target.closest('.swr,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
   const body=e.target.closest('.sh-b'),header=e.target.closest('.sh-h');
   const down=c.el.classList.contains('sheet')&&c.el.contains(e.target)
@@ -7295,7 +6902,7 @@ document.addEventListener('touchend',sbEnd,true);document.addEventListener('touc
 // Restano fuori i contenitori che hanno pulsanti o campi tondi negli angoli (ricerca, nota,
 // fogli delle Impostazioni, allegati della nota): lì l'angolo è un arco normale, raggio interno + margine,
 // così la distanza dal bordo resta uguale lungo tutta la curva.
-const SQS='.dcard,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.fth,.ic,.cal,.sortbar,.fopt,.swc';
+const SQS='.dcard,.media,.trashbar,.grp,.cgrp,.fth,.ic,.sortbar,.fopt,.swc';
 const SVGNS='http://www.w3.org/2000/svg';
 
 // Un quarto di superellisse |x|^n + |y|^n = 1, dal lato superiore a quello destro.
@@ -7659,7 +7266,6 @@ $('#healthZip').onchange=e=>{
 // Chiudi un solo livello, nello stesso ordine del gesto Indietro.
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented||document.querySelector('dialog[open]')||!$('#dlg').hidden)return;
-  if(!$('#rdlg').hidden)return closeRem();
   if(!$('#pdlg').hidden)return $('#pNo').click();
   if(!$('#fdlg').hidden)return $('#fNo').click();
   if(dockMenuClose())return;
