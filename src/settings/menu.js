@@ -22,7 +22,7 @@ function setWidgetColor(el,id){
   const v=PAL[id];
   [['--g1',v[1]],['--g2',v[2]],['--g3',v[3]],['--fc',v[4]]].forEach(([k,x])=>el.style.setProperty(k,x))
 }
-const GLOW_NAMES={minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
+const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
 let setSpaceRun=0;
 // Spazio: quanto occupa l'app sul dispositivo e, sotto, quanto ne occupano foto, file e note.
 // Non c'è un limite da mostrare: lo spazio disponibile è quello libero del dispositivo.

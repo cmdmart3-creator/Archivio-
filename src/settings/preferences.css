@@ -185,6 +185,7 @@ html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-stat
 
 /* il contorno di selezione nell'anteprima serve solo scegliendo i colori */
 #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:rgba(255,255,255,.11);--rimw:1px;outline:none;box-shadow:none}
+html:is([data-glow-style="minimal"],[data-glow-style="free"]) #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:transparent}
 /* Aspetto: quattro schede brevi, ognuna circa una schermata. */
 #cBody{min-height:0;overscroll-behavior:contain}
 .cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;background:#171719;border-radius:20px;flex-shrink:0}
