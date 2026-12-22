@@ -150,7 +150,7 @@ def check_variants(page):
               return out.length||document.documentElement.scrollWidth>innerWidth?out.concat(document.documentElement.scrollWidth):0}''')
             assert not bad, (combo, y, bad)
     # Senza contenuti sotto i riquadri non c'è niente da schiacciare.
-    home = {k: False for k in ('due', 'soon', 'quick', 'loose', 'resume', 'favorites', 'photos', 'recent')}
+    home = {k: False for k in ('due', 'soon', 'loose', 'resume', 'favorites', 'photos', 'recent')}
     load(page, home=home)
     assert page.locator('.drawer').count() == 0 and page.locator('.lip').is_hidden()
     assert page.locator('#list>.dash').evaluate('e=>getComputedStyle(e).position') != 'sticky'

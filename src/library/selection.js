@@ -48,6 +48,7 @@ function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.eve
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
+  $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
 });
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
@@ -64,6 +65,7 @@ $('#sAll').addEventListener('click',()=>{
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
 $('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel();await removeItems(ids)});
+$('#sZip').addEventListener('click',()=>{const ids=[...SEL.ids];if(!ids.length)return;if(UNZIPPING){toast('Attendi la fine dell\'estrazione in corso');return}endSel();unzipMany(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
   if(!ids.length||button.disabled)return;

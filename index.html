@@ -699,10 +699,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #cBody{overflow-anchor:none}
 .cr input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
 .cr.dord{padding-block:9px}
-.shortcuts .allbtn{flex:none;width:auto;gap:10px;margin:0;max-width:90%}
-.shortcuts .allbtn span:last-child{display:block;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shortcuts svg{flex:none}
-#quickChoices span{overflow-wrap:anywhere}
 .cr.dord .dl{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
 .cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
@@ -1073,7 +1069,7 @@ html.rm .fresh{animation:none!important}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
-:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
+:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
 .cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
@@ -1131,13 +1127,11 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-// L'ordine delle voci è quello iniziale della Home: prima i riquadri e le azioni, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-const HOME_ORDER_V131='cards,loose,resume,quick,favorites,photos,recent';
-const HOME_LIMITS=['resume','favorites','photos','recent','quick'];
+// L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_LIMITS=['resume','favorites','photos','recent'];
 UI0.limits={};
-UI0.shortcuts=[];
-UI0.home={rev:136,order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,quick:false};
+UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false};
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
@@ -1152,7 +1146,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Dalla v150 lo stile dei riquadri è uno solo: le vecchie preferenze di bagliore e contorno si scartano,
  // dalla v151 anche il movimento dei numeri.
  for(const k of ['glow','glowStyle','glowIntensity','glowMotion','edgeWidth','numScan','fogShape','meters'])delete o[k];
- o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
+ // Dalla v164 Accesso rapido non c'è più: le vecchie scelte si scartano.
+ delete o.shortcuts;
  // Dalla v151 i colori scelti valgono per lo sfondo: tre zone, ognuna con una tinta o nessuna.
  // Chi aveva ancora lo sfondo iniziale della v151 riceve quello nuovo della v154 (nero, grigio, grigio scuro, animato).
  const old=u.bg&&u.bg.top===''&&u.bg.mid===''&&u.bg.low==='rame'&&u.bg.amount==='soft'&&u.bg.kind!=='black';if(old)delete u.bg;
@@ -1169,8 +1164,6 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
- // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
- if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
@@ -1216,6 +1209,7 @@ try{uiApply(uiLoad())}catch(e){}
 <div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
   <button role="menuitem" id="sFav"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
   <button role="menuitem" id="sFold"><i data-i="folder"></i><span>Sposta in cartella</span></button>
+  <button role="menuitem" id="sZip" hidden><i data-i="down"></i><span>Estrai</span></button>
   <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
 </div>
 
@@ -1966,10 +1960,10 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=164;
+const VERSION=165;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
-  IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
+  IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||
   !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
 setInterval(maybeReload,3000);
@@ -2097,32 +2091,6 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-const quickActions={note:'Nuova nota',files:'Aggiungi file',folder:'Nuova cartella'};
-function quickChoices(){
-  return [...Object.entries(quickActions),...fList().map(f=>['f:'+f.id,f.name])]
-}
-function quickControls(){
-  return '<section id="quickChoices" class="cBlock"'+(UI.home.quick?'':' hidden')+'><h3 class="cgt">Azioni e cartelle di accesso rapido</h3><p class="fn cHint">Seleziona le azioni e le cartelle da mostrare. Senza selezione vedrai tutte le cartelle e il pulsante per crearne una.</p><div class="cgrp">'+
-    quickChoices().map(([k,name])=>'<label class="cr inl"><span>'+esc(name)+'</span><input type="checkbox" class="sw" switch data-shortcut="'+esc(k)+'"'+(UI.shortcuts.includes(k)?' checked':'')+'></label>').join('')+'</div></section>'
-}
-function quickView(){
-  const choices=new Map(quickChoices());
-  let keys=UI.shortcuts.filter(k=>choices.has(k));
-  if(!keys.length)keys=[...choices.keys()].filter(k=>k.startsWith('f:')).concat('folder');
-  keys=keys.slice(0,homeLimit('quick'));
-  return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
-    const folder=k.startsWith('f:');
-    const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
-    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
-  }).join('')+'</div></section>'
-}
-$('#list').addEventListener('click',e=>{
-  const action=e.target.closest('[data-action-quick]')?.dataset.actionQuick;if(!action)return;
-  if(SEL.on)endSel();
-  if(action==='folder')newFolder();
-  else if(action==='note')openNote(null);
-  else if(action==='files')$('#bAdd').click()
-});
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all){
@@ -2136,7 +2104,6 @@ function homeView(all){
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
-    quick:quickView,
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
       ORDER.fav=ORDER.fav.concat(uniqIds(list));
@@ -2559,6 +2526,7 @@ function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.eve
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
+  $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
 });
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
@@ -2575,6 +2543,7 @@ $('#sAll').addEventListener('click',()=>{
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
 $('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel();await removeItems(ids)});
+$('#sZip').addEventListener('click',()=>{const ids=[...SEL.ids];if(!ids.length)return;if(UNZIPPING){toast('Attendi la fine dell\'estrazione in corso');return}endSel();unzipMany(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
   if(!ids.length||button.disabled)return;
@@ -2798,16 +2767,18 @@ async function publishFile(it,f,thumb){
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const NP=[];   // allegati in caricamento
-async function addFiles(list,nid){
+const panelOpen=()=>!!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]');
+// Con «into» (cartella e prefisso degli avvisi) i file entrano in quella cartella senza cambiare schermata, e l'esito torna a chi chiama.
+async function addFiles(list,nid,into){
   const arr=[...list];if(!arr.length)return;
-  if(!nid){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
+  if(!nid&&!into){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
   const base=Date.now(),from=filter,added=[];
-  const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
-  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
+  const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
+  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
-    toast(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…',null,0);tprog((n-1)/arr.length);
+    toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
     if(enabled('duplicates')){
       try{if(await skipDuplicate(f)){skipped++;continue}}
       catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
@@ -2849,8 +2820,9 @@ async function addFiles(list,nid){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
+  if(into){setTimeout(bgPump,1500);setTimeout(tgAuto,4000);return {ok,skipped,err}}
   // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
-  const open=!nid&&ok&&!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]')?()=>showAdded(added,from):null;
+  const open=!nid&&ok&&!panelOpen()?()=>showAdded(added,from):null;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
@@ -3177,41 +3149,99 @@ async function zipFile(blob,e){
   const name=e.name.split(/[\\/]/).pop();
   return new File(parts,name,{type:UNZIP_TYPE[name.split('.').pop().toLowerCase()]||''})
 }
-/* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
-async function unzipAll(it,blob,list,seq,button){
-  button.disabled=true;
+// Gli allegati restano con la loro nota e il cestino non si modifica.
+const canUnzip=it=>!!it&&it.kind!=='note'&&extOf(it.name)==='ZIP'&&!it.note&&!it.trashedAt;
+/* I file da estrarre e, se non si può, il motivo. */
+function unzipPlan(list){
+  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
+  return {wanted,total,why:list.some(e=>e.locked)?'Gli ZIP protetti da password non si possono estrarre qui.':
+    wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per ZIP.':
+    typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':''}
+}
+/* Null se «step», chiamata a ogni file, restituisce false. */
+async function unzipRead(blob,list,step){
   const files=[];let bad=0;
   for(const e of list){
-    button.textContent='Estraggo '+(files.length+bad+1)+' di '+list.length+'…';
+    if(step(files.length+bad+1)===false)return null;
     try{files.push(await zipFile(blob,e))}catch(err){bad++}
-    if(seq!==vSeq||vw.hidden||vw._ct)return;   // chiudere il visore annulla, senza aver salvato nulla
   }
-  button.disabled=false;button.textContent='Estrai in una cartella';
-  if(!files.length){toast('Nessun file leggibile in questo ZIP');return}
+  return {files,bad}
+}
+function unzipFolder(it){
   const used=new Set(fList().map(f=>f.name)),base=it.name.replace(/\.zip$/i,'').trim().slice(0,36)||'ZIP';
   let name=base;for(let n=2;used.has(name);n++)name=base+' '+n;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
-  if(!fPut(f))return;
+  return fPut(f)?f:null
+}
+const badFiles=n=>n===1?'1 file dello ZIP era danneggiato o non leggibile':n+' file dello ZIP erano danneggiati o non leggibili';
+/* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
+async function unzipAll(it,blob,list,seq,button){
+  button.disabled=true;
+  const gone=()=>seq!==vSeq||vw.hidden||vw._ct;   // chiudere il visore annulla, senza aver salvato nulla
+  const out=await unzipRead(blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'});
+  if(!out||gone())return;
+  button.disabled=false;button.textContent='Estrai in una cartella';
+  if(!out.files.length){toast('Nessun file leggibile in questo ZIP');return}
+  const f=unzipFolder(it);if(!f)return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
-  await addFiles(files);
-  if(bad)toast(bad===1?'1 file dello ZIP era danneggiato o non leggibile':bad+' file dello ZIP erano danneggiati o non leggibili',null,5000)
+  await addFiles(out.files);
+  if(out.bad)toast(badFiles(out.bad),null,5000)
+}
+/* Dalla selezione: uno ZIP alla volta, ognuno nella sua cartella, così in memoria c'è un solo ZIP.
+   Uno ZIP che non si può estrarre non ferma gli altri; lo spazio esaurito sì. */
+let UNZIPPING=false;
+async function unzipMany(ids){
+  if(UNZIPPING)return;
+  UNZIPPING=true;
+  const made=[],failed=[];let added=0,skipped=0,bad=0,stop='';
+  const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
+  try{
+    for(const [n,id] of ids.entries()){
+      const it=items.get(id),label=ids.length>1?'ZIP '+(n+1)+' di '+ids.length+' · ':'';
+      const no=why=>failed.push({name:it?.name||'ZIP',why});
+      if(!canUnzip(it)){no('Il file non è più disponibile.');continue}
+      tell(label+'Apro…');tprog(0);
+      let out;
+      try{
+        const blob=await get('blobs',id);if(!fitsBlob(blob,it))throw Error('zip');
+        const list=await zipIndex(blob);if(!list)throw Error('zip');
+        const {wanted,why}=unzipPlan(list);
+        if(why||!wanted.length){no(why||'Lo ZIP è vuoto.');continue}
+        out=await unzipRead(blob,wanted,k=>{tell(label+'Estraggo '+k+' di '+wanted.length+'…');tprog((k-1)/wanted.length)})
+      }catch(e){no('Contenuto non leggibile.');continue}
+      if(!out.files.length){no('Nessun file leggibile.');continue}
+      const f=unzipFolder(it);if(!f){stop='Cartella non salvata. Controlla lo spazio disponibile.';break}
+      made.push(f.id);bad+=out.bad;
+      const r=await addFiles(out.files,null,{id:f.id,label});
+      added+=r.ok;skipped+=r.skipped;if(r.err){stop=r.err;break}
+    }
+  }catch(e){stop='Estrazione interrotta. Riprova.'}
+  finally{UNZIPPING=false;$('#toast').classList.remove('prog')}
+  render();if(made.length)fAuto();
+  const show=made.length&&!panelOpen()?()=>{
+    if(SEL.on)endSel();
+    const to=made.length===1&&FOLDERS.get(made[0])&&!FOLDERS.get(made[0]).del?'f:'+made[0]:'folders';
+    ARCH=TRASH=false;if(filter===to)render();else goView(to)
+  }:null;
+  const text=[];
+  if(made.length)text.push((added===1?'1 file estratto':added+' file estratti')+' in '+(made.length===1?'una cartella':made.length+' cartelle')+(skipped?' · Duplicati saltati '+skipped:'')+'.');
+  if(bad)text.push(bad===1?'1 file danneggiato saltato.':bad+' file danneggiati saltati.');
+  if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
+  else if(failed.length)text.push(failed.length+' ZIP non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
+  if(stop)text.push(stop);
+  toast(text.join(' '),show,failed.length||bad||stop?8000:5000,'Mostra',true)
 }
 async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
   const list=await zipIndex(blob).catch(()=>null);
   if(seq!==vSeq||!box.isConnected)return;
   if(!list){box.innerHTML='<div class="docph"><b>ZIP</b>Contenuto non leggibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
-  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name));
-  const total=list.reduce((a,e)=>a+e.size,0);
+  const {wanted,total,why}=unzipPlan(list);
   box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
     (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>';
-  // Gli allegati restano con la loro nota e il cestino non si modifica.
-  if(!wanted.length||it.note||it.trashedAt)return;
-  const why=list.some(e=>e.locked)?'Gli ZIP protetti da password non si possono estrarre qui.':
-    wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per volta.':
-    typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':'';
+  if(!wanted.length||!canUnzip(it))return;
   const el=document.createElement(why?'p':'button');
   if(why)el.textContent=why;else{el.type='button';el.className='vunzip';el.textContent='Estrai in una cartella';el.addEventListener('click',()=>unzipAll(it,blob,wanted,seq,el))}
   box.querySelector('.vzip p').after(el)
@@ -4559,7 +4589,7 @@ function ocrWords(d){
   for(const b of d.blocks||[])for(const pa of b.paragraphs||[])for(const l of pa.lines||[]){const w=(l.words||[]).filter(x=>x.confidence>=60&&/[\p{L}\p{N}]{2,}/u.test(x.text)).map(x=>x.text);if(w.length)out.push(w.join(' '))}
   const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
 }
-const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!!db;
+const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!!db;
 let BG=false,BGNEXT=false;
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
@@ -5760,7 +5790,7 @@ $('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({t
 function tgAuto(){
   clearTimeout(tgTimer);
   if(!tgCfg()||document.hidden||navigator.onLine===false)return;
-  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length){tgTimer=setTimeout(tgAuto,3000);return}
+  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length||UNZIPPING){tgTimer=setTimeout(tgAuto,3000);return}
   tgRun(false)
 }
 window.addEventListener('online',tgAuto);
@@ -6451,13 +6481,12 @@ function cRender(fresh=false){
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
   b.innerHTML=page('colors',colors)+page('numbers',numbers)
-    +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
+    +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards)
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cBgSync();cDots();cZoneSync();b.scrollTop=y;
 }
 function cBgSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const m=$('#cMoveNote');if(m)m.hidden=!(UI.bg.move&&uiStill(UI));}
 function cHomeSync(){
-  if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
   // Le preferenze dei riquadri restano modificabili anche quando sono nascosti.
   const off=$('#cCardsOff');if(off)off.hidden=UI.home.cards;
 }
@@ -6593,12 +6622,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
 }
 window.addEventListener('blur',()=>finishOrder(false));
 orderBody.addEventListener('change',e=>{
-  const shortcut=e.target.dataset.shortcut;
-  if(shortcut){
-    UI.shortcuts=UI.shortcuts.filter(k=>k!==shortcut);
-    if(e.target.checked)UI.shortcuts.push(shortcut);
-    uiSave();render();return
-  }
   const key=e.target.dataset.count;if(!HOME_LIMITS.includes(key))return;
   if(e.target.value)UI.limits[key]=Number(e.target.value);else delete UI.limits[key];
   if(key==='resume'&&UI.home.resume)try{localStorage.setItem(resumeKey,JSON.stringify(recentIds()))}catch{}

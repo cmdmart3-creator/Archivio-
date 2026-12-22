@@ -168,16 +168,18 @@ async function publishFile(it,f,thumb){
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const NP=[];   // allegati in caricamento
-async function addFiles(list,nid){
+const panelOpen=()=>!!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]');
+// Con «into» (cartella e prefisso degli avvisi) i file entrano in quella cartella senza cambiare schermata, e l'esito torna a chi chiama.
+async function addFiles(list,nid,into){
   const arr=[...list];if(!arr.length)return;
-  if(!nid){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
+  if(!nid&&!into){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
   const base=Date.now(),from=filter,added=[];
-  const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
-  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
+  const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
+  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
-    toast(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…',null,0);tprog((n-1)/arr.length);
+    toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
     if(enabled('duplicates')){
       try{if(await skipDuplicate(f)){skipped++;continue}}
       catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
@@ -219,8 +221,9 @@ async function addFiles(list,nid){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
+  if(into){setTimeout(bgPump,1500);setTimeout(tgAuto,4000);return {ok,skipped,err}}
   // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
-  const open=!nid&&ok&&!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]')?()=>showAdded(added,from):null;
+  const open=!nid&&ok&&!panelOpen()?()=>showAdded(added,from):null;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);

@@ -417,6 +417,49 @@ def check_unzip(page):
     app(page, "()=>goView('all')")
 
 
+def check_unzip_many(page):
+    def pack(**files):
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+            for name, text in files.items():
+                z.writestr(name + '.txt', text)
+        return out.getvalue()
+    locked = bytearray(pack(segreto='chiuso'))
+    locked[locked.index(b'PK\x01\x02') + 8] |= 1
+    db = add(page, [('uno.zip', 'application/zip', pack(a='primo', b='secondo')),
+                    ('due.zip', 'application/zip', pack(c='terzo')),
+                    ('chiuso.zip', 'application/zip', bytes(locked)), ('sciolto.txt', 'text/plain', b'sciolto')])
+    before = {i['id'] for i in items(page)}
+
+    def select(*names):
+        app(page, 'ids=>{goView("file");startSel(ids[0]);ids.slice(1).forEach(toggleSel)}', [db[n]['id'] for n in names])
+        page.click('#sMore')
+    # Con altri file nella selezione la voce non c'è.
+    select('uno.zip', 'sciolto.txt')
+    assert page.locator('#sFold').is_visible() and not page.locator('#sZip').is_visible()
+    app(page, '()=>endSel()')
+    select('uno.zip', 'chiuso.zip', 'due.zip')
+    page.click('#sZip')
+    page.wait_for_selector('#toast:has-text("3 file estratti in 2 cartelle")')
+    text = page.inner_text('#tm')
+    assert '«chiuso.zip» non estratto' in text and 'password' in text, text
+    assert app(page, 'filter') == 'file' and not app(page, 'SEL.on') and not app(page, 'UNZIPPING')
+    where = {i['name']: app(page, 'id=>FOLDERS.get(id).name', i['folderId']) for i in items(page) if i['id'] not in before}
+    assert where == {'a.txt': 'uno', 'b.txt': 'uno', 'c.txt': 'due'}, where
+    assert {'uno.zip', 'due.zip', 'chiuso.zip'} <= {i['name'] for i in items(page) if not i.get('trashedAt')}
+    page.click('#tu')
+    assert app(page, 'filter') == 'folders'
+    # Uno solo: l'avviso porta nella sua cartella.
+    select('due.zip')
+    page.click('#sZip')
+    page.wait_for_selector('#duplicatePrompt[open]')
+    page.evaluate("document.querySelector('#duplicatePrompt').close('keep')")
+    page.wait_for_selector('#toast:has-text("1 file estratto in una cartella")')
+    page.click('#tu')
+    assert app(page, 'FOLDERS.get(filter.slice(2)).name') == 'due 2'
+    app(page, "()=>goView('all')")
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -432,7 +475,7 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_heavy, check_glow,
-                      lambda p: check_step(p, context, requests), check_zip_text, check_unzip):
+                      lambda p: check_step(p, context, requests), check_zip_text, check_unzip, check_unzip_many):
             check(page)
         assert not errors, errors
         browser.close()
