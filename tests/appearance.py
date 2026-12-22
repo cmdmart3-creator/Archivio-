@@ -30,9 +30,11 @@ assert.equal(load({bg:{move:false}}).bg.move,false);
 assert.deepEqual({...load({bg:{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false}}).bg},{...ctx.UI0.bg});
 assert.equal(load({bg:{top:'',mid:'',low:'rame',amount:'mid',move:false}}).bg.low,'rame');
 assert(props['--bg-top'].startsWith('rgba('));assert.equal(props['--bg-low'],'transparent');
-ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
+ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
-assert.equal(ui.dash.folder,false);assert.equal(ui.home.quick,true);
+assert.equal(ui.dash.folder,false);assert.equal(ui.home.loose,true);
+// v164: Accesso rapido non c'è più, le altre scelte restano.
+assert(!('quick' in ui.home)&&!ui.home.order.includes('quick')&&!('shortcuts' in ui));assert.deepEqual({...ui.limits},{recent:4});
 // v154: una sola disposizione. La vecchia scelta si scarta, le altre non cambiano.
 for(const layout of ['aurora','fasce','classic','schedario','invalid']){
   ui=load({layout,c:{media:'pink'},num:'tiny',dash:{folder:false}});
@@ -54,10 +56,9 @@ for(const [saved,device,want,still] of [[true,false,'on',true],[true,true,'auto'
 sys=false;
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
-// v163: Promemoria e In scadenza non ci sono più, il resto dell'ordine salvato rimane.
-const kept=list=>list.filter(k=>!['due','soon'].includes(k)).join();
-// v136: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
-const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,quick,loose,resume,favorites,photos,recent';
+// v163 e v164: Promemoria, In scadenza e Accesso rapido non ci sono più, il resto dell'ordine salvato rimane.
+const kept=list=>list.filter(k=>!['due','soon','quick'].includes(k)).join();
+const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,loose,resume,favorites,photos,recent';
 assert.equal(load({}).home.order.join(),newOrder);
 assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
 assert.equal(load({home:{rev:136,order:oldOrder}}).home.order.join(),kept(oldOrder));

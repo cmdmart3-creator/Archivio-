@@ -75,12 +75,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
 }
 window.addEventListener('blur',()=>finishOrder(false));
 orderBody.addEventListener('change',e=>{
-  const shortcut=e.target.dataset.shortcut;
-  if(shortcut){
-    UI.shortcuts=UI.shortcuts.filter(k=>k!==shortcut);
-    if(e.target.checked)UI.shortcuts.push(shortcut);
-    uiSave();render();return
-  }
   const key=e.target.dataset.count;if(!HOME_LIMITS.includes(key))return;
   if(e.target.value)UI.limits[key]=Number(e.target.value);else delete UI.limits[key];
   if(key==='resume'&&UI.home.resume)try{localStorage.setItem(resumeKey,JSON.stringify(recentIds()))}catch{}

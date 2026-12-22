@@ -8,9 +8,9 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | --- | --- | --- |
 | core | Apertura IndexedDB, transazioni, avvio e aggiornamenti | storage, offline |
 | library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, regression |
-| home | Struttura principale, sezioni, limiti e accesso rapido | shortcuts, features, schedario |
-| collection | Posizione nelle note | regression, shortcuts |
-| folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | search, regression |
+| home | Struttura principale, sezioni e limiti | features, schedario |
+| collection | Posizione nelle note | regression |
+| folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | folders, folder_tabs, search, regression |
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, modelli 3D e indice degli ZIP (`model3d.js`), EXIF e OCR | media, pdf, viewer, model3d |
