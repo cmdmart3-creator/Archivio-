@@ -40,7 +40,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 
 /* avviso */
 .toast{position:fixed;left:50%;bottom:calc(var(--sab) + 86px);z-index:60;opacity:0;pointer-events:none;display:flex;align-items:center;gap:18px;min-height:52px;padding:9px 22px;border-radius:26px;white-space:normal;max-width:calc(100% - 32px);width:max-content;touch-action:none}

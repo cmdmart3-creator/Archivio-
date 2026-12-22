@@ -42,7 +42,7 @@ function setBackup(){
 }
 function setSummary(){
   setBackup();setSpace();
-  $('#sAspetto').textContent=CUSTOM_OPTIONS.layout.find(([k])=>k===UI.layout)[1];
+  $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===UI.bg.kind)[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);

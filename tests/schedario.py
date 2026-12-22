@@ -17,7 +17,7 @@ OPEN, SHUT = 268, 92
 
 
 def load(page, **ui):
-    ui = dict(layout='schedario', limits={'recent': 40}, **ui)
+    ui = dict(limits={'recent': 40}, **ui)
     page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
     page.reload()
     ready(page)
@@ -136,7 +136,7 @@ def check_variants(page):
     combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, note=False),
                                       dict(media=False, file=False, note=False, folder=False))]
     for combo in combos:
-        ui = dict(layout='schedario', limits={'recent': 40}, **combo)
+        ui = dict(limits={'recent': 40}, **combo)
         page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
         page.reload()
         ready(page)
@@ -163,15 +163,6 @@ def check_variants(page):
     page.wait_for_timeout(700)
     s = page.evaluate(STATE)
     assert s['vis'] == SHUT and s['top'] == s['head'], s
-    # Cambiare disposizione dalle Impostazioni non richiede una ricarica.
-    load(page)
-    page.click('#bSet')
-    page.click('#bCustom')
-    assert page.locator('#cSchedNote').is_visible()
-    page.locator('.seg[data-k="layout"] [data-v="classic"]').click()
-    assert page.locator('.drawer').count() == 0
-    page.locator('.seg[data-k="layout"] [data-v="schedario"]').click()
-    assert page.locator('.drawer').count() == 1
 
 
 def main():
@@ -200,10 +191,10 @@ def main():
         # Movimento ridotto: la pila funziona, senza scorrimenti animati.
         page = new(reduced_motion='reduce')
         load(page)
-        page.evaluate('scrollTo(0,900)')
-        page.wait_for_timeout(60)
-        s = page.evaluate(STATE)
-        assert s['vis'] == SHUT, s
+        # Un solo salto da aperta a chiusa, fotogramma per fotogramma: nessun valore intermedio.
+        seen = page.evaluate('''()=>new Promise(done=>{const p=document.querySelector('#list>.dash'),l=p.querySelector('.lip'),v=[];
+          scrollTo(0,900);const f=()=>{v.push(Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top));v.length<15?requestAnimationFrame(f):done(v)};requestAnimationFrame(f)})''')
+        assert set(seen) <= {OPEN, SHUT} and seen[-1] == SHUT, seen
         print('check_schedario_reduced OK')
         assert not errors, errors
         browser.close()

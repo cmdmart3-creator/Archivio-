@@ -20,23 +20,25 @@ ctx.window=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),ctx);
 function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
-assert.equal(ui.layout,'classic');assert.equal(ui.num,'outfit');
+assert(!('layout' in ui));assert.equal(ui.num,'outfit');
 // v151: lo sfondo ha tre zone; una tinta sconosciuta torna a quella iniziale, '' vuol dire nessuna.
-assert.deepEqual({...ui.bg},{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false});
+assert.deepEqual({...ui.bg},{top:'nero',mid:'grigio',low:'grafite',amount:'soft',kind:'glass',move:true});
 ui=load({bg:{top:'sky',mid:'constructor',low:'',amount:'x'}});ctx.uiApply(ui);
-assert.deepEqual({...ui.bg},{top:'sky',mid:'',low:'',amount:'soft',kind:'glass',move:false});
+assert.deepEqual({...ui.bg},{top:'sky',mid:'grigio',low:'',amount:'soft',kind:'glass',move:true});
+assert.equal(load({bg:{move:false}}).bg.move,false);
+// v154: chi non aveva toccato lo sfondo della v151 riceve quello nuovo; le scelte fatte restano.
+assert.deepEqual({...load({bg:{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false}}).bg},{...ctx.UI0.bg});
+assert.equal(load({bg:{top:'',mid:'',low:'rame',amount:'mid',move:false}}).bg.low,'rame');
 assert(props['--bg-top'].startsWith('rgba('));assert.equal(props['--bg-low'],'transparent');
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.quick,true);
-// v150: Fasce, Aurora e Mosaico tornano a Classico; Schedario resta. Le altre scelte non cambiano.
-for(const layout of ['aurora','mosaico','fasce','invalid']){
+// v154: una sola disposizione. La vecchia scelta si scarta, le altre non cambiano.
+for(const layout of ['aurora','fasce','classic','schedario','invalid']){
   ui=load({layout,c:{media:'pink'},num:'tiny',dash:{folder:false}});
-  assert.equal(ui.layout,'classic');assert.equal(ui.c.media,'pink');assert.equal(ui.num,'tiny');assert.equal(ui.dash.folder,false);
+  assert(!('layout' in ui));assert.equal(ui.c.media,'pink');assert.equal(ui.num,'tiny');assert.equal(ui.dash.folder,false);
 }
 ctx.uiApply(ui);
-assert.equal(documentElement.dataset.homeLayout,'classic');
-assert.equal(load({layout:'schedario'}).layout,'schedario');
 // v150: un solo stile dei riquadri. Tutte le vecchie preferenze di bagliore e contorno si scartano.
 for(const style of ['free','minimal','original','edge','nebula','wave','fog','none']){
   ui=load({glowStyle:style,num:'jer',glowIntensity:0,edgeWidth:'thin',numScan:false,glow:'vivid',fogShape:'bar',meters:true,glowMotion:'normal',c:{note:'lime'}});ctx.uiApply(ui);
@@ -44,6 +46,12 @@ for(const style of ['free','minimal','original','edge','nebula','wave','fog','no
   assert.equal(documentElement.dataset.glowStyle,undefined);
   assert.equal(ui.num,'jer');assert.equal(ui.c.note,'lime');
 }
+// v154: Movimenti ha tre scelte; il vecchio interruttore acceso resta Ridotti solo se non veniva dal dispositivo.
+let sys=false;ctx.matchMedia=()=>({matches:sys});
+for(const [saved,device,want,still] of [[true,false,'on',true],[true,true,'auto',true],[false,true,'auto',true],[false,false,'auto',false],['off',true,'off',false],['on',false,'on',true],['x',false,'auto',false]]){
+  sys=device;ui=load({rm:saved});ctx.uiApply(ui);assert.equal(ui.rm,want);assert.equal(classes.has('rm'),still);
+}
+sys=false;
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
 // v136: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
@@ -104,7 +112,7 @@ def check_browser():
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(URL)
         ready(page)
-        assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        assert page.locator('[data-home-layout]').count() == 0
         # Primo avvio: un invito al posto dei riquadri a zero; con preferenze salvate tornano i riquadri.
         assert page.locator('#list .hero button').count() == 3 and page.locator('#list .dcard').count() == 0
         page.evaluate("localStorage.setItem('archivio.ui','{}')")
@@ -113,29 +121,27 @@ def check_browser():
         page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({layout:'fasce',glowStyle:'original',c:{media:'pink'}}))")
         page.reload()
         ready(page)
-        # v150: chi usava Fasce e Neon ritrova Classico con il solo stile rimasto.
-        assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        # v150: chi usava Fasce e Neon ritrova lo Schedario con il solo stile rimasto.
+        assert page.locator('[data-home-layout]').count() == 0
         assert page.locator('html').get_attribute('data-glow-style') is None
         click(page, '#bSet')
         click(page, '#bCustom')
         assert page.locator('#custom details').count() == 0
         assert page.locator('#cPrev').is_visible()
-        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Stile'
-        open_custom_panel(page, 'layout')
+        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
+        open_custom_panel(page, 'colors')
         preview = page.locator('#cPrev [data-sec="media"]')
-        open_custom_panel(page, 'layout')
+        open_custom_panel(page, 'colors')
         assert page.locator('#cPrev [data-act]').count() == 0
 
         def choose(key, value):
             click(page, f'.seg[data-k="{key}"] [data-v="{value}"]')
 
-        assert page.locator('.seg[data-k="layout"] button').all_text_contents() == ['Classico','Schedario']
-        for layout in ['schedario', 'classic']:
-            choose('layout', layout)
-            assert page.locator('html').get_attribute('data-home-layout') == layout
+        assert page.locator('.seg[data-k="layout"]').count() == 0
         open_custom_panel(page, 'colors')
         # La scheda Sfondo: ogni zona ha la sua tinta e la pagina cambia subito.
         backdrop = "getComputedStyle(document.querySelector('.bg')).backgroundImage"
+        page.click('.sw[data-k="bg.move"]')      # acceso all'inizio: fermo, le tinte si confrontano
         before = page.evaluate(backdrop)
         for zone, tint in [('top', 'sky'), ('mid', 'violet'), ('low', '')]:
             page.click(f'.cColorSections [data-zone="{zone}"]')
@@ -152,7 +158,7 @@ def check_browser():
         assert page.locator('#cTints').is_hidden()
         choose('bg.kind', 'glass')
         assert page.evaluate(backdrop) == tinted and page.locator('#cTints').is_visible()
-        # Sfondo animato: spento all'inizio, si accende da qui, si ferma con Nero e con i movimenti ridotti.
+        # Sfondo animato: si spegne e si accende da qui, si ferma con Nero e con i movimenti ridotti.
         drift = "['::before','::after'].map(x=>getComputedStyle(document.querySelector('.bg'),x).animationName)"
         assert page.evaluate(drift) == ['none', 'none']
         page.click('.sw[data-k="bg.move"]')
@@ -164,10 +170,19 @@ def check_browser():
         assert page.evaluate(drift) == ['none', 'none']
         choose('bg.kind', 'glass')
         reduce = "on=>{const u=JSON.parse(localStorage['archivio.ui']);u.rm=on;localStorage['archivio.ui']=JSON.stringify(u);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}"
-        page.evaluate(reduce, True)
+        page.evaluate(reduce, 'on')
         assert page.evaluate(drift) == ['none', 'none'] and page.locator('#cMoveNote').is_visible()
-        page.evaluate(reduce, False)
+        page.evaluate(reduce, 'auto')
         assert page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#cMoveNote').is_hidden()
+        # Sistema segue il dispositivo anche ad app aperta; Completi vince sul dispositivo.
+        page.emulate_media(reduced_motion='reduce')
+        page.wait_for_function("document.documentElement.classList.contains('rm')")
+        assert page.evaluate(drift) == ['none', 'none']
+        page.evaluate(reduce, 'off')
+        assert page.evaluate(drift) == ['bgDrift', 'bgDrift']
+        assert page.locator('.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '13s'
+        page.emulate_media(reduced_motion='no-preference')
+        page.evaluate(reduce, 'auto')
         # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
         assert page.locator('.cStyles, [data-style], #glowIntensity, [data-k="edgeWidth"], [data-k="numScan"], [data-k="glowMotion"], .dglow').count() == 0
         glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.boxShadow,c.clipPath]}''')
@@ -195,7 +210,7 @@ def check_browser():
         assert page.locator('#list [data-f2="folders"]').count() == 0
         page.reload()
         ready(page)
-        assert page.locator('html').get_attribute('data-home-layout') == 'classic'
+        assert page.locator('[data-home-layout]').count() == 0
         assert page.locator('#list [data-f2="folders"]').count() == 0
         # Il bagliore si accende solo mentre l'app lavora: invio al bot, backup, testo nelle foto, ricerca.
         air = "s=>{const e=document.querySelector(s+'>.air'),c=getComputedStyle(e);return [c.visibility,getComputedStyle(e,'::before').animationPlayState]}"
@@ -220,7 +235,7 @@ def check_browser():
         assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='violet', low='', amount='full', kind='glass', move=True)
         click(page, '#cReset')
         click(page, '#dlgOk')
-        page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")
+        page.wait_for_function("document.documentElement.dataset.bg==='glass'&&JSON.parse(localStorage.getItem('archivio.ui')).bg.top==='nero'")
         assert not errors, errors
         context.close()
         browser.close()

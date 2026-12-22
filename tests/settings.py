@@ -74,13 +74,13 @@ def check_settings(page):
 
     page.click('#bCustom')
     page.wait_for_selector('#custom.on')
-    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Stile'
+    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
     # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
-    assert page.locator('#cTabs button:visible').all_text_contents() == ['Stile', 'Sfondo', 'Numeri', 'Foto']
+    assert page.locator('#cTabs button:visible').all_text_contents() == ['Sfondo', 'Numeri', 'Foto']
     assert page.locator('#cTitle').inner_text() == 'Aspetto'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)', state='attached')
-    assert page.locator('#sAspetto').inner_text() == 'Classico'
+    assert page.locator('#sAspetto').inner_text() == 'Sfondo satinato'
     page.click('#bHomeSet')
     page.wait_for_selector('#custom.on')
     assert page.locator('#cTabs').is_hidden() and page.locator('#cTitle').inner_text() == 'Home'

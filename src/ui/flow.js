@@ -1,5 +1,5 @@
 /* ---------- continuità dei movimenti ---------- */
-const flowStill=()=>document.documentElement.classList.contains('rm')||matchMedia('(prefers-reduced-motion:reduce)').matches;
+const flowStill=()=>document.documentElement.classList.contains('rm');
 const FLOW_EASE='cubic-bezier(.2,.8,.2,1)';
 
 /* Foto → visore: la foto cresce dalla miniatura toccata e, chiudendo, torna alla sua. */

@@ -33,7 +33,7 @@ Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stan
 - **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Si apre dalla riga del backup in cima alle Impostazioni. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
-- **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
+- **Info e accessibilità** contiene Movimenti (dalla v154 Sistema, Completi o Ridotti; prima un interruttore), Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha dalla v131 quattro schede brevi: Stile, Sfondo (Colori fino alla v150), Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
@@ -43,7 +43,7 @@ In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza l
 
 ### Stile dei riquadri e indicatori
 
-Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati con appena un’ombra calda in basso. In **Aspetto → Sfondo** (prima Colori) scegli una tinta per ciascuna di tre zone, in alto, al centro e in basso, oppure nessuna, e l’intensità; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, spento all’inizio, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con Nero e con i movimenti ridotti. Sempre lì, **Nero** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**, che passa a Classico: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
+Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati. Dalla v154 le tinte iniziali sono nero in alto, grigio al centro e grigio scuro in basso, e la tavolozza comincia dai neutri. In **Aspetto → Sfondo** (prima Colori) scegli una tinta per ciascuna di tre zone, in alto, al centro e in basso, oppure nessuna, e l’intensità; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, acceso all’inizio dalla v154, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con Nero e con i movimenti ridotti. Sempre lì, **Nero** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
@@ -51,7 +51,7 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza ricalcolare la pagina: anche un gesto lento resta fluido.
 
-In **Impostazioni → Aspetto → Disposizione** si sceglie tra Classico e **Schedario**. Dalla v151 icone e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
+Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 icone e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
 
 - Scorrendo, i riquadri si stringono fino a due file sottili con icona e numero. **Tutto l’archivio** e l’avviso di backup si nascondono finché sono chiusi.
 - Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
@@ -117,7 +117,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
 - **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
 - **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così si vede un pannello solo; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
-- Con **Riduci tutti i movimenti** foto e ricerca si aprono senza spostamenti.
+- Con i **Movimenti** ridotti foto e ricerca si aprono senza spostamenti.
 
 ## Visore e barre a capsula dalla v116
 
@@ -170,10 +170,10 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi scegliere la disposizione della Home (Classico o Schedario), i colori dello sfondo e lo stile dei numeri.
+In **Impostazioni → Aspetto** puoi scegliere i colori dello sfondo, lo stile dei numeri e l’aspetto delle foto.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 
-Le vecchie disposizioni Aurora, Mosaico e, dalla v150, Fasce passano automaticamente a Classico.
+Le vecchie disposizioni (Aurora, Mosaico, Fasce e, dalla v154, Classico) passano automaticamente allo Schedario.
 
 Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine, quantità per sezione e accesso rapido, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.
