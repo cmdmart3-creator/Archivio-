@@ -119,6 +119,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 ## Movimenti ovunque, più leggeri dalla v158
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
+- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto e i mesi del calendario scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso, le barre di avanzamento crescono in modo continuo e nel calendario il giorno scelto non pulsa più quando un promemoria sparisce. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).

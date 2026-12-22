@@ -23,6 +23,10 @@ html[data-bg-move="on"] body.ovopen .bg::before,html[data-bg-move="on"] body.ovo
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* file appena aggiunti, aperti dall'avviso (flow.js): velo chiaro e leggero */
+.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(255,255,255,.12);animation:fresh 2.4s ease-in-out both}
+@keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
+html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
 :is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
