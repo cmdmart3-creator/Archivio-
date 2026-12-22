@@ -49,6 +49,34 @@ def check_media(page):
     assert page.inner_text('#vBody pre') == 'testo'
 
 
+def check_background(page):
+    # Una richiesta arrivata durante la lettura delle foto non si perde.
+    page.route('**/tesseract.min.js', lambda r: r.fulfill(
+        content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
+        body="""window.Tesseract={createWorker:async()=>({terminate:async()=>{},recognize:()=>{
+            window.reading=true;return new Promise(done=>window.finish=()=>done({data:{}}))}})}"""))
+    page.set_input_files('#fin', [
+        dict(name='foto.svg', mimeType='image/svg+xml',
+             buffer=b'<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'),
+        dict(name='attesa.pdf', mimeType='application/pdf', buffer=b'%PDF-1.5'),
+    ])
+    page.wait_for_function('window.reading')
+    page.route('**/pdf.min.js', lambda r: r.fulfill(
+        content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
+        body="""window.pdfjsLib={GlobalWorkerOptions:{},getDocument:()=>({destroy:async()=>{},promise:Promise.resolve({
+            numPages:1,getPage:async()=>({cleanup(){},getViewport:()=>({width:9,height:9}),
+                render:()=>({promise:Promise.resolve()}),getTextContent:async()=>({items:[{str:'trovato'}]})})})})}"""))
+    page.evaluate("window.dispatchEvent(new Event('online'))")
+    page.wait_for_function('performance.now()>5000')  # dopo la lettura prevista all'avvio
+    page.evaluate('window.finish()')
+    for _ in range(40):
+        done = [i['name'] for i in items(page) if i.get('pdfIndex') == 'done']
+        if 'attesa.pdf' in done:
+            break
+        page.wait_for_timeout(100)
+    assert 'attesa.pdf' in done
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -60,8 +88,12 @@ if __name__ == '__main__':
         try:
             page.goto(URL)
             ready(page)
+            check_background(page)
+            page.unroute('**/pdf.min.js')
+            page.reload()
+            ready(page)
             check_media(page)
             assert not errors, errors
-            print('check_media OK')
+            print('check_background, check_media OK')
         finally:
             browser.close()

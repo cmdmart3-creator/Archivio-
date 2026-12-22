@@ -41,7 +41,7 @@ function ocrWords(d){
   const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
 }
 const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!!db;
-let BG=false;
+let BG=false,BGNEXT=false;
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
   let updated;
@@ -63,7 +63,8 @@ async function updateIndex(it,fields){
 }
 window.addEventListener('online',()=>setTimeout(bgPump,500));
 async function bgPump(){
-  if(BG||!db)return;BG=true;
+  // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
+  if(BG){BGNEXT=true;return}if(!db)return;BG=true;
   try{
     // 1. dati di scatto delle foto già presenti (veloce)
     let moved=false;
@@ -109,5 +110,5 @@ async function bgPump(){
       }catch(e){/* lettura non disponibile (offline?): riprova alla prossima apertura */}
       finally{OCR.on=false;if(OCR.w){try{await OCR.w.terminate()}catch(e){}OCR.w=null}ocrStatus()}
     }
-  }finally{BG=false}
+  }finally{BG=false;if(BGNEXT){BGNEXT=false;setTimeout(bgPump,500)}}
 }
