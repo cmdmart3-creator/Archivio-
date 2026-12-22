@@ -36,6 +36,7 @@ ctx.uiApply(ui);
 assert.equal(documentElement.dataset.homeLayout,'fasce');
 assert.equal(documentElement.dataset.glowStyle,'edge');
 assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.55);assert(classes.has('g-off'));assert(!classes.has('g-still'));
+assert.equal(load({layout:'schedario'}).layout,'schedario');
 assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
 assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
 assert.equal(load({glowStyle:'unknown'}).glowStyle,'minimal');
@@ -214,7 +215,7 @@ def check_browser():
             preview.locator(':scope > .dglow').wait_for(state='attached')
             return preview.evaluate('(el,p)=>getComputedStyle(el.querySelector(":scope > .dglow"),"::before")[p]', prop)
 
-        assert page.locator('.seg[data-k="layout"] button').all_text_contents() == ['Classico','Fasce']
+        assert page.locator('.seg[data-k="layout"] button').all_text_contents() == ['Classico','Fasce','Schedario']
         for layout in ['classic', 'fasce']:
             choose('layout', layout)
             assert page.locator('html').get_attribute('data-home-layout') == layout

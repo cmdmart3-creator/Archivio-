@@ -76,7 +76,10 @@ function homeView(all){
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
   };
-  const html=H.order.map(k=>H[k]?blocks[k]():'').join('');
+  const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
+  const join=list=>list.map(([,x])=>x).join(''),after=join(parts.slice(at+1));
+  // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
+  const html=join(parts.slice(0,at+1))+(UI.layout==='schedario'&&parts[at][1]&&after?'<div class="drawer"><i class="dfade"></i>'+after+'</div>':after);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);

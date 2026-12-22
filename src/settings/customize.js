@@ -2,7 +2,7 @@ const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note'
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
-  layout:[['classic','Classico'],['fasce','Fasce']],
+  layout:[['classic','Classico'],['fasce','Fasce'],['schedario','Schedario']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
@@ -74,7 +74,7 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div><p class="fn" id="cScanNote" hidden>Con Libero il riflesso nei numeri è sempre attivo. Per fermarlo scegli Movimento: Fermo.</p>');
-  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
+  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli. Con Neon la luce si accende solo mentre si muovono.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
@@ -105,6 +105,7 @@ function cGlowSync(){
   const scan=$('#cBody [data-k="numScan"]');if(scan)scan.closest('label').hidden=free;
   const scanNote=$('#cScanNote');if(scanNote)scanNote.hidden=!free;
   const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal'&&!free;
+  const sn=$('#cSchedNote');if(sn)sn.hidden=UI.layout!=='schedario';
   const neon=$('#cNeonNote');if(neon)neon.hidden=UI.glowStyle!=='original';
   $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
@@ -134,7 +135,7 @@ function cApply(k,save=true){
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(filter==='loose'&&!UI.home.loose){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
-  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k==='layout'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
 // Aspetto ha quattro schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){

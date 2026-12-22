@@ -1004,6 +1004,62 @@ html[data-glow-style="free"][data-home-layout="classic"] .dash .d-cat .num{font-
 html[data-glow-style="free"][data-home-layout="fasce"] .dash .dcard.dcard{padding-inline:8px}
 html[data-glow-style="free"][data-home-layout="fasce"] .dash .d-all .top2{margin-right:0}
 html[data-glow-style="free"][data-home-layout="fasce"] .dash>.d-cat+.d-cat::before{content:"";position:absolute;top:0;left:8px;right:8px;height:1px;background:rgba(255,255,255,.08)}
+/* Schedario (dalla v149): i riquadri sono fogli sovrapposti che si schiacciano mentre la pagina scorre.
+   Senza script restano aperti e leggibili; schedario.js sposta i fogli solo con transform.
+   --th altezza della testata, --cut parte di pila da nascondere, --vis altezza visibile della pila. */
+.dcard .lico,.dash>.lip{display:none}
+html[data-home-layout="schedario"] body.t2 .dash{gap:0 8px;grid-auto-rows:118px;margin:4px 0 0;overflow:hidden;border-radius:0 0 28px 28px}
+html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:106px}
+/* fondi sempre pieni, anche nell'anteprima: i fogli si sovrappongono */
+html[data-home-layout="schedario"] body.t2 .dash>.dcard{height:172px;min-height:0;justify-content:flex-start;gap:0;border-radius:28px;padding:12px 16px;transition:background-color .2s,scale .16s var(--ease);background:#17171a!important}
+html[data-home-layout="schedario"] body.t2 .dash>.d-all{height:400px;padding:0 18px;background:#111114!important}
+html[data-home-layout="schedario"] body.t2 .dash>.dcard.r2{background:#1e1e22!important}
+html[data-home-layout="schedario"] body.t2 .dash>.dcard:active{scale:.985}
+html[data-home-layout="schedario"] .dash>.d-all .top2{height:28px;margin:14px -3px 0 0}
+html[data-home-layout="schedario"] .dash>.d-all>.dstat{margin-top:7px}
+html[data-home-layout="schedario"] .dash>.d-cat .lico{display:block;width:25px;height:25px}
+/* il nome resta per VoiceOver */
+html[data-home-layout="schedario"] .dash>.d-cat .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-home-layout="schedario"] .dash>.d-cat>.dstat{width:max-content;max-width:100%;margin-top:7px;transform-origin:0 0}
+html[data-home-layout="schedario"] .dash>.d-cat .sub{margin-top:5px;white-space:nowrap}
+
+/* la sfumatura della testata si ferma al suo bordo: sotto c'è subito la pila, piena */
+html[data-home-layout="schedario"] body.t2:not(.insec) .top::before{bottom:0}
+/* nella Home la pila resta sotto la testata e i contenuti le scorrono dietro */
+html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;overflow:visible;border-radius:0;background:var(--bg);clip-path:inset(calc(var(--th,64px) * -1) 0 var(--cut,-30px))}
+html[data-home-layout="schedario"] #list>.dash.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--th,64px);background:var(--bg)}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:0;right:0;top:0;height:30px;transform:translateY(var(--vis,342px));z-index:7;border-radius:30px 30px 0 0;background:var(--drawer);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.dash>.lip>button{position:absolute;left:50%;top:0;width:96px;height:30px;margin-left:-48px;-webkit-tap-highlight-color:transparent}
+.dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
+html[data-home-layout="schedario"]{--drawer:#242428}
+html[data-home-layout="schedario"] #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
+.drawer{position:relative;z-index:1;background:var(--drawer);padding:30px 16px 18px;border-radius:0 0 30px 30px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
+.dfade+*,.dfade+*>.hh:first-child{margin-top:14px}.dfade+.hsec{margin-top:0}
+/* i contenuti sfumano appena prima di passare dietro la pila */
+.dfade{display:block;position:sticky;top:436px;z-index:2;height:16px;margin:0 -16px -16px;pointer-events:none;background:linear-gradient(var(--drawer),transparent)}
+.drawer :focus-visible{scroll-margin-top:200px}
+html[data-home-layout="schedario"] body.t2 .drawer :is(.group,.allbtn,.fth,.swr){--rowbg:#303035}
+html[data-home-layout="schedario"]:root body.t2 .drawer :is(.group,.allbtn,.fth){background:var(--rowbg)}
+#list.enter>.drawer{--i:3!important}
+html[data-home-layout="schedario"] #list.enter .dash:has(+.drawer) .dcard{animation:none}
+
+/* Neon: la luce sale dalla fessura solo mentre i fogli si muovono, senza toccare i bordi.
+   --ly segue il foglio davanti, --lo è quanto si stanno muovendo. */
+html[data-home-layout="schedario"][data-glow-style="original"] .dash>.dcard>.dglow::after{display:none}
+html[data-home-layout="schedario"][data-glow-style="original"] .dash>.dcard>.dglow::before{left:-15%;right:-15%;top:0;bottom:auto;height:112px;animation:none;filter:none;transition:none;transform:translateY(var(--ly,42px));opacity:var(--lo,0);
+  background:radial-gradient(56% 100% at 50% 100%,color-mix(in srgb,var(--g1) 78%,transparent),color-mix(in srgb,var(--g1) 28%,transparent) 42%,transparent)}
+html[data-home-layout="schedario"][data-glow-style="original"] .dash>.d-all>.dglow::before{--ly:var(--lya,30px)}
+/* nell'anteprima, che non scorre, la luce resta accesa per mostrare i colori */
+html[data-home-layout="schedario"] .cprev .dash{--lo:.8}
+@media(prefers-reduced-motion:reduce){html[data-home-layout="schedario"] #list .dash{--lo:0!important}}
+
+/* Minimal: niente filo di luce fermo, come nelle altre disposizioni */
+html[data-home-layout="schedario"][data-glow-style="minimal"] #list>.dash:has(+.drawer)>.lip{box-shadow:none}
+/* Libero: fogli del colore della pagina, senza bordi né cassetto. Restano pieni perché si sovrappongono. */
+html[data-home-layout="schedario"][data-glow-style="free"]{--drawer:#050506}
+html[data-home-layout="schedario"][data-glow-style="free"]:root body.t2 .dash>.dcard{background:var(--bg)!important;border-radius:0}
+html[data-home-layout="schedario"][data-glow-style="free"] body.t2 #list>.dash:has(+.drawer)>.lip{border-radius:0;box-shadow:none}
+html[data-home-layout="schedario"][data-glow-style="free"] body.t2 .drawer :is(.group,.allbtn,.fth,.swr){--rowbg:#1a1a1d}
 
 /* ===== home ordinata, sezioni e preferiti ===== */
 #bHome svg{transform:scaleX(-1)}
@@ -1252,7 +1308,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const numeric=v=>typeof v==='string'?Number(v):v;
  o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.glow=one(o.glow,['vivid','soft','still'],'vivid');o.blur=one(o.blur,['off','lo','n','hi'],'n');delete o.glass;o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);o.rm=!!o.rm;o.sq=!!o.sq;
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
- o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce'],d.layout);
+ o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce','schedario'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
  // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
  // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
@@ -1713,6 +1769,7 @@ const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
 P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
 P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
+P.note='<rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M8 9h8M8 12.5h8M8 16h4.5"/>';
 P.info='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
@@ -2081,7 +2138,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=148;
+const VERSION=149;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2152,6 +2209,8 @@ function watchDash(){
   if(!dashIO)return;
   for(const [io,cards] of [[dashIO,'.dash'],[folIO,'.folcard']]){io.disconnect();$('#list').querySelectorAll(cards).forEach(d=>io.observe(d))}
 }
+// Nello Schedario l'icona prende il posto del nome, che resta per VoiceOver.
+const TILE_ICONS={media:'img',file:'doc',note:'note',folder:'folder'};
 function dash(preview=false){
   const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0),a=backupAge(),warn=all.length>=5&&(a===null||a>=7);
   const badgeLabel=BK?'Salva il backup':warn?(a===null?'Fai un backup':'Backup '+a+' gg fa'):(a===null?'Nessun backup':a===0?'Backup oggi':a===1?'Backup ieri':'Backup '+a+' gg fa');
@@ -2170,12 +2229,13 @@ function dash(preview=false){
   const attrs=(key,f,label)=>preview?' data-sec="'+key+'" aria-pressed="'+(cSel===key)+'" aria-label="Colore: '+esc(label)+'"':' data-f2="'+f+'"';
   const selected=(key,f)=>preview?(cSel===key?' sel':''):(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
+  const rows=[...small,...(showFolder?['folder']:[])];
   const card=k=>{
     const [label,sub]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    return '<button type="button" class="dcard d-'+k+' d-cat'+(rows.indexOf(k)>1?' r2':'')+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead">'+ico(TILE_ICONS[k],25).replace('<svg','<svg class="lico"')+'<span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
+  return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'" style="--ph:-'+(performance.now()/1000).toFixed(2)+'s">'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'</div>'
 }
 const pad2=n=>n<10?'0'+n:String(n);
 let ARCH=false,TRASH=false,CAL=false,CALM=null,CALD=0;
@@ -2298,7 +2358,10 @@ function homeView(all){
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
   };
-  const html=H.order.map(k=>H[k]?blocks[k]():'').join('');
+  const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
+  const join=list=>list.map(([,x])=>x).join(''),after=join(parts.slice(at+1));
+  // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
+  const html=join(parts.slice(0,at+1))+(UI.layout==='schedario'&&parts[at][1]&&after?'<div class="drawer"><i class="dfade"></i>'+after+'</div>':after);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);
@@ -2307,6 +2370,121 @@ function homeView(all){
   }
   return html
 }
+// Schedario: la pila dei riquadri segue lo scorrimento. Aperta mostra tutto; scorrendo i fogli
+// si infilano uno dietro l'altro; tirandola giù si riapre, anche a metà di un elenco lungo.
+const sched=(()=>{
+  const SHUT=46,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pile=null,drawer=null,lip=null,fade=null,cards=[],open=0,shut=0,span=0,th=0;
+  let pull=0,t=1,speed=0,then=0,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(draw)};
+
+  // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
+  function sync(){
+    const p=UI.layout==='schedario'?$('#list>.dash'):null,same=p&&p===pile;
+    pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
+    if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
+    lip=pile.querySelector('.lip');fade=drawer.querySelector('.dfade');th=$('.top').offsetHeight;
+    document.documentElement.style.setProperty('--th',th+'px');
+    const els=[...pile.querySelectorAll(':scope>.dcard')],tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
+    open=pile.offsetHeight;shut=0;
+    const rows=tops.map((y,k)=>{
+      const hide=k===0&&tops.length>1&&els[0].classList.contains('d-all'),row={y,p:(tops[k+1]??open)-y,s:hide?0:SHUT,at:shut};
+      shut+=row.s;return row
+    });
+    cards=els.map(el=>{
+      const st=el.querySelector('.dstat'),n=el.querySelector('.num'),cat=el.classList.contains('d-cat');
+      return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,
+        dx:cat?el.offsetWidth-18-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?24-n.offsetHeight*NUM/2-st.offsetTop:0}
+    });
+    span=open-shut;drawer.style.setProperty('--shut',shut+'px');
+    if(!same)speed=0;
+    draw()
+  }
+  function draw(now=performance.now()){
+    frame=0;if(!pile?.isConnected)return;
+    const top=pile.getBoundingClientRect().top,gone=drawer.getBoundingClientRect().top-top;   // spazio lasciato dallo scorrimento
+    if(speed<=.02)speed=0;const next=clamp(Math.max((gone-shut)/span,pull/span)),dt=Math.min(64,now-then||16);then=now;
+    speed=Math.max(speed*Math.exp(-dt/240),Math.min(1,Math.abs(next-t)*14));t=next;
+    const neon=UI.glowStyle==='original'&&UI.glowMotion!=='still'&&!still(),light=neon?(clamp(t*1.6)*speed).toFixed(3):0;
+    const mix=(a,b)=>a+(b-a)*t,vis=mix(shut,open),u=(1-t)*1.9,acc=[];
+    for(const c of cards){
+      const r=c.row;if(!acc.includes(r))acc.push(r);
+      const y=mix(r.at,r.y),p=mix(r.s,r.p);
+      c.el.style.transform='translateY('+(y-r.y).toFixed(2)+'px)';
+      c.el.style.setProperty('--ly',(p+36-112).toFixed(1)+'px');if(!c.cat)c.el.style.setProperty('--lya',(p+36-112).toFixed(1)+'px');
+      c.sub.style.opacity=clamp((t-.5)*2.4);
+      if(c.hide)c.el.style.opacity=clamp(t*2.5-.3);
+      // il numero va prima di lato e poi sale, così non passa sopra l'icona
+      if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*clamp(u-.9)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
+    }
+    const s=pile.style;
+    s.setProperty('--lo',light);s.setProperty('--vis',vis.toFixed(1)+'px');s.setProperty('--cut',(open-vis-30).toFixed(1)+'px');
+    fade.style.top=(th+vis+30).toFixed(1)+'px';
+    pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
+    lip.firstElementChild.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri');
+    lip.firstElementChild.setAttribute('aria-expanded',String(t>.5));
+    if(neon&&speed>.02)ask()
+  }
+  const gone=()=>drawer.getBoundingClientRect().top-pile.getBoundingClientRect().top;
+  const smooth=y=>window.scrollTo({top:y,behavior:still()?'auto':'smooth'});
+  // Posizioni di pagina con pila aperta e chiusa. Hanno senso quando la pila è ferma sotto la testata.
+  const openAt=()=>window.scrollY-(open-gone());
+  function glide(to){
+    cancelAnimationFrame(glideId);if(still()){pull=to;ask();return}
+    const a=pull,t0=performance.now(),step=now=>{const x=clamp((now-t0)/300);pull=a+(to-a)*(1-(1-x)**3);draw(now);if(x<1)glideId=requestAnimationFrame(step)};
+    glideId=requestAnimationFrame(step)
+  }
+  // Una pila a metà corsa finisce da sola di aprirsi o chiudersi.
+  function settle(){
+    clearTimeout(settleId);
+    settleId=setTimeout(()=>{
+      if(!pile?.isConnected||touching||drag)return;
+      if(homing){homing=false;pull=0;ask();return}
+      const g=gone();if(pull||g<=shut+1||g>=open-1||document.body.matches('.ovopen,.shopen'))return;
+      smooth(openAt()+(g-shut>span/2?0:span))
+    },140)
+  }
+  function openPile(){
+    // Vicino all'inizio basta tornare su; più in basso la pila si apre sopra l'elenco, che resta dov'è.
+    from=window.scrollY;
+    if(shut-gone()<60){homing=true;glide(span);smooth(openAt());settle()}else glide(span)
+  }
+  window.addEventListener('scroll',()=>{
+    if(!pile)return;
+    if(pull&&!drag&&!homing&&Math.abs(window.scrollY-from)>8){from=window.scrollY;glide(0)}
+    ask();settle()
+  },{passive:true});
+  window.addEventListener('resize',()=>{if(pile)sync()});
+  window.addEventListener('touchstart',()=>{touching=true},{passive:true});
+  for(const e of ['touchend','touchcancel'])window.addEventListener(e,()=>{touching=false;if(pile)settle()},{passive:true});
+  const list=$('#list');
+  list.addEventListener('pointerdown',e=>{
+    moved=false;if(!pile||!e.isPrimary||e.button||!pile.contains(e.target)||!pile.classList.contains('shut'))return;
+    cancelAnimationFrame(glideId);homing=false;drag={id:e.pointerId,y:e.clientY,pull,top:window.scrollY}
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const d=e.clientY-drag.y;if(Math.abs(d)>6)moved=true;if(!moved)return;
+    pull=clamp(drag.pull+d,0,span);
+    if(drag.pull+d<0)window.scrollTo(0,drag.top-(drag.pull+d));   // verso l'alto continua a scorrere la pagina
+    ask()
+  });
+  for(const n of ['pointerup','pointercancel'])window.addEventListener(n,e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const was=drag.pull;drag=null;from=window.scrollY;if(!moved||!pile)return;
+    if(was<span/2?pull>span*.2:pull>span*.8)openPile();else glide(0)
+  });
+  // Dopo un trascinamento il dito che si alza non deve aprire una sezione.
+  list.addEventListener('click',e=>{
+    if(!pile||!pile.contains(e.target))return;
+    if(moved){moved=false;e.preventDefault();e.stopPropagation();return}
+    if(!e.target.closest('.lip'))return;
+    e.stopPropagation();
+    if(t<=.5)openPile();else if(pull)glide(0);else smooth(openAt()+span)
+  },true);
+  document.fonts?.ready.then(()=>{if(pile)sync()});
+  return {sync}
+})();
 // Posizione attuale: chiede un nome e passa a done() il titolo e il link a Mappe.
 function pickPlace(isCurrent,done){
   const dialog=$('#placeDlg'),status=$('#placeStatus'),save=$('#placeSave'),name=$('#placeName');
@@ -2380,7 +2558,7 @@ function afterRender(){
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
-  watchDash();rowSize();
+  watchDash();rowSize();sched.sync();
 }
 function render0(){
   {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}
@@ -2821,7 +2999,7 @@ async function addFiles(list,nid){
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
     PEND.splice(PEND.indexOf(pe),1);
     const el=document.querySelector('[data-pid="'+pe.id+'"]');
-    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);el.replaceWith(t.content.firstElementChild);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild)}}
+    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);el.replaceWith(t.content.firstElementChild);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
     else render();
     tprog(n/arr.length);
   }}finally{
@@ -6126,7 +6304,7 @@ const SECS=[['all','Tutto l\'archivio'],['media','Foto'],['file','File'],['note'
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
 let cSel='all';
 const CUSTOM_OPTIONS={
-  layout:[['classic','Classico'],['fasce','Fasce']],
+  layout:[['classic','Classico'],['fasce','Fasce'],['schedario','Schedario']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
   edgeWidth:[['micro','Micro'],['ultra','Ultrasottile'],['thin','Sottile']],
   glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
@@ -6198,7 +6376,7 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div><p class="fn" id="cScanNote" hidden>Con Libero il riflesso nei numeri è sempre attivo. Per fermarlo scegli Movimento: Fermo.</p>');
-  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
+  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli. Con Neon la luce si accende solo mentre si muovono.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
@@ -6229,6 +6407,7 @@ function cGlowSync(){
   const scan=$('#cBody [data-k="numScan"]');if(scan)scan.closest('label').hidden=free;
   const scanNote=$('#cScanNote');if(scanNote)scanNote.hidden=!free;
   const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal'&&!free;
+  const sn=$('#cSchedNote');if(sn)sn.hidden=UI.layout!=='schedario';
   const neon=$('#cNeonNote');if(neon)neon.hidden=UI.glowStyle!=='original';
   $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
@@ -6258,7 +6437,7 @@ function cApply(k,save=true){
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(filter==='loose'&&!UI.home.loose){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
-  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k==='layout'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
 // Aspetto ha quattro schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){
@@ -6445,7 +6624,7 @@ function setBackup(){
 }
 function setSummary(){
   setBackup();setSpace();
-  $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+(UI.layout==='fasce'?'Fasce':'Classico');
+  $('#sAspetto').textContent=(GLOW_NAMES[UI.glowStyle]||'Grafica')+' · '+CUSTOM_OPTIONS.layout.find(([k])=>k===UI.layout)[1];
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
