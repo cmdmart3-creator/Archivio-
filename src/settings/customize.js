@@ -120,20 +120,20 @@ $('#cPrev').addEventListener('click',e=>{
   // Toccare un riquadro dell'anteprima porta ai suoi colori.
   cSel=sec.dataset.sec;cSelSync();cSwitchTab('colors');
 });
-window.addEventListener('storage',e=>{
-  if(e.key!=='archivio.ui')return;
+function uiReload(){
   finishOrder(false);
   UI=uiLoad();
   cApply(null,false);
   if($('#custom').classList.contains('on'))cRender()
-});
+}
+window.addEventListener('storage',e=>{if(e.key==='archivio.ui')uiReload()});
 function cApply(k,save=true){
   cHomeSync();cGlowSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(filter==='loose'&&!UI.home.loose){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
-  uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 let customOpener=null;
 // Aspetto ha quattro schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){

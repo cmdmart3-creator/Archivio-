@@ -168,6 +168,7 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 .hb{display:flex;gap:8px;flex:none}
 #bArc[aria-pressed=true]{background:#fff;color:#000}
 .swr{position:relative;overflow:hidden}
+.group>.swr{content-visibility:auto;contain-intrinsic-height:var(--rowh,63px)}
 .swr.rin{animation:rin .4s cubic-bezier(.2,.8,.3,1) both}
 @keyframes rin{from{max-height:0;opacity:0}to{max-height:140px;opacity:1}}
 .trashbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px;padding:12px 12px 12px 18px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:14px;line-height:1.35;color:rgba(255,255,255,.6)}
@@ -1775,10 +1776,8 @@ $('#featuresList').onchange=e=>{
   catch{$('#featureError').hidden=false}
   featureButtons();window.dispatchEvent(new Event('featureschange'));render()
 };
-window.addEventListener('storage',e=>{
-  if(e.key!==featuresKey)return;
-  features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()
-});
+function featuresReload(){features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()}
+window.addEventListener('storage',e=>{if(e.key===featuresKey)featuresReload()});
 featureButtons();
 
 document.addEventListener('touchstart',()=>{},{passive:true});
@@ -2104,7 +2103,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=138;
+const VERSION=139;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2381,6 +2380,15 @@ function goView(f){
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
 function render(){render0();afterRender()}
+// Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
+// Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
+let rowText=0;
+function rowSize(){
+  if(rowText===UI.text)return;
+  const s=$('#list .group>.swr'),r=s?.querySelector('.row');if(!r)return;
+  s.style.contentVisibility='visible';const h=r.getBoundingClientRect().height;s.style.contentVisibility='';
+  if(h){rowText=UI.text;document.documentElement.style.setProperty('--rowh',h+'px')}
+}
 function afterRender(){
   const l=$('#list'),key=[CAL,TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join(),CAL&&CALM?+CALM:0].join('|'),day=CAL?CALD:0;
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
@@ -2394,7 +2402,7 @@ function afterRender(){
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
-  watchDash();
+  watchDash();rowSize();
 }
 function render0(){
   {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}
@@ -4722,6 +4730,52 @@ async function bkMakeWriter(name){
     zip.file(path,value,{date,binary:typeof value!=='string'})
   },finish:()=>zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true,mimeType:'application/zip'}),abort:async()=>{}}
 }
+/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti, avviso dei promemoria e lettura del testo.
+   Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
+const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
+const PREFS={
+  ui:['archivio.ui',prefObj,true],
+  features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
+  sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
+  remOut:['archivio.remOut',v=>['none','rem','cal'].includes(v)?v:null],
+  ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
+};
+// Legge o ripulisce: solo le voci note e valide, le altre si ignorano.
+function prefsClean(raw){
+  const out={};
+  for(const k in PREFS){const v=prefObj(raw)&&Object.hasOwn(raw,k)?PREFS[k][1](raw[k]):null;if(v!==null&&v!==undefined)out[k]=v}
+  return out
+}
+function prefsNow(){
+  const raw={};
+  for(const k in PREFS){const [key,,json]=PREFS[k],s=LS.get(key);if(s)try{raw[k]=json?JSON.parse(s):s}catch(e){}}
+  return prefsClean(raw)
+}
+// Confronto indipendente dall'ordine delle chiavi.
+const prefKey=v=>JSON.stringify(v,(_,x)=>prefObj(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x);
+function prefsDiffer(next){const now=prefsNow();return Object.keys(next).some(k=>prefKey(now[k])!==prefKey(next[k]))}
+function prefsApply(next){
+  const old=[];
+  try{
+    for(const k in next){const [key,,json]=PREFS[k];old.push([key,localStorage.getItem(key)]);localStorage.setItem(key,json?JSON.stringify(next[k]):next[k])}
+  }catch(e){
+    for(const [key,v] of old)try{v===null?localStorage.removeItem(key):localStorage.setItem(key,v)}catch(_){}
+    return false
+  }
+  if(next.sort)SORT=next.sort;
+  if(next.features)featuresReload();
+  if(next.ui)uiReload();
+  if(next.ocr){$('#ocrT').checked=ocrOn();ocrStatus();if(ocrOn())setTimeout(bgPump,1500)}
+  setSummary();
+  return true
+}
+// Un dispositivo mai personalizzato riceve le impostazioni della copia; altrimenti decide l'utente.
+async function prefsRestore(raw,at){
+  const next=prefsClean(raw);
+  if(!Object.keys(next).length||!prefsDiffer(next))return '';
+  if(Object.keys(prefsNow()).length&&!await ask({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
+  return prefsApply(next)?'ok':'errore'
+}
 /* ---------- impostazioni e backup ---------- */
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
@@ -4766,7 +4820,7 @@ const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
 const BK_CACHE='archivio-backup-ready-v1',BK_KEY='archivio.backupPronto',BK_TTL=864e5;
 const bkPrefix=()=>new URL('./__backup_local__/',location.href).href;
-const bkStamp=()=>[LS.get('archivio.revision')||'',LS.get('archivio.folders')||''];
+const bkStamp=()=>[LS.get('archivio.revision')||'',(LS.get('archivio.folders')||'')+prefKey(prefsNow())];
 const bkFresh=b=>b.rev===bkRev&&(!b.stamp||b.stamp.every((v,i)=>v===bkStamp()[i]));
 const bkFile=(blob,name)=>{try{return blob instanceof File&&blob.name===name?blob:new File([blob],name,{type:'application/zip'})}catch(e){return null}};
 const bkShareSupported=b=>{
@@ -4948,7 +5002,7 @@ async function doBackup(){
       if(thumb instanceof Blob)await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
       meta.push({...it,zipPath:path})
     }
-    await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders}),d);
+    await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders,prefs:prefsNow()}),d);
     BKRUN.msg='Chiudo il file ZIP…';bkUI();const out=await writer.finish();
     const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
     const url=URL.createObjectURL(out),file=bkFile(out,name);
@@ -5030,7 +5084,7 @@ async function tgLinkDo(){if(TGRUN){tgMsg('Aspetta che finisca l\'invio in corso
     const cfg=JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)});
     try{
       localStorage.setItem('archivio.tgKey',b64e(raw));localStorage.setItem('archivio.tgSent','{}');
-      localStorage.setItem('archivio.tgV','3');localStorage.setItem('archivio.tgErrAt','');localStorage.setItem('archivio.tgFold','');
+      localStorage.setItem('archivio.tgV','3');localStorage.setItem('archivio.tgErrAt','');localStorage.setItem('archivio.tgFold','');localStorage.setItem('archivio.tgPref','');
       localStorage.setItem('archivio.tg',cfg);
     }catch(e){tgMsg('Non posso salvare il collegamento. Controlla lo spazio disponibile.');return}
     ['#tgTok','#tgP1','#tgP2'].forEach(k=>$(k).value='');$('#tgOpen').hidden=true;tgMsg('');TGERR='';tgUI();tgRun(true);
@@ -5087,7 +5141,9 @@ async function tgRun(manual,full){
   const ids=new Set(live.map(i=>i.id));
   const ch=live.filter(i=>have[i.id]!==sig(i)),del=Object.keys(sent).filter(id=>!ids.has(id));
   const fsig=h32(JSON.stringify([...FOLDERS.values()])),fchg=FOLDERS.size>0&&(full||fsig!==LS.get('archivio.tgFold'));
-  if(!ch.length&&!del.length&&!fchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
+  // Le preferenze viaggiano con ogni invio; da sole partono solo con «Invia ora», per non riempire la chat.
+  const prefs=prefsNow(),psig=h32(prefKey(prefs)),pchg=!!manual&&Object.keys(prefs).length>0&&psig!==LS.get('archivio.tgPref');
+  if(!ch.length&&!del.length&&!fchg&&!pchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
   const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
   let k=0,nf=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
@@ -5100,15 +5156,15 @@ async function tgRun(manual,full){
     const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();
     // le parti si chiudono quando la prossima cosa non ci sta più; ogni parte inviata è subito segnata, così un'interruzione riparte da lì
     const flush=async final=>{
-      if(!bytes&&!(final&&(del.length||fchg)))return;
+      if(!bytes&&!(final&&(del.length||fchg||pchg)))return;
       k++;const one=final&&k===1;
-      zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined,folders:[...FOLDERS.values()]}));
+      zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined,folders:[...FOLDERS.values()],prefs}));
       TGRUN.msg=one?'Invio il backup…':'Invio parte '+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
       await tgSend(c,enc,'Archivio '+stamp+(full?' completo':'')+(one?'':' parte '+k)+'.arcv','🔒 '+(full?'Backup completo':'Backup')+' Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')),prog);
       delivered++;doneB+=bytes;bytesNow=0;
-      same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
+      same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig);LS.set('archivio.tgPref',psig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
     };
     const room=async n=>{if(bytes&&bytes+n>TG_LIM)await flush(false)};
     for(const it of ch){
@@ -5185,7 +5241,7 @@ $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value=''
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
-  let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0,foldersChanged=false;
+  let n=0,upd=0,gone=0,miss=0,part=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0,foldersChanged=false,prefs=null;
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
   const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
@@ -5310,6 +5366,7 @@ async function importFiles(e){
           else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push('Cartelle')}
         }
       }
+      if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
       for(const id of (Array.isArray(j.deleted)?j.deleted:[]))deletions.set(id,Math.max(at,deletions.get(id)||0));
       part++;
@@ -5340,7 +5397,9 @@ async function importFiles(e){
     });
     miss=missing.size;
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
-    const s=[foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
+    $('#tm').textContent='Contenuti importati';
+    const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
+    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
@@ -5745,20 +5804,20 @@ $('#cPrev').addEventListener('click',e=>{
   // Toccare un riquadro dell'anteprima porta ai suoi colori.
   cSel=sec.dataset.sec;cSelSync();cSwitchTab('colors');
 });
-window.addEventListener('storage',e=>{
-  if(e.key!=='archivio.ui')return;
+function uiReload(){
   finishOrder(false);
   UI=uiLoad();
   cApply(null,false);
   if($('#custom').classList.contains('on'))cRender()
-});
+}
+window.addEventListener('storage',e=>{if(e.key==='archivio.ui')uiReload()});
 function cApply(k,save=true){
   cHomeSync();cGlowSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(filter==='loose'&&!UI.home.loose){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
-  uiApply(UI);sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
+  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=cPrev();render()}}   // il resto sono solo variabili CSS
 let customOpener=null;
 // Aspetto ha quattro schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){

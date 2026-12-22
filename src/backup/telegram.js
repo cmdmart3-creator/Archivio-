@@ -66,7 +66,7 @@ async function tgLinkDo(){if(TGRUN){tgMsg('Aspetta che finisca l\'invio in corso
     const cfg=JSON.stringify({token:tok,chat:m.chat.id,bot:me.result.username,salt:b64e(salt)});
     try{
       localStorage.setItem('archivio.tgKey',b64e(raw));localStorage.setItem('archivio.tgSent','{}');
-      localStorage.setItem('archivio.tgV','3');localStorage.setItem('archivio.tgErrAt','');localStorage.setItem('archivio.tgFold','');
+      localStorage.setItem('archivio.tgV','3');localStorage.setItem('archivio.tgErrAt','');localStorage.setItem('archivio.tgFold','');localStorage.setItem('archivio.tgPref','');
       localStorage.setItem('archivio.tg',cfg);
     }catch(e){tgMsg('Non posso salvare il collegamento. Controlla lo spazio disponibile.');return}
     ['#tgTok','#tgP1','#tgP2'].forEach(k=>$(k).value='');$('#tgOpen').hidden=true;tgMsg('');TGERR='';tgUI();tgRun(true);
@@ -123,7 +123,9 @@ async function tgRun(manual,full){
   const ids=new Set(live.map(i=>i.id));
   const ch=live.filter(i=>have[i.id]!==sig(i)),del=Object.keys(sent).filter(id=>!ids.has(id));
   const fsig=h32(JSON.stringify([...FOLDERS.values()])),fchg=FOLDERS.size>0&&(full||fsig!==LS.get('archivio.tgFold'));
-  if(!ch.length&&!del.length&&!fchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
+  // Le preferenze viaggiano con ogni invio; da sole partono solo con «Invia ora», per non riempire la chat.
+  const prefs=prefsNow(),psig=h32(prefKey(prefs)),pchg=!!manual&&Object.keys(prefs).length>0&&psig!==LS.get('archivio.tgPref');
+  if(!ch.length&&!del.length&&!fchg&&!pchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
   const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
   let k=0,nf=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
@@ -136,15 +138,15 @@ async function tgRun(manual,full){
     const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();
     // le parti si chiudono quando la prossima cosa non ci sta più; ogni parte inviata è subito segnata, così un'interruzione riparte da lì
     const flush=async final=>{
-      if(!bytes&&!(final&&(del.length||fchg)))return;
+      if(!bytes&&!(final&&(del.length||fchg||pchg)))return;
       k++;const one=final&&k===1;
-      zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined,folders:[...FOLDERS.values()]}));
+      zip.file('_archivio/archivio.json',JSON.stringify({v:3,delta:true,at:Date.now(),part:k,final,items:meta,deleted:final?del:[],all:final?[...ids]:undefined,folders:[...FOLDERS.values()],prefs}));
       TGRUN.msg=one?'Invio il backup…':'Invio parte '+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
       await tgSend(c,enc,'Archivio '+stamp+(full?' completo':'')+(one?'':' parte '+k)+'.arcv','🔒 '+(full?'Backup completo':'Backup')+' Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')),prog);
       delivered++;doneB+=bytes;bytesNow=0;
-      same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
+      same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig);LS.set('archivio.tgPref',psig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
     };
     const room=async n=>{if(bytes&&bytes+n>TG_LIM)await flush(false)};
     for(const it of ch){

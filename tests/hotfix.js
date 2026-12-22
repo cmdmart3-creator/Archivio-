@@ -41,6 +41,7 @@ async function backup(){
       setTimeout:(fn,delay)=>{if(delay===500)fn();return ++timer},clearTimeout(){},render(){},lastLabel(){}};
     ctx.window=ctx;vm.createContext(ctx);
     vm.runInContext(fs.readFileSync('src/backup/zipstream.js','utf8'),ctx);
+    vm.runInContext(fs.readFileSync('src/backup/prefs.js','utf8'),ctx);
     vm.runInContext(fs.readFileSync('src/backup/export.js','utf8'),ctx);
     return {ctx,nav,run:s=>vm.runInContext(s,ctx)}
   }
@@ -83,7 +84,7 @@ async function backup(){
   storage.clear();
   ctx.bkWorkerReady=async()=>true;
   const bytes=new Blob(['PK\x03\x04payload'],{type:'application/zip'});
-  const data={rev:0,stamp:['',''],at:Date.now(),bad:[],name:'archivio-backup-2026-12-19.zip',desc:'ZIP di prova',url:'blob:real',file:new File([bytes],'archivio-backup-2026-12-19.zip',{type:bytes.type})};
+  const data={rev:0,stamp:['','{}'],at:Date.now(),bad:[],name:'archivio-backup-2026-12-19.zip',desc:'ZIP di prova',url:'blob:real',file:new File([bytes],'archivio-backup-2026-12-19.zip',{type:bytes.type})};
   await ctx.bkStage(data,bytes);
   assert(data.localURL.startsWith('https://test.example/Archivio-/__backup_local__/'));
   assert.equal((await cache.match(data.localURL)).headers.get('Content-Disposition'),'attachment; filename="'+data.name+'"');
@@ -130,7 +131,7 @@ async function backup(){
   assert(writer.token);
   await writer.add('Nota.txt','nota su disco');
   const native=await writer.finish();assert(native instanceof File);
-  const staged={rev:0,stamp:['',''],at:Date.now(),bad:[],name:native.name,desc:'Disco',diskToken:writer.token,file:native,url:'blob:disk'};
+  const staged={rev:0,stamp:['','{}'],at:Date.now(),bad:[],name:native.name,desc:'Disco',diskToken:writer.token,file:native,url:'blob:disk'};
   await ctx.bkStage(staged,native);assert.equal(await cache.match(staged.localURL),undefined);
   assert(staged.localURL.endsWith('/'+native.name));
   const diskRecovered=make();diskRecovered.nav.storage=storageAPI;diskRecovered.ctx.bkWorkerReady=async()=>true;

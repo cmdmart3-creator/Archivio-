@@ -42,6 +42,123 @@ def check_broken_emoji(browser):
         page.close()
 
 
+def check_preferences(browser):
+    # Aspetto e preferenze viaggiano con la copia; Telegram e la sua password no.
+    def fresh(prefs):
+        context = browser.new_context()
+        page = context.new_page()
+        page.route('**/*', serve)
+        page.goto(URL)
+        ready(page)
+        page.evaluate("p=>{for(const k in p)localStorage.setItem(k,p[k])}", prefs)
+        page.reload()
+        ready(page)
+        return page
+
+    def stored(page, key):
+        return page.evaluate('k=>localStorage.getItem(k)', key)
+
+    chosen = {
+        'archivio.ui': json.dumps(dict(glowStyle='edge', num='dot', text=1.1, c=dict(all='yellow'), home=dict(quick=True))),
+        'archivio.features': json.dumps(dict(notes=True)),
+        'archivio.sort': json.dumps(dict(note=['name', True])),
+        'archivio.remOut': 'cal',
+        'archivio.ocr': '0',
+        'archivio.tgKey': 'SEGRETO',
+    }
+    page = fresh(chosen)
+    load(page, packed([dict(id='n', kind='note', body='Prova', addedAt=1, modAt=1)]))
+
+    def export():
+        click(page, '#bSet')
+        click(page, '#bExport')
+        page.wait_for_selector('#bExport.ready', state='attached')
+        with page.expect_download() as downloaded:
+            click(page, '#bExport')
+        return downloaded.value.path().read_bytes()
+
+    payload = export()
+    with zipfile.ZipFile(io.BytesIO(payload)) as z:
+        index = z.read('_archivio/archivio.json').decode()
+    assert 'SEGRETO' not in index
+    prefs = json.loads(index)['prefs']
+    assert set(prefs) == {'ui', 'features', 'sort', 'remOut', 'ocr'}
+    # Una preferenza cambiata dopo la preparazione rende vecchio lo ZIP pronto.
+    page.evaluate("localStorage.setItem('archivio.ocr','1')")
+    click(page, '#bExport')
+    page.wait_for_function("document.querySelector('#bExport.ready')&&!document.querySelector('#bxS').textContent.includes('modificato')")
+    with page.expect_download() as downloaded:
+        click(page, '#bExport')
+    with zipfile.ZipFile(downloaded.value.path()) as z:
+        assert json.loads(z.read('_archivio/archivio.json'))['prefs']['ocr'] == '1'
+
+    # Telegram simulato: le preferenze viaggiano cifrate con ogni invio; da sole partono solo con «Invia ora».
+    page.evaluate("""()=>{
+      localStorage.setItem('archivio.tg',JSON.stringify({chat:0,token:'dummy',bot:'simulato',salt:btoa('0'.repeat(16))}));
+      localStorage.setItem('archivio.tgKey',btoa('0'.repeat(32)));localStorage.setItem('archivio.tgXhr','0');
+      window.sent=[];const original=window.fetch;
+      window.fetch=async(url,options)=>{
+        if(!String(url).endsWith('/sendDocument'))return original(url,options);
+        sent.push(options.body.get('document'));return new Response('{"ok":true}')
+      }
+    }""")
+    idle = "!document.querySelector('#tgNow').disabled"
+    for count, change in [(1, None), (1, None), (2, "localStorage.setItem('archivio.ocr','0')")]:
+        if change:
+            page.evaluate(change)
+            page.evaluate("dispatchEvent(new Event('online'))")
+            page.wait_for_timeout(600)
+            assert page.evaluate('sent.length') == count - 1
+        click(page, '#tgNow')
+        page.wait_for_function('n=>sent.length===n&&' + idle, arg=count)
+    encrypted = bytes(page.evaluate('async()=>Array.from(new Uint8Array(await sent[1].arrayBuffer()))'))
+    page.context.close()
+
+    page = fresh({'archivio.tg': json.dumps(dict(salt='MDAwMDAwMDAwMDAwMDAwMA==')),
+                  'archivio.tgKey': 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA='})
+    load(page, dict(name='test.arcv', mimeType='application/octet-stream', buffer=encrypted))
+    page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
+    assert page.evaluate("document.documentElement.dataset.glowStyle") == 'edge' and stored(page, 'archivio.ocr') == '0'
+    page.context.close()
+
+    backup = dict(name='copia.zip', mimeType='application/zip', buffer=payload)
+    # Dispositivo nuovo: si applicano subito, senza domande, anche a schermo.
+    page = fresh({})
+    load(page, backup)
+    page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
+    assert page.evaluate("document.documentElement.dataset.glowStyle") == 'edge'
+    ui = json.loads(stored(page, 'archivio.ui'))
+    assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['quick'] is True
+    assert json.loads(stored(page, 'archivio.sort')) == dict(note=['name', True])
+    assert (stored(page, 'archivio.remOut'), stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('cal', '0', None)
+    assert page.evaluate("enabled('notes')") is True
+    # La stessa copia non chiede e non cambia nulla.
+    load(page, backup)
+    page.wait_for_selector('#toast:has-text("Niente di nuovo")')
+    page.context.close()
+
+    # Dispositivo già personalizzato: decide l'utente.
+    mine = json.dumps(dict(glowStyle='free'))
+    for answer, style in [('#dlgNo', 'free'), ('#dlgOk', 'edge')]:
+        page = fresh({'archivio.ui': mine})
+        page.set_input_files('#zin', backup)
+        page.wait_for_selector('#dlg:not([hidden]) :text("Ripristinare le impostazioni?")')
+        assert len(items(page)) == 1
+        click(page, answer)
+        page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
+        assert page.evaluate("document.documentElement.dataset.glowStyle") == style
+        assert answer == '#dlgOk' or stored(page, 'archivio.ui') == mine
+        page.context.close()
+
+    # Valori non validi o sconosciuti si ignorano.
+    page = fresh({})
+    load(page, packed([dict(id='n', kind='note', body='Prova', addedAt=1, modAt=1)],
+                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(note=['<b>'], altro=1), remOut='x', ocr=1, tg='x')))
+    page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
+    assert [stored(page, 'archivio.' + k) for k in ('ui', 'remOut', 'ocr', 'tg')] == [None] * 4
+    page.context.close()
+
+
 def packed(records, **extra):
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, 'w') as z:
@@ -118,5 +235,6 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         check_roundtrip(browser)
         check_broken_emoji(browser)
+        check_preferences(browser)
         browser.close()
         print('check_backup_roundtrip OK')

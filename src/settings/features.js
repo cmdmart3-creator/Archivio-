@@ -33,8 +33,6 @@ $('#featuresList').onchange=e=>{
   catch{$('#featureError').hidden=false}
   featureButtons();window.dispatchEvent(new Event('featureschange'));render()
 };
-window.addEventListener('storage',e=>{
-  if(e.key!==featuresKey)return;
-  features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()
-});
+function featuresReload(){features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()}
+window.addEventListener('storage',e=>{if(e.key===featuresKey)featuresReload()});
 featureButtons();

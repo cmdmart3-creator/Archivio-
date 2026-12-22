@@ -25,6 +25,15 @@ function goView(f){
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
 function render(){render0();afterRender()}
+// Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
+// Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
+let rowText=0;
+function rowSize(){
+  if(rowText===UI.text)return;
+  const s=$('#list .group>.swr'),r=s?.querySelector('.row');if(!r)return;
+  s.style.contentVisibility='visible';const h=r.getBoundingClientRect().height;s.style.contentVisibility='';
+  if(h){rowText=UI.text;document.documentElement.style.setProperty('--rowh',h+'px')}
+}
 function afterRender(){
   const l=$('#list'),key=[CAL,TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join(),CAL&&CALM?+CALM:0].join('|'),day=CAL?CALD:0;
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
@@ -38,7 +47,7 @@ function afterRender(){
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
-  watchDash();
+  watchDash();rowSize();
 }
 function render0(){
   {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}

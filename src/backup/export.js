@@ -42,7 +42,7 @@ const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
 const BK_CACHE='archivio-backup-ready-v1',BK_KEY='archivio.backupPronto',BK_TTL=864e5;
 const bkPrefix=()=>new URL('./__backup_local__/',location.href).href;
-const bkStamp=()=>[LS.get('archivio.revision')||'',LS.get('archivio.folders')||''];
+const bkStamp=()=>[LS.get('archivio.revision')||'',(LS.get('archivio.folders')||'')+prefKey(prefsNow())];
 const bkFresh=b=>b.rev===bkRev&&(!b.stamp||b.stamp.every((v,i)=>v===bkStamp()[i]));
 const bkFile=(blob,name)=>{try{return blob instanceof File&&blob.name===name?blob:new File([blob],name,{type:'application/zip'})}catch(e){return null}};
 const bkShareSupported=b=>{
@@ -224,7 +224,7 @@ async function doBackup(){
       if(thumb instanceof Blob)await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
       meta.push({...it,zipPath:path})
     }
-    await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders}),d);
+    await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders,prefs:prefsNow()}),d);
     BKRUN.msg='Chiudo il file ZIP…';bkUI();const out=await writer.finish();
     const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
     const url=URL.createObjectURL(out),file=bkFile(out,name);

@@ -1,7 +1,10 @@
 """Continuità dei movimenti: foto dalla miniatura, sezioni, ricerca, selezione e pagine delle Impostazioni."""
 import base64
+import io
+import json
 import os
-from regression import URL, click, ready, serve, sync_playwright
+import zipfile
+from regression import URL, click, load, ready, serve, sync_playwright
 
 PHOTO = """n=>{const c=document.createElement('canvas');c.width=300;c.height=200;const x=c.getContext('2d');
   x.fillStyle=`hsl(${n*50} 70% 50%)`;x.fillRect(0,0,300,200);return c.toDataURL('image/jpeg').split(',')[1]}"""
@@ -153,6 +156,35 @@ def check_gestures(page):
     click(page, '#setDone')
 
 
+def check_long_list(browser):
+    # Le righe fuori schermo non si disegnano, ma occupano l'altezza vera: nessun salto, anche cambiando il testo.
+    page = browser.new_page(viewport={'width': 375, 'height': 667})
+    page.route('**/*', serve)
+    page.goto(URL)
+    ready(page)
+    records = [dict(id=f'n{i}', kind='note', body=f'Nota {i}', addedAt=1.7e12, modAt=1) for i in range(300)]
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, 'w') as z:
+        z.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=10, items=records)))
+    load(page, dict(name='note.zip', mimeType='application/zip', buffer=stream.getvalue()))
+    click(page, '.d-note')
+    page.wait_for_function("document.querySelectorAll('#list .group>.swr').length===300")
+    heights = """async()=>{
+      const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await two();
+      const rows=[...document.querySelectorAll('#list .group>.swr')],off=rows.at(-1),h=()=>off.getBoundingClientRect().height;
+      const lazy=getComputedStyle(off).contentVisibility,before=h();
+      off.style.contentVisibility='visible';const real=h();off.style.contentVisibility='';return [lazy,before,real]
+    }"""
+    lazy, before, small = page.evaluate(heights)
+    assert lazy == 'auto' and abs(before - small) < .1, (lazy, before, small)
+    click(page, '#bSet')
+    click(page, '#bInfoSet')
+    click(page, '#pInfo .seg[data-k="text"] [data-v="1.2"]')
+    _, before, large = page.evaluate(heights)
+    assert large > small and abs(before - large) < .1, (small, before, large)
+    page.close()
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -168,6 +200,7 @@ if __name__ == '__main__':
         page.keyboard.press('Escape')
         page.wait_for_selector('#search', state='hidden')
         check_gestures(page)
+        check_long_list(browser)
         assert not errors, errors
         print('check_flow OK')
         browser.close()

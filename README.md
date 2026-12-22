@@ -14,7 +14,9 @@ In **Impostazioni → Backup** prepara e poi salva un file ZIP **non cifrato**. 
 
 Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla chat confermata. Conserva la password separatamente. Per ripristinare, seleziona tutte le parti dell’ultima copia completa e le successive copie incrementali. I frammenti incompleti dei file grandi vengono conservati per 24 ore. Verifica che i file si aprano su un archivio di prova prima di rimuovere vecchie copie.
 
-Dalla versione 138 l’importazione legge a blocchi gli ZIP creati dall’app: anche le copie oltre 2 GB si possono ripristinare. Prima di scrivere controlla l’integrità di ogni file, quindi una copia grande richiede più tempo. ZIP e copie Telegram contengono elementi e cartelle, non le preferenze di Aspetto e Home.
+Dalla versione 138 l’importazione legge a blocchi gli ZIP creati dall’app: anche le copie oltre 2 GB si possono ripristinare. Prima di scrivere controlla l’integrità di ogni file, quindi una copia grande richiede più tempo.
+
+Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto, Home, funzioni facoltative, ordinamenti, avviso dei promemoria e rilevamento del testo. Su un dispositivo mai personalizzato si applicano da sole; altrimenti, se sono diverse, l’app chiede prima di sostituirle. Restano fuori il collegamento Telegram, la sua password e la Cassaforte. Un cambio di sole preferenze non fa partire l’invio automatico su Telegram: viaggia con il successivo, oppure con **Invia ora**.
 
 ## Sviluppo
 

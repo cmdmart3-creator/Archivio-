@@ -8,7 +8,7 @@ const context={document:doc,window:null,matchMedia:()=>({matches:false}),localSt
   $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#row-edgeWidth':edgeRow,'#cGlowIntensity':intensityRow,'#row-glowMotion':motionRow,'#cMinimalNote':noteRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
   fList:()=>[{id:'test',name:'Casa'}],
-  addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},
+  addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},rowSize(){},
   featureButtons(){},uiSave(){},render(){},filter:'all',toast(msg,undo){context.lastToast=[msg,undo]}};
 context.window=context;vm.createContext(context);
 vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),context);
