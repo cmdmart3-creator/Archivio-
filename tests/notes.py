@@ -114,7 +114,8 @@ def check_preservation(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),
-                                     args=['--use-fake-device-for-media-stream'])
+                                     args=['--use-fake-device-for-media-stream',
+                                           '--use-fake-ui-for-media-stream'])
         context = browser.new_context(viewport={'width': 375, 'height': 720},
                                       has_touch=True, permissions=['microphone'])
         context.route('**/*', serve)
