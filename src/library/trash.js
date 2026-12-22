@@ -82,11 +82,44 @@ async function destroyItems(ids,all){
     if(it.note&&targets.has(it.note)&&it.trashedAt===expected.get(it.note).trashedAt)targets.add(it.id)
   }
   ids=[...targets];
-  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:shown===1?'elemento · non si potrà più recuperare':'elementi · non si potranno più recuperare',ok:all?'Svuota':'Elimina'}))return false;
-  const anim=TRASH?poofOut(ids,all):Promise.resolve();
+  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:all?(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare':shown===1?'elemento · non si potrà più recuperare':'elementi · non si potranno più recuperare',ok:all?'Svuota':'Elimina'}))return false;
+  if(all)return emptyTrash(ids,expected);
+  const anim=TRASH?poofOut(ids):Promise.resolve();
   try{await Promise.all([purge(ids,expected),anim])}catch(e){render();toast('Non riesco a eliminare: riprova');return false}
-  render();if(all){const em=$('#list .empty');if(em)em.classList.add('appear')}toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
+  render();toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
 }
+// Svuota: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
+// Se l'app va in secondo piano si cancellano in quel momento: iOS potrebbe chiuderla prima della scadenza.
+const UNDO_MS=5000;
+let voidRun=null;
+async function emptyTrash(ids,expected){
+  await voidRun?.commit();
+  ids=ids.filter(id=>items.has(id));if(!ids.length)return false;
+  await (TRASH?poofOut(ids,true):null);
+  ids.forEach(id=>VOID.add(id));
+  let timer;
+  const undo=()=>{
+    if(voidRun!==run)return;
+    clearTimeout(timer);voidRun=null;ids.forEach(id=>VOID.delete(id));
+    if(TRASH)showBack(ids.map(id=>items.get(id)).filter(i=>i&&inTrash(i)));else render()
+  };
+  const run={commit:async()=>{
+    if(voidRun!==run)return;
+    clearTimeout(timer);voidRun=null;
+    // Annulla non vale più: via l'avviso, se è ancora il suo.
+    if($('#tu').onclick===button)hideToast();
+    let failed=false;
+    try{await purge(ids,expected)}catch(e){failed=true}
+    ids.forEach(id=>VOID.delete(id));
+    if(failed){render();toast('Non riesco a svuotare il cestino: riprova')}
+  }};
+  voidRun=run;render();$('#list .empty')?.classList.add('appear');
+  toast('Cestino svuotato',undo,UNDO_MS,'Annulla',false,true);
+  const button=$('#tu').onclick;
+  timer=setTimeout(run.commit,UNDO_MS);
+  return true
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)voidRun?.commit()});
 function poofOut(ids,all){
   const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>{
     // Solo ciò che si vede: animare centinaia di elementi fuori schermo rallenterebbe quelli in vista.

@@ -26,6 +26,11 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Cestino e testata dalla v164
+
+- **Svuota** nel cestino mostra per 5 secondi **Annulla**, che rimette tutto com’era. L’avviso resta anche se tocchi altrove o scorri; la cancellazione vera avviene allo scadere, oppure subito se metti l’app in secondo piano. **Elimina per sempre** su singoli elementi resta immediato.
+- La sfocatura in alto finisce con la testata e non copre più la prima riga del contenuto.
+
 ## Calendario e promemoria, tolti dalla v163
 
 Calendario, promemoria, ricorrenze, date di scadenza suggerite, sezioni Promemoria e In scadenza della Home, filtro Promemoria e regola «Solo con promemoria attivi» delle cartelle Smart non ci sono più. Le note nate come promemoria restano note normali. Le date già salvate non vengono cancellate: restano nei dati e nei backup, ma l’app non le mostra e non le usa. Una cartella Smart che aveva solo quella regola conserva i collegamenti manuali.

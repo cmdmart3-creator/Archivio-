@@ -6,17 +6,18 @@ document.querySelectorAll('.cb,.pill').forEach(lgBind);
 let tT;
 // avvisi: 2 s (4 s con un'azione); spariscono se tocchi altrove o scorri; si spingono giù col dito; tenendoli premuti restano.
 // Quelli di avanzamento (ms=0) restano finché serve ma lasciano passare i tocchi.
-let tShown=0,tSticky=false;
+// Con «keep» restano per tutta la durata anche se tocchi altrove o scorri.
+let tShown=0,tSticky=false,tKeep=false;
 function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform=''}
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
-function toast(msg,undo,ms,label,whole){
+function toast(msg,undo,ms,label,whole,keep){
   const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
   u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=!!(undo&&whole);
-  tSticky=ms===0;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
+  tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
   if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
-document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
-window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&Date.now()-tShown>450)hideToast()},{passive:true});
+document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||tKeep||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
+window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&!tKeep&&Date.now()-tShown>450)hideToast()},{passive:true});
 {const t=document.getElementById('toast');let y0=null,dy=0;
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});

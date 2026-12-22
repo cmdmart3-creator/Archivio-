@@ -58,8 +58,8 @@ html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%
 html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
 @keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
-/* sfocatura progressiva dietro intestazione e barra in basso */
-body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+/* sfocatura progressiva dietro intestazione e barra in basso. Quella in alto finisce con la testata: non deve velare ciò che sta appena sotto. */
+body.t2 .top::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 .fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,var(--veil) 0%,var(--veil) 45%,transparent 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
 body.t2 .ttl2{display:block;margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em}
 body.t2 .cb,body.t2 .pill{transform:none;transition:transform .15s ease,background-color .15s}
@@ -851,7 +851,6 @@ html:root .dash>.d-cat .num{flex:none;width:max-content}
 html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
-html:root body.t2:not(.insec) .top::before{bottom:0}
 /* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
 html:root body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html:root #list>.dash:has(+.drawer)>*{pointer-events:auto}
@@ -1693,7 +1692,9 @@ const archiveOtherBytes=(total,usage)=>usage!==null&&usage>=total?usage-total:nu
 const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
 const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
-const inTrash=i=>!!i.trashedAt&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
+// Elementi di un cestino appena svuotato: nascosti finché si può annullare (trash.js).
+const VOID=new Set();
+const inTrash=i=>!!i.trashedAt&&!VOID.has(i.id)&&!(i.note&&items.get(i.note)?.trashedAt===i.trashedAt);
 let ATTC=new Map();
 let ARCH=false,TRASH=false;
 const pad2=n=>n<10?'0'+n:String(n);
@@ -1963,10 +1964,10 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=163;
+const VERSION=164;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
-  IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
+  IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||VOID.size>0||
   !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
 function maybeReload(){if(pendingReload&&!busy())location.reload()}
 setInterval(maybeReload,3000);
@@ -2056,7 +2057,7 @@ function dash(preview=false){
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'"">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
-function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
+function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
 let VIEWKEY='',DASHN={};
 const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
@@ -2607,17 +2608,18 @@ document.querySelectorAll('.cb,.pill').forEach(lgBind);
 let tT;
 // avvisi: 2 s (4 s con un'azione); spariscono se tocchi altrove o scorri; si spingono giù col dito; tenendoli premuti restano.
 // Quelli di avanzamento (ms=0) restano finché serve ma lasciano passare i tocchi.
-let tShown=0,tSticky=false;
+// Con «keep» restano per tutta la durata anche se tocchi altrove o scorri.
+let tShown=0,tSticky=false,tKeep=false;
 function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform=''}
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
-function toast(msg,undo,ms,label,whole){
+function toast(msg,undo,ms,label,whole,keep){
   const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
   u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=!!(undo&&whole);
-  tSticky=ms===0;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
+  tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
   if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
-document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
-window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&Date.now()-tShown>450)hideToast()},{passive:true});
+document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||tKeep||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
+window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&!tKeep&&Date.now()-tShown>450)hideToast()},{passive:true});
 {const t=document.getElementById('toast');let y0=null,dy=0;
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});
@@ -4496,11 +4498,44 @@ async function destroyItems(ids,all){
     if(it.note&&targets.has(it.note)&&it.trashedAt===expected.get(it.note).trashedAt)targets.add(it.id)
   }
   ids=[...targets];
-  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:shown===1?'elemento · non si potrà più recuperare':'elementi · non si potranno più recuperare',ok:all?'Svuota':'Elimina'}))return false;
-  const anim=TRASH?poofOut(ids,all):Promise.resolve();
+  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:all?(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare':shown===1?'elemento · non si potrà più recuperare':'elementi · non si potranno più recuperare',ok:all?'Svuota':'Elimina'}))return false;
+  if(all)return emptyTrash(ids,expected);
+  const anim=TRASH?poofOut(ids):Promise.resolve();
   try{await Promise.all([purge(ids,expected),anim])}catch(e){render();toast('Non riesco a eliminare: riprova');return false}
-  render();if(all){const em=$('#list .empty');if(em)em.classList.add('appear')}toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
+  render();toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
 }
+// Svuota: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
+// Se l'app va in secondo piano si cancellano in quel momento: iOS potrebbe chiuderla prima della scadenza.
+const UNDO_MS=5000;
+let voidRun=null;
+async function emptyTrash(ids,expected){
+  await voidRun?.commit();
+  ids=ids.filter(id=>items.has(id));if(!ids.length)return false;
+  await (TRASH?poofOut(ids,true):null);
+  ids.forEach(id=>VOID.add(id));
+  let timer;
+  const undo=()=>{
+    if(voidRun!==run)return;
+    clearTimeout(timer);voidRun=null;ids.forEach(id=>VOID.delete(id));
+    if(TRASH)showBack(ids.map(id=>items.get(id)).filter(i=>i&&inTrash(i)));else render()
+  };
+  const run={commit:async()=>{
+    if(voidRun!==run)return;
+    clearTimeout(timer);voidRun=null;
+    // Annulla non vale più: via l'avviso, se è ancora il suo.
+    if($('#tu').onclick===button)hideToast();
+    let failed=false;
+    try{await purge(ids,expected)}catch(e){failed=true}
+    ids.forEach(id=>VOID.delete(id));
+    if(failed){render();toast('Non riesco a svuotare il cestino: riprova')}
+  }};
+  voidRun=run;render();$('#list .empty')?.classList.add('appear');
+  toast('Cestino svuotato',undo,UNDO_MS,'Annulla',false,true);
+  const button=$('#tu').onclick;
+  timer=setTimeout(run.commit,UNDO_MS);
+  return true
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)voidRun?.commit()});
 function poofOut(ids,all){
   const set=new Set(ids),els=[...document.querySelectorAll('#list .tile[data-id],#list [data-sw]')].filter(e=>{
     // Solo ciò che si vede: animare centinaia di elementi fuori schermo rallenterebbe quelli in vista.
@@ -5434,7 +5469,7 @@ async function prefsRestore(raw,at){
   return prefsApply(next)?'ok':'errore'
 }
 /* ---------- impostazioni e backup ---------- */
-function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
+function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 // Il cestino si apre dalle Impostazioni o dagli Archiviati: Indietro riporta da dove si era partiti.
 let TRASHFROM='';
 function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
