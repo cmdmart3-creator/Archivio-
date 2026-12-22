@@ -1,7 +1,7 @@
 /* Scrittore ZIP progressivo: interoperabilità, CRC32 e limite del buffer. */
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict'),os=require('node:os'),path=require('node:path');
 const JSZip=require('../vendor/jszip.min.js');
-const ctx={Blob,File,TextEncoder,Uint8Array,Uint32Array,DataView,Date,crypto:globalThis.crypto,navigator:{}};
+const ctx={Blob,File,TextEncoder,TextDecoder,Uint8Array,Uint32Array,DataView,Date,crypto:globalThis.crypto,navigator:{}};
 vm.createContext(ctx);vm.runInContext(fs.readFileSync('src/backup/zipstream.js','utf8'),ctx);
 const Writer=vm.runInContext('BackupZipStream',ctx);
 async function test(){
@@ -20,6 +20,21 @@ async function test(){
   assert.equal((await restored.file('File/vuoto.txt').async('uint8array')).length,0);
   assert.equal(JSON.parse(await restored.file('_archivio/archivio.json').async('string')).v,2);
   console.log('check_streamed_zip_crc OK');
+  // Lettura a blocchi: stessi contenuti di JSZip, CRC verificato, rinuncia sugli altri formati.
+  const open=vm.runInContext('bkZipOpen',ctx),zip=await open(new Blob([bytes]));
+  assert.deepEqual(Buffer.from(await zip.file('Cartelle/Caffè/Foto.jpg').async('uint8array')),Buffer.from(body));
+  assert.equal(await zip.file('Note/Nota.txt').async('string'),'testo è corretto');
+  assert.equal((await zip.file('File/vuoto.txt').async('arraybuffer')).byteLength,0);
+  assert.equal(zip.file(/^Note\//).length,1);assert.equal(zip.file('Note/'),null);
+  const damaged=Buffer.from(bytes);damaged[1500000]^=1;
+  await assert.rejects(open(new Blob([damaged])),/danneggiato/);
+  assert.equal(await open(new Blob([bytes.subarray(0,bytes.length-1)])),null);
+  assert.equal(await open(new Blob(['non è uno zip'])),null);
+  const other=new JSZip();other.file('a/è.txt','ciao ciao ciao');
+  const stored=await open(new Blob([await other.generateAsync({type:'uint8array',compression:'STORE',streamFiles:true})]));
+  assert.equal(await stored.file('a/è.txt').async('string'),'ciao ciao ciao');assert.equal(stored.file('a/'),null);
+  assert.equal(await open(new Blob([await other.generateAsync({type:'uint8array',compression:'DEFLATE'})])),null);
+  console.log('check_zip_reader OK');
   // Simula un backup superiore a 100 MB utilizzando un file di prova e un sink su disco.
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'archivio-zip-')),file=path.join(dir,'large.zip');
   try{

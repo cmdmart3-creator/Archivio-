@@ -7,6 +7,41 @@ import zipfile
 from regression import DB, URL, click, items, load, ready, serve, sync_playwright
 
 
+def check_broken_emoji(browser):
+    # Mezza emoji in una nota o in un nome non deve rendere illeggibile l'intera copia.
+    page = browser.new_page()
+    page.route('**/*', serve)
+    page.goto(URL)
+    ready(page)
+    load(page, packed([dict(id='n', kind='note', body='taglio \ud83d qui', addedAt=1, modAt=1),
+                       dict(id='d', kind='text', name='foto\ud83d - copia.txt', size=4,
+                            zipPath='File/f.txt', addedAt=1, modAt=1)]))
+    expected = items(page)
+    click(page, '#bSet')
+    click(page, '#bExport')
+    page.wait_for_selector('#bExport.ready', state='attached')
+    with page.expect_download() as downloaded:
+        click(page, '#bExport')
+    payload = downloaded.value.path().read_bytes()
+    page.close()
+    # Le copie create prima della correzione hanno il nome spezzato anche nell'indice.
+    old = io.BytesIO()
+    record = dict(id='d', kind='text', name='foto\ud83d.txt', size=4, zipPath='File/foto\ud83d.txt', addedAt=1, modAt=1)
+    with zipfile.ZipFile(old, 'w') as z:
+        z.writestr('File/foto\ufffd.txt', 'test')
+        z.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=10, items=[record], all=['d'])))
+    for data, count in [(payload, 2), (old.getvalue(), 1)]:
+        page = browser.new_page()
+        page.route('**/*', serve)
+        page.goto(URL)
+        ready(page)
+        load(page, dict(name='copia.zip', mimeType='application/zip', buffer=data))
+        found = items(page)
+        assert len(found) == count
+        assert count == 1 or found == expected
+        page.close()
+
+
 def packed(records, **extra):
     stream = io.BytesIO()
     with zipfile.ZipFile(stream, 'w') as z:
@@ -82,5 +117,6 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         check_roundtrip(browser)
+        check_broken_emoji(browser)
         browser.close()
         print('check_backup_roundtrip OK')

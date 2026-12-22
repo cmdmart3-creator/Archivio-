@@ -49,6 +49,43 @@ class BackupZipStream{
     await this.write(end);await this.sink.close()
   }
 }
+/* Lettura degli ZIP non compressi a blocchi: indice e voci si leggono dal file, senza caricarlo tutto in RAM.
+   Restituisce null per i formati che richiedono JSZip; lancia un errore se un CRC non corrisponde. */
+async function bkZipOpen(file){
+  const read=async(from,to)=>new Uint8Array(await file.slice(from,to).arrayBuffer());
+  const view=b=>new DataView(b.buffer),from=Math.max(0,file.size-65557),tail=await read(from,file.size),t=view(tail);
+  let end=tail.length-22;
+  while(end>=0&&!(t.getUint32(end,true)===0x06054b50&&end+22+t.getUint16(end+20,true)===tail.length))end--;
+  if(end<0)return null;
+  const count=t.getUint16(end+10,true),size=t.getUint32(end+12,true),start=t.getUint32(end+16,true);
+  if(t.getUint32(end+4,true)||t.getUint16(end+8,true)!==count||count===65535||start+size!==from+end)return null;
+  const dir=await read(start,start+size),d=view(dir),entries=new Map(),decoder=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true});
+  for(let n=0,p=0;n<count;n++){
+    if(p+46>size||d.getUint32(p,true)!==0x02014b50)return null;
+    const flags=d.getUint16(p+8,true),length=d.getUint32(p+24,true),next=p+46+d.getUint16(p+28,true);
+    if(flags&1||d.getUint16(p+10,true)||d.getUint32(p+20,true)!==length||length===0xffffffff||next>size)return null;
+    const raw=dir.subarray(p+46,next);let name;
+    if(!(flags&0x0800)&&raw.some(x=>x>127))return null;
+    try{name=decoder.decode(raw)}catch(e){return null}
+    if(entries.has(name))return null;
+    if(!name.endsWith('/'))entries.set(name,{name,crc:d.getUint32(p+16,true),length,offset:d.getUint32(p+42,true)});
+    p=next+d.getUint16(p+30,true)+d.getUint16(p+32,true)
+  }
+  for(const e of entries.values()){
+    const head=await read(e.offset,e.offset+30),h=view(head);
+    if(head.length<30||h.getUint32(0,true)!==0x04034b50)throw Error('danneggiato');
+    e.data=e.offset+30+h.getUint16(26,true)+h.getUint16(28,true);
+    if(e.data+e.length>start)throw Error('danneggiato');
+    let crc=0xffffffff;
+    for(let i=0;i<e.length;i+=BK_BLOCK)crc=bkCRCStep(crc,await read(e.data+i,e.data+Math.min(i+BK_BLOCK,e.length)));
+    if(((crc^0xffffffff)>>>0)!==e.crc)throw Error('danneggiato');
+    e.async=async type=>{
+      const bytes=await read(e.data,e.data+e.length);
+      return type==='string'?new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes):type==='arraybuffer'?bytes.buffer:bytes
+    }
+  }
+  return {file:q=>typeof q==='string'?entries.get(q)||null:[...entries.values()].filter(e=>q.test(e.name))}
+}
 async function bkDiskRoot(create){
   if(typeof navigator.storage?.getDirectory!=='function')return null;
   const root=await navigator.storage.getDirectory();

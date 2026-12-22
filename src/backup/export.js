@@ -190,7 +190,7 @@ $('#bExport').addEventListener('click',()=>{if(BK)saveBackup();else doBackup()})
 /* nomi dentro gli zip: cartelle leggibili, nomi veri, niente doppioni */
 // Non separare i due caratteri UTF-16 di un'emoji: indice e percorso ZIP devono coincidere.
 const zcut=(s,n)=>s.slice(0,n).replace(/[\uD800-\uDBFF]$/,'');
-const zclean=n=>{let s=String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]/g,'_').replace(/^\.+/,'').trim();const m=s.match(/\.[a-z0-9]{1,6}$/i),e=m?m[0]:'';if(s.length>120)s=zcut(s,120-e.length)+e;return s.replace(/[. ]+$/,'')};
+const zclean=n=>{let s=String(n||'').replace(/[\\/:*?"<>|#\u0000-\u001f]|\p{Cs}/gu,'_').replace(/^\.+/,'').trim();const m=s.match(/\.[a-z0-9]{1,6}$/i),e=m?m[0]:'';if(s.length>120)s=zcut(s,120-e.length)+e;return s.replace(/[. ]+$/,'')};
 const znamer=()=>{const used=new Set();return (dir,name)=>{const q=name.lastIndexOf('.'),b=q>0?name.slice(0,q):name,e=q>0?name.slice(q):'';let path=dir+'/'+name,n=2;while(used.has(path.toLowerCase()))path=dir+'/'+b+' ('+(n++)+')'+e;used.add(path.toLowerCase());return path}};
 const zdir=it=>{const par=it.note&&items.get(it.note),fo=!par&&folderOf(it);if(fo)return (it.archived?'Archiviati/':'')+'Cartelle/'+(zcut(zclean(fo.name),40)||'Cartella');return par?(par.archived?'Archiviati/':'')+'Note/'+(zcut(zclean(noteTitle(it.note)),50)||'Nota')+' - allegati':(it.archived?'Archiviati/':'')+(it.kind==='note'?'Note':isMedia(it)?'Foto e video':'File')};
 async function doBackup(){

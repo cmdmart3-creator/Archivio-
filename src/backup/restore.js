@@ -12,6 +12,10 @@ async function stageChunk(key,value){
 async function readChunk(key){
   const c=await get('blobs','__c:'+key);return c&&c.until>Date.now()?c.value:null
 }
+// Mezza emoji (surrogato isolato) diventa U+FFFD nei file dello ZIP, ma resta intatta nell'indice JSON.
+const zpart=s=>s.replace(/[\p{Cs}\uFFFD]+/gu,'\uFFFD');
+const zsame=(a,b)=>a===b||zpart(a)===zpart(b);
+const zfile=(zip,path)=>zip.file(path)||zip.file(path.replace(/\p{Cs}/gu,'\uFFFD'));
 // password per i backup cifrati
 function askPass(msg){return new Promise(res=>{
   const d=$('#pdlg'),i=$('#pIn');clearTimeout(d._t);$('#pM').textContent=msg||'Scrivi la password dei backup.';i.value='';
@@ -66,8 +70,8 @@ async function importFiles(e){
     toast('Importo…',null,0);T.classList.add('prog');tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
       const f=fs[fi];$('#tm').textContent=fs.length>1?'Importo '+(fi+1)+' di '+fs.length+'…':'Importo…';tprog(fi/fs.length);
-      let buf;try{buf=await f.arrayBuffer()}catch(err){bad.push(f.name);continue}
-      if(isEnc(buf)){
+      let buf;try{buf=await f.slice(0,34).arrayBuffer();if(isEnc(buf))buf=await f.arrayBuffer();else buf=null}catch(err){bad.push(f.name);continue}
+      if(buf){
         let out=null;const tc=tgCfg(),own=tc&&LS.get('archivio.tgKey')&&b64e(new Uint8Array(buf,5,16))===tc.salt;
         if(own){try{out=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,21,12)},await aesKey(b64d(LS.get('archivio.tgKey'))),new Uint8Array(buf,33))}catch(err){bad.push(f.name);continue}}
         while(!out){
@@ -79,7 +83,7 @@ async function importFiles(e){
       }
       let zip,j;
       try{
-        zip=await Z.loadAsync(buf,{checkCRC32:true});buf=null;
+        zip=!buf&&await bkZipOpen(f)||await Z.loadAsync(buf||await f.arrayBuffer(),{checkCRC32:true});buf=null;
         const mf=zip.file('_archivio/archivio.json')||zip.file('archivio.json');
         j=JSON.parse(await mf.async('string'));if(!Array.isArray(j.items))throw Error();
         // Controlla l'indice prima di scrivere. Una copia parziale può elencare in all anche file esclusi.
@@ -96,10 +100,10 @@ async function importFiles(e){
           ids.add(it.id);
           if(it.kind==='note'&&(typeof it.body!=='string'||it.note||it.metaOnly||it.chunks))throw Error();
           if(it.metaOnly||it.chunks||it.kind==='note'&&!it.zipPath)continue;
-          const entry=it.zipPath?zip.file(it.zipPath):zip.file('files/'+it.id);
+          const entry=it.zipPath?zfile(zip,it.zipPath):zip.file('files/'+it.id);
           if(!entry||paths.has(entry.name))throw Error();
           paths.add(entry.name);
-          if(it.kind==='note'&&await entry.async('string')!==it.body)throw Error()
+          if(it.kind==='note'&&!zsame(await entry.async('string'),it.body))throw Error()
         }
       }
       catch(err){bad.push(f.name);continue}
@@ -125,7 +129,7 @@ async function importFiles(e){
         if(nch){
           await stageChunk(it.id+':meta',{it,at,t,nch});chunks.add(it.id);continue
         }
-        const fb=!mo&&(zp?zip.file(zp):zip.file('files/'+it.id));
+        const fb=!mo&&(zp?zfile(zip,zp):zip.file('files/'+it.id));
         const blob=fb?new Blob([await fb.async('arraybuffer')],{type:it.type||''}):null;
         if(fb&&!fitsBlob(blob,it)){bad.push(it.name||f.name);continue}
         await restore(it,at,blob,t);
