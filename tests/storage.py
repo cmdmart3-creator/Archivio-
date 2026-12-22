@@ -58,7 +58,7 @@ def check_remaining(page):
     assert page.evaluate(DB, ['blobs', 'get', 'a']) is None
     assert page.evaluate(DB, ['blobs', 'get', 'b']) == 'b'
     page.locator('#list [data-id="b"]').press('Space')
-    click(page, '#sArc')
+    click(page, '#sBack')
     page.wait_for_selector('#list [data-id="b"]', state='detached')
     assert 'trashedAt' not in items(page)[0]
 

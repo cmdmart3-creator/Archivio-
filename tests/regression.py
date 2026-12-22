@@ -231,7 +231,7 @@ def check_restore_children(page):
     click(page, '#bSet')
     click(page, '#bTrash')
     page.locator('#list [data-note="m"]').press('Space')
-    click(page, '#sArc')
+    click(page, '#sBack')
     page.wait_for_selector('#list [data-note="m"]', state='detached')
     trashed = {i['id'] for i in items(page) if i.get('trashedAt')}
     assert trashed == {'s'}, trashed

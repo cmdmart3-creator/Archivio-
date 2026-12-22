@@ -11,18 +11,19 @@
 <nav class="bar" id="mainbar">
   <button class="cb" id="bNote" aria-label="Nuova nota"><i data-i="pen"></i></button>
   <button class="pill" id="bSearch" aria-label="Cerca"><i data-i="search"></i><span>Cerca</span></button>
+  <button class="pill" id="bEmpty" data-act="empty" aria-label="Svuota il cestino"><i data-i="trash"></i><span>Svuota</span></button>
   <button class="cb" id="bAdd" aria-label="Aggiungi"><i data-i="plus"></i></button>
 </nav>
 
 <nav class="bar dock" id="selbar" hidden aria-label="Selezione">
   <button class="cb" id="sCancel" aria-label="Annulla selezione"><i data-i="x"></i></button>
   <span id="sCount" role="status">1 scelto</span><button class="pill" id="sAll" aria-label="Seleziona tutto">Tutti</button>
-  <div class="grp2"><button class="cb" id="sFav" aria-label="Preferiti"><i data-i="star"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
+  <div class="grp2"><button class="cb" id="sBack" aria-label="Ripristina selezionati" hidden><i data-i="restore"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
 </nav>
 <div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
+  <button role="menuitem" id="sFav"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
   <button role="menuitem" id="sFold"><i data-i="folder"></i><span>Sposta in cartella</span></button>
   <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
-  <button role="menuitem" id="sDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
 </div>
 
 <div class="toast" id="toast" role="status"><i class="air" aria-hidden="true"></i><span id="tm"></span><button id="tu" hidden>Annulla</button></div>

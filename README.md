@@ -59,11 +59,17 @@ Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la 
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
 
+## Selezione dalla v158
+
+Con uno o più elementi selezionati la barra in basso ha **Condividi** ed **Elimina**; **Preferiti** è nel menu ⋯, con Sposta in cartella e Archivia. Nel cestino la barra ha **Ripristina**, Condividi ed Elimina per sempre, senza menu.
+
+Tenendo premuto un elemento questo si stringe, poi rimbalza quando viene selezionato e i cerchietti compaiono a cascata. Con i movimenti ridotti la selezione è immediata.
+
 ## Cestino e avviso di backup dalla v155
 
 - Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.
 - Le miniature mostrano i giorni rimasti, in rosso da 3 in giù. Foto, file e note aperti dal cestino hanno **Ripristina** ed **Elimina per sempre**; preferiti, promemoria, cartelle, nuovo nome e modifica tornano dopo il ripristino.
-- In basso c’è solo **Cerca**, che dal cestino trova soltanto gli elementi eliminati.
+- In basso ci sono **Cerca**, che dal cestino trova soltanto gli elementi eliminati, e dalla v158 **Svuota**, prima in alto.
 - La conferma di eliminazione ha un fondo pieno.
 - Negli elenchi un file senza anteprima è una paginetta con l’estensione, tinta per tipo (PDF rosso, fogli di calcolo verde, Word blu); una nota è un foglietto con le righe.
 - In una nota aperta la data è allineata a sinistra con il testo, non più centrata nello spazio rimasto.
