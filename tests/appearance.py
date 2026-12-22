@@ -252,7 +252,7 @@ def check_browser():
         number = preview.locator('.num')
         font_before = number.evaluate("el=>getComputedStyle(el).fontFamily")
         scan_before = page.locator('[data-k="numScan"]').is_checked()
-        for style, name in [('original', 'card-breathe'), ('edge', 'edge-glow')]:
+        for style, name in [('original', 'air-glow, aihue'), ('edge', 'edge-glow')]:
             pick_style(style)
             # Lo stile non cambia mai i numeri.
             assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
