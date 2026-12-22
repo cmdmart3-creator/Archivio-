@@ -1,45 +1,39 @@
-/* Schedario (dalla v149): i riquadri sono fogli sovrapposti che si schiacciano mentre la pagina scorre.
-   Senza script restano aperti e leggibili; schedario.js sposta i fogli solo con transform.
-   --th altezza della testata, --cut parte di pila da nascondere, --vis altezza visibile della pila. */
-.dcard .lico,.dash>.lip{display:none}
-html[data-home-layout="schedario"] body.t2 .dash{gap:0 8px;grid-auto-rows:86px;margin:4px 0 0;overflow:hidden;border-radius:0 0 28px 28px}
-html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:92px}
-/* fondi sempre pieni, anche nell'anteprima: i fogli si sovrappongono */
-html[data-home-layout="schedario"] body.t2 .dash>.dcard{height:172px;min-height:0;justify-content:flex-start;gap:0;border-radius:28px;padding:10px 16px;transition:background-color .2s,scale .16s var(--ease);background:#17171a!important}
-html[data-home-layout="schedario"] body.t2 .dash>.d-all{height:400px;padding:0 18px;background:#111114!important}
-html[data-home-layout="schedario"] body.t2 .dash>.dcard.r2{background:#1e1e22!important}
-html[data-home-layout="schedario"] body.t2 .dash>.dcard:active{scale:.985}
-html[data-home-layout="schedario"] .dash>.d-all .top2{height:28px;margin:12px -3px 0 0}
-html[data-home-layout="schedario"] .dash>.d-all>.dstat{margin-top:1px}
-html[data-home-layout="schedario"] .dash>.d-cat .lico{display:block;width:25px;height:25px}
+/* Schedario: un pannello di vetro fermo sotto la testata, con i tasselli dentro. Scorrendo il pannello si
+   accorcia e i contenuti gli passano sotto, sfocati; tirandolo giù si riapre. schedario.js regola altezze e posizioni.
+   --th altezza della testata, --vis altezza visibile dei tasselli. Senza script il pannello resta aperto. */
+.dcard .lico,.dash>:is(.lip,.pane){display:none}
+html[data-home-layout="schedario"] body.t2 .dash{position:relative;gap:8px;grid-auto-rows:78px;margin:4px 0 0;padding:8px}
+html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:88px}
+html[data-home-layout="schedario"] .dash>.pane{display:block;position:absolute;inset:0;border-radius:30px;background:var(--s-in)}
+html[data-home-layout="schedario"]:root body.t2 .dash>.dcard:not(.sel){box-shadow:none}
+html[data-home-layout="schedario"]:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 14px;background:var(--s-in);transition:background-color .2s,scale .16s var(--ease)}
+html[data-home-layout="schedario"]:root body.t2 .dash>.d-all{height:88px;padding:0 10px;background:none}
+html[data-home-layout="schedario"] body.t2 .dash>.dcard:active{transform:none;scale:.98}
+html[data-home-layout="schedario"]:root body.t2 .dash>.d-cat:active{background:var(--s-press)}
+html[data-home-layout="schedario"] .dash>.d-all .top2{height:28px;margin:6px 0 0}
+html[data-home-layout="schedario"] .dash>.d-all>.dstat{margin-top:2px}
+html[data-home-layout="schedario"] .dash>.d-cat .lico{display:block;width:24px;height:24px}
 /* il nome resta per VoiceOver */
 html[data-home-layout="schedario"] .dash>.d-cat .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[data-home-layout="schedario"] .dash>.d-cat>.dstat{position:relative;width:100%;margin-top:4px;transform-origin:0 0}
 html[data-home-layout="schedario"] .dash>.d-cat .num{width:max-content}
 html[data-home-layout="schedario"] .dash>.d-cat .sub{position:absolute;right:0;top:-24px;max-width:calc(100% - 33px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* la sfumatura della testata si ferma al suo bordo: sotto c'è subito la pila, piena */
+/* la sfumatura della testata si ferma al suo bordo, per non scurire il pannello */
 html[data-home-layout="schedario"] body.t2:not(.insec) .top::before{bottom:0}
-/* nella Home la pila resta sotto la testata e i contenuti le scorrono dietro */
-html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;overflow:visible;border-radius:0;background:var(--bg);clip-path:inset(calc(var(--th,64px) * -1) 0 var(--cut,-30px))}
-html[data-home-layout="schedario"] #list>.dash.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:var(--th,64px);background:var(--bg)}
-html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:0;right:0;top:0;height:30px;transform:translateY(var(--vis,264px));z-index:7;border-radius:30px 30px 0 0;background:var(--drawer);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.dash>.lip>button{position:absolute;left:50%;top:0;width:96px;height:30px;margin-left:-48px;-webkit-tap-highlight-color:transparent}
-.dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:9px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
-html[data-home-layout="schedario"]{--drawer:#242428}
+/* Nella Home il pannello resta sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
+html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>*{pointer-events:auto}
+html[data-home-layout="schedario"] body.t2 #list>.dash>.pane{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.pane{bottom:auto;height:calc(var(--vis,268px) + 24px)}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--vis,268px));z-index:7}
+.dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
+.dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
+/* fermo sotto la testata: ciò che passa dietro si spegne salendo, senza spuntare sopra il pannello */
+html[data-home-layout="schedario"] #list>.dash.stuck::before{content:"";position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--vis,268px) + 24px);background:linear-gradient(var(--bg) calc(var(--th,64px) + 60px),transparent)}
 html[data-home-layout="schedario"] #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
-.drawer{position:relative;z-index:1;background:var(--drawer);padding:30px 16px 18px;border-radius:0 0 30px 30px;min-height:calc(100vh - var(--th,64px) - var(--shut,88px) - 109px - var(--sab))}
-.dfade+*,.dfade+*>.hh:first-child{margin-top:14px}.dfade+.hsec{margin-top:0}
-/* i contenuti sfumano appena prima di passare dietro la pila */
-.dfade{display:block;position:sticky;top:358px;z-index:2;height:16px;margin:0 -16px -16px;pointer-events:none;background:linear-gradient(var(--drawer),transparent)}
+.drawer{padding-top:38px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
+.drawer>.hsec:first-child,.drawer>.hsec:first-child>.hh:first-child{margin-top:0}
 .drawer :focus-visible{scroll-margin-top:200px}
-html[data-home-layout="schedario"] body.t2 .drawer :is(.group,.allbtn,.fth,.swr){--rowbg:#303035}
-html[data-home-layout="schedario"]:root body.t2 .drawer :is(.group,.allbtn,.fth){background:var(--rowbg)}
 #list.enter>.drawer{--i:3!important}
 html[data-home-layout="schedario"] #list.enter .dash:has(+.drawer) .dcard{animation:none}
-
-/* Fogli del colore della pagina, senza bordi né cassetto. Restano pieni perché si sovrappongono. */
-html[data-home-layout="schedario"]:root{--drawer:#050506}
-html[data-home-layout="schedario"]:root:root body.t2 .dash>.dcard{background:var(--bg)!important;border-radius:0}
-html[data-home-layout="schedario"]:root body.t2 #list>.dash:has(+.drawer)>.lip{border-radius:0;box-shadow:none}
-html[data-home-layout="schedario"]:root body.t2 .drawer :is(.group,.allbtn,.fth,.swr){--rowbg:#1a1a1d}

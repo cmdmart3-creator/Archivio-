@@ -24,7 +24,7 @@ assert(html.includes('data-v="classic"')&&html.includes('data-v="schedario"')&&!
 assert(preview.innerHTML.includes('data-sec="rem"'));
 assert(!dock.hidden);
 assert(!html.includes('data-k="meters"'));
-for(const key of ['layout','num','glowMotion','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
+for(const key of ['layout','num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
 assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
 // Testo, sfocatura e movimenti si regolano solo in Info e accessibilità.
 for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
@@ -32,7 +32,7 @@ context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
 assert.equal(ver.textContent,'Archivio · versione 101');
 // v150: un solo stile dei riquadri, nessun residuo degli altri.
-for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','Intensità','Spessore del contorno','Fasce','numScan'])assert(!html.includes(old),old);
+for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','Intensità','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
 // Modalità Riordina.
 assert(html.includes('id="cOrder" aria-pressed="false"'));
 for(const key of ['due','soon','resume','favorites','photos','recent','quick'])assert(html.includes('data-count="'+key+'"'));
@@ -50,8 +50,8 @@ context.cSwitchTab('home');assert(dock.hidden);context.cRender();
 assert(body.innerHTML.includes('data-custom-page="home">'));
 context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('style');assert(!dock.hidden);
 assert(noteRow.hidden);
-context.uiSet('layout','schedario');context.uiSet('num','tiny');context.uiSet('glowMotion','quick');
+context.uiSet('layout','schedario');context.uiSet('num','tiny');
 context.cRender();
-for(const v of ['schedario','tiny','quick'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
+for(const v of ['schedario','tiny'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
 assert(!noteRow.hidden);
 console.log('check_customization OK');

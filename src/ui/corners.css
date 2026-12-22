@@ -4,7 +4,7 @@
 .dcard{--rim:rgba(255,255,255,.11)}
 .dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
 .cprev .dcard.sqc.sel{outline:0;--rim:#fff;--rimw:2.5px}
-.group,.grp,.cgrp{--rim:rgba(255,255,255,.07)}
+.grp,.cgrp{--rim:rgba(255,255,255,.07)}
 .media,.swr.rsw,.ic.note,.fopt{--rim:transparent}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}

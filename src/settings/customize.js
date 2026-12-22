@@ -4,7 +4,6 @@ let cSel='all';
 const CUSTOM_OPTIONS={
   layout:[['classic','Classico'],['schedario','Schedario']],
   num:[['dot','A puntini'],['jer','Pixel'],['sys','Classici'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['outfit','Outfit']].map(([v,l])=>[v,'<span class="nsam" aria-hidden="true">24</span>'+l]),
-  glowMotion:[['slow','Lento'],['normal','Normale'],['quick','Vivace'],['still','Fermo']],
   cols:[[3,'3'],[4,'4'],[5,'5']],sq:[[false,'Tondi'],[true,'Squadrati']],
   text:[[1,'Normale'],[1.1,'Grande'],[1.2,'Molto grande']],
   blur:[['off','No'],['lo','Tenue'],['n','Normale'],['hi','Forte']]
@@ -51,7 +50,7 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+control('glowMotion','Movimento dei numeri')+'</div>');
+  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const colorChoices='<div class="cColorSections" role="group" aria-label="Sezione da colorare">'+SECS.map(([key,label])=>'<button type="button" data-sec="'+key+'" aria-pressed="'+(cSel===key)+'"><i class="cColorDot" style="background:var(--'+key+'-c)"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Colori delle sezioni','<div class="cgrp"><div class="cr sw2">'+colorChoices+'<div class="cPaletteHead"><span id="cSelN"></span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Colori disponibili">'+cSwatches()+'</div></div></div><p class="fn">I riquadri della Home restano in bianco e nero; i colori valgono per promemoria, note e gli altri dettagli dell’app.</p>','cColors');

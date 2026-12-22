@@ -150,7 +150,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 
 /* il contorno di selezione nell'anteprima serve solo scegliendo i colori */
 #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:rgba(255,255,255,.11);--rimw:1px;outline:none;box-shadow:none}
-html:root #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:transparent}
 /* Aspetto: quattro schede brevi, ognuna circa una schermata. */
 #cBody{min-height:0;overscroll-behavior:contain}
 .cTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;border-radius:20px;flex-shrink:0}
@@ -165,7 +164,6 @@ html:root #custom:not([data-tab="colors"]) .cprev .dcard.sel{--rim:transparent}
 .cBlock .cHint{margin:0 14px 10px}
 .cBlock>.fn:not(.cHint){margin:8px 14px 0}
 #cBody .seg button{min-height:42px;height:auto;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-#cBody .seg[data-k="glowMotion"]{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .cColorSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .cColorSections button{display:flex;align-items:center;gap:5px;padding:8px 6px;min-height:42px;overflow-wrap:anywhere;font-size:12.5px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
 .cColorSections button[aria-pressed="true"]{border-color:#ffffff60;background:#ffffff12;color:white}

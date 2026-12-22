@@ -43,17 +43,17 @@ In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza l
 
 ### Stile dei riquadri e indicatori
 
-Dalla v150 i riquadri della Home hanno un solo stile, l’ex **Libero**: numeri e testo sulla pagina, in bianco e nero, senza schede, bordi o bagliori. **Minimal**, **Neon** e **Bordi neon** non ci sono più, e con loro Intensità, Spessore del contorno e Scansione morbida: chi li usava, anche in una vecchia copia, passa allo stile unico e conserva colori e numeri. Il riflesso nelle cifre è sempre attivo; la velocità si regola in **Aspetto → Numeri → Movimento dei numeri** e con Fermo si ferma. Anche la disposizione **Fasce** è stata tolta: chi la usava torna a Classico. Le note più vecchie qui sotto possono ancora nominarli.
+Dalla v151 la Home usa lo stesso vetro del resto dell’app: riquadri grigio scuro con un filo di luce sul bordo, testo e numeri bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo nero. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**, che passa a Classico: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Schedario dalla v149
 
-In **Impostazioni → Aspetto → Disposizione** si sceglie tra Classico e **Schedario**. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione. Dalla v150 i fogli sono più bassi: il dettaglio sta accanto all’icona e i riquadri aperti occupano circa 80 px in meno.
+In **Impostazioni → Aspetto → Disposizione** si sceglie tra Classico e **Schedario**. Dalla v151 i riquadri stanno in un pannello di vetro fermo sotto la testata, e i contenuti gli scorrono sotto sfocati. Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
 
-- Scorrendo, i fogli si infilano uno dietro l’altro fino a due file sottili con icona e numero, e ciò che sta sotto sale. **Tutto l’archivio** e l’avviso di backup si nascondono finché la pila è chiusa.
+- Scorrendo, il pannello si accorcia fino a due file sottili con icona e numero. **Tutto l’archivio** e l’avviso di backup si nascondono finché è chiuso.
 - Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
-- Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo stanno nel cassetto sotto la pila. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
+- Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo passano sotto il pannello. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
 
@@ -168,7 +168,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi scegliere la disposizione della Home (Classico o Schedario), i colori, lo stile e il movimento dei numeri.
+In **Impostazioni → Aspetto** puoi scegliere la disposizione della Home (Classico o Schedario), i colori, lo stile dei numeri.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni: tocca un riquadro per cambiarne il colore. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 

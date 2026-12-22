@@ -3,7 +3,7 @@
 // Restano fuori i contenitori che hanno pulsanti o campi tondi negli angoli (ricerca, nota,
 // fogli delle Impostazioni, allegati della nota): lì l'angolo è un arco normale, raggio interno + margine,
 // così la distanza dal bordo resta uguale lungo tutta la curva.
-const SQS='.dcard,.group,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.fth,.ic,.cal,.sortbar,.fopt,.swc';
+const SQS='.dcard,.media,.duebar,.trashbar,.rrow,.swr.rsw,.grp,.cgrp,.fth,.ic,.cal,.sortbar,.fopt,.swc';
 const SVGNS='http://www.w3.org/2000/svg';
 
 // Un quarto di superellisse |x|^n + |y|^n = 1, dal lato superiore a quello destro.
@@ -49,7 +49,10 @@ function cachedSqPath(w,h,r){
   }
   return path
 }
+// Nello Schedario i tasselli cambiano altezza mentre si scorre: angoli normali, senza ricalcolare un tracciato a ogni passo.
+const sqPlain=el=>document.documentElement.dataset.homeLayout==='schedario'&&!!el.parentElement?.classList.contains('dash');
 function sqRun(els){
+  els=els.filter(el=>{if(!sqPlain(el))return true;el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return false});
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});
   m.forEach(([el,w,h,zm])=>{const r=el._sr,m2=Math.min(w,h)/2-.5;
     if(!w||!h||zm||r.every(x=>!x||x>=m2)){el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return}

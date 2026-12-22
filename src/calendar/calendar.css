@@ -46,7 +46,7 @@
 .dlg.attop .dlg-c{transform:translateY(-40px) scale(.96)}
 .dlg.attop.in .dlg-c{transform:none}
 .dlg.attop.out .dlg-c{transform:translateY(-30px) scale(.97)}
-.d-rem{--g1:var(--rem-g1);--g2:var(--rem-g2);--gd:12s;--gdl:-3s}
+.d-rem{--g1:var(--rem-g1);--g2:var(--rem-g2)}
 .dlg .rcard{min-height:0;gap:12px;justify-content:flex-start}
 .rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
 .rmsg::placeholder{color:rgba(255,255,255,.45)}

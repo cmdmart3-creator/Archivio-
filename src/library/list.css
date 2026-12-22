@@ -11,11 +11,14 @@
 .vexif:empty{display:none}
 .viewer.bare .vexif{opacity:0}
 .grp .row input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
-body.t2 .swr{--rowbg:#0e0e10}
-.swr .row{background:var(--rowbg);touch-action:pan-y}
+/* Elenchi senza riquadro: le righe stanno sul nero della pagina. Il fondo pieno serve solo mentre una riga
+   scorre di lato, per coprire Archivia ed Elimina. */
+body.t2 .swr{--rowbg:var(--bg);border-radius:18px}
+body.t2 .group .row{padding-inline:8px}
+.swr .row{touch-action:pan-y}
+.swr .row[style*="translate3d"]{background:var(--rowbg)!important}
 .swr.drag .row{will-change:transform}
-.swr .row:active{background:var(--rowbg)}
-.swr+.swr .row::before{content:"";position:absolute;top:0;left:64px;right:0;height:1px;background:rgba(255,255,255,.07)}
+.swr+.swr .row::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:rgba(255,255,255,.07)}
 .act{position:absolute;inset:0;display:flex;align-items:center;font-weight:600;font-size:12px;color:#fff;opacity:0;pointer-events:none;border:0;padding:0;font-family:inherit}
 .act .in{width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
 .swr.open-l .act.l,.swr.open-r .act.r{pointer-events:auto}

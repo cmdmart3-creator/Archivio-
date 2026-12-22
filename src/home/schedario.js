@@ -1,8 +1,8 @@
-// Schedario: la pila dei riquadri segue lo scorrimento. Aperta mostra tutto; scorrendo i fogli
-// si infilano uno dietro l'altro; tirandola giù si riapre, anche a metà di un elenco lungo.
+// Schedario: il pannello dei riquadri segue lo scorrimento. Aperto mostra tutto; scorrendo i tasselli
+// si accorciano; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
-  const SHUT=44,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let pile=null,drawer=null,lip=null,fade=null,cards=[],open=0,shut=0,span=0,th=0;
+  const SHUT=38,GAP=8,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let pile=null,drawer=null,lip=null,cards=[],open=0,shut=0,span=0,th=0;
   let pull=0,t=1,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(draw)};
 
@@ -11,18 +11,20 @@ const sched=(()=>{
     const p=UI.layout==='schedario'?$('#list>.dash'):null;
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
-    lip=pile.querySelector('.lip');fade=drawer.querySelector('.dfade');th=$('.top').offsetHeight;
+    lip=pile.querySelector('.lip');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
-    const els=[...pile.querySelectorAll(':scope>.dcard')],tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
-    open=pile.offsetHeight;shut=0;
+    const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
+    const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
+    open=pile.offsetHeight;shut=tops[0];
     const rows=tops.map((y,k)=>{
-      const hide=k===0&&tops.length>1&&els[0].classList.contains('d-all'),row={y,s:hide?0:SHUT,at:shut};
-      shut+=row.s;return row
+      const hide=k===0&&tops.length>1&&els[0].classList.contains('d-all'),row={y,at:shut};
+      if(!hide)shut+=SHUT+GAP;return row
     });
+    shut-=GAP;
     cards=els.map(el=>{
       const st=el.querySelector('.dstat'),n=el.querySelector('.num'),cat=el.classList.contains('d-cat');
-      return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,
-        dx:cat?el.offsetWidth-18-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?22.5-n.offsetHeight*NUM/2-st.offsetTop:0}
+      return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,h:el.offsetHeight,
+        dx:cat?el.offsetWidth-14-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?SHUT/2-n.offsetHeight*NUM/2-st.offsetTop:0}
     });
     span=open-shut;drawer.style.setProperty('--shut',shut+'px');
     draw()
@@ -37,13 +39,13 @@ const sched=(()=>{
       const y=mix(r.at,r.y);
       c.el.style.transform='translateY('+(y-r.y).toFixed(2)+'px)';
       c.sub.style.opacity=clamp((t-.8)*5);
-      if(c.hide)c.el.style.opacity=clamp(t*2.5-.3);
-      // il numero va prima di lato e poi sale, così non passa sopra l'icona
-      if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*clamp(u-.9)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
+      if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*3-2);c.el.style.height=Math.max(0,c.h*t-GAP*(1-t)).toFixed(1)+'px'}
+      else c.el.style.height=mix(SHUT,c.h).toFixed(1)+'px';
+      // il numero va di lato più in fretta di quanto sale, così non passa sopra l'icona
+      if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     const s=pile.style;
-    s.setProperty('--vis',vis.toFixed(1)+'px');s.setProperty('--cut',(open-vis-30).toFixed(1)+'px');
-    fade.style.top=(th+vis+30).toFixed(1)+'px';
+    s.setProperty('--vis',vis.toFixed(1)+'px');
     pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
     lip.firstElementChild.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri');
     lip.firstElementChild.setAttribute('aria-expanded',String(t>.5));
