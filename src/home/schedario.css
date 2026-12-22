@@ -1,7 +1,7 @@
-/* Riquadri della Home (Schedario): icone e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
+/* Riquadri della Home (Schedario): nomi e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
    contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
    --th altezza della testata, --open altezza dei tasselli aperti. Senza script il pannello resta aperto. */
-.dcard .lico,.dash>:is(.lip,.pane){display:none}
+.dash>:is(.lip,.pane){display:none}
 html:root body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html:root body.t2 .dash:has(>.d-all){grid-template-rows:88px}
 html:root:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 8px;transition:background-color .2s,scale .16s var(--ease)}
@@ -9,12 +9,12 @@ html:root:root body.t2 .dash>.d-all{height:88px;padding:0 8px}
 html:root body.t2 .dash>.dcard:active{transform:none;scale:.98}
 html:root .dash>.d-all .top2{height:28px;margin:6px 0 0}
 html:root .dash>.d-all>.dstat{margin-top:2px}
-html:root .dash>.d-cat .lico{display:block;width:24px;height:24px}
-/* il nome resta per VoiceOver */
-html:root .dash>.d-cat .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html:root .dash>.d-cat>.dstat{position:relative;width:100%;margin-top:4px;transform-origin:0 0}
-html:root .dash>.d-cat .num{width:max-content}
-html:root .dash>.d-cat .sub{position:absolute;right:0;top:-24px;max-width:calc(100% - 33px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* nome piccolo sopra il numero; accanto, con i riquadri stretti */
+html:root .dash>.d-cat .dhead{display:flex;align-items:center;height:24px}
+html:root .dash>.d-cat .lbl{color:var(--mute);font-size:14px;font-weight:500;line-height:24px;white-space:nowrap}
+html:root .dash>.d-cat>.dstat{position:relative;display:flex;align-items:flex-end;gap:9px;width:100%;margin-top:2px;transform-origin:0 0}
+html:root .dash>.d-cat .num{flex:none;width:max-content}
+html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
 html:root body.t2:not(.insec) .top::before{bottom:0}

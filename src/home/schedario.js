@@ -54,7 +54,7 @@ const sched=(()=>{
       if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
       // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
       const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
-      // il numero va di lato più in fretta di quanto sale, così non passa sopra l'icona
+      // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';

@@ -1,10 +1,6 @@
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
-// Nello Schedario l'icona prende il posto del nome, che resta per VoiceOver.
-const TILE_ICONS={media:'img',file:'doc',note:'note',folder:'folder'};
 function dash(preview=false){
-  const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0),a=backupAge(),warn=all.length>=5&&(a===null||a>=7);
-  const badgeLabel=BK?'Salva il backup':warn?(a===null?'Fai un backup':'Backup '+a+' gg fa'):(a===null?'Nessun backup':a===0?'Backup oggi':a===1?'Backup ieri':'Backup '+a+' gg fa');
-  const badge=(!preview&&(BK||warn)?'<button type="button" class="badge warn" data-act="backup">'+badgeLabel+'</button>':'<span class="badge'+(warn||BK?' warn':'')+'">'+badgeLabel+'</span>');
+  const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0);
   const counts={media:cnt(isMedia),file:cnt(isFile),note:cnt(i=>i.kind==='note'),folder:fList().length};
   // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
   // spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
@@ -21,8 +17,8 @@ function dash(preview=false){
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead">'+ico(TILE_ICONS[k],25).replace('<svg','<svg class="lico"')+'<span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'"">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }

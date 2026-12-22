@@ -251,8 +251,10 @@ def check_settings(page):
     click(page, '#bSet')
     click(page, '#bTrash')
     assert page.locator('#bCal').is_hidden()
+    # Uscendo dal cestino si torna alla pagina Archivio delle Impostazioni.
     click(page, '#bArc')
-    click(page, '#bSet')
+    page.locator('#pArchive.on').wait_for()
+    click(page, '#pArchive .subBack')
     assert 'Rilevamento del testo' in page.inner_text('#ocrGrp')
     # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
     for glow in ['#tgGrp > .air', '#search .ss > .air']:

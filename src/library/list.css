@@ -38,3 +38,19 @@ body.t2 .group .row{padding-inline:8px}
 .ph-load .pname{position:absolute;left:8px;right:8px;bottom:7px;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
 .toast.prog{padding-bottom:6px}
+
+/* Cestino: giorni rimasti sulle miniature, accesso dagli Archiviati, Ripristina nel visore e nelle note */
+.tleft{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;line-height:16px}
+.tleft.soon{background:#c9271e}
+button.trashbar.tolink{width:100%;height:auto;border:0;background:var(--s-base);color:var(--ink);padding:15px 16px 15px 18px;font:500 16px -apple-system,system-ui,sans-serif;text-align:left}
+.tolink span{flex:1;color:inherit;font-size:16px}
+.tolink em{font-style:normal;color:var(--mute)}
+.undel{display:none;flex:1;height:46px;padding:0 20px;border:0;border-radius:23px;background:#fff;color:#0b0b0b;align-items:center;justify-content:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap}
+.undel:active{transform:scale(.96)}
+.kill{display:none!important}
+.trashed .undel{display:flex}
+.trashed .kill{display:grid!important;color:#ff6961}
+.viewer.trashed :is(#vFav,#vRem,#vMore),#note.trashed :is(#nbFav,#nbRem,#nbFold,.nbedit,#nRelations,#nAtt,#nRem,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
+/* Nel cestino la barra ha solo Cerca */
+body.intrash #mainbar{justify-content:center}
+body.intrash :is(#bNote,#bAdd){display:none}

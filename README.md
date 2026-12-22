@@ -51,19 +51,29 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza ricalcolare la pagina: anche un gesto lento resta fluido.
 
-Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 icone e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
+Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 nomi e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano dalla v155 il nome in piccolo al posto dell’icona, con la descrizione vicino al numero. Un tocco apre sempre la sezione.
 
-- Scorrendo, i riquadri si stringono fino a due file sottili con icona e numero. **Tutto l’archivio** e l’avviso di backup si nascondono finché sono chiusi.
+- Scorrendo, i riquadri si stringono fino a due file sottili con nome e numero. **Tutto l’archivio** si nasconde finché sono chiusi.
 - Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo ci passano sotto. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
 
+## Cestino e avviso di backup dalla v155
+
+- Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.
+- Le miniature mostrano i giorni rimasti, in rosso da 3 in giù. Foto, file e note aperti dal cestino hanno **Ripristina** ed **Elimina per sempre**; preferiti, promemoria, cartelle, nuovo nome e modifica tornano dopo il ripristino.
+- In basso c’è solo **Cerca**, che dal cestino trova soltanto gli elementi eliminati.
+- La conferma di eliminazione ha un fondo pieno.
+- Negli elenchi un file senza anteprima è una paginetta con l’estensione, tinta per tipo (PDF rosso, fogli di calcolo verde, Word blu); una nota è un foglietto con le righe.
+- In una nota aperta la data è allineata a sinistra con il testo, non più centrata nello spazio rimasto.
+- Il bollino del backup in Tutto l’archivio non c’è più. Un puntino giallo sull’ingranaggio segnala un backup da fare o da salvare, con la stessa regola della riga **Backup** nelle Impostazioni.
+
 ## Angoli e contorni dalla v109
 
 Il pannello della ricerca, quello della nota, i fogli delle Impostazioni e le finestre Stato dell’archivio e Documenti e scadenze hanno angoli concentrici: il raggio esterno è il raggio del campo o del pulsante tondo vicino all’angolo più il margine (34 = 26 + 8 nella ricerca e nella nota, 39 = 23 + 16 nei fogli e nelle due finestre), così la distanza dal bordo resta uguale lungo tutta la curva. Questi contenitori non usano più la curva a superellisse, che non può essere concentrica con pulsanti e campi tondi; riquadri, gruppi e miniature la mantengono. Filtri e Applica stanno a 14 px dal bordo (20 + 14 = 34). Nella ricerca campo, X, Filtri e menu dei filtri hanno lo stesso contorno sottile dei pulsanti tondi, come già il testo della nota.
 
-Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro, con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
+Dalla v110 lo stesso vale per il bollino di Tutto l’archivio (tolto nella v155; per esempio «Nessun backup») e per gli allegati della nota. Il bollino sta alla stessa distanza dall’alto e da destra, scelta perché resti uguale anche lungo l’angolo a superellisse del riquadro, con il titolo centrato accanto e lo stesso contorno sottile dei pulsanti (il bollino giallo di avviso resta giallo). Gli allegati hanno angoli da 26 px a 8 px dal bordo del pannello (26 + 8 = 34), come il testo della nota; anche la striscia che scorre ha quegli angoli, la X sta a 14 px dall’angolo dell’allegato (12 + 14 = 26) e, in modifica, l’estensione del file scende sopra il nome.
 
 ## Filtri di ricerca dalla v113
 

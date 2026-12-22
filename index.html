@@ -68,7 +68,6 @@ body.t2 #bAdd{box-shadow:0 10px 26px rgba(255,255,255,.14)}
 body.t2 .media{border-radius:28px;gap:3px}
 body.t2 .mh{font-size:15px;font-weight:500;color:var(--mute);margin:26px 8px 10px}
 body.t2 .ic{border-radius:12px;color:var(--file-c)}
-body.t2 .ic.note{background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--note-c) 80%,#fff),color-mix(in srgb,var(--note-c) 55%,#000));color:var(--note-ink,#fff);box-shadow:none}
 /* Nella ricerca i menu dei filtri hanno lo stesso contorno sottile del campo. */
 body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
@@ -92,12 +91,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .dash .dcard.wide .num{font-size:46px}
 .dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
-.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:14px;font-size:12px;font-weight:600;white-space:nowrap;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-/* Bollino concentrico con l'angolo a superellisse del riquadro: stessa distanza dall'alto e da destra,
-   scelta perché resti uguale anche lungo la curva (raggio 30: 21 px).
-   Il titolo resta centrato sul bollino. */
 .dash .d-all .top2{align-items:center;margin:7px 1px 0 0}
-.badge.warn{color:#ffd36b;box-shadow:inset 0 0 0 1px rgba(255,211,107,.7)}
 .dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
 .dash.picked .dcard:not(.on):not(.wide){opacity:.6}
 .dcard:active{transform:scale(.97)}
@@ -107,6 +101,8 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .d-note{--g1:var(--note-g1);--g2:var(--note-g2)}
 .d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2)}
 .dhead{display:flex;align-items:center;gap:9px}
+
+#bSet.todo::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 2px #17171a}
 /* cartelle */
 .folhead{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
 .folhead b{flex:1;min-width:0;font-size:24px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fc,#fff)}
@@ -209,6 +205,22 @@ body.t2 .group .row{padding-inline:8px}
 .ph-load .pname{position:absolute;left:8px;right:8px;bottom:7px;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
 .toast.prog{padding-bottom:6px}
+
+/* Cestino: giorni rimasti sulle miniature, accesso dagli Archiviati, Ripristina nel visore e nelle note */
+.tleft{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;line-height:16px}
+.tleft.soon{background:#c9271e}
+button.trashbar.tolink{width:100%;height:auto;border:0;background:var(--s-base);color:var(--ink);padding:15px 16px 15px 18px;font:500 16px -apple-system,system-ui,sans-serif;text-align:left}
+.tolink span{flex:1;color:inherit;font-size:16px}
+.tolink em{font-style:normal;color:var(--mute)}
+.undel{display:none;flex:1;height:46px;padding:0 20px;border:0;border-radius:23px;background:#fff;color:#0b0b0b;align-items:center;justify-content:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap}
+.undel:active{transform:scale(.96)}
+.kill{display:none!important}
+.trashed .undel{display:flex}
+.trashed .kill{display:grid!important;color:#ff6961}
+.viewer.trashed :is(#vFav,#vRem,#vMore),#note.trashed :is(#nbFav,#nbRem,#nbFold,.nbedit,#nRelations,#nAtt,#nRem,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
+/* Nel cestino la barra ha solo Cerca */
+body.intrash #mainbar{justify-content:center}
+body.intrash :is(#bNote,#bAdd){display:none}
 /* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
 .sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
@@ -261,6 +273,15 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .row+.row::before{content:"";position:absolute;top:0;left:64px;right:0;height:1px}
 .row:active{background:rgba(255,255,255,.06)}
 .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:700;letter-spacing:.02em}
+.gl{width:36px;height:36px;flex:none}
+.gl svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
+.gl .pg{fill:rgba(255,255,255,.11);stroke:rgba(255,255,255,.2)}
+.gl .fo{fill:rgba(255,255,255,.34)}
+.gl .ln{stroke:rgba(255,255,255,.5);stroke-width:2}
+.gl .ti{stroke:var(--note-c);stroke-width:2.6}
+.gl text{fill:#dcdce2;font:700 8.5px -apple-system,system-ui,sans-serif;letter-spacing:.02em}
+.gl text.xs{font-size:7px}
+.gl.red text{fill:#ff8279}.gl.green text{fill:#7ed79a}.gl.blue text{fill:#86b9ff}.gl.gold text{fill:#f0c878}.gl.pink text{fill:#f39ac0}
 .ic img{width:100%;height:100%;object-fit:cover}
 .rt{flex:1}
 .rt b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -310,10 +331,10 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .row.sel,.tile.sel{transition:background-color .2s}
 .tile .mk{transition:background-color .2s,border-color .2s}
 /* tocco */
-.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard,.badge{transition:transform .16s var(--ease),background-color .2s}
+.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard{transition:transform .16s var(--ease),background-color .2s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
-.ach:active,.rquick button:active,.badge:active{transform:scale(.95)}
+.ach:active,.rquick button:active{transform:scale(.95)}
 .cd:active{transform:scale(.9)}
 .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
@@ -348,6 +369,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .nss{gap:6px}
 .nhead{display:flex;align-items:center;gap:8px}
 .nhead .when{flex:1;text-align:center;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* In lettura la data parte sulla stessa linea del testo della nota. */
+.nss.ro .nhead .when{text-align:left;padding-left:calc(18px * var(--tz))}
 #nbody{display:block;width:100%;min-height:110px;max-height:calc(56vh - var(--sat) - 84px);overflow-y:auto;border:0;padding:14px 18px;font-size:17px;line-height:1.45;resize:none;outline:0;-webkit-overflow-scrolling:touch;transition:max-height .3s ease}
 .ss.full #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 110px)}
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
@@ -830,10 +853,10 @@ html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-w
 html:root .dash .dcard>.sqr{display:none!important}
 html:root .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
 html:root .dash .dcard:active .lbl{color:#fff}
-/* Riquadri della Home (Schedario): icone e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
+/* Riquadri della Home (Schedario): nomi e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
    contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
    --th altezza della testata, --open altezza dei tasselli aperti. Senza script il pannello resta aperto. */
-.dcard .lico,.dash>:is(.lip,.pane){display:none}
+.dash>:is(.lip,.pane){display:none}
 html:root body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html:root body.t2 .dash:has(>.d-all){grid-template-rows:88px}
 html:root:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 8px;transition:background-color .2s,scale .16s var(--ease)}
@@ -841,12 +864,12 @@ html:root:root body.t2 .dash>.d-all{height:88px;padding:0 8px}
 html:root body.t2 .dash>.dcard:active{transform:none;scale:.98}
 html:root .dash>.d-all .top2{height:28px;margin:6px 0 0}
 html:root .dash>.d-all>.dstat{margin-top:2px}
-html:root .dash>.d-cat .lico{display:block;width:24px;height:24px}
-/* il nome resta per VoiceOver */
-html:root .dash>.d-cat .lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html:root .dash>.d-cat>.dstat{position:relative;width:100%;margin-top:4px;transform-origin:0 0}
-html:root .dash>.d-cat .num{width:max-content}
-html:root .dash>.d-cat .sub{position:absolute;right:0;top:-24px;max-width:calc(100% - 33px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* nome piccolo sopra il numero; accanto, con i riquadri stretti */
+html:root .dash>.d-cat .dhead{display:flex;align-items:center;height:24px}
+html:root .dash>.d-cat .lbl{color:var(--mute);font-size:14px;font-weight:500;line-height:24px;white-space:nowrap}
+html:root .dash>.d-cat>.dstat{position:relative;display:flex;align-items:flex-end;gap:9px;width:100%;margin-top:2px;transform-origin:0 0}
+html:root .dash>.d-cat .num{flex:none;width:max-content}
+html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
 html:root body.t2:not(.insec) .top::before{bottom:0}
@@ -913,7 +936,7 @@ html.sq .pstrip .tile{border-radius:8px}
 .dcard{--rim:rgba(255,255,255,.11)}
 .dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
 .grp,.cgrp{--rim:rgba(255,255,255,.07)}
-.media,.swr.rsw,.ic.note,.fopt{--rim:transparent}
+.media,.swr.rsw,.fopt{--rim:transparent}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}
 .trashbar,.rrow,.fth,.ic{--rim:rgba(255,255,255,.08)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}
@@ -981,10 +1004,12 @@ html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-w
 html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
+/* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
+html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:#2b2b30}
 html:root body.t2 :is(.dcard,.cal,.duebar,.rrow,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
-html:root body.t2 .ic:not(.note){background:rgba(255,255,255,.09);box-shadow:none}
+html:root body.t2 .ic{background:rgba(255,255,255,.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
 
 /* ---- dentro un pannello ---- */
@@ -1243,7 +1268,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="nview" aria-label="Testo della nota"></div>
     <div class="natt" id="natt" aria-label="Allegati"></div>
   </div>
-  <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
+  <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="undel" id="nBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb kill" data-nb="nDel" aria-label="Elimina per sempre"><i data-i="trash"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbRem" data-nb="nRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
 
 <!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
@@ -1413,7 +1438,7 @@ try{uiApply(uiLoad())}catch(e){}
     <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
     <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
   </div>
-  <div class="vbot dock"><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button></div>
+  <div class="vbot dock"><button class="undel" id="vBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb" id="vFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="vShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb" id="vRem" aria-label="Promemoria"><i data-i="bell"></i></button><button class="cb" id="vMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="vMenu"><i data-i="more"></i></button><button class="cb kill" id="vKill" aria-label="Elimina per sempre"><i data-i="trash"></i></button></div>
 </div>
 
 <input type="file" id="fin" multiple hidden>
@@ -1952,7 +1977,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=154;
+const VERSION=155;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2005,22 +2030,24 @@ const chev=()=>ico('chev',16).replace('<svg','<svg class="chev"');
 const PEND=[],NEW=new Set();
 const pop=i=>NEW.has(i.id)?' pop':'';
 const left=i=>Math.max(1,Math.ceil((i.trashedAt+TRASH_DAYS*864e5-Date.now())/864e5));
-const tsub=(i,base)=>TRASH&&i.trashedAt?'Si elimina tra '+left(i)+(left(i)===1?' giorno':' giorni'):(i.fav?'★ ':'')+base;
+const leftText=i=>'Si elimina tra '+left(i)+(left(i)===1?' giorno':' giorni');
+const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):(i.fav?'★ ':'')+base;
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
-function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
+// Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
+const EXTC={PDF:'red',XLS:'green',XLSX:'green',CSV:'green',DOC:'blue',DOCX:'blue',ZIP:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
+const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
+const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
+const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
+function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
 function row(i){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
-  if(i.kind==='note'){const L=String(i.body||'').split('\n').map(s=>s.trim()).filter(Boolean);return '<button class="row'+selc(i)+pop(i)+'" data-note="'+esc(i.id)+'"><span class="ic note">'+ico('pen',18)+'</span><span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>'}
+  if(i.kind==='note'){const L=String(i.body||'').split('\n').map(s=>s.trim()).filter(Boolean);return '<button class="row'+selc(i)+pop(i)+'" data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>'}
   const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'"><span class="ic">'+(t?'<img src="'+t+'" alt="">':(esc(extOf(i.name))||ico('doc',18)))+'</span><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt=""></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
-// Nello Schedario l'icona prende il posto del nome, che resta per VoiceOver.
-const TILE_ICONS={media:'img',file:'doc',note:'note',folder:'folder'};
 function dash(preview=false){
-  const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0),a=backupAge(),warn=all.length>=5&&(a===null||a>=7);
-  const badgeLabel=BK?'Salva il backup':warn?(a===null?'Fai un backup':'Backup '+a+' gg fa'):(a===null?'Nessun backup':a===0?'Backup oggi':a===1?'Backup ieri':'Backup '+a+' gg fa');
-  const badge=(!preview&&(BK||warn)?'<button type="button" class="badge warn" data-act="backup">'+badgeLabel+'</button>':'<span class="badge'+(warn||BK?' warn':'')+'">'+badgeLabel+'</span>');
+  const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0);
   const counts={media:cnt(isMedia),file:cnt(isFile),note:cnt(i=>i.kind==='note'),folder:fList().length};
   // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
   // spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
@@ -2037,9 +2064,9 @@ function dash(preview=false){
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead">'+ico(TILE_ICONS[k],25).replace('<svg','<svg class="lico"')+'<span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span>'+badge+'</span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
   return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'"">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 const pad2=n=>n<10?'0'+n:String(n);
@@ -2070,6 +2097,7 @@ function calView(){
     +'<div class="rsec">'+esc(CALD===today?'Oggi · '+lbl:lbl)+'</div>'
     +(day.length?'<div class="rlist">'+day.map(remRow).join('')+'</div>':'<p class="cempty">Nessun promemoria in questo giorno.<br>Tocca il pulsante bianco per aggiungerne uno.</p>');
 }
+function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<div class="trashbar"><span>'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+'<br>Spariscono dopo '+TRASH_DAYS+' giorni</span><button data-act="empty">Svuota</button></div>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
 let VIEWKEY='',DASHN={};
@@ -2231,7 +2259,7 @@ const sched=(()=>{
       if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
       // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
       const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
-      // il numero va di lato più in fretta di quanto sale, così non passa sopra l'icona
+      // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
@@ -2354,7 +2382,7 @@ function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
-function render(){render0();afterRender()}
+function render(){render0();afterRender();backupDot()}
 // Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
 // Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
 let rowText=0;
@@ -2386,14 +2414,14 @@ function render0(){
   {const m=addMode(),direct={note:'Nuova nota',cal:'Nuovo promemoria',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi');
   $('#bAdd').removeAttribute('aria-haspopup')}
-  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
-  const top=()=>TRASH?trashBar():'';
+  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
+  const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
   if(CAL){ORDER.list=[];$('#list').innerHTML=calView();return}
   const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
-  if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui '+TRASH_DAYS+' giorni,<br>poi spariscono per sempre.</p>';return}
-  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
+  if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui<br>per '+TRASH_DAYS+' giorni, poi spariscono.</p>';return}
+  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
@@ -2417,7 +2445,7 @@ document.addEventListener('click',e=>{
   const fb=e.target.closest('[data-fopen],[data-fnew],[data-fedit]');
   if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder(d.fnew==='smart'?'smart':'classic');else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='backup')doBackup();else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
+  if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
   if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#rdlg,#pdlg,#fdlg,.cal,.rrow,.duebar,.sortbar,.favs'))endSel();suppressClick=false;return}
   if(suppressClick){suppressClick=false;return}
@@ -2457,7 +2485,7 @@ async function toggleArchive(ids,to){
     })
   }catch(e){render();toast('Non riesco a salvare. Riapri Archivio e riprova.')}
 }
-$('#bArc').addEventListener('click',()=>{if(CAL){CAL=false;ARCH=true}else if(TRASH)TRASH=false;else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
+$('#bArc').addEventListener('click',()=>{const from=TRASH?TRASHFROM:'';if(CAL){CAL=false;ARCH=true}else if(TRASH){TRASH=false;ARCH=from==='arch'}else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0});if(from==='set'){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}});
 let SW=null,SWO=null,SWEND=0;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1),background-color 0s .35s';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}
 function swClose(){if(SWO){swReset(SWO);SWO=null}}
@@ -3006,7 +3034,7 @@ async function loadViewer(id,order=vList){
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
   vGest();zReset();pdfFree();vPage('',0);
-  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
+  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncRemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
   if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(String(it.type||blob.type).startsWith('audio/')){
@@ -3183,6 +3211,7 @@ const vMenuClose=()=>vMenuCtl.close();
 /* Rinomina: si tocca il nome in alto e si scrive lì, l'estensione resta fuori dalla selezione. */
 const vName=$('#vName');
 function startRename(){
+  if(items.get(vId)?.trashedAt)return;
   const it=items.get(vId);if(!it)return;
   vMenuClose();vw.classList.remove('bare');
   vName._id=it.id;vName.value=it.name;$('#vTitle').hidden=true;vName.hidden=false;vName.focus();
@@ -3910,6 +3939,8 @@ async function pdfTemp(large){
   }
 })();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const blob=await get('blobs',it.id).catch(()=>null);if(blob)shareBlob(blob,it.name,it.type);else toast('Impossibile leggere il file')});
+$('#vKill').addEventListener('click',()=>$('#vDel').click());
+$('#vBack').addEventListener('click',()=>{const id=vId;closeViewer();restoreItems([id])});
 $('#vDel').addEventListener('click',async()=>{const id=vId,it=items.get(id);if(it&&it.trashedAt){if(await destroyItems([id]))closeViewer();return}closeViewer();removeItem(id)});
 async function shareBlob(blob,name,type){
   if(!blob)return false;const f=new File([blob],name,{type:type||blob.type||'application/octet-stream'});
@@ -4687,7 +4718,7 @@ function fmtNote(t){
   return esc(t).replace(/(https?:\/\/[^\s<]*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
 }
 // le note esistenti si aprono in lettura; si modificano solo con la matita
-function editNote(){
+function editNote(){if(items.get(nId)?.trashedAt)return;
   const ta=$('#nbody'),l=ta.value.length;$('.nss').classList.remove('ro');
   growNote();ta.focus({preventScroll:true});ta.setSelectionRange(l,l)
 }
@@ -4699,7 +4730,7 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false){
   const session=nSession;
@@ -4767,6 +4798,7 @@ $('#nbg').addEventListener('click',()=>closeNote());
 $('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
 $('#nDel').addEventListener('click',()=>closeNote(true));
+$('#nBack').addEventListener('click',async()=>{const id=nId;await closeNote();if($('#note').hidden||!nSession)restoreItems([id])});
 $('#nShare').addEventListener('click',async()=>{
   const session=nSession,text=$('#nbody').value;
   if(!session||session.closing||session.sharing)return;
@@ -4804,7 +4836,9 @@ $('#nShare').addEventListener('click',async()=>{
 });
 /* ---------- ricerca ---------- */
 let searchLimit=40,searchScroll=0;
-let filters={};
+let filters={},searchTrash=false;
+// Dal cestino si cerca solo tra gli elementi eliminati.
+const searchItems=()=>TRASH?[...items.values()].filter(inTrash):liveItems();
 function documentLabel(i){return enabled('recognition')&&window.documentCategory?.(i)||''}
 function matchesFilters(i){
   const f=filters;
@@ -4855,13 +4889,13 @@ function dropFilter(key){
 }
 function updateFilterBar(){
   const open=!$('#filterForm').hidden,adv=activeFilters();
-  $('#searchTools').hidden=!enabled('search');
+  $('#searchTools').hidden=!enabled('search');$('#toggleFilters').hidden=TRASH;
   $('#toggleFilters').textContent='Filtri'+(adv.length?' · '+adv.length:'');
   $('#toggleFilters').setAttribute('aria-expanded',open);
-  const kinds=new Set(liveItems().map(i=>i.kind));
+  const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)];
+    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
@@ -4983,6 +5017,9 @@ $('#sq').addEventListener('input',stopGlide);
 window.visualViewport?.addEventListener('resize',()=>$('#search .ss').style.setProperty('--vvh',visualViewport.height+'px'));
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
+  // Testo e filtri non passano dall'archivio al cestino, né viceversa.
+  if(searchTrash!==TRASH){searchTrash=TRASH;q.value='';filters={};searchLimit=40;searchScroll=0}
+  q.placeholder=TRASH?'Cerca nel cestino':'Cerca file e note';
   prepareFilters();
   const resume=!!q.value.trim()||!!Object.keys(filters).length;
   ss.classList.toggle('full',resume);
@@ -5019,8 +5056,8 @@ const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si
 function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.rem?.msg,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
-  const all=filtered?liveItems().filter(matchesFilters):liveItems();let res,label;
-  if(!tk.length&&!filtered){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
+  const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;
+  if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
   else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   searchCount=res.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
@@ -5214,7 +5251,10 @@ async function prefsRestore(raw,at){
 }
 /* ---------- impostazioni e backup ---------- */
 function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
-$('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
+// Il cestino si apre dalle Impostazioni o dagli Archiviati: Indietro riporta da dove si era partiti.
+let TRASHFROM='';
+function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;CAL=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
+$('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
 let settingsStorageRun=0;
 async function settingsStorage(){
@@ -6383,10 +6423,19 @@ async function setSpace(){
   if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
 }
 // Backup: il pulsante e il rosso compaiono solo se c'è qualcosa da copiare o una copia da salvare.
-function setBackup(){
-  const a=backupAge(),n=liveItems().length,due=n>0&&(a===null||a>=7);
+function backupState(){
+  const a=backupAge(),n=liveItems().length;
   // Una copia già salvata o superata da modifiche non è più «da salvare».
-  const ready=BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0));
+  return {a,n,due:n>0&&(a===null||a>=7),ready:!!BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0))}
+}
+// Nella Home basta un puntino sull'ingranaggio: stato e pulsante stanno nella riga Backup delle Impostazioni.
+function backupDot(){
+  const {due,ready}=backupState(),b=$('#bSet');
+  b.classList.toggle('todo',due||ready);
+  b.setAttribute('aria-label','Impostazioni'+(ready?', backup da salvare':due?', backup da fare':''))
+}
+function setBackup(){
+  const {a,n,due,ready}=backupState();backupDot();
   const last=a===null?'':'Ultima copia '+(a===0?'oggi':a===1?'ieri':a+' giorni fa');
   const [title,text,action]=BKRUN?['Backup in corso','Preparo la copia…','']
     :ready?['Backup pronto','Copia da salvare','Salva']
