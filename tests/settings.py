@@ -128,6 +128,13 @@ def check_settings(page):
                         return r.left>=bounds.left-1&&r.right<=bounds.right+1&&el.scrollWidth<=el.clientWidth+1;
                     })
                 }""", sheet), (sheet, width, height, zoom)
+                # Alto quanto il contenuto, ancorato in basso, mai oltre lo schermo; se non ci sta scorre.
+                top, gap, blank = page.evaluate("""s=>{
+                    const el=document.querySelector(s),r=el.getBoundingClientRect(),b=el.querySelector('.setBody');
+                    const last=[...b.children].filter(x=>x.getClientRects().length).pop().getBoundingClientRect().bottom;
+                    return [r.top,innerHeight-r.bottom,b.scrollHeight>b.clientHeight+1?0:r.bottom-last]
+                }""", sheet)
+                assert top >= 11 and abs(gap - 8) <= 1 and blank <= 32, (sheet, width, height, zoom, top, gap, blank)
         if sheet == '#pInfo':
             page.evaluate("document.querySelector('#pInfo .setBody').scrollTop=1e6")
             assert page.locator('#vVer').evaluate("""el=>el.getBoundingClientRect().bottom<=
