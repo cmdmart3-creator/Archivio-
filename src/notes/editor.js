@@ -98,7 +98,7 @@ $('#nview').addEventListener('change',async e=>{
   if(!taskLine.test(lines[i]))return;
   lines[i]=lines[i].replace(taskLine,(_,a,b,c,text)=>a+(box.checked?'x':' ')+c+text);
   ta.value=lines.join('\n');
-  if(!await saveNote()&&session===nSession&&!session.closing)setNoteMode(false)
+  if(!await saveNote()&&session===nSession&&!session.closing)editNote()
 });
 function insertNote(text,start,end){
   const ta=$('#nbody');
@@ -174,9 +174,8 @@ async function recordNote(){
       button.before(player);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
       button.onclick=()=>{notePanel.close();attachFiles([file],session)}
     };
-    button.textContent='Ferma';noteContent.append(button);
     button.onclick=()=>{if(rec.state==='recording')rec.stop()};
-    rec.start();status.textContent='Registrazione in corso…';
+    rec.start();button.textContent='Ferma';noteContent.append(button);status.textContent='Registrazione in corso…';
     timer=setInterval(()=>{
       const seconds=Math.floor((Date.now()-start)/1000);
       status.textContent='Registrazione · '+seconds+' s di 300 s';
@@ -223,12 +222,11 @@ function fmtNote(t){
   return esc(t).replace(/(https?:\/\/[^\s<]*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
 }
 // le note esistenti si aprono in lettura; si modificano solo con la matita
-function setNoteMode(ro){
-  const ss=$('.nss'),ta=$('#nbody');ss.classList.toggle('ro',ro);
-  if(ro){ta.blur();$('#nview').innerHTML=noteHTML(ta.value);$('#nview').scrollTop=0}
-  else{growNote();ta.focus({preventScroll:true});const l=ta.value.length;try{ta.setSelectionRange(l,l)}catch(e){}}
+function editNote(){
+  const ta=$('#nbody'),l=ta.value.length;$('.nss').classList.remove('ro');
+  growNote();ta.focus({preventScroll:true});ta.setSelectionRange(l,l)
 }
-$('#nEdit').addEventListener('click',()=>setNoteMode(false));
+$('#nEdit').addEventListener('click',editNote);
 document.querySelector('.nbar').addEventListener('click',e=>{const b=e.target.closest('[data-nb]');if(b)$('#'+b.dataset.nb).click()});
 $('#nClose').addEventListener('click',()=>closeNote());
 function openNote(id){
