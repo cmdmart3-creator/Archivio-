@@ -114,6 +114,9 @@
     const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
     if(!name){$('#pdfName').focus();return}
     const split=$('#pdfSplit').checked;
+    // Le copie richiedono i documenti interi in memoria, più volte la loro dimensione.
+    const weight=[...new Set(specs.map(s=>s.id))].reduce((n,id)=>n+(items.get(id)?.size||0),0);
+    if(weight>150*1048576&&!confirm('Il documento è molto grande ('+fmtSize(weight)+'). Su iPhone l’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))return;
     busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=true;
     status.textContent='Preparazione in corso…';
     try{

@@ -68,6 +68,46 @@ def run(browser):
     p.click('.vline:first-child .vdel')
     p.wait_for_selector('.vline:nth-child(2)', state='detached')
     assert p.locator('.vline').count() == 1
+
+    # Una nota non salvata sopravvive al blocco, cifrata, e torna allo sblocco.
+    stored = """()=>new Promise(res=>{const q=indexedDB.open('archivio-cassaforte');q.onsuccess=()=>{
+      const g=q.result.transaction('sealed').objectStore('sealed').get('draft');
+      g.onsuccess=()=>{q.result.close();res(g.result?[...new Uint8Array(g.result.data)]:null)}}})"""
+
+    def reopen():
+        click(p, '#openVault')
+        unlock(p, password)
+
+    p.click('#vaultNote')
+    # Blocco immediato, prima della scrittura ritardata.
+    p.fill('#vaultText', 'Bozza segretissima')
+    p.evaluate("window.dispatchEvent(new Event('pagehide'))")
+    assert not p.locator('#vaultBody').inner_html()
+    reopen()
+    p.wait_for_selector('#vaultStatus:has-text("recuperata")')
+    assert p.input_value('#vaultText') == 'Bozza segretissima'
+    assert b'segretissima' not in bytes(p.evaluate(stored))
+    # App terminata senza eventi: vale l'ultima scrittura durante la digitazione.
+    p.fill('#vaultText', 'Bozza segretissima, seconda parte')
+    p.wait_for_timeout(700)
+    p.reload()
+    ready(p)
+    click(p, '#bSet')
+    reopen()
+    p.wait_for_selector('#vaultText')
+    assert p.input_value('#vaultText') == 'Bozza segretissima, seconda parte'
+    p.click('#vaultSave')
+    p.wait_for_selector('.vline:nth-child(2)')
+    assert p.evaluate(stored) is None
+    p.click('#vaultNote')
+    p.fill('#vaultText', 'da scartare')
+    p.wait_for_timeout(500)
+    p.click('#vaultBack')
+    p.wait_for_selector('#vaultList')
+    p.click('#vaultClose')
+    reopen()
+    p.wait_for_selector('.vline:nth-child(2)')
+    assert p.locator('#vaultText').count() == 0 and p.evaluate(stored) is None
     assert not errors, errors
     context.close()
 

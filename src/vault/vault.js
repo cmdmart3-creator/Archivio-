@@ -6,13 +6,15 @@ const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});
 const magic=encoder.encode('AV01'),limit=32*1024*1024;
 const random=n=>crypto.getRandomValues(new Uint8Array(n));
 const message=text=>{status.textContent=text};
-let generation=0,session=null,timer,preview,transaction;
+let generation=0,session=null,timer,preview,transaction,editor=null;
 
 function clearPreview(){
   if(preview)URL.revokeObjectURL(preview);
   preview=null
 }
 function lock(){
+  if(editor){if(editor.field.value.trim())editor.saved=null;saveDraft(editor)}
+  editor=null;
   generation++;clearTimeout(timer);
   if(transaction)try{transaction.abort()}catch{}
   session=null;clearPreview();body.replaceChildren();message('');
@@ -46,7 +48,7 @@ async function run(action){
 }
 
 // La transazione rifiuta scritture basate su una versione obsoleta aperta in un'altra scheda.
-function storage(token,next){
+function storage(token,next,dropDraft){
   return new Promise((resolve,reject)=>{
     const req=indexedDB.open('archivio-cassaforte',1);
     req.onupgradeneeded=()=>req.result.createObjectStore('sealed');
@@ -69,10 +71,51 @@ function storage(token,next){
       read.onsuccess=()=>{
         if(!next)return;
         if((read.result?.revision??null)!==(session?.revision??null)){conflict=true;tx.abort();return}
-        store.put(next,'data')
+        store.put(next,'data');
+        if(dropDraft)store.delete('draft')
       };
     }
   })
+}
+/* La nota che si sta scrivendo si conserva cifrata, con la stessa chiave, accanto alla cassaforte: il blocco può arrivare
+   in qualsiasi momento. Le scritture sono in fila, così una bozza vecchia non torna dopo il salvataggio. */
+const draftMagic=encoder.encode('AD01');
+let draftQueue=Promise.resolve();
+function draftStore(mode,action){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open('archivio-cassaforte',1);
+    req.onupgradeneeded=()=>req.result.createObjectStore('sealed');
+    req.onerror=()=>reject(req.error);
+    req.onsuccess=()=>{
+      const db=req.result;
+      try{
+        const tx=db.transaction('sealed',mode),result=action(tx.objectStore('sealed'));
+        tx.oncomplete=()=>{db.close();resolve(result?.result)};
+        tx.onabort=()=>{db.close();reject(tx.error)}
+      }catch(e){db.close();reject(e)}
+    }
+  })
+}
+function saveDraft(draft){
+  clearTimeout(draft.timer);
+  const text=draft.field.value,{key}=draft;
+  draftQueue=draftQueue.then(async()=>{
+    if(draft.done||draft.saved===text)return;
+    let value=null;
+    if(text.trim()){
+      const iv=random(12);
+      value={iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:draftMagic},key,encoder.encode(text))}
+    }
+    await draftStore('readwrite',store=>{if(!draft.done)value?store.put(value,'draft'):store.delete('draft')});
+    draft.saved=text
+  }).catch(()=>{if(editor===draft)message('Bozza non conservata: salva la nota prima di uscire.')})
+}
+async function readDraft(key){
+  await draftQueue;
+  const value=await draftStore('readonly',store=>store.get('draft')).catch(()=>null);
+  if(!value)return '';
+  try{return decoder.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:value.iv,additionalData:draftMagic},key,value.data))}
+  catch{return ''}
 }
 async function derive(password,salt){
   const key=await crypto.subtle.importKey('raw',encoder.encode(password),'PBKDF2',false,['deriveKey']);
@@ -80,7 +123,7 @@ async function derive(password,salt){
     {name:'AES-GCM',length:256},false,['encrypt','decrypt'])
 }
 // AV01 | sale (16) | IV (12) | AES-GCM di [lunghezza indice, indice JSON, dati].
-async function seal(token,key,salt,rows){
+async function seal(token,key,salt,rows,dropDraft){
   check(token);
   const index=encoder.encode(JSON.stringify(rows.map(r=>[r.name,r.type,r.bytes.length])));
   const size=4+index.length+rows.reduce((n,r)=>n+r.bytes.length,0);
@@ -94,7 +137,7 @@ async function seal(token,key,salt,rows){
   const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:magic},key,data);
   const blob=new Blob([magic,salt,iv,cipher],{type:'application/octet-stream'});
   const revision=Array.from(iv).join('-');
-  check(token);await storage(token,{revision,blob});check(token);
+  check(token);await storage(token,{revision,blob},dropDraft);check(token);
   session={key,salt,rows,revision,blob};render()
 }
 async function decrypt(blob,password){
@@ -123,6 +166,7 @@ function download(blob,name){
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 function screen(html){
+  editor=null;
   clearPreview();message('');body.innerHTML=html;dlg.scrollTop=0;resetTimer()
 }
 function credentials(existing,backup){
@@ -132,7 +176,7 @@ function credentials(existing,backup){
     (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file" accept=".avlt"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
-    '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività.</p>');
+    '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>');
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){
     el('vaultImport').onclick=()=>el('vaultRestore').click();
@@ -155,7 +199,9 @@ function credentials(existing,backup){
       }
       const data=await decrypt(backup||existing.blob,password);check(token);
       if(backup){await seal(token,data.key,data.salt,data.rows);return}
-      session={...existing,...data};render()
+      const draft=await readDraft(data.key);check(token);
+      session={...existing,...data};
+      if(draft){compose(draft);message('Nota non salvata recuperata.')}else render()
     })
   }
 }
@@ -173,6 +219,24 @@ function display(row){
   }
   target.insertAdjacentHTML('beforeend','<p>La copia scaricata sarà leggibile fuori dalla cassaforte.</p><button class="vwide" id="vaultDownload">Scarica copia in chiaro</button>');
   el('vaultDownload').onclick=()=>download(blob,row.name)
+}
+function compose(text=''){
+  const {rows,key,salt}=session;
+  screen('<textarea class="rmsg" spellcheck="false" autocorrect="off" autocomplete="off" id="vaultText" aria-label="Nota privata" placeholder="Nota privata"></textarea><div class="vgrid"><button id="vaultBack">Annulla</button><button id="vaultSave" class="vmain">Salva</button></div>');
+  const field=el('vaultText'),draft=editor={field,key,done:false,saved:text};
+  field.value=text;field.focus();
+  field.oninput=()=>{clearTimeout(draft.timer);draft.timer=setTimeout(saveDraft,300,draft)};
+  el('vaultBack').onclick=()=>{field.value='';saveDraft(draft);render()};
+  el('vaultSave').onclick=()=>{
+    const text=field.value;
+    if(!text.trim()){message('Scrivi la nota prima di salvarla.');return}
+    run(async token=>{
+      saveDraft(draft);await draftQueue;check(token);
+      draft.done=true;
+      try{await seal(token,key,salt,[...rows,{name:text.trim().split('\n')[0].slice(0,60),type:'note',bytes:encoder.encode(text)}],true)}
+      catch(e){draft.done=false;throw e}
+    })
+  }
 }
 function render(){
   const {rows,key,salt,blob}=session;
@@ -192,15 +256,7 @@ function render(){
     };
     list.append(line)
   });
-  el('vaultNote').onclick=()=>{
-    screen('<textarea class="rmsg" spellcheck="false" autocorrect="off" autocomplete="off" id="vaultText" aria-label="Nota privata" placeholder="Nota privata"></textarea><div class="vgrid"><button id="vaultBack">Annulla</button><button id="vaultSave" class="vmain">Salva</button></div>');
-    el('vaultText').focus();el('vaultBack').onclick=render;
-    el('vaultSave').onclick=()=>{
-      const text=el('vaultText').value;
-      if(!text.trim()){message('Scrivi la nota prima di salvarla.');return}
-      run(token=>seal(token,key,salt,[...rows,{name:text.trim().split('\n')[0].slice(0,60),type:'note',bytes:encoder.encode(text)}]))
-    }
-  };
+  el('vaultNote').onclick=()=>compose();
   el('vaultAdd').onclick=()=>el('vaultFiles').click();
   el('vaultFiles').onchange=e=>{
     // Il selettore di sistema può rispondere dopo il blocco o una nuova apertura.

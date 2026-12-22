@@ -50,6 +50,15 @@ async function test(){
   const night=ctx.icsFor({...note,rem:{at:Date.parse('2026-10-25T02:50:00+02:00')}});
   assert.match(night,/DTSTART:20261025T025000\r\nDTEND:20261025T030500\r\n/);
   assert.match(night,/END:VCALENDAR\r\n$/);
+  // Le 02:30 non esistono il 29 marzo 2026: slitta solo quel giorno, poi l'orario scelto torna.
+  const plan=(at,repeat,count)=>{
+    let r={at:Date.parse(at),done:true,repeat};const out=[];
+    for(let i=0;i<count;i++){r=ctx.nextRem(r,r.at);out.push(new Date(r.at).toLocaleString('sv').slice(0,16)+('hour' in r.repeat?'*':''))}
+    return out
+  };
+  assert.deepEqual(plan('2026-03-27T02:30:00+01:00',{unit:'day',step:1,anchor:27},4),['2026-03-28 02:30','2026-03-29 03:30*','2026-03-30 02:30','2026-03-31 02:30']);
+  assert.deepEqual(plan('2026-02-28T02:15:00+01:00',{unit:'month',step:1,anchor:29},2),['2026-03-29 03:15*','2026-04-29 02:15']);
+  assert.deepEqual(plan('2026-10-24T09:00:00+02:00',{unit:'day',step:1},2),['2026-10-25 09:00','2026-10-26 09:00']);
   // Un promemoria scaduto durante un avanzamento viene annunciato al termine, una volta sola.
   note.rem.at=Date.now()-1000;ctx.tSticky=true;messages.length=0;
   ctx.tick();assert.equal(messages.length,0);

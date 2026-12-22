@@ -70,13 +70,27 @@ async function textPreview(blob,limit){
   if(/[\uD800-\uDBFF]$/.test(text))text=text.slice(0,-1);
   return {text,partial:str.length>limit};
 }
+/* PDF grandi: PDF.js chiede solo i blocchi che servono, letti dal disco. All'apertura ne tocca uno per pagina:
+   per questo sono piccoli. task.loaded conta i byte letti dopo l'apertura, che il suo worker trattiene:
+   oltre PDF_HOLD chi legge riapre il documento, così la memoria non cresce quanto il file. */
+const PDF_RANGE=16*1048576,PDF_HOLD=64*1048576;
+async function pdfOpen(L,blob){
+  if(blob.size<=PDF_RANGE||!L.PDFDataRangeTransport)return L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
+  const range=new L.PDFDataRangeTransport(blob.size,null);let task;
+  range.requestDataRange=(from,to)=>{
+    blob.slice(from,to).arrayBuffer().then(b=>{task.loaded+=b.byteLength;range.onDataRange(from,new Uint8Array(b))}).catch(()=>task.destroy().catch(()=>{}))
+  };
+  task=L.getDocument({range,rangeChunkSize:32768,disableAutoFetch:true,disableStream:true,isEvalSupported:false});task.loaded=0;
+  task.promise.then(()=>{task.loaded=0},()=>{});
+  return task
+}
 async function pdfInfo(blob){
   const L=await withTimeout(pdfjs(),15000);
-  const task=L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
-  let canvas=null;
+  const start=Date.now();
+  let task=await pdfOpen(L,blob),canvas=null,ended=false;
   try{
     return await withTimeout((async()=>{
-      const doc=await task.promise;
+      let doc=await task.promise;
       let text='',partial=false;
       for(let n=1;n<=doc.numPages;n++){
         const pg=await doc.getPage(n);
@@ -89,11 +103,19 @@ async function pdfInfo(blob){
         text+=(tc.items.map(o=>o.str).join(' ')+' ').replace(/\s+/g,' ');
         pg.cleanup();
         if(text.length>60000){partial=true;break}
+        if(task.loaded===undefined||n===doc.numPages)continue;
+        // Un PDF grande si indicizza fin dove il tempo lo permette, invece di riprovare da capo ogni volta.
+        if(Date.now()-start>15000){partial=true;break}
+        if(task.loaded>PDF_HOLD){
+          await task.destroy();if(ended)break;
+          task=await pdfOpen(L,blob);if(ended){task.destroy().catch(()=>{});break}
+          doc=await task.promise
+        }
       }
       return {canvas,text:text.slice(0,60000),partial};
     })(),25000);
   }catch(e){dropVis(canvas);throw e}
-  finally{task.destroy().catch(()=>{})}
+  finally{ended=true;task.destroy().catch(()=>{})}
 }
 async function publishFile(it,f,thumb){
   it.modAt=Date.now();let parentStamp;

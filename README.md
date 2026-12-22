@@ -144,6 +144,12 @@ Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento di 
 
 Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
 
+## PDF grandi, Cassaforte e ricorrenze dalla v140
+
+- I PDF oltre 16 MB si leggono a blocchi dal disco, sia nel visore sia per la ricerca, e la memoria usata viene liberata durante la lettura. Se l’indicizzazione di un PDF grande richiede troppo tempo, la ricerca copre solo la prima parte. Creare copie, unire o firmare richiede ancora i documenti interi in memoria: sopra i 150 MB l’app avvisa prima.
+- Nella **Cassaforte** la nota che stai scrivendo viene conservata cifrata, con la stessa chiave, mentre scrivi. Dopo un blocco automatico si riapre allo sblocco. **Annulla** la elimina. La bozza non entra nella copia `.avlt` finché non salvi.
+- Un promemoria ripetuto fra le 2 e le 3 di notte slitta di un’ora solo nella notte dell’ora legale, poi torna all’orario scelto.
+
 ## Completamenti della v80
 
 - **Collegamenti** permette di associare note, immagini e file già salvati. Il collegamento è consultabile in entrambi i sensi. Rimuoverlo lascia gli originali nelle loro posizioni. Gli allegati restano con la nota di origine e gli elementi nel cestino vengono nascosti.

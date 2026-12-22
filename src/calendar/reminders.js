@@ -8,8 +8,9 @@ function repeatLabel(r){
   const q=repeatRule(r);
   return q?'Ogni '+(q.step===1?repeatNames[q.unit][0]:q.step+' '+repeatNames[q.unit][1])+' · ':''
 }
+const repeatHour=r=>{const h=r?.repeat?.hour;return Number.isInteger(h)&&h>=0&&h<1440?h:null};
 function nextOccurrence(r,now){
-  const q=repeatRule(r),start=new Date(r.at),target=new Date(Math.max(now,r.at));
+  const q=repeatRule(r),hour=repeatHour(r),start=new Date(r.at),target=new Date(Math.max(now,r.at));
   const month=q.unit==='month'||q.unit==='year',stride=q.step*(q.unit==='year'?12:q.unit==='week'?7:1);
   const localDays=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000;
   const elapsed=month?(target.getFullYear()-start.getFullYear())*12+target.getMonth()-start.getMonth():localDays(target)-localDays(start);
@@ -23,8 +24,15 @@ function nextOccurrence(r,now){
       next.setDate(Math.min(anchor,last))
     }else next.setDate(start.getDate()+n*stride);
     n++
+    if(hour!==null)next.setHours(Math.floor(hour/60),hour%60)
   }while(next<=target);
   return +next
+}
+/* Passo successivo. Un orario che non esiste nella notte dell'ora legale slitta solo quel giorno: hour ricorda i minuti scelti. */
+function nextRem(r,now){
+  const minutes=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+  const {hour,...rule}=r.repeat,wanted=repeatHour(r)??minutes(r.at),at=nextOccurrence(r,now);
+  return {...r,at,done:false,repeat:minutes(at)===wanted?rule:{...rule,hour:wanted}}
 }
 /* ---------- calendario e promemoria ---------- */
 $('#bCal').addEventListener('click',()=>{CAL=!CAL;if(CAL){TRASH=false;ARCH=false;const d=new Date();CALM=new Date(d.getFullYear(),d.getMonth(),1);CALD=dayKey(+d)}if(SEL.on)endSel();render();window.scrollTo({top:0})});
@@ -77,9 +85,9 @@ async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
   // Non rimuovere una nota mentre l'utente ne modifica il contenuto.
   if(nId===id||RD?.id===id){DONE_T.set(id,setTimeout(()=>archiveRem(id),3000));return}
   if(repeatRule(cur.rem)){
-    const at=nextOccurrence(cur.rem,Date.now());
+    const rem=nextRem(cur.rem,Date.now()),at=rem.at;
     if(!Number.isFinite(at)||new Date(at).getFullYear()>9999){toast('Modifica la data del promemoria');render();return}
-    const up={...cur,rem:{...cur.rem,at,done:false}};delete up.rem.finishAt;
+    const up={...cur,rem};delete up.rem.finishAt;
     try{await put('items',up);items.set(id,up);ALERTED.delete(id)}
     catch(e){toast('Impossibile aggiornare la prossima data');render();return}
     render();syncRemBtns();toast('Prossima data · '+fmtWhen(at));return
@@ -206,7 +214,8 @@ $('#rOk').addEventListener('click',async()=>{
     if(!Number.isInteger(step)||step<1||step>365){$('#rInterval').focus();$('#rInterval').reportValidity();return}
     const prev=items.get(up.id)?.rem,rule=repeatRule(prev);
     const anchor=rule?.unit===unit&&dayKey(prev.at)===dayKey(at)?rule.anchor:null;
-    up.rem.repeat={unit,step,anchor:anchor||new Date(at).getDate()}
+    up.rem.repeat={unit,step,anchor:anchor||new Date(at).getDate()};
+    if(rule&&prev.at===at&&repeatHour(prev)!==null)up.rem.repeat.hour=rule.hour
   }
   if(!up.rem.msg)delete up.rem.msg;
   dialog.busy=true;

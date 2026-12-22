@@ -87,7 +87,7 @@ async function prefetch(seq){
       // PDF.js solo se già scaricato: il precaricamento non consuma rete.
       else if(it.kind==='pdf'&&pdfP&&blob.size<=PRE_MAX){
         const L=await pdfP;if(e.dead||e.taken)continue;
-        e.task=L.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false});
+        e.task=await pdfOpen(L,blob);if(e.dead){e.task.destroy().catch(()=>{});continue}
         e.docP=withTimeout(e.task.promise,25000).then(d=>e.doc=d);
         const doc=await e.docP;if(e.dead||e.taken)continue;
         const n=Math.min(doc.numPages,Math.max(1,rpGet(id)?.p||1)),pg=await doc.getPage(n);
@@ -175,7 +175,7 @@ async function showPdf(blob,b,seq,pre){
     const f=document.createElement('iframe');f.src=vURL;f.title='PDF';vb.append(f);
   };
   const status=items.get(vId).pdfIndex;
-  if(status!=='done')$('#vInfo').textContent+=status==='partial'?' · Ricerca nei primi 60.000 caratteri':' · Indicizzazione in attesa';
+  if(status!=='done')$('#vInfo').textContent+=status==='partial'?' · Ricerca solo nella prima parte':' · Indicizzazione in attesa';
   try{
     let doc=null;
     if(pre?.docP){
@@ -187,9 +187,9 @@ async function showPdf(blob,b,seq,pre){
     if(!doc){
       const L=await withTimeout(pdfjs(),15000);
       if(vSeq!==seq)return;
-      const data=new Uint8Array(await blob.arrayBuffer());
-      if(vSeq!==seq)return;
-      const task=pdfLoading=L.getDocument({data,isEvalSupported:false});
+      const task=await pdfOpen(L,blob);
+      if(vSeq!==seq){task.destroy().catch(()=>{});return}
+      pdfLoading=task;
       doc=await withTimeout(task.promise,25000);
       if(vSeq!==seq)return;
     }
@@ -200,6 +200,17 @@ async function showPdf(blob,b,seq,pre){
     const pending=new Set();
     let painting=false;
     const release=c=>{c.width=c.height=0;c._hi=0};
+    // Le pagine già lette restano nel worker di PDF.js: oltre il limite si riapre il documento e si libera il precedente.
+    async function renew(){
+      if(!(doc.loadingTask?.loaded>PDF_HOLD))return;
+      let task;
+      try{
+        task=await pdfOpen(await pdfjs(),blob);
+        const next=await withTimeout(task.promise,25000);
+        if(seq!==vSeq||doc!==vPdf)throw Error('chiuso');
+        const old=doc;hrTok++;doc=vPdf=next;old.destroy().catch(()=>{})
+      }catch(e){task?.destroy().catch(()=>{});if(doc.loadingTask)doc.loadingTask.loaded=0}
+    }
     // Mantiene l'ingombro delle pagine, liberando i pixel fuori dalla zona visibile.
     async function paint(){
       if(painting)return;
@@ -220,6 +231,7 @@ async function showPdf(blob,b,seq,pre){
           try{await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise}
           finally{c._drawing=false;pg.cleanup()}
           if(!c._near)release(c);
+          await renew()
         }
         if(seq===vSeq&&doc===vPdf&&Z.s>=1.3&&!vb.classList.contains('zg'))zHi();
       }catch(e){if(doc===vPdf)fail()}

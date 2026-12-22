@@ -58,6 +58,25 @@ async function check(){
   run(fs.readFileSync('src/media/import.js','utf8'));
   await ctx.addFiles([new File(['test'],'test.txt')],'note');
   assert.equal(pending,0);
+
+  // Un PDF grande si legge a blocchi e si riapre oltre la soglia, senza perdere pagine né lasciare documenti aperti.
+  const opened=[];let whole=0;
+  class Range{constructor(size){this.size=size}onDataRange(from,bytes){this.got(from,bytes)}}
+  const L={GlobalWorkerOptions:{},PDFDataRangeTransport:Range,getDocument(options){
+    if(options.data)whole++;
+    const read=async()=>{for(let i=0;i<5;i++)await new Promise(ok=>{options.range.got=(from,bytes)=>{assert.equal(bytes.length,4194304);ok()};options.range.requestDataRange(0,4194304)})};
+    const task={open:true,destroy:async()=>{task.open=false},promise:Promise.resolve({numPages:12,getPage:async n=>({
+      getViewport:()=>({width:1,height:1}),render:()=>({promise:Promise.resolve()}),cleanup(){},
+      getTextContent:async()=>{assert(task.open);if(options.range)await read();return {items:[{str:'p'+n}]}}})})};
+    opened.push(task);return task
+  }};
+  ctx.L=L;ctx.setTimeout=setTimeout;ctx.document.createElement=()=>({getContext(){}});
+  run('pdfP=Promise.resolve(L)');
+  const all=Array.from({length:12},(_,i)=>'p'+(i+1)).join(' ')+' ';
+  const big=await ctx.pdfInfo(new Blob([new Uint8Array(17*1048576)]));
+  assert.equal(big.text,all);assert.equal(big.partial,false);
+  assert.equal(whole,0);assert.equal(opened.length,3);assert(opened.every(t=>!t.open));
+  assert.equal((await ctx.pdfInfo(new Blob(['piccolo']))).text,all);assert.equal(whole,1);
   console.log('check_media_events OK')
 }
 check().catch(e=>{console.error(e);process.exitCode=1});
