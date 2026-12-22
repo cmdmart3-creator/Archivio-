@@ -238,6 +238,9 @@ body.intrash :is(#bNote,#bAdd){display:none}
    animazione in corso, iOS può usare per un po' le misure precedenti e alzarlo: con il centro sul bordo si vedrebbe un taglio. */
 .air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-160%;transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
 .air::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}.air::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
+/* Con i movimenti ridotti il bagliore non parte proprio: un'animazione solo accorciata (preferences.css) disegnerebbe
+   un fotogramma nella posizione iniziale, spostata e più tenue, prima di fermarsi. */
+html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 @keyframes air-glow{0%{transform:translate3d(-22%,4.5%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-4%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,1.5%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-2.5%,0) scale(1.22,1.12);opacity:1}}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
 .toast.prog{min-height:58px;}
