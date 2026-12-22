@@ -623,10 +623,17 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .vbody pre{align-self:stretch;margin:0;padding:6px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;color:#e5e5ea}
 /* testo semplice e Markdown: colonna di lettura con carattere proporzionale; dati e log restano a spaziatura fissa */
 .vbody pre.prose{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.62 -apple-system,system-ui,sans-serif;color:#ececf0;letter-spacing:.005em}
-.vbody .v3d{flex:1;align-self:stretch;min-height:0;display:grid;place-items:center;position:relative}
+/* A tutto schermo, sotto le barre, come i PDF. */
+.vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
+/* Il centro del bagliore sta sul bordo inferiore; il livello è più piccolo di quello dei riquadri, per usare meno memoria. */
+.v3d>.air::before,.v3d>.air::after{top:30%;bottom:-70%;background:radial-gradient(85% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
+.v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
+.v3d.ai-on>.docph{color:rgba(255,255,255,.88)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}
+.docph span{white-space:pre-line}
+.docph .vunzip{margin:22px auto 0;max-width:300px}
 .vunzip{display:block;width:100%;min-height:50px;margin:6px 0 10px;border-radius:25px;background:#ffffff1f;color:#fff;font-size:16px;font-weight:600}
 .vunzip:disabled{opacity:.7}
 .vzip div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #ffffff1a}
@@ -1998,7 +2005,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=158;
+const VERSION=159;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2902,8 +2909,44 @@ async function addFiles(list,nid){
 
 /* ---------- modelli 3D ---------- */
 // I modelli restano di tipo 'doc': le versioni precedenti dell'app possono così ripristinarne le copie.
-// Limiti in MB: il modello aperto occupa in memoria diverse volte il file, soprattutto OBJ (testo) e 3MF (compresso).
-const M3D_MAX={stl:100,glb:100,obj:40,'3mf':30,step:20,stp:20};
+// Misure in MB: il modello aperto occupa in memoria diverse volte il file, soprattutto OBJ (testo) e 3MF (compresso).
+// Oltre M3D_EASY si chiede prima conferma; oltre M3D_MAX non si apre. Il motore STEP si ferma a 2 GB di memoria: un file da 85 MB non basta mai.
+const M3D_EASY={stl:100,glb:100,obj:40,'3mf':30,step:20,stp:20};
+const M3D_MAX={stl:300,glb:300,obj:120,'3mf':80,step:50,stp:50};
+/* Il browser non dice quanta memoria ha il dispositivo. L'app impara da ciò che succede qui: la misura più grande riuscita
+   e la più piccola non riuscita. Se la pagina si ricarica mentre apre un modello, al riavvio trova ancora il segno 'run'. */
+const M3D_KEY='archivio.m3d';
+const m3dKind=ext=>isStep(ext)?'step':ext;
+function m3dMemo(){
+  let m=null;try{m=JSON.parse(localStorage.getItem(M3D_KEY))}catch(e){}
+  const o=v=>v&&typeof v==='object'?v:{};
+  return {ok:o(m?.ok),bad:o(m?.bad),run:m?.run||null}
+}
+const m3dSave=m=>LS.set(M3D_KEY,JSON.stringify(m));
+const M3D_HEAVY=5*1048576; // sotto questa misura la memoria non è in discussione
+function m3dRun(ext,size,name,id){const m=m3dMemo();m.run={k:m3dKind(ext),size,name,id};m3dSave(m)}
+// Con id chiude solo la propria apertura: nel frattempo può esserne iniziata un'altra.
+function m3dRunEnd(id){const m=m3dMemo();if(m.run&&(!id||m.run.id===id)){m.run=null;m3dSave(m)}}
+function m3dLearn(k,size,good){
+  const m=m3dMemo();m.run=null;
+  if(good){m.ok[k]=Math.max(m.ok[k]||0,size);if(m.bad[k]<=size)delete m.bad[k]}
+  else{m.bad[k]=Math.min(m.bad[k]||Infinity,size);if(m.ok[k]>=m.bad[k])delete m.ok[k]}
+  m3dSave(m)
+}
+/* '' si apre subito, 'heavy' più grande di quanto già riuscito, 'bad' vicino a una misura non riuscita. */
+function m3dRisk(ext,size){
+  const m=m3dMemo(),k=m3dKind(ext);
+  return m.bad[k]&&size>=m.bad[k]*.9?'bad':size>Math.max(M3D_EASY[ext]*1048576,(m.ok[k]||0)*1.1)?'heavy':''
+}
+function m3dRecover(){
+  const run=m3dMemo().run;if(!run)return;
+  if(run.k&&run.size>0){m3dLearn(run.k,run.size,false);toast('L’app si è ricaricata aprendo «'+String(run.name).slice(0,40)+'»: il modello è troppo pesante per la memoria disponibile. I file sono al sicuro.',null,7000)}
+  else m3dRunEnd()
+}
+setTimeout(m3dRecover,1500);
+// In background o chiudendo l'app l'interruzione non dipende dal modello.
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')m3dRunEnd()});
+window.addEventListener('pagehide',()=>m3dRunEnd());
 const isStep=ext=>ext==='step'||ext==='stp';
 const m3dExt=it=>{const e=String(it.name).split('.').pop().toLowerCase();return it.kind==='doc'&&Object.hasOwn(M3D_MAX,e)?e:''};
 let m3dP=null,m3dNow=null;
@@ -2937,6 +2980,7 @@ const STEP_JOB=`onmessage=async e=>{
   }catch(err){postMessage({error:String(err&&err.message||err)})}
 }`;
 const stepCached=async()=>{try{return !!await caches.match(new URL(STEP_LIB[1],location.href).href)}catch(e){return false}};
+const STEP_WAIT=600; // secondi
 async function stepMeshes(blob,alive,say){
   if(!await stepCached())say('Scarico il convertitore STEP, circa 8 MB. Serve solo la prima volta…');
   const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error('rete');return r};
@@ -2946,22 +2990,31 @@ async function stepMeshes(blob,alive,say){
   if(!alive())return null;
   say('Converto il modello…');
   const file=await blob.arrayBuffer(),url=URL.createObjectURL(new Blob([code,'\n',STEP_JOB],{type:'text/javascript'}));
-  let worker,timer;
+  let worker,timer,lock=null;
   try{
+    // Lo schermo che si spegne sospenderebbe la conversione.
+    navigator.wakeLock?.request('screen').then(l=>{if(worker)lock=l;else l.release()}).catch(()=>{});
     worker=new Worker(url);
     return await new Promise((ok,no)=>{
-      const end=Date.now()+120000;
-      // Chiudendo il visore la conversione si ferma subito.
-      timer=setInterval(()=>{if(!alive())ok(null);else if(Date.now()>end)no(Error('tempo'))},250);
+      // Si contano gli scatti, non l'orologio: il tempo passato in background non vale.
+      let n=0;
+      timer=setInterval(()=>{
+        n++;
+        // Chiudendo il visore la conversione si ferma subito.
+        if(!alive())ok(null);else if(n>STEP_WAIT*4)no(Error('tempo'));
+        else if(n%4===0&&n>=20){const s=n/4;say('Converto il modello… '+(s<60?s+' s':Math.floor(s/60)+' min '+s%60+' s')+(s>=60?'\nÈ complesso per questo dispositivo: puoi aspettare o chiudere.':''))}
+      },250);
       worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data.meshes);
       worker.onerror=e=>{e.preventDefault();no(Error('step'))};
       worker.postMessage({file,wasm},[file,wasm])
     })
-  }finally{clearInterval(timer);worker?.terminate();URL.revokeObjectURL(url)}
+  }finally{clearInterval(timer);worker?.terminate();worker=null;lock?.release().catch(()=>{});URL.revokeObjectURL(url)}
 }
 async function m3dParse(L,blob,ext,onTexture,alive,say){
   if(isStep(ext)){
     const list=await stepMeshes(blob,alive,say);if(!list)return null;
+    // Finita la memoria il motore può rispondere con un modello vuoto.
+    if(!list.length&&blob.size>M3D_EASY.step*1048576)throw Error('memory');
     const root=new L.Group(),material=new L.MeshStandardMaterial({vertexColors:true,side:L.DoubleSide,roughness:.6,metalness:.05});
     for(const m of list){
       const g=new L.BufferGeometry(),set=(name,a)=>g.setAttribute(name,new L.BufferAttribute(a,3));
@@ -3030,7 +3083,8 @@ function m3dShot(view){
 }
 /* Miniatura all'importazione. */
 async function m3dThumb(blob,ext){
-  if(blob.size>M3D_MAX[ext]*1048576)return null;
+  // Quelli pesanti la ricevono alla prima apertura, senza rallentare l'aggiunta.
+  if(blob.size>(isStep(ext)?M3D_HEAVY:M3D_EASY[ext]*1048576)||m3dRisk(ext,blob.size))return null;
   // Aggiungere un file non deve avviare lo scaricamento del convertitore.
   if(isStep(ext)&&!await stepCached())return null;
   let live=true;
@@ -3051,25 +3105,37 @@ async function m3dKeepThumb(id,canvas){
   }catch(e){}finally{dropVis(canvas)}
 }
 function m3dFree(){const v=m3dNow;m3dNow=null;v?.stop()}
-async function showModel(it,blob,seq){
+async function showModel(it,blob,seq,anyway=false){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
-  const say=text=>{note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b>'+esc(text)};
-  if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e potrebbe bloccare l\'app. Tocca Condividi per aprirlo con un\'altra app.');vb.append(note);return}
+  // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
+  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
+  note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
+  const say=(text,busy=true)=>{box.classList.toggle('ai-on',busy);note.querySelector('span').textContent=text};
+  if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.',false);vb.append(note);return}
+  const risk=anyway?'':m3dRisk(ext,blob.size);
+  if(risk){
+    say(risk==='bad'?'Con un modello di questa dimensione l\'app si è già fermata su questo dispositivo. Chiudi le altre app prima di riprovare. I file salvati non corrono rischi.':
+      'È un modello pesante ('+fmtSize(blob.size)+'), più di quelli già aperti su questo dispositivo. Può richiedere qualche minuto o far ricaricare l\'app. I file salvati non corrono rischi.',false);
+    const go=document.createElement('button');go.type='button';go.className='vunzip';go.textContent=risk==='bad'?'Riprova comunque':'Apri comunque';
+    go.addEventListener('click',()=>{if(seq===vSeq&&note.isConnected){note.remove();showModel(it,blob,seq,true)}});
+    note.append(go);vb.append(note);return
+  }
   say('Apro il modello…');box.append(note);vb.append(box);
-  let view=null;
+  let view=null;const run=uid();
   try{
     // Lascia comparire il messaggio: la lettura del modello occupa il processore.
     await new Promise(r=>setTimeout(r,60));
     const canvas=document.createElement('canvas'),alive=()=>seq===vSeq&&box.isConnected;
     if(!alive())return;
+    if(blob.size>M3D_HEAVY)m3dRun(ext,blob.size,it.name,run);
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Modello 3D '+it.name);
     view=await m3dScene(blob,ext,canvas,alive,say);
-    if(!view)return;
-    if(!alive()){view.free();return}
+    if(!view){m3dRunEnd(run);return}
+    if(!alive()){m3dRunEnd(run);view.free();return}
     const shot=!thumbs.has(it.id)&&!it.trashedAt;
     if(shot){view.resize(360,360,1);view.fit(1,1);m3dKeepThumb(it.id,m3dShot(view))}
-    note.remove();box.append(canvas);
+    note.remove();box.append(canvas);box.classList.remove('ai-on');setTimeout(()=>glow.remove(),500);
     const controls=new view.L.OrbitControls(view.camera,canvas);
     controls.enableDamping=!flowStill();controls.dampingFactor=.12;controls.minDistance=.15;controls.maxDistance=14;
     let raf=0;
@@ -3080,26 +3146,37 @@ async function showModel(it,blob,seq){
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){view.resize(w,h,Math.min(2,window.devicePixelRatio||1));draw()}};
     let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){first=false;home()}});watch.observe(box);
     canvas.addEventListener('webglcontextrestored',()=>setTimeout(draw));
+    // Come nei PDF: muovendo il modello le barre si nascondono, un tocco le mostra o le nasconde.
     // Doppio tocco: torna alla vista iniziale.
     let down=null,last=0;
     canvas.addEventListener('pointerdown',e=>{down=e.isPrimary?{x:e.clientX,y:e.clientY}:null});
-    canvas.addEventListener('pointerup',e=>{
-      if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>10){last=0;return}
-      const now=performance.now();if(now-last<320){last=0;home()}else last=now
+    canvas.addEventListener('pointermove',e=>{
+      if(down&&!vw.classList.contains('bare')&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10){vw.classList.add('bare');vMenuClose();endRename(true)}
     });
-    m3dNow={stop(){cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
+    canvas.addEventListener('pointerup',e=>{
+      const from=down;down=null;
+      if(!e.isPrimary||!from||Math.hypot(e.clientX-from.x,e.clientY-from.y)>10){last=0;return}
+      const now=performance.now();if(now-last<320){last=0;vw.classList.remove('bare');home();return}
+      last=now;if(Date.now()-vMenuCtl.at>400)vw.classList.toggle('bare')
+    });
+    canvas.addEventListener('pointercancel',()=>{down=null});
+    // La memoria può mancare anche appena dopo il primo disegno.
+    const steady=setTimeout(()=>m3dLearn(m3dKind(ext),blob.size,true),2500);
+    m3dNow={stop(){clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
     const n=v=>(+v.toPrecision(4)).toLocaleString('it');
     $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'');
   }catch(e){
+    const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError||/memory|alloc|abort/i.test(why));
+    if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
     if(m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
-    box.replaceChildren(note);
-    const why=e?.message;
-    say(isStep(ext)&&(why==='rete'||why==='load')?'Per il primo file STEP serve la connessione: riprova quando sei online.':
+    vw.classList.remove('bare');box.replaceChildren(note);
+    say(full?'La memoria disponibile non basta per questo modello. Chiudi le altre app e riprova, oppure tocca Condividi per aprirlo con un\'altra app.':
+      isStep(ext)&&(why==='rete'||why==='load')?'Per il primo file STEP serve la connessione: riprova quando sei online.':
       isStep(ext)&&why==='vuoto'?'Il file non contiene geometria: potrebbe essere un assieme che rimanda ad altri file.':
       isStep(ext)&&why==='tempo'?'Il modello è troppo complesso da convertire qui. Tocca Condividi per aprirlo con un\'altra app.':
       /DRACO|KTX2/i.test(why)?'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.':
-      'Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un\'altra app.')
+      'Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un\'altra app.',false)
   }
 }
 /* ---------- contenuto degli ZIP ---------- */

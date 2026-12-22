@@ -216,8 +216,19 @@ def check_gestures(page):
     page.mouse.up()
     page.wait_for_timeout(700)
     assert page.inner_text('#vTitle') == 'pezzo.stl' and not same_view(page.screenshot(), before)
+    # Il modello sta a tutto schermo e le barre si comportano come nei PDF.
+    assert page.locator('.v3d canvas').bounding_box() == dict(x=0, y=0, width=390, height=844)
+    bare = lambda: page.evaluate("document.querySelector('#viewer').classList.contains('bare')")
+    assert bare()
+    page.mouse.click(195, 420)
+    assert not bare()
+    page.wait_for_timeout(400)
+    page.mouse.click(195, 420)
+    assert bare()
+    page.wait_for_timeout(400)
     page.mouse.dblclick(195, 420)
     page.wait_for_timeout(700)
+    assert not bare()
     assert same_view(page.screenshot(), before)
     # Passaggio e chiusura durante il caricamento non lasciano contesti aperti.
     page.keyboard.press('ArrowRight')
@@ -243,7 +254,73 @@ def check_missing_thumb(page):
     page.wait_for_selector('#vBody:has-text("supera")')
     assert not page.locator('.v3d').count()
     close(page)
-    app(page, "M3D_MAX.obj=40")
+    app(page, "M3D_MAX.obj=120")
+
+
+def check_heavy(page):
+    """Avvisi in base a ciò che è già riuscito o fallito su questo dispositivo."""
+    item = next(i for i in items(page) if i['name'] == 'pezzo.stl')
+    memo = lambda: page.evaluate("JSON.parse(localStorage.getItem('archivio.m3d')||'{}')")
+    page.evaluate("localStorage.removeItem('archivio.m3d')")
+    app(page, "M3D_EASY.stl=0")
+    show(page, item)
+    page.wait_for_selector('#vBody:has-text("modello pesante")')
+    assert app(page, 'm3dNow') is None and not page.locator('.v3d').count()
+    page.click('#vBody .vunzip')
+    app_wait(page, '()=>!!m3dNow')
+    page.wait_for_function("JSON.parse(localStorage.getItem('archivio.m3d'))?.ok.stl>0")
+    close(page)
+    # Riuscito una volta: da qui in poi non chiede più.
+    show(page, item)
+    app_wait(page, '()=>!!m3dNow')
+    close(page)
+    # La pagina si interrompe durante l'apertura: al riavvio lo segnala e la volta dopo avvisa.
+    page.evaluate("s=>localStorage.setItem('archivio.m3d',JSON.stringify({ok:{stl:s},bad:{},run:{k:'stl',size:s,name:'pezzo.stl',id:'x'}}))", item['size'])
+    page.add_init_script("if(sessionStorage.crash){localStorage.setItem('archivio.m3d',sessionStorage.crash);sessionStorage.removeItem('crash')}")
+    page.evaluate("sessionStorage.crash=localStorage.getItem('archivio.m3d')")
+    page.reload()
+    ready(page)
+    page.wait_for_selector('#toast:has-text("si è ricaricata aprendo «pezzo.stl»")')
+    assert memo()['run'] is None and memo()['bad'] == {'stl': item['size']} and not memo()['ok']
+    show(page, item)
+    page.wait_for_selector('#vBody:has-text("si è già fermata")')
+    page.click('#vBody .vunzip')
+    page.wait_for_function("!JSON.parse(localStorage.getItem('archivio.m3d')).bad.stl")
+    close(page)
+    # Memoria insufficiente: messaggio chiaro e misura ricordata. Un file piccolo e guasto non conta.
+    app(page, "()=>{m3dParse=async()=>{throw RangeError('Array buffer allocation failed')}}")
+    show(page, item)
+    page.wait_for_selector('#vBody:has-text("Non riesco ad aprire")')
+    close(page)
+    assert not memo()['bad']
+    big = add(page, [('grande.stl', '', bytes(6 * 1048576))])['grande.stl']
+    show(page, big)
+    page.wait_for_selector('#vBody:has-text("memoria disponibile non basta")')
+    close(page)
+    assert memo()['bad']['stl'] == big['size'] and memo()['run'] is None
+    page.evaluate("localStorage.removeItem('archivio.m3d')")
+    page.reload()
+    ready(page)
+
+
+def check_glow(page):
+    # Durante l'apertura c'è il bagliore della ricerca; con i movimenti ridotti resta fermo.
+    item = next(i for i in items(page) if i['name'] == 'pezzo.stl')
+    app(page, "()=>{window.go=null;const old=m3dParse;m3dParse=async(...a)=>{await new Promise(r=>window.go=r);return old(...a)}}")
+    for still in [False, True]:
+        page.evaluate("on=>document.documentElement.classList.toggle('rm',on)", still)
+        show(page, item)
+        page.wait_for_function("!!window.go")
+        moving = page.evaluate("document.querySelector('.v3d.ai-on>.air').getAnimations({subtree:true}).filter(a=>a.playState==='running').length")
+        glow = page.evaluate("(e=>[e.offsetWidth,e.offsetHeight])(document.querySelector('.v3d.ai-on>.air'))")
+        assert glow == [390, 844] and (moving == 0 if still else moving >= 3), (still, moving, glow)
+        page.evaluate("()=>{const f=window.go;window.go=null;f()}")
+        app_wait(page, '()=>!!m3dNow')
+        page.wait_for_selector('.v3d .air', state='detached')
+        close(page)
+    page.evaluate("document.documentElement.classList.remove('rm')")
+    page.reload()
+    ready(page)
 
 
 def check_step(page, context, requests):
@@ -344,7 +421,7 @@ if __name__ == '__main__':
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(URL)
         ready(page)
-        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb,
+        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_heavy, check_glow,
                       lambda p: check_step(p, context, requests), check_zip_text, check_unzip):
             check(page)
         assert not errors, errors
