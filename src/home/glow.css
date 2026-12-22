@@ -11,7 +11,7 @@
    Due luci, verde e viola, salgono dal basso e la tinta fa il giro completo; con Vivace la velocità è quella
    della ricerca. Tinta e movimento stanno sulle luci: il wrapper che ritaglia resta fermo e regola l'Intensità. */
 html[data-glow-style="original"] .dcard{--gd:11.8s}
-html[data-glow-style="original"] .dcard>.dglow{opacity:var(--glow-intensity,1)}
+html[data-glow-style="original"] .dcard>.dglow{opacity:var(--glow-intensity,1);mix-blend-mode:screen}
 html[data-glow-style="original"] .dcard>.dglow::before,html[data-glow-style="original"] .dcard>.dglow::after{
   --hue-d:calc(25.4s * var(--glow-tempo,1));--at:calc(var(--gdl,0s) + var(--ph,0s));
   left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;opacity:1;
@@ -26,15 +26,16 @@ html[data-glow-style="original"] .dcard>.dglow::after{
   animation-delay:calc(var(--at) - 4s),var(--at)
 }
 /* Home e anteprima (dalla v140): ogni riquadro tiene il colore scelto dall'utente, senza giro di tinta.
-   Le due luci sono due toni dello stesso colore. Cartelle e Impostazioni continuano a cambiare tinta. */
+   Le due luci sono piene e senza bianco, che le annebbia: sopra c’è il colore
+   esatto, sotto una tinta appena vicina e fissa. Cartelle e Impostazioni continuano a cambiare tinta. */
 html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before,html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{
-  --a1:color-mix(in srgb,var(--g1) 85%,transparent);--a2:color-mix(in srgb,var(--g2) 55%,transparent);animation-name:air-glow
+  --a1:color-mix(in srgb,var(--g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--g1) 45%,var(--g2)) 66%,transparent);animation-name:air-glow
 }
-html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{--a1:color-mix(in srgb,color-mix(in srgb,var(--g1) 78%,#fff) 80%,transparent)}
+html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before{filter:hue-rotate(-14deg) saturate(1.2)}
 /* Le cartelle non partono tutte dallo stesso fotogramma. */
 .folcard:nth-child(3n+2){--gdl:-3s}.folcard:nth-child(3n){--gdl:-7s}
 /* Le luci passano dietro la riga sotto il numero: testo più chiaro per restare leggibile. */
-html[data-glow-style="original"] .dcard .sub.sub{color:rgba(255,255,255,.9)}
+html[data-glow-style="original"] .dcard .sub.sub{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 /* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
    (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow{-webkit-clip-path:var(--glow-ring,inset(50%))!important;clip-path:var(--glow-ring,inset(50%))!important}

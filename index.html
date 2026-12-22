@@ -770,8 +770,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
 .cStyleSw::before,.cStyleSw::after{content:"";position:absolute;pointer-events:none}
 .cStyleSw[data-sample="original"]::before,.cStyleSw[data-sample="original"]::after{left:-30%;right:-30%;top:-10%;bottom:-25%;z-index:-1;transform-origin:50% 100%;background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate}
-.cStyleSw[data-sample="original"]::before{--a1:color-mix(in srgb,var(--all-g1) 85%,transparent);--a2:color-mix(in srgb,var(--all-g2) 55%,transparent)}
-.cStyleSw[data-sample="original"]::after{--a1:color-mix(in srgb,color-mix(in srgb,var(--all-g1) 78%,#fff) 80%,transparent);--a2:color-mix(in srgb,var(--all-g2) 55%,transparent);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
+.cStyleSw[data-sample="original"]::before{--a1:color-mix(in srgb,var(--all-g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--all-g1) 45%,var(--all-g2)) 66%,transparent)}
+.cStyleSw[data-sample="original"]::after{--a1:color-mix(in srgb,var(--all-g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--all-g1) 45%,var(--all-g2)) 66%,transparent);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
 .cStyleSw[data-sample="free"]{box-shadow:none}
 .cStyleSw[data-sample="free"]::before{content:"24";inset:0;display:grid;place-items:center;font:900 32px/1 Doto,ui-monospace,monospace;color:#e6e6ea}
 .cStyleSw[data-sample="free"]::after{display:none}
@@ -894,7 +894,7 @@ html[data-home-layout="fasce"] .dash>.dcard:not(.d-all) .lbl{
    Due luci, verde e viola, salgono dal basso e la tinta fa il giro completo; con Vivace la velocità è quella
    della ricerca. Tinta e movimento stanno sulle luci: il wrapper che ritaglia resta fermo e regola l'Intensità. */
 html[data-glow-style="original"] .dcard{--gd:11.8s}
-html[data-glow-style="original"] .dcard>.dglow{opacity:var(--glow-intensity,1)}
+html[data-glow-style="original"] .dcard>.dglow{opacity:var(--glow-intensity,1);mix-blend-mode:screen}
 html[data-glow-style="original"] .dcard>.dglow::before,html[data-glow-style="original"] .dcard>.dglow::after{
   --hue-d:calc(25.4s * var(--glow-tempo,1));--at:calc(var(--gdl,0s) + var(--ph,0s));
   left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;opacity:1;
@@ -909,15 +909,16 @@ html[data-glow-style="original"] .dcard>.dglow::after{
   animation-delay:calc(var(--at) - 4s),var(--at)
 }
 /* Home e anteprima (dalla v140): ogni riquadro tiene il colore scelto dall'utente, senza giro di tinta.
-   Le due luci sono due toni dello stesso colore. Cartelle e Impostazioni continuano a cambiare tinta. */
+   Le due luci sono piene e senza bianco, che le annebbia: sopra c’è il colore
+   esatto, sotto una tinta appena vicina e fissa. Cartelle e Impostazioni continuano a cambiare tinta. */
 html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before,html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{
-  --a1:color-mix(in srgb,var(--g1) 85%,transparent);--a2:color-mix(in srgb,var(--g2) 55%,transparent);animation-name:air-glow
+  --a1:color-mix(in srgb,var(--g1) 92%,transparent);--a2:color-mix(in srgb,color-mix(in srgb,var(--g1) 45%,var(--g2)) 66%,transparent);animation-name:air-glow
 }
-html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{--a1:color-mix(in srgb,color-mix(in srgb,var(--g1) 78%,#fff) 80%,transparent)}
+html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before{filter:hue-rotate(-14deg) saturate(1.2)}
 /* Le cartelle non partono tutte dallo stesso fotogramma. */
 .folcard:nth-child(3n+2){--gdl:-3s}.folcard:nth-child(3n){--gdl:-7s}
 /* Le luci passano dietro la riga sotto il numero: testo più chiaro per restare leggibile. */
-html[data-glow-style="original"] .dcard .sub.sub{color:rgba(255,255,255,.9)}
+html[data-glow-style="original"] .dcard .sub.sub{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
 /* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
    (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow{-webkit-clip-path:var(--glow-ring,inset(50%))!important;clip-path:var(--glow-ring,inset(50%))!important}
@@ -2094,7 +2095,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=142;
+const VERSION=143;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
