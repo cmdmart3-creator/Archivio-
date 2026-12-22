@@ -64,7 +64,7 @@ def click(page, selector):
 
 
 def open_custom_panel(page, panel):
-    tab = {'layout': 'style', 'glow': 'style', 'colors': 'colors', 'numbers': 'numbers', 'cards': 'home',
+    tab = {'colors': 'colors', 'numbers': 'numbers', 'cards': 'home',
            'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
     # I contenuti della Home si aprono dalla voce Home; Aspetto ha Stile, Colori, Numeri e Foto.
     button = page.locator(f'[data-custom-tab="{tab}"]')

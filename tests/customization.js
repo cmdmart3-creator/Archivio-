@@ -1,11 +1,11 @@
 /* Navigazione semplice e assenza di doppioni per i controlli della personalizzazione. */
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
 const empty={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},scrollTop:0,innerHTML:''};
-const body={...empty,classList:{toggle(){}}},preview={...empty},tabs={...empty},dock={...empty},noteRow={},info={...empty},ver={...empty};
+const body={...empty,classList:{toggle(){}}},preview={...empty},tabs={...empty},dock={...empty},info={...empty},ver={...empty};
 const store={};
 const doc={documentElement:{dataset:{},style:{setProperty(){}},classList:{toggle(){}}}};
 const context={document:doc,window:null,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>store[k]||null},
-  $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#cSchedNote':noteRow,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
+  $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
   fList:()=>[{id:'test',name:'Casa'}],
   addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},rowSize(){},
@@ -17,18 +17,19 @@ vm.runInContext(fs.readFileSync('src/home/sections.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/settings/customize.js','utf8'),context);
 context.cRender(true);
 const html=body.innerHTML;
-assert.deepEqual([...html.matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),['style','colors','numbers','home','app']);
+assert.deepEqual([...html.matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),['colors','numbers','home','app']);
 assert(!html.includes('<details'));
 assert(!html.includes('data-v="aurora"')&&!html.includes('data-v="mosaico"'));
-assert(html.includes('data-v="classic"')&&html.includes('data-v="schedario"')&&!html.includes('data-v="fasce"'));
+assert(!html.includes('data-k="layout"')&&!html.includes('data-v="classic"'));
 assert(!dock.hidden);
 assert(!html.includes('data-k="meters"'));
-for(const key of ['layout','num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
+for(const key of ['num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
 assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
 // Testo, sfocatura e movimenti si regolano solo in Info e accessibilità.
 for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
 context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
+for(const v of ['auto','off','on'])assert(info.innerHTML.includes('data-v="'+v+'"'),v);
 assert.equal(ver.textContent,'Archivio · versione 101');
 // v150: un solo stile dei riquadri, nessun residuo degli altri.
 for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','glowIntensity','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
@@ -48,10 +49,8 @@ assert(html.includes('data-k="bg.amount"')&&!html.includes('data-sec='));
 for(const tab of ['colors','numbers']){context.cSwitchTab(tab);assert(!dock.hidden,tab)}
 context.cSwitchTab('home');assert(dock.hidden);context.cRender();
 assert(body.innerHTML.includes('data-custom-page="home">'));
-context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('style');assert(!dock.hidden);
-assert(noteRow.hidden);
-context.uiSet('layout','schedario');context.uiSet('num','tiny');
+context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('colors');assert(!dock.hidden);
+context.uiSet('num','tiny');
 context.cRender();
-for(const v of ['schedario','tiny'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
-assert(!noteRow.hidden);
+for(const v of ['tiny'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
 console.log('check_customization OK');

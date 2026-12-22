@@ -50,7 +50,7 @@ function cachedSqPath(w,h,r){
   return path
 }
 // Nello Schedario i tasselli cambiano altezza mentre si scorre: angoli normali, senza ricalcolare un tracciato a ogni passo.
-const sqPlain=el=>document.documentElement.dataset.homeLayout==='schedario'&&!!el.parentElement?.classList.contains('dash');
+const sqPlain=el=>!!el.parentElement?.classList.contains('dash');
 function sqRun(els){
   els=els.filter(el=>{if(!sqPlain(el))return true;el.classList.remove('sqc');el.style.clipPath=el.style.webkitClipPath='';el._ss.style.display='none';return false});
   const m=els.map(el=>{const z=getComputedStyle(el).zoom;return[el,el.offsetWidth,el.offsetHeight,!!z&&z!=='1'&&z!=='normal']});

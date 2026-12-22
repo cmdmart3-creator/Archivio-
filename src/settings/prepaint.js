@@ -19,8 +19,12 @@ window.PAL={
  teal:['Petrolio','rgba(40,200,200,.9)','rgba(10,110,125,.55)','rgba(8,75,90,.33)','#3cc8c8'],
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
- fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={bg:{move:false,kind:'glass',top:'',mid:'',low:'rame',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
+ fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc'],
+ // neutri per lo sfondo
+ nero:['Nero','#000','#000','#000','#000000'],
+ grafite:['Grigio scuro','#45454b','#38383d','#2c2c30','#45454b'],
+ grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
+window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
 const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
@@ -28,20 +32,25 @@ const HOME_LIMITS=['due','soon','resume','favorites','photos','recent','quick'];
 UI0.limits={};
 UI0.shortcuts=[];
 UI0.home={rev:136,order:Object.keys(HOME_LABELS),due:true,cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,soon:false,quick:false};
-window.UI0.rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+// Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
+window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
 window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivio.ui')||'{}')||{}}catch(e){}if(typeof u!=='object'||Array.isArray(u))u={};
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
- o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.blur=one(o.blur,['off','lo','n','hi'],'n');delete o.glass;o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);o.rm=!!o.rm;o.sq=!!o.sq;
- // Dalla v150 le disposizioni sono Classico e Schedario: Fasce (prima Aurora e Mosaico) torna a Classico.
- o.layout=one(o.layout,['classic','schedario'],d.layout);
+ o.cols=one(numeric(o.cols),[3,4,5],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);o.blur=one(o.blur,['off','lo','n','hi'],'n');delete o.glass;o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);// Fino alla v153 era un interruttore copiato una volta sola dal dispositivo: acceso resta Ridotti solo se non viene da lì.
+ o.rm=o.rm===true&&!sysStill()?'on':one(o.rm,['auto','off','on'],'auto');o.sq=!!o.sq;
+ // Dalla v154 la Home ha una sola disposizione, lo Schedario: la vecchia scelta si scarta.
+ delete o.layout;
  // Dalla v150 lo stile dei riquadri è uno solo: le vecchie preferenze di bagliore e contorno si scartano,
  // dalla v151 anche il movimento dei numeri.
  for(const k of ['glow','glowStyle','glowIntensity','glowMotion','edgeWidth','numScan','fogShape','meters'])delete o[k];
  o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
  // Dalla v151 i colori scelti valgono per lo sfondo: tre zone, ognuna con una tinta o nessuna.
- o.bg={...d.bg};for(const k of ['top','mid','low'])if(u.bg?.[k]===''||own(u.bg?.[k]))o.bg[k]=u.bg[k];o.bg.move=u.bg?.move===true;o.bg.kind=one(u.bg?.kind,['glass','black'],d.bg.kind);o.bg.amount=one(u.bg?.amount,['soft','mid','full'],d.bg.amount);
+ // Chi aveva ancora lo sfondo iniziale della v151 riceve quello nuovo della v154 (nero, grigio, grigio scuro, animato).
+ const old=u.bg&&u.bg.top===''&&u.bg.mid===''&&u.bg.low==='rame'&&u.bg.amount==='soft'&&u.bg.kind!=='black';if(old)delete u.bg;
+ o.bg={...d.bg};for(const k of ['top','mid','low'])if(u.bg?.[k]===''||own(u.bg?.[k]))o.bg[k]=u.bg[k];o.bg.move=u.bg?.move!==false;o.bg.kind=one(u.bg?.kind,['glass','black'],d.bg.kind);o.bg.amount=one(u.bg?.amount,['soft','mid','full'],d.bg.amount);
  o.limits={};
  for(const k of HOME_LIMITS){
    const n=u.limits?.[k];
@@ -62,13 +71,14 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-c',v[4])}
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.
  // In movimento le macchie sono più raccolte e un po' più presenti, altrimenti non si noterebbero.
- for(const k of ['top','mid','low']){const v=PAL[u.bg[k]];let t='transparent';
+ // I neutri restano com'è il loro colore e un po' più coprenti; il nero scurisce la zona.
+ for(const k of ['top','mid','low']){const v=PAL[u.bg[k]],flat=['nero','grafite','grigio'].includes(u.bg[k]);let t='transparent';
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
-   t='rgba('+p.map(x=>Math.round(x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)).toFixed(3)+')'}
+   t='rgba('+p.map(x=>Math.round(flat?x:x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)*(flat?u.bg[k]==='nero'?2:1.5:1)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.bg=u.bg.kind;r.dataset.bgMove=u.bg.move&&u.bg.kind==='glass'&&!u.rm?'on':'off';
+ r.dataset.bg=u.bg.kind;r.dataset.bgMove=u.bg.move&&u.bg.kind==='glass'&&!uiStill(u)?'on':'off';
  document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',u.bg.kind==='black'?'#000000':'#1f2024');
- const c=r.classList;c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
+ const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}

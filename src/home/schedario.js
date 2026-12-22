@@ -1,13 +1,13 @@
 // Schedario: i riquadri seguono lo scorrimento. Aperti mostrano tutto; scorrendo si stringono; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
-  const SHUT=38,GAP=8,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SHUT=38,GAP=8,NUM=.56,still=()=>uiStill(UI);
   let pile=null,drawer=null,lip=null,pane=null,cards=[],open=0,shut=0,span=0,th=0;
   let pull=0,t=1,last=0,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(follow)};
 
   // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
   function sync(){
-    const p=UI.layout==='schedario'?$('#list>.dash'):null;
+    const p=$('#list>.dash');
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
