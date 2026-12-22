@@ -34,7 +34,7 @@ Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stan
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Riduci tutti i movimenti, Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** lo **Stile dei riquadri** (Minimal, Bordi neon, Neon e, dalla v136, Libero) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
+- In **Aspetto** lo **Stile dei riquadri** (Minimal, Neon e, dalla v136, Libero) sostituisce dalla v108 i Temi e il Tipo di bagliore. Dalla v111 scegliere uno stile non mostra più il messaggio in basso: il cambio si vede subito nell’anteprima. Gli stili dei numeri mostrano un’anteprima.
 - **Aspetto** ha dalla v131 quattro schede brevi: Stile, Colori, Numeri e Foto. **Home** apre direttamente sezioni, riquadri e accesso rapido, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
@@ -43,13 +43,14 @@ In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza l
 
 ### Stile dei riquadri e indicatori
 
+Dalla v150 lo stile **Bordi neon** non c’è più: chi lo usava, anche in una vecchia copia, passa a **Neon** con gli stessi colori, numeri e intensità. Gli stili sono Libero, Minimal e Neon; lo spessore del contorno vale solo per Minimal. Le note più vecchie qui sotto possono ancora nominarlo.
+
 Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i vecchi Temi e il Tipo di bagliore, con un campione animato per ogni scelta e l’anteprima dei riquadri che si aggiorna subito:
 
-- **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (dalla v132 Intensità 100%, movimento Normale). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
-- **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
+- **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè un contorno animato in bianco e nero (dalla v132 Intensità 100%, movimento Normale). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
 - **Neon**: dalla v139 lo stesso bagliore della ricerca mentre lavora, su tutti i riquadri (vedi sotto). Porta la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) nel resto dell’app e il movimento Vivace.
 
-Dalla v113 la **Scansione morbida dei numeri** va a tempo con lo stile scelto: in **Neon** segue lo spostamento del bagliore colorato (stessa durata e stesso ritmo), in **Minimal** e **Bordi neon** segue la luce che gira sul contorno, da sinistra a destra mentre passa in alto e al contrario mentre passa in basso. Cambia velocità con il Movimento e si ferma con Fermo, insieme al bagliore.
+Dalla v113 la **Scansione morbida dei numeri** va a tempo con lo stile scelto: in **Neon** segue lo spostamento del bagliore colorato (stessa durata e stesso ritmo), in **Minimal** segue la luce che gira sul contorno, da sinistra a destra mentre passa in alto e al contrario mentre passa in basso. Cambia velocità con il Movimento e si ferma con Fermo, insieme al bagliore.
 
 Ogni stile riporta l’Intensità al 100%. Scegliere uno stile non cambia mai lo stile dei numeri, la scansione morbida: restano quelli impostati. Il bagliore si spegne con l’Intensità a 0%. Sono stati tolti i temi AI OS e Pastello, i tipi Nessuno e Nebbia e la Forma della nebbia: le preferenze salvate con Nebbia passano a Bordi neon (colori invariati), quelle con Nessuno a Neon con intensità 0%.
 
@@ -57,11 +58,11 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 ## Schedario dalla v149
 
-In **Impostazioni → Aspetto → Disposizione** c’è una terza scelta, **Schedario**, accanto a Classico e Fasce. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione.
+In **Impostazioni → Aspetto → Disposizione** c’è una terza scelta, **Schedario**, accanto a Classico e Fasce. I riquadri sono fogli sovrapposti; Foto, File, Note e Cartelle mostrano un’icona al posto del nome, che resta per VoiceOver. Un tocco apre sempre la sezione. Dalla v150 i fogli sono più bassi: il dettaglio sta accanto all’icona e i riquadri aperti occupano circa 80 px in meno.
 
 - Scorrendo, i fogli si infilano uno dietro l’altro fino a due file sottili con icona e numero, e ciò che sta sotto sale. **Tutto l’archivio** e l’avviso di backup si nascondono finché la pila è chiusa.
 - Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
-- **Neon**: il bagliore esce dalle fessure solo mentre i fogli si muovono e non colora i bordi. **Bordi neon** e **Minimal** tengono il contorno animato sui fogli. **Libero** resta senza superfici né bordi. Con Movimento su Fermo o con i movimenti ridotti la luce di Neon non si accende.
+- **Minimal**: dalla v150 il contorno in bianco e nero è fermo, si muove quando muovi la Home e si ferma 3 secondi dopo, rallentando. **Libero** resta senza superfici né bordi. **Neon** nello Schedario non sta dentro i riquadri: la luce della ricerca si accende sullo sfondo, dietro la pila e in fondo allo schermo, quando muovi la Home o ci ritorni da una sezione, dalle Impostazioni, da un file, dalla ricerca o da un’altra app; dopo circa 2 secondi sfuma. Con Movimento su Fermo, Intensità 0% o movimenti ridotti resta spenta.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo stanno nel cassetto sotto la pila. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.

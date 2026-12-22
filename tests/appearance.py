@@ -34,7 +34,7 @@ for(const layout of ['aurora','mosaico','fasce']){
 }
 ctx.uiApply(ui);
 assert.equal(documentElement.dataset.homeLayout,'fasce');
-assert.equal(documentElement.dataset.glowStyle,'edge');
+assert.equal(documentElement.dataset.glowStyle,'original');
 assert.equal(props['--glow-intensity'],0);assert.equal(props['--glow-tempo'],.55);assert(classes.has('g-off'));assert(!classes.has('g-still'));
 assert.equal(load({layout:'schedario'}).layout,'schedario');
 assert.equal(load({layout:'invalid',glowStyle:'unknown',glowIntensity:-1,glowMotion:'invalid'}).layout,'classic');
@@ -42,27 +42,27 @@ assert.equal(load({glowIntensity:'55'}).glowIntensity,100);
 assert.equal(load({glowStyle:'unknown'}).glowStyle,'minimal');
 assert.equal(load({glowMotion:5}).glowMotion,'normal');
 // Stili dei riquadri e scansione sono indipendenti e resistono alla serializzazione.
-for(const style of ['minimal','edge','original'])for(const scan of [false,true]){
+for(const style of ['free','minimal','original'])for(const scan of [false,true]){
   ui=load({glowStyle:style,numScan:scan,edgeWidth:'micro',glowIntensity:100,glowMotion:'still'});
   ui=load(ui);ctx.uiApply(ui);
   assert.equal(documentElement.dataset.glowStyle,style);
   assert.equal(documentElement.dataset.edgeWidth,'micro');
   assert(!classes.has('g-off'));
-  assert.equal(classes.has('num-scan'),scan);
+  assert.equal(classes.has('num-scan'),scan||style==='free');
   assert(classes.has('g-still'));
 }
 for(const legacy of ['nebula','wave','edge']){
   ui=load({glowStyle:legacy,num:'jer',glowIntensity:37});
-  assert.equal(ui.glowStyle,'edge');assert.equal(ui.numScan,true);
+  assert.equal(ui.glowStyle,'original');assert.equal(ui.numScan,true);
   assert.equal(ui.num,'jer');assert.equal(ui.glowIntensity,37);
   assert.equal(load({...ui,numScan:false}).numScan,false);
 }
 assert.equal(load({edgeWidth:'unknown',numScan:'true'}).edgeWidth,'ultra');
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
-// v108: Nebbia diventa Bordi neon con colori, numeri e intensità invariati; la forma della nebbia sparisce.
+// v108: Nebbia diventa Neon (v150) con colori, numeri e intensità invariati; la forma della nebbia sparisce.
 ui=load({glowStyle:'fog',fogShape:'bar',meters:true,num:'round',numScan:false,glowIntensity:64,c:{note:'lime'}});ctx.uiApply(ui);
-assert.equal(ui.glowStyle,'edge');assert.equal(documentElement.dataset.glowStyle,'edge');assert.equal('fogShape' in ui,false);
+assert.equal(ui.glowStyle,'original');assert.equal(documentElement.dataset.glowStyle,'original');assert.equal('fogShape' in ui,false);
 assert.equal(documentElement.dataset.fogShape,undefined);assert.equal('meters' in ui,false);assert.equal(ui.num,'round');
 assert.equal(ui.numScan,false);assert.equal(ui.glowIntensity,64);assert.equal(ui.c.note,'lime');
 assert.equal(load({glowStyle:'fog'}).numScan,false);
@@ -246,14 +246,14 @@ def check_browser():
         assert page.locator('#cSelN').inner_text() == 'Foto'
         open_custom_panel(page, 'glow')
         choose('glowMotion', 'normal')
-        # Un solo controllo per lo stile: quattro campioni, i vecchi temi e tipi di bagliore non ci sono più.
-        assert page.locator('.cStyles button').all_text_contents() == ['Libero', 'Minimal', 'Bordi neon', 'Neon']
+        # Un solo controllo per lo stile: tre campioni, i vecchi temi e tipi di bagliore non ci sono più.
+        assert page.locator('.cStyles button').all_text_contents() == ['Libero', 'Minimal', 'Neon']
         assert page.locator('[data-theme], .seg[data-k="glowStyle"], #row-fogShape').count() == 0
         assert page.locator('#cBody .cgt').first.inner_text().lower() == 'stile dei riquadri'
         number = preview.locator('.num')
         font_before = number.evaluate("el=>getComputedStyle(el).fontFamily")
         scan_before = page.locator('[data-k="numScan"]').is_checked()
-        for style, name in [('original', 'air-glow'), ('edge', 'edge-glow')]:
+        for style, name in [('original', 'air-glow'), ('minimal', 'edge-glow')]:
             pick_style(style)
             # Lo stile non cambia mai i numeri.
             assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
@@ -285,7 +285,7 @@ def check_browser():
             assert free == ['rgba(0, 0, 0, 0)', 'none', 'none', 'none', 'none'], free
         assert 'card-number-scan' in number.evaluate("el=>getComputedStyle(el).animationName")
         assert page.locator('#cGlowIntensity').is_hidden() and page.locator('#row-edgeWidth').is_hidden()
-        # Minimal: lo stesso contorno animato di Bordi neon, ma in bianco e nero; i colori salvati non cambiano.
+        # Minimal: contorno animato in bianco e nero; i colori salvati non cambiano.
         pick_style('minimal')
         assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
         assert preview.locator(':scope > .dglow').evaluate("el=>getComputedStyle(el).display") != 'none'
@@ -297,8 +297,9 @@ def check_browser():
         open_custom_panel(page, 'colors')
         assert page.locator('#cMinimalNote').is_visible()
         assert page.locator('#cPrev').is_visible()
-        pick_style('edge')
+        pick_style('original')
         assert page.locator('#cMinimalNote').is_hidden()
+        pick_style('minimal')
         assert css('animationPlayState') == 'running'
         # Neon ha portato la sua palette: rimetti il rosa a Foto per le verifiche successive.
         # Toccare l'anteprima porta alla scheda Colori.
@@ -333,7 +334,7 @@ def check_browser():
         scan.uncheck()
         open_custom_panel(page, 'glow')
         assert 'card-number-scan' not in number.evaluate("el=>getComputedStyle(el).animationName")
-        pick_style('edge')
+        pick_style('minimal')
         assert not scan.is_checked()
         # Toccare l'anteprima porta alla scheda Colori.
         click(page, '#cPrev [data-sec="media"]')
@@ -398,7 +399,7 @@ def check_browser():
         page.reload()
         ready(page)
         assert page.locator('html').get_attribute('data-home-layout') == 'fasce'
-        assert page.locator('html').get_attribute('data-glow-style') == 'edge'
+        assert page.locator('html').get_attribute('data-glow-style') == 'minimal'
         assert page.locator('html').get_attribute('data-edge-width') == 'thin'
         assert 'num-scan' in page.locator('html').get_attribute('class').split()
         assert page.locator('#list [data-f2="folders"]').count() == 0

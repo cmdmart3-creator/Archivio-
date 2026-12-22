@@ -17,7 +17,7 @@ function closeSub(el,focus=true){
 function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>closeSub(el,focus))}
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
-const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon',edge:'Bordi neon'};
+const GLOW_NAMES={free:'Libero',minimal:'Minimal',original:'Neon'};
 let setSpaceRun=0;
 // Archivio: quanto occupa l'app sul dispositivo e il cestino. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){

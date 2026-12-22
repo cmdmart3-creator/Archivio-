@@ -37,10 +37,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Aurora e Mosaico confluiscono in Fasce; Classico resta invariato.
  o.layout=one(['aurora','mosaico'].includes(o.layout)?'fasce':o.layout,['classic','fasce','schedario'],d.layout);
  // Migra il vecchio selettore Vivaci/Tenui/Fermi senza cambiare la scelta dell'utente.
- // Stili dei riquadri dalla v108: Minimal, Bordi neon (edge) e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
- // Nebulosa, Onda liquida e Nebbia diventano Bordi neon; Nessuno diventa Neon con intensità 0.
+ // Stili dei riquadri dalla v108: Minimal e Neon (original), dalla v136 anche Libero (free); dalla v112 l'opzione Percentuali è tolta.
+ // Dalla v150 Bordi neon (edge) non c'è più: con Nebulosa, Onda liquida e Nebbia diventa Neon, con gli stessi colori. Nessuno diventa Neon con intensità 0.
  const oldStyle=o.glowStyle;
- o.glowStyle=one(['nebula','wave','fog'].includes(oldStyle)?'edge':oldStyle==='none'?'original':oldStyle,['free','minimal','original','edge'],d.glowStyle);
+ o.glowStyle=one(['nebula','wave','fog','edge','none'].includes(oldStyle)?'original':oldStyle,['free','minimal','original'],d.glowStyle);
  delete o.fogShape;delete o.meters;
  o.edgeWidth=one(u.edgeWidth,['micro','ultra','thin'],d.edgeWidth);
  o.numScan=typeof u.numScan==='boolean'?u.numScan:['nebula','wave','edge'].includes(oldStyle);

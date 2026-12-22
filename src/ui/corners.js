@@ -43,7 +43,7 @@ function roundPath(w,h,radii){
   return 'M'+a+' 0L'+(w-b)+' 0'+arc(b,w,b)+'L'+w+' '+(h-c)+arc(c,w-c,h)+'L'+d+' '+h+arc(d,0,h-d)+'L0 '+a+arc(a,a,0)+'Z'
 }
 // Il wrapper non si muove: la maschera segue il contorno effettivo della scheda.
-// In Minimal e Bordi neon il riflesso si vede solo in un anello lungo il bordo (dalla v125):
+// In Minimal il riflesso si vede solo in un anello lungo il bordo (dalla v125):
 // il centro resta vuoto e lascia vedere il vetro del riquadro, senza un pannello che lo copra.
 function sqGlowClip(el,r,d,w=0,h=0){
   if(!el._dg)return;

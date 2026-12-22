@@ -15,7 +15,6 @@ const CUSTOM_OPTIONS={
 const TILE_STYLES=[
   ['free','Libero',{glowMotion:'slow'}],
   ['minimal','Minimal',{glowIntensity:100,glowMotion:'normal'}],
-  ['edge','Bordi neon',{glowIntensity:100,glowMotion:'normal'}],
   ['original','Neon',{glowIntensity:100,glowMotion:'quick',c:{all:'mint',media:'fucsia',file:'yellow',note:'pink',rem:'sky',folder:'indigo'}}]
 ];
 function cStyleH(){return '<div class="cStyles" role="group" aria-label="Stile dei riquadri" data-k="glowStyle">'+TILE_STYLES.map(([id,name])=>{
@@ -26,8 +25,6 @@ function cStyle(id){
   const {c,...rest}=st[2];
   Object.assign(UI,rest,{glowStyle:id});
   if(c)UI.c={...UI.c,...c};
-  // Bordi neon usa i colori dell'utente; solo una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali.
-  else if(id==='edge'&&Object.values(UI.c).every(v=>v==='silver'))UI.c={...UI0.c};
   // Nessun messaggio in basso: lo stile scelto si vede subito nell'anteprima.
   cApply();cRender()
 }
@@ -74,7 +71,7 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+swInl('numScan','Scansione morbida dei numeri')+'</div><p class="fn" id="cScanNote" hidden>Con Libero il riflesso nei numeri è sempre attivo. Per fermarlo scegli Movimento: Fermo.</p>');
-  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli. Con Neon la luce si accende solo mentre si muovono.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
+  const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli. Con Minimal il contorno si muove insieme alla Home e si ferma dopo 3 secondi. Con Neon la luce della ricerca si accende sullo sfondo quando muovi la Home o ci ritorni.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const glow=cGroup('Stile dei riquadri','<div class="cgrp">'
     +'<div class="cr" id="row-glowStyle">'+cStyleH()+'</div>'+control('edgeWidth','Spessore del contorno')
     +'<div class="cr glowRange" id="cGlowIntensity"><label for="glowIntensity">Intensità <output id="glowIntensityValue" for="glowIntensity">'+UI.glowIntensity+'%</output></label><input id="glowIntensity" type="range" min="0" max="100" step="1" value="'+UI.glowIntensity+'" ></div>'
@@ -98,16 +95,17 @@ function cRender(fresh=false){
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cGlowSync();cDots();cSelSync();b.scrollTop=y;
 }
 function cGlowSync(){
-  // Lo spessore vale per i contorni: Minimal e Bordi neon.
-  const width=$('#row-edgeWidth');if(width)width.hidden=UI.glowStyle==='original'||UI.glowStyle==='free';
+  const style=UI.glowStyle;
+  // Lo spessore vale per il contorno di Minimal.
+  const width=$('#row-edgeWidth');if(width)width.hidden=style!=='minimal';
   // Libero non ha bagliore: l'intensità non avrebbe effetto e la scansione è sempre attiva.
-  const free=UI.glowStyle==='free',glow=$('#cGlowIntensity');if(glow)glow.hidden=free;
+  const free=style==='free',glow=$('#cGlowIntensity');if(glow)glow.hidden=free;
   const scan=$('#cBody [data-k="numScan"]');if(scan)scan.closest('label').hidden=free;
   const scanNote=$('#cScanNote');if(scanNote)scanNote.hidden=!free;
-  const note=$('#cMinimalNote');if(note)note.hidden=UI.glowStyle!=='minimal'&&!free;
+  const note=$('#cMinimalNote');if(note)note.hidden=style!=='minimal'&&!free;
   const sn=$('#cSchedNote');if(sn)sn.hidden=UI.layout!=='schedario';
-  const neon=$('#cNeonNote');if(neon)neon.hidden=UI.glowStyle!=='original';
-  $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===UI.glowStyle;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
+  const neon=$('#cNeonNote');if(neon)neon.hidden=style!=='original'||UI.layout==='schedario';
+  $('#cBody').querySelectorAll('.cStyles [data-style]').forEach(x=>{const on=x.dataset.style===style;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});
 }
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;

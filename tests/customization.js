@@ -32,8 +32,8 @@ context.infoRender();
 for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
 assert.equal(ver.textContent,'Archivio · versione 101');
 // Stile dei riquadri (ex Temi ed ex Tipo di bagliore): quattro stili e nessun residuo dei vecchi.
-assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['free','minimal','edge','original']);
-for(const name of ['Minimal','Neon','Bordi neon','Stile dei riquadri'])assert(html.includes(name),name);
+assert.deepEqual([...html.matchAll(/data-style="([^"]+)"/g)].map(x=>x[1]),['free','minimal','original']);
+for(const name of ['Minimal','Neon','Stile dei riquadri'])assert(html.includes(name),name);
 for(const old of ['data-theme=','fogShape','Nebbia','Pastello','AI OS','Contorno sfumato','Tipo di bagliore','Nessuno','>Temi<'])assert(!html.includes(old),old);
 assert(html.includes('data-style="minimal" aria-pressed="true"'));
 // Modalità Riordina.
@@ -53,11 +53,11 @@ context.cSwitchTab('home');assert(dock.hidden);context.cRender();
 assert(body.innerHTML.includes('data-custom-page="home">'));
 context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('style');assert(!dock.hidden);
 context.uiSet('layout','fasce');context.uiSet('num','tiny');context.uiSet('glowIntensity',35);
-context.uiSet('glowStyle','edge');context.uiSet('edgeWidth','micro');context.uiSet('numScan',true);context.uiSet('glowMotion','slow');
+context.uiSet('glowStyle','minimal');context.uiSet('edgeWidth','micro');context.uiSet('numScan',true);context.uiSet('glowMotion','slow');
 context.cRender();
 assert(body.innerHTML.includes('value="35"'));
 for(const v of ['fasce','tiny','micro','slow'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
-assert(body.innerHTML.includes('data-style="edge" aria-pressed="true"'));
+assert(body.innerHTML.includes('data-style="minimal" aria-pressed="true"'));
 assert(body.innerHTML.includes('data-k="numScan" checked'));
 assert(!edgeRow.hidden&&!intensityRow.hidden&&!motionRow.hidden);
 assert(noteRow.hidden);
@@ -71,19 +71,16 @@ assert.equal(context.uiGet('edgeWidth'),'micro');
 context.uiSet('num','round');context.uiSet('numScan',false);context.uiSet('c.media','pink');
 const numbers=()=>[context.uiGet('num'),context.uiGet('numScan')].join();
 context.lastToast=null;
-for(const style of ['original','free','minimal','edge']){
+for(const style of ['original','free','minimal']){
   context.cStyle(style);
   assert.equal(context.uiGet('glowStyle'),style);assert.equal(numbers(),'round,false',style);
   assert.equal(context.uiGet('glowIntensity'),100);assert.equal(context.lastToast,null,'nessun messaggio cambiando stile');
 }
-// Neon porta la sua palette; Bordi neon e Minimal lasciano i colori dell'utente.
+// Neon porta la sua palette; Minimal lascia i colori dell'utente.
 assert.equal(context.uiGet('c.media'),'fucsia');
-context.uiSet('c.media','pink');context.cStyle('edge');assert.equal(context.uiGet('c.media'),'pink');
+context.uiSet('c.media','pink');context.cStyle('minimal');assert.equal(context.uiGet('c.media'),'pink');
 context.cStyle('minimal');assert.equal(context.uiGet('c.media'),'pink');
 context.uiSet('num','jer');context.uiSet('numScan',true);context.cStyle('original');
 assert.equal(context.uiGet('num'),'jer');assert.equal(context.uiGet('numScan'),true);
-// Una palette tutta Argento (vecchio tema Minimal) torna ai colori iniziali con Bordi neon.
-for(const k of ['all','media','file','note','rem','folder'])context.uiSet('c.'+k,'silver');
-context.cStyle('edge');assert.equal(context.uiGet('c.media'),context.UI0.c.media);
 assert(!html.includes('data-v="nebula"')&&!html.includes('data-v="wave"'));
 console.log('check_customization OK');

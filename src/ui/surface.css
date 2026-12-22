@@ -41,7 +41,7 @@ html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])
 html:root body.t2 .toolpanel header button{color:rgba(255,255,255,.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
 /* scelta attiva: sempre un velo più chiaro con testo bianco */
 html:root body.t2 :is(.seg button.on,.sortbar button.on,.rseg button[aria-checked=true],.cTabs button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
-html:root body.t2 .cStyleSw:is([data-sample="minimal"],[data-sample="edge"])::after{background:var(--s-base)}
+html:root body.t2 .cStyleSw[data-sample="minimal"]::after{background:var(--s-base)}
 /* scelte della nota: righe come nel menu «…» */
 html:root body.t2 #noteAttMenu .allbtn{background:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
 html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
