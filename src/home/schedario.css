@@ -1,6 +1,6 @@
 /* Schedario: icone e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
    contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
-   --th altezza della testata, --vis altezza visibile dei tasselli. Senza script il pannello resta aperto. */
+   --th altezza della testata, --open altezza dei tasselli aperti. Senza script il pannello resta aperto. */
 .dcard .lico,.dash>:is(.lip,.pane){display:none}
 html[data-home-layout="schedario"] body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:88px}
@@ -21,11 +21,13 @@ html[data-home-layout="schedario"] body.t2:not(.insec) .top::before{bottom:0}
 /* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
 html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>*{pointer-events:auto}
+/* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.d-cat>.dstat{will-change:transform}
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html[data-home-layout="schedario"] #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--vis,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html[data-home-layout="schedario"] #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-home-layout="schedario"] body.t2:has(#list>.dash.stuck) .top::before{opacity:0}
-html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--vis,268px));z-index:7}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
 html[data-home-layout="schedario"] #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}

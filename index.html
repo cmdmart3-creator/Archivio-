@@ -49,13 +49,14 @@ html.blur-off body.t2{--veil:#1f1f23}
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
 html[data-bg="black"].blur-off body.t2{--veil:#000}
 body.t2 .bg{background:var(--page),var(--bg)}
-/* Sfondo animato (Aspetto → Sfondo): le stesse tinte, su due strati più larghi dello schermo che scivolano
-   lentamente. Solo transform, così se ne occupa la scheda grafica. */
+/* Sfondo animato (Aspetto → Sfondo): le stesse tinte, più raccolte, su due strati più larghi dello schermo che scivolano
+   in direzioni diverse. Solo transform, così se ne occupa la scheda grafica. */
 html[data-bg-move="on"] body.t2 .bg{background:var(--satin);overflow:hidden}
-html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-20%;animation:bgDrift 24s ease-in-out infinite alternate}
-html[data-bg-move="on"] .bg::before{background:radial-gradient(86% 31.5% at 23% 14.3%,var(--bg-top,transparent),transparent),radial-gradient(86% 28.5% at 64% 85.7%,var(--bg-low,transparent),transparent)}
-html[data-bg-move="on"] .bg::after{background:radial-gradient(54% 18.5% at 77% 23.6%,rgba(255,255,255,.055),transparent),radial-gradient(82% 28.5% at 85.7% 51.4%,var(--bg-mid,transparent),transparent);animation-duration:31s;animation-direction:alternate-reverse}
-@keyframes bgDrift{from{transform:translate3d(-13%,-9%,0)}50%{transform:translate3d(8%,8%,0) scale(1.18)}to{transform:translate3d(13%,-6%,0) scale(1.05)}}
+html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-40%;animation:bgDrift 13s ease-in-out infinite alternate}
+html[data-bg-move="on"] .bg::before{background:radial-gradient(53% 23% at 29% 23%,var(--bg-top,transparent),transparent),radial-gradient(55% 23% at 60% 77%,var(--bg-low,transparent),transparent)}
+html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,rgba(255,255,255,.055),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:17s;animation-direction:alternate-reverse}
+html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
+@keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso */
 body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
@@ -837,7 +838,7 @@ html:root[data-home-layout="classic"] .dash .d-all .num{font-size:76px}
 html:root[data-home-layout="classic"] .dash .d-cat .num{font-size:44px}
 /* Schedario: icone e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
    contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
-   --th altezza della testata, --vis altezza visibile dei tasselli. Senza script il pannello resta aperto. */
+   --th altezza della testata, --open altezza dei tasselli aperti. Senza script il pannello resta aperto. */
 .dcard .lico,.dash>:is(.lip,.pane){display:none}
 html[data-home-layout="schedario"] body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:88px}
@@ -858,11 +859,13 @@ html[data-home-layout="schedario"] body.t2:not(.insec) .top::before{bottom:0}
 /* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
 html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>*{pointer-events:auto}
+/* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.d-cat>.dstat{will-change:transform}
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html[data-home-layout="schedario"] #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--vis,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html[data-home-layout="schedario"] #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html[data-home-layout="schedario"] body.t2:has(#list>.dash.stuck) .top::before{opacity:0}
-html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--vis,268px));z-index:7}
+html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
 html[data-home-layout="schedario"] #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
@@ -1142,9 +1145,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-c',v[4])}
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.
+ // In movimento le macchie sono più raccolte e un po' più presenti, altrimenti non si noterebbero.
  for(const k of ['top','mid','low']){const v=PAL[u.bg[k]];let t='transparent';
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
-   t='rgba('+p.map(x=>Math.round(x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(1.25-.6*L)).toFixed(3)+')'}
+   t='rgba('+p.map(x=>Math.round(x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
@@ -1945,7 +1949,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=152;
+const VERSION=153;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2171,16 +2175,16 @@ function homeView(all){
 // Schedario: i riquadri seguono lo scorrimento. Aperti mostrano tutto; scorrendo si stringono; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
   const SHUT=38,GAP=8,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let pile=null,drawer=null,lip=null,cards=[],open=0,shut=0,span=0,th=0;
-  let pull=0,t=1,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
-  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(draw)};
+  let pile=null,drawer=null,lip=null,pane=null,cards=[],open=0,shut=0,span=0,th=0;
+  let pull=0,t=1,last=0,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(follow)};
 
   // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
   function sync(){
     const p=UI.layout==='schedario'?$('#list>.dash'):null;
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
-    lip=pile.querySelector('.lip');th=$('.top').offsetHeight;
+    lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
     const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
@@ -2195,29 +2199,42 @@ const sched=(()=>{
       return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,h:el.offsetHeight,
         dx:cat?el.offsetWidth-8-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?SHUT/2-n.offsetHeight*NUM/2-st.offsetTop:0}
     });
-    span=open-shut;drawer.style.setProperty('--shut',shut+'px');
+    span=open-shut;drawer.style.setProperty('--shut',shut+'px');pile.style.setProperty('--open',open+'px');
+    for(const c of cards)c.tall=true;
     draw()
   }
-  function draw(){
+  // Insegue lo scorrimento invece di copiarlo: in un gesto lento la pagina avanza a scatti di un pixel e i numeri,
+  // che fanno più strada, li mostrerebbero ingranditi. Il ritardo resta minimo anche nei gesti rapidi.
+  function follow(now){
     frame=0;if(!pile?.isConnected)return;
+    const goal=clamp(Math.max((gone()-shut)/span,pull/span)),dt=last?Math.min(now-last,50):16;last=now;
+    let next=t+(goal-t)*(1-Math.exp(-dt/55));
+    next=clamp(next,goal-.1,goal+.1);
+    if(still()||Math.abs(goal-next)<.001)next=goal;
+    draw(next);
+    if(next!==goal)ask();else last=0
+  }
+  // Solo trasformazioni e opacità: durante la corsa non si ricalcola la disposizione della pagina.
+  function draw(at){
+    if(!pile?.isConnected)return;
     const top=pile.getBoundingClientRect().top,gone=drawer.getBoundingClientRect().top-top;   // spazio lasciato dallo scorrimento
-    t=clamp(Math.max((gone-shut)/span,pull/span));
+    t=at??clamp(Math.max((gone-shut)/span,pull/span));
     const mix=(a,b)=>a+(b-a)*t,vis=mix(shut,open),u=(1-t)*1.9;
     for(const c of cards){
       const r=c.row;
       const y=mix(r.at,r.y);
       c.el.style.transform='translateY('+(y-r.y).toFixed(2)+'px)';
       c.sub.style.opacity=clamp((t-.8)*5);
-      if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*3-2);c.el.style.height=Math.max(0,c.h*t-GAP*(1-t)).toFixed(1)+'px'}
-      else c.el.style.height=mix(SHUT,c.h).toFixed(1)+'px';
+      if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
+      // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
+      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
       // il numero va di lato più in fretta di quanto sale, così non passa sopra l'icona
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
-    const s=pile.style;
-    s.setProperty('--vis',vis.toFixed(1)+'px');
+    lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
     pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
-    lip.firstElementChild.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri');
-    lip.firstElementChild.setAttribute('aria-expanded',String(t>.5));
+    const grip=lip.firstElementChild,up=String(t>.5);
+    if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }
   const gone=()=>drawer.getBoundingClientRect().top-pile.getBoundingClientRect().top;
   const smooth=y=>window.scrollTo({top:y,behavior:still()?'auto':'smooth'});
@@ -2243,7 +2260,10 @@ const sched=(()=>{
     from=window.scrollY;
     if(shut-gone()<60){homing=true;glide(span);smooth(openAt());settle()}else glide(span)
   }
+  // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
+  const bg=$('.bg');let hold=0;
   window.addEventListener('scroll',()=>{
+    bg?.classList.add('hold');clearTimeout(hold);hold=setTimeout(()=>bg?.classList.remove('hold'),250);
     if(!pile)return;
     if(pull&&!drag&&!homing&&Math.abs(window.scrollY-from)>8){from=window.scrollY;glide(0)}
     ask();settle()

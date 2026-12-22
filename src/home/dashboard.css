@@ -7,13 +7,14 @@ html.blur-off body.t2{--veil:#1f1f23}
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
 html[data-bg="black"].blur-off body.t2{--veil:#000}
 body.t2 .bg{background:var(--page),var(--bg)}
-/* Sfondo animato (Aspetto → Sfondo): le stesse tinte, su due strati più larghi dello schermo che scivolano
-   lentamente. Solo transform, così se ne occupa la scheda grafica. */
+/* Sfondo animato (Aspetto → Sfondo): le stesse tinte, più raccolte, su due strati più larghi dello schermo che scivolano
+   in direzioni diverse. Solo transform, così se ne occupa la scheda grafica. */
 html[data-bg-move="on"] body.t2 .bg{background:var(--satin);overflow:hidden}
-html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-20%;animation:bgDrift 24s ease-in-out infinite alternate}
-html[data-bg-move="on"] .bg::before{background:radial-gradient(86% 31.5% at 23% 14.3%,var(--bg-top,transparent),transparent),radial-gradient(86% 28.5% at 64% 85.7%,var(--bg-low,transparent),transparent)}
-html[data-bg-move="on"] .bg::after{background:radial-gradient(54% 18.5% at 77% 23.6%,rgba(255,255,255,.055),transparent),radial-gradient(82% 28.5% at 85.7% 51.4%,var(--bg-mid,transparent),transparent);animation-duration:31s;animation-direction:alternate-reverse}
-@keyframes bgDrift{from{transform:translate3d(-13%,-9%,0)}50%{transform:translate3d(8%,8%,0) scale(1.18)}to{transform:translate3d(13%,-6%,0) scale(1.05)}}
+html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-40%;animation:bgDrift 13s ease-in-out infinite alternate}
+html[data-bg-move="on"] .bg::before{background:radial-gradient(53% 23% at 29% 23%,var(--bg-top,transparent),transparent),radial-gradient(55% 23% at 60% 77%,var(--bg-low,transparent),transparent)}
+html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,rgba(255,255,255,.055),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:17s;animation-direction:alternate-reverse}
+html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
+@keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso */
 body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}

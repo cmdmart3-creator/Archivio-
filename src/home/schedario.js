@@ -1,16 +1,16 @@
 // Schedario: i riquadri seguono lo scorrimento. Aperti mostrano tutto; scorrendo si stringono; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
   const SHUT=38,GAP=8,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let pile=null,drawer=null,lip=null,cards=[],open=0,shut=0,span=0,th=0;
-  let pull=0,t=1,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
-  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(draw)};
+  let pile=null,drawer=null,lip=null,pane=null,cards=[],open=0,shut=0,span=0,th=0;
+  let pull=0,t=1,last=0,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ask=()=>{frame=frame||requestAnimationFrame(follow)};
 
   // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
   function sync(){
     const p=UI.layout==='schedario'?$('#list>.dash'):null;
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
-    lip=pile.querySelector('.lip');th=$('.top').offsetHeight;
+    lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
     const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
@@ -25,29 +25,42 @@ const sched=(()=>{
       return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,h:el.offsetHeight,
         dx:cat?el.offsetWidth-8-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?SHUT/2-n.offsetHeight*NUM/2-st.offsetTop:0}
     });
-    span=open-shut;drawer.style.setProperty('--shut',shut+'px');
+    span=open-shut;drawer.style.setProperty('--shut',shut+'px');pile.style.setProperty('--open',open+'px');
+    for(const c of cards)c.tall=true;
     draw()
   }
-  function draw(){
+  // Insegue lo scorrimento invece di copiarlo: in un gesto lento la pagina avanza a scatti di un pixel e i numeri,
+  // che fanno più strada, li mostrerebbero ingranditi. Il ritardo resta minimo anche nei gesti rapidi.
+  function follow(now){
     frame=0;if(!pile?.isConnected)return;
+    const goal=clamp(Math.max((gone()-shut)/span,pull/span)),dt=last?Math.min(now-last,50):16;last=now;
+    let next=t+(goal-t)*(1-Math.exp(-dt/55));
+    next=clamp(next,goal-.1,goal+.1);
+    if(still()||Math.abs(goal-next)<.001)next=goal;
+    draw(next);
+    if(next!==goal)ask();else last=0
+  }
+  // Solo trasformazioni e opacità: durante la corsa non si ricalcola la disposizione della pagina.
+  function draw(at){
+    if(!pile?.isConnected)return;
     const top=pile.getBoundingClientRect().top,gone=drawer.getBoundingClientRect().top-top;   // spazio lasciato dallo scorrimento
-    t=clamp(Math.max((gone-shut)/span,pull/span));
+    t=at??clamp(Math.max((gone-shut)/span,pull/span));
     const mix=(a,b)=>a+(b-a)*t,vis=mix(shut,open),u=(1-t)*1.9;
     for(const c of cards){
       const r=c.row;
       const y=mix(r.at,r.y);
       c.el.style.transform='translateY('+(y-r.y).toFixed(2)+'px)';
       c.sub.style.opacity=clamp((t-.8)*5);
-      if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*3-2);c.el.style.height=Math.max(0,c.h*t-GAP*(1-t)).toFixed(1)+'px'}
-      else c.el.style.height=mix(SHUT,c.h).toFixed(1)+'px';
+      if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
+      // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
+      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
       // il numero va di lato più in fretta di quanto sale, così non passa sopra l'icona
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
-    const s=pile.style;
-    s.setProperty('--vis',vis.toFixed(1)+'px');
+    lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
     pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
-    lip.firstElementChild.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri');
-    lip.firstElementChild.setAttribute('aria-expanded',String(t>.5));
+    const grip=lip.firstElementChild,up=String(t>.5);
+    if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }
   const gone=()=>drawer.getBoundingClientRect().top-pile.getBoundingClientRect().top;
   const smooth=y=>window.scrollTo({top:y,behavior:still()?'auto':'smooth'});
@@ -73,7 +86,10 @@ const sched=(()=>{
     from=window.scrollY;
     if(shut-gone()<60){homing=true;glide(span);smooth(openAt());settle()}else glide(span)
   }
+  // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
+  const bg=$('.bg');let hold=0;
   window.addEventListener('scroll',()=>{
+    bg?.classList.add('hold');clearTimeout(hold);hold=setTimeout(()=>bg?.classList.remove('hold'),250);
     if(!pile)return;
     if(pull&&!drag&&!homing&&Math.abs(window.scrollY-from)>8){from=window.scrollY;glide(0)}
     ask();settle()
