@@ -304,14 +304,24 @@ def check_heavy(page):
 
 
 def check_glow(page):
-    # Durante l'apertura c'è il bagliore della ricerca; con i movimenti ridotti resta fermo.
+    # Durante l'apertura c'è il bagliore della ricerca; con i movimenti ridotti resta fermo dal primo istante.
+    # Si legge appena il riquadro diventa visibile, prima di ogni fotogramma: più tardi un'animazione brevissima
+    # può essere già finita oppure no, secondo il carico del dispositivo.
     item = next(i for i in items(page) if i['name'] == 'pezzo.stl')
     app(page, "()=>{window.go=null;const old=m3dParse;m3dParse=async(...a)=>{await new Promise(r=>window.go=r);return old(...a)}}")
+    page.evaluate("""()=>{window.glow=null;new MutationObserver(()=>{
+        const e=document.querySelector('.v3d.ai-on>.air');if(!e?.offsetWidth||window.glow)return;
+        window.glow={states:e.getAnimations({subtree:true}).map(a=>a.playState),
+          rest:['::before','::after'].every(p=>{const s=getComputedStyle(e,p);return s.transform==='none'&&s.opacity==='1'})}
+      }).observe(document.querySelector('#viewer'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}""")
     for still in [False, True]:
+        page.evaluate("()=>{window.glow=null}")
         page.evaluate("on=>document.documentElement.classList.toggle('rm',on)", still)
         show(page, item)
         page.wait_for_function("!!window.go")
         moving = page.evaluate("document.querySelector('.v3d.ai-on>.air').getAnimations({subtree:true}).filter(a=>a.playState==='running').length")
+        first = page.evaluate("window.glow")
+        assert first == dict(states=[], rest=True) if still else first['states'].count('running') >= 3, (still, first)
         glow = page.evaluate("(e=>[e.offsetWidth,e.offsetHeight])(document.querySelector('.v3d.ai-on>.air'))")
         assert glow == [390, 844] and (moving == 0 if still else moving >= 3), (still, moving, glow)
         page.evaluate("()=>{const f=window.go;window.go=null;f()}")
