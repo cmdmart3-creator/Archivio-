@@ -21,7 +21,7 @@ let lp=null,suppressClick=false;
 function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
 // Alla selezione l'elemento rimbalza e i cerchietti compaiono a cascata, dal più vicino.
 function selIn(id){
-  const els=[...document.querySelectorAll('#list [data-id],#list [data-note]')],mine=els.filter(e=>(e.dataset.id||e.dataset.note)===id);
+  const els=[...listEl.querySelectorAll(SELQ)],mine=els.filter(e=>selKey(e)===id);
   mine.forEach(e=>e.classList.add('grab'));
   const at=mine.map(e=>e.getBoundingClientRect()).find(r=>r.bottom>0&&r.top<innerHeight);
   for(const e of els){
@@ -30,20 +30,22 @@ function selIn(id){
   }
   setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
 }
-const listEl=$('#list');
+const listEl=$('#list'),SELQ='[data-id],[data-note],.folcard',selKey=e=>e.dataset.id||e.dataset.note||e.dataset.fopen;
+// In Cartelle si scelgono le cartelle: l'unica azione è Elimina.
+const selFold=()=>filter==='folders'&&!ARCH&&!TRASH&&!CAL;
 listEl.addEventListener('keydown',e=>{
-  const row=e.target.closest('[data-id],[data-note]');
+  const row=e.target.closest(SELQ);
   if(!row||e.key!==' '||SEL.on)return;
-  e.preventDefault();startSel(row.dataset.id||row.dataset.note);$('#sAll').focus()
+  e.preventDefault();startSel(selKey(row));$('#sAll').focus()
 });
-listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest('[data-id],[data-note]');if(!t||SEL.on)return;const id=t.dataset.id||t.dataset.note;lpEnd();t.classList.add('hold');lp={el:t,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpEnd();suppressClick=true;startSel(id)},450)}});
+listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest(SELQ);if(!t||SEL.on)return;const id=selKey(t);lpEnd();t.classList.add('hold');lp={el:t,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpEnd();suppressClick=true;startSel(id)},450)}});
 listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpEnd()});
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,lpEnd));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
-const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
-function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id));$('#sAll').textContent=full?'Nessuno':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH;$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
+const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
+function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
@@ -51,7 +53,7 @@ const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
-  const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"]');if(!els.length){render();return}
+  const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"],#list .folcard[data-fopen="'+CSS.escape(id)+'"]');if(!els.length){render();return}
   els.forEach(el=>{el.classList.toggle('sel',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
 }
 $('#sCancel').addEventListener('click',endSel);
@@ -61,7 +63,7 @@ $('#sAll').addEventListener('click',()=>{
 });
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
-$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}endSel();await removeItems(ids)});
+$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel();await removeItems(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
   if(!ids.length||button.disabled)return;

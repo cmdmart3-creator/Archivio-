@@ -120,6 +120,41 @@ def check_calendar(page):
         page.wait_for_timeout(50)
 
 
+SWIPE = """async xs=>{const el=document.querySelector('#vBody'),vw=document.querySelector('#viewer'),out=[];
+  const send=(type,x)=>el.dispatchEvent(new TouchEvent(type,{touches:x==null?[]:[new Touch({identifier:1,target:el,clientX:x,clientY:400})],bubbles:true,cancelable:true}));
+  const at=()=>new DOMMatrix(getComputedStyle(vw).transform).e;
+  send('touchstart',xs[0]);
+  for(const x of xs.slice(1)){send('touchmove',x);out.push([at(),getComputedStyle(vw).opacity]);await new Promise(r=>setTimeout(r,16))}
+  send('touchend');const t=performance.now();const run=[];
+  while(!vw.hidden&&performance.now()-t<600){await new Promise(requestAnimationFrame);if(!vw.hidden)run.push([Math.round(performance.now()-t),Math.round(at())])}
+  return {out,run,hidden:vw.hidden,ms:performance.now()-t,left:[vw.className,vw.style.transform,vw.style.pointerEvents]}}"""
+
+
+def check_swipe_out(page):
+    # Il file segue il dito senza scatti né dissolvenze e, uscito, lascia subito l'elenco.
+    go(page, '.d-media')
+    def swipe(xs):
+        page.locator('#list .tile').first.click()
+        page.wait_for_selector('#viewer img')
+        page.wait_for_timeout(500)
+        return page.evaluate(SWIPE, xs)
+    fast = swipe([5, 20, 50, 80, 110, 140, 170])
+    assert [round(x) for x, _ in fast['out']] == [0, 30, 60, 90, 120, 150] and {o for _, o in fast['out']} == {'1'}, fast
+    assert fast['hidden'] and fast['ms'] < 400, fast
+    # Dopo il rilascio prosegue in avanti, passando per molte posizioni.
+    path = [x for _, x in fast['run']]
+    assert path == sorted(path) and len(set(path)) >= 5 and path[-1] > 300, fast
+    assert fast['left'] == ['viewer', '', ''], fast
+    # Oltre metà strada, ma il dito torna indietro: resta aperto e a posto.
+    back = swipe([5, 20, 100, 200, 260, 230, 200, 170])
+    assert not back['hidden'] and back['run'][-1][1] == 0 and 'back' not in back['left'][0] and back['left'][1:] == ['', ''], back
+    # Un tocco sul bordo senza trascinare non lascia nulla.
+    tap = page.evaluate(SWIPE, [5, 8])
+    assert not tap['hidden'] and 'back' not in tap['left'][0] and tap['left'][1:] == ['', ''], tap
+    click(page, '#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+
+
 def check_still(page):
     # Movimenti su Ridotti: stessi risultati, nessuno spostamento.
     go(page, '.d-media')
@@ -186,7 +221,7 @@ def check_added(page):
     assert not page.locator('.fresh').count() and page.locator('#bHome').is_hidden()
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_still, check_added]
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_swipe_out, check_still, check_added]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

@@ -109,6 +109,9 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10p
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
+.folcard .mk{position:absolute;top:12px;right:12px}
+.folcard.sel{--rim:rgba(255,255,255,.92);--rimw:1.5px}
+.folcard{-webkit-touch-callout:none}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -161,6 +164,9 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 .dlg .dcard .num{font-size:72px}
 .dlg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .dlg-b button{height:58px;border:0;border-radius:29px;font:600 17px -apple-system,system-ui,sans-serif;touch-action:manipulation;transition:transform .15s}
+/* con due scelte i pulsanti vanno in colonna, Annulla per ultimo */
+#dlg .dlg-b:has(#dlgAlt:not([hidden])){grid-template-columns:1fr}
+#dlgAlt:not([hidden])~#dlgOk{order:1}#dlgNo:has(+#dlgAlt:not([hidden])){order:2}
 .dlg-b button:active{transform:scale(.95)}
 .dlg-no{color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
 .dlg-ok{background:#ff453a;color:#fff;box-shadow:0 10px 30px -10px rgba(255,69,58,.8)}
@@ -339,7 +345,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 /* selezione tenendo premuto: scale è separato da transform, che serve allo swipe */
 @keyframes grab{0%{scale:.94}45%{scale:1.025}72%{scale:.993}100%{scale:1}}
 @keyframes mkin{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.15)}100%{transform:none}}
-#list :is(.row,.tile,.fcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
+#list :is(.row,.tile,.fcard,.folcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
 #list .row.hold{background:rgba(255,255,255,.1);border-radius:20px}
 #list .grab{animation:grab .5s var(--ease)}
 #list .mk.mkin{animation:mkin .34s var(--ease) both}
@@ -1098,6 +1104,10 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 /* visore: la foto cresce dalla miniatura (flow.js), quindi niente zoom né dissolvenza del pannello */
 .viewer.morph,.viewer.morph.closing,.viewer.morph:not([hidden]) .vbody{animation:none}
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
+/* uscita con lo swipe: il visore ha il suo livello già pronto e un'ombra sul bordo che scopre l'elenco */
+.viewer.back{will-change:transform;box-shadow:-10px 0 36px rgba(0,0,0,.55)}
+/* le tinte dello sfondo non lavorano quando sono coperte */
+html[data-bg-move="on"] body.ovopen .bg::before,html[data-bg-move="on"] body.ovopen .bg::after{animation-play-state:paused}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
 .pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 @keyframes flyin{from{opacity:0}}
@@ -1107,8 +1117,8 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
-/* file appena aggiunti, aperti dall'avviso (flow.js): patina con i colori del bagliore */
-.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,rgba(80,255,190,.3),rgba(150,120,255,.38));animation:fresh 2.4s ease-in-out both}
+/* file appena aggiunti, aperti dall'avviso (flow.js): velo chiaro e leggero */
+.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(255,255,255,.12);animation:fresh 2.4s ease-in-out both}
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
 html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
@@ -1579,7 +1589,7 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="dlg-bg" id="dlgBg"></div>
   <div class="dlg-c">
     <div class="dcard wide d-note"><span class="lbl" id="dlgT"></span><span><span class="num" id="dlgN"></span><span class="sub" id="dlgM" style="display:block"></span></span></div>
-    <div class="dlg-b"><button class="dlg-no" id="dlgNo">Annulla</button><button class="dlg-ok" id="dlgOk">Elimina</button></div>
+    <div class="dlg-b"><button class="dlg-no" id="dlgNo">Annulla</button><button class="dlg-no" id="dlgAlt" hidden></button><button class="dlg-ok" id="dlgOk">Elimina</button></div>
   </div>
 </div>
 
@@ -1891,17 +1901,19 @@ function fSave(){
   catch(e){return false}
   backupChanged();return true
 }
-function fPut(f,expected){
+const fPut=(f,expected)=>fPutAll([[f,expected]]);
+// Più cartelle si salvano insieme: tutte o nessuna.
+function fPutAll(pairs){
   // L'evento storage di un'altra scheda potrebbe essere ancora in coda.
   try{if(refreshFolders()){backupChanged();render()}}
   catch(e){toast('Non riesco a leggere le cartelle. Riapri Archivio.');return false}
-  const prev=FOLDERS.get(f.id);
-  if(prev!==expected&&JSON.stringify(fClean(prev))!==JSON.stringify(fClean(expected))){
+  const prev=pairs.map(([f])=>FOLDERS.get(f.id));
+  if(pairs.some(([,expected],n)=>prev[n]!==expected&&JSON.stringify(fClean(prev[n]))!==JSON.stringify(fClean(expected)))){
     toast('Cartella modificata altrove. Riaprila prima di salvare.');return false
   }
-  f.modAt=Math.max(Date.now(),(prev?.modAt||0)+1);FOLDERS.set(f.id,f);
+  pairs.forEach(([f],n)=>{f.modAt=Math.max(Date.now(),(prev[n]?.modAt||0)+1);FOLDERS.set(f.id,f)});
   if(fSave())return true;
-  if(prev)FOLDERS.set(f.id,prev);else FOLDERS.delete(f.id);
+  pairs.forEach(([f],n)=>{if(prev[n])FOLDERS.set(f.id,prev[n]);else FOLDERS.delete(f.id)});
   toast('Cartella non salvata. Controlla lo spazio disponibile.');return false
 }
 window.addEventListener('storage',e=>{
@@ -2028,7 +2040,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=160;
+const VERSION=162;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2501,6 +2513,9 @@ document.addEventListener('click',e=>{
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort,[by,rev]=sortOf(skey());SORT[skey()]=[k,k===by&&k!=='type'?!rev:false];try{localStorage.setItem('archivio.sort',JSON.stringify(SORT))}catch(_){}render();return}
+  const fc=e.target.closest('.folcard');
+  if(fc&&suppressClick){suppressClick=false;return}
+  if(fc&&SEL.on){toggleSel(fc.dataset.fopen);return}
   const fb=e.target.closest('[data-fopen],[data-fnew],[data-fedit]');
   if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else if('fnew' in d)newFolder(d.fnew==='smart'?'smart':'classic');else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
@@ -2612,7 +2627,7 @@ let lp=null,suppressClick=false;
 function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
 // Alla selezione l'elemento rimbalza e i cerchietti compaiono a cascata, dal più vicino.
 function selIn(id){
-  const els=[...document.querySelectorAll('#list [data-id],#list [data-note]')],mine=els.filter(e=>(e.dataset.id||e.dataset.note)===id);
+  const els=[...listEl.querySelectorAll(SELQ)],mine=els.filter(e=>selKey(e)===id);
   mine.forEach(e=>e.classList.add('grab'));
   const at=mine.map(e=>e.getBoundingClientRect()).find(r=>r.bottom>0&&r.top<innerHeight);
   for(const e of els){
@@ -2621,20 +2636,22 @@ function selIn(id){
   }
   setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
 }
-const listEl=$('#list');
+const listEl=$('#list'),SELQ='[data-id],[data-note],.folcard',selKey=e=>e.dataset.id||e.dataset.note||e.dataset.fopen;
+// In Cartelle si scelgono le cartelle: l'unica azione è Elimina.
+const selFold=()=>filter==='folders'&&!ARCH&&!TRASH&&!CAL;
 listEl.addEventListener('keydown',e=>{
-  const row=e.target.closest('[data-id],[data-note]');
+  const row=e.target.closest(SELQ);
   if(!row||e.key!==' '||SEL.on)return;
-  e.preventDefault();startSel(row.dataset.id||row.dataset.note);$('#sAll').focus()
+  e.preventDefault();startSel(selKey(row));$('#sAll').focus()
 });
-listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest('[data-id],[data-note]');if(!t||SEL.on)return;const id=t.dataset.id||t.dataset.note;lpEnd();t.classList.add('hold');lp={el:t,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpEnd();suppressClick=true;startSel(id)},450)}});
+listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest(SELQ);if(!t||SEL.on)return;const id=selKey(t);lpEnd();t.classList.add('hold');lp={el:t,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpEnd();suppressClick=true;startSel(id)},450)}});
 listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpEnd()});
 ['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,lpEnd));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
-const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
-function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id));$('#sAll').textContent=full?'Nessuno':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH;$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
+const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
+function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
@@ -2642,7 +2659,7 @@ const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
-  const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"]');if(!els.length){render();return}
+  const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"],#list .folcard[data-fopen="'+CSS.escape(id)+'"]');if(!els.length){render();return}
   els.forEach(el=>{el.classList.toggle('sel',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
 }
 $('#sCancel').addEventListener('click',endSel);
@@ -2652,7 +2669,7 @@ $('#sAll').addEventListener('click',()=>{
 });
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
-$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}endSel();await removeItems(ids)});
+$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel();await removeItems(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
   if(!ids.length||button.disabled)return;
@@ -3680,7 +3697,9 @@ vName.addEventListener('keydown',e=>{
 });
 vName.addEventListener('blur',()=>endRename(true));
 function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+// Uscita con lo swipe: il visore sta già scivolando via; appena è fuori si chiude, senza altre attese.
+function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
@@ -4569,10 +4588,11 @@ async function restoreItems(ids,quiet){
 }
 function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
+  const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
   const k=e=>{if(e.key==='Escape')done(false)};
-  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
-  ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
+  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+  ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
 })}
 async function destroyItems(ids,all){
   const expected=new Map(items),targets=new Set(ids.filter(id=>expected.get(id)?.trashedAt));
@@ -6575,7 +6595,9 @@ function folderCounts(){
   return counts;
 }
 function foldersView(){const L=fList(),counts=folderCounts();
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  // Una cartella eliminata altrove esce anche dalla selezione.
+  if(SEL.on){for(const id of SEL.ids)if(!L.some(f=>f.id===id))SEL.ids.delete(id);selCount()}
+  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?liveItems().filter(i=>!i.archived&&!i.note&&linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard'+selc(f)+'" data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+mk(f)+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
    +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
@@ -6639,23 +6661,50 @@ async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
   const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
   if(!r)return;
-  if(r==='del'){
-    if(f.smart){
-      if(!await ask({title:'Elimina scheda',n:null,sub:'File, note e promemoria resteranno in Archivio.',ok:'Elimina'}))return;
-      if(fPut({id:f.id,name:'',c:f.c,at:f.at,del:1},f)){goView('folders');fAuto()}return
-    }
-    const n=fCount(id);
-    if(!await ask({title:'Elimina cartella',n,sub:(n===1?'elemento':'elementi')+' · restano nell\'archivio',ok:'Elimina'}))return;
-    if(!fPut({...f,del:1},f))return;
-    // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
-    const ids=[...items.values()].filter(i=>i.folderId===id).map(i=>i.id);
-    let ok=true;
-    try{await changeFolders(ids,cur=>cur===id?'':null)}catch(e){ok=false}
-    if(filter==='f:'+id){PREVF='all';goView('folders')}else render();
-    toast(ok?'Cartella eliminata':'Cartella eliminata, alcuni riferimenti non sono stati aggiornati');
-    fAuto();return}
+  if(r==='del'){await deleteFolders([id]);return}
   if(!fPut({...f,...r},f))return;
   render();fAuto()}
+
+// Elimina le cartelle e, se richiesto, sposta nel cestino gli elementi che mostrano.
+// Le schede Smart mostrano elementi che stanno altrove: si elimina sempre soltanto la scheda.
+async function deleteFolders(ids){
+  const list=ids.map(id=>FOLDERS.get(id)).filter(f=>f&&!f.del);if(!list.length)return false;
+  const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
+  const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
+  const title='Elimina '+(many?list.length+(only?' schede':' cartelle'):only?'scheda':'cartella');
+  const keep=smart?'Gli elementi '+(smart>1?'delle schede Smart':'della scheda Smart')+' restano in Archivio.':'';
+  const answer=await ask(n?{title,n,sub:(n===1?'elemento all’interno. Se elimini anche il contenuto, resta':'elementi all’interno. Se elimini anche i contenuti, restano')+' nel cestino per '+TRASH_DAYS+' giorni.'+(keep?' '+keep:''),
+    alt:many?'Solo le cartelle':'Solo la cartella',ok:many?'Cartelle e contenuti':'Cartella e contenuti'}
+    :{title,n:null,sub:keep||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
+  if(!answer)return false;
+  let gone=[];
+  if(n&&answer!=='alt'){
+    try{gone=await changeTrash(inside,true)}
+    catch(e){render();toast('Niente eliminato. Riapri Archivio e riprova.');return false}
+  }
+  const dead=list.map(f=>({id:f.id,name:f.name,c:f.c,at:f.at,del:1}));
+  if(!fPutAll(dead.map((d,k)=>[d,list[k]]))){
+    // Le cartelle restano: rimetti a posto anche i contenuti.
+    if(gone.length)try{await changeTrash(gone.map(i=>i.id),false)}catch(e){toast('Cartella non eliminata. I contenuti sono nel cestino.')}
+    render();return false
+  }
+  // La cartella è già nascosta. Rimuovi soltanto i riferimenti ancora validi.
+  let ok=true,prev=new Map();
+  try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
+  if(SEL.on)endSel();
+  if(list.some(f=>filter==='f:'+f.id)){PREVF='all';goView('folders')}else render();
+  const what=many?list.length+(only?' schede eliminate':' cartelle eliminate'):only?'Scheda eliminata':'Cartella eliminata';
+  toast(!ok?what+', alcuni riferimenti non sono stati aggiornati':gone.length?what+', contenuti nel cestino':what,async()=>{
+    if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;
+    try{
+      if(gone.length)await changeTrash(gone.map(i=>i.id),false);
+      // Non toccare ciò che nel frattempo è stato spostato in un'altra cartella.
+      await changeFolders([...prev.keys()],(cur,id)=>cur?null:prev.get(id))
+    }catch(e){toast('Cartella ripristinata, ma non tutti i contenuti')}
+    render();fAuto()
+  });
+  fAuto();return true
+}
 
 // Ogni spostamento legge la versione corrente e conserva i campi modificati in altre schede.
 // Restituire null dalla funzione di scelta lascia invariata la cartella.
@@ -7214,7 +7263,19 @@ function backTarget(){
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
-const sbDrop=()=>{if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+// Il visore esce come una pagina di iOS: segue il dito senza sfumare e al rilascio prosegue alla velocità del dito.
+// Niente opacità: su un documento intero costa molto e cambia la sfocatura delle barre a metà gesto.
+const vwAt=(x,ms)=>{vw.style.transition=ms?'transform '+ms+'ms cubic-bezier(.25,.6,.3,1)':'none';vw.style.transform=x?'translate3d('+x+'px,0,0)':'translate3d(0,0,0)'};
+function vwRelease(s,ended){
+  const w=innerWidth,p=s.path,a=p[0],b=p.at(-1),v=performance.now()-b.t<80&&b.t>a.t?(b.x-a.x)/(b.t-a.t):0;   // px/ms negli ultimi istanti; end: oltre il bordo, ombra compresa
+  const out=ended&&(v>.35||s.dx>w*.35&&v>-.15),end=w+50,rest=out?end-s.dx:s.dx;
+  // 2,4 è la pendenza iniziale della curva: con questa durata la velocità non cambia quando il dito si stacca.
+  const ms=flowStill()?0:Math.round(Math.max(140,Math.min(320,2.4*rest/Math.max(Math.abs(v),.5))));
+  if(out){vwAt(end,ms);leaveViewer(ms);return}
+  vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
+}
+function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -7226,21 +7287,26 @@ document.addEventListener('touchstart',e=>{
     &&(header||(body&&body.scrollTop<=1))
     &&!e.target.closest('button,a,input,textarea,select,label,summary,[contenteditable]');
   SB={...c,x:t.clientX,y:t.clientY,t0:performance.now(),dx:0,dy:0,axis:'',down,on:false};
-  if(edge){SW=null;if(c.el===vw){vGest();e.stopPropagation()}}   // il bordo è riservato al ritorno
+  if(edge){SW=null;if(c.el===vw){viewerBackEnd();vw.classList.add('back');vGest();e.stopPropagation()}}   // il bordo è riservato al ritorno
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
   if(!SB)return;if(e.touches.length!==1){sbDrop();return}
   const t=e.touches[0],dx=t.clientX-SB.x,dy=t.clientY-SB.y,flat=dx>0&&dx>Math.abs(dy)*1.3;
   const down=SB.down&&dy>0&&dy>Math.abs(dx)*1.3;
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
-    if(!flat&&(!down||!e.cancelable)){SB=null;return}
+    if(!flat&&(!down||!e.cancelable)){sbDrop();return}
+    if(SB.el===vw){SB.x=t.clientX;SB.path=[]}   // parte da qui: senza lo scatto dei primi 10 px
     SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
+  if(SB.el===vw){
+    const now=performance.now(),p=SB.path;SB.dx=Math.max(0,t.clientX-SB.x);p.push({x:t.clientX,t:now});while(p.length>2&&now-p[0].t>50)p.shift();
+    vwAt(SB.dx,0);return
+  }
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on)return;e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.
@@ -7252,6 +7318,7 @@ function sbEnd(e){
     }
     return
   }
+  if(el===vw){vwRelease(s,e.type==='touchend');return}
   const ok=e.type==='touchend'&&(s.dx>innerWidth*.3||(s.dx>40&&s.dx/Math.max(1,performance.now()-s.t0)>.5));
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}

@@ -20,7 +20,7 @@ const ctx=vm.createContext({
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);
-for(const module of ['ui/dock','media/model3d','media/viewer','ui/flow','media/gestures','collection/capture']){
+for(const module of ['ui/dock','media/model3d','media/viewer','ui/flow','media/gestures','ui/navigation','collection/capture']){
   run(fs.readFileSync('src/'+module+'.js','utf8'))
 }
 async function check(){

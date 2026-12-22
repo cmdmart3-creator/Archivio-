@@ -65,6 +65,12 @@ Con uno o più elementi selezionati la barra in basso ha **Condividi** ed **Elim
 
 Tenendo premuto un elemento questo si stringe, poi rimbalza quando viene selezionato e i cerchietti compaiono a cascata. Con i movimenti ridotti la selezione è immediata.
 
+## Eliminare le cartelle dalla v160
+
+In **Cartelle** tieni premuta una cartella per selezionarla, poi tocca le altre da aggiungere. Il cestino nella barra chiede cosa eliminare: **Solo la cartella** lascia gli elementi nell’archivio, **Cartella e contenuti** li sposta anche nel cestino, dove restano 30 giorni. La stessa scelta appare con la matita dentro la cartella → **Elimina cartella**. **Annulla** nel messaggio rimette a posto cartella e contenuti.
+
+Gli elementi archiviati che appartenevano alla cartella restano negli Archiviati. Delle schede Smart si elimina solo la scheda: i suoi elementi stanno altrove.
+
 ## Cestino e avviso di backup dalla v155
 
 - Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.
@@ -113,10 +119,11 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 ## Movimenti ovunque, più leggeri dalla v158
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
-- **File aggiunti**: dalla v160, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Una patina colorata li segnala per un paio di secondi.
+- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto e i mesi del calendario scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso, le barre di avanzamento crescono in modo continuo e nel calendario il giorno scelto non pulsa più quando un promemoria sparisce. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
+- **Uscita dal visore** (dalla v161): scorrendo dal bordo sinistro il file segue il dito senza sfumare, al rilascio prosegue alla stessa velocità e l’elenco risponde subito. Se torni indietro con il dito prima di lasciare, il file resta aperto.
 - Con i **Movimenti** ridotti niente si sposta, neppure gli scorrimenti automatici della pagina.
 
 ## Un solo materiale e un solo movimento dalla v127
