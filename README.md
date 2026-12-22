@@ -3,7 +3,7 @@
 App personale per foto, video, documenti, note e promemoria. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati, calendario e cestino con conservazione per 30 giorni.
-- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video; in File direttamente l’app File. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
+- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
@@ -59,7 +59,7 @@ Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la 
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
 
-## Selezione dalla v156
+## Selezione dalla v158
 
 Con uno o più elementi selezionati la barra in basso ha **Condividi** ed **Elimina**; **Preferiti** è nel menu ⋯, con Sposta in cartella e Archivia. Nel cestino la barra ha **Ripristina**, Condividi ed Elimina per sempre, senza menu.
 
@@ -69,7 +69,7 @@ Tenendo premuto un elemento questo si stringe, poi rimbalza quando viene selezio
 
 - Il **Cestino** si apre anche dagli **Archiviati**, con la riga in alto. Indietro riporta da dove si era partiti: Archiviati o Impostazioni → Archivio.
 - Le miniature mostrano i giorni rimasti, in rosso da 3 in giù. Foto, file e note aperti dal cestino hanno **Ripristina** ed **Elimina per sempre**; preferiti, promemoria, cartelle, nuovo nome e modifica tornano dopo il ripristino.
-- In basso ci sono **Cerca**, che dal cestino trova soltanto gli elementi eliminati, e dalla v156 **Svuota**, prima in alto.
+- In basso ci sono **Cerca**, che dal cestino trova soltanto gli elementi eliminati, e dalla v158 **Svuota**, prima in alto.
 - La conferma di eliminazione ha un fondo pieno.
 - Negli elenchi un file senza anteprima è una paginetta con l’estensione, tinta per tipo (PDF rosso, fogli di calcolo verde, Word blu); una nota è un foglietto con le righe.
 - In una nota aperta la data è allineata a sinistra con il testo, non più centrata nello spazio rimasto.
@@ -175,6 +175,15 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 - PDF.js è incluso nell’app (`vendor/`) e si legge sempre dalla copia locale: aprire un PDF non passa più dalla rete e funziona offline fin dall’installazione.
 - Un motore PDF resta pronto per l’apertura successiva e si spegne quando l’app va in background. Il file si comincia a leggere quando il dito tocca la riga.
 - Finché la pagina nitida non è disegnata si vede la miniatura. Ogni PDF fino a 48 MB si legge intero, oltre a blocchi.
+
+## Modelli 3D, ZIP e testo dalla v156
+
+- I file **STL, OBJ, 3MF, GLB e STEP** (`.step`, `.stp`) si aprono nel visore: un dito ruota, due dita ingrandiscono e spostano, il doppio tocco torna alla vista iniziale. Per passare a un altro file chiudi il modello con la X. In alto si leggono i triangoli e, per STL, 3MF e STEP, le misure X × Y × Z (nell’unità del file; in millimetri per STEP). La miniatura si crea all’importazione o, per i file già salvati, alla prima apertura.
+- Oltre 100 MB per STL e GLB, 40 MB per OBJ e 30 MB per 3MF il modello non si apre, per non esaurire la memoria. Gli OBJ appaiono senza i materiali, che stanno in un file separato. I GLB con compressione Draco o texture KTX2 non sono supportati. Le risorse in rete indicate da un modello non vengono scaricate.
+- Per gli **STEP** l’app scarica un convertitore di circa 8 MB alla prima apertura, poi lo conserva e funziona anche offline; aggiungere un file non lo scarica. **Libera i residui di Archivio** lo elimina: si riscarica quando serve. Il limite è 20 MB per file. Il convertitore è occt-import-js 0.0.23 con Open CASCADE, licenza LGPL 2.1, in file separati e non modificati dentro `vendor/`.
+- Gli **ZIP** mostrano l’elenco dei file contenuti, letto dall’indice. Dalla v157 **Estrai in una cartella** aggiunge i file all’archivio in una nuova cartella con il nome dello ZIP, che resta dov’è: fino a 500 file e 300 MB per volta. Le sottocartelle non vengono ricreate. Sono esclusi gli ZIP protetti da password, quelli allegati a una nota e quelli nel cestino. Serve iOS 16.4 o successivo.
+- XML, HTML, YAML, sottotitoli, G-code e i principali file di codice si leggono come testo e, se aggiunti da questa versione, si trovano con la ricerca.
+- three.js 0.170.0 è incluso in `vendor/` con licenza MIT e funziona offline. Si rigenera da `tools/vendor3d` con `npm install && npm run build`.
 
 ## Completamenti della v80
 

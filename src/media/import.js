@@ -1,12 +1,12 @@
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
-const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,application/pdf,text/plain'};
+const ACC={media:'image/*,video/*'};
 const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
-// nella Home quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video, in File l'app File
-// (gli accept senza immagini evitano il menu di iOS). Incollare resta possibile con ⌘V o Ctrl+V.
+// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
+// In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}if(m==='cal'){editRem(null,CALD);return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
 function clipboardFile(blob,type,index){
@@ -47,7 +47,7 @@ document.addEventListener('paste',e=>{
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });
-$('#fin').addEventListener('change',e=>{addFiles(e.target.files);e.target.value=''});
+$('#fin').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';if(files.length)(filter==='file'?savePastedFiles:addFiles)(files)});
 document.addEventListener('dragover',e=>e.preventDefault());
 document.addEventListener('drop',e=>{e.preventDefault();if(document.querySelector('dialog[open]'))return;if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
 async function decode(blob){try{return await createImageBitmap(blob)}catch(e){}return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=e=>{URL.revokeObjectURL(u);rej(e)};im.src=u})}
@@ -204,6 +204,7 @@ async function addFiles(list,nid){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
       else if(kind==='text'){const p=await textPreview(f,60000);it.text=p.text;it.textPartial=p.partial}
+      else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it));
     }catch(e){if(kind==='pdf')it.pdfIndex='pending'}
     setPend(pe,.85);
     let tb=null;

@@ -70,11 +70,10 @@ def check_clipboard(page):
     wait_items(page, 3)
     assert next(i for i in items(page) if i['kind'] == 'note')['body'] == 'Testo incollato'
     assert page.locator('.ttl2').inner_text() != photos_title
-    # File: solo documenti, così iOS apre direttamente l'app File. Una foto incollata si vede in Foto.
+    # File: nessun filtro, perché iOS non riconosce tutte le estensioni. Una foto aggiunta qui si vede in Foto.
     page.click('#bHome')
     page.locator('[data-f2="file"]').first.click()
-    accept = picker(page)[1]
-    assert '.pdf' in accept and 'image' not in accept and 'video' not in accept
+    assert picker(page)[1] is None
     paste(page, photos=1)
     wait_items(page, 4)
     assert page.locator('.ttl2').inner_text() == photos_title

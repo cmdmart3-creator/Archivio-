@@ -32,7 +32,7 @@ async function check(){
   // Il + apre subito il selettore con gli accept della sezione.
   clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='media';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,'image/*,video/*');
-  ctx.filter='file';clickAdd();assert($('#fin').clicked);assert(!$('#fin').accept.includes('image'));assert($('#fin').accept.includes('.pdf'));
+  ctx.filter='file';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='f:folder';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='folders';clickAdd();assert(ctx.folderCreated);assert(!$('#fin').clicked);
   ctx.filter='note';clickAdd();assert(ctx.noteOpened);assert(!$('#fin').clicked);

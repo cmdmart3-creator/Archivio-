@@ -15,12 +15,12 @@ const ctx=vm.createContext({
   URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
-  exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
+  exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},kindOf:i=>i.kind,fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
   syncRemBtns(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);
-for(const module of ['ui/dock','media/viewer','ui/flow','media/gestures','collection/capture']){
+for(const module of ['ui/dock','media/model3d','media/viewer','ui/flow','media/gestures','collection/capture']){
   run(fs.readFileSync('src/'+module+'.js','utf8'))
 }
 async function check(){

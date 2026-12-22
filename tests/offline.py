@@ -34,6 +34,12 @@ def check_offline(browser, url):
         const keys=await (await caches.open(name)).keys();
         return keys.length>0 && keys.every(k=>!new URL(k.url).search)
     }''')
+    # Il convertitore STEP non si scarica con l'app, ma al primo uso resta disponibile senza rete.
+    engine = ['vendor/occt-import-js-0.0.23.js', 'vendor/occt-import-js-0.0.23.wasm']
+    assert page.evaluate("async list=>(await Promise.all(list.map(p=>caches.match(new URL(p,location.href).href)))).every(r=>!r)", engine)
+    for path in engine:
+        page.evaluate('async path=>{await (await fetch(path)).blob()}', path)
+    page.wait_for_function("async list=>(await Promise.all(list.map(p=>caches.match(new URL(p,location.href).href)))).every(Boolean)", arg=engine)
     context.set_offline(True)
     page.reload()
     ready(page)
@@ -41,7 +47,8 @@ def check_offline(browser, url):
         try{await fetch('./vendor/mancante.js');return false}catch{return true}
     }''')
     for path in ['fonts/RoundPegs-Regular.woff2', 'fonts/Tiny5Mono-CRTBold.woff2', 'fonts/Outfit-Regular.woff2',
-                 'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js']:
+                 'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js',
+                 'vendor/three-0.170.0-archivio.min.js', *engine]:
         assert page.evaluate('async path=>(await (await fetch(path)).blob()).size', path) == (HTML.parent / path).stat().st_size
     page.click('#bNote')
     page.fill('#nbody', 'Nota senza rete')
