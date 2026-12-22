@@ -78,7 +78,7 @@ $('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({t
 function tgAuto(){
   clearTimeout(tgTimer);
   if(!tgCfg()||document.hidden||navigator.onLine===false)return;
-  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length){tgTimer=setTimeout(tgAuto,3000);return}
+  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length||UNZIPPING){tgTimer=setTimeout(tgAuto,3000);return}
   tgRun(false)
 }
 window.addEventListener('online',tgAuto);

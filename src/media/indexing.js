@@ -40,7 +40,7 @@ function ocrWords(d){
   for(const b of d.blocks||[])for(const pa of b.paragraphs||[])for(const l of pa.lines||[]){const w=(l.words||[]).filter(x=>x.confidence>=60&&/[\p{L}\p{N}]{2,}/u.test(x.text)).map(x=>x.text);if(w.length)out.push(w.join(' '))}
   const t=out.join('\n');return t.replace(/[^\p{L}\p{N}]/gu,'').length>=4?t.slice(0,20000):'';
 }
-const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!!db;
+const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!!db;
 let BG=false,BGNEXT=false;
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
