@@ -26,7 +26,7 @@ html:root #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
 html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body.t2:has(#list>.dash.stuck) .top::before{opacity:0}
+html:root body.t2 .top.onpile::before{opacity:0}
 html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}

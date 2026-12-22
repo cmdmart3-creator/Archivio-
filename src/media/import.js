@@ -180,7 +180,7 @@ async function addFiles(list,nid){
   if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
   const base=Date.now();
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
-  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:'smooth'})}
+  if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
@@ -217,7 +217,7 @@ async function addFiles(list,nid){
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
     PEND.splice(PEND.indexOf(pe),1);
     const el=document.querySelector('[data-pid="'+pe.id+'"]');
-    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);el.replaceWith(t.content.firstElementChild);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
+    if(el&&!SEL.on){const t=document.createElement('template');t.innerHTML=el.classList.contains('tile')?tile(it):swr(row(it),it);const now=t.content.firstElementChild;el.replaceWith(now);born(now);const d=document.querySelector('#list .dash');if(d){const t2=document.createElement('template');t2.innerHTML=dash();d.replaceWith(t2.content.firstElementChild);sched.sync()}}
     else render();
     tprog(n/arr.length);
   }}finally{

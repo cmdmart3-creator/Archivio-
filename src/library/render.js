@@ -24,7 +24,14 @@ function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
 $('#bHome').addEventListener('click',()=>CAL?$('#bCal').click():ARCH||TRASH?$('#bArc').click():goView(backView()));
-function render(){render0();afterRender();backupDot()}
+// Ordinare non cambia schermata: gli elementi raggiungono il posto nuovo invece di rientrare a cascata.
+const viewPart=k=>k.split('|').filter((x,n)=>n!==4).join('|');
+function render(){
+  const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),day=afterRender.day,name=$('.ttl2'),title=name.textContent;
+  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view&&afterRender.day===day);
+  if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
+  backupDot()
+}
 // Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
 // Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
 let rowText=0;
@@ -37,8 +44,9 @@ function rowSize(){
 function afterRender(){
   const l=$('#list'),key=[CAL,TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join(),CAL&&CALM?+CALM:0].join('|'),day=CAL?CALD:0;
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
-  const deep=CAL||TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)):0;afterRender.deep=deep;
-  const all=key!==VIEWKEY,onlyDay=!all&&CAL&&day!==afterRender.day;VIEWKEY=key;afterRender.day=day;
+  const deep=CAL||TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,month=CAL&&CALM?+CALM:0,
+    way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)||(month&&afterRender.month?month-afterRender.month:0)):0;afterRender.deep=deep;afterRender.month=month;
+  const all=viewPart(key)!==viewPart(VIEWKEY),onlyDay=!all&&CAL&&day!==afterRender.day;VIEWKEY=key;afterRender.day=day;
   if(all||onlyDay){const kids=[...l.children];l.classList.remove('enter','fwd','back');void l.offsetWidth;
     kids.forEach((c,k)=>{c.style.setProperty('--i',Math.min(k,8));if(onlyDay&&k===0)c.style.animation='none'});
     l.querySelectorAll('.dash .dcard').forEach((c,k)=>c.style.setProperty('--j',k));

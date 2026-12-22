@@ -1,15 +1,17 @@
 /* ---------- Impostazioni: prima schermata, stato del backup e sottopagine ---------- */
 // Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
+// Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
+const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on'));
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
-  $('#settings').inert=true;el.inert=false;el.classList.add('on');el.querySelector('.sh-b').scrollTop=0;
+  $('#settings').inert=true;el.inert=false;el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
 }
 function closeSub(el,focus=true){
   if(!el||!el.classList.contains('on'))return;
-  el.classList.remove('on');el.inert=true;
+  el.classList.remove('on');el.inert=true;coverSet();
   if($('#settings').classList.contains('on')){$('#settings').inert=false;setSummary()}
   if(focus&&subOpener&&!$('#settings').inert)subOpener.focus({preventScroll:true});
   subOpener=null

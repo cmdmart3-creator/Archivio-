@@ -52,7 +52,7 @@ document.addEventListener('click',async e=>{
     clearTimeout(DONE_T.get(id));DONE_T.delete(id);
     if(done){
       // segna subito la riga, poi dopo 3 secondi la archivia (salvo ripensamenti)
-      document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.setAttribute('aria-label','Segna da fare')});
+      document.querySelectorAll('[data-rdone="'+CSS.escape(id)+'"]').forEach(b=>{const r=b.closest('.rrow');r.classList.add('done');r.classList.remove('late');b.innerHTML=ico('check',16);b.classList.add('tick');b.setAttribute('aria-label','Segna da fare')});
       scheduleDone(up);
       toast(repeatRule(up.rem)?'Fatto · prossima data tra 3 secondi':'Fatto · sparisce tra 3 secondi',()=>undoDone(id),3000);
     }else render();
@@ -79,7 +79,7 @@ async function undoDone(id){
 async function archiveRem(id){ // completato: dopo 3 s il promemoria sparisce
   const it=items.get(id);if(!it||!it.rem||it.trashedAt||!it.rem.done){DONE_T.delete(id);return}
   ARCHIVING.add(id);document.querySelectorAll('[data-sw="'+CSS.escape(id)+'"].rsw').forEach(w=>w.classList.add('gone'));
-  await new Promise(r=>setTimeout(r,340));DONE_T.delete(id);ARCHIVING.delete(id);
+  await new Promise(r=>setTimeout(r,200));DONE_T.delete(id);ARCHIVING.delete(id);
   const cur=items.get(id);if(!cur||!cur.rem||cur.trashedAt||!cur.rem.done){render();return}
   if(cur.rem.finishAt>Date.now()){scheduleDone(cur);return}
   // Non rimuovere una nota mentre l'utente ne modifica il contenuto.

@@ -1,4 +1,7 @@
 /* ---------- movimento ---------- */
+/* numeri veri: senza registrazione il browser salta da un valore all'altro invece di sfumare */
+@property --tp{syntax:"<number>";inherits:true;initial-value:0}
+@property --p{syntax:"<number>";inherits:true;initial-value:.08}
 :root{--spring:cubic-bezier(.2,.9,.3,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
 @keyframes fadein{from{opacity:0}}
 @keyframes fadeout{to{opacity:0}}
@@ -21,8 +24,8 @@
 .viewer:not([hidden]) .vbot{animation:barup .4s var(--spring)}
 .viewer.closing{animation:fadeout .2s ease-in forwards;pointer-events:none}
 /* elenco: ingresso a cascata quando cambi sezione */
-#list.enter>*{animation:rise .46s var(--ease) both;animation-delay:calc(var(--i,0) * 50ms)}
-#list.enter .dash .dcard{animation:rise .46s var(--ease) both;animation-delay:calc(var(--j,0) * 45ms)}
+#list.enter>*{animation:rise .36s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
+#list.enter .dash .dcard{animation:rise .36s var(--ease) both;animation-delay:calc(var(--j,0) * 30ms)}
 .dcard .num{display:inline-block}
 .dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
@@ -37,7 +40,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
 .cd:active{transform:scale(.9)}
-.cd.sel{animation:mkpop .3s var(--spring)}
+/* solo quando il giorno cambia: segnare un promemoria ridisegna il calendario ma non sceglie un altro giorno */
+#list.enter .cd.sel{animation:mkpop .3s var(--spring)}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
 

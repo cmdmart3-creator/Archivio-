@@ -9,7 +9,7 @@ const sched=(()=>{
   function sync(){
     const p=$('#list>.dash');
     pile=p;drawer=p&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
-    if(!drawer){pile=null;pull=0;cancelAnimationFrame(glideId);return}
+    if(!drawer){pile=null;pull=0;$('.top').classList.remove('onpile');cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
@@ -58,7 +58,7 @@ const sched=(()=>{
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
-    pile.classList.toggle('stuck',top<=th+.5&&gone<open-.5);pile.classList.toggle('shut',gone<=shut+1);
+    {const on=top<=th+.5&&gone<open-.5;pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)}pile.classList.toggle('shut',gone<=shut+1);
     const grip=lip.firstElementChild,up=String(t>.5);
     if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }

@@ -52,7 +52,9 @@ function cTabSync(){
 }
 function cSwitchTab(tab){
   if(!CUSTOM_TABS.includes(tab)||tab===cTab)return;
+  const way=Math.sign(CUSTOM_TABS.indexOf(tab)-CUSTOM_TABS.indexOf(cTab));
   finishOrder(false);cTab=tab;cTabSync();$('#cBody').scrollTop=0;sqRescan();
+  if(!flowStill())$('#c-'+tab).animate([{opacity:0,transform:'translateX('+way*28+'px)'},{}],{duration:240,easing:FLOW_EASE});
 }
 function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
@@ -106,8 +108,8 @@ function customMode(home){
   $('#custom').dataset.mode=home?'home':'look';$('#cTitle').textContent=home?'Home':'Aspetto';
   $('#cTabs').hidden=home
 }
-function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'colors':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');$('#cBack').focus({preventScroll:true})}
-function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
+function openCustom(tab,opener){const home=tab==='home';customMode(home);cTab=home?'home':CUSTOM_TABS.includes(tab)?tab:cTab==='home'?'colors':cTab;customOpener=opener||$('#bCustom');cOrdering=false;$('#settings').inert=true;cRender(true);const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})}
+function closeCustom(){finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;if($('#settings').classList.contains('on'))$('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}}
 $('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
 $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
