@@ -252,7 +252,7 @@ def check_browser():
         number = preview.locator('.num')
         font_before = number.evaluate("el=>getComputedStyle(el).fontFamily")
         scan_before = page.locator('[data-k="numScan"]').is_checked()
-        for style, name in [('original', 'air-glow, aihue'), ('edge', 'edge-glow')]:
+        for style, name in [('original', 'air-glow'), ('edge', 'edge-glow')]:
             pick_style(style)
             # Lo stile non cambia mai i numeri.
             assert number.evaluate("el=>getComputedStyle(el).fontFamily") == font_before
@@ -266,6 +266,13 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
+        # Neon: nella Home ogni riquadro tiene il suo colore; nelle Impostazioni la tinta cambia.
+        pick_style('original')
+        light = '''el=>{const c=getComputedStyle(el.querySelector(':scope>.dglow'),'::before');return [c.animationName,c.backgroundImage]}'''
+        home = page.locator('#list .dash .dcard').evaluate_all('els=>els.map(' + light + ')')
+        assert len(home) == 5 and all(name == 'air-glow' for name, _ in home), home
+        assert len({color for _, color in home}) == 5, home
+        assert page.locator('#wBackup').evaluate(light)[0] == 'air-glow, aihue'
         # Libero: niente fondo, contorno o bagliore; Intensità e Spessore non servono.
         pick_style('free')
         for selector in ['#list .dash .dcard', '#cPrev .dash [data-sec="media"]']:

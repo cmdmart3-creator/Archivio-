@@ -73,9 +73,13 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
+## Neon con i colori della Home dalla v140
+
+Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. In Cartelle, Impostazioni e ricerca continua a cambiare da sola.
+
 ## Neon come la ricerca dalla v139
 
-Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. I colori scelti non cambiano il bagliore e valgono per il resto dell’app. Sostituisce la luce nell’angolo della v136.
+Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. Sostituisce la luce nell’angolo della v136.
 
 ## Neon, Libero e Home dalla v136
 
@@ -148,7 +152,7 @@ Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento di 
 
 Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
 
-## PDF grandi, Cassaforte e ricorrenze dalla v140
+## PDF grandi, Cassaforte e ricorrenze dalla v141
 
 - I PDF oltre 16 MB si leggono a blocchi dal disco, sia nel visore sia per la ricerca, e la memoria usata viene liberata durante la lettura. Se l’indicizzazione di un PDF grande richiede troppo tempo, la ricerca copre solo la prima parte. Creare copie, unire o firmare richiede ancora i documenti interi in memoria: sopra i 150 MB l’app avvisa prima.
 - Nella **Cassaforte** la nota che stai scrivendo viene conservata cifrata, con la stessa chiave, mentre scrivi. Dopo un blocco automatico si riapre allo sblocco. **Annulla** la elimina. La bozza non entra nella copia `.avlt` finché non salvi.

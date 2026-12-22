@@ -25,6 +25,12 @@ html[data-glow-style="original"] .dcard>.dglow::after{
   animation-duration:calc(15.4s * var(--glow-tempo,1)),var(--hue-d);animation-direction:alternate-reverse,normal;
   animation-delay:calc(var(--at) - 4s),var(--at)
 }
+/* Home e anteprima (dalla v140): ogni riquadro tiene il colore scelto dall'utente, senza giro di tinta.
+   Le due luci sono due toni dello stesso colore. Cartelle e Impostazioni continuano a cambiare tinta. */
+html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::before,html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{
+  --a1:color-mix(in srgb,var(--g1) 85%,transparent);--a2:color-mix(in srgb,var(--g2) 55%,transparent);animation-name:air-glow
+}
+html[data-glow-style="original"] :is(.dash .dcard,.dcard.rp)>.dglow::after{--a1:color-mix(in srgb,color-mix(in srgb,var(--g1) 78%,#fff) 80%,transparent)}
 /* Le cartelle non partono tutte dallo stesso fotogramma. */
 .folcard:nth-child(3n+2){--gdl:-3s}.folcard:nth-child(3n){--gdl:-7s}
 /* Le luci passano dietro la riga sotto il numero: testo più chiaro per restare leggibile. */
