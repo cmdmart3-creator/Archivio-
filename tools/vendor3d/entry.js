@@ -1,5 +1,5 @@
 // Solo le parti di three.js usate da src/media/model3d.js.
-export {WebGLRenderer,Scene,PerspectiveCamera,Group,Mesh,MeshStandardMaterial,HemisphereLight,DirectionalLight,Box3,Vector3,LoadingManager,PMREMGenerator,DoubleSide} from 'three';
+export {WebGLRenderer,Scene,PerspectiveCamera,Group,Mesh,MeshStandardMaterial,HemisphereLight,DirectionalLight,Box3,Vector3,LoadingManager,PMREMGenerator,DoubleSide,BufferGeometry,BufferAttribute} from 'three';
 export {OrbitControls} from 'three/examples/jsm/controls/OrbitControls.js';
 export {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 export {STLLoader} from 'three/examples/jsm/loaders/STLLoader.js';

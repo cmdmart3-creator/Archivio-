@@ -1,6 +1,6 @@
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
-const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,.stl,.obj,.3mf,.glb,.yaml,.yml,.log,.srt,.vtt,.js,.css,.py,.gcode,application/pdf,text/plain'};
+const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,.stl,.obj,.3mf,.glb,.step,.stp,.yaml,.yml,.log,.srt,.vtt,.js,.css,.py,.gcode,application/pdf,text/plain'};
 const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}

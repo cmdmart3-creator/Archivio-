@@ -2639,7 +2639,7 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
 
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
-const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,.stl,.obj,.3mf,.glb,.yaml,.yml,.log,.srt,.vtt,.js,.css,.py,.gcode,application/pdf,text/plain'};
+const ACC={media:'image/*,video/*',file:'.pdf,.txt,.md,.csv,.json,.rtf,.html,.xml,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pages,.numbers,.key,.zip,.epub,.stl,.obj,.3mf,.glb,.step,.stp,.yaml,.yml,.log,.srt,.vtt,.js,.css,.py,.gcode,application/pdf,text/plain'};
 const addMode=()=>CAL?'cal':!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
@@ -2874,7 +2874,8 @@ async function addFiles(list,nid){
 /* ---------- modelli 3D ---------- */
 // I modelli restano di tipo 'doc': le versioni precedenti dell'app possono così ripristinarne le copie.
 // Limiti in MB: il modello aperto occupa in memoria diverse volte il file, soprattutto OBJ (testo) e 3MF (compresso).
-const M3D_MAX={stl:100,glb:100,obj:40,'3mf':30};
+const M3D_MAX={stl:100,glb:100,obj:40,'3mf':30,step:20,stp:20};
+const isStep=ext=>ext==='step'||ext==='stp';
 const m3dExt=it=>{const e=String(it.name).split('.').pop().toLowerCase();return it.kind==='doc'&&Object.hasOwn(M3D_MAX,e)?e:''};
 let m3dP=null,m3dNow=null;
 function m3dLib(){
@@ -2888,7 +2889,59 @@ function m3dDispose(root){
     for(const m of [o.material].flat())if(m){for(const v of Object.values(m))if(v?.isTexture){v.source?.data?.close?.();v.dispose()}m.dispose()}
   })
 }
-async function m3dParse(L,blob,ext,onTexture){
+/* STEP descrive superfici esatte: Open CASCADE le converte in triangoli. Sono circa 8 MB, scaricati solo al primo STEP
+   e conservati da sw.js. Lavora in un worker: l'app non si blocca e a fine conversione la memoria torna libera. */
+const STEP_LIB=['./vendor/occt-import-js-0.0.23.js','./vendor/occt-import-js-0.0.23.wasm'];
+const STEP_JOB=`onmessage=async e=>{
+  try{
+    const occt=await occtimportjs({wasmBinary:e.data.wasm,print(){},printErr(){}}),r=occt.ReadStepFile(new Uint8Array(e.data.file),null);
+    if(!r.success)throw Error('step');
+    const meshes=[],move=[];
+    for(const m of r.meshes){
+      const p=new Float32Array(m.attributes.position.array),n=m.attributes.normal?new Float32Array(m.attributes.normal.array):null,x=new Uint32Array(m.index.array),c=new Float32Array(p.length),base=m.color||[.48,.54,.6];
+      for(let i=0;i<c.length;i++)c[i]=base[i%3];
+      for(const f of m.brep_faces||[])if(f.color)for(let i=f.first*3;i<f.last*3+3;i++)c.set(f.color,x[i]*3);
+      m.attributes=m.index=null;
+      meshes.push({p,n,x,c});move.push(p.buffer,x.buffer,c.buffer);if(n)move.push(n.buffer)
+    }
+    postMessage({meshes},move)
+  }catch(err){postMessage({error:String(err&&err.message||err)})}
+}`;
+const stepCached=async()=>{try{return !!await caches.match(new URL(STEP_LIB[1],location.href).href)}catch(e){return false}};
+async function stepMeshes(blob,alive,say){
+  if(!await stepCached())say('Scarico il convertitore STEP, circa 8 MB. Serve solo la prima volta…');
+  const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error('rete');return r};
+  let code,wasm;
+  try{[code,wasm]=await Promise.all([load(STEP_LIB[0]).then(r=>r.text()),load(STEP_LIB[1]).then(r=>r.arrayBuffer())])}
+  catch(e){throw Error('rete')}
+  if(!alive())return null;
+  say('Converto il modello…');
+  const file=await blob.arrayBuffer(),url=URL.createObjectURL(new Blob([code,'\n',STEP_JOB],{type:'text/javascript'}));
+  let worker,timer;
+  try{
+    worker=new Worker(url);
+    return await new Promise((ok,no)=>{
+      const end=Date.now()+120000;
+      // Chiudendo il visore la conversione si ferma subito.
+      timer=setInterval(()=>{if(!alive())ok(null);else if(Date.now()>end)no(Error('tempo'))},250);
+      worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data.meshes);
+      worker.onerror=e=>{e.preventDefault();no(Error('step'))};
+      worker.postMessage({file,wasm},[file,wasm])
+    })
+  }finally{clearInterval(timer);worker?.terminate();URL.revokeObjectURL(url)}
+}
+async function m3dParse(L,blob,ext,onTexture,alive,say){
+  if(isStep(ext)){
+    const list=await stepMeshes(blob,alive,say);if(!list)return null;
+    const root=new L.Group(),material=new L.MeshStandardMaterial({vertexColors:true,side:L.DoubleSide,roughness:.6,metalness:.05});
+    for(const m of list){
+      const g=new L.BufferGeometry(),set=(name,a)=>g.setAttribute(name,new L.BufferAttribute(a,3));
+      set('position',m.p);set('color',m.c);g.setIndex(new L.BufferAttribute(m.x,1));
+      if(m.n)set('normal',m.n);else g.computeVertexNormals();
+      root.add(new L.Mesh(g,material))
+    }
+    root.rotation.x=-Math.PI/2;return root
+  }
   // Un modello può indicare risorse in rete: qui si leggono solo quelle contenute nel file.
   const manager=new L.LoadingManager(onTexture);
   manager.setURLModifier(u=>/^(blob:|data:)/.test(u)?u:'data:,');
@@ -2910,9 +2963,10 @@ async function m3dParse(L,blob,ext,onTexture){
   return root
 }
 /* Prepara la scena con il modello centrato e di raggio 1, così luci e distanze valgono per ogni misura. */
-async function m3dScene(blob,ext,canvas,alive=()=>true){
+async function m3dScene(blob,ext,canvas,alive,say=()=>{}){
   const L=await withTimeout(m3dLib(),20000);if(!alive())return null;
-  const view={L,draw(){}},root=await m3dParse(L,blob,ext,()=>view.draw());
+  const view={L,draw(){}},root=await m3dParse(L,blob,ext,()=>view.draw(),alive,say);
+  if(!root)return null;
   let renderer=null,env=null;
   try{
     if(!alive()){m3dDispose(root);return null}
@@ -2948,6 +3002,8 @@ function m3dShot(view){
 /* Miniatura all'importazione. */
 async function m3dThumb(blob,ext){
   if(blob.size>M3D_MAX[ext]*1048576)return null;
+  // Aggiungere un file non deve avviare lo scaricamento del convertitore.
+  if(isStep(ext)&&!await stepCached())return null;
   let live=true;
   const work=m3dScene(blob,ext,document.createElement('canvas'),()=>live).then(view=>{
     if(!view)return null;
@@ -2979,7 +3035,7 @@ async function showModel(it,blob,seq){
     const canvas=document.createElement('canvas'),alive=()=>seq===vSeq&&box.isConnected;
     if(!alive())return;
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Modello 3D '+it.name);
-    view=await m3dScene(blob,ext,canvas,alive);
+    view=await m3dScene(blob,ext,canvas,alive,say);
     if(!view)return;
     if(!alive()){view.free();return}
     const shot=!thumbs.has(it.id)&&!it.trashedAt;
@@ -3004,12 +3060,16 @@ async function showModel(it,blob,seq){
     });
     m3dNow={stop(){cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
     const n=v=>(+v.toPrecision(4)).toLocaleString('it');
-    $('#vInfo').textContent+=(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'')+(ext==='stl'||ext==='3mf'?' · '+view.size.map(n).join(' × '):'');
+    $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'');
   }catch(e){
     if(m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
     box.replaceChildren(note);
-    say(/DRACO|KTX2/i.test(e?.message)?'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.':
+    const why=e?.message;
+    say(isStep(ext)&&(why==='rete'||why==='load')?'Per il primo file STEP serve la connessione: riprova quando sei online.':
+      isStep(ext)&&why==='vuoto'?'Il file non contiene geometria: potrebbe essere un assieme che rimanda ad altri file.':
+      isStep(ext)&&why==='tempo'?'Il modello è troppo complesso da convertire qui. Tocca Condividi per aprirlo con un\'altra app.':
+      /DRACO|KTX2/i.test(why)?'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.':
       'Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un\'altra app.')
   }
 }
@@ -6762,7 +6822,7 @@ function spaceRender(r){
   let h='<div class="grp">'
     +row('Foto, file e note',size(r.content),'Compreso il cestino')
     +row('App per l’uso offline',r.app?size(r.app.bytes):'–','Versione '+VERSION)
-    +row('Librerie scaricate',lib,'PDF, testo nelle foto, formato ZIP')
+    +row('Librerie scaricate',lib,'Testo nelle foto, convertitore STEP')
     +(r.vault!==null?row('Cassaforte privata',size(r.vault),'Dati cifrati'):'')
     +row('Copia di backup pronta',r.ready?size(r.ready):'Nessuna')
     +row('Residui di backup',r.left?size(r.left):'Nessuno',r.leftFiles?r.leftFiles+(r.leftFiles===1?' file temporaneo':' file temporanei'):'')

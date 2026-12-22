@@ -9,6 +9,7 @@ from PIL import Image, ImageChops
 from regression import DB, HTML, URL, items, ready, serve, sync_playwright
 
 LIB = 'vendor/three-0.170.0-archivio.min.js'
+STEP_LIB = 'vendor/occt-import-js-0.0.23'
 P = [(0, 0, 0), (40, 0, 0), (40, 20, 0), (0, 20, 0), (0, 0, 10), (40, 0, 10), (40, 20, 10), (0, 20, 10)]
 F = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
      (2, 3, 7), (2, 7, 6), (3, 0, 4), (3, 4, 7)]
@@ -23,6 +24,72 @@ def stl():
 def obj():
     return ('\n'.join('v %g %g %g' % p for p in P) + '\n' +
             '\n'.join('f %d %d %d' % tuple(n + 1 for n in f) for f in F)).encode()
+
+
+def step(unit='.MILLI.', red=False):
+    """Parallelepipedo 40 × 20 × 10 con facce piane, scritto secondo AP214."""
+    out = []
+
+    def e(text):
+        out.append(f'#{len(out) + 1}={text};')
+        return f'#{len(out)}'
+
+    def refs(values):
+        return '(' + ','.join(values) + ')'
+    point = lambda v: e("CARTESIAN_POINT('',(%s))" % ','.join('%.1f' % n for n in v))
+    direction = lambda v: e("DIRECTION('',(%s))" % ','.join('%.6f' % n for n in v))
+    points = [point(p) for p in P]
+    corners = [e(f"VERTEX_POINT('',{p})") for p in points]
+    edges = {}
+
+    def edge(a, b):
+        if (b, a) in edges:
+            return e(f"ORIENTED_EDGE('',*,*,{edges[b, a]},.F.)")
+        d = [y - x for x, y in zip(P[a], P[b])]
+        size = sum(abs(n) for n in d)
+        vector = e(f"VECTOR('',{direction([n / size for n in d])},1.)")
+        line = e(f"LINE('',{points[a]},{vector})")
+        edges[a, b] = e(f"EDGE_CURVE('',{corners[a]},{corners[b]},{line},.T.)")
+        return e(f"ORIENTED_EDGE('',*,*,{edges[a, b]},.T.)")
+    faces = []
+    for loop, normal, side in [((0, 3, 2, 1), (0, 0, -1), (1, 0, 0)), ((4, 5, 6, 7), (0, 0, 1), (1, 0, 0)),
+                               ((0, 1, 5, 4), (0, -1, 0), (1, 0, 0)), ((2, 3, 7, 6), (0, 1, 0), (1, 0, 0)),
+                               ((1, 2, 6, 5), (1, 0, 0), (0, 1, 0)), ((3, 0, 4, 7), (-1, 0, 0), (0, 1, 0))]:
+        ring = e(f"EDGE_LOOP('',{refs([edge(loop[n], loop[(n + 1) % 4]) for n in range(4)])})")
+        axis = e(f"AXIS2_PLACEMENT_3D('',{points[loop[0]]},{direction(normal)},{direction(side)})")
+        plane = e(f"PLANE('',{axis})")
+        bound = e(f"FACE_OUTER_BOUND('',{ring},.T.)")
+        faces.append(e(f"ADVANCED_FACE('',({bound}),{plane},.T.)"))
+    shell = e(f"CLOSED_SHELL('',{refs(faces)})")
+    solid = e(f"MANIFOLD_SOLID_BREP('',{shell})")
+    length = e(f'(LENGTH_UNIT()NAMED_UNIT(*)SI_UNIT({unit},.METRE.))')
+    angle = e('(NAMED_UNIT(*)PLANE_ANGLE_UNIT()SI_UNIT($,.RADIAN.))')
+    solid_angle = e('(NAMED_UNIT(*)SI_UNIT($,.STERADIAN.)SOLID_ANGLE_UNIT())')
+    close_to = e(f"UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(1.E-07),{length},'','')")
+    context = e(f"(GEOMETRIC_REPRESENTATION_CONTEXT(3)GLOBAL_UNCERTAINTY_ASSIGNED_CONTEXT(({close_to}))"
+                f"GLOBAL_UNIT_ASSIGNED_CONTEXT(({length},{angle},{solid_angle}))REPRESENTATION_CONTEXT('',''))")
+    shape = e(f"ADVANCED_BREP_SHAPE_REPRESENTATION('',({solid}),{context})")
+    app_context = e("APPLICATION_CONTEXT('automotive design')")
+    product_context = e(f"PRODUCT_CONTEXT('',{app_context},'mechanical')")
+    product = e(f"PRODUCT('pezzo','pezzo','',({product_context}))")
+    formation = e(f"PRODUCT_DEFINITION_FORMATION('','',{product})")
+    design = e(f"PRODUCT_DEFINITION_CONTEXT('part definition',{app_context},'design')")
+    definition = e(f"PRODUCT_DEFINITION('design','',{formation},{design})")
+    definition_shape = e(f"PRODUCT_DEFINITION_SHAPE('','',{definition})")
+    e(f"SHAPE_DEFINITION_REPRESENTATION({definition_shape},{shape})")
+    if red:
+        colour = e("COLOUR_RGB('',1.,0.,0.)")
+        area = e(f"FILL_AREA_STYLE_COLOUR('',{colour})")
+        fill = e(f"FILL_AREA_STYLE('',({area}))")
+        fill_area = e(f'SURFACE_STYLE_FILL_AREA({fill})')
+        side_style = e(f"SURFACE_SIDE_STYLE('',({fill_area}))")
+        surface = e(f'SURFACE_STYLE_USAGE(.BOTH.,{side_style})')
+        assignment = e(f'PRESENTATION_STYLE_ASSIGNMENT(({surface}))')
+        styled = e(f"STYLED_ITEM('',({assignment}),{solid})")
+        e(f"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',({styled}),{context})")
+    return ("ISO-10303-21;\nHEADER;\nFILE_DESCRIPTION((''),'2;1');\nFILE_NAME('','',(''),(''),'','','');\n"
+            "FILE_SCHEMA(('AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }'));\nENDSEC;\nDATA;\n" +
+            '\n'.join(out) + '\nENDSEC;\nEND-ISO-10303-21;\n').encode()
 
 
 def threemf():
@@ -179,6 +246,36 @@ def check_missing_thumb(page):
     app(page, "M3D_MAX.obj=40")
 
 
+def check_step(page, context, requests):
+    engine = lambda: [u for u in requests if 'occt-import-js' in u]
+    db = add(page, [('pezzo.step', '', step(red=True)), ('metri.stp', '', step('$')), ('rotto.step', '', b'non uno STEP')])
+    # Aggiungere un file non scarica il convertitore; senza rete l'apertura spiega che cosa manca.
+    assert not engine() and all(i['kind'] == 'doc' for i in db.values())
+    context.route('**/' + STEP_LIB + '*', lambda r: r.abort())
+    show(page, db['pezzo.step'])
+    page.wait_for_selector('#vBody:has-text("serve la connessione")')
+    close(page)
+    context.route('**/' + STEP_LIB + '*', lambda r: r.fulfill(path=HTML.parent / r.request.url[len(URL):]))
+    for name, size in [('pezzo.step', '40 × 20 × 10 mm'), ('metri.stp', '40.000 × 20.000 × 10.000 mm')]:
+        show(page, db[name])
+        app_wait(page, '()=>!!m3dNow')
+        info = page.inner_text('#vInfo')
+        assert '12 triangoli' in info and size in info, info
+        app_wait(page, 'id=>thumbs.has(id)', db[name]['id'])
+        close(page)
+    red, green = app(page, """async id=>{const b=await createImageBitmap(await get('thumbs',id)),c=document.createElement('canvas');
+        c.width=c.height=360;const x=c.getContext('2d');x.drawImage(b,0,0);return [...x.getImageData(180,180,1,1).data].slice(0,2)}""", db['pezzo.step']['id'])
+    assert red > green * 2, (red, green)
+    show(page, db['rotto.step'])
+    page.wait_for_selector('#vBody:has-text("Non riesco ad aprire")')
+    close(page)
+    # Chiudere durante la conversione la annulla.
+    show(page, db['pezzo.step'])
+    close(page)
+    page.wait_for_timeout(900)
+    assert app(page, 'm3dNow') is None
+
+
 def check_zip_text(page):
     db = add(page, [('dati.zip', 'application/zip', packed()), ('finto.zip', 'application/zip', b'niente'),
                     ('config.yaml', '', b'chiave: valore'), ('vecchio.py', '', b'print(1)')])
@@ -212,7 +309,8 @@ if __name__ == '__main__':
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(URL)
         ready(page)
-        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_zip_text):
+        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb,
+                      lambda p: check_step(p, context, requests), check_zip_text):
             check(page)
         assert not errors, errors
         browser.close()
