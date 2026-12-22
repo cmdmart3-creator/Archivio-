@@ -1,22 +1,12 @@
-<!-- impostazioni: prima schermata con due riquadri di stato e cinque categorie -->
+<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
-    <div class="setHero">
-      <button type="button" class="dcard setW" id="wBackup" aria-describedby="wBackupState">
-        <span class="wTop"><span class="lbl">Ultimo backup</span><span class="wIc" aria-hidden="true"><i data-i="down"></i></span></span>
-        <span class="wVal"><span class="num" id="wBackupN">–</span><span class="wUnit" id="wBackupU"></span></span>
-        <span class="wState" id="wBackupState"></span>
-      </button>
-      <button type="button" class="dcard setW" id="wSpace" aria-describedby="wSpaceState">
-        <span class="wTop"><span class="lbl">Spazio usato</span><span class="wIc" aria-hidden="true"><i data-i="archive"></i></span></span>
-        <span class="wVal"><span class="num" id="wSpaceN">–</span><span class="wUnit" id="wSpaceU"></span></span>
-        <span class="wState" id="wSpaceState"></span>
-      </button>
+    <div class="grp bkState" id="bkState">
+      <button type="button" class="row" id="wBackup"><span class="setIc"><i data-i="down"></i></span><span class="rt"><b id="wBackupT">Backup</b><small id="wBackupState"></small></span><i data-i="chev" class="chev"></i></button>
+      <button type="button" class="bkNow" id="wCreate" hidden>Crea</button>
     </div>
-    <button type="button" class="setCta" id="wCreate"><i data-i="down"></i>Crea backup ora</button>
-    <h3 class="cgt" id="setMenu">Categorie</h3>
-    <div class="grp setMenu" role="group" aria-labelledby="setMenu">
+    <div class="grp setMenu" role="group" aria-label="Categorie">
       <button class="row" id="bCustom"><span class="setIc"><i data-i="sliders"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, colori e numeri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bHomeSet"><span class="setIc"><i data-i="stack"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>

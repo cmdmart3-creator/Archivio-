@@ -266,13 +266,16 @@ def check_browser():
                 return c.clipPath!=='none'&&c.overflow==='hidden'&&c.pointerEvents==='none'&&
                   (el.classList.contains('sqc')?g.style.clipPath===el.style.clipPath:g.style.clipPath.startsWith('inset('))
             })""")
-        # Neon: nella Home ogni riquadro tiene il suo colore; nelle Impostazioni la tinta cambia.
+        # Neon: nella Home ogni riquadro tiene il suo colore; nelle cartelle la tinta cambia.
         pick_style('original')
         light = '''el=>{const c=getComputedStyle(el.querySelector(':scope>.dglow'),'::before');return [c.animationName,c.backgroundImage]}'''
         home = page.locator('#list .dash .dcard').evaluate_all('els=>els.map(' + light + ')')
         assert len(home) == 5 and all(name == 'air-glow' for name, _ in home), home
         assert len({color for _, color in home}) == 5, home
-        assert page.locator('#wBackup').evaluate(light)[0] == 'air-glow, aihue'
+        page.evaluate("()=>{const b=document.createElement('button');b.id='folProbe';b.className='dcard folcard';document.querySelector('#list').append(b)}")
+        page.wait_for_selector('#folProbe > .dglow', state='attached')
+        assert page.locator('#folProbe').evaluate(light)[0] == 'air-glow, aihue'
+        page.evaluate("document.querySelector('#folProbe').remove()")
         # Libero: niente fondo, contorno o bagliore; Intensità e Spessore non servono.
         pick_style('free')
         for selector in ['#list .dash .dcard', '#cPrev .dash [data-sec="media"]']:
@@ -412,9 +415,15 @@ def check_browser():
         page.wait_for_selector('#list .dash:not(.offview)', state='attached')
         assert card.evaluate(play) == ['running', 'running']
         page.evaluate("document.querySelector('#spacer').remove()")
-        # Anche i numeri delle Impostazioni chiuse restano fermi: la scansione ridisegna a ogni fotogramma.
-        assert page.locator('#wBackup > .dglow').evaluate("el=>getComputedStyle(el).visibility") == 'hidden'
-        assert page.locator('#wBackupN').evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
+        # Anche l'anteprima in un pannello chiuso resta ferma: la scansione ridisegna a ogni fotogramma.
+        click(page, '#bSet')
+        click(page, '#bCustom')
+        page.wait_for_selector('#cPrev .dcard > .dglow', state='attached')
+        click(page, '#cBack')
+        click(page, '#setDone')
+        page.wait_for_timeout(400)
+        assert page.locator('#cPrev .dcard > .dglow').first.evaluate("el=>getComputedStyle(el).visibility") == 'hidden'
+        assert page.locator('#cPrev .num').first.evaluate('el=>getComputedStyle(el).animationPlayState') == 'paused'
         for width in [320, 390, 768]:
             page.set_viewport_size(dict(width=width, height=844))
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')

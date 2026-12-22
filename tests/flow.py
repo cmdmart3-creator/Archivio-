@@ -81,7 +81,7 @@ def check_flow(page):
         page.wait_for_function(opacity + "==='0'")
         page.keyboard.press('Escape')
         page.wait_for_function(opacity + "==='1'")
-    assert not page.evaluate("document.querySelector('#wCreate').classList.contains('quiet')")
+    assert page.locator('#wCreate').is_visible()
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     click(page, '#setDone')
 
