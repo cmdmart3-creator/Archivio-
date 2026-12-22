@@ -1107,6 +1107,10 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* file appena aggiunti, aperti dall'avviso (flow.js): patina con i colori del bagliore */
+.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,rgba(80,255,190,.3),rgba(150,120,255,.38));animation:fresh 2.4s ease-in-out both}
+@keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
+html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
 :is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
@@ -2024,7 +2028,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=159;
+const VERSION=160;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2460,7 +2464,7 @@ function afterRender(){
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
-rowSize();sched.sync();
+rowSize();sched.sync();freshMark();
 }
 function render0(){
   {const d=dueRems().length,dot=$('#calDot');dot.hidden=!d;dot.textContent=d>9?'9+':d;const ci=CAL?'x':'cal',b=$('#bCal');b.hidden=ARCH||TRASH;if((b.dataset.ic||'cal')!==ci){b.dataset.ic=ci;b.innerHTML=ico(ci,22)+'<span id="calDot"'+(d?'':' hidden')+'>'+(d>9?'9+':d)+'</span>';b.firstChild.classList.add('icin')}b.setAttribute('aria-pressed',CAL?'true':'false');b.setAttribute('aria-label',CAL?'Chiudi calendario':'Calendario')}
@@ -2686,9 +2690,10 @@ let tT;
 // Quelli di avanzamento (ms=0) restano finché serve ma lasciano passare i tocchi.
 let tShown=0,tSticky=false;
 function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform=''}
-function toast(msg,undo,ms,label){
+// Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
+function toast(msg,undo,ms,label,whole){
   const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
-  u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;
+  u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=!!(undo&&whole);
   tSticky=ms===0;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
   if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
@@ -2698,6 +2703,7 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});
   const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';tT=setTimeout(hideToast,1500)}};
+  t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu'))$('#tu').onclick?.()});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 
 /* ---------- aggiunta file ---------- */
@@ -2880,7 +2886,7 @@ const NP=[];   // allegati in caricamento
 async function addFiles(list,nid){
   const arr=[...list];if(!arr.length)return;
   if(!nid){ARCH=false;TRASH=false;CAL=false;if(filter==='fav')filter='all'}
-  const base=Date.now();
+  const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
@@ -2913,7 +2919,7 @@ async function addFiles(list,nid){
     if(vis){try{tb=await toJpeg(vis,360)}catch(e){}finally{dropVis(vis)}}
     try{await publishFile(it,f,tb)}
     catch(e){err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+'. Verifica lo spazio e la destinazione.';break}
-    items.set(id,it);ok++;
+    items.set(id,it);ok++;added.push(id);
     if(tb)thumbs.set(id,URL.createObjectURL(tb));
     NEW.add(id);
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
@@ -2928,9 +2934,11 @@ async function addFiles(list,nid){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
-  if(err){$('#toast').classList.remove('prog');toast(err,null,5000)}
-  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),null,4000);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'));
+  // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
+  const open=!nid&&ok&&!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]')?()=>showAdded(added,from):null;
+  if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
+  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
+  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
 }
 
@@ -3798,6 +3806,35 @@ function glideFrom(box,old,move=true){
     box.append(layer);
     layer.animate([{},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}).then(()=>layer.remove())
   }
+}
+
+/* File appena aggiunti: dall'avviso si va dove stanno e una patina li segnala per un paio di secondi. */
+const FRESH_MS=2400;let FRESH=null;
+function freshMark(){
+  if(!FRESH)return;
+  const age=performance.now()-FRESH.at;if(age>=FRESH_MS){FRESH=null;return}
+  for(const el of document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')){
+    if(!FRESH.ids.has(el.dataset.sw||el.dataset.id)||el.querySelector('.fresh'))continue;
+    const veil=document.createElement('i');veil.className='fresh';veil.setAttribute('aria-hidden','true');
+    veil.style.animationDelay=-age+'ms';el.append(veil)   // un nuovo disegno prosegue la patina, non la ripete
+  }
+}
+function showAdded(ids,from){
+  const list=ids.map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived);
+  if(!list.length){toast('Questi file non sono più qui');return}
+  FRESH=null;document.querySelectorAll('#list .fresh').forEach(e=>e.remove());   // solo gli ultimi arrivati
+  if(SEL.on)endSel();
+  const shown=()=>{const on=new Set([...document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')].map(e=>e.dataset.sw||e.dataset.id));return list.every(i=>on.has(i.id))};
+  // Se la sezione aperta li mostra tutti si resta lì; altrimenti la cartella in cui sono entrati o la sezione del loro tipo.
+  if(CAL||ARCH||TRASH||filter==='all'||!shown()){
+    const fid=from.startsWith('f:')&&list.every(i=>inFolder(i,from.slice(2))),
+      to=fid?from:list.every(isMedia)?'media':list.every(isFile)?'file':'every';
+    ARCH=TRASH=CAL=false;if(filter===to)render();else goView(to)
+  }
+  const want=new Set(list.map(i=>i.id)),first=[...document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')].find(e=>want.has(e.dataset.sw||e.dataset.id));
+  if(first){const b=first.getBoundingClientRect();if(b.top<90||b.bottom>innerHeight-120)window.scrollTo(0,Math.max(0,b.top+window.scrollY-innerHeight*.3))}
+  const mine=FRESH={ids:want,at:performance.now()};freshMark();
+  setTimeout(()=>{if(FRESH===mine){FRESH=null;document.querySelectorAll('#list .fresh').forEach(e=>e.remove())}},FRESH_MS)
 }
 
 /* Schede e scelte: il velo della voce attiva scivola su quella nuova. */

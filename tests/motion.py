@@ -137,7 +137,56 @@ def check_still(page):
     assert 'smooth' not in page.evaluate('smooth')
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_still]
+def check_added(page):
+    # L'avviso di fine importazione porta ai file nuovi e li segnala, anche dopo un nuovo disegno.
+    marked = "[...document.querySelectorAll('#list .fresh')].map(e=>e.closest('[data-sw]')?.querySelector('.row').innerText||'foto')"
+    seen = "[...document.querySelectorAll('#list .fresh')].some(e=>{const r=e.getBoundingClientRect();return r.height>0&&r.top>0&&r.bottom<innerHeight})"
+    title = "document.querySelector('.ttl2').textContent"
+
+    def add(*names):
+        page.set_input_files('#fin', [dict(name=n, mimeType='application/octet-stream', buffer=n.encode()) if n.endswith('.bin') else
+                                      dict(name=n, mimeType='image/jpeg', buffer=base64.b64decode(page.evaluate(PHOTO, 60 + len(n)))) for n in names])
+        page.wait_for_selector('#tu:has-text("Mostra")')
+
+    def gone():
+        page.wait_for_function("!document.querySelector('.fresh')", timeout=4000)
+    page.evaluate("document.documentElement.classList.remove('rm')")  # lasciato da check_still
+    if page.locator('#bHome').is_visible():
+        click(page, '#bHome')
+    add(*[f'v{n:02}.bin' for n in range(30)])
+    page.click('#tm')
+    assert page.evaluate(title) == 'File' and len(page.evaluate(marked)) == 30 and page.evaluate(seen)
+    assert not page.evaluate("document.querySelector('#toast').classList.contains('on')")
+    gone()
+    # Ordine per nome: il file nuovo sta in fondo, la pagina scorre fino a lui.
+    click(page, '#list .sortbar [data-sort="name"]')
+    add('zz.bin')
+    page.click('#tu')
+    assert 'zz' in page.evaluate(marked)[0] and page.evaluate(seen) and page.evaluate('scrollY') > 500, (page.evaluate(marked), page.evaluate('scrollY'))
+    assert page.evaluate("()=>{const old=document.querySelector('.fresh');document.querySelector('#list .sortbar [data-sort=\"name\"]').click();const now=[...document.querySelectorAll('#list .fresh')].filter(e=>!e.closest('.leaving'));return now.length===1&&now[0]!==old}")
+    gone()
+    # Tipi diversi: Tutto. Trascinando l'avviso verso il basso non si apre nulla.
+    click(page, '#bHome')
+    add('misto.bin', 'mista.jpg')
+    page.click('#tm')
+    assert page.evaluate(title) == 'Tutto' and len(page.evaluate(marked)) == 2
+    # Due importazioni ravvicinate: si segnala solo l'ultima.
+    add('dopo.bin')
+    page.click('#tm')
+    assert len(page.evaluate(marked)) == 1
+    gone()
+    click(page, '#bHome')
+    add('giu.bin')
+    box = page.locator('#tm').bounding_box()
+    page.mouse.move(box['x'] + 5, box['y'] + 5)
+    page.mouse.down()
+    page.mouse.move(box['x'] + 5, box['y'] + 60, steps=4)
+    page.mouse.up()
+    page.wait_for_timeout(300)
+    assert not page.locator('.fresh').count() and page.locator('#bHome').is_hidden()
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_calendar, check_still, check_added]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

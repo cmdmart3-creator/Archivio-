@@ -120,6 +120,35 @@ function glideFrom(box,old,move=true){
   }
 }
 
+/* File appena aggiunti: dall'avviso si va dove stanno e una patina li segnala per un paio di secondi. */
+const FRESH_MS=2400;let FRESH=null;
+function freshMark(){
+  if(!FRESH)return;
+  const age=performance.now()-FRESH.at;if(age>=FRESH_MS){FRESH=null;return}
+  for(const el of document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')){
+    if(!FRESH.ids.has(el.dataset.sw||el.dataset.id)||el.querySelector('.fresh'))continue;
+    const veil=document.createElement('i');veil.className='fresh';veil.setAttribute('aria-hidden','true');
+    veil.style.animationDelay=-age+'ms';el.append(veil)   // un nuovo disegno prosegue la patina, non la ripete
+  }
+}
+function showAdded(ids,from){
+  const list=ids.map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived);
+  if(!list.length){toast('Questi file non sono più qui');return}
+  FRESH=null;document.querySelectorAll('#list .fresh').forEach(e=>e.remove());   // solo gli ultimi arrivati
+  if(SEL.on)endSel();
+  const shown=()=>{const on=new Set([...document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')].map(e=>e.dataset.sw||e.dataset.id));return list.every(i=>on.has(i.id))};
+  // Se la sezione aperta li mostra tutti si resta lì; altrimenti la cartella in cui sono entrati o la sezione del loro tipo.
+  if(CAL||ARCH||TRASH||filter==='all'||!shown()){
+    const fid=from.startsWith('f:')&&list.every(i=>inFolder(i,from.slice(2))),
+      to=fid?from:list.every(isMedia)?'media':list.every(isFile)?'file':'every';
+    ARCH=TRASH=CAL=false;if(filter===to)render();else goView(to)
+  }
+  const want=new Set(list.map(i=>i.id)),first=[...document.querySelectorAll('#list :is(.swr[data-sw],.tile[data-id])')].find(e=>want.has(e.dataset.sw||e.dataset.id));
+  if(first){const b=first.getBoundingClientRect();if(b.top<90||b.bottom>innerHeight-120)window.scrollTo(0,Math.max(0,b.top+window.scrollY-innerHeight*.3))}
+  const mine=FRESH={ids:want,at:performance.now()};freshMark();
+  setTimeout(()=>{if(FRESH===mine){FRESH=null;document.querySelectorAll('#list .fresh').forEach(e=>e.remove())}},FRESH_MS)
+}
+
 /* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
 const PICKS='.seg,.rseg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
 document.addEventListener('click',e=>{

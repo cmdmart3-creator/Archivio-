@@ -19,6 +19,10 @@
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* file appena aggiunti, aperti dall'avviso (flow.js): patina con i colori del bagliore */
+.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:linear-gradient(110deg,rgba(80,255,190,.3),rgba(150,120,255,.38));animation:fresh 2.4s ease-in-out both}
+@keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
+html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
 :is(.seg,.rseg,.cTabs,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
