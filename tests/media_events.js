@@ -11,7 +11,7 @@ function $(id){
 }
 const ctx=vm.createContext({
   $,location:{href:'https://example.test/'},window:$('window'),document:$('document'),
-  enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,CAL:false,navigator:{clipboard:{}},
+  enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,navigator:{clipboard:{}},
   URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
   SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
@@ -20,7 +20,7 @@ const ctx=vm.createContext({
 });
 ctx.document.documentElement=$('html');
 const run=s=>vm.runInContext(s,ctx);
-for(const module of ['ui/dock','media/model3d','media/viewer','ui/flow','media/gestures','collection/capture']){
+for(const module of ['ui/dock','media/model3d','media/viewer','ui/flow','media/gestures','ui/navigation','collection/capture']){
   run(fs.readFileSync('src/'+module+'.js','utf8'))
 }
 async function check(){

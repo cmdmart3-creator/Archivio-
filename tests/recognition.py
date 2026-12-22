@@ -1,4 +1,4 @@
-"""Categorie dei documenti e dati lasciati da calendario e promemoria, tolti nella v162."""
+"""Categorie dei documenti e dati lasciati da calendario e promemoria, tolti nella v163."""
 import json
 import os
 

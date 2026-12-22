@@ -171,7 +171,7 @@ const NP=[];   // allegati in caricamento
 async function addFiles(list,nid){
   const arr=[...list];if(!arr.length)return;
   if(!nid){ARCH=false;TRASH=false;if(filter==='fav')filter='all'}
-  const base=Date.now();
+  const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0;
@@ -204,7 +204,7 @@ async function addFiles(list,nid){
     if(vis){try{tb=await toJpeg(vis,360)}catch(e){}finally{dropVis(vis)}}
     try{await publishFile(it,f,tb)}
     catch(e){err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+'. Verifica lo spazio e la destinazione.';break}
-    items.set(id,it);ok++;
+    items.set(id,it);ok++;added.push(id);
     if(tb)thumbs.set(id,URL.createObjectURL(tb));
     NEW.add(id);
     if(nid){NP.splice(NP.indexOf(pe),1);renderAtt();tprog(n/arr.length);continue}
@@ -219,8 +219,10 @@ async function addFiles(list,nid){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
-  if(err){$('#toast').classList.remove('prog');toast(err,null,5000)}
-  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),null,4000);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'));
+  // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
+  const open=!nid&&ok&&!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]')?()=>showAdded(added,from):null;
+  if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
+  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
+  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
 }

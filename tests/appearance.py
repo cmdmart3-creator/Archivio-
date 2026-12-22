@@ -54,7 +54,7 @@ for(const [saved,device,want,still] of [[true,false,'on',true],[true,true,'auto'
 sys=false;
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
-// v162: Promemoria e In scadenza non ci sono più, il resto dell'ordine salvato rimane.
+// v163: Promemoria e In scadenza non ci sono più, il resto dell'ordine salvato rimane.
 const kept=list=>list.filter(k=>!['due','soon'].includes(k)).join();
 // v136: il nuovo ordine della Home arriva solo a chi non aveva mai cambiato quello iniziale.
 const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,quick,loose,resume,favorites,photos,recent';

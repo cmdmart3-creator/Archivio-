@@ -26,7 +26,7 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Calendario e promemoria, tolti dalla v162
+## Calendario e promemoria, tolti dalla v163
 
 Calendario, promemoria, ricorrenze, date di scadenza suggerite, sezioni Promemoria e In scadenza della Home, filtro Promemoria e regola «Solo con promemoria attivi» delle cartelle Smart non ci sono più. Le note nate come promemoria restano note normali. Le date già salvate non vengono cancellate: restano nei dati e nei backup, ma l’app non le mostra e non le usa. Una cartella Smart che aveva solo quella regola conserva i collegamenti manuali.
 
@@ -123,6 +123,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 ## Movimenti ovunque, più leggeri dalla v158
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
+- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso e le barre di avanzamento crescono in modo continuo. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
