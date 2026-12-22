@@ -61,9 +61,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-g1',v[1]);st.setProperty('--'+k+'-g2',v[2]);st.setProperty('--'+k+'-c',v[4])}
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.
+ // In movimento le macchie sono più raccolte e un po' più presenti, altrimenti non si noterebbero.
  for(const k of ['top','mid','low']){const v=PAL[u.bg[k]];let t='transparent';
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
-   t='rgba('+p.map(x=>Math.round(x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(1.25-.6*L)).toFixed(3)+')'}
+   t='rgba('+p.map(x=>Math.round(x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');

@@ -10,7 +10,7 @@ SEED = '''async()=>{const r=indexedDB.open('archivio');const db=await new Promis
   for(let i=0;i<40;i++)tx.objectStore('items').put({id:'x'+i,kind:i%4===3?'note':'text',body:'Nota '+i,name:'Documento '+i+'.txt',size:9000,addedAt:Date.now()-i*1e6,fav:i<4,text:'a'});
   await new Promise(a=>tx.oncomplete=a);db.close()}'''
 STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector('.lip');
-  return {vis:parseFloat(p.style.getPropertyValue('--vis')),
+  return {vis:Math.round((l.getBoundingClientRect().top-p.getBoundingClientRect().top)*10)/10,
     lip:Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top),top:Math.round(p.getBoundingClientRect().top),
     head:Math.round(document.querySelector('.top').getBoundingClientRect().bottom),y:Math.round(scrollY)}}'''
 OPEN, SHUT = 268, 92
@@ -42,7 +42,7 @@ def check(page):
     assert page.get_by_role('button', name='File').first.is_visible()
     # Scorrendo si schiaccia e resta sotto la testata.
     page.evaluate('scrollTo(0,80)')
-    page.wait_for_timeout(50)
+    page.wait_for_timeout(100)
     s = page.evaluate(STATE)
     assert SHUT < s['vis'] < OPEN, s
     page.wait_for_timeout(1200)      # a metà corsa si completa da sola
@@ -55,6 +55,16 @@ def check(page):
     pane = page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),c=getComputedStyle(p),b=p.getBoundingClientRect();
       return [c.backdropFilter.includes('blur'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
     assert pane == [True, 'rgba(0, 0, 0, 0)', True], pane
+    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: nessuna altezza cambia.
+    page.evaluate("dispatchEvent(new Event('touchstart'))")
+    sizes = []
+    for y in (60, 90, 120):
+        page.evaluate('y=>scrollTo(0,y)', y)
+        page.wait_for_timeout(500)
+        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>*')].map(e=>e.offsetHeight).join()"))
+    assert len(set(sizes)) == 1, sizes
+    page.evaluate("dispatchEvent(new Event('touchend'));scrollTo(0,900)")
+    page.wait_for_timeout(700)
     # Tirata giù a metà elenco: si apre senza spostare l'elenco né aprire una sezione.
     drag(page, 180)
     page.wait_for_timeout(700)
