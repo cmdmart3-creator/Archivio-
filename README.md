@@ -28,7 +28,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 ## Impostazioni dalla v99
 
-La prima schermata mostra dalla v144 una riga per il **Backup** e cinque categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Archivio**, **Strumenti** e **Info e accessibilità**. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Lo spazio occupato è nel sottotitolo di **Archivio**, con il cestino. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stanno in basso, a portata di pollice; Aspetto e Home restano a tutta altezza. La prima schermata mostra dalla v144 una riga per il **Backup** e cinque categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Archivio**, **Strumenti** e **Info e accessibilità**. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Lo spazio occupato è nel sottotitolo di **Archivio**, con il cestino. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
 
 - **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Si apre dalla riga del backup in cima alle Impostazioni. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
 - **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti e scadenze e Cassaforte privata.
@@ -159,7 +159,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 - Nella **Cassaforte** la nota che stai scrivendo viene conservata cifrata, con la stessa chiave, mentre scrivi. Dopo un blocco automatico si riapre allo sblocco. **Annulla** la elimina. La bozza non entra nella copia `.avlt` finché non salvi.
 - Un promemoria ripetuto fra le 2 e le 3 di notte slitta di un’ora solo nella notte dell’ora legale, poi torna all’orario scelto.
 
-## Apertura rapida dalla v146
+## Apertura rapida dalla v147
 
 - PDF.js è incluso nell’app (`vendor/`) e si legge sempre dalla copia locale: aprire un PDF non passa più dalla rete e funziona offline fin dall’installazione.
 - Un motore PDF resta pronto per l’apertura successiva e si spegne quando l’app va in background. Il file si comincia a leggere quando il dito tocca la riga.
