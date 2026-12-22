@@ -217,19 +217,73 @@ async function zipIndex(blob){
     const next=p+46+d.getUint16(p+28,true);if(next>size)return null;
     const raw=new Uint8Array(d.buffer,p+46,next-p-46);let name;
     try{name=strict.decode(raw)}catch(e){name=old.decode(raw)}
-    if(!name.endsWith('/')&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1)});
+    if(!name.endsWith('/')&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1),
+      method:d.getUint16(p+10,true),crc:d.getUint32(p+16,true),packed:d.getUint32(p+20,true),at:d.getUint32(p+42,true)});
     p=next+d.getUint16(p+30,true)+d.getUint16(p+32,true)
   }
   return list.sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true}))
 }
 const ZIP_ROWS=1000;
-async function showZip(blob,seq){
+// I file estratti stanno in memoria finché non vengono salvati.
+const UNZIP_MAX=300*1048576,UNZIP_FILES=500;
+// Senza tipo il browser non riproduce audio e video né mostra gli SVG.
+const UNZIP_TYPE={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',gif:'image/gif',webp:'image/webp',avif:'image/avif',heic:'image/heic',heif:'image/heif',svg:'image/svg+xml',
+  mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',aac:'audio/aac',wav:'audio/wav',ogg:'audio/ogg',flac:'audio/flac',
+  pdf:'application/pdf',zip:'application/zip',txt:'text/plain',csv:'text/csv'};
+async function zipFile(blob,e){
+  const h=new DataView(await blob.slice(e.at,e.at+30).arrayBuffer());
+  if(h.byteLength<30||h.getUint32(0,true)!==0x04034b50)throw Error('zip');
+  const from=e.at+30+h.getUint16(26,true)+h.getUint16(28,true),data=blob.slice(from,from+e.packed);
+  if(e.method!==0&&e.method!==8)throw Error('zip');
+  const reader=(e.method?data.stream().pipeThrough(new DecompressionStream('deflate-raw')):data.stream()).getReader(),parts=[];
+  let crc=0xffffffff,size=0;
+  for(;;){
+    const {done,value}=await reader.read();if(done)break;
+    size+=value.length;
+    // Un file alterato può dichiarare poco e contenere moltissimo.
+    if(size>e.size){reader.cancel().catch(()=>{});throw Error('zip')}
+    crc=bkCRCStep(crc,value);parts.push(value)
+  }
+  if(size!==e.size||((crc^0xffffffff)>>>0)!==e.crc)throw Error('zip');
+  const name=e.name.split(/[\\/]/).pop();
+  return new File(parts,name,{type:UNZIP_TYPE[name.split('.').pop().toLowerCase()]||''})
+}
+/* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
+async function unzipAll(it,blob,list,seq,button){
+  button.disabled=true;
+  const files=[];let bad=0;
+  for(const e of list){
+    button.textContent='Estraggo '+(files.length+bad+1)+' di '+list.length+'…';
+    try{files.push(await zipFile(blob,e))}catch(err){bad++}
+    if(seq!==vSeq||vw.hidden||vw._ct)return;   // chiudere il visore annulla, senza aver salvato nulla
+  }
+  button.disabled=false;button.textContent='Estrai in una cartella';
+  if(!files.length){toast('Nessun file leggibile in questo ZIP');return}
+  const used=new Set(fList().map(f=>f.name)),base=it.name.replace(/\.zip$/i,'').trim().slice(0,36)||'ZIP';
+  let name=base;for(let n=2;used.has(name);n++)name=base+' '+n;
+  const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
+  if(!fPut(f))return;
+  viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
+  ARCH=TRASH=CAL=false;goView('f:'+f.id);fAuto();
+  await addFiles(files);
+  if(bad)toast(bad===1?'1 file dello ZIP era danneggiato o non leggibile':bad+' file dello ZIP erano danneggiati o non leggibili',null,5000)
+}
+async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
   const list=await zipIndex(blob).catch(()=>null);
   if(seq!==vSeq||!box.isConnected)return;
   if(!list){box.innerHTML='<div class="docph"><b>ZIP</b>Contenuto non leggibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
+  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name));
   const total=list.reduce((a,e)=>a+e.size,0);
   box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
-    (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>'
+    (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>';
+  // Gli allegati restano con la loro nota e il cestino non si modifica.
+  if(!wanted.length||it.note||it.trashedAt)return;
+  const why=list.some(e=>e.locked)?'Gli ZIP protetti da password non si possono estrarre qui.':
+    wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per volta.':
+    typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':'';
+  const el=document.createElement(why?'p':'button');
+  if(why)el.textContent=why;else{el.type='button';el.className='vunzip';el.textContent='Estrai in una cartella';el.addEventListener('click',()=>unzipAll(it,blob,wanted,seq,el))}
+  box.querySelector('.vzip p').after(el)
 }

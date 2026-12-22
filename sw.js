@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v156';
+const C = 'archivio-v157';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
 // Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.

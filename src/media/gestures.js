@@ -67,7 +67,7 @@ function dismiss(){
 const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
 function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
 vb.addEventListener('pointerdown',e=>{
-  if(e.target.closest('video,audio,.v3d canvas'))return;
+  if(e.target.closest('video,audio,.v3d canvas,.vunzip'))return;
   if(e.isPrimary)PT.clear();
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
@@ -116,7 +116,7 @@ vb.addEventListener('pointerup',vUp);vb.addEventListener('pointercancel',vCancel
 let TD=null;
 const tMid=e=>{const a=e.touches[0],c=e.touches[1];return{x:(a.clientX+c.clientX)/2,y:(a.clientY+c.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-c.clientX,a.clientY-c.clientY))}};
 vb.addEventListener('touchstart',e=>{
-  if(e.target.closest('video,audio,.v3d canvas')){TD=null;return}
+  if(e.target.closest('video,audio,.v3d canvas,.vunzip')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
   if(TD?.on)vReset();   // un altro dito interrompe la chiusura
   if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}

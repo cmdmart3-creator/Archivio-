@@ -199,7 +199,7 @@ async function loadViewer(id,order=vList){
     d.append(pre2);vb.append(d);
   }
   else if(m3dExt(it))showModel(it,blob,vSeq);
-  else if(extOf(it.name)==='ZIP')showZip(blob,vSeq);
+  else if(extOf(it.name)==='ZIP')showZip(it,blob,vSeq);
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
   if(!vw.hidden)vRestore();
   const seq=vSeq;setTimeout(()=>prefetch(seq),350);
