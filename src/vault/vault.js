@@ -213,7 +213,7 @@ function render(){
       await seal(token,key,salt,next)
     })
   };
-  el('vaultExport').onclick=()=>download(blob,'Cassaforte-'+new Date().toISOString().slice(0,10)+'.avlt')
+  el('vaultExport').onclick=()=>download(blob,'Cassaforte-'+new Date().toLocaleDateString('sv')+'.avlt')
 }
 el('openVault')?.addEventListener('click',()=>{
   if(!window.enabled('vault')||dlg.open)return;
