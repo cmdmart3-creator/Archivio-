@@ -154,7 +154,7 @@ Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `test
 
 ## PDF grandi, Cassaforte e ricorrenze dalla v141
 
-- I PDF oltre 16 MB si leggono a blocchi dal disco, sia nel visore sia per la ricerca, e la memoria usata viene liberata durante la lettura. Se l’indicizzazione di un PDF grande richiede troppo tempo, la ricerca copre solo la prima parte. Creare copie, unire o firmare richiede ancora i documenti interi in memoria: sopra i 150 MB l’app avvisa prima.
+- I PDF oltre 16 MB si leggono a blocchi dal disco, sia nel visore sia per la ricerca, e la memoria usata viene liberata durante la lettura. Se l’indicizzazione di un PDF grande richiede troppo tempo, la ricerca copre solo la prima parte. Dalla v142 anche unire, dividere, ruotare e firmare leggono solo la struttura del documento: immagini e contenuti passano dal disco alla copia pochi MB alla volta. Serve spazio libero per un file provvisorio grande quanto la copia, cancellato subito dopo. Se il PDF ha una struttura irregolare o il browser non permette la scrittura su disco, si usa la memoria e sopra i 150 MB l’app avvisa prima.
 - Nella **Cassaforte** la nota che stai scrivendo viene conservata cifrata, con la stessa chiave, mentre scrivi. Dopo un blocco automatico si riapre allo sblocco. **Annulla** la elimina. La bozza non entra nella copia `.avlt` finché non salvi.
 - Un promemoria ripetuto fra le 2 e le 3 di notte slitta di un’ora solo nella notte dell’ora legale, poi torna all’orario scelto.
 

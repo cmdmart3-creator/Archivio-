@@ -73,21 +73,36 @@
     const image=await doc.embedPng(pad.toDataURL('image/png'));
     page.drawImage(image,{x:x+box.x,y:y+box.y,width,height,rotate:L.degrees(angle)})
   }
-  async function build(specs,split,name){
+  // I documenti piccoli si aprono interi. Per gli altri basta la struttura, salvo file con indici danneggiati.
+  async function openSource(L,blob){
+    if(blob.size<=PDF_RANGE)return L.PDFDocument.load(await blob.arrayBuffer());
+    try{return await pdfLazy(L,blob)}
+    catch(e){
+      if(e.locked)throw e;
+      heavy(blob.size,'Questo PDF ha una struttura irregolare e va caricato intero');
+      return L.PDFDocument.load(await blob.arrayBuffer())
+    }
+  }
+  function heavy(size,why){
+    if(size>PDF_HEAVY&&!confirm(why+' ('+fmtSize(size)+'). L’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))throw new PdfError('Copia annullata.')
+  }
+  async function build(specs,split,name,temp){
     if(!library)library=loadScript('./vendor/pdf-lib-1.17.1.min.js').then(()=>window.PDFLib).catch(()=>{library=null});
     const L=await library;
     if(!L){library=null;throw new PdfError('Strumenti PDF non disponibili. Riapri Archivio con la connessione attiva.')}
     const signingPage=Number($('#pdfPage').value);
-    let doc=await L.PDFDocument.create(),number=0;
+    let doc=await L.PDFDocument.create(),number=0,large=false;
     const copies=[];
     async function saveCopy(){
-      const bytes=await doc.save(),suffix=split?' - '+String(number).padStart(3,'0'):'';
-      copies.push(new File([bytes],name+suffix+'.pdf',{type:'application/pdf'}))
+      const suffix=split?' - '+String(number).padStart(3,'0'):'',part=split?'Pagina '+number+' · ':'';
+      const data=large?await temp.save(L,doc,copies.length+1,n=>{status.textContent=part+'Preparazione in corso… '+Math.floor(n*100)+'%'}):new Blob([await doc.save()],{type:'application/pdf'});
+      copies.push({name:name+suffix+'.pdf',blob:data})
     }
     for(const source of specs){
       const blob=await get('blobs',source.id);
       if(!blob)throw new PdfError('File non disponibile. Riapri il documento.');
-      const original=await L.PDFDocument.load(await blob.arrayBuffer());
+      if(blob.size>PDF_RANGE)large=true;
+      const original=await openSource(L,blob);
       const ids=pageIndices(source.pages,original.getPageCount());
       if(!ids.length)throw new PdfError('Il PDF non contiene pagine.');
       if(split&&number+ids.length>100)throw new PdfError('Per dividere più di 100 pagine, seleziona un intervallo alla volta.');
@@ -114,26 +129,40 @@
     const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
     if(!name){$('#pdfName').focus();return}
     const split=$('#pdfSplit').checked;
-    // Le copie richiedono i documenti interi in memoria, più volte la loro dimensione.
-    const weight=[...new Set(specs.map(s=>s.id))].reduce((n,id)=>n+(items.get(id)?.size||0),0);
-    if(weight>150*1048576&&!confirm('Il documento è molto grande ('+fmtSize(weight)+'). Su iPhone l’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))return;
     busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=true;
     status.textContent='Preparazione in corso…';
+    let temp;
     try{
-      const copies=await build(specs,split,name);
+      const weight=specs.reduce((n,s)=>n+(items.get(s.id)?.size||0),0);
+      if(specs.some(s=>items.get(s.id)?.size>PDF_RANGE))temp=await pdfTemp();
+      // Senza scrittura su disco la copia si compone in memoria.
+      if(temp&&!temp.disk)heavy(weight,'Questo browser compone la copia in memoria');
+      const copies=await build(specs,split,name,temp);
+      status.textContent='Salvataggio in corso…';
       const now=Date.now();
-      const records=copies.map((file,i)=>({id:uid(),kind:'pdf',type:file.type,name:file.name,size:file.size,addedAt:now-i,modAt:now,text:'',pdfIndex:'pending'}));
+      const records=copies.map((file,i)=>({id:uid(),kind:'pdf',type:'application/pdf',name:file.name,size:file.blob.size,addedAt:now-i,modAt:now,text:'',pdfIndex:'pending'}));
       // Unica transazione anche per la divisione, mai sovrascrivere i documenti originali.
       await tx(['items','blobs'],'readwrite',t=>{
-        records.forEach((it,i)=>{t.objectStore('items').add(it);t.objectStore('blobs').add(copies[i],it.id)})
+        records.forEach((it,i)=>{t.objectStore('items').add(it);t.objectStore('blobs').add(copies[i].blob,it.id)})
       });
+      // Rilegge la fine di ogni copia, senza più il file provvisorio: un documento archiviato male non deve sembrare salvato.
+      await temp?.clear();
+      for(const it of records){
+        const saved=await get('blobs',it.id).catch(()=>null);
+        if(saved?.size===it.size&&/%%EOF\s*$/.test(await saved.slice(-32).text().catch(()=>'')))continue;
+        await tx(['items','blobs'],'readwrite',t=>{records.forEach(r=>{t.objectStore('items').delete(r.id);t.objectStore('blobs').delete(r.id)})});
+        throw new PdfError('Il dispositivo non ha salvato correttamente la copia. Gli originali sono intatti.')
+      }
       records.forEach(it=>items.set(it.id,it));
       dlg.close();closeViewer();render();toast(records.length===1?'Copia salvata in File':records.length+' copie salvate in File');
       setTimeout(bgPump,1500);setTimeout(tgAuto,4000)
     }catch(error){
       status.textContent=error instanceof PdfError?error.message:error.name==='QuotaExceededError'?'Spazio insufficiente.':'Impossibile creare la copia. Controlla che il PDF sia leggibile e senza password.';
       status.scrollIntoView({block:'center'})
-    }finally{busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=false}
+    }finally{
+      await temp?.clear();
+      busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=false
+    }
   }
 })();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const blob=await get('blobs',it.id).catch(()=>null);if(blob)shareBlob(blob,it.name,it.type);else toast('Impossibile leggere il file')});

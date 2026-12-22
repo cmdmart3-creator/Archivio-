@@ -107,7 +107,7 @@ async function bkDiskCleanup(){
       if(!/^[a-f0-9]{32}$/.test(token)||dir.kind!=='directory')continue;
       let expired=true;
       for await(const [name,handle] of dir.entries()){
-        if(handle.kind!=='file'||!/^archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(name)){expired=false;continue}
+        if(handle.kind!=='file'||!/^archivio-(backup-\d{4}-\d{2}-\d{2}\.zip|pdf-\d+\.pdf)$/.test(name)){expired=false;continue}
         const f=await handle.getFile();if(f.lastModified+864e5>Date.now())expired=false
       }
       // Una directory temporaneamente vuota può appartenere a un'altra finestra che sta preparando un file.

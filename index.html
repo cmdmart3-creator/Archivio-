@@ -2094,7 +2094,7 @@ let filter='all',PREVF='all';
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=141;
+const VERSION=142;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -3372,6 +3372,223 @@ function tdEnd(e){
 vb.addEventListener('touchend',tdEnd);vb.addEventListener('touchcancel',tdEnd);
 document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open],.dlg:not([hidden])')||vw.hidden||e.target.closest?.('audio,video')||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
 $('#vClose').addEventListener('click',closeViewer);
+/* ---------- copie di PDF grandi ----------
+   pdf-lib riceve solo la struttura del documento. Immagini, caratteri e contenuti restano nel file originale:
+   ogni stream conserva posizione e lunghezza, e i byte passano dal disco alla copia pochi MB alla volta. */
+const PDF_STEP=4*1048576,PDF_HEAVY=150*1048576;
+const pdfLatin=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));return s};
+const pdfDamaged=why=>Error('Struttura PDF: '+why);
+function pdfBlobStream(L){
+  return L.ArchivioStream??=class ArchivioStream extends L.PDFStream{
+    constructor(dict,blob,start,size){super(dict);this.blob=blob;this.start=start;this.size=size}
+    clone(context){return new ArchivioStream(this.dict.clone(context),this.blob,this.start,this.size)}
+    getContentsSize(){return this.size}
+  }
+}
+// Predittori PNG usati negli indici compressi, che pdf-lib non applica.
+function pdfUnpredict(bytes,colors,bits,columns){
+  const bpp=Math.max(1,colors*bits>>3),row=Math.ceil(colors*bits*columns/8),rows=Math.floor(bytes.length/(row+1));
+  const out=new Uint8Array(rows*row);
+  for(let r=0;r<rows;r++){
+    const kind=bytes[r*(row+1)],from=r*(row+1)+1,to=r*row;
+    for(let i=0;i<row;i++){
+      const a=i<bpp?0:out[to+i-bpp],b=r?out[to+i-row]:0,c=r&&i>=bpp?out[to+i-row-bpp]:0;
+      let p=0;
+      if(kind===1)p=a;else if(kind===2)p=b;else if(kind===3)p=a+b>>1;
+      else if(kind===4){const q=a+b-c,x=Math.abs(q-a),y=Math.abs(q-b),z=Math.abs(q-c);p=x<=y&&x<=z?a:y<=z?b:c}
+      out[to+i]=bytes[from+i]+p
+    }
+  }
+  return out
+}
+async function pdfLazy(L,blob){
+  const {PDFContext,PDFName,PDFNumber,PDFRef,PDFDict,PDFArray,PDFRawStream,PDFObjectParser}=L;
+  const Stream=pdfBlobStream(L),context=PDFContext.create(),key=PDFName.of,size=blob.size;
+  let win=new Uint8Array(0),at=0;
+  async function read(from,to){
+    to=Math.min(to,size);
+    if(from<at||to>at+win.length){win=new Uint8Array(await blob.slice(from,Math.max(to,Math.min(size,from+65536))).arrayBuffer());at=from}
+    return win.subarray(from-at,to-at)
+  }
+  // Legge "N G obj" e il valore. Gli stream restano su disco: se ne controlla solo la fine.
+  async function objectAt(from,want,lengthOf){
+    for(let span=4096;;span*=4){
+      const bytes=await read(from,from+span),head=/^\s*(\d+)\s+(\d+)\s+obj/.exec(pdfLatin(bytes.subarray(0,64)));
+      if(!head||want!==null&&+head[1]!==want)throw pdfDamaged('oggetto '+want);
+      let value,offset,tail='';
+      try{
+        const parser=PDFObjectParser.forBytes(bytes,context);
+        parser.bytes.moveTo(head[0].length);parser.skipWhitespaceAndComments();
+        value=parser.bytes.peek()===60&&parser.bytes.peekAhead(1)===60?parser.parseDict():parser.parseObject();
+        parser.skipWhitespaceAndComments();offset=parser.bytes.offset();
+        tail=pdfLatin(bytes.subarray(offset,offset+8))
+      }catch(e){if(from+span>=size)throw e}
+      if(value&&tail.startsWith('endobj'))return value;
+      if(value instanceof PDFDict&&/^stream(\r\n|\n|\r[^\n])/.test(tail)){
+        const start=from+offset+(tail[6]==='\r'&&tail[7]==='\n'?8:7);
+        let length=value.get(key('Length'));
+        if(length instanceof PDFRef)length=await lengthOf(length);
+        if(!(length instanceof PDFNumber))throw pdfDamaged('lunghezza');
+        const count=length.asNumber(),end=start+count;
+        if(count<0||!/^\s*endstream/.test(pdfLatin(await read(end,end+16))))throw pdfDamaged('fine stream');
+        return new Stream(value,blob,start,count)
+      }
+      if(from+span>=size)throw pdfDamaged('oggetto incompleto')
+    }
+  }
+  async function decoded(stream){
+    let bytes=new Uint8Array(await blob.slice(stream.start,stream.start+stream.size).arrayBuffer());
+    bytes=L.decodePDFRawStream(PDFRawStream.of(stream.dict,bytes)).decode();
+    let parms=stream.dict.get(key('DecodeParms'));if(parms instanceof PDFArray)parms=parms.get(0);
+    if(!(parms instanceof PDFDict))return bytes;
+    const n=(name,normal)=>{const v=parms.get(key(name));return v instanceof PDFNumber?v.asNumber():normal},kind=n('Predictor',1);
+    if(kind===1)return bytes;
+    if(kind<10)throw pdfDamaged('predittore');
+    return pdfUnpredict(bytes,n('Colors',1),n('BitsPerComponent',8),n('Columns',1))
+  }
+  // Indice degli oggetti: dal più recente al più vecchio, vale la prima posizione trovata.
+  const entries=new Map(),seen=new Set(),number=(dict,name)=>{const v=dict.get(key(name));return v instanceof PDFNumber?v.asNumber():null};
+  let trailer=null;
+  const add=(n,type,where,gen)=>{if(!entries.has(n))entries.set(n,type===1&&!where?{type:0}:{type,where,gen})};
+  async function table(from){
+    for(let span=65536;;span*=4){
+      const text=pdfLatin(await read(from,from+span)),stop=text.indexOf('trailer');
+      if(stop>=0)try{
+        const parser=PDFObjectParser.forBytes(await read(from+stop+7,from+stop+7+span),context);
+        parser.skipWhitespaceAndComments();const dict=parser.parseDict();
+        const rows=text.slice(text.indexOf('xref')+4,stop).trim().split(/\s+/),list=[];
+        for(let i=0;i<rows.length&&rows[i];){
+          let first=+rows[i++];const count=+rows[i++];
+          if(first===1&&rows[i+1]==='65535'&&rows[i+2]==='f')first=0;
+          for(let k=0;k<count;k++,i+=3){
+            if(rows[i+2]!=='n'&&rows[i+2]!=='f')throw pdfDamaged('indice');
+            list.push([first+k,rows[i+2]==='n'?1:0,+rows[i],+rows[i+1]])
+          }
+        }
+        return {dict,list}
+      }catch(e){if(from+span>=size||e.message.startsWith('Struttura'))throw e}
+      if(from+span>=size)throw pdfDamaged('indice')
+    }
+  }
+  async function section(from){
+    if(!(from>=0&&from<size)||seen.has(from))return null;
+    seen.add(from);
+    if(/^\s*xref/.test(pdfLatin(await read(from,from+32)))){
+      const {dict,list}=await table(from),hybrid=number(dict,'XRefStm');
+      if(hybrid!==null)await section(hybrid);
+      list.forEach(e=>add(...e));return dict
+    }
+    const stream=await objectAt(from,null,()=>null);
+    if(!(stream instanceof Stream))throw pdfDamaged('indice');
+    const bytes=await decoded(stream),w=stream.dict.get(key('W')).asArray().map(v=>v.asNumber());
+    const index=stream.dict.get(key('Index'))?.asArray().map(v=>v.asNumber())||[0,number(stream.dict,'Size')];
+    let p=0;const field=(n,normal)=>{if(!n)return normal;let v=0;while(n--)v=v*256+bytes[p++];return v};
+    for(let i=0;i<index.length;i+=2)for(let k=0;k<index[i+1]&&p<bytes.length;k++){
+      const type=field(w[0],1),where=field(w[1],0),gen=field(w[2],0);
+      add(index[i]+k,type,where,gen)
+    }
+    return stream.dict
+  }
+  const found=/startxref\s+(\d+)(?![\s\S]*startxref)/.exec(pdfLatin(await read(Math.max(0,size-2048),size)));
+  if(!found)throw pdfDamaged('fine del file');
+  for(let next=+found[1];next!==null;){
+    const dict=await section(next);if(!dict)break;
+    trailer??=dict;next=number(dict,'Prev')
+  }
+  const info=context.trailerInfo;
+  for(const name of ['Root','Encrypt','Info','ID'])info[name]=trailer?.get(key(name));
+  if(info.Encrypt)throw Object.assign(Error('PDF protetto'),{locked:true});
+  async function lengthOf(ref){
+    const e=entries.get(ref.objectNumber);
+    if(e?.type!==1)throw pdfDamaged('lunghezza');
+    return objectAt(e.where,ref.objectNumber,()=>null)
+  }
+  const packs=new Map(),direct=[];
+  for(const [n,e] of entries){
+    if(e.type===1)direct.push([n,e]);
+    else if(e.type===2){if(!packs.has(e.where))packs.set(e.where,new Set());packs.get(e.where).add(n)}
+  }
+  direct.sort((a,b)=>a[1].where-b[1].where);
+  for(const [n,e] of direct)if(!packs.has(n))context.assign(PDFRef.of(n,e.gen),await objectAt(e.where,n,lengthOf));
+  for(const [n,wanted] of packs){
+    const e=entries.get(n);if(e?.type!==1)throw pdfDamaged('gruppo');
+    const stream=await objectAt(e.where,n,lengthOf),bytes=await decoded(stream),first=number(stream.dict,'First');
+    const head=pdfLatin(bytes.subarray(0,first)).trim().split(/\s+/).map(Number);
+    for(let i=0;i+1<head.length;i+=2)if(wanted.has(head[i])){
+      const parser=PDFObjectParser.forBytes(bytes.subarray(first+head[i+1]),context);
+      parser.skipWhitespaceAndComments();context.assign(PDFRef.of(head[i],0),parser.parseObject())
+    }
+  }
+  const doc=new L.PDFDocument(context,false,false);
+  if(!doc.getPageCount())throw pdfDamaged('pagine');
+  return doc
+}
+// Scrive il documento in ordine, senza comporlo in memoria.
+async function pdfWrite(L,doc,write,progress){
+  await doc.flush();
+  const Stream=pdfBlobStream(L),text=s=>Uint8Array.from(s,c=>c.charCodeAt(0)&255);
+  const objects=doc.context.enumerateIndirectObjects(),offsets=[];
+  let position=0,held=[],weight=0;
+  const total=objects.reduce((n,[,o])=>n+(o instanceof Stream?o.size:0),1);
+  async function flush(){
+    if(!weight)return;
+    const bytes=new Uint8Array(weight);let p=0;for(const b of held){bytes.set(b,p);p+=b.length}
+    held=[];weight=0;await write(bytes);progress(Math.min(1,position/total))
+  }
+  async function put(bytes){held.push(bytes);weight+=bytes.length;position+=bytes.length;if(weight>=PDF_STEP)await flush()}
+  await put(text('%PDF-1.7\n%\xe2\xe3\xcf\xd3\n'));
+  for(const [ref,object] of objects){
+    offsets[ref.objectNumber]=[position,ref.generationNumber];
+    await put(text(ref.objectNumber+' '+ref.generationNumber+' obj\n'));
+    if(object instanceof Stream){
+      object.updateDict();
+      const dict=new Uint8Array(object.dict.sizeInBytes());object.dict.copyBytesInto(dict,0);
+      await put(dict);await put(text('\nstream\n'));
+      for(let i=0;i<object.size;i+=PDF_STEP){
+        const from=object.start+i,part=new Uint8Array(await object.blob.slice(from,object.start+Math.min(object.size,i+PDF_STEP)).arrayBuffer());
+        if(part.length!==Math.min(PDF_STEP,object.size-i))throw Error('Lettura incompleta');
+        await put(part)
+      }
+      await put(text('\nendstream'))
+    }else{const bytes=new Uint8Array(object.sizeInBytes());object.copyBytesInto(bytes,0);await put(bytes)}
+    await put(text('\nendobj\n'))
+  }
+  const start=position,count=Math.max(offsets.length,1);
+  let table='xref\n0 '+count+'\n0000000000 65535 f \n';
+  for(let i=1;i<count;i++){const o=offsets[i];table+=(o?String(o[0]).padStart(10,'0')+' '+String(o[1]).padStart(5,'0')+' n':'0000000000 00000 f')+' \n'}
+  const {Root,Info,ID}=doc.context.trailerInfo;
+  await put(text(table+'trailer\n<< /Size '+count+' /Root '+Root+(Info?' /Info '+Info:'')+(ID?' /ID '+ID:'')+' >>\nstartxref\n'+start+'\n%%EOF\n'));
+  await flush();return position
+}
+/* Copie provvisorie nell'area privata su disco dei backup. Senza scrittura su disco i blocchi restano in memoria.
+   Non si archiviano riferimenti a parti di un altro file: non è documentato come Safari li salvi in IndexedDB.
+   Alcuni browser (Chromium in incognito) archiviano solo un riferimento al file provvisorio: una piccola prova lo scopre prima. */
+async function pdfTemp(){
+  const token=bkToken(),probe='prova-'+token;let dir=null;
+  if(typeof navigator.storage?.getDirectory==='function'&&typeof FileSystemFileHandle!=='undefined'&&'createWritable' in FileSystemFileHandle.prototype)try{
+    const top=await (await bkDiskRoot(true)).getDirectoryHandle(token,{create:true}),handle=await top.getFileHandle('prova',{create:true});
+    const sink=await handle.createWritable();await sink.write(new Uint8Array(262144).fill(7));await sink.close();
+    await put('blobs',await handle.getFile(),probe);await top.removeEntry('prova');
+    const bytes=new Uint8Array(await (await get('blobs',probe)).arrayBuffer());
+    if(bytes.length===262144&&bytes[262143]===7)dir=top
+  }catch(e){}
+  await tx('blobs','readwrite',s=>s.delete(probe)).catch(()=>{});
+  if(!dir)await bkDiskDelete(token);
+  return {
+    disk:!!dir,
+    async save(L,doc,n,progress){
+      if(!dir){
+        const parts=[];await pdfWrite(L,doc,bytes=>{parts.push(new Blob([bytes]))},progress);
+        return new Blob(parts,{type:'application/pdf'})
+      }
+      const handle=await dir.getFileHandle('archivio-pdf-'+n+'.pdf',{create:true}),sink=await handle.createWritable();
+      try{await pdfWrite(L,doc,bytes=>sink.write(bytes),progress);await sink.close()}
+      catch(e){try{await sink.abort()}catch(_){}throw e}
+      return handle.getFile()
+    },
+    clear:()=>dir?bkDiskDelete(token):null
+  }
+}
 /* ---------- copie PDF locali ---------- */
 (()=>{
   const dlg=$('#pdfTools'),form=$('#pdfForm'),fields=$('#pdfFields'),sources=$('#pdfSources');
@@ -3447,21 +3664,36 @@ $('#vClose').addEventListener('click',closeViewer);
     const image=await doc.embedPng(pad.toDataURL('image/png'));
     page.drawImage(image,{x:x+box.x,y:y+box.y,width,height,rotate:L.degrees(angle)})
   }
-  async function build(specs,split,name){
+  // I documenti piccoli si aprono interi. Per gli altri basta la struttura, salvo file con indici danneggiati.
+  async function openSource(L,blob){
+    if(blob.size<=PDF_RANGE)return L.PDFDocument.load(await blob.arrayBuffer());
+    try{return await pdfLazy(L,blob)}
+    catch(e){
+      if(e.locked)throw e;
+      heavy(blob.size,'Questo PDF ha una struttura irregolare e va caricato intero');
+      return L.PDFDocument.load(await blob.arrayBuffer())
+    }
+  }
+  function heavy(size,why){
+    if(size>PDF_HEAVY&&!confirm(why+' ('+fmtSize(size)+'). L’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))throw new PdfError('Copia annullata.')
+  }
+  async function build(specs,split,name,temp){
     if(!library)library=loadScript('./vendor/pdf-lib-1.17.1.min.js').then(()=>window.PDFLib).catch(()=>{library=null});
     const L=await library;
     if(!L){library=null;throw new PdfError('Strumenti PDF non disponibili. Riapri Archivio con la connessione attiva.')}
     const signingPage=Number($('#pdfPage').value);
-    let doc=await L.PDFDocument.create(),number=0;
+    let doc=await L.PDFDocument.create(),number=0,large=false;
     const copies=[];
     async function saveCopy(){
-      const bytes=await doc.save(),suffix=split?' - '+String(number).padStart(3,'0'):'';
-      copies.push(new File([bytes],name+suffix+'.pdf',{type:'application/pdf'}))
+      const suffix=split?' - '+String(number).padStart(3,'0'):'',part=split?'Pagina '+number+' · ':'';
+      const data=large?await temp.save(L,doc,copies.length+1,n=>{status.textContent=part+'Preparazione in corso… '+Math.floor(n*100)+'%'}):new Blob([await doc.save()],{type:'application/pdf'});
+      copies.push({name:name+suffix+'.pdf',blob:data})
     }
     for(const source of specs){
       const blob=await get('blobs',source.id);
       if(!blob)throw new PdfError('File non disponibile. Riapri il documento.');
-      const original=await L.PDFDocument.load(await blob.arrayBuffer());
+      if(blob.size>PDF_RANGE)large=true;
+      const original=await openSource(L,blob);
       const ids=pageIndices(source.pages,original.getPageCount());
       if(!ids.length)throw new PdfError('Il PDF non contiene pagine.');
       if(split&&number+ids.length>100)throw new PdfError('Per dividere più di 100 pagine, seleziona un intervallo alla volta.');
@@ -3488,26 +3720,40 @@ $('#vClose').addEventListener('click',closeViewer);
     const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
     if(!name){$('#pdfName').focus();return}
     const split=$('#pdfSplit').checked;
-    // Le copie richiedono i documenti interi in memoria, più volte la loro dimensione.
-    const weight=[...new Set(specs.map(s=>s.id))].reduce((n,id)=>n+(items.get(id)?.size||0),0);
-    if(weight>150*1048576&&!confirm('Il documento è molto grande ('+fmtSize(weight)+'). Su iPhone l’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))return;
     busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=true;
     status.textContent='Preparazione in corso…';
+    let temp;
     try{
-      const copies=await build(specs,split,name);
+      const weight=specs.reduce((n,s)=>n+(items.get(s.id)?.size||0),0);
+      if(specs.some(s=>items.get(s.id)?.size>PDF_RANGE))temp=await pdfTemp();
+      // Senza scrittura su disco la copia si compone in memoria.
+      if(temp&&!temp.disk)heavy(weight,'Questo browser compone la copia in memoria');
+      const copies=await build(specs,split,name,temp);
+      status.textContent='Salvataggio in corso…';
       const now=Date.now();
-      const records=copies.map((file,i)=>({id:uid(),kind:'pdf',type:file.type,name:file.name,size:file.size,addedAt:now-i,modAt:now,text:'',pdfIndex:'pending'}));
+      const records=copies.map((file,i)=>({id:uid(),kind:'pdf',type:'application/pdf',name:file.name,size:file.blob.size,addedAt:now-i,modAt:now,text:'',pdfIndex:'pending'}));
       // Unica transazione anche per la divisione, mai sovrascrivere i documenti originali.
       await tx(['items','blobs'],'readwrite',t=>{
-        records.forEach((it,i)=>{t.objectStore('items').add(it);t.objectStore('blobs').add(copies[i],it.id)})
+        records.forEach((it,i)=>{t.objectStore('items').add(it);t.objectStore('blobs').add(copies[i].blob,it.id)})
       });
+      // Rilegge la fine di ogni copia, senza più il file provvisorio: un documento archiviato male non deve sembrare salvato.
+      await temp?.clear();
+      for(const it of records){
+        const saved=await get('blobs',it.id).catch(()=>null);
+        if(saved?.size===it.size&&/%%EOF\s*$/.test(await saved.slice(-32).text().catch(()=>'')))continue;
+        await tx(['items','blobs'],'readwrite',t=>{records.forEach(r=>{t.objectStore('items').delete(r.id);t.objectStore('blobs').delete(r.id)})});
+        throw new PdfError('Il dispositivo non ha salvato correttamente la copia. Gli originali sono intatti.')
+      }
       records.forEach(it=>items.set(it.id,it));
       dlg.close();closeViewer();render();toast(records.length===1?'Copia salvata in File':records.length+' copie salvate in File');
       setTimeout(bgPump,1500);setTimeout(tgAuto,4000)
     }catch(error){
       status.textContent=error instanceof PdfError?error.message:error.name==='QuotaExceededError'?'Spazio insufficiente.':'Impossibile creare la copia. Controlla che il PDF sia leggibile e senza password.';
       status.scrollIntoView({block:'center'})
-    }finally{busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=false}
+    }finally{
+      await temp?.clear();
+      busy=fields.disabled=$('#pdfCancel').disabled=$('#pdfSave').disabled=false
+    }
   }
 })();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const blob=await get('blobs',it.id).catch(()=>null);if(blob)shareBlob(blob,it.name,it.type);else toast('Impossibile leggere il file')});
@@ -4737,7 +4983,7 @@ async function bkDiskCleanup(){
       if(!/^[a-f0-9]{32}$/.test(token)||dir.kind!=='directory')continue;
       let expired=true;
       for await(const [name,handle] of dir.entries()){
-        if(handle.kind!=='file'||!/^archivio-backup-\d{4}-\d{2}-\d{2}\.zip$/.test(name)){expired=false;continue}
+        if(handle.kind!=='file'||!/^archivio-(backup-\d{4}-\d{2}-\d{2}\.zip|pdf-\d+\.pdf)$/.test(name)){expired=false;continue}
         const f=await handle.getFile();if(f.lastModified+864e5>Date.now())expired=false
       }
       // Una directory temporaneamente vuota può appartenere a un'altra finestra che sta preparando un file.
