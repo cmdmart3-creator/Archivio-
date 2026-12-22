@@ -15,11 +15,12 @@ function backTarget(){
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
+const sbDrop=()=>{if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
-  if(SB?.on)sbClear(SB.el);SB=null;
+  sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
   const t=e.touches[0],edge=t.clientX<=EDGE;
-  if(!edge&&(c.edge||e.target.closest('.swr:not(.rsw),.favs,.natt,.sws,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
+  if(!edge&&(c.edge||e.target.closest('.swr:not(.rsw),.swr.open,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
   const body=e.target.closest('.sh-b'),header=e.target.closest('.sh-h');
   const down=c.el.classList.contains('sheet')&&c.el.contains(e.target)
@@ -29,7 +30,7 @@ document.addEventListener('touchstart',e=>{
   if(edge){SW=null;if(c.el===vw){vGest();e.stopPropagation()}}   // il bordo è riservato al ritorno
 },{capture:true,passive:true});
 document.addEventListener('touchmove',e=>{
-  if(!SB)return;if(e.touches.length!==1){if(SB.on)sbClear(SB.el);SB=null;return}
+  if(!SB)return;if(e.touches.length!==1){sbDrop();return}
   const t=e.touches[0],dx=t.clientX-SB.x,dy=t.clientY-SB.y,flat=dx>0&&dx>Math.abs(dy)*1.3;
   const down=SB.down&&dy>0&&dy>Math.abs(dx)*1.3;
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}

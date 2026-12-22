@@ -36,6 +36,7 @@ function swOpen(s,dir){s.row.style.transition='transform .3s cubic-bezier(.3,1.2
 function swDo(s,dir){const restoring=TRASH,archive=!ARCH;s.row.style.transition='transform .2s ease-out';s.row.style.transform='translate3d('+(dir*s.r.clientWidth)+'px,0,0)';(dir>0?s.r.querySelector('.act.l'):s.r.querySelector('.act.r')).style.opacity=1;SWO=null;
   setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{if(s.r.dataset.swk){deleteRem(s.id,'del');return}dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},200)},190)}
 document.getElementById('list').addEventListener('pointerdown',e=>{
+  if(SW?.on){SW.r.classList.remove('drag');swReset(SW);SW=null}   // un secondo dito interrompe lo swipe in corso
   if(e.target.closest('.act'))return;
   if(SWO&&!SWO.r.isConnected)SWO=null;
   const r=e.target.closest('.swr');if(SWO&&(!r||r!==SWO.r)){swClose();e.swClosed=true;suppressClick=true;SW=null;return}

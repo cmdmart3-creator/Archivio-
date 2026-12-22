@@ -89,6 +89,70 @@ def check_flow(page):
     assert page.locator('.pillfly').count() == 0
 
 
+
+def check_gestures(page):
+    """Gesti che si contendono lo stesso dito: chip di Cerca, righe scoperte, secondo dito, menu della selezione."""
+    page.evaluate("""async()=>{
+      const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+      const tx=db.transaction(['items'],'readwrite'),now=Date.now();
+      for(const [n,kind] of ['note','note','pdf','text','doc','image','video'].entries())
+        tx.objectStore('items').put({id:'g'+n,kind,name:'g'+n,body:'Gesto '+n,size:1,addedAt:now,...(n?{}:{rem:{at:now}})});
+      await new Promise(ok=>tx.oncomplete=ok);db.close()
+    }""")
+    page.reload()
+    ready(page)
+    page.evaluate("""()=>{
+      const wait=ms=>new Promise(r=>setTimeout(r,ms));
+      window.pointer=(el,type,x,y,id=5)=>el.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',clientX:x,clientY:y,bubbles:true}));
+      window.touch=(el,type,pts)=>el.dispatchEvent(new TouchEvent(type,{touches:pts.map(([x,y],i)=>new Touch({identifier:i,target:el,clientX:x,clientY:y})),bubbles:true,cancelable:true}));
+      window.swipe=async(el,from,to,y=400)=>{
+        pointer(el,'pointerdown',from,y);touch(el,'touchstart',[[from,y]]);
+        for(let i=1;i<=10;i++){const x=from+(to-from)*i/10;pointer(el,'pointermove',x,y);touch(el,'touchmove',[[x,y]])}
+        pointer(el,'pointerup',to,y);touch(el,'touchend',[]);await wait(500)
+      }
+    }""")
+    # Riportare indietro i chip di Cerca non chiude la ricerca; dai risultati invece sì.
+    page.click('#bSearch')
+    page.evaluate("document.activeElement.blur()")
+    page.evaluate("swipe(document.querySelector('#quickFilters .qf'),150,310)")
+    assert page.locator('#search').is_visible()
+    page.evaluate("swipe(document.querySelector('#sres .slabel'),150,310)")
+    page.wait_for_selector('#search', state='hidden')
+    # Un promemoria scoperto si richiude senza uscire dal calendario.
+    click(page, '#bCal')
+    for start, end, opened in [(300, 200, 1), (200, 340, 0)]:
+        page.evaluate("([a,b])=>swipe(document.querySelector('#list .rsw .rbody'),a,b)", [start, end])
+        assert page.inner_text('.ttl2') == 'Calendario' and page.locator('#list .rsw.open').count() == opened
+    click(page, '#bHome')
+    # Un secondo dito rimette a posto la riga trascinata.
+    click(page, '#list .d-all')
+    assert page.evaluate("""()=>{
+      const [a,b]=document.querySelectorAll('#list .swr .row');
+      pointer(a,'pointerdown',200,300);pointer(a,'pointermove',120,300);
+      const moved=a.style.transform;pointer(b,'pointerdown',200,380,6);
+      pointer(b,'pointerup',200,380,6);pointer(a,'pointerup',120,300);
+      return [!!moved,a.style.transform,a.closest('.swr').classList.contains('drag')]
+    }""") == [True, '', False]
+    # Annullare «Sposta in cartella» conserva la selezione.
+    page.locator('#list .row').first.press('Space')
+    page.click('#sMore')
+    page.click('#sFold')
+    page.click('#fNo')
+    page.wait_for_selector('#fdlg', state='hidden')
+    assert page.locator('#selbar').is_visible() and page.inner_text('#sCount') == '1 scelto'
+    page.click('#sCancel')
+    click(page, '#bHome')
+    # Il ritorno interrotto dalle Impostazioni non lascia attiva la vista sottostante.
+    page.click('#bSet')
+    page.wait_for_selector('#settings.on')
+    assert page.evaluate("""()=>{
+      const el=document.querySelector('#settings'),peek=()=>document.body.classList.contains('peek');
+      touch(el,'touchstart',[[10,300]]);touch(el,'touchmove',[[60,300]]);const on=peek();
+      touch(el,'touchmove',[[60,300],[200,300]]);touch(el,'touchend',[]);return [on,peek(),el.style.transform]
+    }""") == [True, False, '']
+    click(page, '#setDone')
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -100,6 +164,10 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         check_flow(page)
+        page.evaluate("document.documentElement.classList.remove('rm')")
+        page.keyboard.press('Escape')
+        page.wait_for_selector('#search', state='hidden')
+        check_gestures(page)
         assert not errors, errors
         print('check_flow OK')
         browser.close()

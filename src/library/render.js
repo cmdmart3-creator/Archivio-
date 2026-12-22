@@ -80,7 +80,7 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='backup')doBackup();else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
-  if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#rdlg,#pdlg,#fdlg,.cal,.rrow,.duebar,.sortbar,.favs'))endSel();suppressClick=false;return}
+  if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#rdlg,#pdlg,#fdlg,.cal,.rrow,.duebar,.sortbar,.favs'))endSel();suppressClick=false;return}
   if(suppressClick){suppressClick=false;return}
   const id=t.dataset.id||t.dataset.note;
   if(SEL.on&&t.closest('#list')){toggleSel(id);return}
