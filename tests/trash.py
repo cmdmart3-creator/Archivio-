@@ -36,6 +36,29 @@ def check(page):
     assert page.locator('#list .tleft.soon').count() == 1
     assert page.locator('#bSearch').is_visible()
     assert page.locator('#bNote').is_hidden() and page.locator('#bAdd').is_hidden()
+    # Tenendo premuto si seleziona; lasciando prima l'elemento torna com'era.
+    box = page.locator('#list [data-id=p1]').bounding_box()
+    page.mouse.move(box['x'] + 40, box['y'] + 40)
+    page.mouse.down()
+    assert page.locator('#list .hold').count() == 1
+    page.mouse.move(box['x'] + 40, box['y'] + 60)
+    assert page.locator('#list .hold').count() == 0
+    page.wait_for_timeout(500)
+    assert page.locator('#selbar').is_hidden()
+    page.mouse.move(380, 700)   # si rilascia fuori, altrimenti è un tocco che apre la foto
+    page.mouse.up()
+    page.mouse.move(box['x'] + 40, box['y'] + 40)
+    page.mouse.down()
+    page.locator('#selbar').wait_for()
+    page.mouse.up()
+    assert page.locator('#sCount').inner_text() == '1 scelto'
+    page.wait_for_function("!document.querySelector('#list :is(.hold,.grab,.mkin)')")
+    page.locator('#sCancel').click()
+    # Selezione: nel cestino Ripristina è nella barra, senza menu.
+    page.locator('#list [data-id=p1]').press('Space')
+    assert page.locator('#sBack').is_visible() and page.locator('#sDel').is_visible() and page.locator('#sMore').is_hidden()
+    page.locator('#sCancel').click()
+    assert page.locator('#bEmpty').is_visible() and page.locator('#list [data-act]').count() == 0
     # La ricerca trova solo gli elementi eliminati e non lascia il testo all'archivio.
     page.locator('#bSearch').click()
     page.locator('#sq').fill('nota')
@@ -67,6 +90,20 @@ def check(page):
     assert title(page) == 'Archiviati'
     click(page, '#bHome')
     assert title(page) == 'Archivio' and page.locator('#bAdd').is_visible()
+    # Fuori dal cestino: Elimina nella barra, Preferiti nel menu.
+    page.locator('#list .row[data-note=v]').first.press('Space')
+    assert page.locator('#sDel').is_visible() and page.locator('#sBack').is_hidden() and page.locator('#sFav').is_hidden()
+    page.locator('#sMore').click()
+    assert page.locator('#sFav').inner_text() == 'Aggiungi ai preferiti'
+    page.locator('#sFav').click()
+    page.wait_for_function("document.querySelector('#selbar').hidden")
+    assert next(i for i in items(page) if i['id'] == 'v')['fav']
+    page.locator('#list .row[data-note=v]').first.press('Space')
+    page.locator('#sMore').click()
+    assert page.locator('#sFav').inner_text() == 'Togli dai preferiti'
+    page.keyboard.press('Escape')
+    page.locator('#sCancel').click()
+    assert page.locator('#bEmpty').is_hidden()
     # Una foto non eliminata conserva i comandi normali.
     page.evaluate("document.querySelector('[data-id=p1]').click()")
     page.locator('#vMore').wait_for()
@@ -80,6 +117,11 @@ def check(page):
     # Dalle Impostazioni: Indietro riapre la pagina Archivio.
     click(page, '#bTrash')
     assert title(page) == 'Cestino'
+    # Svuota sta in basso, chiede conferma e a cestino vuoto sparisce.
+    page.locator('#bEmpty').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#list .empty')")
+    assert not trashed(page) and page.locator('#bEmpty').is_hidden() and page.locator('#bSearch').is_visible()
     click(page, '#bHome')
     page.locator('#pArchive.on').wait_for()
     # Fatta una copia, il puntino sparisce.

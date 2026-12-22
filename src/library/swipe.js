@@ -46,7 +46,7 @@ document.getElementById('list').addEventListener('pointerdown',e=>{
 });
 document.getElementById('list').addEventListener('pointermove',e=>{
   if(!SW||e.pointerId!==SW.pid)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
-  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){SW=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;SW.on=true;SW.r.classList.add('drag');SW.w=SW.r.clientWidth;SWO=null;try{SW.r.setPointerCapture(SW.pid)}catch(_){}if(lp){clearTimeout(lp.t);lp=null}SW.r.classList.remove('open','open-l','open-r');SW.r.querySelectorAll('.act').forEach(a=>a.style.transition='none')}
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){SW=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;SW.on=true;SW.r.classList.add('drag');SW.w=SW.r.clientWidth;SWO=null;try{SW.r.setPointerCapture(SW.pid)}catch(_){}lpEnd();SW.r.classList.remove('open','open-l','open-r');SW.r.querySelectorAll('.act').forEach(a=>a.style.transition='none')}
   const w=SW.w;let x=SW.base+dx;
   if(x<0){const lim=REV*1.6;if(-x>lim)x=-(lim+(-x-lim)*.2)}       // a sinistra: si blocca, Elimina va confermato col tocco
   else if(SW.r.dataset.swk){x=0}

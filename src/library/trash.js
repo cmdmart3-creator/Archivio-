@@ -91,7 +91,7 @@ function poofOut(ids,all){
   if(!els.length)return Promise.resolve();
   const step=Math.min(28,420/els.length);
   els.forEach((e,k)=>{e.style.animationDelay=Math.round(k*step)+'ms';e.classList.add('poof')});
-  if(all)document.querySelectorAll('#list .mh,#list .trashbar').forEach(e=>e.classList.add('poofh'));
+  if(all)document.querySelectorAll('#list .mh,#list .trashinfo').forEach(e=>e.classList.add('poofh'));
   return wait(Math.round(els.length*step)+440);
 }
 const removeItem=id=>removeItems([id]);

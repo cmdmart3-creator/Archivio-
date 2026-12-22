@@ -173,7 +173,6 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 .swr.rin{animation:rin .4s cubic-bezier(.2,.8,.3,1) both}
 @keyframes rin{from{max-height:0;opacity:0}to{max-height:140px;opacity:1}}
 .trashbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px;padding:12px 12px 12px 18px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);font-size:14px;line-height:1.35;color:rgba(255,255,255,.6)}
-.trashbar button{flex:none;height:38px;padding:0 18px;border-radius:19px;border:0;background:rgba(255,69,58,.16);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}
 .vexif{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;text-align:center;font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);padding:0 24px;text-shadow:0 1px 10px rgba(0,0,0,.9);transition:opacity .25s;pointer-events:none}
 .vexif:empty{display:none}
 .viewer.bare .vexif{opacity:0}
@@ -218,9 +217,12 @@ button.trashbar.tolink{width:100%;height:auto;border:0;background:var(--s-base);
 .trashed .undel{display:flex}
 .trashed .kill{display:grid!important;color:#ff6961}
 .viewer.trashed :is(#vFav,#vRem,#vMore),#note.trashed :is(#nbFav,#nbRem,#nbFold,.nbedit,#nRelations,#nAtt,#nRem,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
-/* Nel cestino la barra ha solo Cerca */
+/* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
+html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#ff6961}
+.trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
 body.intrash :is(#bNote,#bAdd){display:none}
+#selbar #sDel{color:#ff6961}
 /* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
 .sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
@@ -330,8 +332,15 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .mk.mkpop{animation:mkpop .32s var(--spring)}
 .row.sel,.tile.sel{transition:background-color .2s}
 .tile .mk{transition:background-color .2s,border-color .2s}
+/* selezione tenendo premuto: scale è separato da transform, che serve allo swipe */
+@keyframes grab{0%{scale:.94}45%{scale:1.025}72%{scale:.993}100%{scale:1}}
+@keyframes mkin{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.15)}100%{transform:none}}
+#list :is(.row,.tile,.fcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
+#list .row.hold{background:rgba(255,255,255,.1);border-radius:20px}
+#list .grab{animation:grab .5s var(--ease)}
+#list .mk.mkin{animation:mkin .34s var(--ease) both}
 /* tocco */
-.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard{transition:transform .16s var(--ease),background-color .2s}
+.tile,.row,.ach,.rrow,.cd,.rquick button,.rseg button,.dcard{transition:transform .16s var(--ease),scale .2s var(--ease),background-color .2s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
@@ -1201,18 +1210,19 @@ try{uiApply(uiLoad())}catch(e){}
 <nav class="bar" id="mainbar">
   <button class="cb" id="bNote" aria-label="Nuova nota"><i data-i="pen"></i></button>
   <button class="pill" id="bSearch" aria-label="Cerca"><i data-i="search"></i><span>Cerca</span></button>
+  <button class="pill" id="bEmpty" data-act="empty" aria-label="Svuota il cestino"><i data-i="trash"></i><span>Svuota</span></button>
   <button class="cb" id="bAdd" aria-label="Aggiungi"><i data-i="plus"></i></button>
 </nav>
 
 <nav class="bar dock" id="selbar" hidden aria-label="Selezione">
   <button class="cb" id="sCancel" aria-label="Annulla selezione"><i data-i="x"></i></button>
   <span id="sCount" role="status">1 scelto</span><button class="pill" id="sAll" aria-label="Seleziona tutto">Tutti</button>
-  <div class="grp2"><button class="cb" id="sFav" aria-label="Preferiti"><i data-i="star"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
+  <div class="grp2"><button class="cb" id="sBack" aria-label="Ripristina selezionati" hidden><i data-i="restore"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
 </nav>
 <div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
+  <button role="menuitem" id="sFav"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
   <button role="menuitem" id="sFold"><i data-i="folder"></i><span>Sposta in cartella</span></button>
   <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
-  <button role="menuitem" id="sDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
 </div>
 
 <div class="toast" id="toast" role="status"><i class="air" aria-hidden="true"></i><span id="tm"></span><button id="tu" hidden>Annulla</button></div>
@@ -1977,7 +1987,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=155;
+const VERSION=156;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -2098,7 +2108,7 @@ function calView(){
     +(day.length?'<div class="rlist">'+day.map(remRow).join('')+'</div>':'<p class="cempty">Nessun promemoria in questo giorno.<br>Tocca il pulsante bianco per aggiungerne uno.</p>');
 }
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
-function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<div class="trashbar"><span>'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+'<br>Spariscono dopo '+TRASH_DAYS+' giorni</span><button data-act="empty">Svuota</button></div>'}
+function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt);return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
 let VIEWKEY='',DASHN={};
 const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
@@ -2414,7 +2424,7 @@ function render0(){
   {const m=addMode(),direct={note:'Nuova nota',cal:'Nuovo promemoria',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi');
   $('#bAdd').removeAttribute('aria-haspopup')}
-  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
+  const insec=CAL||TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=CAL?'Calendario':TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
@@ -2503,7 +2513,7 @@ document.getElementById('list').addEventListener('pointerdown',e=>{
 });
 document.getElementById('list').addEventListener('pointermove',e=>{
   if(!SW||e.pointerId!==SW.pid)return;const dx=e.clientX-SW.x0,dy=e.clientY-SW.y0;
-  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){SW=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;SW.on=true;SW.r.classList.add('drag');SW.w=SW.r.clientWidth;SWO=null;try{SW.r.setPointerCapture(SW.pid)}catch(_){}if(lp){clearTimeout(lp.t);lp=null}SW.r.classList.remove('open','open-l','open-r');SW.r.querySelectorAll('.act').forEach(a=>a.style.transition='none')}
+  if(!SW.on){if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){SW=null;return}if(!(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.2))return;SW.on=true;SW.r.classList.add('drag');SW.w=SW.r.clientWidth;SWO=null;try{SW.r.setPointerCapture(SW.pid)}catch(_){}lpEnd();SW.r.classList.remove('open','open-l','open-r');SW.r.querySelectorAll('.act').forEach(a=>a.style.transition='none')}
   const w=SW.w;let x=SW.base+dx;
   if(x<0){const lim=REV*1.6;if(-x>lim)x=-(lim+(-x-lim)*.2)}       // a sinistra: si blocca, Elimina va confermato col tocco
   else if(SW.r.dataset.swk){x=0}
@@ -2549,21 +2559,37 @@ $('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.len
 
 /* ---------- selezione multipla ---------- */
 let lp=null,suppressClick=false;
+// Tenendo premuto l'elemento si stringe; se si lascia prima, torna com'era.
+function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
+// Alla selezione l'elemento rimbalza e i cerchietti compaiono a cascata, dal più vicino.
+function selIn(id){
+  const els=[...document.querySelectorAll('#list [data-id],#list [data-note]')],mine=els.filter(e=>(e.dataset.id||e.dataset.note)===id);
+  mine.forEach(e=>e.classList.add('grab'));
+  const at=mine.map(e=>e.getBoundingClientRect()).find(r=>r.bottom>0&&r.top<innerHeight);
+  for(const e of els){
+    const m=e.querySelector('.mk'),r=m&&e.getBoundingClientRect();if(!m||r.bottom<0||r.top>innerHeight)continue;
+    m.style.animationDelay=(at?Math.min(240,Math.round(Math.hypot(r.top-at.top,r.left-at.left)*.45)):0)+'ms';m.classList.add('mkin')
+  }
+  setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
+}
 const listEl=$('#list');
 listEl.addEventListener('keydown',e=>{
   const row=e.target.closest('[data-id],[data-note]');
   if(!row||e.key!==' '||SEL.on)return;
   e.preventDefault();startSel(row.dataset.id||row.dataset.note);$('#sAll').focus()
 });
-listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest('[data-id],[data-note]');if(!t||SEL.on)return;const id=t.dataset.id||t.dataset.note;if(lp)clearTimeout(lp.t);lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lp=null;suppressClick=true;startSel(id)},450)}});
-listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8){clearTimeout(lp.t);lp=null}});
-['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,()=>{if(lp){clearTimeout(lp.t);lp=null}}));
+listEl.addEventListener('pointerdown',e=>{if(!e.swClosed)suppressClick=false;const t=e.target.closest('[data-id],[data-note]');if(!t||SEL.on)return;const id=t.dataset.id||t.dataset.note;lpEnd();t.classList.add('hold');lp={el:t,x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpEnd();suppressClick=true;startSel(id)},450)}});
+listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>8)lpEnd()});
+['pointerup','pointercancel'].forEach(ev=>listEl.addEventListener(ev,lpEnd));
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH&&!CAL?[...new Set([...ORDER.fav,...ORDER.list])]:ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id));$('#sAll').textContent=full?'Nessuno':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sFold').hidden=!!TRASH;$('#sArc').innerHTML=ico(ARCH||TRASH?'restore':'archive',22)+'<span>'+(ARCH||TRASH?'Ripristina':'Archivia')+'</span>';$('#sDel').querySelector('span').textContent=TRASH?'Elimina per sempre':'Elimina';SEL.on=true;SEL.ids=new Set(id?[id]:[]);$('#sFav').hidden=TRASH;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render()}
-const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>SEL.on&&SEL.ids.size>0);
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH;$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
+const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
+  if(!SEL.on||!SEL.ids.size)return false;
+  $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
+});
 function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
@@ -2575,7 +2601,8 @@ $('#sAll').addEventListener('click',()=>{
   const ids=selIds();
   SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();render()
 });
-$('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();if(TRASH)await restoreItems(ids);else await toggleArchive(ids,to)});
+$('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
+$('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
 $('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}endSel();await removeItems(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
@@ -4040,7 +4067,7 @@ function poofOut(ids,all){
   if(!els.length)return Promise.resolve();
   const step=Math.min(28,420/els.length);
   els.forEach((e,k)=>{e.style.animationDelay=Math.round(k*step)+'ms';e.classList.add('poof')});
-  if(all)document.querySelectorAll('#list .mh,#list .trashbar').forEach(e=>e.classList.add('poofh'));
+  if(all)document.querySelectorAll('#list .mh,#list .trashinfo').forEach(e=>e.classList.add('poofh'));
   return wait(Math.round(els.length*step)+440);
 }
 const removeItem=id=>removeItems([id]);
