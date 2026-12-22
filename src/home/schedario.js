@@ -1,5 +1,4 @@
-// Schedario: il pannello dei riquadri segue lo scorrimento. Aperto mostra tutto; scorrendo i tasselli
-// si accorciano; tirandola giù si riapre, anche a metà di un elenco lungo.
+// Schedario: i riquadri seguono lo scorrimento. Aperti mostrano tutto; scorrendo si stringono; tirandola giù si riapre, anche a metà di un elenco lungo.
 const sched=(()=>{
   const SHUT=38,GAP=8,NUM=.56,still=()=>UI.rm||matchMedia('(prefers-reduced-motion: reduce)').matches;
   let pile=null,drawer=null,lip=null,cards=[],open=0,shut=0,span=0,th=0;
@@ -24,7 +23,7 @@ const sched=(()=>{
     cards=els.map(el=>{
       const st=el.querySelector('.dstat'),n=el.querySelector('.num'),cat=el.classList.contains('d-cat');
       return {el,st,sub:el.querySelector('.sub'),row:rows[tops.indexOf(el.offsetTop)],hide:!cat&&tops.length>1,cat,h:el.offsetHeight,
-        dx:cat?el.offsetWidth-14-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?SHUT/2-n.offsetHeight*NUM/2-st.offsetTop:0}
+        dx:cat?el.offsetWidth-8-n.offsetWidth*NUM-st.offsetLeft:0,dy:cat?SHUT/2-n.offsetHeight*NUM/2-st.offsetTop:0}
     });
     span=open-shut;drawer.style.setProperty('--shut',shut+'px');
     draw()

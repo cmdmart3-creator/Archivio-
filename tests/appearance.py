@@ -21,6 +21,11 @@ vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),ctx);
 function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
 assert.equal(ui.layout,'classic');assert.equal(ui.num,'outfit');
+// v151: lo sfondo ha tre zone; una tinta sconosciuta torna a quella iniziale, '' vuol dire nessuna.
+assert.deepEqual({...ui.bg},{top:'',mid:'',low:'rame',amount:'soft'});
+ui=load({bg:{top:'sky',mid:'constructor',low:'',amount:'x'}});ctx.uiApply(ui);
+assert.deepEqual({...ui.bg},{top:'sky',mid:'',low:'',amount:'soft'});
+assert(props['--bg-top'].startsWith('rgba('));assert.equal(props['--bg-low'],'transparent');
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.quick,true);
@@ -50,7 +55,7 @@ const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.o
 const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
 Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
-  backupAge:()=>null,BK:false,filter:'all',cSel:'file',isFView:()=>false,
+  backupAge:()=>null,BK:false,filter:'all',isFView:()=>false,
   performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
   ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,folderOf:()=>null,linked:()=>false});
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
@@ -70,7 +75,7 @@ assert(markup.includes('>50 B</span>')&&markup.includes('>20 B</span>')&&markup.
 assert(!markup.includes('del limite'));
 delete ctx.UI.meters;
 markup=ctx.dash(true);
-assert(markup.includes('d-file d-cat sel'));assert(markup.includes('data-sec="folder"'));
+assert(markup.includes('d-file d-cat"'));assert(markup.includes('data-sec="folder"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
 // v125: nelle cartelle contano anche note e cartelle Smart, ogni elemento una volta sola.
 Object.assign(ctx,{fList:()=>[{id:'a'},{id:'s',smart:{}}],folderOf:i=>i.kind==='note',linked:i=>i.kind==='note'||i.kind==='pdf'});
@@ -83,31 +88,6 @@ assert.equal(ctx.dash(),'');assert(ctx.dash(true).includes('data-sec="folder"'))
 console.log('check_appearance_logic OK');
 """
     subprocess.run(['node', '-'], cwd=ROOT, input=code, text=True, check=True)
-
-
-# Distanza tra l'angolo in alto a destra del bollino e la curva a superellisse del riquadro:
-# deve essere uguale ai due margini (alto e destra) lungo tutto l'arco.
-BADGE_GAP = r"""(sel)=>{
-  const t=document.querySelector(sel),b=t.querySelector('.badge'),T=t.getBoundingClientRect(),B=b.getBoundingClientRect();
-  const k=t.offsetWidth/T.width;   // anteprima rimpicciolita con zoom: misure in px CSS del riquadro
-  const nums=sqPath(t.offsetWidth,t.offsetHeight,t._sr).match(/-?[0-9.]+/g).map(Number),pts=[];
-  for(let i=0;i<nums.length;i+=2)pts.push([nums[i],nums[i+1]]);
-  const seg=(p,a,c)=>{const dx=c[0]-a[0],dy=c[1]-a[1],l=dx*dx+dy*dy,k=l?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l)):0;
-    return Math.hypot(p[0]-a[0]-k*dx,p[1]-a[1]-k*dy)};
-  const r=k*B.height/2,cx=k*(B.right-T.left)-r,cy=k*(B.top-T.top)+r,gaps=[];
-  for(let i=0;i<=30;i++){const a=i*Math.PI/60,p=[cx+r*Math.cos(a),cy-r*Math.sin(a)];
-    let m=Infinity;for(let j=1;j<pts.length;j++)m=Math.min(m,seg(p,pts[j-1],pts[j]));gaps.push(m)}
-  return {top:k*(B.top-T.top),right:k*(T.right-B.right),min:Math.min(...gaps),max:Math.max(...gaps),
-    ring:getComputedStyle(b).boxShadow,sqc:t.classList.contains('sqc')}
-}"""
-
-
-def check_badge(page, selector='#list .d-all'):
-    g = page.evaluate(BADGE_GAP, selector)
-    assert g['sqc'] and abs(g['top'] - g['right']) <= .5, g
-    assert g['max'] - g['min'] <= 1 and abs(g['min'] - g['top']) <= 1, g
-    if 'warn' not in page.locator(selector + ' .badge').get_attribute('class'):
-        assert g['ring'].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), g
 
 
 def check_browser():
@@ -133,7 +113,6 @@ def check_browser():
         page.evaluate("localStorage.setItem('archivio.ui',JSON.stringify({layout:'fasce',glowStyle:'original',c:{media:'pink'}}))")
         page.reload()
         ready(page)
-        check_badge(page)
         # v150: chi usava Fasce e Neon ritrova Classico con il solo stile rimasto.
         assert page.locator('html').get_attribute('data-home-layout') == 'classic'
         assert page.locator('html').get_attribute('data-glow-style') is None
@@ -155,16 +134,21 @@ def check_browser():
             choose('layout', layout)
             assert page.locator('html').get_attribute('data-home-layout') == layout
         open_custom_panel(page, 'colors')
-        page.click('.cColorSections [data-sec="note"]')
-        page.click('.sws [data-v="pink"]')
-        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.note") == 'pink'
-        click(page, '#cPrev [data-sec="media"]')
-        assert page.locator('#cSelN').inner_text() == 'Foto'
-        # Un solo stile, il vetro del resto dell'app: niente scelta, bagliore o contorno animato.
+        # La scheda Sfondo: ogni zona ha la sua tinta e la pagina cambia subito.
+        backdrop = "getComputedStyle(document.querySelector('.bg')).backgroundImage"
+        before = page.evaluate(backdrop)
+        for zone, tint in [('top', 'sky'), ('mid', 'violet'), ('low', '')]:
+            page.click(f'.cColorSections [data-zone="{zone}"]')
+            page.click(f'.sws [data-v="{tint}"]')
+            assert page.locator('.sws button[aria-pressed="true"]').get_attribute('data-v') == tint
+        soft = page.evaluate(backdrop)
+        choose('bg.amount', 'full')
+        assert len({before, soft, page.evaluate(backdrop)}) == 3
+        assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == page.evaluate(backdrop)
+        # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
         assert page.locator('.cStyles, [data-style], #glowIntensity, [data-k="edgeWidth"], [data-k="numScan"], [data-k="glowMotion"], .dglow').count() == 0
-        glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,el.classList.contains('sqc')]}''')
-        assert glass == ['rgb(28, 28, 32)', True], glass
-        page.click('.sws [data-v="pink"]')
+        glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.boxShadow,c.clipPath]}''')
+        assert glass == ['rgba(0, 0, 0, 0)', 'none', 'none'], glass
         # I numeri sono fermi e bianchi con ogni font.
         open_custom_panel(page, 'numbers')
         number = preview.locator('.num')
@@ -210,7 +194,7 @@ def check_browser():
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
         click(page, '#bSet')
         click(page, '#bCustom')
-        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).c.media") == 'pink'
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='violet', low='', amount='full')
         click(page, '#cReset')
         click(page, '#dlgOk')
         page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")

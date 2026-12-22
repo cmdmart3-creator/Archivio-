@@ -3,7 +3,6 @@
 .sqr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible;fill:none;stroke:var(--rim,rgba(255,255,255,.08));stroke-width:calc(var(--rimw,1px) * 2)}
 .dcard{--rim:rgba(255,255,255,.11)}
 .dcard.on{--rim:rgba(255,255,255,.92);--rimw:1.5px}
-.cprev .dcard.sqc.sel{outline:0;--rim:#fff;--rimw:2.5px}
 .grp,.cgrp{--rim:rgba(255,255,255,.07)}
 .media,.swr.rsw,.ic.note,.fopt{--rim:transparent}
 .duebar{--rim:color-mix(in srgb,var(--rem-c) 32%,transparent)}

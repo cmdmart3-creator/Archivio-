@@ -1,15 +1,12 @@
-/* Schedario: un pannello di vetro fermo sotto la testata, con i tasselli dentro. Scorrendo il pannello si
-   accorcia e i contenuti gli passano sotto, sfocati; tirandolo giù si riapre. schedario.js regola altezze e posizioni.
+/* Schedario: icone e numeri restano fermi sotto la testata, liberi sulla pagina. Scorrendo si stringono e i
+   contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
    --th altezza della testata, --vis altezza visibile dei tasselli. Senza script il pannello resta aperto. */
 .dcard .lico,.dash>:is(.lip,.pane){display:none}
-html[data-home-layout="schedario"] body.t2 .dash{position:relative;gap:8px;grid-auto-rows:78px;margin:4px 0 0;padding:8px}
+html[data-home-layout="schedario"] body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html[data-home-layout="schedario"] body.t2 .dash:has(>.d-all){grid-template-rows:88px}
-html[data-home-layout="schedario"] .dash>.pane{display:block;position:absolute;inset:0;border-radius:30px;background:var(--s-in)}
-html[data-home-layout="schedario"]:root body.t2 .dash>.dcard:not(.sel){box-shadow:none}
-html[data-home-layout="schedario"]:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 14px;background:var(--s-in);transition:background-color .2s,scale .16s var(--ease)}
-html[data-home-layout="schedario"]:root body.t2 .dash>.d-all{height:88px;padding:0 10px;background:none}
+html[data-home-layout="schedario"]:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 8px;transition:background-color .2s,scale .16s var(--ease)}
+html[data-home-layout="schedario"]:root body.t2 .dash>.d-all{height:88px;padding:0 8px}
 html[data-home-layout="schedario"] body.t2 .dash>.dcard:active{transform:none;scale:.98}
-html[data-home-layout="schedario"]:root body.t2 .dash>.d-cat:active{background:var(--s-press)}
 html[data-home-layout="schedario"] .dash>.d-all .top2{height:28px;margin:6px 0 0}
 html[data-home-layout="schedario"] .dash>.d-all>.dstat{margin-top:2px}
 html[data-home-layout="schedario"] .dash>.d-cat .lico{display:block;width:24px;height:24px}
@@ -19,18 +16,18 @@ html[data-home-layout="schedario"] .dash>.d-cat>.dstat{position:relative;width:1
 html[data-home-layout="schedario"] .dash>.d-cat .num{width:max-content}
 html[data-home-layout="schedario"] .dash>.d-cat .sub{position:absolute;right:0;top:-24px;max-width:calc(100% - 33px);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* la sfumatura della testata si ferma al suo bordo, per non scurire il pannello */
+/* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
 html[data-home-layout="schedario"] body.t2:not(.insec) .top::before{bottom:0}
-/* Nella Home il pannello resta sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
+/* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
 html[data-home-layout="schedario"] body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>*{pointer-events:auto}
-html[data-home-layout="schedario"] body.t2 #list>.dash>.pane{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
-html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.pane{bottom:auto;height:calc(var(--vis,268px) + 24px)}
+/* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
+html[data-home-layout="schedario"] #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--vis,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html[data-home-layout="schedario"] body.t2:has(#list>.dash.stuck) .top::before{opacity:0}
 html[data-home-layout="schedario"] #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--vis,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
-/* fermo sotto la testata: ciò che passa dietro si spegne salendo, senza spuntare sopra il pannello */
-html[data-home-layout="schedario"] #list>.dash.stuck::before{content:"";position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--vis,268px) + 24px);background:linear-gradient(var(--bg) calc(var(--th,64px) + 60px),transparent)}
 html[data-home-layout="schedario"] #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
 .drawer{padding-top:38px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
 .drawer>.hsec:first-child,.drawer>.hsec:first-child>.hh:first-child{margin-top:0}

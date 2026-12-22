@@ -70,7 +70,7 @@ def check_flow(page):
       .map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)""")
     assert len(set(tints)) == 1 and '0.72' in tints[0], tints
     cards = page.evaluate("[...document.querySelectorAll('#list .dcard')].map(x=>getComputedStyle(x).backgroundColor)")
-    assert set(cards) == {'rgb(28, 28, 32)'}, cards
+    assert set(cards) == {'rgba(0, 0, 0, 0)'}, cards
     solid = page.evaluate("[...document.querySelectorAll('.dlg-no')].map(x=>getComputedStyle(x).backgroundColor)")
     assert solid and 'rgba(0, 0, 0, 0)' not in solid, solid
 

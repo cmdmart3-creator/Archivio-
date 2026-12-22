@@ -1,11 +1,13 @@
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
-body.t2{--bg:#050506}
-body.t2 .bg{background:var(--page,radial-gradient(70% 30% at 50% -6%,rgba(255,255,255,.07),transparent 70%)),var(--bg)}
-body.t2 .bg::after{background:radial-gradient(circle,rgba(255,255,255,.075) 1px,transparent 1.4px) 0 0/18px 18px}
+/* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
+   come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
+body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--page:radial-gradient(75% 26% at 88% 13%,rgba(255,255,255,.055),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),linear-gradient(180deg,#1f2024 0%,#1c1c20 32%,#323237 61%,#2d2d30 78%,#232222 100%)}
+html.blur-off body.t2{--veil:#1f1f23}
+body.t2 .bg{background:var(--page),var(--bg)}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso */
-body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--bg) calc(.94 * 100%),transparent) 0%,color-mix(in srgb,var(--bg) calc(.82 * 100%),transparent) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
-.fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,color-mix(in srgb,var(--bg) calc(.92 * 100%),transparent) 0%,color-mix(in srgb,var(--bg) calc(.7 * 100%),transparent) 45%,transparent 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
+body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
+.fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,var(--veil) 0%,var(--veil) 45%,transparent 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
 body.t2 .ttl2{display:block;margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em}
 body.t2 .cb,body.t2 .pill{transform:none;transition:transform .15s ease,background-color .15s}
 body.t2 #bSearch{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500}
