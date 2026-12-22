@@ -128,6 +128,7 @@ function bkUI(){
     t.textContent=stale?'Crea backup':BK.bad.length?'Salva copia parziale':BK.useDownload||!bkShareSupported(BK)?'Scarica backup':'Salva in File';
     sm.textContent=(stale?'Archivio modificato · ':'')+BK.desc;sm.hidden=false
   }else{t.textContent='Crea backup';sm.hidden=true}
+  setBackup()
 }
 function releaseBackup(b){
   if(BK!==b)return;
@@ -140,7 +141,7 @@ function releaseBackup(b){
 // Una copia completa conta come backup quando si tocca Scarica o si conclude Condividi.
 function bkMark(b){
   if(b.bad.length)return;
-  LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));lastLabel();render()
+  LS.set('archivio.lastBackup',Math.max(b.at,+LS.get('archivio.lastBackup')||0));lastLabel();setBackup();render()
 }
 function downloadBackup(b){
   const a=$('#bkFileDownload');

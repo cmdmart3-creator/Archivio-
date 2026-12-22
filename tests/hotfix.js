@@ -38,7 +38,7 @@ async function backup(){
       localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},toast:m=>messages.push(m),
       location:{href:'https://test.example/Archivio-/'},crypto:globalThis.crypto,caches,Response,File,Blob,TextEncoder,Uint8Array,Uint32Array,DataView,Date,db:{},
       URL:class extends URL{static revokeObjectURL(url){released.push(url)}static createObjectURL(){return 'blob:zip-'+(++blobCount)}},
-      setTimeout:(fn,delay)=>{if(delay===500)fn();return ++timer},clearTimeout(){},render(){},lastLabel(){}};
+      setTimeout:(fn,delay)=>{if(delay===500)fn();return ++timer},clearTimeout(){},render(){},lastLabel(){},setBackup(){}};
     ctx.window=ctx;vm.createContext(ctx);
     vm.runInContext(fs.readFileSync('src/backup/zipstream.js','utf8'),ctx);
     vm.runInContext(fs.readFileSync('src/backup/prefs.js','utf8'),ctx);

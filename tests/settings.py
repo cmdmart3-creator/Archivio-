@@ -24,7 +24,7 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wSpace", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
+        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
         "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],
@@ -52,16 +52,17 @@ def check_settings(page):
     ready(page)
     click(page, '#bSet')
     page.wait_for_selector('#settings.on')
-    assert page.locator('#settings .cgt').all_text_contents() == ['Categorie']
-    assert page.locator('#wBackupN').inner_text() == 'Mai'
-    assert page.evaluate("document.querySelector('#wBackup').offsetHeight") < 130
-    assert page.locator('#wBackupState').inner_text() == 'Crea la prima copia'
+    # Una riga per il backup al posto dei riquadri; con l'archivio vuoto non chiede niente.
+    assert page.locator('#settings .cgt, #settings .dcard').count() == 0
+    assert page.locator('#wBackupT').inner_text() == 'Nessun backup'
+    assert page.locator('#wBackupState').inner_text() == 'Archivio vuoto'
+    assert page.locator('#wCreate').is_hidden()
     assert page.locator('#sTools').inner_text().endswith('su 3')
     assert page.locator('#vCount').inner_text() == '0'
     assert page.locator('#vLast').inner_text() == 'Mai'
     assert page.locator('#bExport').inner_text() == 'Crea backup'
 
-    # Il riquadro Backup apre la sua pagina; Indietro riporta alla voce di partenza.
+    # La riga Backup apre la sua pagina; Indietro riporta alla voce di partenza.
     click(page, '#wBackup')
     page.wait_for_selector('#pBackup.on')
     assert page.locator('#settings').evaluate('el=>el.inert')
@@ -121,7 +122,7 @@ def check_settings(page):
                 assert page.evaluate("""s=>{
                     const body=document.querySelector(s+' .setBody');
                     const bounds=body.getBoundingClientRect();
-                    const visible=[...body.querySelectorAll('.grp,.row,.setStats,.setInfo,.setW,.setCta')].filter(el=>el.getClientRects().length);
+                    const visible=[...body.querySelectorAll('.grp,.row,.setStats,.setInfo,.bkNow')].filter(el=>el.getClientRects().length);
                     return body.scrollWidth<=body.clientWidth+1&&visible.every(el=>{
                         const r=el.getBoundingClientRect();
                         return r.left>=bounds.left-1&&r.right<=bounds.right+1&&el.scrollWidth<=el.clientWidth+1;
@@ -148,7 +149,7 @@ def check_settings(page):
     click(page, '#pInfo .seg[data-k="text"] [data-v="1"]')
     click(page, '#pInfo .subBack')
 
-    # La categoria Backup non c'è più: la pagina si apre dal riquadro Ultimo backup.
+    # La pagina Backup si apre dalla riga in cima, non da una categoria.
     assert page.locator('#bBackupSet').count() == 0
     # Giorni di calendario: le 23:15 di ieri sono «ieri» anche dopo meno di 24 ore.
     assert page.evaluate("(()=>{const d=new Date();d.setDate(d.getDate()-1);d.setHours(23,15,0,0);return calDays(+d)})()") == 1
@@ -201,10 +202,36 @@ def check_archive_space(page):
     assert page.locator('#vCount').inner_text()=='2'
     assert page.locator('#vStorageBar').is_visible()
     assert abs(page.locator('#vStorageFill').evaluate('el=>parseFloat(el.style.width)')-55/127*100)<0.01
-    # Spazio: il totale occupato dall'app e, sotto, il peso dei contenuti. Nessun quadrante.
-    page.wait_for_function("document.querySelector('#wSpaceState').textContent==='Contenuti 55 KB'")
-    assert page.locator('#wSpaceN').inner_text()=='127' and page.locator('#wSpaceU').inner_text()=='KB'
-    assert page.locator('#wSpaceArc').count()==0
+    # Archivio: il totale occupato dall'app e il cestino, nel sottotitolo.
+    page.wait_for_function("document.querySelector('#sArchive').textContent==='127 KB · cestino: 1 elemento'")
+    # La riga del backup: manca, vecchio, recente, poi pronto da salvare.
+    def state():
+        return page.evaluate("[bkState.dataset.state,wBackupT.textContent,wBackupState.textContent,wCreate.hidden?'':wCreate.textContent]")
+    def aged(days):
+        click(page, '#setDone')
+        page.evaluate("d=>{const t=new Date();t.setDate(t.getDate()-d);localStorage.setItem('archivio.lastBackup',+t)}", days)
+        click(page, '#bSet')
+        return state()
+    assert state() == ['warn', 'Nessun backup', '2 elementi senza una copia', 'Crea'], state()
+    assert page.locator('#bkState .chev').is_hidden()
+    assert aged(7) == ['warn', 'Backup da rifare', 'Ultima copia 7 giorni fa', 'Crea']
+    assert aged(1) == ['ok', 'Backup aggiornato', 'Ultima copia ieri', '']
+    assert page.locator('#bkState .chev').is_visible()
+    assert aged(8)[3] == 'Crea'
+    for width in [320, 390]:
+        for zoom in [1, 1.2]:
+            page.set_viewport_size(dict(width=width, height=844))
+            page.evaluate("z=>document.documentElement.style.setProperty('--tz',z)", zoom)
+            assert page.evaluate("bkState.scrollWidth<=bkState.clientWidth+1&&wBackup.getBoundingClientRect().right<=wCreate.getBoundingClientRect().left+1"), (width, zoom)
+    page.evaluate("document.documentElement.style.removeProperty('--tz')")
+    click(page, '#wCreate')
+    page.wait_for_selector('#pBackup.on')
+    page.wait_for_selector('#bExport.ready')
+    click(page, '#pBackup .subBack')
+    assert state() == ['warn', 'Backup pronto', 'Copia da salvare', 'Salva'], state()
+    # Una copia già salvata non è più da salvare.
+    assert aged(-1)[1] == 'Backup aggiornato'
+    page.evaluate("localStorage.removeItem('archivio.lastBackup')")
     click(page, '#openHealth')
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')
@@ -219,7 +246,7 @@ def check_archive_space(page):
         assert page.locator('#vContent').inner_text()=='55 KB'
         assert page.locator('#vOther').inner_text()=='–'
         assert page.locator('#vStorageBar').is_hidden()
-        assert page.locator('#wSpaceN').inner_text()=='55' and page.locator('#wSpaceState').inner_text()=='Foto, file e note'
+        assert page.locator('#sArchive').inner_text()=='55 KB · cestino: 1 elemento'
         click(page, '#setDone')
     assert items(page)==snapshot
     print('check_archive_space OK')
