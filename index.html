@@ -205,9 +205,11 @@ body.t2 .group .row{padding-inline:8px}
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
 .sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
 .ai-on>.air,.toast.prog>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
-.air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
+/* Il centro del bagliore sta a metà dell'elemento, che prosegue ben sotto il riquadro. Se il riquadro si accorcia ad
+   animazione in corso, iOS può usare per un po' le misure precedenti e alzarlo: con il centro sul bordo si vedrebbe un taglio. */
+.air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-160%;transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
 .air::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}.air::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
-@keyframes air-glow{0%{transform:translate3d(-22%,9%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-8%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,3%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-5%,0) scale(1.22,1.12);opacity:1}}
+@keyframes air-glow{0%{transform:translate3d(-22%,4.5%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-4%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,1.5%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-2.5%,0) scale(1.22,1.12);opacity:1}}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
 .toast.prog{min-height:58px;}
 .grp.aig{position:relative}
@@ -1936,7 +1938,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=151;
+const VERSION=152;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||

@@ -257,6 +257,10 @@ def check_settings(page):
     # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
     for glow in ['#tgGrp > .air', '#search .ss > .air']:
         assert page.locator(glow).evaluate('el=>getComputedStyle(el).maskImage') == 'none', glow
+        # Il bagliore prosegue oltre il suo centro: se il riquadro si accorcia non resta un taglio netto.
+        for part in ['::before', '::after']:
+            image = page.locator(glow).evaluate('(el,p)=>getComputedStyle(el,p).backgroundImage', part)
+            assert image.startswith('radial-gradient(62% 30%') and '100%' not in image, (glow, part, image)
     click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
     for key in ['round', 'tiny', 'outfit']:
