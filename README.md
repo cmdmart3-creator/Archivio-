@@ -14,6 +14,8 @@ In **Impostazioni → Backup** prepara e poi salva un file ZIP **non cifrato**. 
 
 Se colleghi Telegram, il dispositivo invia automaticamente copie cifrate alla chat confermata. Conserva la password separatamente. Per ripristinare, seleziona tutte le parti dell’ultima copia completa e le successive copie incrementali. I frammenti incompleti dei file grandi vengono conservati per 24 ore. Verifica che i file si aprano su un archivio di prova prima di rimuovere vecchie copie.
 
+Dalla versione 138 l’importazione legge a blocchi gli ZIP creati dall’app: anche le copie oltre 2 GB si possono ripristinare. Prima di scrivere controlla l’integrità di ogni file, quindi una copia grande richiede più tempo. ZIP e copie Telegram contengono elementi e cartelle, non le preferenze di Aspetto e Home.
+
 ## Sviluppo
 
 I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
