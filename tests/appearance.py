@@ -22,9 +22,9 @@ function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
 assert.equal(ui.layout,'classic');assert.equal(ui.num,'outfit');
 // v151: lo sfondo ha tre zone; una tinta sconosciuta torna a quella iniziale, '' vuol dire nessuna.
-assert.deepEqual({...ui.bg},{top:'',mid:'',low:'rame',amount:'soft',kind:'glass'});
+assert.deepEqual({...ui.bg},{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false});
 ui=load({bg:{top:'sky',mid:'constructor',low:'',amount:'x'}});ctx.uiApply(ui);
-assert.deepEqual({...ui.bg},{top:'sky',mid:'',low:'',amount:'soft',kind:'glass'});
+assert.deepEqual({...ui.bg},{top:'sky',mid:'',low:'',amount:'soft',kind:'glass',move:false});
 assert(props['--bg-top'].startsWith('rgba('));assert.equal(props['--bg-low'],'transparent');
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{quick:true}});
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
@@ -152,6 +152,22 @@ def check_browser():
         assert page.locator('#cTints').is_hidden()
         choose('bg.kind', 'glass')
         assert page.evaluate(backdrop) == tinted and page.locator('#cTints').is_visible()
+        # Sfondo animato: spento all'inizio, si accende da qui, si ferma con Nero e con i movimenti ridotti.
+        drift = "['::before','::after'].map(x=>getComputedStyle(document.querySelector('.bg'),x).animationName)"
+        assert page.evaluate(drift) == ['none', 'none']
+        page.click('.sw[data-k="bg.move"]')
+        assert page.evaluate(drift) == ['bgDrift', 'bgDrift']
+        place = "getComputedStyle(document.querySelector('.bg'),'::before').transform"
+        start = page.evaluate(place)
+        page.wait_for_function('s=>' + place + '!==s', arg=start)
+        choose('bg.kind', 'black')
+        assert page.evaluate(drift) == ['none', 'none']
+        choose('bg.kind', 'glass')
+        reduce = "on=>{const u=JSON.parse(localStorage['archivio.ui']);u.rm=on;localStorage['archivio.ui']=JSON.stringify(u);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}"
+        page.evaluate(reduce, True)
+        assert page.evaluate(drift) == ['none', 'none'] and page.locator('#cMoveNote').is_visible()
+        page.evaluate(reduce, False)
+        assert page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#cMoveNote').is_hidden()
         # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
         assert page.locator('.cStyles, [data-style], #glowIntensity, [data-k="edgeWidth"], [data-k="numScan"], [data-k="glowMotion"], .dglow').count() == 0
         glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.boxShadow,c.clipPath]}''')
@@ -201,7 +217,7 @@ def check_browser():
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
         click(page, '#bSet')
         click(page, '#bCustom')
-        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='violet', low='', amount='full', kind='glass')
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='violet', low='', amount='full', kind='glass', move=True)
         click(page, '#cReset')
         click(page, '#dlgOk')
         page.wait_for_function("document.documentElement.dataset.homeLayout==='classic'")

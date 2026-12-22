@@ -43,12 +43,19 @@ svg{display:block}
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
 /* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
    come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
-body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--page:radial-gradient(75% 26% at 88% 13%,rgba(255,255,255,.055),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),linear-gradient(180deg,#1f2024 0%,#1c1c20 32%,#323237 61%,#2d2d30 78%,#232222 100%)}
+body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--page:radial-gradient(75% 26% at 88% 13%,rgba(255,255,255,.055),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,#1f2024 0%,#1c1c20 32%,#323237 61%,#2d2d30 78%,#232222 100%)}
 html.blur-off body.t2{--veil:#1f1f23}
 /* Sfondo nero: pagina piena, senza tinte né sfumature. */
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
 html[data-bg="black"].blur-off body.t2{--veil:#000}
 body.t2 .bg{background:var(--page),var(--bg)}
+/* Sfondo animato (Aspetto → Sfondo): le stesse tinte, su due strati più larghi dello schermo che scivolano
+   lentamente. Solo transform, così se ne occupa la scheda grafica. */
+html[data-bg-move="on"] body.t2 .bg{background:var(--satin);overflow:hidden}
+html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-20%;animation:bgDrift 24s ease-in-out infinite alternate}
+html[data-bg-move="on"] .bg::before{background:radial-gradient(86% 31.5% at 23% 14.3%,var(--bg-top,transparent),transparent),radial-gradient(86% 28.5% at 64% 85.7%,var(--bg-low,transparent),transparent)}
+html[data-bg-move="on"] .bg::after{background:radial-gradient(54% 18.5% at 77% 23.6%,rgba(255,255,255,.055),transparent),radial-gradient(82% 28.5% at 85.7% 51.4%,var(--bg-mid,transparent),transparent);animation-duration:31s;animation-direction:alternate-reverse}
+@keyframes bgDrift{from{transform:translate3d(-13%,-9%,0)}50%{transform:translate3d(8%,8%,0) scale(1.18)}to{transform:translate3d(13%,-6%,0) scale(1.05)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso */
 body.t2 .top::before{content:"";position:absolute;top:0;bottom:-34px;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent)}
@@ -1092,7 +1099,7 @@ window.PAL={
  indigo:['Indaco','rgba(85,95,235,1)','rgba(40,40,170,.6)','rgba(28,28,125,.35)','#7a82f2'],
  lavender:['Lavanda','rgba(200,170,245,.9)','rgba(120,85,190,.5)','rgba(80,55,140,.3)','#cdb4f5'],
  fucsia:['Fucsia','rgba(225,70,215,.95)','rgba(140,25,140,.55)','rgba(95,15,100,.33)','#e266dc']};
-window.UI0={bg:{kind:'glass',top:'',mid:'',low:'rame',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
+window.UI0={bg:{move:false,kind:'glass',top:'',mid:'',low:'rame',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},layout:'classic',rm:false,cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima ciò che scade, poi i riquadri e le azioni, infine i contenuti.
 const HOME_LABELS={due:'Promemoria',soon:'In scadenza',cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
 const HOME_ORDER_V131='due,cards,loose,resume,soon,quick,favorites,photos,recent';
@@ -1113,7 +1120,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  for(const k of ['glow','glowStyle','glowIntensity','glowMotion','edgeWidth','numScan','fogShape','meters'])delete o[k];
  o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
  // Dalla v151 i colori scelti valgono per lo sfondo: tre zone, ognuna con una tinta o nessuna.
- o.bg={...d.bg};for(const k of ['top','mid','low'])if(u.bg?.[k]===''||own(u.bg?.[k]))o.bg[k]=u.bg[k];o.bg.kind=one(u.bg?.kind,['glass','black'],d.bg.kind);o.bg.amount=one(u.bg?.amount,['soft','mid','full'],d.bg.amount);
+ o.bg={...d.bg};for(const k of ['top','mid','low'])if(u.bg?.[k]===''||own(u.bg?.[k]))o.bg[k]=u.bg[k];o.bg.move=u.bg?.move===true;o.bg.kind=one(u.bg?.kind,['glass','black'],d.bg.kind);o.bg.amount=one(u.bg?.amount,['soft','mid','full'],d.bg.amount);
  o.limits={};
  for(const k of HOME_LIMITS){
    const n=u.limits?.[k];
@@ -1139,7 +1146,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
   st.setProperty('--bg-'+k,t)}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.homeLayout=u.layout;r.dataset.bg=u.bg.kind;
+ r.dataset.homeLayout=u.layout;r.dataset.bg=u.bg.kind;r.dataset.bgMove=u.bg.move&&u.bg.kind==='glass'&&!u.rm?'on':'off';
  document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',u.bg.kind==='black'?'#000000':'#1f2024');
  const c=r.classList;c.toggle('rm',!!u.rm);c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
@@ -1936,7 +1943,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=151;
+const VERSION=152;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
@@ -6149,7 +6156,7 @@ function cRender(fresh=false){
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const layout=cGroup('Disposizione','<div class="cgrp">'+control('layout','Layout della Home')+'</div><p class="fn" id="cSchedNote" hidden>Scorri la Home per schiacciare i riquadri e tirali giù per riaprirli.</p><p class="fn">Movimenti ridotti e dimensione del testo sono in Info e accessibilità.</p>');
   const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nessuno la zona resta grigia.</p>','cColors')+'</div>';
+  const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nessuno la zona resta grigia.</p><p class="fn" id="cMoveNote" hidden>Lo sfondo resta fermo finché in Info e accessibilità è attivo “Riduci tutti i movimenti dell’app”.</p>','cColors')+'</div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp" id="cCardOptions">'
     +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -6166,7 +6173,7 @@ function cRender(fresh=false){
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cLayoutSync();cDots();cZoneSync();b.scrollTop=y;
 }
-function cLayoutSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const n=$('#cSchedNote');if(n)n.hidden=UI.layout!=='schedario'}
+function cLayoutSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const m=$('#cMoveNote');if(m)m.hidden=!(UI.bg.move&&UI.rm);const n=$('#cSchedNote');if(n)n.hidden=UI.layout!=='schedario'}
 function cHomeSync(){
   if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
   // Le preferenze dei riquadri restano modificabili anche quando sono nascosti.
