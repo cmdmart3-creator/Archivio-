@@ -148,7 +148,7 @@ function stash(next,order){
   VPRE.set(id,e);return true
 }
 /* Safari trattiene i pixel delle pagine e il video anche dopo averli tolti: liberali subito. */
-function vbClear(){vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
+function vbClear(){m3dFree();vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
 async function loadViewer(id,order=vList){
   // Non cambiare file o ordine se nel frattempo il visore è stato chiuso o riaperto.
   const request=++viewerRequest;
@@ -171,7 +171,7 @@ async function loadViewer(id,order=vList){
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
   vGest();zReset();pdfFree();vPage('',0);
-  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
+  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);syncRemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
   if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(String(it.type||blob.type).startsWith('audio/')){
@@ -184,7 +184,8 @@ async function loadViewer(id,order=vList){
     if(thumbs.has(id)&&!pre?.page&&!(rpGet(id)?.p>1)){const im=new Image();im.alt='';im.draggable=false;im.className='pdfpre';im.src=thumbs.get(id);d.append(im)}
     showPdf(blob,d,vSeq,pre)
   }
-  else if(it.kind==='text'){
+  // Anche i file salvati come generici prima che l'app ne riconoscesse l'estensione.
+  else if(it.kind==='text'||it.kind==='doc'&&kindOf(it)==='text'){
     vb.classList.add('doc');
     const seq=vSeq,d=document.createElement('div'),pre2=document.createElement('pre');d.className='vdoc';
     // Testo e Markdown in colonna di lettura; CSV, JSON, log e codice a spaziatura fissa.
@@ -197,6 +198,8 @@ async function loadViewer(id,order=vList){
     }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;pre2.textContent='Anteprima non disponibile'}
     d.append(pre2);vb.append(d);
   }
+  else if(m3dExt(it))showModel(it,blob,vSeq);
+  else if(extOf(it.name)==='ZIP')showZip(blob,vSeq);
   else{vb.classList.add('vid');vb.innerHTML='<div class="docph"><b>'+esc(extOf(it.name)||'FILE')+'</b>Anteprima non disponibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>'}
   if(!vw.hidden)vRestore();
   const seq=vSeq;setTimeout(()=>prefetch(seq),350);

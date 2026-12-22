@@ -41,7 +41,8 @@ def check_offline(browser, url):
         try{await fetch('./vendor/mancante.js');return false}catch{return true}
     }''')
     for path in ['fonts/RoundPegs-Regular.woff2', 'fonts/Tiny5Mono-CRTBold.woff2', 'fonts/Outfit-Regular.woff2',
-                 'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js']:
+                 'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js',
+                 'vendor/three-0.170.0-archivio.min.js']:
         assert page.evaluate('async path=>(await (await fetch(path)).blob()).size', path) == (HTML.parent / path).stat().st_size
     page.click('#bNote')
     page.fill('#nbody', 'Nota senza rete')
