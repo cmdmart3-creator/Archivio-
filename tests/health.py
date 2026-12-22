@@ -6,6 +6,40 @@ import zipfile
 from regression import URL, DB, archive, items, ready, serve, click, load, os, sync_playwright
 
 
+def check_concurrent(page):
+    # Un file importato durante il controllo non è un'anomalia.
+    page.evaluate('''async () => {
+        const r = indexedDB.open('archivio');
+        const db = await new Promise(ok => r.onsuccess = () => ok(r.result));
+        const tx = db.transaction(['items', 'blobs'], 'readwrite');
+        for (let i = 0; i < 400; i++) {
+            tx.objectStore('items').put({id: 's' + i, kind: 'doc', name: 's' + i, size: 2, addedAt: 1});
+            tx.objectStore('blobs').put(new Blob(['ab']), 's' + i);
+        }
+        await new Promise(ok => tx.oncomplete = ok);
+        db.close();
+    }''')
+    page.reload()
+    ready(page)
+    page.evaluate('''() => {
+        window.during = '';
+        document.querySelector('#openHealth').click();
+        document.querySelector('#checkIntegrity').click();
+        const data = new DataTransfer(), input = document.querySelector('#fin');
+        data.items.add(new File(['importato'], 'nuovo.txt', {type: 'text/plain'}));
+        input.files = data.files;
+        input.dispatchEvent(new Event('change'));
+        new MutationObserver(() => {
+            if (document.querySelector('#tm').textContent === 'Aggiunto')
+                window.during ||= document.querySelector('#integrityReport').textContent;
+        }).observe(document.querySelector('#tm'), {childList: true});
+    }''')
+    page.wait_for_selector('#integrityReport:has-text("elementi controllati")')
+    assert page.evaluate('window.during').startswith('Controllo '), page.evaluate('window.during')
+    assert len(items(page)) == 401
+    assert 'Nessuna anomalia' in page.inner_text('#integrityReport'), page.inner_text('#integrityReport')
+
+
 def check_health(page):
     load(page, archive(3))
     click(page, '#bSet')
@@ -144,6 +178,13 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_health(tab)
+        fresh = browser.new_page()
+        fresh.route('**/*', serve)
+        fresh.set_default_timeout(10000)
+        fresh.on('pageerror', lambda e: errors.append(str(e)))
+        fresh.goto(URL)
+        ready(fresh)
+        check_concurrent(fresh)
         assert not errors, errors
         print('check_health OK')
         browser.close()

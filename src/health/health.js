@@ -61,16 +61,21 @@ function scheduleQuickHealth(){
   const age=Date.now()-(quickHealthLast?.at||0);
   quickHealthTimer=setTimeout(quickHealth,age>=0&&age<healthDay?healthDay-age:1500)
 }
+// Le chiavi dei tre archivi lette insieme: un'importazione in corso non deve sembrare un'anomalia.
+async function healthKeys(){
+  const keys={},stores=['items','blobs','thumbs'];
+  await tx(stores,'readonly',tr=>{
+    for(const store of stores)onRead(tr.objectStore(store).getAllKeys(),ids=>{keys[store]=new Set(ids)})
+  });
+  return keys
+}
+const healthOrphans=(keys,store)=>[...keys[store]].filter(id=>!String(id).startsWith('__c:')&&!keys.items.has(id)).length;
 async function quickHealth(){
   if(!enabled('autoIntegrity')||document.hidden)return;
   if(!idle()||IMPORTING||BKRUN||TGRUN){quickHealthTimer=setTimeout(quickHealth,10000);return}
   quickHealthBusy=true;
   try{
-    const keys={};
-    const stores=['items','blobs','thumbs'];
-    await tx(stores,'readonly',tr=>{
-      for(const store of stores)onRead(tr.objectStore(store).getAllKeys(),ids=>{keys[store]=new Set(ids)})
-    });
+    const keys=await healthKeys();
     if(!enabled('autoIntegrity'))return;
     const r={at:Date.now(),checked:0,missing:0,orphans:0,attachments:0,skipped:0};
     for(const id of keys.items){
@@ -80,9 +85,7 @@ async function quickHealth(){
       if(i.kind!=='note'&&!keys.blobs.has(id))r.missing++;
       if(i.note&&(!keys.items.has(i.note)||items.has(i.note)&&items.get(i.note).kind!=='note'))r.attachments++
     }
-    for(const set of [keys.blobs,keys.thumbs])for(const id of set){
-      if(!String(id).startsWith('__c:')&&!keys.items.has(id))r.orphans++
-    }
+    r.orphans=healthOrphans(keys,'blobs')+healthOrphans(keys,'thumbs');
     quickHealthLast=r;
     LS.set(quickHealthKey,JSON.stringify(r))
   }catch{
@@ -233,7 +236,7 @@ async function scanIntegrity(active,progress){
     if(i.kind==='note'){if(typeof i.body!=='string')issue('Testo non valido');continue}
     try{
       const data=await get('blobs',i.id);
-      if(!data){issue('File mancante');continue}
+      if(!data){if(await get('items',i.id))issue('File mancante');continue} // eliminato durante il controllo
       if(!fitsBlob(data,i)){issue('Dimensione incoerente');continue}
       for(let pos=0;pos<data.size;pos+=healthPiece){
         if(!active())return;
@@ -242,10 +245,10 @@ async function scanIntegrity(active,progress){
       }
     }catch(e){issue('File illeggibile')}
   }
+  const keys=await healthKeys();
   for(const store of ['blobs','thumbs']){
-    const keys=await tx(store,'readonly',s=>s.getAllKeys());
-    const orphan=keys.filter(k=>!String(k).startsWith('__c:')&&!records.has(k));
-    if(orphan.length)issues.push(healthRow(store==='blobs'?'File senza voce':'Anteprime senza voce',orphan.length))
+    const orphans=healthOrphans(keys,store);
+    if(orphans)issues.push(healthRow(store==='blobs'?'File senza voce':'Anteprime senza voce',orphans))
   }
   return healthMsg(checked+' elementi controllati · '+(issues.length?'Anomalie rilevate':'Nessuna anomalia rilevata'))+(issues.length?'<div class="grp">'+issues.join('')+'</div>':'')
 }
