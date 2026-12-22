@@ -4,6 +4,9 @@
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
 .dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
+.folcard .mk{position:absolute;top:12px;right:12px}
+.folcard.sel{--rim:rgba(255,255,255,.92);--rimw:1.5px}
+.folcard{-webkit-touch-callout:none}
 .folcard>svg{color:var(--fc,#fff);flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
