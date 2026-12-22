@@ -380,14 +380,14 @@ def check_reorder(page):
     assert page.locator('[data-key="loose"]').is_hidden()
     click(page, '#cOrder')
     home = order('home')
-    gesture('[data-key="loose"]', -104, cancel=True)
+    gesture('[data-key="resume"]', -104, cancel=True)
     assert order('home') == home
-    gesture('[data-key="loose"]', -104)
-    # Da smistare parte dal terzo posto, dopo Riquadri e Accesso rapido: due righe più su è il primo.
-    moved = [k for k in home if k != 'loose']
-    moved.insert(home.index('loose') - 2, 'loose')
+    gesture('[data-key="resume"]', -104)
+    # Riprendi parte dal terzo posto, dopo Riquadri e Da smistare: due righe più su è il primo.
+    moved = [k for k in home if k != 'resume']
+    moved.insert(home.index('resume') - 2, 'resume')
     assert order('home') == moved
-    assert not page.locator('#home-loose').is_checked()
+    assert not page.locator('#home-resume').is_checked()
     open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
     assert order('dash') == ['file', 'note', 'media']
@@ -413,7 +413,7 @@ def check_collection(page):
 
     loose = '#list [data-f2="loose"]'
     assert not page.locator(loose).count()
-    customize('#home-loose', '#home-resume', '#home-quick')
+    customize('#home-loose', '#home-resume')
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')

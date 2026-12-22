@@ -26,13 +26,11 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-// L'ordine delle voci è quello iniziale della Home: prima i riquadri e le azioni, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-const HOME_ORDER_V131='cards,loose,resume,quick,favorites,photos,recent';
-const HOME_LIMITS=['resume','favorites','photos','recent','quick'];
+// L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_LIMITS=['resume','favorites','photos','recent'];
 UI0.limits={};
-UI0.shortcuts=[];
-UI0.home={rev:136,order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,quick:false};
+UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false};
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
@@ -47,7 +45,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Dalla v150 lo stile dei riquadri è uno solo: le vecchie preferenze di bagliore e contorno si scartano,
  // dalla v151 anche il movimento dei numeri.
  for(const k of ['glow','glowStyle','glowIntensity','glowMotion','edgeWidth','numScan','fogShape','meters'])delete o[k];
- o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
+ // Dalla v164 Accesso rapido non c'è più: le vecchie scelte si scartano.
+ delete o.shortcuts;
  // Dalla v151 i colori scelti valgono per lo sfondo: tre zone, ognuna con una tinta o nessuna.
  // Chi aveva ancora lo sfondo iniziale della v151 riceve quello nuovo della v154 (nero, grigio, grigio scuro, animato).
  const old=u.bg&&u.bg.top===''&&u.bg.mid===''&&u.bg.low==='rame'&&u.bg.amount==='soft'&&u.bg.kind!=='black';if(old)delete u.bg;
@@ -64,8 +63,6 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
- // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
- if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;

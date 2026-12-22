@@ -59,7 +59,7 @@ def check_preferences(browser):
         return page.evaluate('k=>localStorage.getItem(k)', key)
 
     chosen = {
-        'archivio.ui': json.dumps(dict(bg=dict(kind='black'), num='dot', text=1.1, c=dict(all='yellow'), home=dict(quick=True))),
+        'archivio.ui': json.dumps(dict(bg=dict(kind='black'), num='dot', text=1.1, c=dict(all='yellow'), home=dict(loose=True))),
         'archivio.features': json.dumps(dict(notes=True)),
         'archivio.sort': json.dumps(dict(note=['name', True])),
         'archivio.ocr': '0',
@@ -127,7 +127,7 @@ def check_preferences(browser):
     page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
     assert page.evaluate("document.documentElement.dataset.bg") == 'black'
     ui = json.loads(stored(page, 'archivio.ui'))
-    assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['quick'] is True
+    assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['loose'] is True
     assert json.loads(stored(page, 'archivio.sort')) == dict(note=['name', True])
     assert (stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('0', None)
     assert page.evaluate("enabled('notes')") is True

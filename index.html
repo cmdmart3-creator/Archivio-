@@ -696,10 +696,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #cBody{overflow-anchor:none}
 .cr input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
 .cr.dord{padding-block:9px}
-.shortcuts .allbtn{flex:none;width:auto;gap:10px;margin:0;max-width:90%}
-.shortcuts .allbtn span:last-child{display:block;color:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shortcuts svg{flex:none}
-#quickChoices span{overflow-wrap:anywhere}
 .cr.dord .dl{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
 .cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
@@ -1069,7 +1065,7 @@ html.rm .fresh{animation:none!important}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
-:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#quickChoices,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
+:is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields,#rInterval):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
 .cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
@@ -1127,13 +1123,11 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 window.UI0={bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
-// L'ordine delle voci è quello iniziale della Home: prima i riquadri e le azioni, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',quick:'Accesso rapido',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
-const HOME_ORDER_V131='cards,loose,resume,quick,favorites,photos,recent';
-const HOME_LIMITS=['resume','favorites','photos','recent','quick'];
+// L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'File e note recenti'};
+const HOME_LIMITS=['resume','favorites','photos','recent'];
 UI0.limits={};
-UI0.shortcuts=[];
-UI0.home={rev:136,order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false,quick:false};
+UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:true,recent:true,loose:false,resume:false};
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
@@ -1148,7 +1142,8 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // Dalla v150 lo stile dei riquadri è uno solo: le vecchie preferenze di bagliore e contorno si scartano,
  // dalla v151 anche il movimento dei numeri.
  for(const k of ['glow','glowStyle','glowIntensity','glowMotion','edgeWidth','numScan','fogShape','meters'])delete o[k];
- o.shortcuts=Array.isArray(u.shortcuts)?[...new Set(u.shortcuts.filter(k=>typeof k==='string'))]:[];
+ // Dalla v164 Accesso rapido non c'è più: le vecchie scelte si scartano.
+ delete o.shortcuts;
  // Dalla v151 i colori scelti valgono per lo sfondo: tre zone, ognuna con una tinta o nessuna.
  // Chi aveva ancora lo sfondo iniziale della v151 riceve quello nuovo della v154 (nero, grigio, grigio scuro, animato).
  const old=u.bg&&u.bg.top===''&&u.bg.mid===''&&u.bg.low==='rame'&&u.bg.amount==='soft'&&u.bg.kind!=='black';if(old)delete u.bg;
@@ -1165,8 +1160,6 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  // e prende il posto di quella visibile (Raccolta se erano attive entrambe).
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
- // Dalla v136 l'ordine iniziale è cambiato: chi non lo aveva mai toccato riceve quello nuovo, gli altri tengono il proprio.
- if(u.home?.rev!==136&&o.home.order.join()===HOME_ORDER_V131)o.home.order=[...d.home.order];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
  ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
@@ -2096,32 +2089,6 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-const quickActions={note:'Nuova nota',files:'Aggiungi file',folder:'Nuova cartella'};
-function quickChoices(){
-  return [...Object.entries(quickActions),...fList().map(f=>['f:'+f.id,f.name])]
-}
-function quickControls(){
-  return '<section id="quickChoices" class="cBlock"'+(UI.home.quick?'':' hidden')+'><h3 class="cgt">Azioni e cartelle di accesso rapido</h3><p class="fn cHint">Seleziona le azioni e le cartelle da mostrare. Senza selezione vedrai tutte le cartelle e il pulsante per crearne una.</p><div class="cgrp">'+
-    quickChoices().map(([k,name])=>'<label class="cr inl"><span>'+esc(name)+'</span><input type="checkbox" class="sw" switch data-shortcut="'+esc(k)+'"'+(UI.shortcuts.includes(k)?' checked':'')+'></label>').join('')+'</div></section>'
-}
-function quickView(){
-  const choices=new Map(quickChoices());
-  let keys=UI.shortcuts.filter(k=>choices.has(k));
-  if(!keys.length)keys=[...choices.keys()].filter(k=>k.startsWith('f:')).concat('folder');
-  keys=keys.slice(0,homeLimit('quick'));
-  return '<section class="hsec">'+hhead('Accesso rapido','','')+'<div class="favs shortcuts">'+keys.map(k=>{
-    const folder=k.startsWith('f:');
-    const attr=folder?'data-fopen="'+esc(k.slice(2))+'"':'data-action-quick="'+k+'"';
-    return '<button class="allbtn" '+attr+'>'+ico(folder?'folder':({note:'pen',files:'plus',folder:'plus'})[k],18)+'<span>'+esc(choices.get(k))+'</span></button>'
-  }).join('')+'</div></section>'
-}
-$('#list').addEventListener('click',e=>{
-  const action=e.target.closest('[data-action-quick]')?.dataset.actionQuick;if(!action)return;
-  if(SEL.on)endSel();
-  if(action==='folder')newFolder();
-  else if(action==='note')openNote(null);
-  else if(action==='files')$('#bAdd').click()
-});
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all){
@@ -2135,7 +2102,6 @@ function homeView(all){
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
-    quick:quickView,
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
       ORDER.fav=ORDER.fav.concat(uniqIds(list));
@@ -6547,13 +6513,12 @@ function cRender(fresh=false){
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
   const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
   b.innerHTML=page('colors',colors)+page('numbers',numbers)
-    +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards+quickControls())
+    +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards)
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=cPrev();cTabSync();cHomeSync();cBgSync();cDots();cZoneSync();b.scrollTop=y;
 }
 function cBgSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const m=$('#cMoveNote');if(m)m.hidden=!(UI.bg.move&&uiStill(UI));}
 function cHomeSync(){
-  if($('#quickChoices'))$('#quickChoices').hidden=!UI.home.quick;
   // Le preferenze dei riquadri restano modificabili anche quando sono nascosti.
   const off=$('#cCardsOff');if(off)off.hidden=UI.home.cards;
 }
@@ -6689,12 +6654,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
 }
 window.addEventListener('blur',()=>finishOrder(false));
 orderBody.addEventListener('change',e=>{
-  const shortcut=e.target.dataset.shortcut;
-  if(shortcut){
-    UI.shortcuts=UI.shortcuts.filter(k=>k!==shortcut);
-    if(e.target.checked)UI.shortcuts.push(shortcut);
-    uiSave();render();return
-  }
   const key=e.target.dataset.count;if(!HOME_LIMITS.includes(key))return;
   if(e.target.value)UI.limits[key]=Number(e.target.value);else delete UI.limits[key];
   if(key==='resume'&&UI.home.resume)try{localStorage.setItem(resumeKey,JSON.stringify(recentIds()))}catch{}

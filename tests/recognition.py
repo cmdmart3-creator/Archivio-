@@ -44,7 +44,7 @@ def check_old_data(page):
     page.wait_for_timeout(3500)
     assert {i['id'] for i in items(page) if i['kind'] == 'note' and not i.get('trashedAt')} == {'r1', 'r2'}
     assert page.locator('#list [data-note]').count() == 2
-    assert page.locator('#list .shortcuts button').all_inner_texts() == ['Nuova nota']
+    assert not page.get_by_text('Accesso rapido').count()
     click(page, '#list [data-note="r1"]')
     click(page, '#nEdit')
     page.fill('#nbody', 'Patente rinnovata')
