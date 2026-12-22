@@ -254,7 +254,9 @@ def check_settings(page):
     click(page, '#bArc')
     click(page, '#bSet')
     assert 'Rilevamento del testo' in page.inner_text('#ocrGrp')
-    assert 'linear-gradient' in page.locator('#tgGrp .air').evaluate('el=>getComputedStyle(el).maskImage')
+    # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
+    for glow in ['#tgGrp > .air', '#search .ss > .air']:
+        assert page.locator(glow).evaluate('el=>getComputedStyle(el).maskImage') == 'none', glow
     click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
     for key in ['round', 'tiny', 'outfit']:

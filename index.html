@@ -211,8 +211,6 @@ body.t2 .swr{--rowbg:#0e0e10}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
 .toast.prog{min-height:58px;background:#0b0d10!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 14px 40px -16px rgba(0,0,0,.8)!important}
 .grp.aig{position:relative}
-/* Sfuma il bagliore di Telegram prima del bordo inferiore, senza toccare la barra di avanzamento. */
-#tgGrp>.air{--tg-fade:linear-gradient(to bottom,#000 56%,rgba(0,0,0,.55) 73%,transparent 89%);-webkit-mask-image:var(--tg-fade);mask-image:var(--tg-fade)}
 #bExport.ready #bxT{color:#fff}
 .tgp{display:flex;flex-direction:column;gap:10px;padding:2px 16px 16px}
 #tgOff,#tgOn{display:flex;flex-direction:column;gap:10px}
@@ -2083,7 +2081,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=147;
+const VERSION=148;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||
