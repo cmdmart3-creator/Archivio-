@@ -73,9 +73,13 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
+## Neon con i colori della Home dalla v140
+
+Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. In Cartelle, Impostazioni e ricerca continua a cambiare da sola.
+
 ## Neon come la ricerca dalla v139
 
-Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. I colori scelti non cambiano il bagliore e valgono per il resto dell’app. Sostituisce la luce nell’angolo della v136.
+Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. Sostituisce la luce nell’angolo della v136.
 
 ## Neon, Libero e Home dalla v136
 
