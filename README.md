@@ -75,7 +75,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 
 ## Neon con i colori della Home dalla v140
 
-Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. In Cartelle, Impostazioni e ricerca continua a cambiare da sola.
+Nella Home e nell’anteprima ogni riquadro **Neon** ha il bagliore del colore scelto in **Colori dei riquadri**: forma e movimento restano quelli della ricerca, ma la tinta non cambia. Dalla v142 le luci sono più piene e vive, senza bianco, con la stessa fusione luminosa della ricerca. In Cartelle, Impostazioni e ricerca continua a cambiare da sola.
 
 ## Neon come la ricerca dalla v139
 
