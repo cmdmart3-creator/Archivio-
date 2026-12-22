@@ -16,6 +16,10 @@ def check_backup_edges(page):
     click(page, '[data-f2="folders"]')
     click(page, '#bAdd')
     click(page, '[data-kind="smart"]')
+    # Il cursore iniziale sul nome non deve interrompere chi scrive già in un altro campo.
+    page.evaluate("document.querySelector('#folderKind').closest('#fdlg').querySelector('#smartQuery').focus()")
+    page.wait_for_timeout(120)
+    assert page.evaluate('document.activeElement.id') == 'smartQuery'
     page.fill('#fIn', 'Documenti')
     page.fill('#smartQuery', 'contratto')
     click(page, '#fOk')

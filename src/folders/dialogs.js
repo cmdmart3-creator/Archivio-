@@ -92,7 +92,7 @@ function fDialog(o){
     if(!move){const on=sws.querySelector('button.on');if(on)sws.scrollLeft=on.offsetLeft-(sws.clientWidth-on.offsetWidth)/2}
     const origin=document.activeElement;
     if(move)mv.querySelector('button').focus({preventScroll:true});
-    else setTimeout(()=>{if(fDialog.cur===done){inp.focus();if(!o.name)inp.select()}},70);
+    else setTimeout(()=>{const now=document.activeElement;if(fDialog.cur===done&&(now===origin||!now?.matches('#fCard input,#fCard select'))){inp.focus();if(!o.name)inp.select()}},70);
     const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}

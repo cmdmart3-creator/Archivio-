@@ -7,38 +7,28 @@
   animation-delay:calc(var(--gdl,0s) + var(--ph,0s));
   will-change:transform,opacity
 }
-/* Neon (dalla v136): la luce arriva dall'angolo in basso a destra, lontana dai testi, come una lampada
-   dietro il satinato. ::after è l'alone: chiaro nell'angolo, poi il colore pieno, poi il suo tono scuro,
-   con molti passaggi perché non si vedano stacchi. ::before accende il bordo vicino alla luce. */
+/* Neon (dalla v139): lo stesso bagliore della ricerca mentre lavora (.air in ui/progress.css), sempre acceso.
+   Due luci, verde e viola, salgono dal basso e la tinta fa il giro completo; con Vivace la velocità è quella
+   della ricerca. Tinta e movimento stanno sulle luci: il wrapper che ritaglia resta fermo e regola l'Intensità. */
+html[data-glow-style="original"] .dcard{--gd:11.8s}
+html[data-glow-style="original"] .dcard>.dglow{opacity:var(--glow-intensity,1)}
+html[data-glow-style="original"] .dcard>.dglow::before,html[data-glow-style="original"] .dcard>.dglow::after{
+  --hue-d:calc(25.4s * var(--glow-tempo,1));--at:calc(var(--gdl,0s) + var(--ph,0s));
+  left:-30%;right:-30%;top:-10%;bottom:-25%;transform-origin:50% 100%;opacity:1;
+  background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);
+  animation-name:air-glow,aihue;animation-duration:calc(var(--gd) * var(--glow-tempo,1)),var(--hue-d);
+  animation-timing-function:ease-in-out,linear;animation-direction:alternate,normal;animation-delay:var(--at)
+}
+html[data-glow-style="original"] .dcard>.dglow::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}
 html[data-glow-style="original"] .dcard>.dglow::after{
-  --hw:290px;--hh:240px;
-  width:var(--hw);height:var(--hh);right:calc(var(--hw) * -.52);bottom:calc(var(--hh) * -.575);
-  animation-name:card-glow;transform-origin:50% 50%;
-  background:radial-gradient(closest-side,
-    color-mix(in oklab,var(--g1) 80%,#fff),var(--g1) 12%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 88%,var(--g2)) 90%,transparent) 22%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 72%,var(--g2)) 78%,transparent) 32%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 56%,var(--g2)) 64%,transparent) 42%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 42%,var(--g2)) 49%,transparent) 52%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 30%,var(--g2)) 34%,transparent) 62%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 20%,var(--g2)) 20%,transparent) 72%,
-    color-mix(in srgb,color-mix(in oklab,var(--g1) 10%,var(--g2)) 9%,transparent) 82%,
-    color-mix(in srgb,var(--g2) 3%,transparent) 91%,transparent)
+  --a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);
+  animation-duration:calc(15.4s * var(--glow-tempo,1)),var(--hue-d);animation-direction:alternate-reverse,normal;
+  animation-delay:calc(var(--at) - 4s),var(--at)
 }
-html[data-glow-style="original"] .dcard.wide>.dglow::after{--hw:520px;--hh:270px}
-html[data-glow-style="original"] .dcard>.dglow::before{
-  inset:0;z-index:1;animation-name:card-breathe;
-  -webkit-clip-path:var(--glow-ring,inset(50%));clip-path:var(--glow-ring,inset(50%));
-  background:radial-gradient(120% 110% at 100% 100%,color-mix(in srgb,var(--g1) 70%,#fff),var(--g1) 25%,transparent 72%)
-}
-@keyframes card-glow{
-  0%{transform:translate3d(-14px,8px,0) scale(.94);opacity:calc(.72 * var(--glow-intensity,1))}
-  100%{transform:translate3d(10px,-8px,0) scale(1.1);opacity:var(--glow-intensity,1)}
-}
-@keyframes card-breathe{
-  0%{opacity:calc(.45 * var(--glow-intensity,1))}
-  100%{opacity:calc(.9 * var(--glow-intensity,1))}
-}
+/* Le cartelle non partono tutte dallo stesso fotogramma. */
+.folcard:nth-child(3n+2){--gdl:-3s}.folcard:nth-child(3n){--gdl:-7s}
+/* Le luci passano dietro la riga sotto il numero: testo più chiaro per restare leggibile. */
+html[data-glow-style="original"] .dcard .sub.sub{color:rgba(255,255,255,.9)}
 /* Contorno ultrasottile: il riflesso ruota e si vede solo nell'anello ritagliato da corners.js
    (--glow-ring), spesso quanto lo Spessore del contorno. Il centro del riquadro resta trasparente. */
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow{-webkit-clip-path:var(--glow-ring,inset(50%))!important;clip-path:var(--glow-ring,inset(50%))!important}
@@ -53,20 +43,17 @@ html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::bef
 }
 html:is([data-glow-style="edge"],[data-glow-style="minimal"]) .dcard>.dglow::after{display:none}
 @keyframes edge-glow{to{transform:rotate(360deg)}}
-/* Le cartelle mantengono il comportamento statico originale finché non si sceglie un nuovo effetto. */
-html[data-glow-style="original"] .folcard>.dglow::before{animation:none;will-change:auto;opacity:calc(.8 * var(--glow-intensity,1))}
-html[data-glow-style="original"] .folcard>.dglow::after{animation:none;will-change:auto;opacity:calc(.9 * var(--glow-intensity,1))}
 /* Fermo conserva un fotogramma coerente anche se la Home viene rigenerata. */
 html.g-still .dcard>.dglow::before,html.g-still .dcard>.dglow::after{animation-play-state:paused!important;animation-delay:var(--gdl,-3s)!important}
 html.g-off .dcard>.dglow,.folcard.offview>.dglow{visibility:hidden}
 html.g-off .dcard>.dglow::before,html.g-off .dcard>.dglow::after,
 html.rm .dcard>.dglow::before,html.rm .dcard>.dglow::after,
 #custom:not(.on) .dcard>.dglow::before,#custom:not(.on) .dcard>.dglow::after,
-.dash.offview .dcard>.dglow::before,.dash.offview .dcard>.dglow::after,.folcard.offview>.dglow::before{animation-play-state:paused!important}
+.dash.offview .dcard>.dglow::before,.dash.offview .dcard>.dglow::after,.folcard.offview>.dglow::before,.folcard.offview>.dglow::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.dcard>.dglow::before,.dcard>.dglow::after{animation-play-state:paused!important}}
 /* Scansione morbida dei numeri: il gradiente segue i glifi del font scelto.
    Va a tempo con lo stile dei riquadri: in Neon segue lo spostamento del bagliore
-   (stessa durata, ritardo e curva di card-glow); in Minimal e Bordi neon segue la
+   (stessa durata, ritardo e curva della luce verde); in Minimal e Bordi neon segue la
    posizione orizzontale della luce che ruota sul contorno (mezzo giro a sinistra-destra,
    mezzo giro indietro), sfasata di un sesto di giro perché il punto più chiaro del
    conic-gradient parte a circa 210°. Non dipende dall'intensità; Fermo la ferma insieme al bagliore. */

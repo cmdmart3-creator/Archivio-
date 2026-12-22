@@ -139,16 +139,17 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cStyles button.on{color:#fff}
 .cStyleSw{position:relative;display:block;height:58px;border-radius:18px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);transition:transform .2s}
 .cStyleSw::before,.cStyleSw::after{content:"";position:absolute;pointer-events:none}
-.cStyleSw[data-sample="original"]::before{width:150%;height:200%;right:-75%;bottom:-100%;z-index:-1;background:radial-gradient(closest-side,var(--t1),color-mix(in srgb,var(--t1) 62%,transparent) 30%,color-mix(in srgb,var(--t1) 22%,transparent) 62%,transparent);animation:cs-neon 3.2s ease-in-out infinite alternate}
+.cStyleSw[data-sample="original"]::before,.cStyleSw[data-sample="original"]::after{left:-30%;right:-30%;top:-10%;bottom:-25%;z-index:-1;transform-origin:50% 100%;background:radial-gradient(62% 60% at 50% 100%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate,aihue 14s linear infinite}
+.cStyleSw[data-sample="original"]::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}
+.cStyleSw[data-sample="original"]::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s,14s;animation-delay:-4s,0s;animation-direction:alternate-reverse,normal}
 .cStyleSw[data-sample="free"]{box-shadow:none}
 .cStyleSw[data-sample="free"]::before{content:"24";inset:0;display:grid;place-items:center;font:900 32px/1 Doto,ui-monospace,monospace;color:#e6e6ea}
 .cStyleSw[data-sample="free"]::after{display:none}
 .cStyleSw[data-sample="minimal"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,#6e6e7d 140deg,#fff 215deg,#d0d0da 290deg,transparent 330deg);animation:edge-glow 6s linear infinite}
 .cStyleSw[data-sample="edge"]::before{inset:-100%;z-index:-2;background:conic-gradient(transparent 0deg 70deg,var(--all-c) 140deg,var(--media-c) 220deg,var(--file-c) 290deg,transparent 330deg);animation:edge-glow 4s linear infinite}
 .cStyleSw:is([data-sample="minimal"],[data-sample="edge"])::after{inset:1.5px;z-index:-1;border-radius:16.5px;filter:blur(.6px)}
-@keyframes cs-neon{from{transform:translate3d(-10%,6%,0) scale(.95);opacity:.75}to{transform:translate3d(10%,-4%,0) scale(1.15);opacity:1}}
-html.rm .cStyleSw::before,#custom:not(.on) .cStyleSw::before{animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){.cStyleSw::before{animation-play-state:paused!important}}
+html.rm .cStyleSw::before,html.rm .cStyleSw::after,#custom:not(.on) .cStyleSw::before,#custom:not(.on) .cStyleSw::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.cStyleSw::before,.cStyleSw::after{animation-play-state:paused!important}}
 .cStyles button.on .cStyleSw{outline:2px solid #fff;outline-offset:3px}
 .cStyles button:active .cStyleSw{transform:scale(.95)}
 .cStyles button:focus-visible{outline:none}

@@ -47,7 +47,7 @@ Dalla v108 in **Aspetto → Stile dei riquadri** un solo controllo riunisce i ve
 
 - **Minimal**: dalla v111 torna com’era il tema Minimal fino alla v107, cioè lo stesso contorno animato di Bordi neon ma in bianco e nero (dalla v132 Intensità 100%, movimento Normale). I colori salvati non vengono toccati: valgono di nuovo appena scegli Neon o Bordi neon e restano usati nel resto dell’app. Lo spessore segue **Spessore del contorno**.
 - **Bordi neon**: l’ex Contorno sfumato, un contorno colorato che ruota attorno a ogni riquadro con i colori scelti in **Colori dei riquadri** (una palette tutta Argento torna ai colori iniziali) e movimento Normale.
-- **Neon**: il bagliore animato di sempre, con la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) e movimento Vivace.
+- **Neon**: dalla v139 lo stesso bagliore della ricerca mentre lavora, su tutti i riquadri (vedi sotto). Porta la palette Neon (Menta, Fucsia, Giallo, Rosa, Azzurro, Indaco) nel resto dell’app e il movimento Vivace.
 
 Dalla v113 la **Scansione morbida dei numeri** va a tempo con lo stile scelto: in **Neon** segue lo spostamento del bagliore colorato (stessa durata e stesso ritmo), in **Minimal** e **Bordi neon** segue la luce che gira sul contorno, da sinistra a destra mentre passa in alto e al contrario mentre passa in basso. Cambia velocità con il Movimento e si ferma con Fermo, insieme al bagliore.
 
@@ -73,9 +73,13 @@ Cartella frontale in bianco e nero, a forme piene; dalla v130 è chiara su fondo
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Outfit**, cifre tonde e pulite di spessore medio. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
+## Neon come la ricerca dalla v139
+
+Con **Neon** tutti i riquadri (Home, Cartelle, Impostazioni e anteprima) hanno il bagliore che si accende scrivendo nella ricerca: due luci, verde e viola, salgono dal basso e la tinta cambia di continuo. Qui resta sempre acceso. Con Movimento **Vivace** va alla stessa velocità della ricerca; Intensità e Movimento funzionano come prima. I colori scelti non cambiano il bagliore e valgono per il resto dell’app. Sostituisce la luce nell’angolo della v136.
+
 ## Neon, Libero e Home dalla v136
 
-- **Neon** ha un bagliore nuovo: la luce arriva dall’angolo in basso a destra, passa dal colore pieno al suo tono scuro senza stacchi, accende il bordo vicino e lascia i testi sul grigio. Si muove come un respiro lento. Colori e Intensità restano quelli scelti.
+- **Neon** ha un bagliore nuovo (sostituito nella v139): la luce arriva dall’angolo in basso a destra, passa dal colore pieno al suo tono scuro senza stacchi, accende il bordo vicino e lascia i testi sul grigio. Si muove come un respiro lento. Colori e Intensità restano quelli scelti.
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
