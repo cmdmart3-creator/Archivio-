@@ -82,7 +82,7 @@ async function m3dThumb(blob,ext){
   });
   try{return await withTimeout(work,25000)}finally{live=false}
 }
-/* I modelli salvati prima della v155 ricevono la miniatura alla prima apertura. */
+/* I modelli salvati prima della v156 ricevono la miniatura alla prima apertura. */
 async function m3dKeepThumb(id,canvas){
   try{
     const thumb=await toJpeg(canvas,360);let saved=false;

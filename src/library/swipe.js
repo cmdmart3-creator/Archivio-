@@ -28,7 +28,7 @@ async function toggleArchive(ids,to){
     })
   }catch(e){render();toast('Non riesco a salvare. Riapri Archivio e riprova.')}
 }
-$('#bArc').addEventListener('click',()=>{if(CAL){CAL=false;ARCH=true}else if(TRASH)TRASH=false;else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})});
+$('#bArc').addEventListener('click',()=>{const from=TRASH?TRASHFROM:'';if(CAL){CAL=false;ARCH=true}else if(TRASH){TRASH=false;ARCH=from==='arch'}else ARCH=!ARCH;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0});if(from==='set'){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}});
 let SW=null,SWO=null,SWEND=0;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1),background-color 0s .35s';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}
 function swClose(){if(SWO){swReset(SWO);SWO=null}}

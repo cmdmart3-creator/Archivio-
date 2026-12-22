@@ -1,6 +1,8 @@
 /* ---------- ricerca ---------- */
 let searchLimit=40,searchScroll=0;
-let filters={};
+let filters={},searchTrash=false;
+// Dal cestino si cerca solo tra gli elementi eliminati.
+const searchItems=()=>TRASH?[...items.values()].filter(inTrash):liveItems();
 function documentLabel(i){return enabled('recognition')&&window.documentCategory?.(i)||''}
 function matchesFilters(i){
   const f=filters;
@@ -51,13 +53,13 @@ function dropFilter(key){
 }
 function updateFilterBar(){
   const open=!$('#filterForm').hidden,adv=activeFilters();
-  $('#searchTools').hidden=!enabled('search');
+  $('#searchTools').hidden=!enabled('search');$('#toggleFilters').hidden=TRASH;
   $('#toggleFilters').textContent='Filtri'+(adv.length?' · '+adv.length:'');
   $('#toggleFilters').setAttribute('aria-expanded',open);
-  const kinds=new Set(liveItems().map(i=>i.kind));
+  const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)];
+    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav),chip('data-flag="rem"','Promemoria',!!filters.rem)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
   $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
@@ -179,6 +181,9 @@ $('#sq').addEventListener('input',stopGlide);
 window.visualViewport?.addEventListener('resize',()=>$('#search .ss').style.setProperty('--vvh',visualViewport.height+'px'));
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
+  // Testo e filtri non passano dall'archivio al cestino, né viceversa.
+  if(searchTrash!==TRASH){searchTrash=TRASH;q.value='';filters={};searchLimit=40;searchScroll=0}
+  q.placeholder=TRASH?'Cerca nel cestino':'Cerca file e note';
   prepareFilters();
   const resume=!!q.value.trim()||!!Object.keys(filters).length;
   ss.classList.toggle('full',resume);
@@ -215,8 +220,8 @@ const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si
 function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.rem?.msg,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
-  const all=filtered?liveItems().filter(matchesFilters):liveItems();let res,label;
-  if(!tk.length&&!filtered){res=all.sort((a,b)=>(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label='Recenti'}
+  const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;
+  if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
   else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   searchCount=res.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');

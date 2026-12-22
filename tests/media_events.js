@@ -3,7 +3,7 @@ const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/st
 const elements=new Map();
 function $(id){
   if(!elements.has(id))elements.set(id,{
-    style:{},classList:{add(){},remove(){},contains(){return false}},
+    style:{},classList:{add(){},remove(){},toggle(){},contains(){return false}},
     addEventListener(type,fn){this['on'+type]=fn},dispatchEvent(){},querySelectorAll:()=>[],querySelector:()=>null,setAttribute(){},focus(){},getAnimations:()=>[],
     showModal(){this.open=true},close(){this.open=false;this.onclose?.()}
   });

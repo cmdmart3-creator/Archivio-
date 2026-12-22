@@ -222,7 +222,7 @@ function fmtNote(t){
   return esc(t).replace(/(https?:\/\/[^\s<]*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
 }
 // le note esistenti si aprono in lettura; si modificano solo con la matita
-function editNote(){
+function editNote(){if(items.get(nId)?.trashedAt)return;
   const ta=$('#nbody'),l=ta.value.length;$('.nss').classList.remove('ro');
   growNote();ta.focus({preventScroll:true});ta.setSelectionRange(l,l)
 }
@@ -234,7 +234,7 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncRemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false){
   const session=nSession;
@@ -302,6 +302,7 @@ $('#nbg').addEventListener('click',()=>closeNote());
 $('#nbody').addEventListener('input',()=>{growNote();clearTimeout(nT);nT=setTimeout(saveNote,500)});
 $('#nDone').addEventListener('click',closeNote);
 $('#nDel').addEventListener('click',()=>closeNote(true));
+$('#nBack').addEventListener('click',async()=>{const id=nId;await closeNote();if($('#note').hidden||!nSession)restoreItems([id])});
 $('#nShare').addEventListener('click',async()=>{
   const session=nSession,text=$('#nbody').value;
   if(!session||session.closing||session.sharing)return;

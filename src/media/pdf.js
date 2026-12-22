@@ -163,6 +163,8 @@
   }
 })();
 $('#vShare').addEventListener('click',async()=>{const it=items.get(vId);if(!it)return;const blob=await get('blobs',it.id).catch(()=>null);if(blob)shareBlob(blob,it.name,it.type);else toast('Impossibile leggere il file')});
+$('#vKill').addEventListener('click',()=>$('#vDel').click());
+$('#vBack').addEventListener('click',()=>{const id=vId;closeViewer();restoreItems([id])});
 $('#vDel').addEventListener('click',async()=>{const id=vId,it=items.get(id);if(it&&it.trashedAt){if(await destroyItems([id]))closeViewer();return}closeViewer();removeItem(id)});
 async function shareBlob(blob,name,type){
   if(!blob)return false;const f=new File([blob],name,{type:type||blob.type||'application/octet-stream'});
