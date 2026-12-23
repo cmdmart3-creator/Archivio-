@@ -1,0 +1,141 @@
+/* ---------- lettore audio e video ----------
+   Comandi dell'app al posto di quelli del browser. L'elemento <audio> o <video> resta quello nativo:
+   mediaPlayer(m) crea solo i comandi, che si fermano da soli quando l'elemento lascia la pagina. */
+P.pause='<path d="M8.5 6.5v11M15.5 6.5v11" stroke-width="4"/>';
+P.back10='<path d="M5.2 7.6A8.6 8.6 0 1 1 3.4 13"/><path d="M4.6 3.4V8h4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
+P.fwd10='<path d="M18.8 7.6A8.6 8.6 0 1 0 20.6 13"/><path d="M19.4 3.4V8h-4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
+P.sound='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>';
+P.muted='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5m0-5-5 5"/>';
+P.full='<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
+const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
+// La decodifica tiene in memoria tutto l'audio: oltre questi limiti resta la barra semplice.
+const WAVE_MAX=12e6,WAVE_SECONDS=360;
+const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+let mpNow=null;   // lettore aperto nel visore
+function mediaPlayer(m,{blob=null,compact=false}={}){
+  const video=m.tagName==='VIDEO';
+  const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
+  const play=btn('play','mp-play','Riproduci'),back=btn('back','mp-skip','Indietro di 10 secondi',ico('back10',30)),fwd=btn('fwd','mp-skip','Avanti di 10 secondi',ico('fwd10',30));
+  const rate=btn('rate','mp-sm','Velocità 1×','1×'),mute=btn('mute','mp-sm','Disattiva audio');
+  const line='<div class="mp-s" role="slider" tabindex="0" aria-label="Posizione" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></div>';
+  const el=document.createElement('div');
+  el.className='mpc '+(compact?'mp-mini':video?'mp-video':'mp-audio');
+  el.innerHTML=compact?play+line+'<span class="mp-t"></span>'
+    :video?'<div class="mp-mid">'+back+play+fwd+'</div><div class="mp-bar">'+line+'<div class="mp-line"><span class="mp-times"><span class="mp-t"></span> / <span class="mp-d"></span></span>'+rate+mute+btn('full','mp-sm','Schermo intero',ico('full'))+'</div></div>'
+    :'<div class="mp-t mp-big"></div><div class="mp-of">di <span class="mp-d"></span></div>'+line+'<div class="mp-ctl">'+rate+back+play+fwd+mute+'</div>';
+  const q=s=>el.querySelector(s),slider=q('.mp-s'),t=q('.mp-t'),d=q('.mp-d'),pb=q('[data-mp=play]'),mb=q('[data-mp=mute]');
+  let drag=null,want=null,raf=0,probing=false,shown='';
+  const total=()=>Number.isFinite(m.duration)?m.duration:0;
+  const at=()=>probing?0:drag??want??m.currentTime;
+  function draw(){
+    const all=total(),now=at(),text=mpTime(now);
+    slider.style.setProperty('--mp',(all?Math.min(100,now/all*100):0)+'%');
+    if(shown===text+all)return;shown=text+all;
+    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male.
+    if(t.classList.contains('mp-big'))t.innerHTML=text.replaceAll(':','<i>:</i>');else t.textContent=text;
+    if(d)d.textContent=mpTime(all);
+    slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+' di '+mpTime(all))
+  }
+  function state(){
+    pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
+    if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?'Riattiva audio':'Disattiva audio')}
+    el.parentElement?.classList.toggle('ai-on',!video&&!compact&&!m.paused);
+    draw()
+  }
+  function loop(){raf=0;if(!m.isConnected){m.pause();return}draw();if(!m.paused)raf=requestAnimationFrame(loop)}
+  // Un solo spostamento alla volta: durante il trascinamento vale l'ultima posizione chiesta.
+  function seek(s){
+    if(!total())return;
+    s=Math.max(0,Math.min(total(),s));
+    if(m.seeking)want=s;else{want=null;m.currentTime=s}
+    draw()
+  }
+  const toggle=()=>{if(m.paused)m.play().catch(()=>{});else m.pause()};
+  // I comandi del video si nascondono durante la riproduzione, ma non mentre li si usa.
+  let idle=0;
+  function wake(){
+    clearTimeout(idle);
+    if(video&&!m.paused)idle=setTimeout(()=>{
+      if(m.paused||!m.isConnected||vw.hidden)return;
+      if(drag!==null||vMenuCtl.isOpen||!vName.hidden||vw.querySelector(':focus-visible'))return wake();
+      vw.classList.add('bare')
+    },MP_IDLE)
+  }
+  function full(){
+    // Su iPhone a schermo intero c'è solo il lettore di sistema; altrove servono i comandi del browser.
+    if(m.requestFullscreen)m.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));
+    else try{m.webkitEnterFullscreen()}catch(e){toast('Avvia il video, poi riprova')}
+  }
+  m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
+  m.addEventListener('play',()=>{state();if(!raf)loop();wake()});
+  m.addEventListener('pause',()=>{state();if(video&&m.isConnected)vw.classList.remove('bare');wake()});
+  m.addEventListener('volumechange',state);
+  m.addEventListener('timeupdate',draw);
+  m.addEventListener('seeked',()=>{if(want!==null){const s=want;want=null;seek(s)}draw()});
+  // Le registrazioni WebM non dichiarano la durata: il browser la trova andando in fondo.
+  m.addEventListener('loadedmetadata',()=>{if(m.duration===Infinity){probing=true;m.currentTime=1e101}else wave();draw()});
+  m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
+  m.addEventListener('error',()=>{
+    if(!m.isConnected||!m.getAttribute('src'))return;
+    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
+    el.replaceWith(p)
+  });
+  el.addEventListener('click',e=>{
+    const k=e.target.closest('[data-mp]')?.dataset.mp;
+    if(k==='play')toggle();
+    else if(k==='back')seek(at()-10);
+    else if(k==='fwd')seek(at()+10);
+    else if(k==='mute')m.muted=!m.muted;
+    else if(k==='full')full();
+    else if(k==='rate'){
+      const r=MP_RATES[(MP_RATES.indexOf(m.playbackRate)+1)%MP_RATES.length],b=q('[data-mp=rate]');
+      m.playbackRate=r;b.textContent=String(r).replace('.',',')+'×';b.setAttribute('aria-label','Velocità '+b.textContent)
+    }
+  });
+  const move=e=>{const r=slider.getBoundingClientRect();drag=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))*total();seek(drag)};
+  const drop=()=>{if(drag===null)return;drag=null;slider.classList.remove('on');draw();wake()};
+  slider.addEventListener('pointerdown',e=>{if(e.button||!total())return;try{slider.setPointerCapture(e.pointerId)}catch(_){}slider.classList.add('on');move(e)});
+  slider.addEventListener('pointermove',e=>{if(drag!==null)move(e)});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])slider.addEventListener(type,drop);
+  slider.addEventListener('keydown',e=>{
+    const s={ArrowLeft:at()-5,ArrowDown:at()-5,ArrowRight:at()+5,ArrowUp:at()+5,Home:0,End:total()}[e.key];
+    if(s===undefined)return;
+    e.preventDefault();e.stopPropagation();seek(s)
+  });
+  /* Forma d'onda vera, usata come maschera della barra. */
+  async function wave(){
+    if(video||!blob||blob.size>WAVE_MAX||!total()||total()>WAVE_SECONDS)return;
+    try{
+      const Ctx=window.OfflineAudioContext||window.webkitOfflineAudioContext,data=await blob.arrayBuffer();
+      if(!m.isConnected)return;
+      const sound=(await new Ctx(1,1,8000).decodeAudioData(data)).getChannelData(0);
+      if(!m.isConnected)return;
+      slider.classList.add('wave');
+      const w=slider.clientWidth,h=slider.clientHeight,n=Math.floor(w/6),step=sound.length/n,peaks=[];
+      if(!n)throw Error('larghezza');
+      for(let i=0;i<n;i++){let top=0;for(let j=Math.floor(i*step),end=(i+1)*step;j<end;j++)top=Math.max(top,Math.abs(sound[j]||0));peaks.push(top)}
+      const max=peaks.reduce((a,b)=>Math.max(a,b),.01);
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+peaks.map((p,i)=>{const k=Math.max(3.5,p/max*h);return '<rect x="'+(i*6+1)+'" y="'+((h-k)/2).toFixed(1)+'" width="3.5" height="'+k.toFixed(1)+'" rx="1.75"/>'}).join('')+'</svg>';
+      slider.style.setProperty('--wave','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
+    }catch(e){slider.classList.remove('wave')}
+  }
+  m.controls=false;m.preload='metadata';state();
+  return{el,m,video,toggle,wake,state}
+}
+/* Nel visore: il video riempie lo schermo, l'audio ha tempo grande, onda e bagliore. */
+function viewerMedia(m,blob){
+  const p=mpNow=mediaPlayer(m,{blob});
+  vb.classList.add('vid',p.video?'mp-v':'mp-a');vw.classList.remove('bare');
+  if(!p.video){const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');vb.append(glow)}
+  m.src=vURL;vb.append(m,p.el);p.state()
+}
+const mpOpen=()=>!vw.hidden&&!vw._ct&&mpNow?.m.isConnected?mpNow:null;
+vw.addEventListener('pointerup',()=>mpOpen()?.wake());
+vw.addEventListener('pointermove',e=>{const p=e.pointerType==='mouse'&&mpOpen();if(p?.video&&!p.m.paused){vw.classList.remove('bare');p.wake()}});
+document.addEventListener('keydown',e=>{
+  const p=e.key===' '&&!e.defaultPrevented&&mpOpen();
+  if(!p||document.querySelector('dialog[open],.dlg:not([hidden])')||e.target.closest?.('button,input,textarea,select,audio,video'))return;
+  e.preventDefault();p.toggle()
+});
+$('#vFavM').addEventListener('click',()=>$('#vFav').click());
+$('#vShareM').addEventListener('click',()=>$('#vShare').click());

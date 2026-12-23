@@ -176,11 +176,11 @@ async function loadViewer(id,order=vList){
   vGest();zReset();pdfFree();vPage('',0);
   const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
+  const audio=it.kind!=='image'&&String(it.type||blob.type).startsWith('audio/');
+  vw.classList.toggle('mp',audio||it.kind==='video');
   if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
-  else if(String(it.type||blob.type).startsWith('audio/')){
-    vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
-  }
-  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
+  else if(audio)viewerMedia(document.createElement('audio'),blob);
+  else if(it.kind==='video'){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob)}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -352,6 +352,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const vMenuCtl=dockMenu($('#vMore'),$('#vMenu'),()=>{
   const it=items.get(vId);if(!it)return false;
   const f=folderOf(it);$('#vFoldNow').textContent=f?'Ora in: '+f.name:'';
+  $('#vFavM').querySelector('span').textContent=it.fav?'Togli dai preferiti':'Aggiungi ai preferiti';
   $('#vDel').querySelector('span').textContent=it.trashedAt?'Elimina definitivamente':'Elimina';
 });
 const vMenuClose=()=>vMenuCtl.close();

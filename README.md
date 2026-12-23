@@ -26,6 +26,12 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Lettore audio e video dalla v168
+
+Video e audio hanno i comandi dell’app al posto di quelli del browser: riproduzione, salti di 10 secondi, velocità fino a 2×, muto e, per i video, schermo intero. Durante la riproduzione i comandi del video si nascondono da soli e tornano con un tocco. Gli audio fino a 6 minuti e 12 MB mostrano la forma d’onda, calcolata sul dispositivo; gli altri hanno una barra semplice. Le note vocali si riascoltano con lo stesso lettore prima di allegarle.
+
+Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso. Su iPhone lo schermo intero usa il lettore di sistema.
+
 ## Correzioni dalla v167
 
 - **Note**: tenere premuta una riga in un elenco lungo non blocca più l’app. Una nota nel cestino non si modifica dalle caselle. Se il salvataggio non riesce, **Riprova** aggiunge anche i file scelti e la registrazione vocale resta nel pannello.

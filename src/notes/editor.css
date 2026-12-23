@@ -39,7 +39,6 @@
 #notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:#242426;border-radius:18px;text-align:left}
 #notePanel summary{cursor:pointer;overflow-wrap:anywhere}
 #notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
-#notePanel audio{width:100%;margin-bottom:10px}
 /* nota: modalità lettura */
 #nClose,#nEdit,#nview{display:none}
 .nss.ro .nhead .cb{display:none}
