@@ -62,14 +62,15 @@ def check_clipboard(page):
     assert record['type'] == 'image/png' and record['size'] > 0
     assert record['name'].startswith('Foto-incollata') and record['name'].endswith('.png')
     assert page.evaluate(BLOB, record['id'])
-    # Foto: solo foto e video. Il testo incollato qui diventa una nota, visibile in Note.
+    # Foto: solo foto e video. Il testo incollato qui diventa un file, visibile in File.
     page.locator('[data-f2="media"]').first.click()
     photos_title = page.locator('.ttl2').inner_text()
     assert picker(page)[1] == 'image/*,video/*'
     paste(page, text='Testo incollato')
     wait_items(page, 3)
-    assert next(i for i in items(page) if i['kind'] == 'note')['body'] == 'Testo incollato'
-    assert page.locator('.ttl2').inner_text() != photos_title
+    pasted = next(i for i in items(page) if i['name'].startswith('Testo-incollato'))
+    assert pasted['kind'] == 'text' and not any(i['kind'] == 'note' for i in items(page))
+    assert page.locator('.ttl2').inner_text() == 'File'
     # File: nessun filtro, perché iOS non riconosce tutte le estensioni. Una foto aggiunta qui si vede in Foto.
     page.click('#bHome')
     page.locator('[data-f2="file"]').first.click()

@@ -1,4 +1,4 @@
-/* ===== home ordinata, sezioni e preferiti ===== */
+/* ===== home ordinata, sezioni e Riprendi ===== */
 #bHome svg{transform:scaleX(-1)}
 body.insec .hb{display:none}
 body.t2.insec .top{justify-content:flex-start}
@@ -17,9 +17,7 @@ body.t2.insec .top{justify-content:flex-start}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 .fcard .mk{position:absolute;top:6px;right:6px;z-index:2}
 .fcard.sel .fth{box-shadow:inset 0 0 0 2px #0a84ff}
-.favhint{display:flex;align-items:center;gap:10px;margin:18px 8px 0;color:var(--mute);font-size:13px;line-height:1.35}
-.favhint svg{flex:none}
-/* Media recenti: una sola fila che scorre di lato, come i Preferiti (dalla v136). */
+/* Media recenti: una sola fila che scorre di lato, come Riprendi (dalla v136). */
 .pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 .pstrip::-webkit-scrollbar{display:none}
 .pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}

@@ -52,17 +52,16 @@ function cSwitchTab(tab){
   if(!flowStill())$('#c-'+tab).animate([{opacity:0,transform:'translateX('+way*28+'px)'},{}],{duration:240,easing:FLOW_EASE});
 }
 function cRender(fresh=false){
-  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Media',file:'File',note:'Note'};
+  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Media',file:'File',folder:'Cartelle',fav:'Preferiti'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
-  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Media, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
+  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi cambiarne l’ordine.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp">'
     +'<div class="cr inl dord"><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
-    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
-    +'<div class="cr inl dord"><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
+    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')+'</div>');
   const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni e scegli quanti elementi mostrare.</p><div class="cgrp">'
     +UI.home.order.map((k,n,a)=>{
       const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];

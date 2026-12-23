@@ -72,6 +72,8 @@ function fDialog(o){
     $('#smartQuery').value=o.smart?.query||'';
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
+    // Il tipo Note serve solo a chi ne ha ancora.
+    $('#smartType [value=note]')?.remove();if(o.smart?.type==='note'||hasNotes())$('#smartType').add(new Option('Note','note'));
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;

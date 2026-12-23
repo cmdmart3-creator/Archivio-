@@ -2,7 +2,7 @@
 function sectionView(all){
   const v=filter;if(v==='folders'){ORDER.list=[];const n=fList().length;return (n?sectionNumber(v,n):'')+foldersView()}
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
-  const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
+  const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i)));
   const smart=fid&&FOLDERS.get(fid)?.smart;
   const open=fid&&FOLDERS.get(fid),head=(list.length?sectionNumber(v,list.length):'')+(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
   if(!list.length){ORDER.list=[];if(fid)return head+'<p class="empty"><b>Nessun elemento</b>'+(smart?'Collega elementi esistenti o aggiungine di nuovi.':'Seleziona un elemento e spostalo qui.')+'</p>';if(v==='loose')return '<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.')+'</p>'}
@@ -62,21 +62,19 @@ function afterRender(){
 rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
-  {const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}
-  // Foto, file e Archivio aprono il selettore di sistema; note e cartelle creano subito l'elemento.
-  {const m=addMode(),direct={note:'Nuova nota',folder:'Nuova cartella'}[m];
-  $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi')}
+  // Foto, file e Archivio aprono il selettore di sistema; Cartelle ne crea subito una.
+  $('#bAdd').setAttribute('aria-label',{folder:'Nuova cartella',media:'Aggiungi foto o video',file:'Aggiungi documenti'}[addMode()]||'Aggiungi');
   const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
   const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
   if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui<br>per '+TRASH_DAYS+' giorni, poi spariscono.</p>';return}
-  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
+  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all,backupBar())+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
+    $('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();

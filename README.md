@@ -1,9 +1,9 @@
 # Archivio
 
-App personale per foto, video, documenti e note. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
+App personale per foto, video e documenti, con note su file e cartelle. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati e cestino con conservazione per 30 giorni.
-- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Media foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
+- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Media foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Cartelle crea una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano un file di testo.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
@@ -26,13 +26,20 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Preferiti al posto di Note dalla v183
+
+- **Riquadri della Home**: Media, File, Cartelle e Preferiti. Il riquadro Preferiti ha preso il posto di Note e si ordina o si nasconde come gli altri; la sezione Preferiti sotto i riquadri non c’è più.
+- **Niente più note autonome nuove**: le note si scrivono su un file o su una cartella. Quelle già salvate restano, si aprono e si modificano da Tutto l’archivio, dalle cartelle, dai Preferiti e dalla ricerca, ed entrano nei backup.
+- **Strumenti di scrittura**, il filtro Note della ricerca e il tipo Note delle cartelle Smart compaiono solo se nell’archivio c’è ancora una nota autonoma.
+- Un testo o un link incollato con la tastiera nell’archivio diventa un file di testo.
+
 ## Home, smistamento e archiviati dalla v180
 
-- **Una riga di numeri**: a riposo la Home mostra Foto, File, Note e Cartelle su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
+- **Una riga di numeri**: a riposo la Home mostra Media, File, Cartelle e Preferiti su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
 - **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Media recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
-- **+ tenuto premuto**: Nuova nota e Nuova cartella, da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
+- **+ tenuto premuto**: Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
 - **Avviso backup** sotto i numeri: compare dopo 7 giorni senza copie, si toglie con la × e torna dopo 3 giorni se serve ancora. Con Telegram collegato non compare, tranne quando gli invii non riescono e l’ultima copia ha almeno 2 giorni. Un controllo che non trova niente da inviare ora aggiorna la data dell’ultimo backup.
 - **Note**: in lettura liste, grassetti e tabelle si vedono sempre; **Strumenti di scrittura** riguarda solo la barra per inserirli. Negli elenchi i simboli non compaiono.
@@ -207,7 +214,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Media recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Media recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Media recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
@@ -222,7 +229,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i
 ## Movimenti ovunque, più leggeri dalla v158
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
-- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
+- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Media, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso e le barre di avanzamento crescono in modo continuo. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
@@ -265,8 +272,8 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 - **Inserisci il testo del file** copia nella nota il testo già letto dall’app, fino a 4.000 caratteri. Compare solo se quel testo c’è. Toccando fuori dalla finestra la nota si salva; **Elimina la nota** si può annullare.
 - **Nota della cartella**: sta in cima alla cartella, fino a 4.000 caratteri. Nelle cartelle Smart prende il posto di **Dettagli**, che resta visibile come nota.
 - Negli elenchi l’inizio della nota sta sotto il nome del file; sulle foto c’è una piccola matita. La ricerca trova anche queste note, evidenzia la parola e mostra le cartelle la cui nota corrisponde.
-- Le note di file e cartelle entrano nei backup e non compaiono nella sezione Note. Nel cestino la nota di un file si legge ma non si modifica.
-- La matita della Home non c’è più: le note autonome si creano in **Note** con **+**, poi si possono spostare in una cartella.
+- Le note di file e cartelle entrano nei backup. Nel cestino la nota di un file si legge ma non si modifica.
+- La matita della Home non c’è più: dalla v183 non si creano più note autonome.
 
 ## Riquadri, visore e note dalla v124
 
@@ -280,7 +287,7 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 ## Movimenti e Impostazioni dalla v126
 
 - **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Media recenti** il visore scorre tutte le foto, non solo le anteprime.
-- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
+- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Media, File e Note.
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
 - **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file e Importa backup (dalla v173 senza Scrivi una nota) al posto dei riquadri a zero.
@@ -304,7 +311,7 @@ In **Impostazioni → Strumenti** restano tre scelte personali: **Rilevamento de
 Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 
 - **Da smistare** (dalla v118) riunisce le vecchie sezioni Raccolta e Da organizzare: mostra tutto ciò che non è in una cartella. Spostando un elemento in una cartella sparisce da qui. Si attiva in **Impostazioni → Home**; chi aveva Raccolta visibile ritrova Da smistare al suo posto. Non ripete più i pulsanti Testo o link, Foto e file e Incolla: usa il **+**.
-- **Condividi con Archivio** è stato tolto nella v122, con la guida, il prompt per Siri, l’indirizzo `#raccolta` e la finestra di conferma. Su iPhone Safari non consente alle web app di comparire nel menu Condividi, e il comando rapido che lo sostituiva si è rivelato poco affidabile. Per portare qualcosa da un’altra app: usa Salva su File, oppure salva la foto in Foto, e poi tocca **+** in Archivio. Un testo copiato si incolla in una nota.
+- **Condividi con Archivio** è stato tolto nella v122, con la guida, il prompt per Siri, l’indirizzo `#raccolta` e la finestra di conferma. Su iPhone Safari non consente alle web app di comparire nel menu Condividi, e il comando rapido che lo sostituiva si è rivelato poco affidabile. Per portare qualcosa da un’altra app: usa Salva su File, oppure salva la foto in Foto, e poi tocca **+** in Archivio. Un testo copiato si incolla nella nota di un file.
 - **Documenti riconosciuti** applica regole locali al testo disponibile e assegna una categoria (bolletta, fattura, contratto e altre), usata anche nei filtri di ricerca. Per le immagini serve **Rilevamento del testo**.
 - I filtri di ricerca e le regole Smart combinano criteri di data e dimensione. Le regole già salvate continuano a funzionare anche con i controlli avanzati nascosti.
 - Le note possono contenere checklist, modelli, tabelle, formattazione e registrazioni fino a cinque minuti. Per registrare serve il permesso del microfono. La cronologia conserva fino a 20 versioni del testo. Le versioni salvate restano nei backup ordinari anche se disattivi la funzione.

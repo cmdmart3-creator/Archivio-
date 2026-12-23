@@ -76,7 +76,9 @@ function setSummary(){
   $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===(document.documentElement.dataset.bg||UI.bg.kind))[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
+  // Gli strumenti di scrittura servono solo a chi ha ancora note autonome.
+  const notes=hasNotes();$('#featuresList [data-features="Note"]').hidden=!notes;
+  const keys=featureGroups.filter(([title])=>notes||title!=='Note').flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
   $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }

@@ -30,8 +30,9 @@ def check_features(page):
     page.set_viewport_size({'width':320,'height':650})
     page.evaluate("document.querySelector('#pTools .sh-b').scrollTop=0")
 
-    for control in page.locator('[data-feature]').all():
-        control.check()
+    # Gli strumenti di scrittura si vedono solo se c'è ancora una nota autonoma: qui l'archivio è vuoto.
+    assert page.locator('#feature-notes').is_hidden()
+    page.locator('#feature-vault').check()
     # Controlli, Documenti e scadenze e Cassaforte in Archivio.
     assert page.locator('#pTools #openRecognition').count() == 0
     click(page, '#featureDone')
