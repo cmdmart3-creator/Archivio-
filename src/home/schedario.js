@@ -1,18 +1,22 @@
-// Schedario: a riposo la Home mostra una riga sola di numeri grandi. Scorrendo si stringe accanto ai nomi;
+// Schedario: a riposo la Home mostra una riga sola di numeri grandi. Appena si scorre si stringe accanto ai nomi;
 // tirandola giù, o con la maniglia, si apre la griglia con i dettagli, anche a metà di un elenco lungo.
+// Ogni passaggio è una sola animazione affidata al browser: non dipende dalla velocità del gesto e resta fluida
+// anche mentre la pagina scorre o carica anteprime. Solo sotto il dito che trascina si disegna a mano.
 const sched=(()=>{
-  const SHUT=38,NUM=.56,PAD=8,still=()=>uiStill(UI);
-  // Altezze visibili della pila: shut stretta, open a riposo, full con i dettagli. v è quella del momento.
+  const SHUT=38,NUM=.56,PAD=8,STEPS=20,still=()=>uiStill(UI);
+  // Altezze visibili della pila: shut stretta, open a riposo, full con i dettagli.
   let pile=null,drawer=null,lip=null,pane=null,cards=[],whole=null,open=0,shut=0,full=0,th=0;
-  let pull=0,v=0,push=0,last=0,frame=0,glideId=0,settleId=0,touching=false,homing=false,from=0,drag=null,moved=false;
-  const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),ask=()=>{frame=frame||requestAnimationFrame(follow)};
+  // v e f (quanto i dettagli spingono giù i contenuti) sono i valori d'arrivo; run è l'animazione in corso.
+  let pose='rest',v=0,f=0,run=null,homing=0,from=0,drag=null,moved=false;
+  const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),ease=s=>1-(1-s)**3;
+  const height=()=>pose==='full'?full:pose==='thin'?shut:open;
 
   // Rilegge la struttura dopo ogni disegno della Home, cambio di font o rotazione.
   function sync(){
-    const p=$('#list>.dash');
+    const p=$('#list>.dash');stop();
     if(p!==pile&&p)p.addEventListener('touchmove',hold,{passive:false});
     pile=p;drawer=p&&p.querySelector(':scope>.d-cat')&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
-    if(!drawer){pile=null;pull=push=0;drag=null;$('.top').classList.remove('onpile');cancelAnimationFrame(glideId);return}
+    if(!drawer){pile=null;pose='rest';f=0;drag=null;$('.top').classList.remove('onpile');return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;whole=pile.querySelector('.d-all');
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.d-cat')];els.forEach(e=>{e.style.height=''});
@@ -24,127 +28,121 @@ const sched=(()=>{
         fx:(k%2)*(half+18)-el.offsetLeft,fy:lead+Math.floor(k/2)*rowH,room:half-nw-30}
     });
     // Tutti i numeri hanno la stessa misura: la decide quello con meno posto.
-    const fit=(f,max)=>Math.min(max,...cards.map(f));
+    const fit=(g,max)=>Math.min(max,...cards.map(g));
     const big=fit(c=>(c.w-c.sx-3)/c.nw,1),small=Math.min(big,Math.max(.3,fit(c=>(c.w-c.left-1)/c.nw,NUM)));
     for(const c of cards){
       c.big=big;c.small=small;c.dx=c.left-c.sx;c.dy=SHUT/2-c.nh*small/2-c.sy;c.drop=(1-big)*c.nh;
-      c.sub.style.maxWidth=Math.max(0,c.room)+'px';c.tall=true
+      c.sub.style.maxWidth=Math.max(0,c.room)+'px'
     }
     drawer.style.setProperty('--shut',shut+'px');pile.style.setProperty('--open',open+'px');pile.style.setProperty('--full',full+'px');
-    draw()
+    if(pose!=='full')pose=slid()>10?'thin':'rest';
+    v=height();dress(v>open);put(v,f)
   }
-  // Spazio lasciato dallo scorrimento, senza contare quanto i dettagli aperti spingono giù i contenuti.
-  const gone=()=>drawer.getBoundingClientRect().top-push-pile.getBoundingClientRect().top;
-  const base=()=>clamp(gone(),shut,open)-shut;
-  const goal=()=>shut+Math.max(base(),pull);
-  // Insegue lo scorrimento invece di copiarlo. Tra riga grande e riga stretta ci sono solo 40 pixel: copiandoli, un gesto rapido
-  // li farebbe in due o tre scatti e uno lento a passi di un pixel. Così il cambio dura sempre qualche fotogramma.
-  // Sotto il dito che apre o chiude la griglia la risposta resta immediata.
-  function follow(now){
-    frame=0;if(!pile?.isConnected)return;
-    const to=goal(),dt=last?Math.min(now-last,50):16;last=now;
-    let next=v+(to-v)*(1-Math.exp(-dt/(drag&&moved?25:75)));
-    if(still()||Math.abs(to-next)<.1)next=to;
-    draw(next);
-    if(next!==to)ask();else last=0
-  }
-  // Solo trasformazioni e opacità: durante la corsa non si ricalcola la disposizione della pagina.
-  function draw(at){
-    if(!pile?.isConnected)return;
-    const top=pile.getBoundingClientRect().top,g=gone();
-    v=at??goal();
-    const t=clamp((v-shut)/(open-shut)),x=clamp((v-open)/(full-open)),u=clamp((1-t)*1.6),side=clamp((x-.55)/.45);   // prima si scende, poi ci si sposta di lato: File e Note si incrociano senza toccarsi
+  // Quanto i contenuti sono già saliti sotto la riga. Si leggono le posizioni della disposizione, che le animazioni non toccano.
+  const slid=()=>open-(drawer.offsetTop+(drawer.offsetParent||document.body).getBoundingClientRect().top-pile.getBoundingClientRect().top);
+
+  // Aspetto di ogni pezzo quando la pila è alta h: solo trasformazioni e opacità.
+  function look(h,k,tall){
+    const p=clamp((open-h)/(open-shut)),x=clamp((h-open)/(full-open)),out=[];
+    // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
+    const u=1-(1-p)**2,side=clamp((x-.55)/.45);   // aprendo prima si scende e poi ci si sposta: File e Note si incrociano senza toccarsi
+    const move=(a,b)=>'translate('+a.toFixed(2)+'px,'+b.toFixed(2)+'px)';
     for(const c of cards){
-      c.el.style.transform=x?'translate('+(c.fx*side).toFixed(2)+'px,'+(c.fy*x).toFixed(2)+'px)':'';
-      c.sub.style.opacity=clamp((x-.85)/.15);
-      // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
-      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':SHUT+'px'}
-      // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
-      const k=x?c.big+(1-c.big)*x:c.big+(c.small-c.big)*u;
-      c.st.style.transform='translate('+(c.dx*u).toFixed(1)+'px,'+(c.dy*(1-t)+c.drop*t*(1-x)).toFixed(1)+'px) scale('+k.toFixed(3)+')'
+      const z=x?c.big+(1-c.big)*x:c.big+(c.small-c.big)*u;
+      out.push([c.el,{transform:move(c.fx*side,c.fy*x)}],
+        [c.st,{transform:move(c.dx*u,c.dy*p+c.drop*(1-p)*(1-x))+' scale('+z.toFixed(4)+')'}],
+        // finché non sono al loro posto i dettagli non devono allargare la pagina
+        [c.sub,{opacity:clamp((x-.85)/.15),transform:x>.85?'none':'scale(0)'}])
     }
-    // Prima, accanto ai numeri in riga, i dettagli uscirebbero dallo schermo.
-    pile.classList.toggle('full',x>.85);
-    pile.classList.toggle('out',x>0);   // una volta sola: con la griglia aperta serve un velo più alto
-    if(whole)whole.style.opacity=clamp((x-.45)/.55);
-    // In cima i dettagli spingono giù i contenuti; a metà elenco si aprono sopra, senza spostarlo.
-    push=Math.max(0,v-open)*clamp(1-(open-g)/40);
-    drawer.style.transform=push?'translateY('+push.toFixed(2)+'px)':'';
-    lip.style.transform='translateY('+v.toFixed(2)+'px)';
-    // Il velo sfocato si sposta e basta: cambiarne l'altezza a ogni fotogramma obbligherebbe a ricalcolare disposizione e sfocatura.
-    pane.style.transform='translateY('+(v-(x?full:open)).toFixed(2)+'px)';
-    // Il velo cresce con la chiusura, senza scatti: serve intero solo quando i contenuti arrivano sotto i numeri.
-    // La sfumatura della testata gli lascia il posto nella stessa misura.
-    const on=top<=th+.5&&g<open-.5,k=clamp((open-g)/(open-shut)),veil=on?k*k*(3-2*k):0,bar=$('.top');
-    pane.style.setProperty('--veiled',veil.toFixed(3));bar.style.setProperty('--veiled',veil.toFixed(3));
-    pile.classList.toggle('stuck',on);bar.classList.toggle('onpile',on);pile.classList.toggle('shut',g<=shut+1);
-    const grip=lip.firstElementChild,up=String(x>.5);
-    if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',x>.5?'Chiudi i dettagli':'Mostra i dettagli')}
+    if(whole)out.push([whole,{opacity:clamp((x-.45)/.55)}]);
+    out.push([drawer,{transform:move(0,Math.max(0,h-open)*k)}],[lip,{transform:move(0,h)}],[pane,{transform:move(0,h-(tall?full:open))}]);
+    return out
   }
-  const smooth=y=>window.scrollTo({top:y,behavior:still()?'auto':'smooth'});
-  // Posizione di pagina con la riga a riposo. Ha senso quando la pila è ferma sotto la testata.
-  const openAt=()=>window.scrollY-(open-gone());
-  function glide(to){
-    cancelAnimationFrame(glideId);
-    const end=()=>{if(pull<=base()+.5)pull=0;ask()};
-    if(still()){pull=to;end();return}
-    const a=Math.max(pull,v-shut),t0=performance.now(),step=now=>{if(!pile?.isConnected)return;const x=clamp((now-t0)/300);pull=a+(to-a)*(1-(1-x)**3);draw();if(x<1)glideId=requestAnimationFrame(step);else end()};
-    glideId=requestAnimationFrame(step)
+  // A riposo niente trasformazione sui contenuti: i loro elementi fissi e le ombre restano normali.
+  const rest=(e,o)=>e===drawer&&o.transform==='translate(0.00px,0.00px)'?{transform:''}:o;
+  function put(h,k){for(const [e,o] of look(h,k,pile.classList.contains('out')))Object.assign(e.style,rest(e,o))}
+  // Classi e altezze cambiano una volta sola, prima di muoversi o ad animazione finita.
+  function dress(tall){
+    pile.classList.toggle('out',tall);pile.classList.toggle('full',tall);
+    pile.classList.toggle('shut',pose==='thin');
+    for(const c of cards)c.el.style.height=pose==='thin'?SHUT+'px':'';
+    veil();
+    const grip=lip.firstElementChild,up=pose==='full';
+    grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',up?'Chiudi i dettagli':'Mostra i dettagli')
   }
-  const closePile=()=>glide(base());
-  // Una pila a metà corsa finisce da sola di aprirsi o chiudersi.
-  function settle(){
-    clearTimeout(settleId);
-    settleId=setTimeout(()=>{
-      if(!pile?.isConnected||touching||drag)return;
-      // Il ritorno all'inizio può rallentare a metà: finché non è arrivato non conta come uno scorrimento di chi usa l'app.
-      if(homing){from=window.scrollY;if(gone()<open-1&&homing++<8){settle();return}homing=false;return}
-      const g=gone();if(pull||g<=shut+1||g>=open-1||document.body.matches('.ovopen,.shopen'))return;
-      smooth(openAt()+(g-shut>(open-shut)/2?0:open-shut))
-    },140)
+  // Il velo sfocato serve solo quando i contenuti passano sotto i numeri; sfuma da solo (schedario.css) e la testata gli lascia il posto.
+  function veil(){
+    const on=pose==='thin'||(pose==='full'||drag)&&slid()>4&&pile.getBoundingClientRect().top<=th+.5;
+    pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)
   }
+  // Punto raggiunto dall'animazione in corso: da lì riparte la successiva, senza salti.
+  function here(){
+    if(!run)return [v,f];
+    const e=ease(clamp((performance.now()-run.t0)/run.ms));
+    return [run.v+(v-run.v)*e,run.f+(f-run.f)*e]
+  }
+  function stop(){if(!run)return;clearTimeout(run.id);for(const a of run.list)a.cancel();run=null}
+  function go(to,push=f){
+    if(!pile?.isConnected)return;
+    const [v0,f0]=here();stop();pose=to;v=height();f=push;
+    const tall=Math.max(v0,v)>open+.5;dress(tall);put(v,f);
+    const done=()=>{if(pile?.isConnected){dress(v>open);put(v,f)}stop()};
+    if(still()||Math.abs(v-v0)<.5&&!f0===!f){done();return}
+    const ms=Math.abs(v-v0)>open-shut+1?360:280,tracks=[];
+    for(let i=0;i<=STEPS;i++){
+      const e=ease(i/STEPS);
+      look(v0+(v-v0)*e,f0+(f-f0)*e,tall).forEach(([el,o],n)=>{(tracks[n]=tracks[n]||{el,frames:[]}).frames.push(o)})
+    }
+    const list=tracks.filter(({frames})=>frames.some(o=>o.transform!==frames[0].transform||o.opacity!==frames[0].opacity)).map(({el,frames})=>el.animate(frames,{duration:ms,fill:'both'}));   // 'both': nessun fotogramma scoperto prima dell'avvio o prima di done
+    run={v:v0,f:f0,t0:performance.now(),ms,list,id:setTimeout(done,ms)}
+  }
+  const closePile=()=>go(slid()>10?'thin':'rest');
   function openPile(){
     // Vicino all'inizio la pagina torna anche su; più in basso la griglia si apre sopra l'elenco, che resta dov'è.
-    from=window.scrollY;
-    if(gone()<open-1&&shut-gone()<60){homing=1;smooth(openAt());settle()}
-    glide(full-shut)
+    const near=slid()<60;from=window.scrollY;
+    if(near&&slid()>1){homing=performance.now();window.scrollTo({top:window.scrollY-slid(),behavior:still()?'auto':'smooth'})}
+    go('full',near?1:0)
+  }
+  function scrolled(){
+    if(!pile?.isConnected||drag&&moved)return;
+    const d=slid();
+    if(homing){from=window.scrollY;if(d<1||performance.now()-homing>1200)homing=0;veil();return}
+    if(pose==='full'){if(Math.abs(window.scrollY-from)>8)closePile();else veil()}
+    // Due soglie diverse: fermandosi sul confine la riga non va avanti e indietro.
+    else if(pose==='rest'?d>10:d<4)go(d>10?'thin':'rest')
   }
   // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
-  const bg=$('.bg');let rest=0;
+  const bg=$('.bg');let calm=0;
   window.addEventListener('scroll',()=>{
-    bg?.classList.add('hold');clearTimeout(rest);rest=setTimeout(()=>bg?.classList.remove('hold'),250);
-    if(!pile)return;
-    if(pull&&!drag&&!homing&&Math.abs(window.scrollY-from)>8){from=window.scrollY;closePile()}
-    ask();settle()
+    bg?.classList.add('hold');clearTimeout(calm);calm=setTimeout(()=>bg?.classList.remove('hold'),250);
+    if(pile)scrolled()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});
-  window.addEventListener('touchstart',()=>{touching=true;homing=false},{passive:true});
-  for(const e of ['touchend','touchcancel'])window.addEventListener(e,()=>{touching=false;if(pile)settle()},{passive:true});
+  window.addEventListener('touchstart',()=>{homing=0},{passive:true});
   const list=$('#list');
-  // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.
-  const atRest=()=>gone()>=open-1;
   // Il dito che apre o chiude i dettagli non deve anche scorrere la pagina.
   function hold(e){if(drag&&(moved||drag.free)&&e.cancelable)e.preventDefault()}
   list.addEventListener('pointerdown',e=>{
     moved=false;if(!pile||!e.isPrimary||e.button||!pile.contains(e.target))return;
-    const calm=atRest()&&!pull;if(calm&&window.scrollY>0&&!e.target.closest('.lip'))return;
-    if(!calm&&!pull&&!pile.classList.contains('shut'))return;
-    cancelAnimationFrame(glideId);homing=false;
-    drag={id:e.pointerId,y:e.clientY,pull:Math.max(pull,base()),calm,free:!calm,top:window.scrollY}
+    // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.
+    const quiet=pose==='rest';if(quiet&&window.scrollY>0&&!e.target.closest('.lip'))return;
+    homing=0;drag={id:e.pointerId,y:e.clientY,quiet,free:!quiet,top:window.scrollY,pose}
   });
   window.addEventListener('pointermove',e=>{
     if(!drag||e.pointerId!==drag.id)return;
     const d=e.clientY-drag.y;
-    if(drag.calm&&!moved&&d<-2){drag=null;return}
-    if(Math.abs(d)>(drag.calm?3:6))moved=true;if(!moved)return;
-    pull=clamp(drag.pull+d,0,full-shut);
-    if(!drag.calm&&drag.pull+d<0)window.scrollTo(0,drag.top-(drag.pull+d));   // verso l'alto continua a scorrere la pagina
-    ask()
+    if(!moved){
+      if(drag.quiet&&d<-2){drag=null;return}
+      if(Math.abs(d)<=(drag.quiet?3:6))return;
+      moved=true;[drag.v,drag.f]=here();stop();if(drag.quiet)drag.f=1;pile.classList.add('out','full');veil()
+    }
+    v=clamp(drag.v+d,Math.min(drag.v,pose==='full'?slid()>10?shut:open:drag.v),full);f=drag.f;put(v,f);
+    if(drag.pose==='thin'&&d<0)window.scrollTo(0,drag.top-d)   // verso l'alto continua a scorrere la pagina
   });
   for(const n of ['pointerup','pointercancel'])window.addEventListener(n,e=>{
     if(!drag||e.pointerId!==drag.id)return;
-    const was=drag.pull,all=full-shut;drag=null;if(!pile)return;from=window.scrollY;if(!moved)return;
-    if(was<all*.6?pull-was>(all-was)*.2:pull>all*.8)openPile();else closePile()
+    const was=drag;drag=null;if(!pile||!moved)return;from=window.scrollY;
+    if(was.pose==='full'?v>full-(full-open)*.2:v-was.v>(full-was.v)*.2)openPile();else closePile()
   });
   // Dopo un trascinamento il dito che si alza non deve aprire una sezione.
   list.addEventListener('click',e=>{
@@ -152,7 +150,7 @@ const sched=(()=>{
     if(moved){moved=false;e.preventDefault();e.stopPropagation();return}
     if(!e.target.closest('.lip'))return;
     e.stopPropagation();
-    if(v>(open+full)/2)closePile();else openPile()
+    pose==='full'?closePile():openPile()
   },true);
   // Le cifre cambiano larghezza quando il loro font è pronto.
   document.fonts?.ready.then(()=>{if(pile)sync()});

@@ -34,12 +34,15 @@ html:root #list>.dash:has(>.d-cat):has(+.drawer)>*{pointer-events:auto}
 /* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash:has(>.d-cat):has(+.drawer)>.d-cat>.dstat{will-change:transform}
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,86px) + 50px);contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
-html:root #list>.dash.stuck.out>.pane{height:calc(var(--th,64px) + var(--full,268px) + 50px)}
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>.pane{display:block;visibility:hidden;transition:visibility 0s .24s;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,86px) + 50px);contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html:root #list>.dash.stuck:has(>.d-cat):has(+.drawer)>.pane{visibility:visible;transition-delay:0s}
+html:root #list>.dash.out:has(>.d-cat):has(+.drawer)>.pane{height:calc(var(--th,64px) + var(--full,268px) + 50px)}
 /* la tinta sta su un livello suo, senza sfocatura: la trasparenza graduale non dipende da come Safari tratta i livelli sfocati */
-html:root #list>.dash.stuck>.pane::before{content:"";position:absolute;inset:0;background:var(--veil);opacity:var(--veiled,1)}
+html:root #list>.dash>.pane::before{content:"";position:absolute;inset:0;background:var(--veil);opacity:0;transition:opacity .24s}
+html:root #list>.dash.stuck>.pane::before{opacity:1}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body.t2 .top.onpile::before{opacity:calc(1 - var(--veiled,1))}
+html:root body.t2 .top::before{transition:opacity .24s}
+html:root body.t2 .top.onpile::before{opacity:0}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
