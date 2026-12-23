@@ -58,7 +58,11 @@ const sched=(()=>{
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
-    {const on=top<=th+.5&&gone<open-.5;pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)}pile.classList.toggle('shut',gone<=shut+1);
+    // Il velo cresce con la chiusura, senza scatti: serve intero solo quando i contenuti arrivano sotto i numeri.
+    // La sfumatura della testata gli lascia il posto nella stessa misura.
+    const on=top<=th+.5&&gone<open-.5,k=clamp((open-gone)/span),veil=on?k*k*(3-2*k):0,bar=$('.top');
+    pane.style.opacity=veil.toFixed(3);bar.style.setProperty('--veiled',veil.toFixed(3));
+    pile.classList.toggle('stuck',on);bar.classList.toggle('onpile',on);pile.classList.toggle('shut',gone<=shut+1);
     const grip=lip.firstElementChild,up=String(t>.5);
     if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }

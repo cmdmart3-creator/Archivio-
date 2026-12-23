@@ -108,6 +108,8 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 ## Schedario dalla v149
 
+Dalla v175 il velo dietro ai numeri compare in modo graduale mentre i riquadri si chiudono: lo sfondo non cambia più di colpo all’inizio dello scorrimento.
+
 Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza ricalcolare la pagina: anche un gesto lento resta fluido.
 
 Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 nomi e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano dalla v155 il nome in piccolo al posto dell’icona, con la descrizione vicino al numero. Un tocco apre sempre la sezione.
