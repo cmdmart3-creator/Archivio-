@@ -249,10 +249,17 @@ def check_words(page):
     assert ask('caldaia') == ['n'] and page.inner_text('#sres mark') == 'caldaia'
     assert ask('banche') == ['b'] and ask('casa') == [] and ask('caso 12') == ['c']
     # Refusi: solo quando non c'è altro, e dichiarati.
+    def fixed(text):
+        ask(text)
+        page.wait_for_function("document.querySelector('#sres .slabel').textContent.startsWith('Forse')")
+        return ids()
+
     for wrong in ['boletta', 'bolletat', 'bollettta']:
-        assert ask(wrong) == ['t', 'x'] and label() == 'Forse cercavi «bolletta» · 2 risultati', (wrong, label())
-    assert ask('vacnze') == ['v'] and ask('luce boletta') == ['t']
-    assert ask('zzzzzz') == [] and label() == 'Nessun risultato' and page.locator('#sres .shelp').is_visible()
+        assert fixed(wrong) == ['t', 'x'] and label() == 'Forse cercavi «bolletta» · 2 risultati', (wrong, label())
+    assert fixed('vacnze') == ['v'] and fixed('luce boletta') == ['t']
+    ask('zzzzzz')
+    page.wait_for_timeout(500)
+    assert ids() == [] and label() == 'Nessun risultato' and page.locator('#sres .shelp').is_visible()
     # I filtri che nascondono i risultati si tolgono da lì.
     ask('caldaia')
     click(page, '#quickFilters [data-kind="pdf"]')

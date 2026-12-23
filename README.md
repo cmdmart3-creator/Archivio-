@@ -26,7 +26,7 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Ricerca dalla v176
+## Ricerca dalla v177
 
 - Le **cartelle** si trovano anche dal nome; prima contava solo la loro nota.
 - Singolare e plurale si equivalgono: «bollette» trova «bolletta». Se non c’è nessun risultato l’app prova a correggere un **refuso** e lo dice: «Forse cercavi «bolletta»».

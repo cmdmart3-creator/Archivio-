@@ -47,7 +47,8 @@ function titleRank(i,terms){
 const wordsIn=s=>new Set(norm(s).match(/[a-z]{4,}/g)||[]);
 function itemWords(i){
   let w=WORDC.get(i);
-  if(!w){w=wordsIn([itemTitle(i),String(i.body||'').slice(0,2000),memoOf(i),String(i.text||'').slice(0,1500)].join(' '));WORDC.set(i,w)}
+  // Il testo della ricerca è già normalizzato: rifarlo per ogni elemento bloccherebbe la scrittura.
+  if(!w){w=new Set((searchText(i).slice(0,2500)+' '+norm(memoOf(i))).match(/[a-z]{4,}/g)||[]);WORDC.set(i,w)}
   return w
 }
 // Lettere aggiunte, tolte, cambiate o scambiate con la vicina; oltre max non serve sapere quante.
@@ -65,14 +66,15 @@ function typoDistance(a,b,max){
   }
   return prev[b.length]
 }
+// Con quattro lettere quasi ogni parola somiglia a un'altra: casa diventerebbe caso.
+const canFix=term=>/^[a-z]{5,}$/.test(term.t);
 // Le stesse parole con i refusi corretti, oppure null se nulla somiglia.
 function fixTypos(terms,list,folders){
   const sets=[...list.map(itemWords),...folders.map(f=>wordsIn(f.name+' '+folderMemo(f)))];
   let changed=false;
   const out=terms.map(term=>{
     const t=term.t;
-    // Con quattro lettere quasi ogni parola somiglia a un'altra: casa diventerebbe caso.
-    if(!/^[a-z]{5,}$/.test(t))return term;
+    if(!canFix(term))return term;
     if(list.some(i=>findTerm(searchText(i),term))||folders.some(f=>findTerm(norm(f.name+' '+folderMemo(f)),term)))return term;
     let best=null,min=t.length>7?2:1;const seen=new Map();
     for(const words of sets)for(const w of words)if(w[0]===t[0]&&Math.abs(w.length-t.length)<=min)seen.set(w,(seen.get(w)||0)+1);
@@ -89,6 +91,12 @@ function fixTypos(terms,list,folders){
 // Pezzo di testo intorno alla prima parola trovata, anche in documenti lunghi: si legge a tratti e ci si ferma lì.
 function textAround(text,terms){
   const s=String(text||''),STEP=4000;
+  // Quasi sempre bastano le minuscole, molto più rapide da ottenere; gli accenti si guardano dopo.
+  const low=s.toLowerCase();
+  if(low.length===s.length){
+    const hit=terms.map(t=>findTerm(low,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+    if(hit)return s.slice(Math.max(0,hit[0]-60),hit[0]+240)
+  }
   for(let p=0;p<s.length;p+=STEP){
     const part=s.slice(p,p+STEP+80),h=norm(part);
     const hit=terms.map(t=>findTerm(h,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];

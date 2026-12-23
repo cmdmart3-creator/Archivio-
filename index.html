@@ -2166,7 +2166,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=176;
+const VERSION=177;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -7125,7 +7125,8 @@ function titleRank(i,terms){
 const wordsIn=s=>new Set(norm(s).match(/[a-z]{4,}/g)||[]);
 function itemWords(i){
   let w=WORDC.get(i);
-  if(!w){w=wordsIn([itemTitle(i),String(i.body||'').slice(0,2000),memoOf(i),String(i.text||'').slice(0,1500)].join(' '));WORDC.set(i,w)}
+  // Il testo della ricerca è già normalizzato: rifarlo per ogni elemento bloccherebbe la scrittura.
+  if(!w){w=new Set((searchText(i).slice(0,2500)+' '+norm(memoOf(i))).match(/[a-z]{4,}/g)||[]);WORDC.set(i,w)}
   return w
 }
 // Lettere aggiunte, tolte, cambiate o scambiate con la vicina; oltre max non serve sapere quante.
@@ -7143,14 +7144,15 @@ function typoDistance(a,b,max){
   }
   return prev[b.length]
 }
+// Con quattro lettere quasi ogni parola somiglia a un'altra: casa diventerebbe caso.
+const canFix=term=>/^[a-z]{5,}$/.test(term.t);
 // Le stesse parole con i refusi corretti, oppure null se nulla somiglia.
 function fixTypos(terms,list,folders){
   const sets=[...list.map(itemWords),...folders.map(f=>wordsIn(f.name+' '+folderMemo(f)))];
   let changed=false;
   const out=terms.map(term=>{
     const t=term.t;
-    // Con quattro lettere quasi ogni parola somiglia a un'altra: casa diventerebbe caso.
-    if(!/^[a-z]{5,}$/.test(t))return term;
+    if(!canFix(term))return term;
     if(list.some(i=>findTerm(searchText(i),term))||folders.some(f=>findTerm(norm(f.name+' '+folderMemo(f)),term)))return term;
     let best=null,min=t.length>7?2:1;const seen=new Map();
     for(const words of sets)for(const w of words)if(w[0]===t[0]&&Math.abs(w.length-t.length)<=min)seen.set(w,(seen.get(w)||0)+1);
@@ -7167,6 +7169,12 @@ function fixTypos(terms,list,folders){
 // Pezzo di testo intorno alla prima parola trovata, anche in documenti lunghi: si legge a tratti e ci si ferma lì.
 function textAround(text,terms){
   const s=String(text||''),STEP=4000;
+  // Quasi sempre bastano le minuscole, molto più rapide da ottenere; gli accenti si guardano dopo.
+  const low=s.toLowerCase();
+  if(low.length===s.length){
+    const hit=terms.map(t=>findTerm(low,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+    if(hit)return s.slice(Math.max(0,hit[0]-60),hit[0]+240)
+  }
   for(let p=0;p<s.length;p+=STEP){
     const part=s.slice(p,p+STEP+80),h=norm(part);
     const hit=terms.map(t=>findTerm(h,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
@@ -7423,7 +7431,10 @@ function searchFor(terms,pool,folders){
   // Una cartella si trova dal nome e dalle parole della sua nota.
   return {res,folders:terms.length?folders.filter(f=>{const h=norm(f.name+' '+folderMemo(f));return terms.every(t=>findTerm(h,t))}):[]}
 }
-function runSearch(){
+// I refusi si cercano solo quando si smette di scrivere, così ogni lettera resta immediata.
+let typoTimer=0;
+function runSearch(typos=false){
+  clearTimeout(typoTimer);
   let tk=searchTerms($('#sq').value);const filtered=!!Object.keys(filters).length;
   const every=searchItems(),all=filtered?every.filter(matchesFilters):every;let res,folders=[],label,help='';
   if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
@@ -7436,9 +7447,12 @@ function runSearch(){
       const free=filtered?searchFor(tk,every,pool):null,n=free?free.res.length+free.folders.length:0;
       if(n)help='<button class="allbtn" id="searchFree"><span>Cerca senza filtri</span><span>'+n+'</span></button>';
       else{
-        const next=fixTypos(tk,all,shown),found=next&&searchFor(next,all,shown);
+        const next=typos===true?fixTypos(tk,all,shown):null,found=next&&searchFor(next,all,shown);
         if(found&&(found.res.length||found.folders.length)){tk=next;({res,folders}=found);fixed=next.map(t=>t.t).join(' ')}
-        else help='<p class="shelp">'+(tk.length>1?'Prova con meno parole.':'Controlla come è scritta o prova con una parola più breve.')+'</p>'
+        else{
+          if(typos!==true&&tk.some(canFix))typoTimer=setTimeout(()=>{if(!$('#search').hidden)runSearch(true)},250);
+          help='<p class="shelp">'+(tk.length>1?'Prova con meno parole.':'Controlla come è scritta o prova con una parola più breve.')+'</p>'
+        }
       }
     }
     const n=res.length+folders.length;
@@ -7446,7 +7460,7 @@ function runSearch(){
   }
   searchCount=res.length+folders.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+help+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
-  if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
+  if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch(typos);$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
   if($('#searchFree'))$('#searchFree').onclick=()=>{setFilters({});$('#toggleFilters').focus({preventScroll:true})}
 }
 
