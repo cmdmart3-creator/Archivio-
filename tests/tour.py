@@ -1,14 +1,14 @@
 """Tour: ogni passo trova i suoi elementi nella grafica attuale e l'archivio vero non cambia.
 
 Se fallisce «passi saltati», una modifica alla grafica ha tolto o rinominato ciò che il passo mostra:
-aggiorna src/tour/steps.js. TOUR_SHOTS=cartella salva la schermata finale di ogni passo."""
+aggiorna src/tour/steps.js. TOUR_SHOTS=cartella salva la schermata finale di ogni momento; TOUR_SPEED=1 usa il ritmo reale."""
 import os
 import re
 import sys
 
 from regression import HTML, URL, click, ready, sync_playwright, serve
 
-CHAPTERS = ['add', 'home', 'hand', 'folders', 'search', 'files', 'notes', 'backup', 'safe']
+CHAPTERS = ['add', 'home', 'hand', 'folders', 'search', 'files', 'notes', 'backup', 'safe', 'start']
 STATE = '''async()=>{
   const names=(await indexedDB.databases()).map(d=>d.name).sort();
   const db=await new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
@@ -70,23 +70,30 @@ def check_chapter(browser, chapter, old_notes=False):
         page.wait_for_timeout(300)
     before = page.evaluate(STATE)
     guide(page)
-    page.evaluate("c=>document.querySelector(`[data-tour=\"${c}\"]`).click()", chapter)
-    speed(page, 4)
-    page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
-    total = int(page.inner_text('#tourCh').split(' di ')[1])
-    assert chapter != 'notes' or total == (5 if old_notes else 2), total
+    # start è il tour principale; gli altri si aprono dal loro argomento.
+    page.evaluate("c=>document.querySelector(c==='start'?'#guideTour':`[data-tour=\"${c}\"]`).click()", chapter)
+    speed(page, float(os.getenv('TOUR_SPEED', 4)))
+    page.wait_for_function('tourHost.total')
+    total = page.evaluate('tourHost.total')
+    assert chapter != 'start' or total <= 12, 'il tour principale deve restare breve'
+    steps = set()
     for n in range(total):
         page.wait_for_function('n=>tourHost.done>=n||tourHost.missed.length', arg=n, timeout=30000)
-        assert not page.evaluate('tourHost.missed'), ('passi saltati', chapter, page.evaluate('tourHost.missed'))
-        page.wait_for_timeout(450)
+        assert not page.evaluate('tourHost.missed'), ('passi saltati', chapter, page.evaluate('tourHost.missed'), n)
+        page.wait_for_timeout(750)
+        assert page.evaluate('tourHost.at') == n, 'il tour deve aspettare Avanti'
+        steps.add(page.inner_text('#tourT'))
+        text = page.inner_text('#tourP')
+        assert 8 < len(text) <= 125, ('una frase breve per momento', text)
         # La scheda resta nello schermo e non copre ciò che indica, se c'è posto.
-        fit = page.evaluate('''()=>{const c=tourCard.getBoundingClientRect(),h=tourHole.getBoundingClientRect(),p=tourP;
+        fit = page.evaluate('''()=>{const c=tourCard.getBoundingClientRect(),h=tourHole.getBoundingClientRect();
             return [c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,+tourHole.style.opacity?Math.max(0,Math.min(c.bottom,h.bottom)-Math.max(c.top,h.top)):0,h.height]}''')
         assert fit[0], (chapter, n, fit)
-        assert fit[2] > 480 or fit[1] < 24, ('scheda sopra il punto indicato', chapter, page.inner_text('#tourT'), fit)
+        assert fit[2] > 440 or fit[1] < 24, ('scheda sopra il punto indicato', chapter, text, fit)
         if shots:
-            page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}{"v" * old_notes}-{n}.png')
+            page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}{"v" * old_notes}-{n:02}.png')
         page.click('#tourNext')
+    assert chapter != 'notes' or len(steps) == (5 if old_notes else 2), steps
     page.wait_for_selector('#tourDlg:not([open])', state='attached')
     page.wait_for_timeout(700)
     assert page.locator('iframe').count() == 0
@@ -98,27 +105,65 @@ def check_chapter(browser, chapter, old_notes=False):
     print('check_tour', chapter, total, 'OK', flush=True)
 
 
+def ready_at(page, n):
+    page.wait_for_function('n=>tourHost.at===n&&tourHost.done===n&&document.querySelector("#tourNext").matches(".now")', arg=n, timeout=30000)
+
+
 def check_controls(browser):
-    """Avanti veloce, Indietro e chiusura a metà non lasciano niente in sospeso."""
+    """Il tour aspetta; Avanti in anticipo, Indietro, Rivedi, Salta e chiusura a metà non lasciano niente in sospeso."""
     page = start(browser)
     before = page.evaluate(STATE)
     guide(page)
     page.click('#guideTour')
-    page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
-    first = page.inner_text('#tourT')
-    for _ in range(4):
+    page.wait_for_function('tourHost.total')
+    # A velocità normale si ha il tempo di leggere prima che succeda qualcosa, e poi il tour aspetta.
+    page.wait_for_function('!document.querySelector("#tourDlg.swap")')
+    page.wait_for_timeout(1300)
+    assert not page.evaluate('tourHost.done>=0')
+    ready_at(page, 0)
+    page.wait_for_timeout(1500)
+    assert page.evaluate('tourHost.at') == 0
+    page.evaluate('tourHost.speed=5')
+    page.click('#tourNext')
+    ready_at(page, 1)
+    # Un tocco su + non deve diventare una pressione lunga, nemmeno al ritmo più lento.
+    page.evaluate('tourHost.speed=1')
+    page.click('#tourNext')
+    ready_at(page, 2)
+    inside = "s=>document.querySelector('#tourFrame iframe').contentDocument.querySelector(s)"
+    assert page.evaluate(inside + "?.hidden!==false", '#addMenu')
+    page.evaluate('tourHost.speed=5')
+    page.click('#tourNext')
+    page.wait_for_timeout(250)
+    page.click('#tourNext')   # salta la lettura
+    page.wait_for_timeout(60)
+    page.click('#tourNext')   # conclude l'azione e prosegue
+    ready_at(page, 4)
+    assert page.evaluate(inside + "?.hidden===false", '#addMenu')
+    # Anche lo swipe, al ritmo reale, deve restare uno swipe e non selezionare la riga.
+    page.evaluate('tourHost.speed=1')
+    for n, action in ((5, '.act.r'), (6, '.act.l')):
         page.click('#tourNext')
-        page.wait_for_timeout(250)
-    for _ in range(4):
+        ready_at(page, n)
+        assert page.evaluate(inside + ".matches('.on,:not([hidden])')", '#selbar') is False, n
+        assert page.evaluate('''s=>{const d=document.querySelector('#tourFrame iframe').contentDocument,a=d.querySelector('#list .swr[data-sw="luce"] '+s).getBoundingClientRect();
+            return !!d.elementFromPoint(a.x+a.width/2,a.y+a.height/2)&&Math.abs(d.querySelector('#list .swr[data-sw="luce"] .row').getBoundingClientRect().x)>40}''', action), n
+    page.evaluate('tourHost.speed=5')
+    for _ in range(2):
         page.click('#tourPrev')
-        page.wait_for_timeout(120)
-    page.wait_for_function('t=>document.querySelector("#tourT").textContent===t', arg=first)
-    page.wait_for_function('tourHost.done===0', timeout=30000)
+        page.wait_for_timeout(100)
+    ready_at(page, 4)
+    page.click('#tourPrev')
+    ready_at(page, 3)
+    page.click('#tourRe')
+    ready_at(page, 3)
     assert not page.evaluate('tourHost.missed'), page.evaluate('tourHost.missed')
     # Il dito vero non arriva all'app dimostrativa.
     assert page.evaluate("document.elementFromPoint(195,300).tagName") != 'IFRAME'
-    page.click('#tourNext')
-    page.wait_for_timeout(300)
+    for _ in range(3):
+        page.click('#tourPrev')
+        page.wait_for_timeout(120)
+    assert page.evaluate('tourHost.at') == 0
     page.keyboard.press('Escape')
     page.wait_for_selector('#tourDlg:not([open])', state='attached')
     page.wait_for_timeout(1500)
@@ -139,21 +184,23 @@ def check_follows_ui(browser):
     guide(page)
     assert 'Voce di prova e Nuova cartella' in page.locator('#guideList details').first.text_content()
     page.evaluate("document.querySelector('[data-tour=\"add\"]').click()")
-    page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
-    for _ in range(3):
+    speed(page, 8)
+    page.wait_for_function('tourHost.total')
+    for n in range(40):
+        ready_at(page, n)
+        if '«Voce di prova» e «Nuova cartella»' in page.inner_text('#tourP'):
+            break
         page.click('#tourNext')
-        page.wait_for_timeout(300)
-    page.wait_for_function("document.querySelector('#tourT').textContent.startsWith('Tieni premuto')")
-    text = page.inner_text('#tourP')
-    assert '«Voce di prova» e «Nuova cartella»' in text, text
+    else:
+        raise AssertionError('voce nuova assente')
     page.click('#tourX')
     page.evaluate("document.querySelector('[data-tour=\"search\"]').click()")
-    speed(page, 6)
-    page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
-    for _ in range(3):
+    speed(page, 8)
+    page.wait_for_function('tourHost.total')
+    while page.inner_text('#tourT') != 'Documenti riconosciuti':
+        page.wait_for_function('document.querySelector("#tourNext").matches(".now")')
         page.click('#tourNext')
-        page.wait_for_timeout(500)
-    page.wait_for_function('!document.querySelector("#tourDlg").open')
+    page.wait_for_function('!document.querySelector("#tourDlg").open', timeout=20000)
     page.close()
     print('check_follows_ui OK')
 

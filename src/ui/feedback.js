@@ -16,7 +16,8 @@ function toast(msg,undo,ms,label,whole,keep){
   // Con una funzione l'avviso ha due azioni: il pulsante e il testo, che porta altrove.
   const two=typeof t._whole==='function',tm=$('#tm');tm.classList.toggle('go',two);two?(tm.setAttribute('role','button'),tm.tabIndex=0):(tm.removeAttribute('role'),tm.removeAttribute('tabindex'));
   tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.inert=false;t.classList.add('on');tShown=Date.now();clearTimeout(tT);
-  if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
+  // Nel tour un avviso con un'azione aspetta chi legge.
+  if(!tSticky){t._d=window.TOUR&&undo?6e5:ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
 document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||tKeep||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
 window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&!tKeep&&Date.now()-tShown>450)hideToast()},{passive:true});
