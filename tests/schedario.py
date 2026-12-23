@@ -62,8 +62,8 @@ def check(page):
     for y in (0, 4, 44, 88, 132, 176, 900):
         page.evaluate('y=>scrollTo(0,y)', y)
         page.wait_for_timeout(500)
-        veil.append(page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),h=getComputedStyle(document.querySelector('.top'),'::before');
-          return [getComputedStyle(p).display==='none'?0:+getComputedStyle(p).opacity,+h.opacity]}'''))
+        veil.append(page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p,'::before'),h=getComputedStyle(document.querySelector('.top'),'::before');
+          return [getComputedStyle(p).display==='none'?0:+v.opacity,+h.opacity]}'''))
     page.evaluate("dispatchEvent(new Event('touchend'))")
     page.wait_for_timeout(300)
     assert veil[0] == [0, 1] and veil[1][0] < .02 and veil[-1] == [1, 0], veil
