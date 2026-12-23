@@ -26,6 +26,11 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Annulla dopo ogni eliminazione dalla v172
+
+- **Elimina per sempre**, su uno o più elementi del cestino, mostra per 5 secondi **Annulla** come **Svuota**. La cancellazione vera avviene allo scadere, quando ne parte un’altra, oppure subito se metti l’app in secondo piano.
+- Dopo aver spostato elementi nel cestino o eliminato cartelle, **Annulla** resta per 4 secondi anche se tocchi altrove o scorri. Per toglierlo prima, spingi giù l’avviso.
+
 ## Correzioni ai formati dalla v171
 
 - **Archivi**: un RAR o un TAR danneggiato, incompleto o diviso in più parti ora lo dice, prima e dopo l’estrazione, e i file rovinati non si salvano. Prima potevano sembrare estratti per intero. Si estraggono anche i collegamenti fisici dei TAR e i GZ in più parti.
@@ -69,7 +74,7 @@ Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel 
 
 ## Cestino e testata dalla v165
 
-- **Svuota** nel cestino mostra per 5 secondi **Annulla**, che rimette tutto com’era. L’avviso resta anche se tocchi altrove o scorri; la cancellazione vera avviene allo scadere, oppure subito se metti l’app in secondo piano. **Elimina per sempre** su singoli elementi resta immediato.
+- **Svuota** nel cestino mostra per 5 secondi **Annulla**, che rimette tutto com’era. L’avviso resta anche se tocchi altrove o scorri; la cancellazione vera avviene allo scadere, oppure subito se metti l’app in secondo piano. Dalla v172 vale anche per **Elimina per sempre**.
 - La sfocatura in alto finisce con la testata e non copre più la prima riga del contenuto.
 
 ## Accesso rapido, tolto dalla v164

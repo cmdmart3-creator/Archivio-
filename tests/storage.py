@@ -29,6 +29,9 @@ def check_purge(page):
     click(page, '#sDel')
     click(page, '#dlgOk')
     page.wait_for_selector('#list [data-note="m"]', state='detached')
+    # La cancellazione vera avviene allo scadere dei 5 secondi di Annulla.
+    assert len(items(page)) == 3
+    page.wait_for_timeout(5500)
     check_remaining(page)
 
 
