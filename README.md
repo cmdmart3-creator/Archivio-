@@ -26,6 +26,15 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Ricerca dalla v176
+
+- Le **cartelle** si trovano anche dal nome; prima contava solo la loro nota.
+- Singolare e plurale si equivalgono: «bollette» trova «bolletta». Se non c’è nessun risultato l’app prova a correggere un **refuso** e lo dice: «Forse cercavi «bolletta»».
+- Quando la parola sta dentro una nota, un PDF o una foto con testo, sotto al nome si legge il **punto in cui compare**, evidenziato.
+- I risultati con la parola nel **titolo** vengono prima di quelli che la contengono solo nel testo; a parità, i più recenti.
+- Se sono i filtri a nascondere i risultati, **Cerca senza filtri** li toglie e dice quanti ce ne sono.
+- Le regole delle cartelle Smart non cambiano: cercano le parole esatte come prima.
+
 ## Annulla dopo ogni eliminazione dalla v172
 
 - **Elimina per sempre**, su uno o più elementi del cestino, mostra per 5 secondi **Annulla** come **Svuota**. La cancellazione vera avviene allo scadere, quando ne parte un’altra, oppure subito se metti l’app in secondo piano.
