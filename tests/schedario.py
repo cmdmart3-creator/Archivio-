@@ -14,6 +14,11 @@ STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector(
     lip:Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top),top:Math.round(p.getBoundingClientRect().top),
     head:Math.round(document.querySelector('.top').getBoundingClientRect().bottom),y:Math.round(scrollY)}}'''
 OPEN, SHUT, FULL = 86, 46, 268
+# Scorre a passi e annota a ogni fotogramma istante, altezza visibile della pila e altezze dei pezzi.
+CLOSE = '''step=>new Promise(done=>{const p=document.querySelector('#list>.dash'),l=p.querySelector('.lip'),out=[],t0=performance.now();let y=0;
+  const f=()=>{const t=performance.now()-t0;
+    out.push([t,Math.round((l.getBoundingClientRect().top-p.getBoundingClientRect().top)*10)/10,[...p.children].map(e=>e.offsetHeight).join()]);
+    if(t>900)return done(out);if(y<80)scrollTo(0,y+=step);requestAnimationFrame(f)};requestAnimationFrame(f)})'''
 
 
 def load(page, **ui):
@@ -62,17 +67,25 @@ def check(page):
     page.evaluate('scrollTo(0,30)')
     page.wait_for_timeout(900)
     assert page.evaluate(STATE)['vis'] <= OPEN
-    # Scorrendo si schiaccia e resta sotto la testata.
+    # Appena si scorre si stringe con un movimento solo: sempre in discesa, senza salti, uguale piano o veloce.
+    for step in (2, 40):
+        page.evaluate('scrollTo(0,0)')
+        page.wait_for_timeout(700)
+        seen = page.evaluate(CLOSE, step)
+        vis = [v for _, v, _ in seen]
+        assert vis[0] == OPEN and vis[-1] == SHUT and all(a >= b for a, b in zip(vis, vis[1:])), vis
+        assert len(set(vis)) > 4, vis
+        run = [t for t, v, _ in seen if SHUT < v < OPEN]
+        assert run[-1] - run[0] < 400, seen
+        # Le altezze cambiano una volta sola: nel movimento il browser non ricalcola la pagina.
+        assert sum(a[2] != b[2] for a, b in zip(seen, seen[1:])) == 1, seen
+    # Sul confine non va avanti e indietro, e non resta mai a metà.
     page.evaluate('scrollTo(0,0)')
-    page.wait_for_timeout(700)
-    page.evaluate("dispatchEvent(new Event('touchstart'))")
-    page.evaluate('scrollTo(0,20)')
-    page.wait_for_timeout(400)
-    s = page.evaluate(STATE)
-    assert SHUT < s['vis'] < OPEN, s
-    page.evaluate("dispatchEvent(new Event('touchend'))")
-    page.wait_for_timeout(1200)      # a metà corsa si completa da sola
-    assert page.evaluate(STATE)['vis'] in (OPEN, SHUT)
+    page.wait_for_timeout(600)
+    for y, want in ((8, OPEN), (12, SHUT), (8, SHUT), (2, OPEN)):
+        page.evaluate('y=>scrollTo(0,y)', y)
+        page.wait_for_timeout(500)
+        assert page.evaluate(STATE)['vis'] == want, (y, want)
     page.evaluate('scrollTo(0,900)')
     page.wait_for_timeout(1500)
     s = page.evaluate(STATE)
@@ -81,27 +94,15 @@ def check(page):
     pane = page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),c=getComputedStyle(p),b=p.getBoundingClientRect();
       return [c.backdropFilter.includes('blur'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
     assert pane == [True, 'rgba(0, 0, 0, 0)', True], pane
-    # Il velo cresce poco alla volta con la chiusura: nessuno stacco nello sfondo appena si comincia a scorrere.
-    page.evaluate("dispatchEvent(new Event('touchstart'))")
-    veil = []
-    for y in (0, 2, 10, 20, 30, 40, 900):
-        page.evaluate('y=>scrollTo(0,y)', y)
-        page.wait_for_timeout(500)
-        veil.append(page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p,'::before'),h=getComputedStyle(document.querySelector('.top'),'::before');
-          return [getComputedStyle(p).display==='none'?0:+v.opacity,+h.opacity]}'''))
-    page.evaluate("dispatchEvent(new Event('touchend'))")
-    page.wait_for_timeout(300)
-    assert veil[0] == [0, 1] and veil[1][0] < .05 and veil[-1] == [1, 0], veil
-    assert all(0 <= b[0] - a[0] < .4 and abs(a[0] + a[1] - 1) < .01 for a, b in zip(veil, veil[1:])), veil
-    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: nessuna altezza cambia, nemmeno quella del velo.
-    page.evaluate("dispatchEvent(new Event('touchstart'))")
-    sizes = []
-    for y in (10, 20, 30):
-        page.evaluate('y=>scrollTo(0,y)', y)
-        page.wait_for_timeout(500)
-        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>*')].map(e=>e.offsetHeight).join()"))
-    assert len(set(sizes)) == 1, sizes
-    page.evaluate("dispatchEvent(new Event('touchend'));scrollTo(0,900)")
+    # Il velo e la testata si danno il cambio sfumando: nessuno stacco nello sfondo.
+    veil = '''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p,'::before'),h=getComputedStyle(document.querySelector('.top'),'::before');
+      return [getComputedStyle(p).visibility,+v.opacity,+h.opacity]}'''
+    assert page.evaluate(veil) == ['visible', 1, 0]
+    page.evaluate('scrollTo(0,0)')
+    page.wait_for_function('()=>{const o=(' + veil + ')();return o[1]>0&&o[1]<1&&o[2]>0&&o[2]<1}')
+    page.wait_for_timeout(600)
+    assert page.evaluate(veil) == ['hidden', 0, 1]
+    page.evaluate('scrollTo(0,900)')
     page.wait_for_timeout(700)
     # Tirata giù a metà elenco: si apre senza spostare l'elenco né aprire una sezione.
     drag(page, 180)
