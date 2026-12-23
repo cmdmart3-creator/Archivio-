@@ -146,6 +146,8 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 ## Schedario dalla v149
 
+Dalla v181 i numeri si rimpiccioliscono in modo più graduale anche con uno scorrimento veloce, e il velo dietro si sposta senza cambiare altezza: la pagina non viene ricalcolata a ogni fotogramma.
+
 Dalla v176 il velo dietro ai numeri compare in modo graduale mentre i riquadri si chiudono: lo sfondo non cambia più di colpo all’inizio dello scorrimento.
 
 Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza ricalcolare la pagina: anche un gesto lento resta fluido.

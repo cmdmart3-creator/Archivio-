@@ -93,13 +93,13 @@ def check(page):
     page.wait_for_timeout(300)
     assert veil[0] == [0, 1] and veil[1][0] < .05 and veil[-1] == [1, 0], veil
     assert all(0 <= b[0] - a[0] < .4 and abs(a[0] + a[1] - 1) < .01 for a, b in zip(veil, veil[1:])), veil
-    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: cambia altezza solo il velo.
+    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: nessuna altezza cambia, nemmeno quella del velo.
     page.evaluate("dispatchEvent(new Event('touchstart'))")
     sizes = []
     for y in (10, 20, 30):
         page.evaluate('y=>scrollTo(0,y)', y)
         page.wait_for_timeout(500)
-        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>:not(.pane)')].map(e=>e.offsetHeight).join()"))
+        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>*')].map(e=>e.offsetHeight).join()"))
     assert len(set(sizes)) == 1, sizes
     page.evaluate("dispatchEvent(new Event('touchend'));scrollTo(0,900)")
     page.wait_for_timeout(700)

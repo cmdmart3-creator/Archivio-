@@ -37,13 +37,13 @@ const sched=(()=>{
   const gone=()=>drawer.getBoundingClientRect().top-push-pile.getBoundingClientRect().top;
   const base=()=>clamp(gone(),shut,open)-shut;
   const goal=()=>shut+Math.max(base(),pull);
-  // Insegue lo scorrimento invece di copiarlo: in un gesto lento la pagina avanza a scatti di un pixel e i numeri,
-  // che fanno più strada, li mostrerebbero ingranditi. Il ritardo resta minimo anche nei gesti rapidi.
+  // Insegue lo scorrimento invece di copiarlo. Tra riga grande e riga stretta ci sono solo 40 pixel: copiandoli, un gesto rapido
+  // li farebbe in due o tre scatti e uno lento a passi di un pixel. Così il cambio dura sempre qualche fotogramma.
+  // Sotto il dito che apre o chiude la griglia la risposta resta immediata.
   function follow(now){
     frame=0;if(!pile?.isConnected)return;
     const to=goal(),dt=last?Math.min(now-last,50):16;last=now;
-    let next=v+(to-v)*(1-Math.exp(-dt/55));
-    next=clamp(next,to-18,to+18);
+    let next=v+(to-v)*(1-Math.exp(-dt/(drag&&moved?25:75)));
     if(still()||Math.abs(to-next)<.1)next=to;
     draw(next);
     if(next!==to)ask();else last=0
@@ -65,11 +65,14 @@ const sched=(()=>{
     }
     // Prima, accanto ai numeri in riga, i dettagli uscirebbero dallo schermo.
     pile.classList.toggle('full',x>.85);
-    pile.classList.toggle('out',x>0);if(whole)whole.style.opacity=clamp((x-.45)/.55);
+    pile.classList.toggle('out',x>0);   // una volta sola: con la griglia aperta serve un velo più alto
+    if(whole)whole.style.opacity=clamp((x-.45)/.55);
     // In cima i dettagli spingono giù i contenuti; a metà elenco si aprono sopra, senza spostarlo.
     push=Math.max(0,v-open)*clamp(1-(open-g)/40);
     drawer.style.transform=push?'translateY('+push.toFixed(2)+'px)':'';
-    lip.style.transform='translateY('+v.toFixed(2)+'px)';pane.style.height=(th+v+50).toFixed(1)+'px';
+    lip.style.transform='translateY('+v.toFixed(2)+'px)';
+    // Il velo sfocato si sposta e basta: cambiarne l'altezza a ogni fotogramma obbligherebbe a ricalcolare disposizione e sfocatura.
+    pane.style.transform='translateY('+(v-(x?full:open)).toFixed(2)+'px)';
     // Il velo cresce con la chiusura, senza scatti: serve intero solo quando i contenuti arrivano sotto i numeri.
     // La sfumatura della testata gli lascia il posto nella stessa misura.
     const on=top<=th+.5&&g<open-.5,k=clamp((open-g)/(open-shut)),veil=on?k*k*(3-2*k):0,bar=$('.top');
