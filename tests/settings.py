@@ -57,7 +57,7 @@ def check_settings(page):
     assert page.locator('#wBackupT').inner_text() == 'Nessun backup'
     assert page.locator('#wBackupState').inner_text() == 'Archivio vuoto'
     assert page.locator('#wCreate').is_hidden()
-    assert page.locator('#sTools').inner_text().endswith('su 3')
+    assert page.locator('#sTools').inner_text().endswith('su 2')
     assert page.locator('#vCount').inner_text() == '0'
     assert page.locator('#vLast').inner_text() == 'Mai'
     assert page.locator('#bExport').inner_text() == 'Crea backup'

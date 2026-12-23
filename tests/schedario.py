@@ -198,7 +198,8 @@ def check_variants(page):
     assert page.locator('.drawer').count() == 0 and page.locator('.lip').is_hidden()
     assert page.locator('#list>.dash').evaluate('e=>getComputedStyle(e).position') != 'sticky'
     # Con sezioni prima dei riquadri la pila si ferma sotto la testata e poi si schiaccia.
-    load(page, home=dict(rev=136, order=['favorites', 'cards', 'recent']))
+    page.evaluate("localStorage.setItem('archivio.resume',JSON.stringify(['x0','x1','x2']))")
+    load(page, homev=180, home=dict(order=['resume', 'cards', 'recent'], resume=True))
     page.evaluate('scrollTo(0,120)')
     page.wait_for_timeout(500)
     s = page.evaluate(STATE)
