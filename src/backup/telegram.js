@@ -73,7 +73,7 @@ async function tgLinkDo(){if(TGRUN){tgMsg('Aspetta che finisca l\'invio in corso
     ['#tgTok','#tgP1','#tgP2'].forEach(k=>$(k).value='');$('#tgOpen').hidden=true;tgMsg('');TGERR='';tgUI();tgRun(true);
   }catch(e){tgMsg('Non riesco a raggiungere Telegram da qui ('+(e&&e.message||e)+'). Controlla la connessione.')}
 }
-$('#tgOff2').addEventListener('click',async()=>{if(!await ask({title:'Scollega Telegram',n:null,sub:'i backup già inviati restano nella chat',ok:'Scollega'}))return;['archivio.tg','archivio.tgKey','archivio.tgSent','archivio.tgLast'].forEach(k=>LS.set(k,''));TGERR='';tgUI()});
+$('#tgOff2').addEventListener('click',async()=>{if(!await ask({title:'Scollega Telegram',n:null,sub:'i backup già inviati restano nella chat',ok:'Scollega'}))return;['archivio.tg','archivio.tgKey','archivio.tgSent','archivio.tgLast','archivio.tgFail'].forEach(k=>LS.set(k,''));TGERR='';tgUI();render()});
 $('#tgNow').addEventListener('click',()=>tgRun(true));
 $('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({title:'Nuovo backup completo',n:liveItems().length,sub:'elementi da inviare di nuovo · può richiedere qualche minuto',ok:'Invia'}))return;tgRun(true,true)});
 function tgAuto(){
@@ -126,7 +126,10 @@ async function tgRun(manual,full){
   const fsig=h32(JSON.stringify([...FOLDERS.values()])),fchg=FOLDERS.size>0&&(full||fsig!==LS.get('archivio.tgFold'));
   // Le preferenze viaggiano con ogni invio; da sole partono solo con «Invia ora», per non riempire la chat.
   const prefs=prefsNow(),psig=h32(prefKey(prefs)),pchg=!!manual&&Object.keys(prefs).length>0&&psig!==LS.get('archivio.tgPref');
-  if(!ch.length&&!del.length&&!fchg&&!pchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
+  if(!ch.length&&!del.length&&!fchg&&!pchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');
+    // Tutto è già nella chat: la copia è aggiornata a questo momento, anche se non c'era nulla da mandare.
+    if(live.length&&rev===bkRev){TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.lastBackup',Math.max(started,+LS.get('archivio.lastBackup')||0));lastLabel();if($('#list>.bkbar,.drawer>.bkbar'))render();else backupDot()}
+    tgUI();return}
   const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
   let k=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
@@ -177,10 +180,10 @@ async function tgRun(manual,full){
     same();
     if(lost.length){
       LS.set('archivio.tgSent',JSON.stringify(sent));TGRUN=null;
-      TGERR=(k?'Copia parziale':'Invio saltato')+' · esclusi '+lostNames(lost);tgUI();
+      TGERR=(k?'Copia parziale':'Invio saltato')+' · esclusi '+lostNames(lost);LS.set('archivio.tgFail',Date.now());tgUI();render();
       toast(TGERR,()=>tgRun(true,full),9000,'Riprova');return
     }
-    TGRUN=null;TGERR='';LS.set('archivio.tgLast',Date.now());
+    TGRUN=null;TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.tgLast',Date.now());
     if(rev!==bkRev){
       tgUI();toast('Invio terminato · restano modifiche da inviare');tgTimer=setTimeout(tgAuto,4000);return
     }
@@ -188,7 +191,7 @@ async function tgRun(manual,full){
     if(full){LS.set('archivio.tgFullAt',started);toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Conserva le copie precedenti fino alla verifica del ripristino',null,7000)}
     else if(manual)toast(k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
-    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
+    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');LS.set('archivio.tgFail',Date.now());tgUI();render();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
   }
 }

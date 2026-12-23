@@ -23,9 +23,9 @@ function rememberOpen(i){
 }
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
-function homeView(all){
+function homeView(all,warn=''){
   const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
-  const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!isMedia(i)).slice(0,homeLimit('recent')):[];
+  const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!H.photos||!isMedia(i)).slice(0,homeLimit('recent')):[];
   ORDER.fav=H.favorites?uniqIds(favs.slice(0,homeLimit('favorites'))):[];
   // Lo scorrimento del visore segue l’ordine scelto per le sezioni della Home.
   ORDER.list=uniqIds(H.order.indexOf('photos')<H.order.indexOf('recent')?media.concat(other):other.concat(media));
@@ -41,12 +41,12 @@ function homeView(all){
     },
     favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<p class="favhint">'+ico('star',18)+'<span>Tieni premuto un elemento per i preferiti.</span></p>':'',
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
-    recent:()=>other.length?'<section class="hsec">'+hhead('File e note recenti','every','Tutto')+group(other)+'</section>':''
+    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File e note recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
-  const join=list=>list.map(([,x])=>x).join(''),after=join(parts.slice(at+1));
+  const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
   // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
-  const html=join(parts.slice(0,at+1))+(parts[at][1]&&after?'<div class="drawer">'+after+'</div>':after);
+  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+'</div>':after);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);

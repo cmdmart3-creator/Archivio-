@@ -243,9 +243,11 @@ async function addFiles(list,nid,into){
   if(into){setTimeout(bgPump,1500);setTimeout(tgAuto,4000);return {ok,skipped,err}}
   // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
   const open=!nid&&ok&&!panelOpen()?()=>showAdded(added,from):null;
+  // Fuori da una cartella il pulsante smista i file appena entrati; toccare il testo li mostra evidenziati.
+  const sort=open&&!from.startsWith('f:'),act=sort?()=>sortFiles(added):open,label=sort?'Metti in cartella':'Mostra',ms=sort?6500:4000,whole=sort?open:true;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
-  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
+  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),act,ms,label,whole);
+  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,ms,label,whole);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }

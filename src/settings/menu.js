@@ -31,8 +31,10 @@ async function setSpace(){
 // Backup: il pulsante e il rosso compaiono solo se c'è qualcosa da copiare o una copia da salvare.
 function backupState(){
   const a=backupAge(),n=liveItems().length;
+  // Con Telegram collegato conta solo se le copie non arrivano: un invio non riuscito, o nessun invio dopo un minuto con l'app aperta.
+  const tg=!!tgCfg(),stuck=tg&&!TGRUN&&(a===null||a>=2)&&(!!LS.get('archivio.tgFail')||(a===null||a>=7)&&performance.now()>6e4);
   // Una copia già salvata o superata da modifiche non è più «da salvare».
-  return {a,n,due:n>0&&(a===null||a>=7),ready:!!BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0))}
+  return {a,n,stuck,due:n>0&&(tg?stuck:a===null||a>=7),ready:!!BK&&bkFresh(BK)&&!(BK.at<=(+LS.get('archivio.lastBackup')||0))}
 }
 // Nella Home basta un puntino sull'ingranaggio: stato e pulsante stanno nella riga Backup delle Impostazioni.
 function backupDot(){
@@ -40,6 +42,24 @@ function backupDot(){
   b.classList.toggle('todo',due||ready);
   b.setAttribute('aria-label','Impostazioni'+(ready?', backup da salvare':due?', backup da fare':''))
 }
+// Avviso in Home: si toglie con la ×, torna dopo tre giorni se serve ancora.
+const NAG_DAYS=3;
+function backupBar(){
+  const {a,due,ready,stuck}=backupState();
+  if(BKRUN||!due&&!ready||Date.now()-(+LS.get('archivio.bkHide')||0)<NAG_DAYS*864e5)return '';
+  // Chi ha appena cominciato non va rincorso: senza nessuna copia si aspetta una settimana dal primo elemento.
+  if(!ready&&!stuck&&a===null&&Date.now()-Math.min(...liveItems().map(i=>i.addedAt||0))<7*864e5)return '';
+  const [text,act]=ready?['Backup pronto da salvare','Salva']
+    :stuck?[a===null?'Telegram non riceve le copie':'Telegram non riceve copie da '+a+' giorni','Riprova']
+    :[a===null?'Nessun backup':'Ultimo backup '+a+' giorni fa','Crea'];
+  return '<div class="bkbar" role="group" aria-label="Avviso backup"><span>'+text+'</span><button type="button" class="bkgo" data-bk="'+(stuck&&!ready?'tg':'open')+'">'+act+'</button><button type="button" class="bkx" data-bk="hide" aria-label="Nascondi per '+NAG_DAYS+' giorni">'+ico('x',18)+'</button></div>'
+}
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-bk]');if(!b)return;
+  if(b.dataset.bk==='hide'){LS.set('archivio.bkHide',Date.now());render()}
+  else if(b.dataset.bk==='tg'){tgRun(true);render()}
+  else{$('#bSet').click();$('#wCreate').click()}
+});
 function setBackup(){
   const {a,n,due,ready}=backupState();backupDot();
   const last=a===null?'':'Ultima copia '+(a===0?'oggi':a===1?'ieri':a+' giorni fa');

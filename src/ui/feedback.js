@@ -12,7 +12,9 @@ function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
 function toast(msg,undo,ms,label,whole,keep){
   const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
-  u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=!!(undo&&whole);
+  u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=undo&&whole;
+  // Con una funzione l'avviso ha due azioni: il pulsante e il testo, che porta altrove.
+  const two=typeof t._whole==='function',tm=$('#tm');tm.classList.toggle('go',two);two?(tm.setAttribute('role','button'),tm.tabIndex=0):(tm.removeAttribute('role'),tm.removeAttribute('tabindex'));
   tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.inert=false;t.classList.add('on');tShown=Date.now();clearTimeout(tT);
   if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
@@ -22,5 +24,6 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});
   const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');t.inert=true;setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';clearTimeout(tT);if(!tSticky)tT=setTimeout(hideToast,Math.max(1500,t._d-(Date.now()-tShown)))}};
-  t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu'))$('#tu').onclick?.()});
+  t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu')){if(typeof t._whole==='function'){const go=t._whole;t._whole=false;hideToast();go()}else $('#tu').onclick?.()}});
+  $('#tm').addEventListener('keydown',e=>{if(e.key==='Enter'&&typeof t._whole==='function'){dy=0;e.target.click()}});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}

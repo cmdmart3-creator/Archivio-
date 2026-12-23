@@ -82,7 +82,6 @@ def check_features(page):
     assert page.locator('select[data-count="recent"]').is_visible()
     assert handle.evaluate("el=>el===document.activeElement")
     assert 'posizione 1 di' in handle.get_attribute('aria-label')
-    click(page, '#home-resume')
     other = page.context.new_page()
     other.route('**/*', serve)
     other.goto(URL)

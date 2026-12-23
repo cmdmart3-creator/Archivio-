@@ -26,6 +26,20 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Home, smistamento e archiviati dalla v179
+
+- **Una riga di numeri**: a riposo la Home mostra Foto, File, Note e Cartelle su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
+- **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
+- **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Foto recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
+- **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
+- **+ tenuto premuto**: Nuova nota e Nuova cartella, da qualsiasi schermata. Il tocco semplice resta quello di prima.
+- **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
+- **Avviso backup** sotto i numeri: compare dopo 7 giorni senza copie, si toglie con la × e torna dopo 3 giorni se serve ancora. Con Telegram collegato non compare, tranne quando gli invii non riescono e l’ultima copia ha almeno 2 giorni. Un controllo che non trova niente da inviare ora aggiorna la data dell’ultimo backup.
+- **Note**: in lettura liste, grassetti e tabelle si vedono sempre; **Strumenti di scrittura** riguarda solo la barra per inserirli. Negli elenchi i simboli non compaiono.
+- I **nomi lunghi** occupano due righe negli elenchi.
+
+Le prove sono in `tests/sort.py` e `tests/schedario.py`.
+
 ## Ricerca dalla v177
 
 - Le **cartelle** si trovano anche dal nome; prima contava solo la loro nota.
@@ -123,8 +137,8 @@ Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza r
 
 Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 nomi e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano dalla v155 il nome in piccolo al posto dell’icona, con la descrizione vicino al numero. Un tocco apre sempre la sezione.
 
-- Scorrendo, i riquadri si stringono fino a due file sottili con nome e numero. **Tutto l’archivio** si nasconde finché sono chiusi.
-- Tirando giù la pila, o toccando la maniglia, i riquadri si riaprono anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
+- Dalla v179 a riposo c’è una riga sola di numeri, che scorrendo si stringe con nome e numero affiancati. **Tutto l’archivio** e i dettagli si vedono con la griglia aperta.
+- Tirando giù la pila, o toccando la maniglia, la griglia si apre anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo ci passano sotto. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.
@@ -174,7 +188,7 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
 - **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Foto recenti, File e note recenti. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Foto recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 

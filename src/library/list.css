@@ -1,8 +1,9 @@
 /* archivio e swipe */
 .hb{display:flex;gap:8px;flex:none}
-#bArc[aria-pressed=true]{background:#fff;color:#000}
 .swr{position:relative;overflow:hidden}
-.group>.swr{content-visibility:auto;contain-intrinsic-height:var(--rowh,63px)}
+.group>.swr{content-visibility:auto;contain-intrinsic-height:auto var(--rowh,63px)}
+/* i nomi lunghi vanno su due righe: spesso si distinguono solo in fondo */
+#list .group .rt>b,#sres .rt>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
 /* il posto lo fanno le altre righe, che scivolano (flow.js) */
 .swr.rin{animation:rin .3s var(--ease) both}
 @keyframes rin{from{opacity:0;transform:scale(.96)}}
@@ -43,6 +44,7 @@ body.t2 .group .row{padding-inline:8px}
 .tleft{position:absolute;left:50%;transform:translateX(-50%);bottom:7px;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600;line-height:16px}
 .tleft.soon{background:#c9271e}
 button.trashbar.tolink{width:100%;height:auto;border:0;color:var(--ink);padding:15px 16px 15px 18px;font:500 16px -apple-system,system-ui,sans-serif;text-align:left}
+.archlink{margin-top:22px}
 .tolink span{flex:1;color:inherit;font-size:16px}
 .tolink em{font-style:normal;color:var(--mute)}
 .undel{display:none;flex:1;height:46px;padding:0 20px;border:0;border-radius:23px;background:#fff;color:#0b0b0b;align-items:center;justify-content:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap}

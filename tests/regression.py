@@ -249,15 +249,20 @@ def check_settings(page):
     assert page.locator('#list .d-all').count() == 1
     assert not page.locator('#list .allbtn[data-f2="every"]').count()
     assert 'Schede Smart' not in page.inner_text('#list')
-    click(page, '#bArc')
-    assert page.locator('#bSet').is_hidden()
-    click(page, '#bArc')
+    click(page, '#bSet')
+    click(page, '#bArchiveSet')
+    click(page, '#bArcSet')
+    assert page.locator('#bSet').is_hidden() and page.locator('.ttl2').inner_text() == 'Archiviati'
+    click(page, '#bHome')
+    page.locator('#pArchive.on').wait_for()
+    click(page, '#pArchive .subBack')
+    page.evaluate("closeSheet(document.querySelector('#settings'))")
     assert page.locator('#bSet').is_visible()
     click(page, '#bSet')
     click(page, '#bTrash')
     assert page.locator('#bSet').is_hidden()
     # Uscendo dal cestino si torna alla pagina Archivio delle Impostazioni.
-    click(page, '#bArc')
+    click(page, '#bHome')
     page.locator('#pArchive.on').wait_for()
     click(page, '#pArchive .subBack')
     assert 'Rilevamento del testo' in page.inner_text('#ocrGrp')
@@ -306,7 +311,7 @@ def check_smart(page):
     click(page, '#memoDone')
     page.wait_for_selector('.fmemo.has')
     assert page.locator('#bAdd').get_attribute('aria-label') == 'Aggiungi'
-    assert page.locator('#bAdd').get_attribute('aria-haspopup') is None
+    assert page.locator('#bAdd').get_attribute('aria-haspopup') == 'menu'
     assert page.locator('#list [data-note]').count() == 1
     assert not page.locator('#list [data-id]').count()
     click(page, '[data-links]')
@@ -395,7 +400,7 @@ def check_reorder(page):
     moved = [k for k in home if k != 'resume']
     moved.insert(home.index('resume') - 2, 'resume')
     assert order('home') == moved
-    assert not page.locator('#home-resume').is_checked()
+    assert page.locator('#home-resume').is_checked()
     open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
     assert order('dash') == ['file', 'note', 'media']
@@ -421,7 +426,7 @@ def check_collection(page):
 
     loose = '#list [data-f2="loose"]'
     assert not page.locator(loose).count()
-    customize('#home-loose', '#home-resume')
+    customize('#home-loose')
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')

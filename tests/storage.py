@@ -43,7 +43,7 @@ def check_swipe(page):
           bubbles:true,pointerId:1,clientX:x,clientY:100,pointerType:'touch'
         }));
         fire('pointerdown',1);fire('pointermove',row.clientWidth);fire('pointerup',row.clientWidth);
-        document.querySelector('#bArc').click()
+        document.querySelector('#bHome').click()
     }""")
     page.wait_for_selector('#list [data-note="m"]', state='attached')
     assert {r['id'] for r in items(page) if r.get('trashedAt')} == {'b'}

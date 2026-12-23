@@ -12,6 +12,7 @@ HIDDEN = "document.querySelectorAll('#list [style*=\"visibility\"]').length"
 
 
 def add_photos(page):
+    page.evaluate("uiSet('home.photos',true)")
     page.set_input_files('#fin', [dict(name=f'f{n}.jpg', mimeType='image/jpeg',
                                        buffer=base64.b64decode(page.evaluate(PHOTO, n))) for n in range(3)])
     page.wait_for_function("document.querySelectorAll('#list .tile[data-id] img').length===3")
@@ -46,11 +47,15 @@ def check_flow(page):
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('#bHome')
     assert page.locator('#list.back').count() == 1
-    for opener, title in [('#bArc', 'Archiviati')]:
-        click(page, opener)
-        assert page.inner_text('.ttl2') == title and page.locator('.hb').is_hidden()
-        page.click('#bHome')
-        assert page.inner_text('.ttl2') == 'Archivio' and page.locator('.hb').is_visible()
+    # Archiviati è in fondo a Cartelle, anche senza cartelle; Indietro ripercorre la strada.
+    click(page, '#list [data-f2="folders"]')
+    click(page, '#list [data-act="arch"]')
+    assert page.inner_text('.ttl2') == 'Archiviati' and page.locator('.hb').is_hidden()
+    assert page.locator('#list.fwd').count() == 1
+    page.click('#bHome')
+    assert page.inner_text('.ttl2') == 'Cartelle' and page.locator('#list.back').count() == 1
+    page.click('#bHome')
+    assert page.inner_text('.ttl2') == 'Archivio' and page.locator('.hb').is_visible()
 
     # La copia della capsula sparisce e il pulsante vero torna visibile, anche chiudendo subito.
     page.click('#bSearch')

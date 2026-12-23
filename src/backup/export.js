@@ -1,8 +1,9 @@
 /* ---------- impostazioni e backup ---------- */
-function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
+function trashLabel(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));$('#vArc').textContent=liveItems().filter(i=>i.archived&&!i.note).length||'Nessuno';$('#vTrash').textContent=t.length?t.length+' · '+fmtSize(all.reduce((a,i)=>a+(i.size||0),0)):'Vuoto'}
 // Il cestino si apre dalle Impostazioni o dagli Archiviati: Indietro riporta da dove si era partiti.
 let TRASHFROM='';
 function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
+$('#bArcSet').addEventListener('click',()=>{closeSheet($('#settings'));openArch('set')});
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
 let settingsStorageRun=0;

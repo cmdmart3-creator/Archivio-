@@ -173,6 +173,7 @@ def add(page, files):
 
 def show(page, it):
     """Apre il file passando dalla griglia, come fa chi usa l'app."""
+    page.evaluate("id=>{if(!document.querySelector('[data-id=\"'+id+'\"]'))goView('every')}", it['id'])
     page.evaluate("""id=>document.querySelector('[data-id="'+id+'"]').scrollIntoView({block:'center'})""", it['id'])
     page.click(f'[data-id="{it["id"]}"]')
     page.wait_for_selector('#viewer:not([hidden])')

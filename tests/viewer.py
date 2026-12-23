@@ -65,6 +65,7 @@ def check_home_photos(page):
     photos = [page.evaluate('''n=>{const c=document.createElement('canvas');c.width=c.height=8;
         const x=c.getContext('2d');x.fillStyle=`hsl(${n*25} 70% 50%)`;x.fillRect(0,0,8,8);
         return c.toDataURL('image/png').split(',')[1]}''', n) for n in range(14)]
+    page.evaluate("uiSet('home.photos',true)")
     page.set_input_files('#fin', [dict(name=f'foto{n}.png', mimeType='image/png', buffer=base64.b64decode(d))
                                   for n, d in enumerate(photos)])
     page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')", timeout=30000)

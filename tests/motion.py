@@ -14,6 +14,8 @@ SPY = """()=>{window.ran=[];window.glides=[];window.smooth=[];
 
 
 def photos(page, first, count):
+    if not first:
+        page.evaluate("uiSet('home.photos',true)")
     page.set_input_files('#fin', [dict(name=f'f{n}.jpg', mimeType='image/jpeg',
                                        buffer=base64.b64decode(page.evaluate(PHOTO, n)))
                                   for n in range(first, first + count)])
@@ -158,7 +160,7 @@ def check_added(page):
     def add(*names):
         page.set_input_files('#fin', [dict(name=n, mimeType='application/octet-stream', buffer=n.encode()) if n.endswith('.bin') else
                                       dict(name=n, mimeType='image/jpeg', buffer=base64.b64decode(page.evaluate(PHOTO, 60 + len(n)))) for n in names])
-        page.wait_for_selector('#tu:has-text("Mostra")')
+        page.wait_for_selector('#tm.go')
 
     def gone():
         page.wait_for_function("!document.querySelector('.fresh')", timeout=4000)
@@ -173,7 +175,7 @@ def check_added(page):
     # Ordine per nome: il file nuovo sta in fondo, la pagina scorre fino a lui.
     click(page, '#list .sortbar [data-sort="name"]')
     add('zz.bin')
-    page.click('#tu')
+    page.click('#tm')
     assert 'zz' in page.evaluate(marked)[0] and page.evaluate(seen) and page.evaluate('scrollY') > 500, (page.evaluate(marked), page.evaluate('scrollY'))
     assert page.evaluate("()=>{const old=document.querySelector('.fresh');document.querySelector('#list .sortbar [data-sort=\"name\"]').click();const now=[...document.querySelectorAll('#list .fresh')].filter(e=>!e.closest('.leaving'));return now.length===1&&now[0]!==old}")
     gone()

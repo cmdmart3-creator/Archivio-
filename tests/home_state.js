@@ -28,6 +28,7 @@ const render=()=>ctx.homeView([...items.values()]);
 render();assert.deepEqual([...ctx.ORDER.list],['doc','foto']);
 ctx.UI.home.order.reverse();render();assert.deepEqual([...ctx.ORDER.list],['foto','doc']);
 ctx.UI.home.photos=false;render();assert.equal(count,2); // Foto ancora in Riprendi
-ctx.UI.home.resume=false;render();assert.equal(count,1);
+ctx.UI.home.resume=false;render();assert.equal(count,2); // e in Aggiunti di recente, che senza Foto recenti mostra tutto
+ctx.UI.limits.recent=1;render();assert.equal(count,1);
 assert.deepEqual([...ctx.SEL.ids],['doc']);
 console.log('check_home_state_logic OK');

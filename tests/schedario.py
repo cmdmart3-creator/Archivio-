@@ -1,4 +1,4 @@
-"""Schedario: la pila dei riquadri si schiaccia, si riapre e resta apribile con un tocco."""
+"""Schedario: a riposo una riga di numeri; scorrendo si stringe, tirata giù o con la maniglia mostra i dettagli."""
 import json
 import os
 
@@ -13,7 +13,7 @@ STATE = '''()=>{const p=document.querySelector('#list>.dash'),l=p.querySelector(
   return {vis:Math.round((l.getBoundingClientRect().top-p.getBoundingClientRect().top)*10)/10,
     lip:Math.round(l.getBoundingClientRect().top-p.getBoundingClientRect().top),top:Math.round(p.getBoundingClientRect().top),
     head:Math.round(document.querySelector('.top').getBoundingClientRect().bottom),y:Math.round(scrollY)}}'''
-OPEN, SHUT = 268, 92
+OPEN, SHUT, FULL = 86, 46, 268
 
 
 def load(page, **ui):
@@ -41,11 +41,36 @@ def check(page):
     assert page.locator('#list .d-cat .dhead svg').count() == 0
     assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Foto', 'File', 'Note', 'Cartelle']
     assert page.get_by_role('button', name='File').first.is_visible()
+    # Una riga sola: stessi numeri alla stessa altezza, dettagli e totale nascosti, niente che esca di lato.
+    tops = page.locator('#list .d-cat .num').evaluate_all('l=>l.map(e=>Math.round(e.getBoundingClientRect().top))')
+    assert len(set(tops)) == 1 and page.locator('#list .d-all').is_hidden() and page.locator('#list .d-cat .sub').first.is_hidden()
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    # Un tocco sulla maniglia apre la griglia e spinge giù i contenuti; un altro la richiude.
+    below = "document.querySelector('.drawer').getBoundingClientRect().top"
+    at = page.evaluate(below)
+    page.click('.lip>button')
+    page.wait_for_timeout(600)
+    assert page.evaluate(STATE)['vis'] == FULL and page.locator('#list .d-all').is_visible() and page.locator('#list .d-file .sub').is_visible()
+    assert abs(page.evaluate(below) - at - FULL + OPEN) < 1
+    page.click('.lip>button')
+    page.wait_for_timeout(600)
+    assert page.evaluate(STATE)['vis'] == OPEN and abs(page.evaluate(below) - at) < 1
+    # Dall'inizio si può anche tirare giù con il dito.
+    drag(page, 180)
+    page.wait_for_timeout(600)
+    assert page.evaluate(STATE)['vis'] == FULL and page.locator('#bHome').is_hidden()
+    page.evaluate('scrollTo(0,30)')
+    page.wait_for_timeout(900)
+    assert page.evaluate(STATE)['vis'] <= OPEN
     # Scorrendo si schiaccia e resta sotto la testata.
-    page.evaluate('scrollTo(0,80)')
-    page.wait_for_timeout(100)
+    page.evaluate('scrollTo(0,0)')
+    page.wait_for_timeout(700)
+    page.evaluate("dispatchEvent(new Event('touchstart'))")
+    page.evaluate('scrollTo(0,20)')
+    page.wait_for_timeout(400)
     s = page.evaluate(STATE)
     assert SHUT < s['vis'] < OPEN, s
+    page.evaluate("dispatchEvent(new Event('touchend'))")
     page.wait_for_timeout(1200)      # a metà corsa si completa da sola
     assert page.evaluate(STATE)['vis'] in (OPEN, SHUT)
     page.evaluate('scrollTo(0,900)')
@@ -59,22 +84,22 @@ def check(page):
     # Il velo cresce poco alla volta con la chiusura: nessuno stacco nello sfondo appena si comincia a scorrere.
     page.evaluate("dispatchEvent(new Event('touchstart'))")
     veil = []
-    for y in (0, 4, 44, 88, 132, 176, 900):
+    for y in (0, 2, 10, 20, 30, 40, 900):
         page.evaluate('y=>scrollTo(0,y)', y)
         page.wait_for_timeout(500)
         veil.append(page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p,'::before'),h=getComputedStyle(document.querySelector('.top'),'::before');
           return [getComputedStyle(p).display==='none'?0:+v.opacity,+h.opacity]}'''))
     page.evaluate("dispatchEvent(new Event('touchend'))")
     page.wait_for_timeout(300)
-    assert veil[0] == [0, 1] and veil[1][0] < .02 and veil[-1] == [1, 0], veil
+    assert veil[0] == [0, 1] and veil[1][0] < .05 and veil[-1] == [1, 0], veil
     assert all(0 <= b[0] - a[0] < .4 and abs(a[0] + a[1] - 1) < .01 for a, b in zip(veil, veil[1:])), veil
-    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: nessuna altezza cambia.
+    # Nel mezzo della corsa si muovono solo trasformazioni e opacità: cambia altezza solo il velo.
     page.evaluate("dispatchEvent(new Event('touchstart'))")
     sizes = []
-    for y in (60, 90, 120):
+    for y in (10, 20, 30):
         page.evaluate('y=>scrollTo(0,y)', y)
         page.wait_for_timeout(500)
-        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>*')].map(e=>e.offsetHeight).join()"))
+        sizes.append(page.evaluate("[...document.querySelectorAll('#list>.dash>:not(.pane)')].map(e=>e.offsetHeight).join()"))
     assert len(set(sizes)) == 1, sizes
     page.evaluate("dispatchEvent(new Event('touchend'));scrollTo(0,900)")
     page.wait_for_timeout(700)
@@ -82,7 +107,7 @@ def check(page):
     drag(page, 180)
     page.wait_for_timeout(700)
     s = page.evaluate(STATE)
-    assert s['vis'] == OPEN and s['y'] == 900 and page.locator('#bHome').is_hidden(), s
+    assert s['vis'] == FULL and s['y'] == 900 and page.locator('#bHome').is_hidden(), s
     page.evaluate('scrollTo(0,960)')
     page.wait_for_timeout(800)
     assert page.evaluate(STATE)['vis'] == SHUT
@@ -90,31 +115,31 @@ def check(page):
     drag(page, 25)
     page.wait_for_timeout(600)
     assert page.evaluate(STATE)['vis'] == SHUT
-    drag(page, -60, 70)
+    drag(page, -30, 40)
     page.wait_for_timeout(600)
-    assert page.evaluate(STATE)['y'] == 1020
+    assert page.evaluate(STATE)['y'] == 990
     # La maniglia fa lo stesso con un tocco e da tastiera.
     grip = page.locator('.lip>button')
     grip.click()
     page.wait_for_timeout(600)
-    assert page.evaluate(STATE)['vis'] == OPEN and grip.get_attribute('aria-expanded') == 'true'
+    assert page.evaluate(STATE)['vis'] == FULL and grip.get_attribute('aria-expanded') == 'true'
     grip.press('Enter')
     page.wait_for_timeout(600)
     assert page.evaluate(STATE)['vis'] == SHUT
     # Anche schiacciato, un riquadro apre la sezione con un tocco; al ritorno la Home è dov'era.
-    page.locator('#list .d-file').click(position={'x': 60, 'y': 20})
+    page.locator('#list .d-file').click(position={'x': 30, 'y': 20})
     assert page.locator('.ttl2').inner_text() == 'File' and page.locator('#list>.dash').count() == 0
     page.click('#bHome')
     page.wait_for_timeout(900)
     s = page.evaluate(STATE)
-    assert s['y'] == 1020 and s['vis'] == SHUT, s
+    assert s['y'] == 990 and s['vis'] == SHUT, s
     # Appena schiacciata, tirarla giù riporta la pagina all'inizio.
-    page.evaluate('scrollTo(0,176)')
+    page.evaluate('scrollTo(0,40)')
     page.wait_for_timeout(500)
     drag(page, 180)
     page.wait_for_timeout(1500)
     s = page.evaluate(STATE)
-    assert s['vis'] == OPEN and s['y'] <= 1, s
+    assert s['vis'] == FULL and s['y'] <= 1, s
 
 
 def check_touch(page):
@@ -138,7 +163,7 @@ def check_touch(page):
     assert s['vis'] == SHUT and s['y'] >= OPEN - SHUT, s
     y = swipe(600, -400)['y']
     s = swipe(90, 200)
-    assert s['vis'] == OPEN and s['y'] == y, s
+    assert s['vis'] == FULL and s['y'] == y, s
     s = swipe(600, -150)
     assert s['vis'] == SHUT and s['y'] > y, s
 
@@ -153,12 +178,17 @@ def check_variants(page):
         page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
         page.reload()
         ready(page)
-        for y in (0, 700):
-            page.evaluate('y=>scrollTo(0,y)', y)
+        for y in (0, 700, 'full'):
+            if y == 'full':
+                if not page.locator('.lip>button').is_visible():
+                    continue
+                page.click('.lip>button')
+            else:
+                page.evaluate('y=>scrollTo(0,y)', y)
             page.wait_for_timeout(700)
             bad = page.evaluate('''()=>{const d=document.querySelector('#list>.dash'),lip=d.querySelector('.lip').getBoundingClientRect().top;
               const out=[...d.querySelectorAll('.d-cat')].filter(c=>{const a=c.getBoundingClientRect(),n=c.querySelector('.num').getBoundingClientRect(),i=c.querySelector('.lbl').getBoundingClientRect();
-                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<n.right||b.right>a.right+1))return true;if(scrollY>600&&c.offsetWidth>100&&Math.abs(a.right-8-n.right)>3)return true;return n.right>a.right||n.left<a.left||n.bottom>Math.min(lip,a.bottom)+3||over}).map(c=>c.className);
+                const over=!(n.left>=i.right-1||n.top>=i.bottom-3);const s=c.querySelector('.sub'),b=s.getBoundingClientRect();if(+getComputedStyle(s).opacity&&(b.left<n.right||b.right>innerWidth-8))return true;return n.right>a.right+1||n.left<a.left||n.bottom>Math.min(lip,a.bottom)+3||over}).map(c=>c.className);
               return out.length||document.documentElement.scrollWidth>innerWidth?out.concat(document.documentElement.scrollWidth):0}''')
             assert not bad, (combo, y, bad)
     # Senza contenuti sotto i riquadri non c'è niente da schiacciare.

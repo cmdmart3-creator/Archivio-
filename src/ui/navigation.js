@@ -11,7 +11,7 @@ function backTarget(){
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;
-  const go=TRASH||ARCH?()=>$('#bArc').click():filter!=='all'?()=>goView(backView()):null;
+  const go=TRASH||ARCH?leaveArch:filter!=='all'?()=>goView(backView()):null;
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
