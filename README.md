@@ -26,13 +26,19 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Selezione più fluida dalla v186
+
+- **Tenendo premuto** l’elemento si stringe una volta sola, senza rimbalzi: foto e cartelle restano un po’ più piccole finché sono scelte, le righe cambiano solo colore e il nome non si sposta.
+- **Uscendo** dalla selezione i cerchietti sfumano e le foto tornano grandi, invece di sparire di colpo. Le due barre in basso si danno il cambio in dissolvenza.
+- Negli elenchi con **nomi su due righe** le altre righe non saltano più quando l’elenco si aggiorna.
+
 ## Tour guidato dalla v185
 
 **Impostazioni → Come funziona → Guarda il tour** mostra l’essenziale in 12 momenti: Home, aggiungere, elenchi, file aperto, ricerca e backup. Chi vuole di più trova in ogni argomento della guida il pulsante **Guarda**, con una dimostrazione dedicata. Non parte mai da solo.
 
 - Il tour è l’app vera, aperta in un riquadro con foto, file e note di prova: quando la grafica cambia, il tour mostra quella nuova. I nomi nel menu di **+** e in altri menu si leggono dall’app. I passi sulle note autonome compaiono solo se nell’archivio ce n’è ancora una.
 - Il riquadro usa una memoria separata, cancellata alla chiusura. Non legge né modifica l’archivio, non usa la rete e non apre finestre del telefono. Dall’app vera prende solo le scelte di Aspetto e Home.
-- Dalla v186 ogni passo è diviso in momenti: una frase breve, il tempo di leggerla, al massimo un gesto. Accanto al dito compare il nome del gesto. Poi il tour si ferma finché non si tocca **Avanti**. **Indietro** e **Rivedi** lavorano sul singolo momento.
+- Dalla v189 ogni passo è diviso in momenti: una frase breve, il tempo di leggerla, al massimo un gesto. Accanto al dito compare il nome del gesto. Poi il tour si ferma finché non si tocca **Avanti**. **Indietro** e **Rivedi** lavorano sul singolo momento.
 - Un passo che non trova più il suo elemento si salta, e `tests/tour.py` fallisce indicando quale aggiornare. I testi vanno comunque riletti quando una funzione cambia.
 
 ## Come funziona, dalla v185

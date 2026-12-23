@@ -115,7 +115,7 @@ def check(page):
     page.locator('#selbar').wait_for()
     page.mouse.up()
     assert page.locator('#sCount').inner_text() == '1 scelto'
-    page.wait_for_function("!document.querySelector('#list :is(.hold,.grab,.mkin)')")
+    page.wait_for_function("!document.querySelector('#list :is(.hold,.mkin)')")
     page.locator('#sCancel').click()
     # Selezione: nel cestino Ripristina è nella barra, senza menu.
     page.locator('#list [data-id=p1]').press('Space')

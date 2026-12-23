@@ -85,6 +85,9 @@ function spots(box){
 }
 function glideFrom(box,old,move=true){
   const now=performance.now(),go=move&&!flowStill(),H=innerHeight,seen=new Set(),known=[],slide=[],show=[];
+  // Una riga appena ricreata vale l'altezza standard finché non si disegna (content-visibility): con i nomi su due righe
+  // le misure sarebbero sbagliate e l'elenco farebbe un salto. Si parte dall'altezza che aveva.
+  if(go)for(const el of box.querySelectorAll('.group>.swr')){const r=old.get(spotKey(el))?.r;if(r?.height)el.style.containIntrinsicHeight='auto '+r.height+'px'}
   // Prima tutte le letture, poi tutte le scritture: un solo calcolo della pagina.
   for(const [el,b] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){
     const k=spotKey(el);if(!k||seen.has(k))continue;
@@ -96,7 +99,8 @@ function glideFrom(box,old,move=true){
     if(!go||typeof b==='number')continue;
     if(!was){if(inView(b)&&!el.matches('.pop,.rin'))show.push(el);continue}
     if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
-    const dx=a.left-b.left,dy=a.top-b.top;
+    // Una foto scelta è più piccola ma sta nello stesso posto: contano i centri.
+    const c=el.matches('.tile')?.5:0,dx=a.left-b.left+(a.width-b.width)*c,dy=a.top-b.top+(a.height-b.height)*c;
     if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
   }
   const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();
