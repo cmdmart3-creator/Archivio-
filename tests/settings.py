@@ -24,7 +24,7 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet", "bTour"],
+        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
         "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],

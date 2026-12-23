@@ -911,7 +911,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setIc{display:grid;place-items:center;flex:none;width:28px;height:28px;color:rgba(255,255,255,.82)}
 .setIc svg{width:22px;height:22px}
 #featuresList>.cgt{margin-top:24px}
-.setTour{margin-top:14px}
 #featuresList .cgt{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
@@ -1362,76 +1361,8 @@ html:root body.t2 #memoDlg .allbtn{justify-content:flex-start;gap:14px;margin:6p
   .viewer>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 10px)}
   .viewer.memo:not(.mp) .vbody:not(.doc):not(.ifr):not(.vid){padding-bottom:0}
 }
-/* Tour: l'app dimostrativa occupa tutto lo schermo; sopra, un velo con un foro, il dito e la scheda. */
-html:root body.t2 #tourDlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0e0e10;box-shadow:none;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
-#tourDlg:not([open]){display:none}
-#tourFrame,#tourFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e0e10}
-#tourFrame iframe{pointer-events:none;transition:opacity .3s}
-#tourDlg.swap iframe{opacity:0}
-.tourHole{position:absolute;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.8);transition:left .18s,top .18s,width .18s,height .18s,opacity .25s;opacity:0;pointer-events:none}
-.tourHole.shut{box-shadow:0 0 0 200vmax rgba(0,0,0,.5)}
-#tourDot{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.36);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 18px #0008;opacity:0;pointer-events:none;transition:opacity .3s}
-#tourDot.go{transition:opacity .3s,transform .75s cubic-bezier(.45,0,.2,1)}
-#tourDot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;opacity:0;transform:scale(.8);transition:transform .45s,opacity .2s}
-#tourDot.on{opacity:1}#tourDot.dn{background:rgba(255,255,255,.62)}#tourDot.dn::after{opacity:.75;transform:none}
-#tourLab{position:absolute;left:50%;transform:translateX(calc(-50% + var(--shift,0px)));opacity:0;transition:opacity .15s;padding:7px 13px;border-radius:15px;background:#fff;color:#000;font:600 14px -apple-system,system-ui,sans-serif;white-space:nowrap}
-#tourDot.say #tourLab{opacity:1;transition:opacity .2s .6s}
-#tourPick{position:absolute;right:16px;bottom:calc(var(--sab) + 92px);width:230px;border-radius:24px;background:#303036;box-shadow:0 14px 44px #000a,inset 0 0 0 1px #ffffff1f;padding:8px 0;visibility:hidden;opacity:0;transform:scale(.7);transform-origin:90% 100%;transition:opacity .2s,transform .28s var(--ease),visibility .2s}
-#tourPick.on{visibility:visible;opacity:1;transform:none}
-#tourPick small{display:block;padding:4px 18px 6px;color:var(--mute);font-size:12px}
-#tourPick span{display:block;padding:12px 18px;font-size:16px}#tourPick span.hit{background:rgba(255,255,255,.14)}
-#tourCard{position:absolute;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(var(--sab) + var(--gap,12px));max-height:50%;display:flex;flex-direction:column;padding:12px 16px 14px;border-radius:28px;background:#2b2b30;box-shadow:0 14px 48px #000b,inset 0 0 0 1px #ffffff1c}
-#tourCard.up{top:calc(var(--sat) + 12px);bottom:auto}
-.tourTop{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:13px;flex:none}
-#tourTxt{overflow-y:auto;overscroll-behavior:contain;min-height:0;zoom:var(--tz)}
-#tourTxt h2{margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.3;color:var(--mute)}
-#tourTxt p{margin:0;font-size:17px;line-height:1.4;min-height:2.8em;color:#ececf0}   /* sempre due righe: la scheda non cambia altezza */
-/* Un punto per ogni momento del passo. */
-#tourDots{display:flex;gap:6px;height:6px;margin:14px 0 12px;flex:none}
-#tourDots i{width:6px;height:6px;border-radius:3px;background:#ffffff38;transition:width .35s var(--ease),background .35s}
-#tourDots i.was{background:#ffffff8c}#tourDots i.on{width:22px;background:#fff}
-.tourBtns{display:flex;gap:8px;flex:none}
-.tourBtns button{min-height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
-.tourBtns button:disabled{opacity:.4}
-#tourNext{margin-left:auto;padding-inline:20px;transition:background .35s,color .35s}
-#tourNext.now{background:#fff;color:#000}
-#tourDlg:not(.keys) button:focus-visible{outline:none}
-html:not(.rm) #tourNext.now{animation:tourNow 1.6s .3s 2}
-@keyframes tourNow{50%{box-shadow:0 0 0 7px rgba(255,255,255,.18)}}
-/* Nell'app dimostrativa i tocchi sono simulati: iOS li prende per tastiera e disegnerebbe il contorno. */
-html.intour :focus,html.intour :focus-visible{outline:none!important}
-@media(max-height:480px){#tourCard{bottom:calc(var(--sab) + 12px);max-height:72%;max-width:min(400px,48%);margin:0 0 0 auto}#tourCard.left{margin:0 auto 0 0}}
 </style>
 <script>
-/* Tour: l'app vera gira in un riquadro con dati dimostrativi. Qui, prima di ogni altro script, si sostituiscono
-   memoria, rete e selettori di sistema: dal riquadro non si può leggere né cambiare l'archivio vero. */
-window.TOUR=null;
-if(/[?&]tour=/.test(location.search)){
-  let host=null;try{host=parent!==window&&parent.tourHost||null}catch(e){}
-  if(host){
-    const real=[window.localStorage,window.indexedDB],keep={'archivio.features':'{"notes":true,"vault":true}','archivio.ocr':'0'};
-    // Dall'app vera si copia solo l'aspetto, così il tour ha i colori e la Home che l'utente conosce.
-    try{const ui=real[0].getItem('archivio.ui');if(ui)keep['archivio.ui']=ui}catch(e){}
-    const memory=start=>{const m=new Map(Object.entries(start));return {getItem:k=>m.has(String(k))?m.get(String(k)):null,setItem:(k,v)=>{m.set(String(k),String(v))},removeItem:k=>{m.delete(String(k))},clear:()=>m.clear(),key:n=>[...m.keys()][n]??null,get length(){return m.size}}};
-    const set=(o,k,value)=>{try{Object.defineProperty(o,k,{value,configurable:true,writable:true})}catch(e){}};
-    const no=()=>Promise.reject(new TypeError('Non disponibile nel tour')),never=()=>new Promise(()=>{});
-    set(window,'localStorage',memory(keep));set(window,'sessionStorage',memory({}));
-    set(window,'indexedDB',{open:(name,version)=>real[1].open('tour:'+name,version),deleteDatabase:name=>real[1].deleteDatabase('tour:'+name),databases:async()=>[],cmp:(a,b)=>real[1].cmp(a,b)});
-    set(window,'caches',{open:async()=>({match:async()=>undefined,put:async()=>{},delete:async()=>false,keys:async()=>[]}),match:async()=>undefined,keys:async()=>[],delete:async()=>false,has:async()=>false});
-    set(window,'fetch',no);set(window,'open',()=>null);
-    set(navigator,'storage',{estimate:async()=>({usage:48e6,quota:64e9}),persist:async()=>false,persisted:async()=>false});
-    set(navigator,'serviceWorker',{controller:null,ready:never(),register:never,getRegistration:async()=>undefined,getRegistrations:async()=>[],addEventListener(){},removeEventListener(){}});
-    set(navigator,'share',undefined);set(navigator,'canShare',undefined);set(navigator,'geolocation',undefined);set(navigator,'mediaDevices',undefined);
-    // Il selettore dei file e i salvataggi sono finestre del telefono: nel tour non si aprono.
-    const press=HTMLElement.prototype.click;
-    HTMLInputElement.prototype.click=function(){if(this.type!=='file')press.call(this)};
-    HTMLInputElement.prototype.showPicker=function(){};
-    HTMLAnchorElement.prototype.click=function(){};
-    if(window.localStorage===real[0]||window.indexedDB===real[1]){host.fail();throw new Error('Tour non isolato')}
-    window.TOUR=host;document.documentElement.classList.add('intour');
-    document.documentElement.style.setProperty('--sat',host.sat+'px');document.documentElement.style.setProperty('--sab',host.sab+'px');
-  }
-}
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
 window.PAL={
  mint:['Menta','rgba(80,255,190,.95)','rgba(14,140,110,.55)','rgba(20,90,70,.35)','#4fe0b0'],
@@ -1629,7 +1560,7 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </dialog>
 
-<!-- impostazioni: prima schermata con lo stato del backup, cinque categorie e il tour -->
+<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
@@ -1643,9 +1574,6 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="cabinet"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bFeatures"><span class="setIc"><i data-i="wrench"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Testo, note e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="access"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
-    </div>
-    <div class="grp setTour">
-      <button class="row" id="bTour"><span class="setIc"><i data-i="play"></i></span><span class="rt"><b>Tour dell’app</b><small>L’essenziale, al tuo ritmo</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
 </section>
@@ -1946,19 +1874,6 @@ try{uiApply(uiLoad())}catch(e){}
     <button class="dlg-no" value="skip">Salta</button>
     <button class="dlg-ok rok" value="keep" autofocus>Aggiungi copia</button>
   </form>
-</dialog>
-<!-- tour guidato: il riquadro con l'app dimostrativa nasce all'apertura (tour.js) -->
-<dialog id="tourDlg" aria-labelledby="tourT">
-  <div id="tourFrame"></div>
-  <div id="tourHole" class="tourHole" aria-hidden="true"></div>
-  <div id="tourPick" aria-hidden="true"><small>Menu dell’iPhone</small><span>Libreria foto</span><span>Scatta foto o video</span><span>Scegli file</span></div>
-  <div id="tourDot" aria-hidden="true"><b id="tourLab"></b></div>
-  <section id="tourCard">
-    <div class="tourTop"><span id="tourCh"></span><button type="button" class="cb sm" id="tourX" aria-label="Chiudi il tour"><i data-i="x"></i></button></div>
-    <div id="tourTxt" aria-live="polite"><h2 id="tourT">Tour</h2><p id="tourP"></p></div>
-    <div id="tourDots" aria-hidden="true"></div>
-    <div class="tourBtns"><button type="button" id="tourPrev">Indietro</button><button type="button" id="tourRe">Rivedi</button><button type="button" id="tourNext">Avanti</button></div>
-  </section>
 </dialog>
 
 <script>
@@ -2369,7 +2284,6 @@ let filter='all',PREVF='all';
 (async()=>{
   let records;
   try{
-    if(globalThis.TOUR)await tourSeed();
     records=await tx('items','readonly',s=>s.getAll())
   }catch(e){
     $('#list').innerHTML='<p class="empty"><b>Memoria non disponibile</b>Riapri Archivio e verifica lo spazio disponibile. <button id="retryLoad">Riprova</button></p>';
@@ -2402,11 +2316,13 @@ let filter='all',PREVF='all';
     for(const end=performance.now()+8;performance.now()<end;){const k=ids.next();if(k.done)return;thumbs.get(k.value)}
     setTimeout(warm,50)
   };warm()},1500);
+  // Il tour è stato tolto nella v193: se era rimasto interrotto, qui spariscono i suoi dati di prova.
+  setTimeout(()=>{for(const n of ['archivio','archivio-cassaforte'])try{indexedDB.deleteDatabase('tour:'+n)}catch(e){}},9000);
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=192;
+const VERSION=193;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3180,8 +3096,7 @@ function toast(msg,undo,ms,label,whole,keep){
   // Con una funzione l'avviso ha due azioni: il pulsante e il testo, che porta altrove.
   const two=typeof t._whole==='function',tm=$('#tm');tm.classList.toggle('go',two);two?(tm.setAttribute('role','button'),tm.tabIndex=0):(tm.removeAttribute('role'),tm.removeAttribute('tabindex'));
   tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.inert=false;t.classList.add('on');tShown=Date.now();clearTimeout(tT);
-  // Nel tour un avviso con un'azione aspetta chi legge.
-  if(!tSticky){t._d=window.TOUR&&undo?6e5:ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
+  if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
 document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||tKeep||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
 window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contains('on')&&!tSticky&&!tKeep&&Date.now()-tShown>450)hideToast()},{passive:true});
@@ -6905,7 +6820,7 @@ const DOC_TRIED=new Set();   // documenti già tentati in questa sessione
 let BGWAIT=false;            // foto rimandate perché il visore era aperto
 async function bgPump(){
   // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
-  if(BG){BGNEXT=true;return}if(!BOOTED||window.TOUR)return;BG=true;
+  if(BG){BGNEXT=true;return}if(!BOOTED)return;BG=true;
   try{
     // 1. dati di scatto delle foto già presenti (veloce)
     let moved=false;
@@ -10314,356 +10229,6 @@ document.addEventListener('keydown',e=>{
   if(SEL.on)endSel()
 });
 
-/* ---------- tour guidato: i comandi, nell'app vera ---------- */
-// Il riquadro è la stessa app aperta con ?tour (demo.js la isola). I passi (steps.js) la usano come farebbe un dito:
-// se la grafica cambia, cambia anche il tour. Un passo che non trova più il suo elemento si salta e finisce in «missed».
-const tour=(()=>{
-  const dlg=$('#tourDlg'),box=$('#tourFrame'),hole=$('#tourHole'),dot=$('#tourDot'),card=$('#tourCard'),menu=$('#tourPick');
-  const DOCK=152;   // sotto restano visibili la barra, l'etichetta del dito e gli avvisi
-  const DBS=['tour:archivio','tour:archivio-cassaforte'];
-  let api=null,list=[],at=0,run=0,opener=null,timer=0;
-  const wipe=()=>Promise.race([Promise.all(DBS.map(n=>new Promise(r=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=()=>r()}catch(e){r()}}))),new Promise(r=>setTimeout(r,800))]);
-  const inset=side=>{const p=document.createElement('i');p.style.cssText='position:fixed;visibility:hidden;padding-top:var(--'+side+')';document.body.append(p);const n=parseFloat(getComputedStyle(p).paddingTop)||0;p.remove();return n};
-  const still=()=>uiStill(UI),move=(el,frames,ms)=>{if(!still()&&el.animate)el.animate(frames,{duration:ms,easing:'cubic-bezier(.2,.7,.2,1)'})};
-  function say(ch,title,text){
-    $('#tourCh').textContent=ch;$('#tourT').textContent=title;$('#tourP').textContent=text;$('#tourTxt').scrollTop=0;
-    move($('#tourTxt'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],420)
-  }
-  function clear(){hole.style.opacity=0;spot=null;dot.classList.remove('on','dn','say');menu.classList.remove('on')}
-  /* La scheda ha tre posti: dock (sopra la barra in basso, il solito), low (in fondo, per i pannelli alti), up (in alto,
-     quando qualcosa si apre dal basso). Lo sceglie il passo prima di cominciare, così non si muove durante un gesto. */
-  let side='dock',pending=null,spot=null;
-  const wide=()=>innerHeight<=480,gap=v=>v==='dock'&&!wide()?DOCK:12;
-  const band=v=>{const h=card.offsetHeight,top=v==='up'?host.sat+12:innerHeight-host.sab-gap(v)-h;return [top,top+h]};
-  const cover=(r,v)=>{const [a,b]=band(v);return Math.max(0,Math.min(r.y+r.h,b+8)-Math.max(r.y,a-8))};
-  // Se deve cambiare posto non attraversa lo schermo: sfuma di qua e riappare di là.
-  function shift(change){
-    if(pending){pending.next.push(change);return}
-    if(still()||!card.animate){change();return}
-    const job=pending={next:[change]},out=card.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});
-    const done=()=>{if(pending!==job)return;pending=null;for(const f of job.next)f();out.cancel();card.animate([{opacity:0},{opacity:1}],240)};
-    out.onfinish=done;setTimeout(done,400)
-  }
-  function seat(v,left=card.classList.contains('left')){side=v;card.classList.toggle('up',v==='up');card.classList.toggle('left',left);card.style.setProperty('--gap',gap(v)+'px')}
-  // Rimedio per gli schermi piccoli: se il posto scelto copre ciò che si indica, va dove copre meno. In alto coprirebbe il titolo: vale doppio.
-  function place(r){
-    if(wide()){const left=r.x+r.w/2>innerWidth/2;if(left!==card.classList.contains('left'))shift(()=>seat(side,left));return r}
-    const cost=v=>cover(r,v)*(v==='up'?2:1),now=cost(side);let to=side;
-    if(now>8)for(const v of ['dock','low','up'])if(cost(v)<cost(to)-16)to=v;
-    if(to!==side){side=to;shift(()=>seat(to))}
-    // Un pannello più alto dello spazio libero si incornicia fino alla scheda, non sotto.
-    if(!cover(r,to))return r;
-    const [a,b]=band(to),y=to==='up'?Math.max(r.y,b+8):r.y,end=to==='up'?r.y+r.h:Math.min(r.y+r.h,a-8);
-    return end-y>40?{...r,y,h:end-y}:r
-  }
-  // Il riquadro luminoso non vola da un punto all'altro: quello vecchio sfuma mentre compare il nuovo. Il velo resta costante.
-  function light(change){
-    const was=+hole.style.opacity;
-    if(was&&!still()&&hole.animate){const g=hole.cloneNode();g.removeAttribute('id');hole.after(g);g.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});setTimeout(()=>g.remove(),320)}
-    hole.style.transition='none';change();hole.style.opacity=1;move(hole,[{opacity:0},{opacity:1}],320);void hole.offsetWidth;hole.style.transition=''
-  }
-  const host={sat:0,sab:0,missed:[],speed:1,
-    // fresh: un elemento nuovo. Altrimenti è lo stesso che si sposta, e il riquadro lo segue.
-    aim(r,fresh){
-      if(!r){hole.style.opacity=0;spot=null;return}
-      const x=Math.max(3,r.x),y=Math.max(3,r.y);
-      spot=place({x,y,w:Math.min(innerWidth-3,r.x+r.w)-x,h:Math.min(innerHeight-3,r.y+r.h)-y});
-      const set=()=>{hole.classList.remove('shut');Object.assign(hole.style,{left:spot.x+'px',top:spot.y+'px',width:spot.w+'px',height:spot.h+'px'})};
-      if(fresh||!+hole.style.opacity)light(set);else set()
-    },
-    // Solo velo: l'elemento toccato è sparito e il prossimo non c'è ancora.
-    veil(){spot=null;if(!hole.classList.contains('shut'))light(()=>{hole.classList.add('shut');Object.assign(hole.style,{left:'50%',top:'50%',width:0,height:0})})},
-    hides:r=>!wide()&&cover(r,side)>24,
-    // Senza pressione il dito scivola fino al punto; premuto segue il movimento. L'etichetta compare all'arrivo e sparisce al rilascio.
-    finger(x,y,down,label){
-      const at=(a,b)=>{dot.style.transform='translate('+a+'px,'+b+'px)'};
-      if(!down&&!dot.classList.contains('on')){dot.classList.remove('go');at(x+(x>innerWidth/2?-100:100),y+(y>innerHeight/2?0:40));void dot.offsetWidth}
-      dot.classList.toggle('go',!down);at(x,y);dot.classList.add('on');dot.classList.toggle('dn',!!down);
-      if(!down)dot.classList.toggle('say',!!label);
-      if(label){
-        const l=$('#tourLab');l.textContent=label;
-        // Sta fuori da ciò che si tocca: sopra, o sotto se sopra non c'è posto.
-        const s=spot&&y>=spot.y&&y<=spot.y+spot.h?spot:{y:y-24,h:48},top=y-s.y<=96?s.y:y-24,end=s.y+s.h-y<=96?s.y+s.h:y+24,h=l.offsetHeight,up=top-h-9;
-        l.style.top=(up<host.sat+6||!wide()&&cover({y:up,h},side)>8?end+9:up)-y+22+'px';
-      }
-      const l=$('#tourLab'),half=l.offsetWidth/2+10;l.style.setProperty('--shift',Math.max(0,half-x)-Math.max(0,x+half-innerWidth)+'px')
-    },
-    lift(){dot.classList.remove('on','dn','say')},
-    // Il menu di sistema non si può mostrare: se ne disegna uno somigliante, dichiarato come tale.
-    menu(on){menu.classList.toggle('on',on);for(const s of menu.children)s.classList.remove('hit');
-      return [...menu.querySelectorAll('span')].map(s=>({x:menu.offsetLeft+s.offsetLeft+60,y:menu.offsetTop+s.offsetTop+s.offsetHeight/2,hit:()=>s.classList.add('hit')}))},
-    menuBox:()=>({x:menu.offsetLeft-6,y:menu.offsetTop-6,w:menu.offsetWidth+12,h:menu.offsetHeight+12}),
-    ready(a){
-      clearTimeout(timer);api=a;list=a.steps.flatMap(s=>s.beats.map((text,k)=>({s,k,text,side:s.side||'dock'})));
-      host.total=list.length;show(0)
-    },
-    fail(){clearTimeout(timer);say('Tour dell’app','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova.');box.replaceChildren()}
-  };
-  // read: si legge. act: l'app si muove. ready: tocca all'utente.
-  let phase='load',eager=false;
-  function setPhase(p){
-    phase=p;$('#tourNext').classList.toggle('now',p==='ready');
-    if(p==='ready'){host.done=at;if(eager){eager=false;show(at+1)}}
-  }
-  function show(n){
-    if(n>=list.length){close();return}
-    if(!api||n<0)return;
-    const was=list[at],b=list[n],same=run&&b.s===was?.s&&n===at+1&&phase==='ready',id=same?run:++run;
-    at=n;eager=false;host.at=n;
-    $('#tourPrev').disabled=!n;$('#tourNext').textContent=n===list.length-1?'Fine':'Avanti';
-    const words=()=>{say('Tour dell’app · '+(n+1)+' di '+list.length,b.s.title,b.text());
-      $('#tourDots').innerHTML=list.map((_,k)=>'<i class="'+(k<n?'was':k===n?'on':'')+'"></i>').join('')};
-    setPhase('load');
-    if(same){pending?shift(words):words();api.next();return}
-    clear();dlg.classList.add('swap');
-    if(b.side===side&&!pending)words();else{side=b.side;shift(()=>{seat(b.side);words()})}
-    const mine=f=>k=>{if(id===run)f(k)};
-    api.play(b.s.n,b.k,{beat:mine(()=>{dlg.classList.remove('swap');setPhase('read')}),act:mine(()=>setPhase('act')),ready:mine(()=>setPhase('ready'))}).then(result=>{
-      if(id!==run||result!=='miss')return;
-      host.missed.push(b.s.title);const next=list.findIndex((x,i)=>i>at&&x.s!==b.s);show(next<0?list.length:next)
-    })
-  }
-  // Un tocco mentre si legge fa partire la dimostrazione; mentre si muove, la conclude e va avanti.
-  function next(){
-    if(!api)return;
-    if(phase==='ready')show(at+1);
-    else if(phase==='read'){setPhase('act');api.hurry()}
-    else if(phase==='act'){eager=true;api.quick()}
-  }
-  async function open(from){
-    if(dlg.open)return;
-    opener=from;api=null;host.missed=[];host.done=-1;host.sat=inset('sat');host.sab=inset('sab');
-    clear();pending=null;for(const a of card.getAnimations?.()||[])a.cancel();seat('dock',false);dlg.classList.remove('keys');say('Tour dell’app','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
-    dlg.classList.add('swap');$('#tourDots').innerHTML='';phase='load';at=0;run++;$('#tourNext').classList.remove('now');$('#tourPrev').disabled=true;$('#tourNext').textContent='Avanti';
-    dlg.showModal();$('#tourNext').focus({preventScroll:true});
-    await wipe();if(!dlg.open)return;
-    const f=document.createElement('iframe');f.title='Dimostrazione';f.inert=true;f.tabIndex=-1;f.setAttribute('aria-hidden','true');
-    window.tourHost=host;f.src='./?tour=1';box.replaceChildren(f);timer=setTimeout(host.fail,20000)
-  }
-  const close=()=>dlg.close();
-  dlg.addEventListener('close',()=>{run++;clearTimeout(timer);api?.stop();api=null;box.replaceChildren();clear();window.tourHost=null;setTimeout(()=>{if(!dlg.open)wipe()},300);opener?.focus({preventScroll:true})});
-  $('#tourX').onclick=close;
-  $('#tourNext').onclick=next;$('#tourPrev').onclick=()=>show(at-1);
-  $('#tourRe').onclick=()=>show(at);
-  // Il contorno del pulsante serve solo a chi usa la tastiera.
-  dlg.addEventListener('keydown',e=>{dlg.classList.add('keys');if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft')$('#tourPrev').click()});
-  return {open,host}
-})();
-$('#bTour').addEventListener('click',e=>tour.open(e.currentTarget));
-/* ---------- tour: archivio dimostrativo ---------- */
-// Si riscrive prima di ogni passo: ognuno parte sempre dalla stessa situazione. Vive solo nel riquadro isolato.
-async function tourSeed(){
-  if(!window.TOUR)return;
-  const DAY=864e5,now=Date.now();
-  if(!tourSeed.data){
-    const toBlob=(c,q)=>new Promise(r=>c.toBlob(r,'image/jpeg',q));
-    // Paesaggi disegnati: nessuna immagine da scaricare.
-    const photo=async(sky,sun,hills,k)=>{
-      const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,900);
-      g.addColorStop(0,sky[0]);g.addColorStop(1,sky[1]);x.fillStyle=g;x.fillRect(0,0,900,1200);
-      x.fillStyle=sun;x.beginPath();x.arc(220+k*110,330+k*28,90,0,7);x.fill();
-      hills.forEach((col,n)=>{x.fillStyle=col;x.beginPath();x.moveTo(0,1200);for(let i=0;i<=900;i+=20)x.lineTo(i,640+n*150+Math.sin(i/(150+n*45)+k+n*2)*(75-n*14));x.lineTo(900,1200);x.fill()});
-      const t=document.createElement('canvas');t.width=270;t.height=360;t.getContext('2d').drawImage(c,0,0,270,360);
-      return [await toBlob(c,.85),await toBlob(t,.8)]
-    };
-    const P=[[['#1f3b73','#f7b267'],'#ffe3a3',['#3d5a80','#2b4162','#16243b']],[['#5ec5e8','#d9f2ff'],'#fff6c9',['#5fa777','#3f8259','#23563b']],[['#3a1c5c','#ff7e6b'],'#ffd0a0',['#5b2a6e','#3f1d52','#251033']],
-      [['#87b6d9','#f1e4d2'],'#fffdf2',['#c9a227','#a37f1c','#6b5312']],[['#0b1d3a','#3b6ea5'],'#e8eefc',['#27496d','#1a3350','#0c1b2f']],[['#f3a6b8','#fde7d6'],'#fff',['#a6617d','#7d4562','#532c45']]];
-    const pics=await Promise.all(P.map((p,k)=>photo(...p,k))),made=[];
-    const text=(id,name,body,days,more={})=>{const b=new Blob([body],{type:'text/plain'});made.push([{id,kind:'text',name,type:'text/plain',size:b.size,text:body,docIndex:'done',addedAt:now-days*DAY,...more},b])};
-    pics.forEach(([b,t],k)=>made.push([{id:'foto'+k,kind:'image',name:'Vacanza '+(k+1)+'.jpg',type:'image/jpeg',size:b.size,text:'',exv:1,ocr:1,addedAt:now-(k+3)*DAY,...(k===1?{fav:now}:{})},b,t]));
-    text('luce','Bolletta luce ottobre.txt','Bolletta energia elettrica\nPeriodo: ottobre\nImporto: 64,20 euro',1);
-    text('affitto','Contratto affitto.txt','Contratto di locazione\nIl deposito cauzionale è pari a due mensilità.\nDurata: quattro anni più quattro.',2,{folderId:'casa',memo:'Disdetta: sei mesi prima'});
-    text('spese','Spese casa.csv','Voce;Mese;Importo\nCondominio;Ottobre;85,00\nLuce;Ottobre;64,20\nInternet;Ottobre;27,90\nSpesa;Ottobre;312,45\n',4,{folderId:'casa'});
-    text('gas','Bolletta gas settembre.txt','Bolletta gas\nPeriodo: settembre\nImporto: 38,10 euro',9,{folderId:'casa'});
-    text('auto','Assicurazione auto.txt','Polizza RC auto\nScadenza: 14 marzo',12,{folderId:'auto'});
-    text('vecchio','Preventivo vecchio.txt','Preventivo non più valido',20,{trashedAt:now-2*DAY});
-    text('trasloco','Trasloco 2021.txt','Inventario scatole',40,{archived:true});
-    const page='BT /F1 26 Tf 60 740 Td (Garanzia lavatrice) Tj 0 -44 Td /F1 15 Tf (Valida due anni dalla data di acquisto.) Tj 0 -24 Td (Conservare insieme allo scontrino.) Tj ET';
-    const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>','<</Length '+page.length+'>>stream\n'+page+'\nendstream','<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>'];
-    let pdf='%PDF-1.4\n';const pos=objs.map((o,k)=>{const p=pdf.length;pdf+=(k+1)+' 0 obj'+o+'endobj\n';return p}),end=pdf.length;
-    pdf+='xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+end+'\n%%EOF';
-    const pb=new Blob([pdf],{type:'application/pdf'});
-    made.push([{id:'garanzia',kind:'pdf',name:'Garanzia lavatrice.pdf',type:'application/pdf',size:pb.size,text:'Garanzia lavatrice valida due anni',pdfIndex:'done',addedAt:now-3*DAY},pb]);
-    tourSeed.data=made;tourSeed.pics=pics
-  }
-  const rows=tourSeed.data.map(([i,...x])=>[{...i,modAt:1},...x]);
-  await tx(['items','blobs','thumbs'],'readwrite',t=>{
-    const [a,b,c]=['items','blobs','thumbs'].map(n=>t.objectStore(n));for(const s of [a,b,c])s.clear();
-    for(const [i,blob,thumb] of rows){a.put(i);if(blob)b.put(blob,i.id);if(thumb)c.put(thumb,i.id)}
-  });
-  items.clear();thumbs.clear();
-  for(const [i,,thumb] of rows){items.set(i.id,i);if(thumb)thumbs.set(i.id,thumb)}
-  localStorage.setItem('archivio.folders',JSON.stringify([{id:'casa',name:'Casa',c:'sky',memo:'Amministratore: chiamare entro il 15',at:1,modAt:1},{id:'auto',name:'Auto',c:'coral',at:1,modAt:1},{id:'bollette',name:'Bollette',c:'yellow',smart:{query:'bolletta'},at:1,modAt:1}]));
-  localStorage.setItem('archivio.resume','["affitto","garanzia","foto0"]');localStorage.removeItem('archivio.sort');
-  refreshFolders()
-}
-/* ---------- tour: i passi ---------- */
-// Ogni passo parte dalla Home con i dati dimostrativi, usa l'app come un dito e dice che cosa sta succedendo.
-// Nei testi, i nomi dei comandi che cambiano spesso si leggono dall'app (nomi).
-if(window.TOUR)(()=>{
-  const host=window.TOUR,STOP=Symbol(),MISS=Symbol();let turn=0,aimed=null;
-  const names=menu=>[...$(menu).querySelectorAll('button:not([hidden]) span')].map(s=>'«'+(s.firstChild?.textContent||'').trim()+'»');
-  const and=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l.at(-1);
-  const seen=el=>{if(!el||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();return r.width>1&&r.height>1&&(s=>s.visibility!=='hidden'&&s.opacity!=='0')(getComputedStyle(el))};
-  const frame=()=>new Promise(r=>setTimeout(r,16));
-  // quick: si arriva in fretta a un punto già visto, senza dito né attese. hurry: l'utente ha già letto.
-  // after: dopo il gesto si guarda altrove (un elenco di selettori) o tutta l'app (null).
-  const run={quick:false,hurry:false,go:null,after:undefined};
-  function tools(id){
-    const check=()=>{if(id!==turn)throw STOP},still=flowStill();
-    const nap=async ms=>{await new Promise(r=>setTimeout(r,ms));check()};   // tempi che servono all'app
-    const h={nap,check,
-      // Tempi per chi guarda.
-      async wait(ms,reading){for(const end=performance.now()+ms/host.speed;performance.now()<end&&!run.quick&&!(reading&&run.hurry);)await nap(Math.min(40,ms/host.speed));check()},
-      async el(sel,ms=1800){
-        for(const end=performance.now()+ms;;){
-          const e=typeof sel==='string'?[...document.querySelectorAll(sel)].find(seen):seen(sel)&&sel;
-          if(e)return e;if(performance.now()>end)throw MISS;await nap(40)
-        }
-      },
-      // Porta in vista un elemento lontano, senza spostare ciò che si vede già.
-      async near(sel){
-        const e=await h.el(sel),r=e.getBoundingClientRect(),slow=!run.quick&&!still,tall=r.height>innerHeight*.45;
-        if(r.top<host.sat+60||r.bottom>innerHeight-90||!tall&&host.hides({y:r.y,h:r.height})){if(getComputedStyle(e).position!=='fixed'&&!e.closest('nav,.top,.dockmenu,.vbot,.vtop')){
-          // Una sezione lunga si guarda dall'inizio, sotto la testata.
-          if(tall)e.style.scrollMarginTop=host.sat+84+'px';
-          e.scrollIntoView({block:tall?'start':'center',behavior:slow?'smooth':'auto'});await nap(slow?750:200);e.style.scrollMarginTop=''}}
-        return e
-      },
-      async aim(...sels){const pad=typeof sels.at(-1)==='number'?sels.pop():6;for(const s of sels)await h.near(s);
-        // Il riquadro compare quando ciò che indica si è fermato.
-        const spot=()=>box(sels).map(r=>[r.left,r.top,r.width,r.height].map(Math.round)).join();
-        for(let was='',now=spot(),k=0;was!==now&&k<8;k++){was=now;await nap(60);now=spot()}
-        if(aimed?.sels.join()!==sels.join())last='';
-        aimed={sels,pad};follow();await h.wait(600)},
-      async mid(sel){const r=(await h.el(sel)).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}},
-      // Il dito arriva piano, dice che cosa sta per fare e poi lo fa.
-      async reach(x,y,label){if(run.quick)return;host.finger(x,y,false,label);await h.wait(1350)},
-      press(x,y){if(!run.quick)host.finger(x,y,true)},
-      // Dopo il gesto ciò che si è toccato di solito sparisce: il suo riquadro non deve restare lì.
-      leave(){if(run.quick||run.after===undefined)return;aimed=null;last='';run.after?host.veil():host.aim(null)},
-      send(e,type,x,y){e.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,button:type==='pointermove'?-1:0,buttons:type==='pointerup'?0:1,clientX:x,clientY:y}))},
-      async tap(sel,hold=0){
-        const e=await h.near(sel),{x,y}=await h.mid(e);
-        // Un tocco resta breve: oltre 380 ms per l'app è una pressione lunga.
-        await h.reach(x,y,hold?'Tieni premuto':'Tocca');h.press(x,y);h.send(e,'pointerdown',x,y);
-        try{await (hold?nap(run.quick?hold:Math.max(hold,1300/host.speed)):h.wait(200))}finally{h.send(e,'pointerup',x,y)}
-        if(!run.quick)host.finger(x,y);e.click();h.leave();await h.wait(350);host.lift()
-      },
-      hold:sel=>h.tap(sel,650),
-      async drag(sel,dx,dy,fx=.5,fy=.5){
-        const e=await h.near(sel),r=e.getBoundingClientRect(),x=r.x+r.width*fx,y=r.y+r.height*fy;
-        await h.reach(x,y,dy>0?'Trascina verso il basso':dx>0?'Scorri verso destra':'Scorri verso sinistra');h.press(x,y);await h.wait(250);
-        // Il movimento parte subito: fermandosi, per l'app sarebbe una pressione lunga.
-        h.send(e,'pointerdown',x,y);await nap(30);
-        const ms=run.quick||still?120:Math.max(250,1300/host.speed),from=performance.now();
-        try{for(let k=0;k<1;){k=Math.min(1,(performance.now()-from)/ms);const s=1-(1-k)**2;h.press(x+dx*s,y+dy*s);h.send(e,'pointermove',x+dx*s,y+dy*s);await frame();check()}await h.wait(450)}
-        finally{h.send(e,'pointerup',x+dx,y+dy)}
-        await h.wait(300);host.lift()
-      },
-      async type(sel,text){const e=await h.el(sel);for(let k=run.quick?text.length:1;k<=text.length;k=run.quick&&k<text.length?text.length:k+1){e.value=text.slice(0,k);e.dispatchEvent(new Event('input',{bubbles:true}));await h.wait(140)}await h.wait(400)},
-      // Il selettore del telefono è disegnato dal tour; ciò che arriva dopo è la vera aggiunta di file.
-      async menu(){aimed=null;host.menu(true);await nap(320);host.aim(host.menuBox(),true);await h.wait(500)},
-      async pick(n,files){
-        const row=host.menu(true)[n];await h.reach(row.x,row.y,'Tocca');h.press(row.x,row.y);row.hit();await h.wait(500);
-        host.menu(false);host.lift();host.veil();await nap(380);await addFiles(files);check()
-      },
-      photos:()=>[0,3].map((k,n)=>new File([tourSeed.pics[k][0],new Uint8Array([n+1])],'Tramonto '+(n+1)+'.jpg',{type:'image/jpeg'})),
-      go:async v=>{goView(v);await nap(360)},
-      // Dopo il tocco si aspetta che il pannello sia aperto.
-      set:async()=>{await h.tap('#bSet');await nap(400)},
-      open:async sel=>{await h.tap(sel);await nap(700)}
-    };
-    return h
-  }
-  const box=sels=>sels.map(s=>typeof s==='string'?[...document.querySelectorAll(s)].find(seen):seen(s)&&s).filter(Boolean).map(e=>e.getBoundingClientRect());
-  // Il riquadro segue gli elementi mentre si muovono.
-  let loop=0,last='';
-  function follow(){
-    clearTimeout(loop);if(!aimed)return;
-    const rs=box(aimed.sels);
-    if(rs.length){const p=aimed.pad,x=Math.min(...rs.map(r=>r.left))-p,y=Math.min(...rs.map(r=>r.top))-p,r={x,y,w:Math.max(...rs.map(r=>r.right))+p-x,h:Math.max(...rs.map(r=>r.bottom))+p-y},key=[r.x,r.y,r.w,r.h].map(Math.round).join();
-      if(key!==last){const fresh=!last;last=key;host.aim(r,fresh)}}
-    else if(last){last='';host.veil()}   // l'elemento non c'è più
-    loop=setTimeout(follow,90)
-  }
-  const until=async(ok,ms=1500)=>{for(const end=performance.now()+ms;!ok()&&performance.now()<end;)await frame()};
-  async function reset(){
-    aimed=null;last='';clearTimeout(loop);host.lift();host.menu(false);
-    await until(()=>!PEND.length&&!NP.length,3000);
-    swClose();dockMenuClose();ask.cur?.(false);fDialog.cur?.(null);
-    for(const d of document.querySelectorAll('dialog[open]'))d.close();
-    hideToast();if(!vw.hidden)closeViewer();if(nSession)await closeNote();
-    if(!$('#search').hidden)closeSearch(true);filters={};$('#sq').value='';closeFilters();
-    if($('#settings').classList.contains('on'))closeSheet($('#settings'));if(SEL.on)endSel(false);
-    await until(()=>vw.hidden&&$('#search').hidden&&$('#note').hidden);
-    ARCH=TRASH=false;filter='all';PREVF='all';SORT={};hideToast();
-    await tourSeed();render();window.scrollTo(0,0)
-  }
-  const file='#list .swr[data-sw="luce"]';
-  /* step(titolo, preparazione nascosta, ...momenti)
-     Un momento è una frase breve e al massimo un'azione: [testo, dove guardare, azione, dove guardare dopo].
-     «Dove guardare» è un elenco di selettori, null per nessuno, una funzione, o niente per lasciare com'è.
-     La scheda sta sopra la barra in basso; up(...) la mette in alto, se qualcosa si apre dal basso.
-     Testi: al massimo due righe (88 caratteri); tra «» ciò che si legge su un pulsante da toccare; i luoghi (Home, Cartelle, Impostazioni) senza.
-     Solo ciò che serve per orientarsi: tienilo entro 12 momenti. */
-  const S=[];const step=(title,pre,...beats)=>S.push({title,pre,beats}),up=(...a)=>{step(...a);S.at(-1).side='up'};
-
-  step('La Home',null,
-    ['Questa è la Home. Tocca un numero per vedere solo quel tipo di elementi.',['#list>.dash'],async h=>{await h.tap('#list .d-media');await h.nap(400)},['#list .media']],
-    ['La freccia in alto a sinistra riporta alla Home.',['#bHome'],h=>h.tap('#bHome'),['#list>.dash']]);
-  up('Aggiungere',null,
-    ['Tocca + per aggiungere foto e file.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.menu()}],
-    ['Scegli da dove prenderli. Poi, se vuoi, tocca «Metti in cartella».',undefined,h=>h.pick(0,h.photos()),['#toast']],
-    [()=>'Tieni premuto + per trovare '+and(names('#addMenu'))+'.',async h=>{hideToast();await h.aim('#bAdd')},h=>h.hold('#bAdd'),['#addMenu']]);
-  step('Gli elenchi',h=>h.go('file'),
-    ['Scorri una riga verso sinistra per eliminare il file.',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
-    ['Scorrila verso destra per archiviarlo: resta, ma fuori dagli elenchi.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},h=>h.drag(file+' .row',125,0,.2)],
-    ['Tieni premuta una riga per scegliere più file insieme.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},async h=>{await h.hold(file+' .row');await h.nap(250)},['#selbar']]);
-  step('Un file aperto',h=>h.go('media'),
-    ['Tocca un file per aprirlo. In basso trovi nota, preferiti, condividi e altro.',['#list .tile[data-id="foto0"]'],h=>h.open('#list .tile[data-id="foto0"]'),['.vbot']]);
-  step('Cerca',null,
-    ['Tocca «Cerca»: trova i nomi e anche le parole dentro documenti e foto.',['#bSearch'],async h=>{await h.tap('#bSearch');await h.nap(350);await h.aim('#search .sf');await h.type('#sq','deposito')},['#sres .row']]);
-  step('Backup',null,
-    ['I file sono solo su questo telefono. Dall’ingranaggio puoi crearne un backup.',['#bSet'],h=>h.set(),['#bkState']]);
-
-  const show=async(h,look)=>{if(typeof look==='function')await look(h);else if(look)await h.aim(...look);else if(look===null){aimed=null;last='';host.aim(null)}};
-  // Da from in poi si va al ritmo dell'utente; ciò che viene prima si rifà in fretta, a schermo velato.
-  async function play(n,from,ui){
-    const id=++turn,s=S[n];run.go?.();aimed=null;clearTimeout(loop);
-    // Un passo interrotto lascia finire ciò che ha avviato, poi si riparte puliti.
-    play.last=(play.last||Promise.resolve()).catch(()=>{}).then(async()=>{
-      if(id!==turn)return 'stop';
-      await new Promise(r=>setTimeout(r,320/host.speed));   // il velo copre prima che l'app si rimetta in ordine
-      run.quick=true;run.hurry=false;
-      try{await reset()}catch(e){console.error(e)}
-      if(id!==turn)return 'stop';
-      try{
-        const h=tools(id);if(s.pre)await s.pre(h);
-        for(const [k,[text,look,act,after]] of s.beats.entries()){
-          const live=k>=from;run.quick=!live;run.hurry=false;
-          run.after=live?after:undefined;
-          // Riquadro e scheda vanno al loro posto a schermo velato, prima del primo momento.
-          if(k===from){run.quick=true;await show(h,look);run.quick=false}
-          if(live)ui.beat(k);
-          if(k!==from)await show(h,look);
-          if(live)await h.wait(Math.min(4500,Math.max(1500,say(text).length*48)),true);
-          if(act){if(live)ui.act(k);await act(h)}
-          if(after!==undefined)await show(h,after);
-          if(live){const gate=new Promise(r=>run.go=r);ui.ready(k);if(k<s.beats.length-1){await gate;h.check()}}
-        }
-        return 'ok'
-      }
-      catch(e){if(e===STOP)return 'stop';if(e!==MISS)console.error(e);return id===turn?'miss':'stop'}
-      finally{host.lift()}
-    });
-    return play.last
-  }
-  const say=t=>typeof t==='function'?t():t;
-  const api={play,next:()=>run.go?.(),hurry:()=>{run.hurry=true},quick:()=>{run.quick=true;host.lift()},stop:()=>{turn++;run.go?.();aimed=null;clearTimeout(loop)},
-    steps:S.map((s,n)=>({n,side:s.side,title:s.title,beats:s.beats.map(b=>()=>say(b[0]))}))};
-  until(()=>BOOTED,15000).then(()=>BOOTED?host.ready(api):host.fail())
-})();
 }
 </script>
 <style>
