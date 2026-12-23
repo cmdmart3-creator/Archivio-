@@ -15,7 +15,7 @@ function recognitionText(i){
   return norm([i.name,i.body,i.text].join(' ')).replace(/_/g,' ')
 }
 window.documentCategory=i=>{
-  if(!i||!enabled('recognition')||i.kind==='video'||i.kind==='note')return '';
+  if(!i||i.kind==='video'||i.kind==='note')return '';
   if(!categoryCache.has(i)){
     const text=recognitionText(i);
     categoryCache.set(i,documentRules.find(([,rule])=>rule.test(text))?.[0]||'')
@@ -23,7 +23,6 @@ window.documentCategory=i=>{
   return categoryCache.get(i)
 };
 function showRecognition(){
-  if(!enabled('recognition'))return;
   const dlg=$('#recognitionDlg'),list=$('#recognized'),found=[];
   for(const i of liveItems()){
     if(i.archived||i.note)continue;

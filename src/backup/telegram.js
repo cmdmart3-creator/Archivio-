@@ -117,7 +117,7 @@ async function tgRun(manual,full){
   const have=full?Object.create(null):sent;   // completo: ogni file si rimanda; la lista di ciò che è nella chat resta
   if(IMPORTING){if(manual)toast('Attendi la fine del ripristino');return}
   const rev=bkRev,started=Date.now(),lost=[];
-  TGRUN={msg:'Verifico i dati…',p:0};
+  TGRUN={msg:'Verifico i dati…',p:0};tgUI();
   let live;
   try{live=await backupSnapshot()}
   catch(e){TGRUN=null;TGERR='Archivio non disponibile';tgUI();return}
@@ -157,7 +157,7 @@ async function tgRun(manual,full){
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
       if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
-      if(!fitsBlob(blob,it)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
+      if(!fitsBlob(blob,it)||!await blobReadable(blob)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
       const tn=th?th.byteLength:0,name=clean(it.name)||'file';
       if(blob.size<=TG_CH){

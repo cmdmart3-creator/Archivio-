@@ -39,9 +39,9 @@ function saveMemo(){
     const text=$('#memoText').value.trim();
     if(MEMO!==m)return false;
     if(text===m.base)return true;
-    try{await writeMemo(m,text,m.base);m.base=text;return true}
+    try{await writeMemo(m,text,m.base);m.base=text;if(text)m.first=text;return true}
     catch(e){
-      $('#memoStatus').textContent=e?.name==='ConflictError'?'Nota o elemento cambiati altrove. Copia il testo prima di chiudere.':'Nota non salvata. Riprova.';
+      $('#memoStatus').textContent=e?.name==='ConflictError'?m.folder?'Nota o cartella cambiate altrove. Copia il testo prima di chiudere.':'Nota o elemento cambiati altrove. Copia il testo, poi riapri Archivio.':'Nota non salvata. Riprova.';
       $('#memoDrop').hidden=false;return false
     }
   })
@@ -58,7 +58,7 @@ async function closeMemo(){
   },4000,'Annulla',false,true)
 }
 $('#memoDone').onclick=closeMemo;
-$('#memoDel').onclick=()=>{$('#memoText').value='';closeMemo()};
+$('#memoDel').onclick=()=>{const ta=$('#memoText');if(MEMO?.base)MEMO.first=ta.value.trim()||MEMO.first;ta.value='';closeMemo()};
 $('#memoDrop').onclick=()=>$('#memoDlg').close();
 $('#memoExtract').onclick=()=>{
   const ta=$('#memoText'),text=String(items.get(MEMO?.id)?.text||'').trim();if(!text)return;
@@ -67,12 +67,12 @@ $('#memoExtract').onclick=()=>{
   $('#memoExtract').hidden=true;
   $('#memoStatus').textContent=text.length>room?'Inseriti solo i primi '+room.toLocaleString('it-IT')+' caratteri.':''
 };
-$('#memoDlg').addEventListener('keydown',e=>e.stopPropagation());
+$('#memoDlg').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeMemo()}});
 $('#memoDlg').addEventListener('cancel',e=>{e.preventDefault();closeMemo()});
 $('#memoDlg').addEventListener('click',e=>{if(e.target===$('#memoDlg'))closeMemo()});
 $('#memoDlg').addEventListener('close',()=>{if($('#memoDlg').open)return;MEMO=null;$('#memoText').value=''});
 // iOS può chiudere l'app in secondo piano: il testo si salva prima.
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&MEMO)saveMemo()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&MEMO&&$('#memoText').value.trim())saveMemo()});
 
 /* visore: nota e pulsanti nella stessa capsula; con il lettore audio e video la nota sta da sola sopra i comandi */
 function syncMemo(){

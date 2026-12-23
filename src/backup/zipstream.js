@@ -26,8 +26,7 @@ class BackupZipStream{
     this.queue=[];this.queued=0;await this.sink.write(all)
   }
   async add(path,data,date){
-    const name=new TextEncoder().encode(path),size=typeof data==='string'?new TextEncoder().encode(data):data;
-    const blob=size instanceof Blob?size:new Blob([size]);
+    const name=new TextEncoder().encode(path),text=typeof data==='string'?new TextEncoder().encode(data):null,blob=text?{size:text.length}:data;
     if(!name.length||name.length>65535||blob.size>=0xffffffff||this.entries.length>=65534||this.names.has(path))throw Error('zip64');
     this.names.add(path);
     const offset=this.pos,[time,day]=bkZipDate(date),flags=0x0808;
@@ -37,7 +36,7 @@ class BackupZipStream{
     await this.write(local);
     let crc=0xffffffff;
     for(let i=0;i<blob.size;i+=BK_BLOCK){
-      const bytes=new Uint8Array(await blob.slice(i,Math.min(i+BK_BLOCK,blob.size)).arrayBuffer());
+      const bytes=text?text.subarray(i,i+BK_BLOCK):new Uint8Array(await blob.slice(i,Math.min(i+BK_BLOCK,blob.size)).arrayBuffer());
       crc=bkCRCStep(crc,bytes);await this.write(bytes)
     }
     crc=(crc^0xffffffff)>>>0;
@@ -61,7 +60,13 @@ class BackupZipStream{
 /* Lettura degli ZIP non compressi a blocchi: indice e voci si leggono dal file, senza caricarlo tutto in RAM.
    Restituisce null per i formati che richiedono JSZip; lancia un errore se un CRC non corrisponde. */
 async function bkZipOpen(file){
-  const read=async(from,to)=>new Uint8Array(await file.slice(from,to).arrayBuffer());
+  let win=new Uint8Array(0),base=0;
+  const read=async(from,to)=>{
+    if(from>=base&&to<=base+win.length)return win.slice(from-base,to-base);
+    if(to-from>=262144)return new Uint8Array(await file.slice(from,to).arrayBuffer());
+    const next=new Uint8Array(await file.slice(from,from+262144).arrayBuffer());win=next;base=from;
+    return next.slice(0,to-from)
+  };
   const view=b=>new DataView(b.buffer),from=Math.max(0,file.size-65557),tail=await read(from,file.size),t=view(tail);
   let end=tail.length-22;
   while(end>=0&&!(t.getUint32(end,true)===0x06054b50&&end+22+t.getUint16(end+20,true)===tail.length))end--;

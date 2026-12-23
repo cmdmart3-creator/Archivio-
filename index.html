@@ -144,7 +144,6 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 
 #linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
-#linksDlg::backdrop{background:#000a}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
 #linksDlg h2{margin:0 0 12px;font-size:20px}
@@ -362,7 +361,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .toast.on.sticky{pointer-events:none}
 .toast.drag{transition:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast span{color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis}
+.toast span{color:rgba(255,255,255,.6)}
 .toast button{font-weight:600}
 
 /* pannelli */
@@ -377,8 +376,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .grp{border-radius:26px;overflow:hidden}
 .grp .row{min-height:56px}
 .grp .row+.row::before{left:58px;right:18px}
-.grp+.grp,.grp+.fn+.grp{margin-top:0}
-.sh-b>.grp{margin-bottom:12px}
 .val{color:var(--mute);flex:none}
 .fn{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 18px 24px}
 .nss{gap:6px}
@@ -400,7 +397,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #nview table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font:400 16px system-ui}
 #nview td{padding:7px;border:1px solid #444}
 #notePanel{color:white;padding:18px;width:min(92vw,460px);max-height:80dvh;margin:auto}
-#notePanel::backdrop{background:#000a}
 #notePanel h2{margin:0;font-size:20px}
 #notePanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 #notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:#242426;border-radius:18px;text-align:left}
@@ -421,8 +417,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .nss.ro #nview{display:block;animation:nvin .25s ease-out}
 @keyframes nvin{from{opacity:0;transform:translateY(4px)}}
 .nss:not(.ro) #nbody{animation:nvin .25s ease-out}
-#nview{border-radius:26px;padding:14px 18px;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;-webkit-overflow-scrolling:touch;max-height:calc(100vh - var(--sat) - var(--sab) - 110px);-webkit-user-select:text;user-select:text}
-.nss.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
+#nview{border-radius:26px;padding:14px 18px;font-size:17px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;overflow-y:auto;-webkit-overflow-scrolling:touch;-webkit-user-select:text;user-select:text}
 #nview a,#nview .tag{color:var(--rem-c)}
 #nview .nv-empty{color:var(--mute)}
 .ss.full.nss.has-att #nbody{max-height:calc(100vh - var(--sat) - var(--sab) - 194px)}
@@ -459,9 +454,7 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .dlg .rcard{min-height:0;gap:12px;justify-content:flex-start}
 .rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
 .rmsg::placeholder{color:rgba(255,255,255,.45)}
-.rquick{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .rquick::-webkit-scrollbar{display:none}
-.rquick button{flex:none;padding:0 13px;border-radius:18px;border:0;background:rgba(255,255,255,.1);color:#fff;font:500 14px -apple-system,system-ui,sans-serif}
 .rok{background:var(--rem-c)!important;color:#0b0b0b!important;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--rem-c) 60%,transparent)!important}
 .rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:#ff6961;font:600 15px -apple-system,system-ui,sans-serif}
 
@@ -512,7 +505,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
 /* documenti riconosciuti */
 #recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
-#recognitionDlg::backdrop{background:#000b}
 #recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #recognitionDlg h2{margin:0;font-size:20px}
 #recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}
@@ -538,7 +530,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #relationsDlg #relationStatus{color:#bbb;font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
 #pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:white;overscroll-behavior:contain}
-#pdfTools::backdrop{background:#000a;backdrop-filter:blur(8px)}
 #pdfTools h2{margin:0;font-size:21px}
 #pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
 #pdfFields{min-width:0;padding:0;border:0;margin:0}
@@ -624,7 +615,6 @@ body.selecting #mainbar{display:none}
   .vpage{bottom:calc(var(--sab) + 72px)}
   .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-  .vbody.doc{padding:0}
   .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
   .vbody.vid{padding:56px env(safe-area-inset-right) 72px env(safe-area-inset-left)}
   .vexif{bottom:calc(var(--sab) + 70px)}
@@ -744,7 +734,7 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 html.sq body.t2 .media{border-radius:8px}
 html.blur-off body.t2 .top::before,html.blur-off .fadeB{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,monospace!important;font-weight:400!important;letter-spacing:.03em!important}
-html.num-jer .dcard .num{font-size:44px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
+html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
@@ -918,9 +908,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 
 @media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}
 
-/* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni.
-   Le tinte dell’app valgono per note e gli altri dettagli. */
-html:root .dcard{--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+/* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni. */
 html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html:root .dash .dcard>.sqr{display:none!important}
 html:root .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
@@ -958,6 +946,7 @@ html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
 html:root #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
 .drawer{padding-top:38px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
+.drawer:has(+.empty){min-height:0}
 .drawer>.hsec:first-child,.drawer>.hsec:first-child>.hh:first-child{margin-top:0}
 .drawer :focus-visible{scroll-margin-top:200px}
 #list.enter>.drawer{--i:3!important}
@@ -1185,7 +1174,7 @@ body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
 .heroFan span:first-child{transform:rotate(-9deg) translateY(5px)}
 .heroFan span:nth-child(2){z-index:1;color:#241500}
 .heroFan span:last-child{transform:rotate(9deg) translateY(5px)}
-.hero button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:10px;border-radius:26px;font-size:16px;font-weight:600;color:#fff;background:rgba(255,255,255,.1)}
+.hero button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:26px;font-size:16px;font-weight:600}
 .hero button.main{margin-top:20px;background:#fff;color:#000}
 .hero button.link{min-height:44px;margin-top:6px;background:none;font-size:15px;font-weight:500;color:rgba(255,255,255,.72)}
 .hero button:active{transform:scale(.98)}
@@ -1371,7 +1360,7 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="ov-bg" id="sbg"></div>
   <div class="ss"><i class="air" aria-hidden="true"></i>
     <div class="sf"><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
-    <div id="searchTools" hidden>
+    <div id="searchTools">
       <button id="toggleFilters" aria-controls="filterForm" aria-expanded="false">Filtri</button>
       <div id="quickFilters" role="group" aria-label="Filtri rapidi"></div>
     </div>
@@ -1586,7 +1575,7 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
   </form>
 </dialog>
-<div class="viewer" id="viewer" hidden>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Visore" hidden>
   <div class="vtop"><div class="vtw"><button class="vtitle" id="vTitle"></button><input class="vrename" id="vName" hidden maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Nuovo nome del file"><div class="vinfo" id="vInfo"></div></div><button class="cb sm" id="vClose" aria-label="Chiudi"><i data-i="x"></i></button></div>
   <div class="vbody" id="vBody"></div>
   <div class="vexif" id="vExif"></div>
@@ -1656,7 +1645,7 @@ try{uiApply(uiLoad())}catch(e){}
       <input class="rmsg" id="fIn"  maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"><div id="smartFields" hidden>
         <input class="rmsg" id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave">
         <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option><option value="note">Note</option></select>
-        <details id="smartAdvanced" hidden><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
+        <details id="smartAdvanced"><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         <label><input id="smartFav" type="checkbox"> Solo preferiti</label>
         <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
       </div><div class="sws" id="fSws"></div></div>
@@ -1690,7 +1679,6 @@ try{uiApply(uiLoad())}catch(e){}
 #healthDialog .healthAction{color:var(--rem-c,#69cfff);font-weight:600;justify-content:center;text-align:center}
 #healthDialog button:disabled{opacity:.55}
 #healthDialog .healthReport{font-size:15px;line-height:1.45;overflow-wrap:anywhere;margin:10px}
-#healthDialog .healthReport:empty{margin:0}
 #healthDialog .healthTotal{padding:16px 16px 4px;font-size:30px;letter-spacing:-.03em;font-weight:600}
 #healthDialog .healthBar{display:flex;height:10px;overflow:hidden;border-radius:10px;background:#ffffff14;margin:12px 16px}
 #healthDialog .healthDot{width:10px;height:10px;border-radius:50%;flex:none}
@@ -1761,15 +1749,13 @@ const featureGroups=[
     ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']
   ]]
 ];
-// Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
-const alwaysOn=new Set(['location','recognition','search','smartRules','relations','history','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
   return {}
 }
 let features=readFeatures();
-window.enabled=key=>alwaysOn.has(key)||features[key]===true;
+window.enabled=key=>features[key]===true;
 function featureButtons(){
   $('#openVault').hidden=!enabled('vault');
   $('#featuresList').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
@@ -1788,7 +1774,7 @@ $('#featuresList').onchange=e=>{
   featureButtons();window.dispatchEvent(new Event('featureschange'));render()
 };
 function featuresReload(){features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()}
-window.addEventListener('storage',e=>{if(e.key===featuresKey)featuresReload()});
+window.addEventListener('storage',e=>{if(e.key===null||e.key===featuresKey)featuresReload()});
 featureButtons();
 
 document.addEventListener('touchstart',()=>{},{passive:true});
@@ -1910,12 +1896,13 @@ function inRange(i,r){
   }
   return true
 }
+const rangeMB=n=>String(n).replace('.',',')+' MB';
 function rangeCaption(r){
   if(!r)return '';
   const date=d=>d.split('-').reverse().join('/');
   return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
     r.days?(r.days===1?'oggi':'ultimi '+r.days+' giorni'):'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
-    r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
+    r.min!=null?'da '+rangeMB(r.min):'',r.max!=null?'fino a '+rangeMB(r.max):''].filter(Boolean).join(' ')
 }
 // Periodo e dimensione si scelgono da un menu; i campi manuali compaiono solo con «Personalizzato».
 const RANGE_SIZES=[['0-1','Fino a 1 MB',null,1],['1-10','Da 1 a 10 MB',1,10],['10-100','Da 10 a 100 MB',10,100],['100-','Oltre 100 MB',100,null]];
@@ -2035,8 +2022,9 @@ function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f
 function inFolder(i,id){if(i.note)return false;const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
 function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}
 function fNew(){const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
-function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
+// Nella ricerca, che copre tutto l'archivio, il nome serve anche se sotto c'è una cartella aperta.
+function fTag(i,all){const f=folderOf(i);return f&&(all||!filter.startsWith('f:'))?f.name+' · ':''}
+function loadScript(src,integrity=''){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=integrity;s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
 const TEXT_EXT=new Set('txt md markdown csv tsv json log xml html htm css js mjs jsx tsx yaml yml toml ini conf srt vtt ics vcf sql sh py rb php java kt swift c h cpp hpp cs go rs tex mtl gcode gpx kml geojson ipynb ts bat cmd ps1 vue svelte scss less properties env lua pl r dart scala ass diff patch ino scad plist nfo'.split(' '));
 const extLow=n=>{const s=String(n||''),d=s.lastIndexOf('.');return d<0?'':s.slice(d+1).toLowerCase()};
 // Negativi digitali: sono foto, anche se il browser da solo non li disegna (raw.js).
@@ -2166,12 +2154,17 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=173;
+const VERSION=174;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
   !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
-function maybeReload(){if(pendingReload&&!busy())location.reload()}
+// Un selettore di file aperto o un «Annulla» ancora valido andrebbero persi con la ricarica.
+let picking=false;
+document.addEventListener('click',e=>{if(e.target.type==='file')picking=true},true);
+for(const ev of ['change','cancel'])document.addEventListener(ev,e=>{if(e.target.type==='file')picking=false},true);
+const undoOn=()=>$('#toast').classList.contains('on')&&!$('#tu').hidden;
+function maybeReload(){if(pendingReload&&!picking&&!undoOn()&&!busy())location.reload()}
 setInterval(maybeReload,3000);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='hidden')return;
@@ -2184,7 +2177,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!hadCtl||done)return;done=true;
     // Se la pagina è già arrivata nuova dalla rete non serve ricaricarla.
-    caches.has('archivio-v'+VERSION).catch(()=>false).then(same=>{if(same)done=false;else{pendingReload=true;maybeReload()}})
+    caches.keys().catch(()=>[]).then(ks=>{if(ks.some(k=>+/^archivio-v(\d+)$/.exec(k)?.[1]>VERSION)){pendingReload=true;maybeReload()}else done=false})
   });
 }
 
@@ -2219,6 +2212,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.dockmenu,[a
 const SEL={on:false,ids:new Set()};const ORDER={list:[],search:[],fav:[]};
 const mk=i=>SEL.on?'<span class="mk'+(SEL.ids.has(i.id)?' on':'')+'">'+(SEL.ids.has(i.id)?ico('check',14):'')+'</span>':'';
 const selc=i=>SEL.on&&SEL.ids.has(i.id)?' sel':'';
+// Durante la selezione lo stato si legge anche con VoiceOver.
+const press=i=>SEL.on?' aria-pressed="'+SEL.ids.has(i.id)+'"':'';
 const chev=()=>ico('chev',16).replace('<svg','<svg class="chev"');
 const PEND=[],NEW=new Set();
 const pop=i=>NEW.has(i.id)?' pop':'';
@@ -2231,29 +2226,34 @@ const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'gr
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
 const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
-function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?', con nota':'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
+function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?', con nota':'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
+// Un taglio non deve lasciare mezza emoji.
+const whole=s=>s.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g,'');
 // Una riga di testo della nota; nella ricerca parte poco prima della parola trovata, evidenziata.
 function memoLine(i,tokens){
   const text=memoOf(i).replace(/\s+/g,' ').trim();if(!text)return '';
   let html='';
   if(tokens?.length){
-    // norm() può cambiare la lunghezza: at riporta ogni posizione al testo originale.
-    let flat='';const at=[];
-    for(let k=0;k<text.length;k++)for(const c of norm(text[k])){flat+=c;at.push(k)}
-    const hits=tokens.map(t=>[flat.indexOf(t),t.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0]);
-    if(hits.length){
-      const [p,len]=hits[0],a=at[p],b=at[p+len-1]+1,from=a>22?a-16:0;
-      html=(from?'…':'')+esc(text.slice(from,a))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(text.slice(b,b+120))
+    const flat=norm(text),hit=tokens.map(t=>[flat.indexOf(t),t.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
+    if(hit){
+      let [a,len]=hit,b=a+len;
+      // norm() può cambiare la lunghezza: allora ogni posizione si riporta al testo originale, fino alla parola.
+      if(flat.length!==text.length){
+        const at=[];for(let k=0;k<text.length&&at.length<b;k++)for(const c of norm(text[k]))at.push(k);
+        a=at[a]??0;b=(at[b-1]??a)+1
+      }
+      const from=a>22?a-16:0;
+      html=(from?'…':'')+esc(whole(text.slice(from,a)))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(whole(text.slice(b,b+120)))
     }
   }
-  return '<span class="rmemo">'+ico('pen',13)+'<span>'+(html||esc(text.slice(0,140)))+'</span></span>'
+  return '<span class="rmemo">'+ico('pen',13)+'<span>'+(html||esc(whole(text.slice(0,140))))+'</span></span>'
 }
 const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+(PAL[f.c]||PAL.teal)[4]+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+'</b><small>Cartella</small>'+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
-  if(i.kind==='note'){const L=firstLines(i.body,2);return '<button class="row'+selc(i)+pop(i)+'" data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>'}
+  if(i.kind==='note'){const L=firstLines(i.body,2);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>'}
   const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'" data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function dash(preview=false){
@@ -2269,14 +2269,14 @@ function dash(preview=false){
   const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],note:['Note',noteSub],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';
-  const attrs=(key,f)=>preview?' data-sec="'+key+'"':' data-f2="'+f+'"';
+  const attrs=(key,f)=>preview?'':' data-f2="'+f+'"';
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
     const [label,sub]=info[k],folder=k==='folder';
     return '<button type="button" class="dcard d-'+k+' d-cat"'+attrs(k,folder?'folders':k)+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all"'+attrs('all','all')+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
+  return '<div class="dash" data-tiles="'+(small.length+Number(showFolder))+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
@@ -2365,7 +2365,7 @@ const sched=(()=>{
     if(!drawer){pile=null;pull=0;$('.top').classList.remove('onpile');cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
-    const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
+    const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>{e.style.height=e.style.visibility=''});
     const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
     open=pile.offsetHeight;shut=tops[0];
     const rows=tops.map((y,k)=>{
@@ -2406,7 +2406,7 @@ const sched=(()=>{
       c.sub.style.opacity=clamp((t-.8)*5);
       if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
       // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
-      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
+      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px';if(c.hide)c.el.style.visibility=tall?'':'hidden'}
       // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
@@ -2768,7 +2768,7 @@ function endSel(draw=true){selMenu.close();SEL.on=false;SEL.ids.clear();document
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
   const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"],#list .folcard[data-fopen="'+CSS.escape(id)+'"]');if(!els.length){render();return}
-  els.forEach(el=>{el.classList.toggle('sel',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
+  els.forEach(el=>{el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
 }
 $('#sCancel').addEventListener('click',()=>endSel());
 $('#sAll').addEventListener('click',()=>{
@@ -2816,12 +2816,12 @@ let tT;
 // Quelli di avanzamento (ms=0) restano finché serve ma lasciano passare i tocchi.
 // Con «keep» restano per tutta la durata anche se tocchi altrove o scorri.
 let tShown=0,tSticky=false,tKeep=false;
-function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform=''}
+function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform='';t.inert=true}
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
 function toast(msg,undo,ms,label,whole,keep){
   const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
   u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=!!(undo&&whole);
-  tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.classList.add('on');tShown=Date.now();clearTimeout(tT);
+  tSticky=ms===0;tKeep=!!keep;t.classList.toggle('sticky',tSticky);t.classList.remove('drag');t.style.transform='';t.inert=false;t.classList.add('on');tShown=Date.now();clearTimeout(tT);
   if(!tSticky){t._d=ms||(undo?4000:2200);tT=setTimeout(hideToast,t._d)}
 }
 document.addEventListener('pointerdown',e=>{const t=$('#toast');if(!t.classList.contains('on')||tSticky||tKeep||e.target.closest('#toast'))return;if(Date.now()-tShown>450)hideToast()},true);
@@ -2829,7 +2829,7 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
 {const t=document.getElementById('toast');let y0=null,dy=0;
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});
-  const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';clearTimeout(tT);if(!tSticky)tT=setTimeout(hideToast,Math.max(1500,t._d-(Date.now()-tShown)))}};
+  const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');t.inert=true;setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';clearTimeout(tT);if(!tSticky)tT=setTimeout(hideToast,Math.max(1500,t._d-(Date.now()-tShown)))}};
   t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu'))$('#tu').onclick?.()});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 
@@ -2971,7 +2971,7 @@ async function pdfInfo(blob){
       let doc=await task.promise;
       let text='',partial=false;
       for(let n=1;n<=doc.numPages;n++){
-        const pg=await doc.getPage(n);
+        let pg;try{pg=await doc.getPage(n)}catch(e){if(n===1||ended)throw e;partial=true;continue}
         if(n===1){
           const v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,360/Math.max(v.width,v.height))});
           canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
@@ -3026,11 +3026,9 @@ async function addFiles(list,nid,into){
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
-    toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
-    if(enabled('duplicates')){
-      try{if(await skipDuplicate(f)){skipped++;continue}}
-      catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
-    }
+    if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
+    try{if(await skipDuplicate(f)){skipped++;continue}}
+    catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     // Un .ts può essere TypeScript o un video: lo dicono i primi byte.
     if(extLow(f.name)==='ts'&&f.size>188){const b=new Uint8Array(await f.slice(0,189).arrayBuffer().catch(()=>new ArrayBuffer(0)));if(b[0]===0x47&&b[188]===0x47)pe.kind='video'}
     const id=uid(),kind=pe.kind;
@@ -3044,7 +3042,7 @@ async function addFiles(list,nid,into){
     let vis=null;
     try{
       if(kind==='image'){const pic=await pictureIn(it,f,90000);if(pic)vis=await decode(pic)}
-      else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
+      else if(kind==='video'){vis=await videoFrame(f);it.dur=Number.isFinite(vis.duration)?vis.duration:0}
       else if(kind==='pdf'){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
@@ -3053,7 +3051,7 @@ async function addFiles(list,nid,into){
       else if(richOf(it.name)){
         // Il testo dei documenti più pesanti si legge dopo, in background.
         if(DOCS.indexed(it.name)&&f.size<=RICH_NOW)Object.assign(it,await richIndex(it,f));
-        const pic=await withTimeout(richThumb(it.name,f),30000).catch(()=>null);if(pic)vis=pic instanceof Blob?await decode(pic):pic
+        const pic=await richWithin(alive=>richThumb(it.name,f,alive)).catch(()=>null);if(pic)vis=pic instanceof Blob?await decode(pic):pic
       }
     }catch(e){if(kind==='pdf')it.pdfIndex='pending'}
     setPend(pe,.85);
@@ -3084,6 +3082,7 @@ async function addFiles(list,nid,into){
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
+  return {ok,skipped,err}
 }
 /* ---------- lavoro pesante fuori dalla pagina ---------- */
 /* Esegue «job» in un worker con le librerie indicate, già nella copia locale o scaricate al primo uso (sw.js, ON_DEMAND).
@@ -3431,7 +3430,7 @@ const DOCS=(()=>{
     for(const s of all(await z.xml(near('styles.xml')).catch(()=>null),'style')){
       const name=String(at(kid(s,'name'),'val')).toLowerCase(),level=/^(?:heading|titolo) (\d)/.exec(name)?.[1]||(name==='title'?1:name==='subtitle'?2:0);
       const pr=kid(s,'pPr'),out=at(kid(pr,'outlineLvl'),'val'),num=kid(pr,'numPr');
-      styles.set(at(s,'styleId'),{level:+level||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
+      styles.set(at(s,'styleId'),{level:Math.min(6,+level)||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
     }
     const level=l=>({fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)});
     const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),level(l)]))]));
@@ -3446,7 +3445,7 @@ const DOCS=(()=>{
       nums.set(at(n,'numId'),{base,levels,from})
     }
     const alpha=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(97+(n-1)%26)+s;return s};
-    const roman=n=>[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
+    const roman=n=>n>9999?String(n):[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
     const show=(n,f)=>f==='decimalZero'?pad2(n):f==='lowerLetter'?alpha(n):f==='upperLetter'?alpha(n).toUpperCase():f==='lowerRoman'?roman(n):f==='upperRoman'?roman(n).toUpperCase():String(n);
     function mark(id,lvl){
       const num=nums.get(id),list=num?.levels,l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
@@ -3457,6 +3456,9 @@ const DOCS=(()=>{
     }
     const on=(pr,name)=>{const k=kid(pr,name);return !!k&&!['0','false','none'].includes(at(k,'val'))};
     let boxes=[];
+    // Ciò che sta in una casella di testo si legge una volta sola, con la casella più esterna.
+    const top=(c,name)=>all(c,name).filter(x=>{for(let p=x.parentNode;p&&p!==c;p=p.parentNode)if(p.localName==='txbxContent'||p.localName==='Fallback')return false;return true});
+    const cells=(n,name)=>[...n.children].flatMap(c=>c.localName===name?[c]:c.localName==='sdt'?cells(kid(c,'sdtContent')||c,name):c.localName==='customXml'?cells(c,name):[]);
     function run(n){
       let h='';
       for(const c of n.children)switch(c.localName){
@@ -3466,8 +3468,8 @@ const DOCS=(()=>{
         case 'br':case 'cr':h+=at(c,'type')==='page'?'':'<br>';break;
         case 'AlternateContent':{const k=kid(c,'Choice')||kid(c,'Fallback');if(k)h+=run(k);break}
         case 'drawing':case 'pict':case 'object':{
-          for(const b of [...all(c,'blip'),...all(c,'imagedata')])h+=pic(link.get(at(b,'embed')||at(b,'id'))?.to);
-          for(const t of all(c,'txbxContent'))boxes.push(t)
+          for(const b of [...top(c,'blip'),...top(c,'imagedata')])h+=pic(link.get(at(b,'embed')||at(b,'id'))?.to);
+          for(const t of top(c,'txbxContent'))boxes.push(t)
         }
       }
       const pr=kid(n,'rPr');if(on(pr,'vanish'))return '';
@@ -3497,7 +3499,7 @@ const DOCS=(()=>{
           else h+='<p></p>';
           for(const b of inner)h+='<blockquote>'+blocks(b)+'</blockquote>';break
         }
-        case 'tbl':h+='<table>'+kids(c,'tr').map(r=>'<tr>'+kids(r,'tc').map(td=>{
+        case 'tbl':h+='<table>'+cells(c,'tr').map(r=>'<tr>'+cells(r,'tc').map(td=>{
           const pr=kid(td,'tcPr'),v=kid(pr,'vMerge');
           return '<td colspan="'+(+at(kid(pr,'gridSpan'),'val')||1)+'">'+(v&&at(v,'val')!=='restart'?'':blocks(td))+'</td>'}).join('')+'</tr>').join('')+'</table>';break;
         case 'sdt':h+=blocks(kid(c,'sdtContent')||c);break;
@@ -3553,26 +3555,26 @@ const DOCS=(()=>{
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
     }
     const styled=(n,h)=>{const s=look.get(at(n,'style-name'));return wrap('b',s?.b,wrap('i',s?.i,h))};
-    function flow(n,depth=0){
+    function flow(n){
       let h='';
       for(const c of n.childNodes){
         if(c.nodeType===3){h+=esc(c.data.replace(/\s+/g,' '));continue}
         if(c.nodeType!==1)continue;
         switch(c.localName){
           case 'h':{const l=Math.min(6,Math.max(1,+at(c,'outline-level')||1));h+='<h'+l+'>'+flow(c)+'</h'+l+'>';break}
-          case 'p':h+='<p>'+styled(c,flow(c,depth))+'</p>';break;
-          case 'span':h+=styled(c,flow(c,depth));break;
-          case 'a':h+='<a href="'+esc(at(c,'href')||'')+'">'+flow(c,depth)+'</a>';break;
+          case 'p':h+='<p>'+styled(c,flow(c))+'</p>';break;
+          case 'span':h+=styled(c,flow(c));break;
+          case 'a':h+='<a href="'+esc(at(c,'href')||'')+'">'+flow(c)+'</a>';break;
           case 's':h+='\u00a0'.repeat(Math.min(200,+at(c,'c')||1));break;
           case 'tab':h+='\u2003';break;
           case 'line-break':h+='<br>';break;
-          case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i,depth+1)+'</li>').join('')+'</ul>';break;
+          case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i)+'</li>').join('')+'</ul>';break;
           case 'table':h+='<table>'+tableRows(c).slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'" rowspan="'+(+at(t,'number-rows-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
-          case 'image':h+=pic(at(c,'href'));break;
+          case 'image':if(!kids(n,'image').slice(0,[...kids(n,'image')].indexOf(c)).some(i=>pic(at(i,'href'))))h+=pic(at(c,'href'));break;
           case 'page':h+='<section><small>Diapositiva '+(all(d,'page').indexOf(c)+1)+'</small>'+flow(c)+'</section>';break;
-          case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c,depth);break;
+          case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c);break;
           case 'annotation':case 'tracked-changes':case 'notes':case 'sequence-decls':case 'forms':break;
-          default:h+=flow(c,depth)
+          default:h+=flow(c)
         }
       }
       return h
@@ -3584,12 +3586,13 @@ const DOCS=(()=>{
   /* --- EPUB --- */
   // In XHTML questi elementi possono chiudersi da soli; letti come HTML nasconderebbero il resto del capitolo.
   const EMPTY=/<(title|script|style|iframe|textarea|noscript)\b([^<>]*)\/>/gi;
-  async function epub(blob){
+  async function epub(blob,coverOnly){
     const z=await unzip(blob),opf=at(all(await z.xml('META-INF/container.xml'),'rootfile')[0],'full-path'),d=await z.xml(opf);if(!d)throw Error('epub');
     const files=new Map(all(d,'item').map(i=>[at(i,'id'),{to:path(opf,at(i,'href')),type:at(i,'media-type'),props:at(i,'properties')||''}]));
     // Alcuni libri offuscano solo i caratteri tipografici: il testo resta leggibile.
     const locked=new Set(all(await z.xml('META-INF/encryption.xml').catch(()=>null),'CipherReference').map(r=>path('',at(r,'URI'))));
     const cover=[...files.values()].find(f=>f.props.includes('cover-image'))||files.get(at(all(d,'meta').find(m=>at(m,'name')==='cover'),'content'));
+    const front=cover&&(()=>z.res(cover.to));if(coverOnly)return {cover:front};
     let html='',partial=false;
     for(const ref of all(d,'itemref')){
       const f=files.get(at(ref,'idref'));if(!f)continue;
@@ -3598,12 +3601,12 @@ const DOCS=(()=>{
       const page=new DOMParser().parseFromString((await z.text(f.to).catch(()=>null)||'').replace(EMPTY,'<$1$2></$1>'),'text/html');
       for(const im of page.querySelectorAll('img,image')){
         const src=im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href');
-        const to=page.createElement('img');to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
+        const to=page.createElement('img');if(/^data:/i.test(src))to.src=src;else to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
       }
       html+='<section>'+(page.body?.innerHTML||'')+'</section>'
     }
     if(!html)throw Error('epub');
-    return {html,partial,res:z.res,cover:cover&&(()=>z.res(cover.to))}
+    return {html,partial,res:z.res,cover:front}
   }
 
   /* --- RTF --- */
@@ -3611,7 +3614,7 @@ const DOCS=(()=>{
     const SKIP=new Set('fonttbl colortbl stylesheet info pict object header headerl headerr headerf footer footerl footerr footerf themedata colorschememapping datastore latentstyles listtable listoverridetable rsidtbl generator xmlnstbl fldinst filetbl revtbl bkmkstart bkmkend nonshppict shpinst mhtmltag'.split(' '));
     const page=/\\ansicpg(\d+)/.exec(s)?.[1],dec=(()=>{try{return new TextDecoder('windows-'+(page||1252))}catch(e){return new TextDecoder('windows-1252')}})();
     const CHAR={emdash:'—',endash:'–',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”',bullet:'•',tab:'\u2003',line:'\n',emspace:'\u2003',enspace:'\u2002',cell:'\u2003'};
-    let st={skip:false,b:false,i:false,uc:1},drop=0,out='',line='',bytes=[];const stack=[];
+    let st={skip:false,b:false,i:false,uc:1},drop=0,out='',line='',half='',bytes=[];const stack=[];
     const flush=()=>{if(bytes.length){const t=dec.decode(new Uint8Array(bytes));bytes=[];add(t)}};
     // I punti elenco dei font Symbol e Wingdings stanno nella zona privata di Unicode.
     const add=t=>{t=t.replace(/[\uf000-\uf0ff]/g,'•');if(!st.skip)line+=wrap('b',st.b,wrap('i',st.i,esc(t).replace(/\n/g,'<br>')))};
@@ -3639,7 +3642,12 @@ const DOCS=(()=>{
         else if(w==='b'||w==='i')st[w]=n!==0;
         else if(w==='plain')st.b=st.i=false;
         else if(w==='uc')st.uc=n??1;
-        else if(w==='u'){flush();add(String.fromCharCode(n<0?n+65536:n));drop=st.uc}
+        else if(w==='u'){
+          // Un'emoji arriva in due metà: si scrive intera, o il grassetto la spezzerebbe.
+          const c=String.fromCharCode(n<0?n+65536:n);flush();
+          if(/[\ud800-\udbff]/.test(c))half=c;else{add(/[\udc00-\udfff]/.test(c)?half+c:c);half=''}
+          drop=st.uc
+        }
         else if(CHAR[w])add(CHAR[w])
       }
     }
@@ -3653,8 +3661,16 @@ const DOCS=(()=>{
   }
 
   /* --- email --- */
-  const words2047=s=>String(s||'').replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1').replace(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi,(all,cs,how,t)=>{
-    try{return charset(how.toLowerCase()==='b'?byteString(atob(t.replace(/\s/g,''))):byteString(t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))),cs)}catch(e){return all}});
+  const words2047=s=>String(s||'').replace(/(?:=\?[^?]+\?[bq]\?[^?]*\?=\s*)+/gi,all=>{
+    // Parole vicine con la stessa codifica si uniscono prima di leggerle: alcuni programmi le dividono a metà di una lettera.
+    const runs=[];
+    try{
+      for(const [,cs,how,t] of all.matchAll(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi)){
+        const raw=how.toLowerCase()==='b'?atob(t.replace(/\s/g,'')):t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))),last=runs[runs.length-1];
+        if(last?.cs===cs.toLowerCase())last.raw+=raw;else runs.push({cs:cs.toLowerCase(),raw})
+      }
+      return runs.map(r=>charset(byteString(r.raw),r.cs)).join('')+/\s*$/.exec(all)[0]
+    }catch(e){return all}});
   function mimePart(s){
     // Una parte senza intestazioni inizia con la riga vuota.
     const cut=/^\r?\n|\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
@@ -3680,7 +3696,7 @@ const DOCS=(()=>{
   const mailHead=(subject,rows)=>'<h2>'+esc(subject||'Senza oggetto')+'</h2>'+rows.filter(r=>r[1]).map(r=>'<p><small>'+r[0]+': '+esc(r[1])+'</small></p>').join('')+'<hr>';
   const plain=t=>t.split(/\r?\n/).map(l=>'<p>'+esc(l)+'</p>').join('');
   async function eml(blob){
-    const root=mimePart(await latin(blob)),files=[],cid=new Map();let n=0;
+    const root=mimePart(await latin(blob)),files=[],cid=new Map(),shown=[];let n=0;
     const save=p=>{const ext={'message/rfc822':'eml','text/calendar':'ics','text/html':'html','text/plain':'txt','application/pdf':'pdf'}[p.type]||IMG[p.type.split('/')[1]]&&p.type.split('/')[1]||'bin';
       files.push(new File([mimeBytes(p)],(p.name||'Allegato '+(files.length+1)+'.'+ext).replace(/[\\/]/g,'_'),{type:p.type}))};
     // Il corpo è la somma delle parti nel loro ordine; solo tra alternative si sceglie, preferendo l'HTML.
@@ -3697,12 +3713,13 @@ const DOCS=(()=>{
         const full=got.filter(x=>x.h);return full.filter(x=>x.rich).pop()||full.pop()||none
       }
       const id=(p.h.get('content-id')||'').replace(/[<>\s]/g,'');
-      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return none}
+      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached){shown.push([id,p]);return none}}
       if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return none}
-      const bytes=mimeBytes(p);let t;try{t=new TextDecoder(p.charset||'utf-8',{fatal:!p.charset}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
+      const bytes=mimeBytes(p),ascii=!p.charset||/^(us-)?ascii$/i.test(p.charset);let t;try{t=new TextDecoder(ascii?'utf-8':p.charset,{fatal:ascii}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
       if(p.type==='text/html')return {h:t,rich:true};if(p.type==='text/plain')return {h:plain(t)};save(p);return none
     })(root,0).h;
     if(!root.h.size)throw Error('eml');
+    const used=unescaped(body);for(const [id,p] of shown)if(!used.includes('cid:'+id))save(p);
     const g=k=>words2047(root.h.get(k)),when=new Date(g('date'));
     return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
   }
@@ -3730,7 +3747,7 @@ const DOCS=(()=>{
     })(nodes[0]?.child,'');
     const read=n=>{
       if(n.size>=cutoff)return join(chain(n.start,n.size),n.size);
-      const parts=[];for(let s=n.start,k=0;s<END&&k*mini<n.size;k++){parts.push(small.subarray(s*mini,(s+1)*mini));s=s*4+4<=mfat.length?mv.getUint32(s*4,true):END}
+      const parts=[];for(let s=n.start,k=0;s<END&&k*mini<Math.min(n.size,small.length);k++){parts.push(small.subarray(s*mini,(s+1)*mini));s=s*4+4<=mfat.length?mv.getUint32(s*4,true):END}
       return join(parts,n.size)
     };
     return {names:[...tree.keys()],get:name=>tree.has(name)?read(tree.get(name)):null}
@@ -3764,7 +3781,7 @@ const DOCS=(()=>{
       while(p<end){const h=d.getUint32(p,true);p+=4;for(let i=0;i<h>>>20;i++,p+=4)if(!parts.has((h&0xfffff)+i))parts.set((h&0xfffff)+i,d.getUint32(p,true))}
       edit=d.getUint32(edit+16,true)
     }
-    const visit=(p,end,f)=>{while(p+8<=end){const h=d.getUint16(p,true),type=d.getUint16(p+2,true),len=d.getUint32(p+4,true);if(f(type,p+8,len,h>>4)!==false&&(h&15)===15)visit(p+8,p+8+len,f);p+=8+len}};
+    const visit=(p,end,f)=>{while(p+8<=end){const h=d.getUint16(p,true),type=d.getUint16(p+2,true),len=d.getUint32(p+4,true);if(f(type,p+8,len,h>>4)!==false&&(h&15)===15)visit(p+8,Math.min(end,p+8+len),f);p+=8+len}};
     const words=(type,p,len)=>type===4000?wide.decode(s.subarray(p,p+len)):type===4008?ansi.decode(s.subarray(p,p+len)):'';
     const at=parts.get(docId);if(at===undefined)throw Error('ppt');
     const slides=[];
@@ -3823,12 +3840,16 @@ const DOCS=(()=>{
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
         const ws=wb.Sheets[name];if(!ws||!ws['!ref'])return {name,rows:[]};
-        const r=XLSX.utils.decode_range(ws['!ref']),partial=r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
+        const r=XLSX.utils.decode_range(ws['!ref']),partial=XLSX.utils.decode_range(ws['!fullref']||ws['!ref']).e.r>r.e.r||r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
         // I numeri si scrivono all'italiana: la libreria conosce solo il punto per i decimali.
         // Le date nel formato breve di Excel seguono la lingua del computer; la libreria le scrive con il mese davanti.
         const days=c=>/^m\\/d\\/yy(yy)?(\\\\? h:mm)?$/.exec(c.z===14?'m/d/yy':c.z===22?'m/d/yy h:mm':c.z||'');
         const y1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
         if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c))c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
+        const IT={January:'gennaio',February:'febbraio',March:'marzo',April:'aprile',May:'maggio',June:'giugno',July:'luglio',August:'agosto',September:'settembre',October:'ottobre',November:'novembre',December:'dicembre',
+          Monday:'lunedì',Tuesday:'martedì',Wednesday:'mercoledì',Thursday:'giovedì',Friday:'venerdì',Saturday:'sabato',Sunday:'domenica',
+          Jan:'gen',Feb:'feb',Mar:'mar',Apr:'apr',Jun:'giu',Jul:'lug',Aug:'ago',Sep:'set',Oct:'ott',Nov:'nov',Dec:'dic',Mon:'lun',Tue:'mar',Wed:'mer',Thu:'gio',Fri:'ven',Sat:'sab',Sun:'dom'};
+        if(!raw)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&c.w&&/mmm|ddd/i.test(c.z||''))c.w=c.w.replace(/[A-Z][a-z]{2,8}/g,m=>c.z.toLowerCase().includes('mmm')&&m==='May'&&!/mmmm/i.test(c.z)?'mag':IT[m]||m);
         const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r});
         while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
         return {name,rows,partial}
@@ -3881,7 +3902,7 @@ const DOCS=(()=>{
   }
 
   /* --- anteprima già contenuta nel file: iWork, Fusion, SolidWorks --- */
-  async function look(blob,name){
+  async function look(blob){
     const head=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0);
     if(head===0x504b0304){
       const z=await unzip(blob),pdf=z.list.find(e=>/(^|\/)Preview\.pdf$/i.test(e.name)&&e.size>1000);
@@ -3897,7 +3918,7 @@ const DOCS=(()=>{
   }
 
   /* --- pulizia e resa --- */
-  const KEEP=new Set('p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
+  const KEEP=new Set('del p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
   const DROP=new Set('script style head title iframe object embed form input button select textarea noscript template svg math video audio link meta base'.split(' '));
   const BLOCK=new Set('div article main header footer aside address center'.split(' '));
   const unescaped=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
@@ -3906,6 +3927,7 @@ const DOCS=(()=>{
     (function copy(from,to){
       for(const n of from.childNodes){
         if(n.nodeType===3){to.append(n.data);continue}
+        if(n.localName==='input'&&n.type==='checkbox'){to.append(n.checked?'☑':'☐');continue}
         if(n.nodeType!==1||DROP.has(n.localName))continue;
         const tag=n.localName;
         if(!KEEP.has(tag)){
@@ -3938,19 +3960,19 @@ const DOCS=(()=>{
   async function read(name,blob){
     const f=READ[extLow(name)];if(!f)throw Error('formato');if(blob.size>MAX&&extLow(name)!=='epub')throw Error('grande');
     // Molti programmi salvano come .doc un RTF o una pagina HTML.
-    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:charset(await blob.arrayBuffer())}}
+    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
     return f(blob)
   }
   /* Testo per la ricerca. */
-  async function index(name,blob,limit=60000,depth=0){
+  async function index(name,blob,limit=60000,depth=0,alive){
     const how=richOf(name);let t='',partial=false;
-    if(how==='sheet')for(const s of await sheets(blob)||[]){t+=s.name+'\n';for(const r of s.rows){t+=r.filter(Boolean).join(' ')+'\n';if(t.length>limit)break}}
-    else if(how==='doc'){const d=await read(name,blob);t=textOf(clean(d.html),limit)+(d.files?.length?'\n'+d.files.map(f=>f.name).join('\n'):'');partial=!!d.partial}
+    if(how==='sheet')for(const s of await sheets(blob,alive)||[]){t+=s.name+'\n';for(const r of s.rows){t+=r.filter(Boolean).join(' ')+'\n';if(t.length>limit)break}}
+    else if(how==='doc'){const d=await read(name,blob);t=(d.files?.length?d.files.map(f=>f.name).join('\n')+'\n':'')+textOf(clean(d.html),limit);partial=!!d.partial}
     else if(how==='sign'&&depth<3){
       const f=await unsigned(blob,name),k=kindOf(f);
       if(k==='pdf'){const p=await pdfInfo(f);dropVis(p.canvas);return {text:p.text,partial:p.partial}}
       if(k==='text')return textPreview(f,limit);
-      return richOf(f.name)?index(f.name,f,limit,depth+1):{text:f.name,partial:false}
+      return richOf(f.name)?index(f.name,f,limit,depth+1,alive):{text:f.name,partial:false}
     }
     return {text:t.slice(0,limit),partial:partial||t.length>limit}
   }
@@ -3958,8 +3980,8 @@ const DOCS=(()=>{
   /* Miniatura già presente nel documento, senza aprirlo tutto. */
   async function thumb(name,blob){
     const e=extLow(name);
-    if(e==='epub'){const d=await epub(blob);return d.cover?await d.cover():null}
-    if(RICH[e]==='look'){const f=await look(blob,name);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
+    if(e==='epub'){const d=await epub(blob,true);return d.cover?await d.cover():null}
+    if(RICH[e]==='look'){const f=await look(blob);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
     if(/^(od[tps]|pp[ts][xm])$/.test(e)){const z=await unzip(blob),n=['Thumbnails/thumbnail.png','docProps/thumbnail.jpeg'].find(z.has);return n?z.res(n):null}
     return null
   }
@@ -4012,7 +4034,7 @@ function gridView(rows,note=''){
   const more=document.createElement('button');more.type='button';more.className='vunzip';
   const add=()=>{
     let h='';
-    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
+    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
     body.insertAdjacentHTML('beforeend',h);
     if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString('it')+')';else more.remove()
   };
@@ -4239,7 +4261,7 @@ async function recode(blob,audio,alive,tick){
     core.FS.mkdir('/w');core.FS.mount(core.FS.filesystems.WORKERFS,{files:[file]},'/w');
     const out=audio?'/o.m4a':'/o.mp4';
     core.setTimeout(-1);
-    const code=core.exec('-i','/w/'+file.name,...(audio?['-vn','-c:a','aac','-b:a','160k']:['-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-vf',"scale='min(1280,iw)':-2",'-c:a','aac','-b:a','128k','-movflags','+faststart']),out);
+    const code=core.exec('-i','/w/'+file.name,...(audio?['-vn','-c:a','aac','-b:a','160k']:['-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-vf',"scale='trunc(min(1280,iw)/2)*2':-2",'-c:a','aac','-b:a','128k','-movflags','+faststart']),out);
     if(code!==0)throw Error('ffmpeg');
     const data=core.FS.readFile(out);if(!data.length)throw Error('ffmpeg');
     return {out:data,move:[data.buffer]}
@@ -4364,12 +4386,14 @@ async function saveInFolder(it,files){
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();await addFiles(files)
 }
 /* Miniatura e testo dei formati letti dall'app, all'importazione e in background. */
-async function richThumb(name,blob){
-  if(richOf(name)==='draw')return blob.size<5*1048576?cadBlob(blob,name):null;
+async function richThumb(name,blob,alive){
+  if(richOf(name)==='draw')return blob.size<5*1048576?cadBlob(blob,name,alive):null;
   return DOCS.thumb(name,blob)
 }
+// Oltre il tempo concesso si ferma anche il motore, o resterebbe acceso accanto a quello del file dopo.
+async function richWithin(work){let live=true;try{return await withTimeout(work(()=>live),30000)}finally{live=false}}
 const richIndex=async(it,blob)=>{
-  try{const p=await withTimeout(DOCS.index(it.name,blob),30000);return {text:p.text,textPartial:p.partial,docIndex:'done'}}
+  try{const p=await richWithin(alive=>DOCS.index(it.name,blob,undefined,0,alive));return {text:p.text,textPartial:p.partial,docIndex:'done'}}
   catch(e){
     const why=String(e?.message||e);
     // Solo un difetto del file è definitivo: rete, versione di iOS, tempo e memoria possono cambiare.
@@ -4411,8 +4435,10 @@ function m3dRisk(ext,size){
   const m=m3dMemo(),k=m3dKind(ext);
   return m.bad[k]&&size>=m.bad[k]*.9?'bad':size>Math.max(M3D_EASY[ext]*1048576,(m.ok[k]||0)*1.1)?'heavy':''
 }
+// Solo un'apertura rimasta dalla volta precedente: una iniziata adesso è ancora in corso.
+const M3D_LAST=m3dMemo().run;
 function m3dRecover(){
-  const run=m3dMemo().run;if(!run)return;
+  const run=M3D_LAST;if(!run||m3dMemo().run?.id!==run.id)return;
   if(run.k&&run.size>0){m3dLearn(run.k,run.size,false);toast('L’app si è ricaricata aprendo «'+String(run.name).slice(0,40)+'»: il modello è troppo pesante per la memoria disponibile. I file sono al sicuro.',null,7000)}
   else m3dRunEnd()
 }
@@ -4509,7 +4535,7 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
       const j=JSON.parse(await blob.text());if((j.buffers||[]).some(b=>b.uri&&!/^data:/.test(b.uri)))throw Error('separato')
     }
     const loader=new L.GLTFLoader(manager);loader.setMeshoptDecoder(L.MeshoptDecoder);
-    return (await loader.parseAsync(await blob.arrayBuffer(),'')).scene
+    const {scene}=await loader.parseAsync(await blob.arrayBuffer(),'');if(!scene)throw Error('vuoto');return scene
   }
   if(ext==='fbx'||ext==='dae'){
     const root=ext==='fbx'?new L.FBXLoader(manager).parse(await blob.arrayBuffer(),''):new L.ColladaLoader(manager).parse(await textAll(blob),'')?.scene;
@@ -4663,7 +4689,7 @@ async function showModel(it,blob,seq,anyway=false){
     const n=v=>(+v.toPrecision(4)).toLocaleString('it');
     $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'');
   }catch(e){
-    const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError||/memory|alloc|abort/i.test(why));
+    const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
     if(m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
@@ -4679,6 +4705,7 @@ async function showModel(it,blob,seq,anyway=false){
 }
 /* ---------- contenuto degli ZIP ---------- */
 /* Legge solo l'indice in fondo al file, senza caricarlo né estrarlo. Null se non è uno ZIP leggibile (anche ZIP64). */
+const CP850='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0';
 async function zipIndex(blob){
   const read=async(a,b)=>new DataView(await blob.slice(a,b).arrayBuffer());
   const from=Math.max(0,blob.size-65557),tail=await read(from,blob.size);
@@ -4688,13 +4715,13 @@ async function zipIndex(blob){
   const count=tail.getUint16(end+10,true),size=tail.getUint32(end+12,true),start=tail.getUint32(end+16,true);
   if(count===65535||start===0xffffffff||start+size>blob.size)return null;
   const d=await read(start,start+size),list=[];
-  const strict=new TextDecoder('utf-8',{fatal:true}),old=new TextDecoder('windows-1252');
+  const strict=new TextDecoder('utf-8',{fatal:true}),old={decode:b=>Array.from(b,c=>c<128?String.fromCharCode(c):CP850[c-128]).join('')};
   for(let n=0,p=0;n<count;n++){
     if(p+46>size||d.getUint32(p,true)!==0x02014b50)return null;
     const next=p+46+d.getUint16(p+28,true);if(next>size)return null;
     const raw=new Uint8Array(d.buffer,p+46,next-p-46);let name;
     try{name=strict.decode(raw)}catch(e){name=old.decode(raw)}
-    if(!name.endsWith('/')&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1),
+    if(!/[\\/]$/.test(name)&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1),
       method:d.getUint16(p+10,true),crc:d.getUint32(p+16,true),packed:d.getUint32(p+20,true),at:d.getUint32(p+42,true)});
     p=next+d.getUint16(p+30,true)+d.getUint16(p+32,true)
   }
@@ -4921,7 +4948,7 @@ function preOpen(e,it){
 let preTouch=null;
 function preDrop(){
   const e=preTouch;preTouch=null;if(!e)return;
-  clearTimeout(e.t1);clearTimeout(e.t2);
+  clearTimeout(e.t1);clearTimeout(e.t2);if(e.docP&&!e.taken)setTimeout(pdfWarm,600);
   if(!e.taken&&VPRE.get(e.id)===e){VPRE.delete(e.id);preFree(e)}
 }
 document.addEventListener('pointerdown',ev=>{
@@ -4941,7 +4968,7 @@ async function prefetch(seq){
     try{
       if(richOf(it.name))continue;
       if(it.kind==='image'){
-        const pic=await picture(it,blob,{quick:true});if(!pic||e.dead||e.taken)continue;
+        const pic=await picture(it,blob,{quick:true});if(!pic||pic.size>PRE_MAX||e.dead||e.taken)continue;
         e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
         await im.decode().catch(()=>{})
       }else if(it.kind==='text')e.text=await textPreview(blob,300000);
@@ -4977,12 +5004,12 @@ function stash(next,order){
     if(c&&c.width&&!c._hi&&!c._drawing){c.remove();c.style.transform='';e.page={n:p.p,canvas:c}}
     e.doc=vPdf;e.docP=Promise.resolve(vPdf);vPdf=null;
   }else if(it.kind==='pdf')return false;
-  if(vb.classList.contains('pic')){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
+  if(vb.classList.contains('pic')&&!['sign','look'].includes(richOf(it.name))){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
   if(vText)e.text=vText;
   VPRE.set(id,e);return true
 }
 /* Safari trattiene i pixel delle pagine e il video anche dopo averli tolti: liberali subito. */
-function vbClear(){m3dFree();vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
+function vbClear(){m3dFree();mpNow=null;vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
 async function loadViewer(id,order=vList){
   // Non cambiare file o ordine se nel frattempo il visore è stato chiuso o riaperto.
   const request=++viewerRequest;
@@ -5100,9 +5127,9 @@ async function showPdf(blob,b,seq,pre){
           // Prima la pagina che si sta guardando, poi quelle appena fuori dallo schermo.
           const mid=vb.scrollTop+vb.clientHeight/2,far=c=>Math.max(c.offsetTop-mid,mid-c.offsetTop-c.offsetHeight,0);
           const c=[...pending].reduce((a,b)=>far(b)<far(a)?b:a);pending.delete(c);
-          const pg=await doc.getPage(c._n);
+          const pg=await doc.getPage(c._n).catch(e=>{if(c._n===1)throw e;return null});
           if(seq!==vSeq||doc!==vPdf)return;
-          if(!c._near)continue;
+          if(!pg||!c._near)continue;
           const v=pg.getViewport({scale:1});
           c.style.aspectRatio=v.width+' / '+v.height;
           const w=(c.clientWidth||Math.min(900,vb.clientWidth-20))*(window.devicePixelRatio||1);
@@ -5241,7 +5268,7 @@ function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
 const vDrag=()=>TD?.on||G?.t==='swipe'||G?.t==='down';
-window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}else vTurn()});
+window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();vTurn();zLo()}else vTurn()});
 // Cambiata la larghezza le pagine hanno un'altra altezza: si torna dove si leggeva e si ridisegnano quelle in vista.
 function vTurn(){
   if(!vb.classList.contains('doc')||vb.clientWidth===vWide)return;
@@ -5612,17 +5639,17 @@ function zBegin(){clearTimeout(zT);hrTok++;const el=zEl();if(!el)return;
   if(vb.classList.contains('doc')&&!vb.classList.contains('zm')){Z={s:1,x:0,y:-Math.max(0,vb.scrollTop)};vb.classList.add('zm');vb.scrollTop=0}
   vb.classList.add('zg');applyZ(0);void el.offsetWidth}
 /* porta la scala in [1,ZMAX] mantenendo fermo il punto (mx,my) e rientra nei bordi con animazione */
-function zSettle(mx,my,ms){const g=zGeo();if(!g)return;const s=Math.max(1,Math.min(ZMAX,Z.s));let x=Z.x,y=Z.y;
+function zSettle(mx,my){const g=zGeo();if(!g)return;const s=Math.max(1,Math.min(ZMAX,Z.s));let x=Z.x,y=Z.y;
   if(s!==Z.s){const k=s/Z.s;x=mx-g.L-(mx-g.L-x)*k;y=my-g.T-(my-g.T-y)*k}
-  zFit(g,s,x,y,false);applyZ(ms==null?300:ms);zAfter()}
+  zFit(g,s,x,y,false);applyZ(300);zAfter()}
 function zoomTo(s,mx,my){const g=zGeo();if(!g)return;const k=s/Z.s;zFit(g,s,mx-g.L-(mx-g.L-Z.x)*k,my-g.T-(my-g.T-Z.y)*k,false);applyZ(300);zAfter()}
 function zEnd(mx,my){if(Z.s<1.03)zoomTo(1,mx,my);else zSettle(mx,my)}
 function zAfter(){clearTimeout(zT);zT=setTimeout(zIdle,340)}
 /* a gesto concluso: torna allo scroll nativo se la scala è 1, altrimenti rinfresca la nitidezza */
 function zIdle(){vb.classList.remove('zg');const el=zEl();if(!el)return;
   if(Z.s<=1.01){const st=-Z.y,zm=vb.classList.contains('zm');Z={s:1,x:0,y:0};el.style.transition='none';el.style.transform='';vb.classList.remove('zm');if(zm)vb.scrollTop=Math.max(0,st);zLo()}
-  else zHi()}
-function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
+  else{if(vb.classList.contains('doc'))vAt=vPdf?pdfPos():{f:-Z.y/Z.s/Math.max(1,el.offsetHeight-vb.clientHeight)};zHi()}}
+function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y/Z.s;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
 function toggleZoom(x,y){if(!zEl())return;if(Z.s>1.01){zoomTo(1,x,y);return}zBegin();zoomTo(2.5,x,y)}
 /* PDF: ridisegna le pagine visibili a risoluzione maggiore (max 4096px sul lato lungo, 8M pixel) e libera memoria quando si torna a 1x */
 async function pdfRender(c,tw,seq,tok){const pg=await vPdf.getPage(c._n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:tw/v1.width});
@@ -5651,7 +5678,7 @@ async function slideTo1(n,dir){
   await new Promise(r=>setTimeout(r,150));
   if(seq!==vSeq||vw.hidden||vw._ct)return;
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
-  setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
+  vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
 function dismiss(){
   if(viewerHome()){closeViewer();return}
@@ -6064,8 +6091,7 @@ async function pdfTemp(large){
   const dlg=$('#pdfTools'),form=$('#pdfForm'),fields=$('#pdfFields'),sources=$('#pdfSources');
   const pad=$('#pdfPad'),ctx=pad.getContext('2d'),other=$('#pdfOther'),status=$('#pdfStatus');
   let ink=false,stroke=null,busy=false;
-  const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId))&&enabled('pdf'));
-  window.addEventListener('featureschange',syncTools);
+  const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId)));
   vw.addEventListener('viewerfile',syncTools);
   function clearInk(){ctx.clearRect(0,0,pad.width,pad.height);ink=false;stroke=null}
   function point(e){
@@ -6098,7 +6124,7 @@ async function pdfTemp(large){
   };
   $('#vTools').onclick=()=>{
     const item=items.get(vId);
-    if(!enabled('pdf')||item?.kind!=='pdf'||!live(item)||busy)return;
+    if(item?.kind!=='pdf'||!live(item)||busy)return;
     form.reset();sources.replaceChildren();clearInk();status.textContent='';$('#pdfSign').open=false;
     addSource(item,true);
     other.replaceChildren(new Option('Scegli da Archivio…',''));
@@ -6136,11 +6162,29 @@ async function pdfTemp(large){
   }
   // I documenti piccoli si aprono interi, per gli altri basta la struttura. Se è danneggiata si ricostruisce dal contenuto.
   async function openSource(L,blob){
-    try{return blob.size<=PDF_RANGE?await L.PDFDocument.load(await blob.arrayBuffer()):await pdfLazy(L,blob)}
+    try{
+      if(blob.size>PDF_RANGE)return await pdfLazy(L,blob);
+      const doc=await L.PDFDocument.load(await blob.arrayBuffer()),count=doc.catalog.Pages().lookup(L.PDFName.of('Count'));
+      // pdf-lib scarta senza avvisare le pagine che non riesce a leggere.
+      if(!doc.getPageCount()||count instanceof L.PDFNumber&&doc.getPageCount()<count.asNumber())throw Error('pagine');
+      return doc
+    }
     catch(e){if(e.locked)throw e;return pdfLazy(L,blob,true)}
   }
   function heavy(size,why){
     if(size>PDF_HEAVY&&!confirm(why+' ('+fmtSize(size)+'). L’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))throw new PdfError('Copia annullata.')
+  }
+  // pdf-lib copia tutto ciò che una pagina richiama: collegamenti e moduli porterebbero nella copia, nascoste, anche le pagine escluse.
+  function isolate(L,original,ids){
+    const {context}=original,key=L.PDFName.of,pages=original.getPages();
+    for(const id of new Set(ids)){
+      const notes=pages[id].node.lookup(key('Annots'));if(!(notes instanceof L.PDFArray))continue;
+      for(let i=0;i<notes.size();i++){
+        const seen=new Set();
+        for(let field=notes.lookup(i);field instanceof L.PDFDict&&!seen.has(field);field=field.lookup(key('Parent'))){seen.add(field);field.delete(key('Kids'))}
+      }
+    }
+    for(const page of pages)context.assign(page.ref,L.PDFNull)
   }
   async function build(specs,split,name,temp){
     const L=await pdfLib().catch(()=>null);
@@ -6165,6 +6209,7 @@ async function pdfTemp(large){
       // pdf-lib condivide gli stream fra copie della stessa pagina. Isola quella
       // da firmare per evitare che la firma compaia anche sulle altre copie.
       const signedIndex=ink?signingPage-number-1:-1;
+      isolate(L,original,ids);
       const pages=split?[]:await doc.copyPages(original,ids.filter((_,index)=>index!==signedIndex));
       let nextPage=0;
       for(const [index,id] of ids.entries()){
@@ -6180,7 +6225,7 @@ async function pdfTemp(large){
     return copies
   }
   form.onsubmit=async e=>{
-    e.preventDefault();if(busy||!enabled('pdf'))return;
+    e.preventDefault();if(busy)return;
     const specs=[...sources.children].map(g=>({id:g.dataset.source,pages:g.querySelector('input').value,turn:+g.querySelector('select').value}));
     const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
     if(!name){$('#pdfName').focus();return}
@@ -6233,11 +6278,21 @@ async function shareBlob(blob,name,type){
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);return true;
 }
 /* Cestino: "Elimina" sposta l'elemento nel cestino (resta 30 giorni); solo dal cestino si elimina per sempre. */
+// Legge le voci indicate, i loro allegati e ciò che un'altra scheda ha aggiunto, senza caricare i testi di tutto l'archivio.
+function readRows(s,ids,known,fn){
+  const base=new Set(ids),want=new Set(base);
+  for(const i of known.values())if(i.note){if(base.has(i.note))want.add(i.id);if(base.has(i.id))want.add(i.note)}
+  onRead(s.getAllKeys(),keys=>{
+    for(const k of keys)if(!known.has(k))want.add(k);
+    const rows=[];let left=want.size;if(!left)fn(rows);
+    for(const id of want)onRead(s.get(id),row=>{if(row)rows.push(row);if(!--left)fn(rows)})
+  })
+}
 async function purge(ids,expected=items){
   const targets=new Set(ids),detached=[];
   await tx(['items','blobs','thumbs'],'readwrite',t=>{
     const s=t.objectStore('items');
-    onRead(s.getAll(),all=>{
+    readRows(s,targets,expected,all=>{
       const current=new Map(all.map(it=>[it.id,it]));
       for(const it of all)if(it.note&&targets.has(it.note)&&!targets.has(it.id)){
         // Un allegato cestinato separatamente conserva la propria scadenza.
@@ -6264,7 +6319,7 @@ function showBack(list){ // animazione di ricomparsa
 async function changeTrash(ids,remove){
   const selected=new Set(ids),changed=[],at=Date.now();
   await tx('items','readwrite',s=>{
-    onRead(s.getAll(),rows=>{
+    readRows(s,selected,items,rows=>{
       const current=new Map(rows.map(i=>[i.id,i]));
       for(const id of selected)checkVersion(current.get(id),items.get(id));
       // Mantieni in current le date originali anche dopo il ripristino della nota.
@@ -6305,8 +6360,10 @@ function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
   const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
+  // Al ritorno niente focus su un campo: riaprirebbe la tastiera.
+  const from=document.activeElement?.closest('button');$('#dlgNo').focus({preventScroll:true});
   const k=e=>{if(e.key==='Escape')done(false)};
-  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
   ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
 })}
 async function destroyItems(ids,all){
@@ -6317,16 +6374,17 @@ async function destroyItems(ids,all){
   }
   ids=[...targets];
   if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare',ok:all?'Svuota':'Elimina'}))return false;
-  return voidItems(ids,expected,all,all?'Cestino svuotato':shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');
+  return voidItems(ids,all,all?'Cestino svuotato':shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');
 }
 // Svuota ed Elimina per sempre: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
 // Se l'app va in secondo piano si cancellano in quel momento: iOS potrebbe chiuderla prima della scadenza.
 const UNDO_MS=5000;
 let voidRun=null;
-async function voidItems(ids,expected,all,done){
+async function voidItems(ids,all,done){
   // Chiudere l'eliminazione precedente può staccare allegati dalla loro nota: serve la loro versione aggiornata.
-  if(voidRun){await voidRun.commit();expected=new Map(items)}
-  ids=ids.filter(id=>items.has(id));if(!ids.length)return false;
+  if(voidRun)await voidRun.commit();
+  const expected=new Map(items);
+  ids=ids.filter(id=>items.get(id)?.trashedAt);if(!ids.length)return false;
   await (TRASH?poofOut(ids,all):null);
   ids.forEach(id=>VOID.add(id));
   let timer;
@@ -6349,6 +6407,7 @@ async function voidItems(ids,expected,all,done){
   toast(done,undo,UNDO_MS,'Annulla',false,true);
   const button=$('#tu').onclick;
   timer=setTimeout(run.commit,UNDO_MS);
+  if(document.hidden)run.commit();
   return true
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)voidRun?.commit()});
@@ -6369,8 +6428,8 @@ const removeItem=id=>removeItems([id]);
 const EXIFR='https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js';
 const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/',TCORE='https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',TLANG='https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int';
 let exP=null,tsP=null;
-function exifLib(){if(!exP)exP=loadScript(EXIFR).then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
-function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
+function exifLib(){if(!exP)exP=loadScript(EXIFR,'sha384-KRanV2NRwHPanp7iM6nlLQC5jPCTscSYMko30dLJHzNXJaUNtcucWv+SOi3jV3PE').then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
+function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js','sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
 async function readExif(blob){
   if(RAW_EXT.has(extLow(blob.name)))return RAWS.info(blob);
   const ex=await exifLib();let d=null;
@@ -6443,7 +6502,7 @@ async function bgPump(){
     for(const it of items.values()){
       if(!idle())break;
       if(it.kind!=='image'||it.exv||it.trashedAt)continue;
-      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(RAW_EXT.has(extLow(it.name))?RAWS.info(b):readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
+      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(RAW_EXT.has(extLow(it.name))?RAWS.info(b):readExif(b),10000)}catch(e){if(window.exifr)continue;break}   // libreria non scaricabile: riprova più tardi
       const fields={exv:1};if(r.exif)fields.exif=r.exif;if(r.takenAt)fields.takenAt=r.takenAt;
       try{await updateIndex(it,fields)}catch(e){break}if(r.takenAt)moved=true;
     }
@@ -6470,7 +6529,7 @@ async function bgPump(){
         const r=await richIndex(it,blob);
         if(r.docIndex==='try1'){DOC_TRIED.add(it.id);continue}
         await updateIndex(it,r.docIndex==='pending'?{docIndex:was||'pending'}:r);if(r.docIndex==='pending')continue;
-        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
+        if(!thumbs.has(it.id)){const pic=await richWithin(alive=>richThumb(it.name,blob,alive));if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
       }catch(e){DOC_TRIED.add(it.id)}
     }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
@@ -6523,7 +6582,7 @@ function recognitionText(i){
   return norm([i.name,i.body,i.text].join(' ')).replace(/_/g,' ')
 }
 window.documentCategory=i=>{
-  if(!i||!enabled('recognition')||i.kind==='video'||i.kind==='note')return '';
+  if(!i||i.kind==='video'||i.kind==='note')return '';
   if(!categoryCache.has(i)){
     const text=recognitionText(i);
     categoryCache.set(i,documentRules.find(([,rule])=>rule.test(text))?.[0]||'')
@@ -6531,7 +6590,6 @@ window.documentCategory=i=>{
   return categoryCache.get(i)
 };
 function showRecognition(){
-  if(!enabled('recognition'))return;
   const dlg=$('#recognitionDlg'),list=$('#recognized'),found=[];
   for(const i of liveItems()){
     if(i.archived||i.note)continue;
@@ -6562,7 +6620,10 @@ let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
-function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')?'hidden':''}
+const PANELS=':is(dialog,.dlg)';
+function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')||document.querySelector(PANELS+':is([open],.dlg:not([hidden]))')?'hidden':''}
+// La pagina resta ferma anche dietro conferme e finestre, comunque si aprano o si chiudano.
+{const seen=new MutationObserver(updOv);for(const el of document.querySelectorAll(PANELS))seen.observe(el,{attributes:true,attributeFilter:['open','hidden']})}
 function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
 function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');updOv()},220)}
 function showNotePage(on){const pg=$('#note');if(on){pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);updOv()}}
@@ -6613,14 +6674,14 @@ $('#nbody').addEventListener('paste',e=>{
 async function attachFiles(files,session){
   if(!files.length||!session||session!==nSession||session.closing)return false;
   if(!await saveNote(true,()=>attachFiles(files,session))||session!==nSession||!nId)return false;
-  addFiles(files,nId);return true
+  const r=await addFiles(files,nId);return !r?.err
 }
 // Il testo rimane leggibile anche nelle esportazioni .txt e senza strumenti avanzati.
 const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
 function noteFeatures(){
-  const rich=enabled('notes'),history=enabled('history');
+  const rich=enabled('notes');
   // Senza strumenti di scrittura la Cronologia compare solo quando la nota ha versioni salvate.
-  const past=history&&(rich||versions(items.get(nId)).length>0);
+  const past=rich||versions(items.get(nId)).length>0;
   noteTools.hidden=!rich&&!past;
   for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!past:!rich;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)$('#nVoice').hidden=true
@@ -6738,7 +6799,7 @@ async function recordNote(){
       button.onclick=async()=>{
         button.disabled=true;const ok=await attachFiles([file],session);button.disabled=false;
         if(!valid())return;
-        if(ok)notePanel.close();else status.textContent='Nota non salvata: la registrazione è ancora qui. Riprova.'
+        if(ok)notePanel.close();else status.textContent='Audio non salvato: la registrazione è ancora qui. Libera spazio e riprova.'
       }
     };
     button.onclick=()=>{if(rec.state==='recording')rec.stop()};
@@ -6786,7 +6847,7 @@ function noteHTML(t){
   return '<b class="nt">'+fmtNote(first)+'</b>'+(rest.trim()?'<span class="nb">'+fmtNote(rest)+'</span>':'');
 }
 function fmtNote(t){
-  return esc(t).replace(/(https?:\/\/[^\s<]*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
+  return esc(t).replace(/(https?:\/\/(?:\([^\s<()]*\)|[^\s<])*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
 }
 // le note esistenti si aprono in lettura; si modificano solo con la matita
 function editNote(){if(items.get(nId)?.trashedAt)return;
@@ -6828,7 +6889,7 @@ async function saveNote1(session,attach,retry=()=>saveNote()){
       if(!changed)return true;
       const up={...n,body,updatedAt:Date.now()};
       // Un punto di ripristino per sessione e poi ogni cinque minuti di modifiche.
-      const snapshot=changed&&enabled('history')&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
+      const snapshot=changed&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
       if(snapshot){
         const prev={body:session.base,at:n.updatedAt||n.addedAt||up.updatedAt};
         up.history=[prev,...versions(n)].slice(0,20)
@@ -6944,9 +7005,9 @@ function saveMemo(){
     const text=$('#memoText').value.trim();
     if(MEMO!==m)return false;
     if(text===m.base)return true;
-    try{await writeMemo(m,text,m.base);m.base=text;return true}
+    try{await writeMemo(m,text,m.base);m.base=text;if(text)m.first=text;return true}
     catch(e){
-      $('#memoStatus').textContent=e?.name==='ConflictError'?'Nota o elemento cambiati altrove. Copia il testo prima di chiudere.':'Nota non salvata. Riprova.';
+      $('#memoStatus').textContent=e?.name==='ConflictError'?m.folder?'Nota o cartella cambiate altrove. Copia il testo prima di chiudere.':'Nota o elemento cambiati altrove. Copia il testo, poi riapri Archivio.':'Nota non salvata. Riprova.';
       $('#memoDrop').hidden=false;return false
     }
   })
@@ -6963,7 +7024,7 @@ async function closeMemo(){
   },4000,'Annulla',false,true)
 }
 $('#memoDone').onclick=closeMemo;
-$('#memoDel').onclick=()=>{$('#memoText').value='';closeMemo()};
+$('#memoDel').onclick=()=>{const ta=$('#memoText');if(MEMO?.base)MEMO.first=ta.value.trim()||MEMO.first;ta.value='';closeMemo()};
 $('#memoDrop').onclick=()=>$('#memoDlg').close();
 $('#memoExtract').onclick=()=>{
   const ta=$('#memoText'),text=String(items.get(MEMO?.id)?.text||'').trim();if(!text)return;
@@ -6972,12 +7033,12 @@ $('#memoExtract').onclick=()=>{
   $('#memoExtract').hidden=true;
   $('#memoStatus').textContent=text.length>room?'Inseriti solo i primi '+room.toLocaleString('it-IT')+' caratteri.':''
 };
-$('#memoDlg').addEventListener('keydown',e=>e.stopPropagation());
+$('#memoDlg').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeMemo()}});
 $('#memoDlg').addEventListener('cancel',e=>{e.preventDefault();closeMemo()});
 $('#memoDlg').addEventListener('click',e=>{if(e.target===$('#memoDlg'))closeMemo()});
 $('#memoDlg').addEventListener('close',()=>{if($('#memoDlg').open)return;MEMO=null;$('#memoText').value=''});
 // iOS può chiudere l'app in secondo piano: il testo si salva prima.
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&MEMO)saveMemo()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&MEMO&&$('#memoText').value.trim())saveMemo()});
 
 /* visore: nota e pulsanti nella stessa capsula; con il lettore audio e video la nota sta da sola sopra i comandi */
 function syncMemo(){
@@ -7004,7 +7065,7 @@ let searchLimit=40,searchScroll=0;
 let filters={},searchTrash=false;
 // Dal cestino si cerca solo tra gli elementi eliminati.
 const searchItems=()=>TRASH?[...items.values()].filter(inTrash):liveItems();
-function documentLabel(i){return enabled('recognition')&&window.documentCategory?.(i)||''}
+function documentLabel(i){return documentCategory(i)||''}
 function matchesFilters(i){
   const f=filters;
   if(f.kind&&f.kind!==i.kind)return false;
@@ -7025,14 +7086,14 @@ const QUICK_KINDS=[['image','Foto'],['video','Video'],['pdf','PDF'],['note','Not
 let searchCount=0;
 function rangeParts(r){
   if(!r)return [];
-  const date=d=>d.split('-').reverse().join('/'),mb=n=>String(n).replace('.',',')+' MB',parts=[];
+  const date=d=>d.split('-').reverse().join('/'),parts=[];
   if(r.days||r.from||r.to){
     const when=r.days?(r.days===1?'Oggi':'Ultimi '+r.days+' giorni'):r.from&&r.from===r.to?'Il '+date(r.from):r.from&&r.to?date(r.from)+' – '+date(r.to):r.from?'Dal '+date(r.from):'Fino al '+date(r.to);
     parts.push(['date',(r.basis==='taken'?'Scatto: ':'')+when])
   }
   if(r.min!=null||r.max!=null){
     const preset=RANGE_SIZES.find(([,,min,max])=>(r.min??null)===min&&(r.max??null)===max);
-    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?String(r.min).replace('.',',')+'–'+mb(r.max):r.min!=null?'Da '+mb(r.min):'Fino a '+mb(r.max)])
+    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?String(r.min).replace('.',',')+'–'+rangeMB(r.max):r.min!=null?'Da '+rangeMB(r.min):'Fino a '+rangeMB(r.max)])
   }
   return parts
 }
@@ -7055,7 +7116,7 @@ function dropFilter(key){
 }
 function updateFilterBar(){
   const open=!$('#filterForm').hidden,adv=activeFilters();
-  $('#searchTools').hidden=!enabled('search');$('#toggleFilters').hidden=TRASH;
+  $('#toggleFilters').hidden=TRASH;
   $('#toggleFilters').textContent='Filtri'+(adv.length?' · '+adv.length:'');
   $('#toggleFilters').setAttribute('aria-expanded',open);
   const kinds=new Set(searchItems().map(i=>i.kind));
@@ -7081,8 +7142,6 @@ function setFilters(value){
 }
 function applyFilters(value){setFilters(value);closeFilters()}
 function prepareFilters(){
-  if(!enabled('search'))filters={};
-  if(!enabled('recognition'))delete filters.category;
   if(filters.folder&&filters.folder!=='*'&&!fList().some(f=>f.id===filters.folder))delete filters.folder;
   closeFilters()
 }
@@ -7106,7 +7165,7 @@ $('#quickFilters').onclick=e=>{
 };
 function fillFilterForm(){
   $('#searchFolder').innerHTML='<option value="">Tutte</option><option value="*">Senza cartella</option>'+fList().map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+(f.smart?' · Smart':'')+'</option>').join('');
-  const categories=enabled('recognition')?[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort():[];
+  const categories=[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort();
   $('#categoryField').hidden=!categories.length;
   $('#searchCategory').innerHTML='<option value="">Tutte</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join('');
   for(const k of ['Scope','Category','Folder'])$('#search'+k).value=filters[k.toLowerCase()]||'';
@@ -7226,7 +7285,7 @@ function runSearch(){
   if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
   else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   // Una cartella si trova dalle parole della sua nota.
-  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}).slice(0,10):[];
+  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}):[];
   if(folders.length){const n=res.length+folders.length;label=n+(n===1?' risultato':' risultati')}
   searchCount=res.length+folders.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
@@ -7261,8 +7320,7 @@ class BackupZipStream{
     this.queue=[];this.queued=0;await this.sink.write(all)
   }
   async add(path,data,date){
-    const name=new TextEncoder().encode(path),size=typeof data==='string'?new TextEncoder().encode(data):data;
-    const blob=size instanceof Blob?size:new Blob([size]);
+    const name=new TextEncoder().encode(path),text=typeof data==='string'?new TextEncoder().encode(data):null,blob=text?{size:text.length}:data;
     if(!name.length||name.length>65535||blob.size>=0xffffffff||this.entries.length>=65534||this.names.has(path))throw Error('zip64');
     this.names.add(path);
     const offset=this.pos,[time,day]=bkZipDate(date),flags=0x0808;
@@ -7272,7 +7330,7 @@ class BackupZipStream{
     await this.write(local);
     let crc=0xffffffff;
     for(let i=0;i<blob.size;i+=BK_BLOCK){
-      const bytes=new Uint8Array(await blob.slice(i,Math.min(i+BK_BLOCK,blob.size)).arrayBuffer());
+      const bytes=text?text.subarray(i,i+BK_BLOCK):new Uint8Array(await blob.slice(i,Math.min(i+BK_BLOCK,blob.size)).arrayBuffer());
       crc=bkCRCStep(crc,bytes);await this.write(bytes)
     }
     crc=(crc^0xffffffff)>>>0;
@@ -7296,7 +7354,13 @@ class BackupZipStream{
 /* Lettura degli ZIP non compressi a blocchi: indice e voci si leggono dal file, senza caricarlo tutto in RAM.
    Restituisce null per i formati che richiedono JSZip; lancia un errore se un CRC non corrisponde. */
 async function bkZipOpen(file){
-  const read=async(from,to)=>new Uint8Array(await file.slice(from,to).arrayBuffer());
+  let win=new Uint8Array(0),base=0;
+  const read=async(from,to)=>{
+    if(from>=base&&to<=base+win.length)return win.slice(from-base,to-base);
+    if(to-from>=262144)return new Uint8Array(await file.slice(from,to).arrayBuffer());
+    const next=new Uint8Array(await file.slice(from,from+262144).arrayBuffer());win=next;base=from;
+    return next.slice(0,to-from)
+  };
   const view=b=>new DataView(b.buffer),from=Math.max(0,file.size-65557),tail=await read(from,file.size),t=view(tail);
   let end=tail.length-22;
   while(end>=0&&!(t.getUint32(end,true)===0x06054b50&&end+22+t.getUint16(end+20,true)===tail.length))end--;
@@ -7418,7 +7482,7 @@ function prefsApply(next){
   if(next.features)featuresReload();
   if(next.ui)uiReload();
   if(next.ocr){$('#ocrT').checked=ocrOn();ocrStatus();if(ocrOn())setTimeout(bgPump,1500)}
-  setSummary();
+  setSummary();render();
   return true
 }
 // Un dispositivo mai personalizzato riceve le impostazioni della copia; altrimenti decide l'utente.
@@ -7470,6 +7534,8 @@ function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-n
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
+// Un file della dimensione giusta può essere comunque illeggibile.
+const blobReadable=b=>b.slice(0,1).arrayBuffer().then(()=>true,()=>false);
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
@@ -7640,6 +7706,7 @@ async function doBackup(){
   try{
     const rev=bkRev,at=Date.now(),stamp=bkStamp();BKRUN={msg:''};bkUI();const list=await backupSnapshot();
     const tot=list.reduce((t,i)=>t+(i.size||0),0);
+    if(tot>=0xffffffff)throw Error('zip64');
     const folders=[...FOLDERS.values()],folderCount=folders.filter(f=>!f.del).length;
     if((!list.length&&!folderCount)||tot>600*1048576&&!await ask({title:'Backup molto grande',sub:fmtSize(tot)+' · potrebbe servire più spazio.',ok:'Prova lo stesso'})){
       BKRUN=null;bkUI();if(!list.length)toast('Niente da salvare');return
@@ -7655,12 +7722,12 @@ async function doBackup(){
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');
         await writer.add(path,String(it.body||''),date);meta.push({...it,zipPath:path});nn++;continue
       }
-      let blob=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it))blob=b}catch(e){}
+      let blob=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it)&&await blobReadable(b))blob=b}catch(e){}
       if(!blob){bad.push(it.name||it.id);continue}
       let fileName=clean(it.name)||'file';if(!/\.[a-z0-9]{1,5}$/i.test(fileName)){const ex={'image/jpeg':'.jpg','image/png':'.png','image/heic':'.heic','video/mp4':'.mp4','video/quicktime':'.mov','application/pdf':'.pdf','text/plain':'.txt'}[it.type];if(ex)fileName+=ex}
       const path=uniq(dir,fileName);await writer.add(path,blob,date);nf++;
       let thumb=null;try{thumb=await get('thumbs',it.id)}catch(e){}
-      if(thumb instanceof Blob)await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
+      if(thumb instanceof Blob&&await blobReadable(thumb))await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
       meta.push({...it,zipPath:path})
     }
     await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders,prefs:prefsNow()}),d);
@@ -7796,7 +7863,7 @@ async function tgRun(manual,full){
   const have=full?Object.create(null):sent;   // completo: ogni file si rimanda; la lista di ciò che è nella chat resta
   if(IMPORTING){if(manual)toast('Attendi la fine del ripristino');return}
   const rev=bkRev,started=Date.now(),lost=[];
-  TGRUN={msg:'Verifico i dati…',p:0};
+  TGRUN={msg:'Verifico i dati…',p:0};tgUI();
   let live;
   try{live=await backupSnapshot()}
   catch(e){TGRUN=null;TGERR='Archivio non disponibile';tgUI();return}
@@ -7836,7 +7903,7 @@ async function tgRun(manual,full){
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
       if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
-      if(!fitsBlob(blob,it)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
+      if(!fitsBlob(blob,it)||!await blobReadable(blob)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
       const tn=th?th.byteLength:0,name=clean(it.name)||'file';
       if(blob.size<=TG_CH){
@@ -7903,7 +7970,7 @@ $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value=''
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
-  let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0,foldersChanged=false,prefs=null;
+  let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
   const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
@@ -7916,7 +7983,7 @@ async function importFiles(e){
     let repair=false;
     if(use.kind!=='note'){
       const old=cur?await get('blobs',id):null;
-      repair=!fitsBlob(old,use);
+      repair=!fitsBlob(old,use)||!await blobReadable(old);
       if(repair&&(!fitsBlob(blob,it)||!fitsBlob(blob,use))){missing.add(id);return}
     }
     missing.delete(id);
@@ -7994,6 +8061,8 @@ async function importFiles(e){
         for(const k of ['links','excluded']){
           if(Array.isArray(it[k]))it[k]=it[k].filter(id=>typeof id==='string'&&FID.test(id));else delete it[k]
         }
+        // Dati di scatto del tipo sbagliato impedirebbero di aprire la foto.
+        const ex=it.exif;if(ex&&!(typeof ex==='object'&&['make','model','lens'].every(k=>ex[k]===undefined||typeof ex[k]==='string')&&['f','t','iso','fl','fl35'].every(k=>ex[k]===undefined||Number.isFinite(ex[k]))))delete it.exif;
         delete it.pending;delete it.p;if(it.memo!==undefined&&(typeof it.memo!=='string'||it.kind==='note'))delete it.memo;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
         const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;
         ['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
@@ -8029,6 +8098,7 @@ async function importFiles(e){
         }
       }
       if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
+      if(j.final===false)half=Math.max(half,at);
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
       for(const id of (Array.isArray(j.deleted)?j.deleted:[]))deletions.set(id,Math.max(at,deletions.get(id)||0));
     }
@@ -8060,8 +8130,8 @@ async function importFiles(e){
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
     $('#tm').textContent='Contenuti importati';
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
-    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
-    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
+    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
+    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }
@@ -8080,19 +8150,16 @@ function smartHeader(f,list){
 }
 /* Collegamenti tra elementi indipendenti. Un solo riferimento salvato,
    consultabile in entrambi i sensi. Cestino e allegati restano esclusi. */
-const canRelate=i=>!!i&&live(i)&&!i.deletedAt&&!i.note;
+const canRelate=i=>!!i&&live(i)&&!i.note;
 const areRelated=(a,b)=>hasLink(a,'related',b.id)||hasLink(b,'related',a.id);
 function syncRelations(){
-  $('#nRelations').hidden=!enabled('relations')||!canRelate(items.get(nId));
-  $('#vRelations').hidden=!enabled('relations')||!canRelate(items.get(vId))
+  $('#nRelations').hidden=!canRelate(items.get(nId));
+  $('#vRelations').hidden=!canRelate(items.get(vId))
 }
-window.addEventListener('featureschange',()=>{
-  syncRelations();if(!enabled('relations'))$('#relationsDlg').close()
-});
 $('#nRelations').onclick=()=>manageRelations(nId);
 $('#vRelations').onclick=()=>manageRelations(vId);
 function manageRelations(id){
-  if(!enabled('relations')||!canRelate(items.get(id)))return;
+  if(!canRelate(items.get(id)))return;
   const dlg=$('#relationsDlg'),box=$('#relationList'),find=$('#relationSearch'),status=$('#relationStatus');
   const view=$('#relationView'),all=$('#relationAll'),done=$('#relationClose');
   const pool=liveItems().filter(i=>i.id!==id&&canRelate(i)).sort((a,b)=>b.addedAt-a.addedAt).map(i=>i.id);
@@ -8117,7 +8184,7 @@ function manageRelations(id){
   done.onclick=()=>dlg.close();dlg.oncancel=e=>{if(saving)e.preventDefault()};
   find.oninput=()=>{limit=40;refresh()};
   box.onclick=async e=>{
-    if(saving||!enabled('relations'))return;
+    if(saving)return;
     if(e.target.closest('#relationMore')){limit+=40;refresh();return}
     const b=e.target.closest('button');if(!b)return;
     const dest=b.dataset.relatedOpen||b.dataset.relatedToggle;
@@ -8223,7 +8290,6 @@ function fDialog(o){
     $('#fdlg .dlg-c').scrollTop=0;
     mode.hidden=move||!!o.del||!!o.classicOnly;
     $('#smartQuery').value=o.smart?.query||'';
-    $('#smartAdvanced').hidden=!enabled('smartRules');
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
@@ -8255,7 +8321,7 @@ function fDialog(o){
     const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
-      const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
+      const range=smart?readRange('smart'):o.smart?.range;
       if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
       done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:o.smart?.info,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
@@ -8264,7 +8330,7 @@ function fDialog(o){
     sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;col=b.dataset.v;tint(col);sws.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
   })}
 async function newFolder(kind='classic'){
-  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',smart:kind==='smart'?{}:null,ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
+  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
   if(!r||r==='del')return null;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),...r,at:Date.now()};
   if(!fPut(f))return null;if(f.smart)goView('f:'+f.id);else render();fAuto();return f}
@@ -8282,11 +8348,12 @@ async function deleteFolders(ids){
   const list=ids.map(id=>FOLDERS.get(id)).filter(f=>f&&!f.del);if(!list.length)return false;
   const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
   const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
+  const kept=[...items.values()].some(i=>own.has(i.folderId)&&live(i)&&i.archived&&!i.note);
   const title='Elimina '+(many?list.length+(only?' schede':' cartelle'):only?'scheda':'cartella');
   const keep=smart?'Gli elementi '+(smart>1?'delle schede Smart':'della scheda Smart')+' restano in Archivio.':'';
   const answer=await ask(n?{title,n,sub:(n===1?'elemento all’interno. Se elimini anche il contenuto, resta':'elementi all’interno. Se elimini anche i contenuti, restano')+' nel cestino per '+TRASH_DAYS+' giorni.'+(keep?' '+keep:''),
     alt:many?'Solo le cartelle':'Solo la cartella',ok:many?'Cartelle e contenuti':'Cartella e contenuti'}
-    :{title,n:null,sub:keep||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
+    :{title,n:null,sub:[keep,kept?'Gli elementi archiviati restano negli Archiviati.':''].filter(Boolean).join(' ')||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
   if(!answer)return false;
   let gone=[];
   if(n&&answer!=='alt'){
@@ -8303,7 +8370,7 @@ async function deleteFolders(ids){
   let ok=true,prev=new Map();
   try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
   if(SEL.on)endSel();
-  if(list.some(f=>filter==='f:'+f.id)){PREVF='all';goView('folders')}else render();
+  if(list.some(f=>filter==='f:'+f.id))goView('folders');else render();
   const what=many?list.length+(only?' schede eliminate':' cartelle eliminate'):only?'Scheda eliminata':'Cartella eliminata';
   toast(!ok?what+', alcuni riferimenti non sono stati aggiornati':gone.length?what+', contenuti nel cestino':what,async()=>{
     if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;
@@ -8433,7 +8500,7 @@ function cRender(fresh=false){
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
-  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr" id="row-num">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
+  const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
@@ -8464,16 +8531,17 @@ function uiReload(){
   finishOrder(false);
   UI=uiLoad();
   cApply(null,false);
-  if($('#custom').classList.contains('on'))cRender()
+  if($('#custom').classList.contains('on'))cRender();
+  if($('#pInfo').classList.contains('on'))infoRender()
 }
-window.addEventListener('storage',e=>{if(e.key==='archivio.ui')uiReload()});
+window.addEventListener('storage',e=>{if(e.key===null||e.key==='archivio.ui')uiReload()});
 function cApply(k,save=true){
   cHomeSync();cBgSync();
   featureButtons();
   if(!UI.home.resume&&(!k||k==='home.resume'))try{localStorage.removeItem(resumeKey)}catch(e){}
   if(filter==='loose'&&!UI.home.loose){filter='all';if(SEL.on)endSel()}
   if(save)uiSave();
-  uiApply(UI);rowSize();sqRescan();if(k==='dash.'+filter&&UI.dash[filter]===false)filter='all';if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=dash(true);render()}else sched.sync()}   // il resto sono solo variabili CSS
+  uiApply(UI);rowSize();sqRescan();if(!k||k==='cols'||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=dash(true);render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
 // Aspetto ha tre schede; Home apre solo i contenuti della Home, senza schede.
 function customMode(home){
@@ -8656,7 +8724,7 @@ function setBackup(){
 }
 function setSummary(){
   setBackup();setSpace();
-  $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===UI.bg.kind)[1].toLowerCase();
+  $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===(document.documentElement.dataset.bg||UI.bg.kind))[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
   const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
@@ -8675,9 +8743,17 @@ $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$(
    pubblicate dallo stesso account. Contenuti, cassaforte e dati di altre pagine non vengono mai cancellati. */
 const SPACE_DB=['archivio','archivio-cassaforte'],SPACE_LIB='archivio-lib';
 let spaceRun=0,spaceLast=null;
-const spaceOwnCache=n=>/^archivio[-.]/.test(n);
+const spaceOwnCache=n=>/^archivio-v\d+$/.test(n);
 // Se un aggiornamento è già installato, la cache della versione nuova è quella che serve offline: non è un residuo.
 const spaceAppCache=n=>Number(/^archivio-v(\d+)$/.exec(n)?.[1])>=VERSION;
+// La cache usata adesso dal service worker: '' se non ce n'è uno, null se è di una versione che non risponde.
+async function spaceServing(){
+  const worker=(await navigator.serviceWorker?.getRegistration().catch(()=>null))?.active;if(!worker)return '';
+  return new Promise(res=>{
+    const {port1,port2}=new MessageChannel(),done=v=>{clearTimeout(timer);port1.close();res(v)},timer=setTimeout(()=>done(null),1000);
+    port1.onmessage=e=>done(e.data);worker.postMessage({type:'archivio-cache'},[port2])
+  })
+}
 function spacePending(){
   // Una copia di backup ancora valida resta: l'utente potrebbe doverla salvare.
   // Quella in uso conta anche se il suo segno non è stato salvato, per esempio con le preferenze piene.
@@ -8685,11 +8761,10 @@ function spacePending(){
   try{const b=JSON.parse(LS.get(BK_KEY)||'null');return b&&b.expires>Date.now()?b:null}catch(e){return null}
 }
 async function spaceCache(name,skip){
-  const out={bytes:0,opaque:0,count:0,stale:0,staleBytes:0};
+  const out={bytes:0,opaque:0,stale:0,staleBytes:0};
   const cache=await caches.open(name);
   for(const req of await cache.keys()){
     const res=await cache.match(req);if(!res)continue;
-    out.count++;
     if(res.type==='opaque'){out.opaque++;continue}   // il browser non permette di leggerne il peso
     const len=+res.headers.get('Content-Length'),size=len>0&&name===BK_CACHE?len:(await res.blob()).size;
     out.bytes+=size;
@@ -8734,12 +8809,13 @@ async function spaceScan(){
   const pending=spacePending();
   const r={content:archiveContentBytes(),app:null,lib:null,old:0,oldCaches:[],ready:0,left:0,leftFiles:0,vault:null,prefs:0,
     foreign:[],foreignDB:[],scopes:[],opaque:0,usage:null};
+  const serving=await spaceServing();
   if('caches' in window){
     for(const name of await caches.keys()){
       if(name===BK_CACHE){
         const c=await spaceCache(name,url=>url!==pending?.path);
         r.ready+=c.bytes-c.staleBytes;r.left+=c.staleBytes;r.leftFiles+=c.stale
-      }else if(spaceAppCache(name)){const c=await spaceCache(name);r.app={bytes:(r.app?.bytes||0)+c.bytes};r.opaque+=c.opaque}
+      }else if(spaceAppCache(name)||spaceOwnCache(name)&&(serving===null||serving===name)){const c=await spaceCache(name);r.app={bytes:(r.app?.bytes||0)+c.bytes};r.opaque+=c.opaque}
       else if(name===SPACE_LIB){r.lib=await spaceCache(name);r.opaque+=r.lib.opaque}
       else if(spaceOwnCache(name)){const c=await spaceCache(name);r.old+=c.bytes;r.oldCaches.push(name)}
       else{const c=await spaceCache(name);r.foreign.push(['Cache «'+name+'»',c.bytes]);r.opaque+=c.opaque}
@@ -8856,7 +8932,7 @@ function backTarget(){
   if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
-  if(!$('#search').hidden)return{el:$('#search .ss'),go:closeSearch,wait:300};
+  if(!$('#search').hidden)return{el:$('#search .ss'),go:()=>{if($('#filterForm').hidden)closeSearch();else{closeFilters();sbClear($('#search .ss'))}},wait:300};
   {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
@@ -8990,16 +9066,18 @@ function sqRun(els){
     const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
-const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
-function sqInit(list){
-  const rd=[...new Set(list)].filter(el=>!el._sq&&el.isConnected!==false).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
-  rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
+const sqRO=new ResizeObserver(es=>{const l=es.map(e=>e.target);sqSetup(l.filter(e=>!e._ss));sqRun(l)});
+// Il primo avviso arriva prima del disegno, e solo per ciò che è vicino allo schermo: il resto di un elenco lungo non si prepara.
+function sqInit(list){for(const el of new Set(list))if(!el._sq&&el.isConnected!==false){el._sq=1;sqRO.observe(el)}}
+function sqSetup(list){
+  const rd=list.map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
+  rd.forEach(([el,r,st])=>{el._sr=r;if(st)el.style.position='relative';
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));
-    el.prepend(sv);el._ss=sv;sqRO.observe(el)});
+    el.prepend(sv);el._ss=sv});
 }
 const sqFind=n=>{const l=[];if(n.nodeType!==1||(n.classList&&n.classList.contains('sqr')))return l;if(n.matches(SQS))l.push(n);l.push(...n.querySelectorAll(SQS));return l};
 function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e ridisegna
-  const l=[...document.querySelectorAll(SQS)].filter(e=>e._sq);l.forEach(e=>e.classList.remove('sqc'));
+  const l=[...document.querySelectorAll(SQS)].filter(e=>e._ss);l.forEach(e=>e.classList.remove('sqc'));
   const rd=l.map(e=>sqRadii(getComputedStyle(e)));l.forEach((e,i)=>e._sr=rd[i]);sqRun(l);
 }
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
@@ -9009,7 +9087,7 @@ sqInit(sqFind(document.body));
 const healthDialog=$('#healthDialog'),duplicatePrompt=$('#duplicatePrompt');
 const healthPiece=1024*1024;
 const healthSize=storageSize;
-const healthPlace=i=>i.trashedAt?'Cestino':i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
+const healthPlace=i=>i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
 const healthRow=(label,value,detail='',color='')=>'<div class="row">'+(color?'<i class="healthDot" style="background:'+color+'"></i>':'')+'<span class="rt"><b>'+esc(label)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><strong>'+esc(value)+'</strong></div>';
 const healthFile=i=>'<button class="row" data-health-file="'+esc(i.id)+'"><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(healthPlace(i))+'</small></span><strong>'+healthSize(Number(i.size)||0)+'</strong>'+chev()+'</button>';
 const healthMsg=text=>'<p class="healthReport">'+esc(text)+'</p>';
@@ -9049,7 +9127,7 @@ try{
 }catch{}
 function paintQuickHealth(){
   const target=$('#quickHealth'),badge=$('#quickHealthBadge'),r=quickHealthLast;
-  target.hidden=badge.hidden=!enabled('autoIntegrity');
+  target.hidden=badge.hidden=false;
   if(target.hidden)return;
   if(!r){
     target.textContent=badge.textContent='Controllo automatico in attesa';
@@ -9064,7 +9142,7 @@ function paintQuickHealth(){
 function scheduleQuickHealth(){
   clearTimeout(quickHealthTimer);
   paintQuickHealth();
-  if(!enabled('autoIntegrity')||document.hidden||quickHealthBusy)return;
+  if(document.hidden||quickHealthBusy)return;
   const age=Date.now()-(quickHealthLast?.at||0);
   quickHealthTimer=setTimeout(quickHealth,age>=0&&age<healthDay?healthDay-age:1500)
 }
@@ -9078,12 +9156,11 @@ async function healthKeys(){
 }
 const healthOrphans=(keys,store)=>[...keys[store]].filter(id=>!String(id).startsWith('__c:')&&!keys.items.has(id)).length;
 async function quickHealth(){
-  if(!enabled('autoIntegrity')||document.hidden)return;
+  if(document.hidden)return;
   if(!idle()||IMPORTING||BKRUN||TGRUN){quickHealthTimer=setTimeout(quickHealth,10000);return}
   quickHealthBusy=true;
   try{
     const keys=await healthKeys();
-    if(!enabled('autoIntegrity'))return;
     const r={at:Date.now(),checked:0,missing:0,orphans:0,attachments:0,skipped:0};
     for(const id of keys.items){
       const i=items.get(id);
@@ -9096,30 +9173,24 @@ async function quickHealth(){
     quickHealthLast=r;
     LS.set(quickHealthKey,JSON.stringify(r))
   }catch{
-    if(enabled('autoIntegrity')){
-      $('#quickHealthBadge').textContent=$('#quickHealth').textContent='Controllo automatico interrotto. Nuovo tentativo tra 30 minuti.';
-      quickHealthTimer=setTimeout(quickHealth,1800000)
-    }
+    $('#quickHealthBadge').textContent=$('#quickHealth').textContent='Controllo automatico interrotto. Nuovo tentativo tra 30 minuti.';
+    quickHealthTimer=setTimeout(quickHealth,1800000);
     return
   }finally{quickHealthBusy=false}
   scheduleQuickHealth()
 }
-window.addEventListener('featureschange',scheduleQuickHealth);
 document.addEventListener('visibilitychange',scheduleQuickHealth);
 scheduleQuickHealth();
 let healthRun=0,healthPreview=false;
 function healthActive(run){return healthRun===run&&(healthDialog.open||healthPreview)}
 function healthShow(){
   ++healthRun;
-  $('#healthStorage').hidden=!enabled('storage');
-  $('#healthDuplicates').hidden=!enabled('duplicates');
-  $('#healthIntegrity').hidden=!enabled('integrity')&&!enabled('autoIntegrity');
   for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
   healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
   spaceReset();
-  if(enabled('storage'))healthStorage(healthRun);
+  healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
 $('#healthClose').onclick=()=>healthDialog.close();
@@ -9515,7 +9586,7 @@ function credentials(existing,backup){
   screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?'Password di almeno 12 caratteri':'Password')+'">'+
     (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
-    (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file" accept=".avlt"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
+    (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
     '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>');
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){

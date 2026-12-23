@@ -2,7 +2,7 @@
 html.sq body.t2 .media{border-radius:8px}
 html.blur-off body.t2 .top::before,html.blur-off .fadeB{-webkit-backdrop-filter:none;backdrop-filter:none}
 html.num-jer .num,html.num-jer .ach .ae{font-family:Jersey,Doto,ui-monospace,monospace!important;font-weight:400!important;letter-spacing:.03em!important}
-html.num-jer .dcard .num{font-size:44px}html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
+html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .num{font-size:46px}html.num-jer .dlg .dcard .num{font-size:88px}html.num-jer .ach .ae{font-size:22px}html.num-jer .nss.ro .ach .ae{font-size:27px}
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}

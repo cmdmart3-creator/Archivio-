@@ -35,12 +35,13 @@ function inRange(i,r){
   }
   return true
 }
+const rangeMB=n=>String(n).replace('.',',')+' MB';
 function rangeCaption(r){
   if(!r)return '';
   const date=d=>d.split('-').reverse().join('/');
   return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
     r.days?(r.days===1?'oggi':'ultimi '+r.days+' giorni'):'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
-    r.min!=null?'da '+r.min+' MB':'',r.max!=null?'fino a '+r.max+' MB':''].filter(Boolean).join(' ')
+    r.min!=null?'da '+rangeMB(r.min):'',r.max!=null?'fino a '+rangeMB(r.max):''].filter(Boolean).join(' ')
 }
 // Periodo e dimensione si scelgono da un menu; i campi manuali compaiono solo con «Personalizzato».
 const RANGE_SIZES=[['0-1','Fino a 1 MB',null,1],['1-10','Da 1 a 10 MB',1,10],['10-100','Da 10 a 100 MB',10,100],['100-','Oltre 100 MB',100,null]];
@@ -160,8 +161,9 @@ function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f
 function inFolder(i,id){if(i.note)return false;const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
 function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}
 function fNew(){const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
-function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
-function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
+// Nella ricerca, che copre tutto l'archivio, il nome serve anche se sotto c'è una cartella aperta.
+function fTag(i,all){const f=folderOf(i);return f&&(all||!filter.startsWith('f:'))?f.name+' · ':''}
+function loadScript(src,integrity=''){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.integrity=integrity;s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
 const TEXT_EXT=new Set('txt md markdown csv tsv json log xml html htm css js mjs jsx tsx yaml yml toml ini conf srt vtt ics vcf sql sh py rb php java kt swift c h cpp hpp cs go rs tex mtl gcode gpx kml geojson ipynb ts bat cmd ps1 vue svelte scss less properties env lua pl r dart scala ass diff patch ino scad plist nfo'.split(' '));
 const extLow=n=>{const s=String(n||''),d=s.lastIndexOf('.');return d<0?'':s.slice(d+1).toLowerCase()};
 // Negativi digitali: sono foto, anche se il browser da solo non li disegna (raw.js).

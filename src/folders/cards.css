@@ -37,7 +37,6 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 
 #linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
-#linksDlg::backdrop{background:#000a}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
 #linksDlg h2{margin:0 0 12px;font-size:20px}

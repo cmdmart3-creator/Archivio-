@@ -12,7 +12,7 @@ const sched=(()=>{
     if(!drawer){pile=null;pull=0;$('.top').classList.remove('onpile');cancelAnimationFrame(glideId);return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;
     document.documentElement.style.setProperty('--th',th+'px');
-    const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>e.style.height='');
+    const els=[...pile.querySelectorAll(':scope>.dcard')];els.forEach(e=>{e.style.height=e.style.visibility=''});
     const tops=[...new Set(els.map(e=>e.offsetTop))].sort((a,b)=>a-b);
     open=pile.offsetHeight;shut=tops[0];
     const rows=tops.map((y,k)=>{
@@ -53,7 +53,7 @@ const sched=(()=>{
       c.sub.style.opacity=clamp((t-.8)*5);
       if(c.hide){c.el.style.opacity=clamp(t*2.4-.5);c.st.style.opacity=clamp(t*4-3)}
       // l'altezza conta solo per il tocco: cambia una volta, a pila chiusa
-      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px'}
+      const tall=t>0;if(tall!==c.tall){c.tall=tall;c.el.style.height=tall?'':(c.hide?0:SHUT)+'px';if(c.hide)c.el.style.visibility=tall?'':'hidden'}
       // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }

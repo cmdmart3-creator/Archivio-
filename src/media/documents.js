@@ -54,7 +54,7 @@ const DOCS=(()=>{
     for(const s of all(await z.xml(near('styles.xml')).catch(()=>null),'style')){
       const name=String(at(kid(s,'name'),'val')).toLowerCase(),level=/^(?:heading|titolo) (\d)/.exec(name)?.[1]||(name==='title'?1:name==='subtitle'?2:0);
       const pr=kid(s,'pPr'),out=at(kid(pr,'outlineLvl'),'val'),num=kid(pr,'numPr');
-      styles.set(at(s,'styleId'),{level:+level||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
+      styles.set(at(s,'styleId'),{level:Math.min(6,+level)||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
     }
     const level=l=>({fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)});
     const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),level(l)]))]));
@@ -69,7 +69,7 @@ const DOCS=(()=>{
       nums.set(at(n,'numId'),{base,levels,from})
     }
     const alpha=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(97+(n-1)%26)+s;return s};
-    const roman=n=>[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
+    const roman=n=>n>9999?String(n):[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
     const show=(n,f)=>f==='decimalZero'?pad2(n):f==='lowerLetter'?alpha(n):f==='upperLetter'?alpha(n).toUpperCase():f==='lowerRoman'?roman(n):f==='upperRoman'?roman(n).toUpperCase():String(n);
     function mark(id,lvl){
       const num=nums.get(id),list=num?.levels,l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
@@ -80,6 +80,9 @@ const DOCS=(()=>{
     }
     const on=(pr,name)=>{const k=kid(pr,name);return !!k&&!['0','false','none'].includes(at(k,'val'))};
     let boxes=[];
+    // Ciò che sta in una casella di testo si legge una volta sola, con la casella più esterna.
+    const top=(c,name)=>all(c,name).filter(x=>{for(let p=x.parentNode;p&&p!==c;p=p.parentNode)if(p.localName==='txbxContent'||p.localName==='Fallback')return false;return true});
+    const cells=(n,name)=>[...n.children].flatMap(c=>c.localName===name?[c]:c.localName==='sdt'?cells(kid(c,'sdtContent')||c,name):c.localName==='customXml'?cells(c,name):[]);
     function run(n){
       let h='';
       for(const c of n.children)switch(c.localName){
@@ -89,8 +92,8 @@ const DOCS=(()=>{
         case 'br':case 'cr':h+=at(c,'type')==='page'?'':'<br>';break;
         case 'AlternateContent':{const k=kid(c,'Choice')||kid(c,'Fallback');if(k)h+=run(k);break}
         case 'drawing':case 'pict':case 'object':{
-          for(const b of [...all(c,'blip'),...all(c,'imagedata')])h+=pic(link.get(at(b,'embed')||at(b,'id'))?.to);
-          for(const t of all(c,'txbxContent'))boxes.push(t)
+          for(const b of [...top(c,'blip'),...top(c,'imagedata')])h+=pic(link.get(at(b,'embed')||at(b,'id'))?.to);
+          for(const t of top(c,'txbxContent'))boxes.push(t)
         }
       }
       const pr=kid(n,'rPr');if(on(pr,'vanish'))return '';
@@ -120,7 +123,7 @@ const DOCS=(()=>{
           else h+='<p></p>';
           for(const b of inner)h+='<blockquote>'+blocks(b)+'</blockquote>';break
         }
-        case 'tbl':h+='<table>'+kids(c,'tr').map(r=>'<tr>'+kids(r,'tc').map(td=>{
+        case 'tbl':h+='<table>'+cells(c,'tr').map(r=>'<tr>'+cells(r,'tc').map(td=>{
           const pr=kid(td,'tcPr'),v=kid(pr,'vMerge');
           return '<td colspan="'+(+at(kid(pr,'gridSpan'),'val')||1)+'">'+(v&&at(v,'val')!=='restart'?'':blocks(td))+'</td>'}).join('')+'</tr>').join('')+'</table>';break;
         case 'sdt':h+=blocks(kid(c,'sdtContent')||c);break;
@@ -176,26 +179,26 @@ const DOCS=(()=>{
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
     }
     const styled=(n,h)=>{const s=look.get(at(n,'style-name'));return wrap('b',s?.b,wrap('i',s?.i,h))};
-    function flow(n,depth=0){
+    function flow(n){
       let h='';
       for(const c of n.childNodes){
         if(c.nodeType===3){h+=esc(c.data.replace(/\s+/g,' '));continue}
         if(c.nodeType!==1)continue;
         switch(c.localName){
           case 'h':{const l=Math.min(6,Math.max(1,+at(c,'outline-level')||1));h+='<h'+l+'>'+flow(c)+'</h'+l+'>';break}
-          case 'p':h+='<p>'+styled(c,flow(c,depth))+'</p>';break;
-          case 'span':h+=styled(c,flow(c,depth));break;
-          case 'a':h+='<a href="'+esc(at(c,'href')||'')+'">'+flow(c,depth)+'</a>';break;
+          case 'p':h+='<p>'+styled(c,flow(c))+'</p>';break;
+          case 'span':h+=styled(c,flow(c));break;
+          case 'a':h+='<a href="'+esc(at(c,'href')||'')+'">'+flow(c)+'</a>';break;
           case 's':h+='\u00a0'.repeat(Math.min(200,+at(c,'c')||1));break;
           case 'tab':h+='\u2003';break;
           case 'line-break':h+='<br>';break;
-          case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i,depth+1)+'</li>').join('')+'</ul>';break;
+          case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i)+'</li>').join('')+'</ul>';break;
           case 'table':h+='<table>'+tableRows(c).slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'" rowspan="'+(+at(t,'number-rows-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
-          case 'image':h+=pic(at(c,'href'));break;
+          case 'image':if(!kids(n,'image').slice(0,[...kids(n,'image')].indexOf(c)).some(i=>pic(at(i,'href'))))h+=pic(at(c,'href'));break;
           case 'page':h+='<section><small>Diapositiva '+(all(d,'page').indexOf(c)+1)+'</small>'+flow(c)+'</section>';break;
-          case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c,depth);break;
+          case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c);break;
           case 'annotation':case 'tracked-changes':case 'notes':case 'sequence-decls':case 'forms':break;
-          default:h+=flow(c,depth)
+          default:h+=flow(c)
         }
       }
       return h
@@ -207,12 +210,13 @@ const DOCS=(()=>{
   /* --- EPUB --- */
   // In XHTML questi elementi possono chiudersi da soli; letti come HTML nasconderebbero il resto del capitolo.
   const EMPTY=/<(title|script|style|iframe|textarea|noscript)\b([^<>]*)\/>/gi;
-  async function epub(blob){
+  async function epub(blob,coverOnly){
     const z=await unzip(blob),opf=at(all(await z.xml('META-INF/container.xml'),'rootfile')[0],'full-path'),d=await z.xml(opf);if(!d)throw Error('epub');
     const files=new Map(all(d,'item').map(i=>[at(i,'id'),{to:path(opf,at(i,'href')),type:at(i,'media-type'),props:at(i,'properties')||''}]));
     // Alcuni libri offuscano solo i caratteri tipografici: il testo resta leggibile.
     const locked=new Set(all(await z.xml('META-INF/encryption.xml').catch(()=>null),'CipherReference').map(r=>path('',at(r,'URI'))));
     const cover=[...files.values()].find(f=>f.props.includes('cover-image'))||files.get(at(all(d,'meta').find(m=>at(m,'name')==='cover'),'content'));
+    const front=cover&&(()=>z.res(cover.to));if(coverOnly)return {cover:front};
     let html='',partial=false;
     for(const ref of all(d,'itemref')){
       const f=files.get(at(ref,'idref'));if(!f)continue;
@@ -221,12 +225,12 @@ const DOCS=(()=>{
       const page=new DOMParser().parseFromString((await z.text(f.to).catch(()=>null)||'').replace(EMPTY,'<$1$2></$1>'),'text/html');
       for(const im of page.querySelectorAll('img,image')){
         const src=im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href');
-        const to=page.createElement('img');to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
+        const to=page.createElement('img');if(/^data:/i.test(src))to.src=src;else to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
       }
       html+='<section>'+(page.body?.innerHTML||'')+'</section>'
     }
     if(!html)throw Error('epub');
-    return {html,partial,res:z.res,cover:cover&&(()=>z.res(cover.to))}
+    return {html,partial,res:z.res,cover:front}
   }
 
   /* --- RTF --- */
@@ -234,7 +238,7 @@ const DOCS=(()=>{
     const SKIP=new Set('fonttbl colortbl stylesheet info pict object header headerl headerr headerf footer footerl footerr footerf themedata colorschememapping datastore latentstyles listtable listoverridetable rsidtbl generator xmlnstbl fldinst filetbl revtbl bkmkstart bkmkend nonshppict shpinst mhtmltag'.split(' '));
     const page=/\\ansicpg(\d+)/.exec(s)?.[1],dec=(()=>{try{return new TextDecoder('windows-'+(page||1252))}catch(e){return new TextDecoder('windows-1252')}})();
     const CHAR={emdash:'—',endash:'–',lquote:'‘',rquote:'’',ldblquote:'“',rdblquote:'”',bullet:'•',tab:'\u2003',line:'\n',emspace:'\u2003',enspace:'\u2002',cell:'\u2003'};
-    let st={skip:false,b:false,i:false,uc:1},drop=0,out='',line='',bytes=[];const stack=[];
+    let st={skip:false,b:false,i:false,uc:1},drop=0,out='',line='',half='',bytes=[];const stack=[];
     const flush=()=>{if(bytes.length){const t=dec.decode(new Uint8Array(bytes));bytes=[];add(t)}};
     // I punti elenco dei font Symbol e Wingdings stanno nella zona privata di Unicode.
     const add=t=>{t=t.replace(/[\uf000-\uf0ff]/g,'•');if(!st.skip)line+=wrap('b',st.b,wrap('i',st.i,esc(t).replace(/\n/g,'<br>')))};
@@ -262,7 +266,12 @@ const DOCS=(()=>{
         else if(w==='b'||w==='i')st[w]=n!==0;
         else if(w==='plain')st.b=st.i=false;
         else if(w==='uc')st.uc=n??1;
-        else if(w==='u'){flush();add(String.fromCharCode(n<0?n+65536:n));drop=st.uc}
+        else if(w==='u'){
+          // Un'emoji arriva in due metà: si scrive intera, o il grassetto la spezzerebbe.
+          const c=String.fromCharCode(n<0?n+65536:n);flush();
+          if(/[\ud800-\udbff]/.test(c))half=c;else{add(/[\udc00-\udfff]/.test(c)?half+c:c);half=''}
+          drop=st.uc
+        }
         else if(CHAR[w])add(CHAR[w])
       }
     }
@@ -276,8 +285,16 @@ const DOCS=(()=>{
   }
 
   /* --- email --- */
-  const words2047=s=>String(s||'').replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1').replace(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi,(all,cs,how,t)=>{
-    try{return charset(how.toLowerCase()==='b'?byteString(atob(t.replace(/\s/g,''))):byteString(t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))),cs)}catch(e){return all}});
+  const words2047=s=>String(s||'').replace(/(?:=\?[^?]+\?[bq]\?[^?]*\?=\s*)+/gi,all=>{
+    // Parole vicine con la stessa codifica si uniscono prima di leggerle: alcuni programmi le dividono a metà di una lettera.
+    const runs=[];
+    try{
+      for(const [,cs,how,t] of all.matchAll(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi)){
+        const raw=how.toLowerCase()==='b'?atob(t.replace(/\s/g,'')):t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))),last=runs[runs.length-1];
+        if(last?.cs===cs.toLowerCase())last.raw+=raw;else runs.push({cs:cs.toLowerCase(),raw})
+      }
+      return runs.map(r=>charset(byteString(r.raw),r.cs)).join('')+/\s*$/.exec(all)[0]
+    }catch(e){return all}});
   function mimePart(s){
     // Una parte senza intestazioni inizia con la riga vuota.
     const cut=/^\r?\n|\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
@@ -303,7 +320,7 @@ const DOCS=(()=>{
   const mailHead=(subject,rows)=>'<h2>'+esc(subject||'Senza oggetto')+'</h2>'+rows.filter(r=>r[1]).map(r=>'<p><small>'+r[0]+': '+esc(r[1])+'</small></p>').join('')+'<hr>';
   const plain=t=>t.split(/\r?\n/).map(l=>'<p>'+esc(l)+'</p>').join('');
   async function eml(blob){
-    const root=mimePart(await latin(blob)),files=[],cid=new Map();let n=0;
+    const root=mimePart(await latin(blob)),files=[],cid=new Map(),shown=[];let n=0;
     const save=p=>{const ext={'message/rfc822':'eml','text/calendar':'ics','text/html':'html','text/plain':'txt','application/pdf':'pdf'}[p.type]||IMG[p.type.split('/')[1]]&&p.type.split('/')[1]||'bin';
       files.push(new File([mimeBytes(p)],(p.name||'Allegato '+(files.length+1)+'.'+ext).replace(/[\\/]/g,'_'),{type:p.type}))};
     // Il corpo è la somma delle parti nel loro ordine; solo tra alternative si sceglie, preferendo l'HTML.
@@ -320,12 +337,13 @@ const DOCS=(()=>{
         const full=got.filter(x=>x.h);return full.filter(x=>x.rich).pop()||full.pop()||none
       }
       const id=(p.h.get('content-id')||'').replace(/[<>\s]/g,'');
-      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return none}
+      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached){shown.push([id,p]);return none}}
       if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return none}
-      const bytes=mimeBytes(p);let t;try{t=new TextDecoder(p.charset||'utf-8',{fatal:!p.charset}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
+      const bytes=mimeBytes(p),ascii=!p.charset||/^(us-)?ascii$/i.test(p.charset);let t;try{t=new TextDecoder(ascii?'utf-8':p.charset,{fatal:ascii}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
       if(p.type==='text/html')return {h:t,rich:true};if(p.type==='text/plain')return {h:plain(t)};save(p);return none
     })(root,0).h;
     if(!root.h.size)throw Error('eml');
+    const used=unescaped(body);for(const [id,p] of shown)if(!used.includes('cid:'+id))save(p);
     const g=k=>words2047(root.h.get(k)),when=new Date(g('date'));
     return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
   }
@@ -353,7 +371,7 @@ const DOCS=(()=>{
     })(nodes[0]?.child,'');
     const read=n=>{
       if(n.size>=cutoff)return join(chain(n.start,n.size),n.size);
-      const parts=[];for(let s=n.start,k=0;s<END&&k*mini<n.size;k++){parts.push(small.subarray(s*mini,(s+1)*mini));s=s*4+4<=mfat.length?mv.getUint32(s*4,true):END}
+      const parts=[];for(let s=n.start,k=0;s<END&&k*mini<Math.min(n.size,small.length);k++){parts.push(small.subarray(s*mini,(s+1)*mini));s=s*4+4<=mfat.length?mv.getUint32(s*4,true):END}
       return join(parts,n.size)
     };
     return {names:[...tree.keys()],get:name=>tree.has(name)?read(tree.get(name)):null}
@@ -387,7 +405,7 @@ const DOCS=(()=>{
       while(p<end){const h=d.getUint32(p,true);p+=4;for(let i=0;i<h>>>20;i++,p+=4)if(!parts.has((h&0xfffff)+i))parts.set((h&0xfffff)+i,d.getUint32(p,true))}
       edit=d.getUint32(edit+16,true)
     }
-    const visit=(p,end,f)=>{while(p+8<=end){const h=d.getUint16(p,true),type=d.getUint16(p+2,true),len=d.getUint32(p+4,true);if(f(type,p+8,len,h>>4)!==false&&(h&15)===15)visit(p+8,p+8+len,f);p+=8+len}};
+    const visit=(p,end,f)=>{while(p+8<=end){const h=d.getUint16(p,true),type=d.getUint16(p+2,true),len=d.getUint32(p+4,true);if(f(type,p+8,len,h>>4)!==false&&(h&15)===15)visit(p+8,Math.min(end,p+8+len),f);p+=8+len}};
     const words=(type,p,len)=>type===4000?wide.decode(s.subarray(p,p+len)):type===4008?ansi.decode(s.subarray(p,p+len)):'';
     const at=parts.get(docId);if(at===undefined)throw Error('ppt');
     const slides=[];
@@ -446,12 +464,16 @@ const DOCS=(()=>{
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
         const ws=wb.Sheets[name];if(!ws||!ws['!ref'])return {name,rows:[]};
-        const r=XLSX.utils.decode_range(ws['!ref']),partial=r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
+        const r=XLSX.utils.decode_range(ws['!ref']),partial=XLSX.utils.decode_range(ws['!fullref']||ws['!ref']).e.r>r.e.r||r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
         // I numeri si scrivono all'italiana: la libreria conosce solo il punto per i decimali.
         // Le date nel formato breve di Excel seguono la lingua del computer; la libreria le scrive con il mese davanti.
         const days=c=>/^m\\/d\\/yy(yy)?(\\\\? h:mm)?$/.exec(c.z===14?'m/d/yy':c.z===22?'m/d/yy h:mm':c.z||'');
         const y1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
         if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c))c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
+        const IT={January:'gennaio',February:'febbraio',March:'marzo',April:'aprile',May:'maggio',June:'giugno',July:'luglio',August:'agosto',September:'settembre',October:'ottobre',November:'novembre',December:'dicembre',
+          Monday:'lunedì',Tuesday:'martedì',Wednesday:'mercoledì',Thursday:'giovedì',Friday:'venerdì',Saturday:'sabato',Sunday:'domenica',
+          Jan:'gen',Feb:'feb',Mar:'mar',Apr:'apr',Jun:'giu',Jul:'lug',Aug:'ago',Sep:'set',Oct:'ott',Nov:'nov',Dec:'dic',Mon:'lun',Tue:'mar',Wed:'mer',Thu:'gio',Fri:'ven',Sat:'sab',Sun:'dom'};
+        if(!raw)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&c.w&&/mmm|ddd/i.test(c.z||''))c.w=c.w.replace(/[A-Z][a-z]{2,8}/g,m=>c.z.toLowerCase().includes('mmm')&&m==='May'&&!/mmmm/i.test(c.z)?'mag':IT[m]||m);
         const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r});
         while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
         return {name,rows,partial}
@@ -504,7 +526,7 @@ const DOCS=(()=>{
   }
 
   /* --- anteprima già contenuta nel file: iWork, Fusion, SolidWorks --- */
-  async function look(blob,name){
+  async function look(blob){
     const head=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0);
     if(head===0x504b0304){
       const z=await unzip(blob),pdf=z.list.find(e=>/(^|\/)Preview\.pdf$/i.test(e.name)&&e.size>1000);
@@ -520,7 +542,7 @@ const DOCS=(()=>{
   }
 
   /* --- pulizia e resa --- */
-  const KEEP=new Set('p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
+  const KEEP=new Set('del p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
   const DROP=new Set('script style head title iframe object embed form input button select textarea noscript template svg math video audio link meta base'.split(' '));
   const BLOCK=new Set('div article main header footer aside address center'.split(' '));
   const unescaped=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
@@ -529,6 +551,7 @@ const DOCS=(()=>{
     (function copy(from,to){
       for(const n of from.childNodes){
         if(n.nodeType===3){to.append(n.data);continue}
+        if(n.localName==='input'&&n.type==='checkbox'){to.append(n.checked?'☑':'☐');continue}
         if(n.nodeType!==1||DROP.has(n.localName))continue;
         const tag=n.localName;
         if(!KEEP.has(tag)){
@@ -561,19 +584,19 @@ const DOCS=(()=>{
   async function read(name,blob){
     const f=READ[extLow(name)];if(!f)throw Error('formato');if(blob.size>MAX&&extLow(name)!=='epub')throw Error('grande');
     // Molti programmi salvano come .doc un RTF o una pagina HTML.
-    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:charset(await blob.arrayBuffer())}}
+    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
     return f(blob)
   }
   /* Testo per la ricerca. */
-  async function index(name,blob,limit=60000,depth=0){
+  async function index(name,blob,limit=60000,depth=0,alive){
     const how=richOf(name);let t='',partial=false;
-    if(how==='sheet')for(const s of await sheets(blob)||[]){t+=s.name+'\n';for(const r of s.rows){t+=r.filter(Boolean).join(' ')+'\n';if(t.length>limit)break}}
-    else if(how==='doc'){const d=await read(name,blob);t=textOf(clean(d.html),limit)+(d.files?.length?'\n'+d.files.map(f=>f.name).join('\n'):'');partial=!!d.partial}
+    if(how==='sheet')for(const s of await sheets(blob,alive)||[]){t+=s.name+'\n';for(const r of s.rows){t+=r.filter(Boolean).join(' ')+'\n';if(t.length>limit)break}}
+    else if(how==='doc'){const d=await read(name,blob);t=(d.files?.length?d.files.map(f=>f.name).join('\n')+'\n':'')+textOf(clean(d.html),limit);partial=!!d.partial}
     else if(how==='sign'&&depth<3){
       const f=await unsigned(blob,name),k=kindOf(f);
       if(k==='pdf'){const p=await pdfInfo(f);dropVis(p.canvas);return {text:p.text,partial:p.partial}}
       if(k==='text')return textPreview(f,limit);
-      return richOf(f.name)?index(f.name,f,limit,depth+1):{text:f.name,partial:false}
+      return richOf(f.name)?index(f.name,f,limit,depth+1,alive):{text:f.name,partial:false}
     }
     return {text:t.slice(0,limit),partial:partial||t.length>limit}
   }
@@ -581,8 +604,8 @@ const DOCS=(()=>{
   /* Miniatura già presente nel documento, senza aprirlo tutto. */
   async function thumb(name,blob){
     const e=extLow(name);
-    if(e==='epub'){const d=await epub(blob);return d.cover?await d.cover():null}
-    if(RICH[e]==='look'){const f=await look(blob,name);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
+    if(e==='epub'){const d=await epub(blob,true);return d.cover?await d.cover():null}
+    if(RICH[e]==='look'){const f=await look(blob);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
     if(/^(od[tps]|pp[ts][xm])$/.test(e)){const z=await unzip(blob),n=['Thumbnails/thumbnail.png','docProps/thumbnail.jpeg'].find(z.has);return n?z.res(n):null}
     return null
   }

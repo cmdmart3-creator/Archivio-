@@ -15,7 +15,6 @@
 #relationsDlg #relationStatus{color:#bbb;font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
 #pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:white;overscroll-behavior:contain}
-#pdfTools::backdrop{background:#000a;backdrop-filter:blur(8px)}
 #pdfTools h2{margin:0;font-size:21px}
 #pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
 #pdfFields{min-width:0;padding:0;border:0;margin:0}
@@ -101,7 +100,6 @@ body.selecting #mainbar{display:none}
   .vpage{bottom:calc(var(--sab) + 72px)}
   .bar{padding:0 max(22px,env(safe-area-inset-right)) 0 max(22px,env(safe-area-inset-left))}
   .vbody{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
-  .vbody.doc{padding:0}
   .vdoc,.vbody.ifr{padding:64px max(10px,env(safe-area-inset-right)) calc(var(--sab) + 80px) max(10px,env(safe-area-inset-left))}
   .vbody.vid{padding:56px env(safe-area-inset-right) 72px env(safe-area-inset-left)}
   .vexif{bottom:calc(var(--sab) + 70px)}

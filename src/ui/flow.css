@@ -57,7 +57,7 @@ body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
 .heroFan span:first-child{transform:rotate(-9deg) translateY(5px)}
 .heroFan span:nth-child(2){z-index:1;color:#241500}
 .heroFan span:last-child{transform:rotate(9deg) translateY(5px)}
-.hero button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;margin-top:10px;border-radius:26px;font-size:16px;font-weight:600;color:#fff;background:rgba(255,255,255,.1)}
+.hero button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:26px;font-size:16px;font-weight:600}
 .hero button.main{margin-top:20px;background:#fff;color:#000}
 .hero button.link{min-height:44px;margin-top:6px;background:none;font-size:15px;font-weight:500;color:rgba(255,255,255,.72)}
 .hero button:active{transform:scale(.98)}

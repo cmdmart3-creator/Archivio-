@@ -70,7 +70,6 @@ function fDialog(o){
     $('#fdlg .dlg-c').scrollTop=0;
     mode.hidden=move||!!o.del||!!o.classicOnly;
     $('#smartQuery').value=o.smart?.query||'';
-    $('#smartAdvanced').hidden=!enabled('smartRules');
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
@@ -102,7 +101,7 @@ function fDialog(o){
     const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
-      const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
+      const range=smart?readRange('smart'):o.smart?.range;
       if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
       done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:o.smart?.info,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
@@ -111,7 +110,7 @@ function fDialog(o){
     sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;col=b.dataset.v;tint(col);sws.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
   })}
 async function newFolder(kind='classic'){
-  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',smart:kind==='smart'?{}:null,ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
+  const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
   if(!r||r==='del')return null;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),...r,at:Date.now()};
   if(!fPut(f))return null;if(f.smart)goView('f:'+f.id);else render();fAuto();return f}
@@ -129,11 +128,12 @@ async function deleteFolders(ids){
   const list=ids.map(id=>FOLDERS.get(id)).filter(f=>f&&!f.del);if(!list.length)return false;
   const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
   const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
+  const kept=[...items.values()].some(i=>own.has(i.folderId)&&live(i)&&i.archived&&!i.note);
   const title='Elimina '+(many?list.length+(only?' schede':' cartelle'):only?'scheda':'cartella');
   const keep=smart?'Gli elementi '+(smart>1?'delle schede Smart':'della scheda Smart')+' restano in Archivio.':'';
   const answer=await ask(n?{title,n,sub:(n===1?'elemento all’interno. Se elimini anche il contenuto, resta':'elementi all’interno. Se elimini anche i contenuti, restano')+' nel cestino per '+TRASH_DAYS+' giorni.'+(keep?' '+keep:''),
     alt:many?'Solo le cartelle':'Solo la cartella',ok:many?'Cartelle e contenuti':'Cartella e contenuti'}
-    :{title,n:null,sub:keep||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
+    :{title,n:null,sub:[keep,kept?'Gli elementi archiviati restano negli Archiviati.':''].filter(Boolean).join(' ')||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
   if(!answer)return false;
   let gone=[];
   if(n&&answer!=='alt'){
@@ -150,7 +150,7 @@ async function deleteFolders(ids){
   let ok=true,prev=new Map();
   try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
   if(SEL.on)endSel();
-  if(list.some(f=>filter==='f:'+f.id)){PREVF='all';goView('folders')}else render();
+  if(list.some(f=>filter==='f:'+f.id))goView('folders');else render();
   const what=many?list.length+(only?' schede eliminate':' cartelle eliminate'):only?'Scheda eliminata':'Cartella eliminata';
   toast(!ok?what+', alcuni riferimenti non sono stati aggiornati':gone.length?what+', contenuti nel cestino':what,async()=>{
     if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;

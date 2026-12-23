@@ -219,7 +219,8 @@ if __name__ == '__main__':
                                       timezone_id='Europe/Rome', has_touch=True)
         context.route('**/*', serve)
         tab = context.new_page()
-        tab.on('pageerror', lambda e: print(e))
+        errors = []
+        tab.on('pageerror', lambda e: errors.append(str(e)))
         tab.set_default_timeout(5000)
         tab.goto(URL)
         ready(tab)
@@ -236,4 +237,5 @@ if __name__ == '__main__':
         assert abs(dx - dy) <= .5 and abs(outer - radius) <= .5, (dx, dy, outer, radius)
         assert not tab.locator('#settings').evaluate("el=>el.classList.contains('sqc')")
         browser.close()
+        assert not errors, errors
         print('check_filters OK')

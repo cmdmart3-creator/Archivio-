@@ -76,7 +76,7 @@ Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=
   ico:()=>'<svg></svg>',esc:s=>s,calDays:()=>0,folderOf:()=>null,linked:()=>false});
 vm.runInContext(fs.readFileSync('src/home/dashboard.js','utf8'),ctx);
 let markup=ctx.dash();
-assert(markup.includes('data-small="3"'));assert(markup.includes('data-tiles="4"'));
+assert(markup.includes('data-tiles="4"'));
 assert(markup.includes('d-file d-cat'));assert(!markup.includes('data-act="backup"'));
 assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
 assert(markup.includes('02</span>'));assert(!markup.includes('--ph'));
@@ -91,16 +91,16 @@ assert(markup.includes('>50 B</span>')&&markup.includes('>20 B</span>')&&markup.
 assert(!markup.includes('del limite'));
 delete ctx.UI.meters;
 markup=ctx.dash(true);
-assert(markup.includes('d-file d-cat"'));assert(markup.includes('data-sec="folder"'));
+assert(markup.includes('d-file d-cat"'));assert(markup.includes('d-folder d-cat"'));
 assert(!markup.includes('data-f2=')&&!markup.includes('data-act='));
 // v125: nelle cartelle contano anche note e cartelle Smart, ogni elemento una volta sola.
 Object.assign(ctx,{fList:()=>[{id:'a'},{id:'s',smart:{}}],folderOf:i=>i.kind==='note',linked:i=>i.kind==='note'||i.kind==='pdf'});
 assert(ctx.dash().includes('>2 elementi</span>'));
 Object.assign(ctx,{fList:()=>[{},{}],folderOf:()=>null,linked:()=>false});
 ctx.UI.dash.file=false;ctx.UI.dash.folder=false;
-markup=ctx.dash();assert(markup.includes('data-small="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
+markup=ctx.dash();assert(markup.includes('data-tiles="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
 ctx.UI.dash.media=ctx.UI.dash.note=ctx.UI.dash.all=false;
-assert.equal(ctx.dash(),'');assert(ctx.dash(true).includes('data-sec="folder"'));
+assert.equal(ctx.dash(),'');assert(ctx.dash(true).includes('d-folder d-cat"'));
 console.log('check_appearance_logic OK');
 """
     subprocess.run(['node', '-'], cwd=ROOT, input=code, text=True, check=True)
@@ -138,7 +138,7 @@ def check_browser():
         assert page.locator('#cPrev').is_visible()
         assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
         open_custom_panel(page, 'colors')
-        preview = page.locator('#cPrev [data-sec="media"]')
+        preview = page.locator('#cPrev .d-media')
         open_custom_panel(page, 'colors')
         assert page.locator('#cPrev [data-act]').count() == 0
 

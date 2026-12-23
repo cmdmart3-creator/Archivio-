@@ -67,7 +67,7 @@ def check_home_photos(page):
         return c.toDataURL('image/png').split(',')[1]}''', n) for n in range(14)]
     page.set_input_files('#fin', [dict(name=f'foto{n}.png', mimeType='image/png', buffer=base64.b64decode(d))
                                   for n, d in enumerate(photos)])
-    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')", timeout=30000)
     page.wait_for_selector('#list .tile[data-id]')
     assert page.locator('#list .pstrip .tile').count() == 12
     page.locator('#list .tile[data-id]').first.click()

@@ -17,17 +17,17 @@ function zBegin(){clearTimeout(zT);hrTok++;const el=zEl();if(!el)return;
   if(vb.classList.contains('doc')&&!vb.classList.contains('zm')){Z={s:1,x:0,y:-Math.max(0,vb.scrollTop)};vb.classList.add('zm');vb.scrollTop=0}
   vb.classList.add('zg');applyZ(0);void el.offsetWidth}
 /* porta la scala in [1,ZMAX] mantenendo fermo il punto (mx,my) e rientra nei bordi con animazione */
-function zSettle(mx,my,ms){const g=zGeo();if(!g)return;const s=Math.max(1,Math.min(ZMAX,Z.s));let x=Z.x,y=Z.y;
+function zSettle(mx,my){const g=zGeo();if(!g)return;const s=Math.max(1,Math.min(ZMAX,Z.s));let x=Z.x,y=Z.y;
   if(s!==Z.s){const k=s/Z.s;x=mx-g.L-(mx-g.L-x)*k;y=my-g.T-(my-g.T-y)*k}
-  zFit(g,s,x,y,false);applyZ(ms==null?300:ms);zAfter()}
+  zFit(g,s,x,y,false);applyZ(300);zAfter()}
 function zoomTo(s,mx,my){const g=zGeo();if(!g)return;const k=s/Z.s;zFit(g,s,mx-g.L-(mx-g.L-Z.x)*k,my-g.T-(my-g.T-Z.y)*k,false);applyZ(300);zAfter()}
 function zEnd(mx,my){if(Z.s<1.03)zoomTo(1,mx,my);else zSettle(mx,my)}
 function zAfter(){clearTimeout(zT);zT=setTimeout(zIdle,340)}
 /* a gesto concluso: torna allo scroll nativo se la scala è 1, altrimenti rinfresca la nitidezza */
 function zIdle(){vb.classList.remove('zg');const el=zEl();if(!el)return;
   if(Z.s<=1.01){const st=-Z.y,zm=vb.classList.contains('zm');Z={s:1,x:0,y:0};el.style.transition='none';el.style.transform='';vb.classList.remove('zm');if(zm)vb.scrollTop=Math.max(0,st);zLo()}
-  else zHi()}
-function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
+  else{if(vb.classList.contains('doc'))vAt=vPdf?pdfPos():{f:-Z.y/Z.s/Math.max(1,el.offsetHeight-vb.clientHeight)};zHi()}}
+function zReset(){clearTimeout(zT);hrTok++;const el=zEl(),zm=vb.classList.contains('zm'),st=-Z.y/Z.s;Z={s:1,x:0,y:0};vb.classList.remove('zm','zg');if(el){el.style.transition='none';el.style.transform=''}if(zm)vb.scrollTop=Math.max(0,st)}
 function toggleZoom(x,y){if(!zEl())return;if(Z.s>1.01){zoomTo(1,x,y);return}zBegin();zoomTo(2.5,x,y)}
 /* PDF: ridisegna le pagine visibili a risoluzione maggiore (max 4096px sul lato lungo, 8M pixel) e libera memoria quando si torna a 1x */
 async function pdfRender(c,tw,seq,tok){const pg=await vPdf.getPage(c._n),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:tw/v1.width});
@@ -56,7 +56,7 @@ async function slideTo1(n,dir){
   await new Promise(r=>setTimeout(r,150));
   if(seq!==vSeq||vw.hidden||vw._ct)return;
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
-  setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
+  vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
 function dismiss(){
   if(viewerHome()){closeViewer();return}

@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
 // saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v173';
+const C = 'archivio-v174';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
@@ -29,6 +29,18 @@ async function dropOld(){
   const cache=await caches.open(LIB);
   for(const r of await cache.keys())if(new URL(r.url).hostname==='cdnjs.cloudflare.com')await cache.delete(r)
 }
+// Il motore che legge il testo nelle foto si carica da sé, senza dichiarare l'impronta: la controlla il service worker.
+const SRI={
+  'tesseract.js@7.0.0/dist/worker.min.js':'iUyp1FxLBc4DYaSwxT1/G6elMdSh3vvQffNSmMiySoXDpk2XfS9ZcM4RjPSiqiw3',
+  'tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js':'ljppwjVnA7rpAU/v9enQiR6pXDStaEAYw9I+7ddiEynJcmDNnjHCmcvizBeO3cSA',
+  'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js':'1PHRxr8cs/w6IDh6HZYHEHS+Li9cfjahWYKnioD1xvjs7wZD20qpwhD2+ZvhDmHU',
+  'tesseract.js-core@7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js':'/8lT8Rpy0sk4iWEyUA0rKewXOiWu/nV0JjVCd2vMw2nlpqBsk1/6GttRwex7g/S8'
+};
+// Una richiesta «no-cors» darebbe una risposta illeggibile, che non si può né controllare né conservare per l'uso offline.
+function cdnRequest(request){
+  const hash=SRI[request.url.replace('https://cdn.jsdelivr.net/npm/','')];
+  return hash||request.mode==='no-cors'?new Request(request.url,{mode:'cors',credentials:'omit',integrity:hash?'sha384-'+hash:request.integrity}):request
+}
 async function localFirst(request,key,name,event){
   const hit=await caches.open(name).then(c=>c.match(key)).catch(()=>null);
   if(hit)return hit;
@@ -42,7 +54,9 @@ async function localFirst(request,key,name,event){
 const NET_WAIT=4000;
 async function networkFirst(request,key,event){
   const cache=await caches.open(C).catch(()=>null);
-  const network=fetch(request,{cache:'no-store'}).then(response=>{
+  const network=fetch(request,{cache:'no-store'}).then(async response=>{
+    // Il limite vale per tutto il file.
+    if(response.ok&&!response.redirected)response=new Response(await response.blob(),response);
     if(cache&&response.ok&&response.status!==206){
       const copy=response.clone();
       event.waitUntil(cache.put(key,copy).catch(()=>{}))
@@ -71,6 +85,7 @@ const BACKUP_CACHE='archivio-backup-ready-v1',BACKUP_DISK='archivio-backup-temp-
 const BACKUP_PREFIX=new URL('./__backup_local__/',self.registration.scope).href;
 self.addEventListener('message',e=>{
   const type=e.data?.type;
+  if(type==='archivio-cache')e.ports[0]?.postMessage(C);
   if(type==='archivio-backup-local-v1'||type==='archivio-backup-local-v2'&&typeof self.navigator?.storage?.getDirectory==='function')e.ports[0]?.postMessage(type)
 });
 async function backupLocalResponse(request){
@@ -126,6 +141,6 @@ self.addEventListener('fetch', e => {
     else e.respondWith(networkFirst(request,url.href,e))
   }else if(url.hostname==='cdn.jsdelivr.net'){
     // Anche qui ogni indirizzo contiene la versione esatta.
-    e.respondWith(localFirst(request,request,LIB,e))
+    e.respondWith(localFirst(cdnRequest(request),request.url,LIB,e))
   }
 });

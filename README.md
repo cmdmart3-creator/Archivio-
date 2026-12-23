@@ -24,7 +24,7 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 ## Verifiche locali
 
-Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
 ## Annulla dopo ogni eliminazione dalla v172
 
@@ -94,7 +94,7 @@ Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stan
 - **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
 - **Info e accessibilità** contiene Movimenti (dalla v154 Sistema, Completi o Ridotti; prima un interruttore), Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
 - In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
-- **Aspetto** ha dalla v131 quattro schede brevi: Stile, Sfondo (Colori fino alla v150), Numeri e Foto. **Home** apre direttamente sezioni e riquadri, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Aspetto** ha tre schede brevi: Sfondo (Colori fino alla v150), Numeri e Foto. La scheda Stile c’è stata dalla v131 alla v149. **Home** apre direttamente sezioni e riquadri, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
 
 ### Dettaglio spazio
 
@@ -167,11 +167,11 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 
 ## Predefiniti dalla v132
 
-Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa stile **Minimal**, Intensità 100%, movimento **Normale**, contorno **Ultrasottile** e numeri **Outfit**. Le preferenze già salvate non vengono cambiate.
+Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i numeri **Outfit**; stile, intensità, movimento e contorno dei riquadri non si scelgono più dalla v150. Le preferenze già salvate non vengono cambiate.
 
 ## Aspetto e spazio dalla v131
 
-- **Aspetto** è diviso in quattro schede: **Stile** (stile dei riquadri, intensità, movimento, layout), **Colori**, **Numeri** e **Foto**. L’anteprima è più compatta; toccando un riquadro si aprono i suoi colori. Il ripristino generale resta in fondo a Stile e a Home.
+- **Aspetto** era diviso in quattro schede; dalla v150 sono tre: **Sfondo**, **Numeri** e **Foto**.
 - **Spazio e controlli** è l’unica voce sullo spazio: contenuti, analisi di app e altri dati con la pulizia dei residui, file più grandi, duplicati, integrità e verifica dei backup.
 - Il nero satinato di barre, menu e pannelli è un po’ più trasparente.
 
@@ -191,6 +191,21 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - **Movimento**: menu, ricerca, note, finestre e fogli emergono dal basso ed escono sfumando, come il menu **…**. Sezioni e pagine delle Impostazioni fanno lo stesso gesto di lato, nel verso in cui stai andando.
 - Impostazioni e Aspetto sono pannelli staccati dai bordi. Al tocco righe e pulsanti si accendono con lo stesso velo chiaro; la scelta attiva è sempre un velo più chiaro con testo bianco.
 - Con **Sfocatura ai bordi** su **No** il grigio diventa pieno e senza sfocatura.
+
+## Revisione completa dalla v174
+
+Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le prove nuove sono in `tests/safeguards.py`.
+
+- **Aggiornamenti**: l’app aperta passa di nuovo da sola alla versione nuova, come prima della v167. Aspetta che non ci siano finestre, scelte di file o un **Annulla** ancora valido. Una rete che si ferma a metà della pagina non blocca più l’avvio: dopo 4 secondi si usa la copia locale.
+- **Backup**: un file che il dispositivo non riesce più a leggere viene escluso e dichiarato, invece di fermare l’intera copia, e una copia precedente può ripararlo. Se in un ripristino da Telegram manca l’ultima parte, l’app lo dice.
+- **Registrazioni vocali**: con lo spazio esaurito restano nel pannello, pronte per un altro tentativo.
+- **Note di file e cartelle**: **Annulla** riporta l’ultimo testo salvato. Un campo svuotato e lasciato in secondo piano non elimina la nota.
+- **Copie PDF**: la copia di alcune pagine non contiene più, nascoste, le pagine escluse a cui rimandano collegamenti e moduli. Le copie create prima della v174 vanno rifatte se devono restare riservate.
+- **Documenti**: caselle di testo una volta sola, oggetti delle email con lettere divise, emoji negli RTF, mesi e giorni in italiano nei fogli, immagini delle email mai perse.
+- **Ricerca**: nei risultati si legge sempre la cartella e si trovano tutte le cartelle, non solo le prime dieci.
+- **Finestre**: la pagina dietro una conferma resta ferma. Un avviso scaduto non è più raggiungibile. Con i filtri aperti il gesto Indietro chiude solo i filtri.
+- **Librerie**: EXIF e lettura del testo nelle foto arrivano da jsDelivr e si usano solo se l’impronta è quella attesa.
+- Il token del bot e la chiave delle copie Telegram restano in chiaro nei dati di questo sito, perché servono all’invio automatico. Chi può leggere quei dati può leggere anche le copie nella chat.
 
 ## Note su file e cartelle dalla v173
 
@@ -235,8 +250,8 @@ In **Impostazioni → Strumenti** restano tre scelte personali: **Rilevamento de
 
 Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 
-- **Da smistare** (dalla v118) riunisce le vecchie sezioni Raccolta e Da organizzare: mostra tutto ciò che non è in una cartella. Spostando un elemento in una cartella sparisce da qui. Si attiva in **Impostazioni → Home**; chi aveva Raccolta visibile ritrova Da smistare al suo posto. Non ripete più i pulsanti Testo o link, Foto e file e Incolla: usa la matita e il +.
-- **Condividi con Archivio** è stato tolto nella v122, con la guida, il prompt per Siri, l’indirizzo `#raccolta` e la finestra di conferma. Su iPhone Safari non consente alle web app di comparire nel menu Condividi, e il comando rapido che lo sostituiva si è rivelato poco affidabile. Per portare qualcosa da un’altra app: copia e poi in Archivio tocca **+ → Incolla**; per PDF e altri file usa Salva su File e poi **+ → Foto e file**.
+- **Da smistare** (dalla v118) riunisce le vecchie sezioni Raccolta e Da organizzare: mostra tutto ciò che non è in una cartella. Spostando un elemento in una cartella sparisce da qui. Si attiva in **Impostazioni → Home**; chi aveva Raccolta visibile ritrova Da smistare al suo posto. Non ripete più i pulsanti Testo o link, Foto e file e Incolla: usa il **+**.
+- **Condividi con Archivio** è stato tolto nella v122, con la guida, il prompt per Siri, l’indirizzo `#raccolta` e la finestra di conferma. Su iPhone Safari non consente alle web app di comparire nel menu Condividi, e il comando rapido che lo sostituiva si è rivelato poco affidabile. Per portare qualcosa da un’altra app: usa Salva su File, oppure salva la foto in Foto, e poi tocca **+** in Archivio. Un testo copiato si incolla in una nota.
 - **Documenti riconosciuti** applica regole locali al testo disponibile e assegna una categoria (bolletta, fattura, contratto e altre), usata anche nei filtri di ricerca. Per le immagini serve **Rilevamento del testo**.
 - I filtri di ricerca e le regole Smart combinano criteri di data e dimensione. Le regole già salvate continuano a funzionare anche con i controlli avanzati nascosti.
 - Le note possono contenere checklist, modelli, tabelle, formattazione e registrazioni fino a cinque minuti. Per registrare serve il permesso del microfono. La cronologia conserva fino a 20 versioni del testo. Le versioni salvate restano nei backup ordinari anche se disattivi la funzione.
@@ -245,7 +260,7 @@ Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei
 - **Spazio e controlli** confronta i duplicati, elenca i file più grandi e verifica contenuti e backup ZIP completi. Nessuna cancellazione automatica. Le verifiche ZIP non coprono i backup incrementali Telegram o quelli della cassaforte.
 - La **Cassaforte privata** conserva note e copie di file cifrate in un archivio separato. Gli originali esterni rimangono al loro posto. Limiti complessivi di 32 MiB e 1.000 elementi. Esporta la copia cifrata dedicata `.avlt` e custodisci la password. Lo ZIP ordinario e il backup Telegram non includono la cassaforte. Importa la copia su un dispositivo senza cassaforte. Non esiste un recupero password.
 
-Per eseguire anche i test dedicati installa PyMuPDF e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
+Per eseguire anche i test dedicati installa PyMuPDF, Pillow e Node.js e avvia ogni script in `tests/` nello stesso ambiente di regression.py. Le verifiche usano archivi locali di prova.
 
 ## PDF grandi e Cassaforte dalla v141
 
@@ -285,4 +300,4 @@ L'anteprima usa i conteggi reali senza aprire le sezioni. Le precedenti scelte d
 
 Le vecchie disposizioni (Aurora, Mosaico, Fasce e, dalla v154, Classico) passano automaticamente allo Schedario.
 
-Dalla versione 93 le tre schede Grafica, Contenuti Home e Foto e testo sono sempre visibili. Grafica mostra un'anteprima fissa dei riquadri; toccandone uno si raggiungono direttamente i colori. Contenuti Home raggruppa visibilità, ordine e quantità per sezione, senza menu a fisarmonica. Foto e testo raccoglie le preferenze della galleria e della leggibilità. Le scelte precedenti restano identiche; le modifiche sono applicate e salvate subito.
+Visibilità, ordine e quantità delle sezioni si scelgono in **Impostazioni → Home**. Le modifiche sono applicate e salvate subito.

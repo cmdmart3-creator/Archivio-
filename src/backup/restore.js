@@ -30,7 +30,7 @@ $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value=''
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
-  let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let fixed=0,foldersChanged=false,prefs=null;
+  let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
   const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
@@ -43,7 +43,7 @@ async function importFiles(e){
     let repair=false;
     if(use.kind!=='note'){
       const old=cur?await get('blobs',id):null;
-      repair=!fitsBlob(old,use);
+      repair=!fitsBlob(old,use)||!await blobReadable(old);
       if(repair&&(!fitsBlob(blob,it)||!fitsBlob(blob,use))){missing.add(id);return}
     }
     missing.delete(id);
@@ -121,6 +121,8 @@ async function importFiles(e){
         for(const k of ['links','excluded']){
           if(Array.isArray(it[k]))it[k]=it[k].filter(id=>typeof id==='string'&&FID.test(id));else delete it[k]
         }
+        // Dati di scatto del tipo sbagliato impedirebbero di aprire la foto.
+        const ex=it.exif;if(ex&&!(typeof ex==='object'&&['make','model','lens'].every(k=>ex[k]===undefined||typeof ex[k]==='string')&&['f','t','iso','fl','fl35'].every(k=>ex[k]===undefined||Number.isFinite(ex[k]))))delete it.exif;
         delete it.pending;delete it.p;if(it.memo!==undefined&&(typeof it.memo!=='string'||it.kind==='note'))delete it.memo;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
         const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;
         ['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
@@ -156,6 +158,7 @@ async function importFiles(e){
         }
       }
       if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
+      if(j.final===false)half=Math.max(half,at);
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
       for(const id of (Array.isArray(j.deleted)?j.deleted:[]))deletions.set(id,Math.max(at,deletions.get(id)||0));
     }
@@ -187,8 +190,8 @@ async function importFiles(e){
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
     $('#tm').textContent='Contenuti importati';
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
-    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
-    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
+    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
+    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }

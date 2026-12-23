@@ -14,7 +14,7 @@ const ctx=vm.createContext({
   enabled:()=>true,UI:{home:{loose:true}},filter:'loose',ARCH:false,TRASH:false,navigator:{clipboard:{}},
   URL,Blob,Event,File,setTimeout,clearTimeout,matchMedia:()=>({matches:true}),innerWidth:375,innerHeight:800,
   items:new Map(['a','b','c'].map(id=>[id,{id,name:id,kind:'doc'}])),
-  SEL:{on:false},thumbs:new Map(),rpGet:()=>null,
+  SEL:{on:false},tKeep:false,thumbs:new Map(),rpGet:()=>null,
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},kindOf:i=>i.kind,fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
   RAW_EXT:new Set(),AUDIO_EXT:new Set(),richOf:()=>'',extLow:()=>'',needsPic:()=>false,setOut(){},BGWAIT:false,vOut:null,canSaveAll:()=>false,
   syncItemBtns(){},syncMemo(){},updOv(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}

@@ -62,6 +62,8 @@ def check_media(page):
 
 def check_background(page):
     # Una richiesta arrivata durante la lettura delle foto non si perde.
+    # Il motore qui è finto: la sua impronta non può corrispondere.
+    page.evaluate("Object.defineProperty(HTMLScriptElement.prototype,'integrity',{set(){}})")
     page.route('**/tesseract.min.js', lambda r: r.fulfill(
         content_type='application/javascript', headers={'Access-Control-Allow-Origin': '*'},
         body="""window.Tesseract={createWorker:async()=>({terminate:async()=>{},recognize:()=>{

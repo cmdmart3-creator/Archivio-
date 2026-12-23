@@ -3,7 +3,7 @@ let searchLimit=40,searchScroll=0;
 let filters={},searchTrash=false;
 // Dal cestino si cerca solo tra gli elementi eliminati.
 const searchItems=()=>TRASH?[...items.values()].filter(inTrash):liveItems();
-function documentLabel(i){return enabled('recognition')&&window.documentCategory?.(i)||''}
+function documentLabel(i){return documentCategory(i)||''}
 function matchesFilters(i){
   const f=filters;
   if(f.kind&&f.kind!==i.kind)return false;
@@ -24,14 +24,14 @@ const QUICK_KINDS=[['image','Foto'],['video','Video'],['pdf','PDF'],['note','Not
 let searchCount=0;
 function rangeParts(r){
   if(!r)return [];
-  const date=d=>d.split('-').reverse().join('/'),mb=n=>String(n).replace('.',',')+' MB',parts=[];
+  const date=d=>d.split('-').reverse().join('/'),parts=[];
   if(r.days||r.from||r.to){
     const when=r.days?(r.days===1?'Oggi':'Ultimi '+r.days+' giorni'):r.from&&r.from===r.to?'Il '+date(r.from):r.from&&r.to?date(r.from)+' – '+date(r.to):r.from?'Dal '+date(r.from):'Fino al '+date(r.to);
     parts.push(['date',(r.basis==='taken'?'Scatto: ':'')+when])
   }
   if(r.min!=null||r.max!=null){
     const preset=RANGE_SIZES.find(([,,min,max])=>(r.min??null)===min&&(r.max??null)===max);
-    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?String(r.min).replace('.',',')+'–'+mb(r.max):r.min!=null?'Da '+mb(r.min):'Fino a '+mb(r.max)])
+    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?String(r.min).replace('.',',')+'–'+rangeMB(r.max):r.min!=null?'Da '+rangeMB(r.min):'Fino a '+rangeMB(r.max)])
   }
   return parts
 }
@@ -54,7 +54,7 @@ function dropFilter(key){
 }
 function updateFilterBar(){
   const open=!$('#filterForm').hidden,adv=activeFilters();
-  $('#searchTools').hidden=!enabled('search');$('#toggleFilters').hidden=TRASH;
+  $('#toggleFilters').hidden=TRASH;
   $('#toggleFilters').textContent='Filtri'+(adv.length?' · '+adv.length:'');
   $('#toggleFilters').setAttribute('aria-expanded',open);
   const kinds=new Set(searchItems().map(i=>i.kind));
@@ -80,8 +80,6 @@ function setFilters(value){
 }
 function applyFilters(value){setFilters(value);closeFilters()}
 function prepareFilters(){
-  if(!enabled('search'))filters={};
-  if(!enabled('recognition'))delete filters.category;
   if(filters.folder&&filters.folder!=='*'&&!fList().some(f=>f.id===filters.folder))delete filters.folder;
   closeFilters()
 }
@@ -105,7 +103,7 @@ $('#quickFilters').onclick=e=>{
 };
 function fillFilterForm(){
   $('#searchFolder').innerHTML='<option value="">Tutte</option><option value="*">Senza cartella</option>'+fList().map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+(f.smart?' · Smart':'')+'</option>').join('');
-  const categories=enabled('recognition')?[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort():[];
+  const categories=[...new Set(liveItems().map(documentLabel).filter(Boolean))].sort();
   $('#categoryField').hidden=!categories.length;
   $('#searchCategory').innerHTML='<option value="">Tutte</option>'+categories.map(c=>'<option>'+esc(c)+'</option>').join('');
   for(const k of ['Scope','Category','Folder'])$('#search'+k).value=filters[k.toLowerCase()]||'';
@@ -225,7 +223,7 @@ function runSearch(){
   if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
   else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
   // Una cartella si trova dalle parole della sua nota.
-  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}).slice(0,10):[];
+  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}):[];
   if(folders.length){const n=res.length+folders.length;label=n+(n===1?' risultato':' risultati')}
   searchCount=res.length+folders.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
   $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');

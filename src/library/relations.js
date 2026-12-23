@@ -1,18 +1,15 @@
 /* Collegamenti tra elementi indipendenti. Un solo riferimento salvato,
    consultabile in entrambi i sensi. Cestino e allegati restano esclusi. */
-const canRelate=i=>!!i&&live(i)&&!i.deletedAt&&!i.note;
+const canRelate=i=>!!i&&live(i)&&!i.note;
 const areRelated=(a,b)=>hasLink(a,'related',b.id)||hasLink(b,'related',a.id);
 function syncRelations(){
-  $('#nRelations').hidden=!enabled('relations')||!canRelate(items.get(nId));
-  $('#vRelations').hidden=!enabled('relations')||!canRelate(items.get(vId))
+  $('#nRelations').hidden=!canRelate(items.get(nId));
+  $('#vRelations').hidden=!canRelate(items.get(vId))
 }
-window.addEventListener('featureschange',()=>{
-  syncRelations();if(!enabled('relations'))$('#relationsDlg').close()
-});
 $('#nRelations').onclick=()=>manageRelations(nId);
 $('#vRelations').onclick=()=>manageRelations(vId);
 function manageRelations(id){
-  if(!enabled('relations')||!canRelate(items.get(id)))return;
+  if(!canRelate(items.get(id)))return;
   const dlg=$('#relationsDlg'),box=$('#relationList'),find=$('#relationSearch'),status=$('#relationStatus');
   const view=$('#relationView'),all=$('#relationAll'),done=$('#relationClose');
   const pool=liveItems().filter(i=>i.id!==id&&canRelate(i)).sort((a,b)=>b.addedAt-a.addedAt).map(i=>i.id);
@@ -37,7 +34,7 @@ function manageRelations(id){
   done.onclick=()=>dlg.close();dlg.oncancel=e=>{if(saving)e.preventDefault()};
   find.oninput=()=>{limit=40;refresh()};
   box.onclick=async e=>{
-    if(saving||!enabled('relations'))return;
+    if(saving)return;
     if(e.target.closest('#relationMore')){limit+=40;refresh();return}
     const b=e.target.closest('button');if(!b)return;
     const dest=b.dataset.relatedOpen||b.dataset.relatedToggle;

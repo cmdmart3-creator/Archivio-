@@ -7,15 +7,13 @@ const featureGroups=[
     ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']
   ]]
 ];
-// Sempre attivi: compaiono solo dove servono, non scaricano nulla e non modificano i contenuti da soli.
-const alwaysOn=new Set(['location','recognition','search','smartRules','relations','history','pdf','duplicates','storage','integrity','autoIntegrity']);
 const featuresKey='archivio.features';
 function readFeatures(){
   try{const o=JSON.parse(localStorage.getItem(featuresKey));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
   return {}
 }
 let features=readFeatures();
-window.enabled=key=>alwaysOn.has(key)||features[key]===true;
+window.enabled=key=>features[key]===true;
 function featureButtons(){
   $('#openVault').hidden=!enabled('vault');
   $('#featuresList').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
@@ -34,5 +32,5 @@ $('#featuresList').onchange=e=>{
   featureButtons();window.dispatchEvent(new Event('featureschange'));render()
 };
 function featuresReload(){features=readFeatures();featureButtons();window.dispatchEvent(new Event('featureschange'));render()}
-window.addEventListener('storage',e=>{if(e.key===featuresKey)featuresReload()});
+window.addEventListener('storage',e=>{if(e.key===null||e.key===featuresKey)featuresReload()});
 featureButtons();

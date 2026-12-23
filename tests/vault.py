@@ -114,6 +114,7 @@ def run(browser):
     fresh = browser.new_context()
     fresh.route('**/*', serve)
     other = fresh.new_page()
+    other.on('pageerror', lambda e: errors.append(str(e)))
     open_vault(other)
     for damaged in (True, False):
         payload = backup[:-1] + bytes([backup[-1] ^ 1]) if damaged else backup
@@ -129,6 +130,7 @@ def run(browser):
     assert result.value.path().read_bytes() == b'contenuto privato'
     assert items(other) == []
     fresh.close()
+    assert not errors, errors
 
 
 if __name__ == '__main__':

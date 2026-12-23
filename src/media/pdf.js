@@ -3,8 +3,7 @@
   const dlg=$('#pdfTools'),form=$('#pdfForm'),fields=$('#pdfFields'),sources=$('#pdfSources');
   const pad=$('#pdfPad'),ctx=pad.getContext('2d'),other=$('#pdfOther'),status=$('#pdfStatus');
   let ink=false,stroke=null,busy=false;
-  const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId))&&enabled('pdf'));
-  window.addEventListener('featureschange',syncTools);
+  const syncTools=()=>$('#vTools').hidden=!(vId&&items.get(vId)?.kind==='pdf'&&live(items.get(vId)));
   vw.addEventListener('viewerfile',syncTools);
   function clearInk(){ctx.clearRect(0,0,pad.width,pad.height);ink=false;stroke=null}
   function point(e){
@@ -37,7 +36,7 @@
   };
   $('#vTools').onclick=()=>{
     const item=items.get(vId);
-    if(!enabled('pdf')||item?.kind!=='pdf'||!live(item)||busy)return;
+    if(item?.kind!=='pdf'||!live(item)||busy)return;
     form.reset();sources.replaceChildren();clearInk();status.textContent='';$('#pdfSign').open=false;
     addSource(item,true);
     other.replaceChildren(new Option('Scegli da Archivio…',''));
@@ -75,11 +74,29 @@
   }
   // I documenti piccoli si aprono interi, per gli altri basta la struttura. Se è danneggiata si ricostruisce dal contenuto.
   async function openSource(L,blob){
-    try{return blob.size<=PDF_RANGE?await L.PDFDocument.load(await blob.arrayBuffer()):await pdfLazy(L,blob)}
+    try{
+      if(blob.size>PDF_RANGE)return await pdfLazy(L,blob);
+      const doc=await L.PDFDocument.load(await blob.arrayBuffer()),count=doc.catalog.Pages().lookup(L.PDFName.of('Count'));
+      // pdf-lib scarta senza avvisare le pagine che non riesce a leggere.
+      if(!doc.getPageCount()||count instanceof L.PDFNumber&&doc.getPageCount()<count.asNumber())throw Error('pagine');
+      return doc
+    }
     catch(e){if(e.locked)throw e;return pdfLazy(L,blob,true)}
   }
   function heavy(size,why){
     if(size>PDF_HEAVY&&!confirm(why+' ('+fmtSize(size)+'). L’app potrebbe chiudersi durante la copia; gli originali restano salvati. Continuare?'))throw new PdfError('Copia annullata.')
+  }
+  // pdf-lib copia tutto ciò che una pagina richiama: collegamenti e moduli porterebbero nella copia, nascoste, anche le pagine escluse.
+  function isolate(L,original,ids){
+    const {context}=original,key=L.PDFName.of,pages=original.getPages();
+    for(const id of new Set(ids)){
+      const notes=pages[id].node.lookup(key('Annots'));if(!(notes instanceof L.PDFArray))continue;
+      for(let i=0;i<notes.size();i++){
+        const seen=new Set();
+        for(let field=notes.lookup(i);field instanceof L.PDFDict&&!seen.has(field);field=field.lookup(key('Parent'))){seen.add(field);field.delete(key('Kids'))}
+      }
+    }
+    for(const page of pages)context.assign(page.ref,L.PDFNull)
   }
   async function build(specs,split,name,temp){
     const L=await pdfLib().catch(()=>null);
@@ -104,6 +121,7 @@
       // pdf-lib condivide gli stream fra copie della stessa pagina. Isola quella
       // da firmare per evitare che la firma compaia anche sulle altre copie.
       const signedIndex=ink?signingPage-number-1:-1;
+      isolate(L,original,ids);
       const pages=split?[]:await doc.copyPages(original,ids.filter((_,index)=>index!==signedIndex));
       let nextPage=0;
       for(const [index,id] of ids.entries()){
@@ -119,7 +137,7 @@
     return copies
   }
   form.onsubmit=async e=>{
-    e.preventDefault();if(busy||!enabled('pdf'))return;
+    e.preventDefault();if(busy)return;
     const specs=[...sources.children].map(g=>({id:g.dataset.source,pages:g.querySelector('input').value,turn:+g.querySelector('select').value}));
     const name=$('#pdfName').value.trim().replace(/\.pdf$/i,'').trim();
     if(!name){$('#pdfName').focus();return}

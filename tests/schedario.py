@@ -162,6 +162,7 @@ def check_variants(page):
     assert s['vis'] == OPEN and s['top'] > s['head'], s
     page.evaluate('scrollTo(0,900)')
     page.wait_for_timeout(700)
+    page.wait_for_function('s=>(' + STATE + ')().vis===s', arg=SHUT)
     s = page.evaluate(STATE)
     assert s['vis'] == SHUT and s['top'] == s['head'], s
 

@@ -2,8 +2,8 @@
 const EXIFR='https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js';
 const TESS='https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/',TCORE='https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',TLANG='https://cdn.jsdelivr.net/npm/@tesseract.js-data/ita@1.0.0/4.0.0_best_int';
 let exP=null,tsP=null;
-function exifLib(){if(!exP)exP=loadScript(EXIFR).then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
-function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
+function exifLib(){if(!exP)exP=loadScript(EXIFR,'sha384-KRanV2NRwHPanp7iM6nlLQC5jPCTscSYMko30dLJHzNXJaUNtcucWv+SOi3jV3PE').then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
+function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js','sha384-2BQ3U3OdKOb0Uczxqr41I9UvZkzr4V9Hv8uSzMMZAlmhsFClvdZX5wi5fDCzG+tM').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
 async function readExif(blob){
   if(RAW_EXT.has(extLow(blob.name)))return RAWS.info(blob);
   const ex=await exifLib();let d=null;
@@ -76,7 +76,7 @@ async function bgPump(){
     for(const it of items.values()){
       if(!idle())break;
       if(it.kind!=='image'||it.exv||it.trashedAt)continue;
-      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(RAW_EXT.has(extLow(it.name))?RAWS.info(b):readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
+      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(RAW_EXT.has(extLow(it.name))?RAWS.info(b):readExif(b),10000)}catch(e){if(window.exifr)continue;break}   // libreria non scaricabile: riprova più tardi
       const fields={exv:1};if(r.exif)fields.exif=r.exif;if(r.takenAt)fields.takenAt=r.takenAt;
       try{await updateIndex(it,fields)}catch(e){break}if(r.takenAt)moved=true;
     }
@@ -103,7 +103,7 @@ async function bgPump(){
         const r=await richIndex(it,blob);
         if(r.docIndex==='try1'){DOC_TRIED.add(it.id);continue}
         await updateIndex(it,r.docIndex==='pending'?{docIndex:was||'pending'}:r);if(r.docIndex==='pending')continue;
-        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
+        if(!thumbs.has(it.id)){const pic=await richWithin(alive=>richThumb(it.name,blob,alive));if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
       }catch(e){DOC_TRIED.add(it.id)}
     }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.

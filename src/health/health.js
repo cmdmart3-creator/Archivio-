@@ -2,7 +2,7 @@
 const healthDialog=$('#healthDialog'),duplicatePrompt=$('#duplicatePrompt');
 const healthPiece=1024*1024;
 const healthSize=storageSize;
-const healthPlace=i=>i.trashedAt?'Cestino':i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
+const healthPlace=i=>i.note?'Allegato · '+noteTitle(i.note):i.archived?'Archiviati':folderOf(i)?.name||'Archivio';
 const healthRow=(label,value,detail='',color='')=>'<div class="row">'+(color?'<i class="healthDot" style="background:'+color+'"></i>':'')+'<span class="rt"><b>'+esc(label)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><strong>'+esc(value)+'</strong></div>';
 const healthFile=i=>'<button class="row" data-health-file="'+esc(i.id)+'"><span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(healthPlace(i))+'</small></span><strong>'+healthSize(Number(i.size)||0)+'</strong>'+chev()+'</button>';
 const healthMsg=text=>'<p class="healthReport">'+esc(text)+'</p>';
@@ -42,7 +42,7 @@ try{
 }catch{}
 function paintQuickHealth(){
   const target=$('#quickHealth'),badge=$('#quickHealthBadge'),r=quickHealthLast;
-  target.hidden=badge.hidden=!enabled('autoIntegrity');
+  target.hidden=badge.hidden=false;
   if(target.hidden)return;
   if(!r){
     target.textContent=badge.textContent='Controllo automatico in attesa';
@@ -57,7 +57,7 @@ function paintQuickHealth(){
 function scheduleQuickHealth(){
   clearTimeout(quickHealthTimer);
   paintQuickHealth();
-  if(!enabled('autoIntegrity')||document.hidden||quickHealthBusy)return;
+  if(document.hidden||quickHealthBusy)return;
   const age=Date.now()-(quickHealthLast?.at||0);
   quickHealthTimer=setTimeout(quickHealth,age>=0&&age<healthDay?healthDay-age:1500)
 }
@@ -71,12 +71,11 @@ async function healthKeys(){
 }
 const healthOrphans=(keys,store)=>[...keys[store]].filter(id=>!String(id).startsWith('__c:')&&!keys.items.has(id)).length;
 async function quickHealth(){
-  if(!enabled('autoIntegrity')||document.hidden)return;
+  if(document.hidden)return;
   if(!idle()||IMPORTING||BKRUN||TGRUN){quickHealthTimer=setTimeout(quickHealth,10000);return}
   quickHealthBusy=true;
   try{
     const keys=await healthKeys();
-    if(!enabled('autoIntegrity'))return;
     const r={at:Date.now(),checked:0,missing:0,orphans:0,attachments:0,skipped:0};
     for(const id of keys.items){
       const i=items.get(id);
@@ -89,30 +88,24 @@ async function quickHealth(){
     quickHealthLast=r;
     LS.set(quickHealthKey,JSON.stringify(r))
   }catch{
-    if(enabled('autoIntegrity')){
-      $('#quickHealthBadge').textContent=$('#quickHealth').textContent='Controllo automatico interrotto. Nuovo tentativo tra 30 minuti.';
-      quickHealthTimer=setTimeout(quickHealth,1800000)
-    }
+    $('#quickHealthBadge').textContent=$('#quickHealth').textContent='Controllo automatico interrotto. Nuovo tentativo tra 30 minuti.';
+    quickHealthTimer=setTimeout(quickHealth,1800000);
     return
   }finally{quickHealthBusy=false}
   scheduleQuickHealth()
 }
-window.addEventListener('featureschange',scheduleQuickHealth);
 document.addEventListener('visibilitychange',scheduleQuickHealth);
 scheduleQuickHealth();
 let healthRun=0,healthPreview=false;
 function healthActive(run){return healthRun===run&&(healthDialog.open||healthPreview)}
 function healthShow(){
   ++healthRun;
-  $('#healthStorage').hidden=!enabled('storage');
-  $('#healthDuplicates').hidden=!enabled('duplicates');
-  $('#healthIntegrity').hidden=!enabled('integrity')&&!enabled('autoIntegrity');
   for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
   healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
   spaceReset();
-  if(enabled('storage'))healthStorage(healthRun);
+  healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
 $('#healthClose').onclick=()=>healthDialog.close();

@@ -28,7 +28,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 4. Per una funzione opzionale registra il controllo in `settings/features.js` e gestisci anche la disattivazione a finestra aperta. Per una sezione Home verifica ordine, visibilità e limite con preferenze precedenti.
 5. Aggiungi un test che riproduca il caso utente. Per nuove risorse locali indispensabili offline aggiorna `CORE` in `../sw.js` e verifica il caricamento senza rete.
 
-6. Le librerie dei formati stanno in `../vendor/` e si rigenerano da `../tools/vendorfmt/` e `../tools/vendor3d/`. Lavorano nei worker creati da `inWorker` (`media/raw.js`). Per un nuovo formato aggiorna le estensioni in `folders/model.js`, `ON_DEMAND` in `../sw.js` e `../tests/formats.py`.
+6. Le librerie dei formati stanno in `../vendor/` e si rigenerano da `../tools/vendorfmt/` e `../tools/vendor3d/`, tranne occt-import-js, copiato da npm. Lavorano nei worker creati da `inWorker` (`media/raw.js`), tranne marked e three, che girano nella pagina. Per un nuovo formato aggiorna le estensioni in `folders/model.js`, `ON_DEMAND` in `../sw.js` e `../tests/formats.py`.
 
 ## Regole per i dati
 
@@ -49,4 +49,6 @@ for test in tests/*.js; do node "$test" || exit 1; done
 git diff --check
 ```
 
-Il test `robustness.py` raccoglie i difetti corretti dalla v167, che toccano più aree. Il test `structure.py` controlla anche la sintassi dei singoli file e degli script assemblati, gli ID HTML statici e la presenza delle risorse offline. Includi nel commit i sorgenti e la pagina generata. GitHub Pages serve direttamente i file alla radice.
+Le librerie prese da jsDelivr si verificano con l'impronta SHA-384: se ne cambi la versione aggiorna l'impronta in `media/indexing.js`, `media/rich.js` o nella tabella `SRI` di `../sw.js`.
+
+I test `robustness.py` e `safeguards.py` raccolgono i difetti corretti dalla v167 e dalla v174, che toccano più aree. Senza browser girano `archive-space`, `core_events`, `hotfix`, `media_events`, `note_share`, `sw_network` e `zipstream`; `storage_recovery` prova gli errori delle transazioni. Il test `structure.py` controlla anche la sintassi dei singoli file e degli script assemblati, gli ID HTML statici e la presenza delle risorse offline. Includi nel commit i sorgenti e la pagina generata. GitHub Pages serve direttamente i file alla radice.

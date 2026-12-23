@@ -336,7 +336,7 @@ def check_old(page):
     ready(page)
     for _ in range(200):
         now = items(page)[0]
-        if now.get('docIndex'):
+        if now.get('docIndex', 'try1') != 'try1':
             break
         page.wait_for_timeout(100)
     assert now['docIndex'] == 'done' and 'Punto beta' in now['text'], now
@@ -400,7 +400,7 @@ def check_structure(page):
     ready(page)
     for _ in range(150):
         now = {i['name']: i for i in items(page)}
-        if now['libro.epub'].get('docIndex'):
+        if now['libro.epub'].get('docIndex', 'try1') != 'try1':
             break
         page.wait_for_timeout(100)
     page.wait_for_timeout(500)
@@ -446,7 +446,7 @@ def check_sheets(page):
         page.wait_for_function("[...document.querySelectorAll('#vBody .rtab')].every(t=>t.classList.contains('wide')===t.scrollWidth>t.clientWidth+2)")
         close(page)
     show(page, got['leggimi.md'])
-    text(page, 'Titolo')
+    page.wait_for_selector('#vBody h1')
     assert page.evaluate("[document.querySelector('#vBody h1').textContent,document.querySelectorAll('#vBody li').length,window.HACK===undefined]") == ['Titolo', 2, True]
     close(page)
 

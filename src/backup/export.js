@@ -40,6 +40,8 @@ function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-n
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
+// Un file della dimensione giusta può essere comunque illeggibile.
+const blobReadable=b=>b.slice(0,1).arrayBuffer().then(()=>true,()=>false);
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
@@ -210,6 +212,7 @@ async function doBackup(){
   try{
     const rev=bkRev,at=Date.now(),stamp=bkStamp();BKRUN={msg:''};bkUI();const list=await backupSnapshot();
     const tot=list.reduce((t,i)=>t+(i.size||0),0);
+    if(tot>=0xffffffff)throw Error('zip64');
     const folders=[...FOLDERS.values()],folderCount=folders.filter(f=>!f.del).length;
     if((!list.length&&!folderCount)||tot>600*1048576&&!await ask({title:'Backup molto grande',sub:fmtSize(tot)+' · potrebbe servire più spazio.',ok:'Prova lo stesso'})){
       BKRUN=null;bkUI();if(!list.length)toast('Niente da salvare');return
@@ -225,12 +228,12 @@ async function doBackup(){
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');
         await writer.add(path,String(it.body||''),date);meta.push({...it,zipPath:path});nn++;continue
       }
-      let blob=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it))blob=b}catch(e){}
+      let blob=null;try{const b=await get('blobs',it.id);if(fitsBlob(b,it)&&await blobReadable(b))blob=b}catch(e){}
       if(!blob){bad.push(it.name||it.id);continue}
       let fileName=clean(it.name)||'file';if(!/\.[a-z0-9]{1,5}$/i.test(fileName)){const ex={'image/jpeg':'.jpg','image/png':'.png','image/heic':'.heic','video/mp4':'.mp4','video/quicktime':'.mov','application/pdf':'.pdf','text/plain':'.txt'}[it.type];if(ex)fileName+=ex}
       const path=uniq(dir,fileName);await writer.add(path,blob,date);nf++;
       let thumb=null;try{thumb=await get('thumbs',it.id)}catch(e){}
-      if(thumb instanceof Blob)await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
+      if(thumb instanceof Blob&&await blobReadable(thumb))await writer.add('_archivio/anteprime/'+it.id+'.jpg',thumb,date);
       meta.push({...it,zipPath:path})
     }
     await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders,prefs:prefsNow()}),d);

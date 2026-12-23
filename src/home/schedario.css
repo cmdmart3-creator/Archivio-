@@ -31,6 +31,7 @@ html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
 html:root #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
 .drawer{padding-top:38px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
+.drawer:has(+.empty){min-height:0}
 .drawer>.hsec:first-child,.drawer>.hsec:first-child>.hh:first-child{margin-top:0}
 .drawer :focus-visible{scroll-margin-top:200px}
 #list.enter>.drawer{--i:3!important}

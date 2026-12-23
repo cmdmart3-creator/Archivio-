@@ -45,7 +45,7 @@ function gridView(rows,note=''){
   const more=document.createElement('button');more.type='button';more.className='vunzip';
   const add=()=>{
     let h='';
-    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
+    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
     body.insertAdjacentHTML('beforeend',h);
     if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString('it')+')';else more.remove()
   };
@@ -272,7 +272,7 @@ async function recode(blob,audio,alive,tick){
     core.FS.mkdir('/w');core.FS.mount(core.FS.filesystems.WORKERFS,{files:[file]},'/w');
     const out=audio?'/o.m4a':'/o.mp4';
     core.setTimeout(-1);
-    const code=core.exec('-i','/w/'+file.name,...(audio?['-vn','-c:a','aac','-b:a','160k']:['-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-vf',"scale='min(1280,iw)':-2",'-c:a','aac','-b:a','128k','-movflags','+faststart']),out);
+    const code=core.exec('-i','/w/'+file.name,...(audio?['-vn','-c:a','aac','-b:a','160k']:['-map','0:v:0','-map','0:a:0?','-c:v','libx264','-preset','ultrafast','-crf','24','-pix_fmt','yuv420p','-vf',"scale='trunc(min(1280,iw)/2)*2':-2",'-c:a','aac','-b:a','128k','-movflags','+faststart']),out);
     if(code!==0)throw Error('ffmpeg');
     const data=core.FS.readFile(out);if(!data.length)throw Error('ffmpeg');
     return {out:data,move:[data.buffer]}
@@ -397,12 +397,14 @@ async function saveInFolder(it,files){
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();await addFiles(files)
 }
 /* Miniatura e testo dei formati letti dall'app, all'importazione e in background. */
-async function richThumb(name,blob){
-  if(richOf(name)==='draw')return blob.size<5*1048576?cadBlob(blob,name):null;
+async function richThumb(name,blob,alive){
+  if(richOf(name)==='draw')return blob.size<5*1048576?cadBlob(blob,name,alive):null;
   return DOCS.thumb(name,blob)
 }
+// Oltre il tempo concesso si ferma anche il motore, o resterebbe acceso accanto a quello del file dopo.
+async function richWithin(work){let live=true;try{return await withTimeout(work(()=>live),30000)}finally{live=false}}
 const richIndex=async(it,blob)=>{
-  try{const p=await withTimeout(DOCS.index(it.name,blob),30000);return {text:p.text,textPartial:p.partial,docIndex:'done'}}
+  try{const p=await richWithin(alive=>DOCS.index(it.name,blob,undefined,0,alive));return {text:p.text,textPartial:p.partial,docIndex:'done'}}
   catch(e){
     const why=String(e?.message||e);
     // Solo un difetto del file è definitivo: rete, versione di iOS, tempo e memoria possono cambiare.

@@ -1,9 +1,19 @@
 /* Cestino: "Elimina" sposta l'elemento nel cestino (resta 30 giorni); solo dal cestino si elimina per sempre. */
+// Legge le voci indicate, i loro allegati e ciò che un'altra scheda ha aggiunto, senza caricare i testi di tutto l'archivio.
+function readRows(s,ids,known,fn){
+  const base=new Set(ids),want=new Set(base);
+  for(const i of known.values())if(i.note){if(base.has(i.note))want.add(i.id);if(base.has(i.id))want.add(i.note)}
+  onRead(s.getAllKeys(),keys=>{
+    for(const k of keys)if(!known.has(k))want.add(k);
+    const rows=[];let left=want.size;if(!left)fn(rows);
+    for(const id of want)onRead(s.get(id),row=>{if(row)rows.push(row);if(!--left)fn(rows)})
+  })
+}
 async function purge(ids,expected=items){
   const targets=new Set(ids),detached=[];
   await tx(['items','blobs','thumbs'],'readwrite',t=>{
     const s=t.objectStore('items');
-    onRead(s.getAll(),all=>{
+    readRows(s,targets,expected,all=>{
       const current=new Map(all.map(it=>[it.id,it]));
       for(const it of all)if(it.note&&targets.has(it.note)&&!targets.has(it.id)){
         // Un allegato cestinato separatamente conserva la propria scadenza.
@@ -30,7 +40,7 @@ function showBack(list){ // animazione di ricomparsa
 async function changeTrash(ids,remove){
   const selected=new Set(ids),changed=[],at=Date.now();
   await tx('items','readwrite',s=>{
-    onRead(s.getAll(),rows=>{
+    readRows(s,selected,items,rows=>{
       const current=new Map(rows.map(i=>[i.id,i]));
       for(const id of selected)checkVersion(current.get(id),items.get(id));
       // Mantieni in current le date originali anche dopo il ripristino della nota.
@@ -71,8 +81,10 @@ function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
   const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
+  // Al ritorno niente focus su un campo: riaprirebbe la tastiera.
+  const from=document.activeElement?.closest('button');$('#dlgNo').focus({preventScroll:true});
   const k=e=>{if(e.key==='Escape')done(false)};
-  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
   ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
 })}
 async function destroyItems(ids,all){
@@ -83,16 +95,17 @@ async function destroyItems(ids,all){
   }
   ids=[...targets];
   if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare',ok:all?'Svuota':'Elimina'}))return false;
-  return voidItems(ids,expected,all,all?'Cestino svuotato':shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');
+  return voidItems(ids,all,all?'Cestino svuotato':shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');
 }
 // Svuota ed Elimina per sempre: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
 // Se l'app va in secondo piano si cancellano in quel momento: iOS potrebbe chiuderla prima della scadenza.
 const UNDO_MS=5000;
 let voidRun=null;
-async function voidItems(ids,expected,all,done){
+async function voidItems(ids,all,done){
   // Chiudere l'eliminazione precedente può staccare allegati dalla loro nota: serve la loro versione aggiornata.
-  if(voidRun){await voidRun.commit();expected=new Map(items)}
-  ids=ids.filter(id=>items.has(id));if(!ids.length)return false;
+  if(voidRun)await voidRun.commit();
+  const expected=new Map(items);
+  ids=ids.filter(id=>items.get(id)?.trashedAt);if(!ids.length)return false;
   await (TRASH?poofOut(ids,all):null);
   ids.forEach(id=>VOID.add(id));
   let timer;
@@ -115,6 +128,7 @@ async function voidItems(ids,expected,all,done){
   toast(done,undo,UNDO_MS,'Annulla',false,true);
   const button=$('#tu').onclick;
   timer=setTimeout(run.commit,UNDO_MS);
+  if(document.hidden)run.commit();
   return true
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)voidRun?.commit()});

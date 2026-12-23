@@ -92,7 +92,7 @@ function preOpen(e,it){
 let preTouch=null;
 function preDrop(){
   const e=preTouch;preTouch=null;if(!e)return;
-  clearTimeout(e.t1);clearTimeout(e.t2);
+  clearTimeout(e.t1);clearTimeout(e.t2);if(e.docP&&!e.taken)setTimeout(pdfWarm,600);
   if(!e.taken&&VPRE.get(e.id)===e){VPRE.delete(e.id);preFree(e)}
 }
 document.addEventListener('pointerdown',ev=>{
@@ -112,7 +112,7 @@ async function prefetch(seq){
     try{
       if(richOf(it.name))continue;
       if(it.kind==='image'){
-        const pic=await picture(it,blob,{quick:true});if(!pic||e.dead||e.taken)continue;
+        const pic=await picture(it,blob,{quick:true});if(!pic||pic.size>PRE_MAX||e.dead||e.taken)continue;
         e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
         await im.decode().catch(()=>{})
       }else if(it.kind==='text')e.text=await textPreview(blob,300000);
@@ -148,12 +148,12 @@ function stash(next,order){
     if(c&&c.width&&!c._hi&&!c._drawing){c.remove();c.style.transform='';e.page={n:p.p,canvas:c}}
     e.doc=vPdf;e.docP=Promise.resolve(vPdf);vPdf=null;
   }else if(it.kind==='pdf')return false;
-  if(vb.classList.contains('pic')){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
+  if(vb.classList.contains('pic')&&!['sign','look'].includes(richOf(it.name))){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
   if(vText)e.text=vText;
   VPRE.set(id,e);return true
 }
 /* Safari trattiene i pixel delle pagine e il video anche dopo averli tolti: liberali subito. */
-function vbClear(){m3dFree();vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
+function vbClear(){m3dFree();mpNow=null;vb.querySelectorAll('canvas,video').forEach(el=>dropVis(el));vb.innerHTML=''}
 async function loadViewer(id,order=vList){
   // Non cambiare file o ordine se nel frattempo il visore è stato chiuso o riaperto.
   const request=++viewerRequest;
@@ -271,9 +271,9 @@ async function showPdf(blob,b,seq,pre){
           // Prima la pagina che si sta guardando, poi quelle appena fuori dallo schermo.
           const mid=vb.scrollTop+vb.clientHeight/2,far=c=>Math.max(c.offsetTop-mid,mid-c.offsetTop-c.offsetHeight,0);
           const c=[...pending].reduce((a,b)=>far(b)<far(a)?b:a);pending.delete(c);
-          const pg=await doc.getPage(c._n);
+          const pg=await doc.getPage(c._n).catch(e=>{if(c._n===1)throw e;return null});
           if(seq!==vSeq||doc!==vPdf)return;
-          if(!c._near)continue;
+          if(!pg||!c._near)continue;
           const v=pg.getViewport({scale:1});
           c.style.aspectRatio=v.width+' / '+v.height;
           const w=(c.clientWidth||Math.min(900,vb.clientWidth-20))*(window.devicePixelRatio||1);
@@ -412,7 +412,7 @@ function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
 const vDrag=()=>TD?.on||G?.t==='swipe'||G?.t==='down';
-window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();zLo()}else vTurn()});
+window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();vTurn();zLo()}else vTurn()});
 // Cambiata la larghezza le pagine hanno un'altra altezza: si torna dove si leggeva e si ridisegnano quelle in vista.
 function vTurn(){
   if(!vb.classList.contains('doc')||vb.clientWidth===vWide)return;

@@ -30,7 +30,7 @@ async function check(){
   assert.deepEqual(Array.from(sent[0],x=>x.name),['Prova.txt','test.txt']);
   const attachment={...file,id:'a',note:'n'},rows=[note,attachment];
   ctx.onRead=(result,callback)=>callback(result);
-  ctx.tx=async(store,mode,write)=>write({getAll:()=>rows,put(){}});
+  ctx.tx=async(store,mode,write)=>write({getAll:()=>rows,getAllKeys:()=>rows.map(r=>r.id),get:id=>rows.find(r=>r.id===id),put(){}});
   await assert.rejects(ctx.changeTrash(['n'],true),{name:'ConflictError'});
   assert.equal(ctx.items.get('n').trashedAt,undefined);
   ctx.items.set('a',attachment);

@@ -9,7 +9,7 @@ const note={id:'n',kind:'note',body:'Pratica'};
 const files=[{id:'a',name:'primo.txt'},{id:'b',name:'secondo.txt'}];
 const blobs=new Map(files.map(f=>[f.id,new Blob([f.name])]));
 const ctx=vm.createContext({
-  $,File,window:$('window'),document:{...$('document'),querySelector:$},
+  $,File,window:$('window'),document:{...$('document'),querySelector:$,querySelectorAll:()=>[]},MutationObserver:class{observe(){}},
   navigator:{canShare:data=>!!data.files?.length,share:async data=>shared.push(data)},
   NP:[],attOf:()=>files,get:async(_,id)=>blobs.get(id),toast:(...args)=>messages.push(args),
   db:{},liveItems:()=>[note],render(){},

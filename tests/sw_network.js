@@ -29,6 +29,11 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   release(new Response('nuova'));await r.settle();
   assert.equal(await (await cache.match(page)).text(),'nuova');
 
+  // Intestazioni arrivate e contenuto fermo a metà: il limite vale per tutto il file.
+  next=async()=>new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('metà'))}}));
+  r=await run();assert.equal(await text(r.response),'nuova');
+  assert.equal(await (await cache.match(page)).text(),'nuova');
+
   // Rete assente: risponde subito la copia locale.
   next=async()=>{throw new TypeError('offline')};
   r=await run();assert.equal(await text(r.response),'nuova');
@@ -59,5 +64,10 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   assert.equal((await local()).status,503);assert.equal(entries.size,0);
   next=async()=>{calls++;return new Response('libreria')};
   assert.equal(await (await local()).text(),'libreria');assert.equal(await (await local()).text(),'libreria');assert.equal(calls,2);
+  // Il motore che legge il testo nelle foto passa solo con la sua impronta; gli altri file della CDN restano leggibili.
+  const cdn='https://cdn.jsdelivr.net/npm/',lib=sw.cdnRequest(new Request(cdn+'tesseract.js@7.0.0/dist/worker.min.js',{mode:'no-cors'}));
+  assert.equal(lib.mode,'cors');assert(lib.integrity.startsWith('sha384-'));
+  const other=sw.cdnRequest(new Request(cdn+'altro@1.0.0/x.js',{mode:'no-cors'}));
+  assert.equal(other.mode,'cors');assert.equal(other.integrity,'');
   console.log('check_sw_network OK');
 })().catch(e=>{console.error(e);process.exit(1)});

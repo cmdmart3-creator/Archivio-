@@ -3,7 +3,10 @@ let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
-function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')?'hidden':''}
+const PANELS=':is(dialog,.dlg)';
+function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')||document.querySelector(PANELS+':is([open],.dlg:not([hidden]))')?'hidden':''}
+// La pagina resta ferma anche dietro conferme e finestre, comunque si aprano o si chiudano.
+{const seen=new MutationObserver(updOv);for(const el of document.querySelectorAll(PANELS))seen.observe(el,{attributes:true,attributeFilter:['open','hidden']})}
 function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
 function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');updOv()},220)}
 function showNotePage(on){const pg=$('#note');if(on){pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);updOv()}}
@@ -54,14 +57,14 @@ $('#nbody').addEventListener('paste',e=>{
 async function attachFiles(files,session){
   if(!files.length||!session||session!==nSession||session.closing)return false;
   if(!await saveNote(true,()=>attachFiles(files,session))||session!==nSession||!nId)return false;
-  addFiles(files,nId);return true
+  const r=await addFiles(files,nId);return !r?.err
 }
 // Il testo rimane leggibile anche nelle esportazioni .txt e senza strumenti avanzati.
 const noteTools=$('#noteTools'),notePanel=$('#notePanel'),noteContent=$('#noteContent');
 function noteFeatures(){
-  const rich=enabled('notes'),history=enabled('history');
+  const rich=enabled('notes');
   // Senza strumenti di scrittura la Cronologia compare solo quando la nota ha versioni salvate.
-  const past=history&&(rich||versions(items.get(nId)).length>0);
+  const past=rich||versions(items.get(nId)).length>0;
   noteTools.hidden=!rich&&!past;
   for(const b of noteTools.children)b.hidden=b.dataset.action==='history'?!past:!rich;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)$('#nVoice').hidden=true
@@ -179,7 +182,7 @@ async function recordNote(){
       button.onclick=async()=>{
         button.disabled=true;const ok=await attachFiles([file],session);button.disabled=false;
         if(!valid())return;
-        if(ok)notePanel.close();else status.textContent='Nota non salvata: la registrazione è ancora qui. Riprova.'
+        if(ok)notePanel.close();else status.textContent='Audio non salvato: la registrazione è ancora qui. Libera spazio e riprova.'
       }
     };
     button.onclick=()=>{if(rec.state==='recording')rec.stop()};
@@ -227,7 +230,7 @@ function noteHTML(t){
   return '<b class="nt">'+fmtNote(first)+'</b>'+(rest.trim()?'<span class="nb">'+fmtNote(rest)+'</span>':'');
 }
 function fmtNote(t){
-  return esc(t).replace(/(https?:\/\/[^\s<]*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
+  return esc(t).replace(/(https?:\/\/(?:\([^\s<()]*\)|[^\s<])*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');
 }
 // le note esistenti si aprono in lettura; si modificano solo con la matita
 function editNote(){if(items.get(nId)?.trashedAt)return;
@@ -269,7 +272,7 @@ async function saveNote1(session,attach,retry=()=>saveNote()){
       if(!changed)return true;
       const up={...n,body,updatedAt:Date.now()};
       // Un punto di ripristino per sessione e poi ogni cinque minuti di modifiche.
-      const snapshot=changed&&enabled('history')&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
+      const snapshot=changed&&session.base.trim()&&up.updatedAt-(session.snapshotAt||0)>=300000;
       if(snapshot){
         const prev={body:session.base,at:n.updatedAt||n.addedAt||up.updatedAt};
         up.history=[prev,...versions(n)].slice(0,20)

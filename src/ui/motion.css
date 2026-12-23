@@ -56,5 +56,5 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .toast.on.sticky{pointer-events:none}
 .toast.drag{transition:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast span{color:rgba(255,255,255,.6);overflow:hidden;text-overflow:ellipsis}
+.toast span{color:rgba(255,255,255,.6)}
 .toast button{font-weight:600}

@@ -33,7 +33,7 @@ function prefsApply(next){
   if(next.features)featuresReload();
   if(next.ui)uiReload();
   if(next.ocr){$('#ocrT').checked=ocrOn();ocrStatus();if(ocrOn())setTimeout(bgPump,1500)}
-  setSummary();
+  setSummary();render();
   return true
 }
 // Un dispositivo mai personalizzato riceve le impostazioni della copia; altrimenti decide l'utente.

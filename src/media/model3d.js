@@ -30,8 +30,10 @@ function m3dRisk(ext,size){
   const m=m3dMemo(),k=m3dKind(ext);
   return m.bad[k]&&size>=m.bad[k]*.9?'bad':size>Math.max(M3D_EASY[ext]*1048576,(m.ok[k]||0)*1.1)?'heavy':''
 }
+// Solo un'apertura rimasta dalla volta precedente: una iniziata adesso è ancora in corso.
+const M3D_LAST=m3dMemo().run;
 function m3dRecover(){
-  const run=m3dMemo().run;if(!run)return;
+  const run=M3D_LAST;if(!run||m3dMemo().run?.id!==run.id)return;
   if(run.k&&run.size>0){m3dLearn(run.k,run.size,false);toast('L’app si è ricaricata aprendo «'+String(run.name).slice(0,40)+'»: il modello è troppo pesante per la memoria disponibile. I file sono al sicuro.',null,7000)}
   else m3dRunEnd()
 }
@@ -128,7 +130,7 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
       const j=JSON.parse(await blob.text());if((j.buffers||[]).some(b=>b.uri&&!/^data:/.test(b.uri)))throw Error('separato')
     }
     const loader=new L.GLTFLoader(manager);loader.setMeshoptDecoder(L.MeshoptDecoder);
-    return (await loader.parseAsync(await blob.arrayBuffer(),'')).scene
+    const {scene}=await loader.parseAsync(await blob.arrayBuffer(),'');if(!scene)throw Error('vuoto');return scene
   }
   if(ext==='fbx'||ext==='dae'){
     const root=ext==='fbx'?new L.FBXLoader(manager).parse(await blob.arrayBuffer(),''):new L.ColladaLoader(manager).parse(await textAll(blob),'')?.scene;
@@ -282,7 +284,7 @@ async function showModel(it,blob,seq,anyway=false){
     const n=v=>(+v.toPrecision(4)).toLocaleString('it');
     $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'');
   }catch(e){
-    const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError||/memory|alloc|abort/i.test(why));
+    const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
     if(m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
@@ -298,6 +300,7 @@ async function showModel(it,blob,seq,anyway=false){
 }
 /* ---------- contenuto degli ZIP ---------- */
 /* Legge solo l'indice in fondo al file, senza caricarlo né estrarlo. Null se non è uno ZIP leggibile (anche ZIP64). */
+const CP850='ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0';
 async function zipIndex(blob){
   const read=async(a,b)=>new DataView(await blob.slice(a,b).arrayBuffer());
   const from=Math.max(0,blob.size-65557),tail=await read(from,blob.size);
@@ -307,13 +310,13 @@ async function zipIndex(blob){
   const count=tail.getUint16(end+10,true),size=tail.getUint32(end+12,true),start=tail.getUint32(end+16,true);
   if(count===65535||start===0xffffffff||start+size>blob.size)return null;
   const d=await read(start,start+size),list=[];
-  const strict=new TextDecoder('utf-8',{fatal:true}),old=new TextDecoder('windows-1252');
+  const strict=new TextDecoder('utf-8',{fatal:true}),old={decode:b=>Array.from(b,c=>c<128?String.fromCharCode(c):CP850[c-128]).join('')};
   for(let n=0,p=0;n<count;n++){
     if(p+46>size||d.getUint32(p,true)!==0x02014b50)return null;
     const next=p+46+d.getUint16(p+28,true);if(next>size)return null;
     const raw=new Uint8Array(d.buffer,p+46,next-p-46);let name;
     try{name=strict.decode(raw)}catch(e){name=old.decode(raw)}
-    if(!name.endsWith('/')&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1),
+    if(!/[\\/]$/.test(name)&&!name.startsWith('__MACOSX/'))list.push({name,size:d.getUint32(p+24,true),locked:!!(d.getUint16(p+8,true)&1),
       method:d.getUint16(p+10,true),crc:d.getUint32(p+16,true),packed:d.getUint32(p+20,true),at:d.getUint32(p+42,true)});
     p=next+d.getUint16(p+30,true)+d.getUint16(p+32,true)
   }

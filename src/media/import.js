@@ -136,7 +136,7 @@ async function pdfInfo(blob){
       let doc=await task.promise;
       let text='',partial=false;
       for(let n=1;n<=doc.numPages;n++){
-        const pg=await doc.getPage(n);
+        let pg;try{pg=await doc.getPage(n)}catch(e){if(n===1||ended)throw e;partial=true;continue}
         if(n===1){
           const v=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(2,360/Math.max(v.width,v.height))});
           canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
@@ -191,11 +191,9 @@ async function addFiles(list,nid,into){
   $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;
   try{for(const f of arr){
     const pe=pend[n];n++;
-    toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
-    if(enabled('duplicates')){
-      try{if(await skipDuplicate(f)){skipped++;continue}}
-      catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
-    }
+    if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
+    try{if(await skipDuplicate(f)){skipped++;continue}}
+    catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     // Un .ts può essere TypeScript o un video: lo dicono i primi byte.
     if(extLow(f.name)==='ts'&&f.size>188){const b=new Uint8Array(await f.slice(0,189).arrayBuffer().catch(()=>new ArrayBuffer(0)));if(b[0]===0x47&&b[188]===0x47)pe.kind='video'}
     const id=uid(),kind=pe.kind;
@@ -209,7 +207,7 @@ async function addFiles(list,nid,into){
     let vis=null;
     try{
       if(kind==='image'){const pic=await pictureIn(it,f,90000);if(pic)vis=await decode(pic)}
-      else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
+      else if(kind==='video'){vis=await videoFrame(f);it.dur=Number.isFinite(vis.duration)?vis.duration:0}
       else if(kind==='pdf'){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
@@ -218,7 +216,7 @@ async function addFiles(list,nid,into){
       else if(richOf(it.name)){
         // Il testo dei documenti più pesanti si legge dopo, in background.
         if(DOCS.indexed(it.name)&&f.size<=RICH_NOW)Object.assign(it,await richIndex(it,f));
-        const pic=await withTimeout(richThumb(it.name,f),30000).catch(()=>null);if(pic)vis=pic instanceof Blob?await decode(pic):pic
+        const pic=await richWithin(alive=>richThumb(it.name,f,alive)).catch(()=>null);if(pic)vis=pic instanceof Blob?await decode(pic):pic
       }
     }catch(e){if(kind==='pdf')it.pdfIndex='pending'}
     setPend(pe,.85);
@@ -249,4 +247,5 @@ async function addFiles(list,nid,into){
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),open,4000,'Mostra',true);
   else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),open,undefined,'Mostra',true);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
+  return {ok,skipped,err}
 }

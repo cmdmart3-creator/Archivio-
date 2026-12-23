@@ -3,9 +3,17 @@
    pubblicate dallo stesso account. Contenuti, cassaforte e dati di altre pagine non vengono mai cancellati. */
 const SPACE_DB=['archivio','archivio-cassaforte'],SPACE_LIB='archivio-lib';
 let spaceRun=0,spaceLast=null;
-const spaceOwnCache=n=>/^archivio[-.]/.test(n);
+const spaceOwnCache=n=>/^archivio-v\d+$/.test(n);
 // Se un aggiornamento è già installato, la cache della versione nuova è quella che serve offline: non è un residuo.
 const spaceAppCache=n=>Number(/^archivio-v(\d+)$/.exec(n)?.[1])>=VERSION;
+// La cache usata adesso dal service worker: '' se non ce n'è uno, null se è di una versione che non risponde.
+async function spaceServing(){
+  const worker=(await navigator.serviceWorker?.getRegistration().catch(()=>null))?.active;if(!worker)return '';
+  return new Promise(res=>{
+    const {port1,port2}=new MessageChannel(),done=v=>{clearTimeout(timer);port1.close();res(v)},timer=setTimeout(()=>done(null),1000);
+    port1.onmessage=e=>done(e.data);worker.postMessage({type:'archivio-cache'},[port2])
+  })
+}
 function spacePending(){
   // Una copia di backup ancora valida resta: l'utente potrebbe doverla salvare.
   // Quella in uso conta anche se il suo segno non è stato salvato, per esempio con le preferenze piene.
@@ -13,11 +21,10 @@ function spacePending(){
   try{const b=JSON.parse(LS.get(BK_KEY)||'null');return b&&b.expires>Date.now()?b:null}catch(e){return null}
 }
 async function spaceCache(name,skip){
-  const out={bytes:0,opaque:0,count:0,stale:0,staleBytes:0};
+  const out={bytes:0,opaque:0,stale:0,staleBytes:0};
   const cache=await caches.open(name);
   for(const req of await cache.keys()){
     const res=await cache.match(req);if(!res)continue;
-    out.count++;
     if(res.type==='opaque'){out.opaque++;continue}   // il browser non permette di leggerne il peso
     const len=+res.headers.get('Content-Length'),size=len>0&&name===BK_CACHE?len:(await res.blob()).size;
     out.bytes+=size;
@@ -62,12 +69,13 @@ async function spaceScan(){
   const pending=spacePending();
   const r={content:archiveContentBytes(),app:null,lib:null,old:0,oldCaches:[],ready:0,left:0,leftFiles:0,vault:null,prefs:0,
     foreign:[],foreignDB:[],scopes:[],opaque:0,usage:null};
+  const serving=await spaceServing();
   if('caches' in window){
     for(const name of await caches.keys()){
       if(name===BK_CACHE){
         const c=await spaceCache(name,url=>url!==pending?.path);
         r.ready+=c.bytes-c.staleBytes;r.left+=c.staleBytes;r.leftFiles+=c.stale
-      }else if(spaceAppCache(name)){const c=await spaceCache(name);r.app={bytes:(r.app?.bytes||0)+c.bytes};r.opaque+=c.opaque}
+      }else if(spaceAppCache(name)||spaceOwnCache(name)&&(serving===null||serving===name)){const c=await spaceCache(name);r.app={bytes:(r.app?.bytes||0)+c.bytes};r.opaque+=c.opaque}
       else if(name===SPACE_LIB){r.lib=await spaceCache(name);r.opaque+=r.lib.opaque}
       else if(spaceOwnCache(name)){const c=await spaceCache(name);r.old+=c.bytes;r.oldCaches.push(name)}
       else{const c=await spaceCache(name);r.foreign.push(['Cache «'+name+'»',c.bytes]);r.opaque+=c.opaque}

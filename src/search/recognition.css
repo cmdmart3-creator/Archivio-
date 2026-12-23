@@ -1,6 +1,5 @@
 /* documenti riconosciuti */
 #recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
-#recognitionDlg::backdrop{background:#000b}
 #recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
 #recognitionDlg h2{margin:0;font-size:20px}
 #recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}

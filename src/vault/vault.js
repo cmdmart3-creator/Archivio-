@@ -176,7 +176,7 @@ function credentials(existing,backup){
   screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?'Password di almeno 12 caratteri':'Password')+'">'+
     (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
-    (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file" accept=".avlt"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
+    (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
     '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>');
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){

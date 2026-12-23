@@ -107,8 +107,11 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         page = browser.new_page()
+        errors = []
+        page.on('pageerror', lambda e: errors.append(str(e)))
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_backup_edges(page)
         browser.close()
+        assert not errors, errors
         print('check_backup_edges OK')

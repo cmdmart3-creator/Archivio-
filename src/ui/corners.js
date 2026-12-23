@@ -59,16 +59,18 @@ function sqRun(els){
     const d=cachedSqPath(w,h,r);el.classList.add('sqc');el.style.clipPath=el.style.webkitClipPath='path("'+d+'")';
     const sv=el._ss;sv.style.display='';sv.setAttribute('viewBox','0 0 '+w+' '+h);sv.firstChild.setAttribute('d',d)});
 }
-const sqRO=new ResizeObserver(es=>sqRun(es.map(e=>e.target)));
-function sqInit(list){
-  const rd=[...new Set(list)].filter(el=>!el._sq&&el.isConnected!==false).map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
-  rd.forEach(([el,r,st])=>{el._sq=1;el._sr=r;if(st)el.style.position='relative';
+const sqRO=new ResizeObserver(es=>{const l=es.map(e=>e.target);sqSetup(l.filter(e=>!e._ss));sqRun(l)});
+// Il primo avviso arriva prima del disegno, e solo per ciò che è vicino allo schermo: il resto di un elenco lungo non si prepara.
+function sqInit(list){for(const el of new Set(list))if(!el._sq&&el.isConnected!==false){el._sq=1;sqRO.observe(el)}}
+function sqSetup(list){
+  const rd=list.map(el=>{const cs=getComputedStyle(el);return[el,sqRadii(cs),cs.position==='static']});
+  rd.forEach(([el,r,st])=>{el._sr=r;if(st)el.style.position='relative';
     const sv=document.createElementNS(SVGNS,'svg');sv.setAttribute('class','sqr');sv.setAttribute('aria-hidden','true');sv.append(document.createElementNS(SVGNS,'path'));
-    el.prepend(sv);el._ss=sv;sqRO.observe(el)});
+    el.prepend(sv);el._ss=sv});
 }
 const sqFind=n=>{const l=[];if(n.nodeType!==1||(n.classList&&n.classList.contains('sqr')))return l;if(n.matches(SQS))l.push(n);l.push(...n.querySelectorAll(SQS));return l};
 function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e ridisegna
-  const l=[...document.querySelectorAll(SQS)].filter(e=>e._sq);l.forEach(e=>e.classList.remove('sqc'));
+  const l=[...document.querySelectorAll(SQS)].filter(e=>e._ss);l.forEach(e=>e.classList.remove('sqc'));
   const rd=l.map(e=>sqRadii(getComputedStyle(e)));l.forEach((e,i)=>e._sr=rd[i]);sqRun(l);
 }
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});

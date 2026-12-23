@@ -32,12 +32,17 @@
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=173;
+const VERSION=174;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
   !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
-function maybeReload(){if(pendingReload&&!busy())location.reload()}
+// Un selettore di file aperto o un «Annulla» ancora valido andrebbero persi con la ricarica.
+let picking=false;
+document.addEventListener('click',e=>{if(e.target.type==='file')picking=true},true);
+for(const ev of ['change','cancel'])document.addEventListener(ev,e=>{if(e.target.type==='file')picking=false},true);
+const undoOn=()=>$('#toast').classList.contains('on')&&!$('#tu').hidden;
+function maybeReload(){if(pendingReload&&!picking&&!undoOn()&&!busy())location.reload()}
 setInterval(maybeReload,3000);
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='hidden')return;
@@ -50,6 +55,6 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{
     if(!hadCtl||done)return;done=true;
     // Se la pagina è già arrivata nuova dalla rete non serve ricaricarla.
-    caches.has('archivio-v'+VERSION).catch(()=>false).then(same=>{if(same)done=false;else{pendingReload=true;maybeReload()}})
+    caches.keys().catch(()=>[]).then(ks=>{if(ks.some(k=>+/^archivio-v(\d+)$/.exec(k)?.[1]>VERSION)){pendingReload=true;maybeReload()}else done=false})
   });
 }
