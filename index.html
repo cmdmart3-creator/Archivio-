@@ -151,6 +151,7 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #fdlg .sws{margin-top:2px}
 #nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
 /* finestra di conferma nello stile dell'app */
+#dlg{outline:none}
 .dlg{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(var(--sab) + 10px)}
 .dlg-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s}
 .dlg-c{position:relative;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;opacity:0}
@@ -774,7 +775,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .sws button.on .swc{outline:2px solid #fff;outline-offset:2px}
 .sws button.on{color:#fff}
 .sws button:active .swc{transform:scale(.95)}
-.dord .dot{width:14px;height:14px;border-radius:5px;background:var(--sw);flex:none}
 .grip{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -6px -6px -10px;touch-action:none;cursor:grab;color:#99999f;background:none;border:0;padding:0;user-select:none;-webkit-touch-callout:none}
 .grip svg{pointer-events:none}
 .grip:focus-visible{outline:2px solid currentColor;border-radius:12px}
@@ -1655,7 +1655,7 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </div>
 
-<div class="dlg" id="dlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgM">
+<div class="dlg" id="dlg" tabindex="-1" hidden role="alertdialog" aria-modal="true" aria-labelledby="dlgT" aria-describedby="dlgM">
   <div class="dlg-bg" id="dlgBg"></div>
   <div class="dlg-c">
     <div class="dcard wide d-note"><span class="lbl" id="dlgT"></span><span><span class="num" id="dlgN"></span><span class="sub" id="dlgM" style="display:block"></span></span></div>
@@ -2161,7 +2161,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=174;
+const VERSION=175;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -6378,8 +6378,8 @@ function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
   const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
-  // Al ritorno niente focus su un campo: riaprirebbe la tastiera.
-  const from=document.activeElement?.closest('button');$('#dlgNo').focus({preventScroll:true});
+  // Il focus va alla finestra: su un pulsante lascerebbe il contorno anche con il tocco. Torna indietro solo a chi usa la tastiera.
+  const old=document.activeElement,from=old?.matches('button:focus-visible')?old:null;d.focus({preventScroll:true});
   const k=e=>{if(e.key==='Escape')done(false)};
   const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
   ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
@@ -7987,10 +7987,23 @@ function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 let IMPORTING=false;
 $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value='';toast(TGRUN?'Attendi la fine dell’invio':'Attendi la fine del backup');return}if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{KEYS.clear();$('#pIn').value='';IMPORTING=false;setTimeout(bgPump,1500)}});
+// Le cartelle eliminate dopo un backup completo tornano solo se lo chiedi: colori, regole Smart, nota ed elementi che ora non ne hanno un'altra.
+async function reviveFolders(lost){
+  const list=[...lost.values()].map(x=>({...x,cur:FOLDERS.get(x.f.id)})).filter(x=>x.cur?.del);if(!list.length)return 0;
+  const one=list.length===1,names=list.slice(0,3).map(x=>'«'+x.f.name+'»').join(', ')+(list.length>3?' e altre '+(list.length-3):'');
+  if(!await ask({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
+    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')}))return 0;
+  const back=list.filter(x=>FOLDERS.get(x.f.id)?.del);
+  if(!back.length||!fPutAll(back.map(x=>[x.f,x.cur])))return -1;
+  const home=new Map(back.flatMap(x=>x.ids.map(id=>[id,x.f.id])));
+  try{await changeFolders([...home.keys()],(cur,id)=>cur?null:home.get(id))}catch(e){fAuto();return -1}
+  fAuto();return back.length
+}
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
   let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
+  const lost=new Map();let lostAt=-1;   // cartelle vive nel backup completo più recente fra quelli scelti
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
   const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
@@ -8105,6 +8118,10 @@ async function importFiles(e){
         if(!ps.every(Boolean)){missing.add(id);continue}
         await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
       }
+      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
+        lost.clear();lostAt=at;
+        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
+      }
       if(Array.isArray(j.folders)){
         const prev=new Map(FOLDERS);let changed=false;
         for(const raw of j.folders){
@@ -8149,8 +8166,9 @@ async function importFiles(e){
     miss=missing.size;
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
     $('#tm').textContent='Contenuti importati';
+    const revived=await reviveFolders(lost);if(revived>0){wrote=true;render()}else if(revived<0)bad.push('Cartelle');
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
-    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
+    const s=[pr==='ok'?'Impostazioni ripristinate':'',revived>0?(revived===1?'Cartella ripristinata':revived+' cartelle ripristinate'):foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
@@ -8496,7 +8514,6 @@ function cZoneSync(){   // zona scelta e tinte, senza ridisegnare
   b.querySelectorAll('.sws button').forEach(x=>press(x,x.dataset.v===UI.bg[cZone]));
   const name=$('#cColorName');if(name)name.textContent=PAL[UI.bg[cZone]]?.[0]||'Nessuno';
 }
-function cDots(){$('#cBody').querySelectorAll('.dord .dot').forEach(d=>d.style.setProperty('--sw',PAL[UI.c[d.dataset.dot]][4]))}
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
@@ -8525,9 +8542,9 @@ function cRender(fresh=false){
   const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp">'
-    +'<div class="cr inl dord"><i class="dot" data-dot="all"></i><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
-    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<i class="dot" data-dot="'+k+'"></i><label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
-    +'<div class="cr inl dord"><i class="dot" data-dot="folder"></i><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
+    +'<div class="cr inl dord"><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
+    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
+    +'<div class="cr inl dord"><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
   const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni e scegli quanti elementi mostrare.</p><div class="cgrp">'
     +UI.home.order.map((k,n,a)=>{
       const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];
@@ -8537,7 +8554,7 @@ function cRender(fresh=false){
   b.innerHTML=page('colors',colors)+page('numbers',numbers)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards)
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';
-  b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=dash(true);cTabSync();cHomeSync();cBgSync();cDots();cZoneSync();b.scrollTop=y;
+  b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=dash(true);cTabSync();cHomeSync();cBgSync();cZoneSync();b.scrollTop=y;
 }
 function cBgSync(){const t=$('#cTints');if(t)t.hidden=UI.bg.kind==='black';const m=$('#cMoveNote');if(m)m.hidden=!(UI.bg.move&&uiStill(UI));}
 function cHomeSync(){

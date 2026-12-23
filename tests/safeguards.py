@@ -125,6 +125,10 @@ def check_dialogs(page):
     page.locator('#bSearch').focus()
     page.evaluate("()=>{ask({title:'Prova',n:1,sub:'',ok:'Sì'}).then(v=>window.answer=v)}")
     page.wait_for_function(held)
+    # Nessun contorno su un pulsante che nessuno ha scelto; con Tab si arriva subito ad Annulla.
+    assert page.evaluate("document.activeElement.id") == 'dlg' and page.locator('#dlg button:focus-visible').count() == 0
+    assert page.locator('#dlg').evaluate("e=>getComputedStyle(e).outlineStyle") == 'none'
+    page.keyboard.press('Tab')
     assert page.evaluate("document.activeElement.id") == 'dlgNo'
     page.keyboard.press('Escape')
     page.wait_for_function('window.answer===false&&!(' + held + ')')
@@ -155,6 +159,53 @@ def check_restored(page):
     page.click('#list [data-id="f"]')
     page.wait_for_selector('#viewer:not([hidden]) #vBody img')
     assert not items(page)[0].get('exif')
+
+
+def check_folders_back(page):
+    """Un backup completo può riportare le cartelle eliminate dopo la copia, con gli elementi rimasti senza cartella."""
+    def zipped(at, folders):
+        out = io.BytesIO()
+        records = [dict(id=i, kind='note', body=f'Nota {i}', addedAt=1, modAt=1, folderId='casa') for i in 'abc']
+        with zipfile.ZipFile(out, 'w') as z:
+            z.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=at, items=records, all=list('abc'), folders=folders)))
+        return dict(name=f'copia-{at}.zip', mimeType='application/zip', buffer=out.getvalue())
+
+    casa, lavoro = (dict(id=i, name=n, c='sky', at=1, modAt=1) for i, n in (('casa', 'Casa'), ('lavoro', 'Lavoro')))
+    old = zipped(5, [dict(casa, memo='Chiavi dal vicino'), lavoro])
+    state = lambda: {i['id']: i.get('folderId') for i in items(page)}
+    folder = lambda: next(f for f in json.loads(page.evaluate("localStorage.getItem('archivio.folders')")) if f['id'] == 'casa')
+    done = lambda: page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    # Su un dispositivo nuovo le cartelle tornano senza domande.
+    load(page, old)
+    until(page, lambda: state() == dict.fromkeys('abc', 'casa'))
+    assert page.locator('#dlg').is_hidden()
+    page.evaluate("goView('f:casa')")
+    click(page, '[data-fedit]')
+    click(page, '#fDel')
+    page.click('#dlgAlt')
+    until(page, lambda: state() == dict.fromkeys('abc') and folder().get('del'))
+    page.evaluate("goView('every')")
+    page.evaluate("startSel('c')")
+    click(page, '#sFold')
+    click(page, '#fMove [data-fid="lavoro"]')
+    until(page, lambda: state()['c'] == 'lavoro')
+    # Annulla lascia tutto com'è.
+    page.set_input_files('#zin', old)
+    page.wait_for_selector('#dlg.in:has-text("«Casa»")')
+    page.click('#dlgNo')
+    page.wait_for_selector('#dlg', state='hidden')
+    done()
+    assert folder().get('del') and state() == dict(a=None, b=None, c='lavoro')
+    # Se la copia più recente fra quelle scelte non ha la cartella, non c'è nulla da chiedere.
+    page.set_input_files('#zin', [old, zipped(9, [dict(casa, **{'del': 1}), lavoro])])
+    page.wait_for_function("document.querySelector('#tm').textContent.includes('Niente di nuovo')")
+    assert page.locator('#dlg').is_hidden() and folder().get('del')
+    page.set_input_files('#zin', old)
+    page.wait_for_selector('#dlg.in:has-text("«Casa»")')
+    page.click('#dlgOk')
+    until(page, lambda: state() == dict(a='casa', b='casa', c='lavoro'))
+    assert not folder().get('del') and folder()['memo'] == 'Chiavi dal vicino' and folder()['name'] == 'Casa'
+    page.wait_for_selector('#toast:has-text("Cartella ripristinata")')
 
 
 def sheet():
@@ -188,7 +239,7 @@ def check_texts(page):
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_voice, check_memo, check_unreadable, check_pdf_pages, check_dialogs, check_restored, check_texts]:
+        for check in [check_voice, check_memo, check_unreadable, check_pdf_pages, check_dialogs, check_restored, check_folders_back, check_texts]:
             if os.getenv('ONLY') and 'check_' + os.environ['ONLY'] != check.__name__:
                 continue
             context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)

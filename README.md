@@ -192,6 +192,12 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i
 - Impostazioni e Aspetto sono pannelli staccati dai bordi. Al tocco righe e pulsanti si accendono con lo stesso velo chiaro; la scelta attiva è sempre un velo più chiaro con testo bianco.
 - Con **Sfocatura ai bordi** su **No** il grigio diventa pieno e senza sfocatura.
 
+## Cartelle dal backup dalla v175
+
+- Importando un backup ZIP completo, l’app chiede se ripristinare le cartelle eliminate dopo quella copia. Tornano con nome, colore, nota e regole Smart. Gli elementi rientrano nella loro cartella solo se nel frattempo non sono stati messi in un’altra; quelli nel cestino ci restano. Con più backup vale il più recente. Le copie Telegram non fanno la domanda.
+- Le finestre di conferma non mostrano più un bordo bianco attorno ad **Annulla**, comparso nella v174.
+- **Impostazioni → Home** non mostra più i pallini colorati accanto ai riquadri.
+
 ## Revisione completa dalla v174
 
 Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le prove nuove sono in `tests/safeguards.py`.

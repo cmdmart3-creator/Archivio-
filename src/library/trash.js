@@ -81,8 +81,8 @@ function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
   const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
-  // Al ritorno niente focus su un campo: riaprirebbe la tastiera.
-  const from=document.activeElement?.closest('button');$('#dlgNo').focus({preventScroll:true});
+  // Il focus va alla finestra: su un pulsante lascerebbe il contorno anche con il tocco. Torna indietro solo a chi usa la tastiera.
+  const old=document.activeElement,from=old?.matches('button:focus-visible')?old:null;d.focus({preventScroll:true});
   const k=e=>{if(e.key==='Escape')done(false)};
   const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
   ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);

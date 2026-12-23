@@ -27,10 +27,23 @@ function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':
 $('#bImport').addEventListener('click',()=>$('#zin').click());
 let IMPORTING=false;
 $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value='';toast(TGRUN?'Attendi la fine dell’invio':'Attendi la fine del backup');return}if(IMPORTING){e.target.value='';toast('Importazione già in corso');return}IMPORTING=true;try{await importFiles(e)}finally{KEYS.clear();$('#pIn').value='';IMPORTING=false;setTimeout(bgPump,1500)}});
+// Le cartelle eliminate dopo un backup completo tornano solo se lo chiedi: colori, regole Smart, nota ed elementi che ora non ne hanno un'altra.
+async function reviveFolders(lost){
+  const list=[...lost.values()].map(x=>({...x,cur:FOLDERS.get(x.f.id)})).filter(x=>x.cur?.del);if(!list.length)return 0;
+  const one=list.length===1,names=list.slice(0,3).map(x=>'«'+x.f.name+'»').join(', ')+(list.length>3?' e altre '+(list.length-3):'');
+  if(!await ask({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
+    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')}))return 0;
+  const back=list.filter(x=>FOLDERS.get(x.f.id)?.del);
+  if(!back.length||!fPutAll(back.map(x=>[x.f,x.cur])))return -1;
+  const home=new Map(back.flatMap(x=>x.ids.map(id=>[id,x.f.id])));
+  try{await changeFolders([...home.keys()],(cur,id)=>cur?null:home.get(id))}catch(e){fAuto();return -1}
+  fAuto();return back.length
+}
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
   let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
+  const lost=new Map();let lostAt=-1;   // cartelle vive nel backup completo più recente fra quelli scelti
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
   const ok=it=>it&&validId(it.id)&&['image','video','pdf','text','doc','note'].includes(it.kind);
   const stamp=i=>Number(i.modAt||i.updatedAt||i.addedAt)||0,NOW=Date.now();
@@ -145,6 +158,10 @@ async function importFiles(e){
         if(!ps.every(Boolean)){missing.add(id);continue}
         await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
       }
+      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
+        lost.clear();lostAt=at;
+        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
+      }
       if(Array.isArray(j.folders)){
         const prev=new Map(FOLDERS);let changed=false;
         for(const raw of j.folders){
@@ -189,8 +206,9 @@ async function importFiles(e){
     miss=missing.size;
     T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
     $('#tm').textContent='Contenuti importati';
+    const revived=await reviveFolders(lost);if(revived>0){wrote=true;render()}else if(revived<0)bad.push('Cartelle');
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
-    const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
+    const s=[pr==='ok'?'Impostazioni ripristinate':'',revived>0?(revived===1?'Cartella ripristinata':revived+' cartelle ripristinate'):foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}

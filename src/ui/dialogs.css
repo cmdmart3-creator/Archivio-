@@ -1,4 +1,5 @@
 /* finestra di conferma nello stile dell'app */
+#dlg{outline:none}
 .dlg{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(var(--sab) + 10px)}
 .dlg-bg{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .22s}
 .dlg-c{position:relative;width:100%;max-width:440px;display:flex;flex-direction:column;gap:10px;opacity:0}
