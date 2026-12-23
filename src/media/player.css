@@ -23,6 +23,10 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .viewer.bare :is(.mp-mid,.mp-bar){opacity:0;pointer-events:none}
 .viewer.bare .mp-mid button{pointer-events:none}
 .viewer.bare .mp-bar{translate:0 14px}
+/* iPhone: solo il pulsante che apre il lettore di sistema */
+.mp-sys :is(.mp-bar,.mp-skip){display:none}
+.viewer.mp .mp-sys~.vexif{bottom:calc(var(--sab) + 24px)}
+.viewer.mp.trashed .mp-sys~.vexif{bottom:calc(var(--sab) + 84px)}
 /* audio */
 .mp-a>.air::before,.mp-a>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 .mp-audio{position:relative;z-index:4;width:min(100% - 52px,440px);text-align:center}

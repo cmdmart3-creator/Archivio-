@@ -151,6 +151,48 @@ def check_broken(page, db):
     page.wait_for_selector('#viewer', state='hidden')
 
 
+def check_iphone(browser, clip):
+    """Su iPhone play apre il lettore di sistema; qui la chiamata è simulata."""
+    page = browser.new_page(viewport={'width': 375, 'height': 667}, has_touch=True, device_scale_factor=2,
+                            user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1')
+    page.route('**/*', serve)
+    page.set_default_timeout(8000)
+    errors = []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.add_init_script("HTMLVideoElement.prototype.webkitEnterFullscreen=function(){window.system=(window.system||0)+1}")
+    page.goto(URL)
+    ready(page)
+    page.set_input_files('#fin', [dict(name='clip.webm', mimeType='video/webm', buffer=clip),
+                                  dict(name='tono.wav', mimeType='audio/wav', buffer=tone(5))])
+    page.wait_for_function("document.querySelectorAll('#list [data-id]').length>=2", timeout=20000)
+    page.wait_for_function("!document.querySelector('#toast').classList.contains('prog')")
+    db = {i['name']: i['id'] for i in items(page)}
+    page.locator(f'#list [data-id="{db["clip.webm"]}"]').first.click()
+    page.wait_for_function("(v=>v?.duration<9&&v.currentTime===0)(document.querySelector('#vBody video'))")
+    assert not page.evaluate("document.querySelector('#vBody video').hasAttribute('playsinline')")
+    assert page.locator('#vMore').is_visible()
+    assert not any(page.locator(s).is_visible() for s in ('.mp-bar', '[data-mp=back]', '[data-mp=fwd]'))
+    shot(page, 'iphone')
+    page.locator('[data-mp=play]').tap()
+    page.wait_for_function("window.system===1&&document.querySelector('#vBody video').currentTime>.3")
+    # In Picture in Picture il video prosegue; chiuso il lettore si ferma dov'è.
+    leave = """mode=>{const v=document.querySelector('#vBody video');
+        v.webkitPresentationMode=mode;v.dispatchEvent(new Event('webkitendfullscreen'))}"""
+    page.evaluate(leave, 'picture-in-picture')
+    page.wait_for_timeout(450)
+    assert not page.evaluate("document.querySelector('#vBody video').paused")
+    page.evaluate(leave, 'inline')
+    page.wait_for_function("document.querySelector('#vBody video').paused")
+    assert page.evaluate("document.querySelector('#vBody video').currentTime") > .3
+    page.click('#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+    page.locator(f'#list [data-id="{db["tono.wav"]}"]').first.click()
+    page.wait_for_selector('#vBody .mp-s.wave')
+    assert page.locator('[data-mp=back]').is_visible()
+    assert not errors, errors
+    page.close()
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -162,9 +204,10 @@ if __name__ == '__main__':
         try:
             page.goto(URL)
             ready(page)
+            clip = base64.b64decode(page.evaluate(CLIP))
             page.set_input_files('#fin', [
                 dict(name='tono.wav', mimeType='audio/wav', buffer=tone(30)),
-                dict(name='clip.webm', mimeType='video/webm', buffer=base64.b64decode(page.evaluate(CLIP))),
+                dict(name='clip.webm', mimeType='video/webm', buffer=clip),
                 dict(name='rotto.mp3', mimeType='audio/mpeg', buffer=b'niente'),
                 dict(name='testo.txt', mimeType='text/plain', buffer=b'testo'),
             ])
@@ -175,6 +218,7 @@ if __name__ == '__main__':
             check_video(page, db)
             check_broken(page, db)
             assert not errors, errors
-            print('check_audio, check_video, check_broken OK')
+            check_iphone(browser, clip)
+            print('check_audio, check_video, check_broken, check_iphone OK')
         finally:
             browser.close()
