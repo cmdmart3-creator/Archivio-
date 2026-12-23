@@ -76,7 +76,7 @@ def check_settings(page):
     page.wait_for_selector('#custom.on')
     assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
     # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
-    assert page.locator('#cTabs button:visible').all_text_contents() == ['Sfondo', 'Numeri', 'Foto']
+    assert page.locator('#cTabs button:visible').all_text_contents() == ['Sfondo', 'Numeri', 'Media']
     assert page.locator('#cTitle').inner_text() == 'Aspetto'
     click(page, '#cBack')
     page.wait_for_selector('#custom:not(.on)', state='attached')

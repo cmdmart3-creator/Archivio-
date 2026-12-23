@@ -93,7 +93,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;line-height:.9;letter-spacing:.02em}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
-/* Dalla v136 due colonne: Foto, File, Cartelle e Preferiti hanno la stessa forma e più aria.
+/* Dalla v136 due colonne: Media, File, Cartelle e Preferiti hanno la stessa forma e più aria.
    Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
 .dash:is([data-tiles="1"],[data-tiles="3"])>.d-cat:last-child{grid-column:1/-1}
 .dash .d-cat .num{display:block;font-size:38px}
@@ -1030,7 +1030,7 @@ body.t2.insec .top{justify-content:flex-start}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 .fcard .mk{position:absolute;top:6px;right:6px;z-index:2}
 .fcard.sel .fth{box-shadow:inset 0 0 0 2px #0a84ff}
-/* Foto recenti: una sola fila che scorre di lato, come Riprendi (dalla v136). */
+/* Media recenti: una sola fila che scorre di lato, come Riprendi (dalla v136). */
 .pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 .pstrip::-webkit-scrollbar{display:none}
 .pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}
@@ -1355,7 +1355,7 @@ window.PAL={
 // bgv distingue uno sfondo scelto dalla v167 da quello iniziale della v151, che va sostituito.
 window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,folder:true,fav:true,order:['media','file','folder','fav']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Foto recenti',recent:'Aggiunti di recente'};
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Media recenti',recent:'Aggiunti di recente'};
 const HOME_LIMITS=['resume','photos','recent'];
 UI0.limits={};
 UI0.home={order:Object.keys(HOME_LABELS),cards:true,photos:false,recent:true,loose:false,resume:true};
@@ -1638,7 +1638,7 @@ try{uiApply(uiLoad())}catch(e){}
   <nav class="cTabs" id="cTabs" aria-label="Sezioni di Aspetto">
     <button type="button" data-custom-tab="colors" aria-controls="c-colors" aria-pressed="true">Sfondo</button>
     <button type="button" data-custom-tab="numbers" aria-controls="c-numbers" aria-pressed="false">Numeri</button>
-    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false">Foto</button>
+    <button type="button" data-custom-tab="app" aria-controls="c-app" aria-pressed="false">Media</button>
   </nav>
   <div id="cPreviewDock" class="cPreviewDock">
     <div class="cprev" id="cPrev" inert></div>
@@ -1910,7 +1910,7 @@ function dayLabel(t){
 const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
 const monthLabel=t=>dateText(monthDate,t);
-const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',fav:'Preferiti',folders:'Cartelle'};
+const SEC={loose:'Da smistare',every:'Tutto',media:'Media',file:'File',fav:'Preferiti',folders:'Cartelle'};
 const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
 let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')}catch(e){}
@@ -2275,7 +2275,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=183;
+const VERSION=184;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2369,10 +2369,10 @@ function homeInfo(){
   const favs=favItems(),weight=l=>fmtSize(l.reduce((t,i)=>t+(i.size||0),0)),size=f=>weight(all.filter(f));
   const counts={media:cnt(isMedia),file:cnt(isFile),folder:fList().length,fav:favs.length};
   // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
-  // spazio occupato per Foto, File e Preferiti, elementi contenuti per Cartelle.
+  // spazio occupato per Media, File e Preferiti, elementi contenuti per Cartelle.
   // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
   const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
-  const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi'],fav:['Preferiti',weight(favs)]};
+  const info={media:['Media',size(isMedia)],file:['File',size(isFile)],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi'],fav:['Preferiti',weight(favs)]};
   return {all,bytes,counts,info}
 }
 function dash(preview=false){
@@ -2436,7 +2436,7 @@ function rememberOpen(i){
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
 }
-// Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
+// Da Media recenti il visore scorre tutte le foto e i video, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all,warn=''){
   const H=UI.home,rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
@@ -2453,7 +2453,7 @@ function homeView(all,warn=''){
       ORDER.fav=uniqIds(list);
       return list.length?'<section class="hsec">'+hhead('Riprendi')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>':''
     },
-    photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
+    photos:()=>media.length?'<section class="hsec">'+hhead('Media recenti','media','Tutti')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
     recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
@@ -2696,7 +2696,7 @@ function sectionView(all){
   if(rev)list.reverse();
   const key=by==='date'?i=>monthLabel(dateOf(i)):by==='type'?typ:()=>'';
   const groups=new Map();for(const i of list){const k=key(i);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)}
-  // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Foto
+  // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Media
   const split=v==='media'||by==='date'||by==='type';
   ORDER.list=[];SIZEB=by==='size'&&v==='media';
   let h=head+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
@@ -3031,13 +3031,13 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 
 /* ---------- aggiunta file ---------- */
-// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Cartelle → nuova cartella
+// il "+" segue la sezione aperta: Media → solo foto e video, File → documenti, Cartelle → nuova cartella
 const ACC={media:'image/*,video/*'};
 const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
-// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
+// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Media foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
@@ -3049,7 +3049,7 @@ function clipboardFile(blob,type,index){
 // Un testo o un link incollato diventa un file di testo.
 const savePastedText=text=>savePastedFiles([new File([text],'Testo-incollato-'+Date.now()+'.txt',{type:'text/plain'})]);
 function savePastedFiles(files){
-  // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
+  // Una foto in File o un documento in Media non sarebbero visibili: passa alla sezione giusta.
   const media=files.every(f=>/^(image|video)\//.test(f.type));
   if(filter==='file'&&media)goView('media');
   else if(filter==='media'&&!media)goView('file');
@@ -9064,7 +9064,7 @@ function cSwitchTab(tab){
   if(!flowStill())$('#c-'+tab).animate([{opacity:0,transform:'translateX('+way*28+'px)'},{}],{duration:240,easing:FLOW_EASE});
 }
 function cRender(fresh=false){
-  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',folder:'Cartelle',fav:'Preferiti'};
+  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Media',file:'File',folder:'Cartelle',fav:'Preferiti'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
@@ -9079,7 +9079,7 @@ function cRender(fresh=false){
       const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];
       return '<div class="cr inl dord cHomeRow">'+grip('home',k,label,n,a)+'<div class="cHomeText"><label class="dl" for="home-'+k+'">'+label+'</label>'+limitControl(k)+'</div><input type="checkbox" switch class="sw" data-k="home.'+k+'" id="home-'+k+'"'+(UI.home[k]?' checked':'')+'></div>'
     }).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>');
-  const photos=cGroup('Foto','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
+  const photos=cGroup('Media','<div class="cgrp">'+control('cols','Colonne della galleria')+control('sq','Angoli delle foto')+'</div>');
   b.innerHTML=page('colors',colors)+page('numbers',numbers)
     +page('home','<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'+sections+cards)
     +page('app',photos)+'<div class="cgrp cResetGroup" id="cResetGroup"><button class="cdanger" id="cReset">Ripristina tutte le impostazioni iniziali</button></div>';

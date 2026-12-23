@@ -1,11 +1,11 @@
 /* ---------- aggiunta file ---------- */
-// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Cartelle → nuova cartella
+// il "+" segue la sezione aperta: Media → solo foto e video, File → documenti, Cartelle → nuova cartella
 const ACC={media:'image/*,video/*'};
 const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
-// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
+// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Media foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
@@ -17,7 +17,7 @@ function clipboardFile(blob,type,index){
 // Un testo o un link incollato diventa un file di testo.
 const savePastedText=text=>savePastedFiles([new File([text],'Testo-incollato-'+Date.now()+'.txt',{type:'text/plain'})]);
 function savePastedFiles(files){
-  // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
+  // Una foto in File o un documento in Media non sarebbero visibili: passa alla sezione giusta.
   const media=files.every(f=>/^(image|video)\//.test(f.type));
   if(filter==='file'&&media)goView('media');
   else if(filter==='media'&&!media)goView('file');
