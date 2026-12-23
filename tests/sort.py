@@ -83,9 +83,19 @@ def check_sort(page):
 def check_hold(page):
     page.evaluate("()=>{window.picks=0;document.querySelector('#fin').click=()=>{picks++}}")
     page.wait_for_timeout(300)
+    # Il colore cresce dal centro mentre si tiene premuto; lasciando prima rientra e il menu non si apre.
+    fill = "new DOMMatrix(getComputedStyle(document.querySelector('#bAdd'),'::before').transform).a"
+    b = page.locator('#bAdd').bounding_box()
+    page.mouse.move(b['x'] + 20, b['y'] + 20)
+    page.mouse.down()
+    page.wait_for_function('0<' + fill + '&&' + fill + '<1')
+    page.mouse.move(b['x'] - 60, b['y'] + 20)
+    page.wait_for_function(fill + '===0')
+    page.mouse.up()
+    assert page.locator('#addMenu').is_hidden() and page.evaluate('picks') == 0
     # Tenendo premuto si apre il menu e il selettore dei file non parte.
     hold(page)
-    assert page.locator('#addMenu').is_visible() and page.evaluate('picks') == 0
+    assert page.locator('#addMenu').is_visible() and page.evaluate('picks') == 0 and page.evaluate(fill) == 1
     assert page.locator('#addMenu button').all_inner_texts() == ['Nuova nota', 'Nuova cartella']
     page.click('#bAdd')
     page.wait_for_selector('#addMenu', state='hidden')

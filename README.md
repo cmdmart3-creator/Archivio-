@@ -32,7 +32,7 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
 - **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Foto recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
-- **+ tenuto premuto**: Nuova nota e Nuova cartella, da qualsiasi schermata. Il tocco semplice resta quello di prima.
+- **+ tenuto premuto**: Nuova nota e Nuova cartella, da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
 - **Avviso backup** sotto i numeri: compare dopo 7 giorni senza copie, si toglie con la × e torna dopo 3 giorni se serve ancora. Con Telegram collegato non compare, tranne quando gli invii non riescono e l’ultima copia ha almeno 2 giorni. Un controllo che non trova niente da inviare ora aggiorna la data dell’ultimo backup.
 - **Note**: in lettura liste, grassetti e tabelle si vedono sempre; **Strumenti di scrittura** riguarda solo la barra per inserirli. Negli elenchi i simboli non compaiono.
@@ -145,6 +145,8 @@ Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi mo
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
 ## Schedario dalla v149
+
+Dalla v181 i numeri si rimpiccioliscono in modo più graduale anche con uno scorrimento veloce, e il velo dietro si sposta senza cambiare altezza: la pagina non viene ricalcolata a ogni fotogramma.
 
 Dalla v176 il velo dietro ai numeri compare in modo graduale mentre i riquadri si chiudono: lo sfondo non cambia più di colpo all’inizio dello scorrimento.
 

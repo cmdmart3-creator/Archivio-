@@ -32,9 +32,10 @@ html:root:root body.t2 #list>.dash.out:has(>.d-cat):has(+.drawer)>.d-all{visibil
 html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>*{pointer-events:auto}
 /* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
-html:root #list>.dash:has(>.d-cat):has(+.drawer)>:is(.dcard,.lip),html:root #list>.dash:has(>.d-cat):has(+.drawer)>.d-cat>.dstat{will-change:transform}
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash:has(>.d-cat):has(+.drawer)>.d-cat>.dstat{will-change:transform}
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:200px;contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,86px) + 50px);contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html:root #list>.dash.stuck.out>.pane{height:calc(var(--th,64px) + var(--full,268px) + 50px)}
 /* la tinta sta su un livello suo, senza sfocatura: la trasparenza graduale non dipende da come Safari tratta i livelli sfocati */
 html:root #list>.dash.stuck>.pane::before{content:"";position:absolute;inset:0;background:var(--veil);opacity:var(--veiled,1)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
