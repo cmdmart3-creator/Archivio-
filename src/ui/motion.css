@@ -10,7 +10,7 @@
 @keyframes slidedn{from{opacity:0;transform:translateY(-16px)}}
 @keyframes vzoom{from{opacity:0;transform:scale(.93)}}
 @keyframes bump{0%{opacity:.15;transform:translateY(8px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes mkpop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes mkpop{from{opacity:0;transform:scale(.5)}}
 @keyframes chipout{to{opacity:0;transform:scale(.6)}}
 /* sovrapposizioni: lo sfondo sfuma, i pannelli si muovono in surface.css */
 .ov:not([hidden]) .ov-bg{animation:fadein .26s ease-out}
@@ -29,23 +29,37 @@
 .dcard .num{display:inline-block}
 .dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
-#selbar:not([hidden]){animation:barup .36s var(--spring)}
-body.anim-bar #mainbar{animation:barup .36s var(--spring)}
-.mk.mkpop{animation:mkpop .32s var(--spring)}
-.row.sel,.tile.sel{transition:background-color .2s}
-.tile .mk{transition:background-color .2s,border-color .2s}
-/* selezione tenendo premuto: scale è separato da transform, che serve allo swipe */
-@keyframes grab{0%{scale:.94}45%{scale:1.025}72%{scale:.993}100%{scale:1}}
-@keyframes mkin{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.15)}100%{transform:none}}
-#list :is(.row,.tile,.fcard,.folcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
-#list .row.hold{background:rgba(255,255,255,.1);border-radius:20px}
-#list .grab{animation:grab .5s var(--ease)}
-#list .mk.mkin{animation:mkin .34s var(--ease) both}
+#selbar:not([hidden]){animation:selbarin .26s var(--ease)}
+@keyframes selbarin{from{opacity:0;transform:translateY(10px)}}
+body.anim-bar #mainbar{animation:fadein .24s ease-out}
+/* Selezione tenendo premuto: un solo movimento, senza rimbalzi. La pressione stringe l'elemento, la scelta completa
+   la stretta e la foto resta più piccola finché è scelta. Le righe cambiano solo fondo, così il testo resta nitido.
+   scale è separato da transform, che serve allo swipe. */
+.mk{transition:background-color .18s,border-color .18s}
+.mk.on:is(.mkpop,.mkin) svg{animation:mkpop .22s var(--ease)}
+@keyframes mkin{from{opacity:0;transform:scale(.7)}}
+#list .mk.mkin{animation:mkin .22s var(--ease) both}
+/* cerchietto che sfuma all'uscita: sopra la freccia già tornata, senza occupare spazio */
+#list .row>.mkout{position:absolute;right:8px;top:50%;margin:-12px -4px 0 0}
+.mkout{pointer-events:none}
 /* tocco */
-.tile,.row,.ach,.rquick button,.dcard{transition:transform .16s var(--ease),scale .2s var(--ease),background-color .2s}
+.tile,.row,.ach,.rquick button,.dcard{transition:transform .16s var(--ease),scale .22s var(--ease),background-color .2s}
+.fth{transition:scale .22s var(--ease)}
+.tile :is(img,.ph){transition:opacity .22s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
+/* dopo i tocchi semplici: durante pressione e selezione la risposta è una sola */
+#list :is(.tile,.folcard,.fcard .fth){--held:.96;--picked:.92}
+#list .dcard.folcard{--held:.98;--picked:.96}
+#list :is(.tile,.folcard).hold,#list .fcard.hold .fth{scale:var(--held);transition:scale .42s cubic-bezier(.25,.6,.3,1)}
+#list :is(.tile,.folcard).sel,#list .fcard.sel .fth{scale:var(--picked)}
+#list .tile.sel :is(img,.ph){opacity:.72}
+#list .row:is(.hold,.sel){border-radius:18px}
+html:root body.t2 #list .row.row.hold{background:rgba(255,255,255,.1);transition:background-color .34s .08s}
+html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
+#list .hold,body.selecting #list :is(.tile,.row,.fcard,.folcard){transform:none}
+#list.bulk :is(.tile,.row,.folcard,.fth,.mk,img,.ph){transition:none}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
 

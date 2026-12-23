@@ -83,11 +83,12 @@
 .tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile img{-webkit-user-drag:none}
 .mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff}
+/* stesso ingombro della freccia che sostituisce: il nome non si sposta */
+.row>.mk{margin:0 -4px}
 .mk.on{background:#0a84ff;border-color:#0a84ff}
 .tile .mk{position:absolute;z-index:2;top:6px;right:6px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.tile.sel::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.18)}
 .row.sel{background:rgba(10,132,255,.14)}
-body.selecting #mainbar{display:none}
+body.selecting #mainbar{display:none;opacity:0;pointer-events:none}
 .vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);z-index:3;width:max-content;margin:0 auto}
 /* numero di pagina durante lo scorrimento dei PDF */
 .vpage{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;width:max-content;margin:0 auto;padding:5px 12px;border-radius:14px;background:rgba(30,30,34,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgba(255,255,255,.85);font:600 13px system-ui;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s,bottom .25s var(--ease);pointer-events:none}
