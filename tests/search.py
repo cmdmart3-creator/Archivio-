@@ -224,7 +224,11 @@ def check_words(page):
         {id:'x',kind:'pdf',name:'Scansione.pdf',addedAt:now,size:9,text:long+'qui la bolletta <b>dell’acqua</b>'},
         {id:'n',kind:'note',body:'Riunione\\nPortare il preventivo della caldaia',addedAt:now},
         {id:'c',kind:'text',name:'Caso 12.txt',addedAt:now,size:9,text:'niente'},
-        {id:'b',kind:'text',name:'Banca.txt',addedAt:now,size:9,text:'niente'}
+        {id:'b',kind:'text',name:'Banca.txt',addedAt:now,size:9,text:'niente'},
+        {id:'r',kind:'pdf',name:'Referto Mario.pdf',addedAt:now,size:9,text:'niente'},
+        {id:'k',kind:'pdf',name:'ContrattoLavoro_2024.pdf',addedAt:now,size:9,text:'niente'},
+        {id:'g',kind:'pdf',name:'Garanzia.pdf',addedAt:now,size:9,text:'niente'},
+        {id:'s',kind:'text',name:'Elenco.txt',addedAt:now,size:9,text:'letto male: garanza'}
       ])store.put(row);
       await new Promise(ok=>tx.oncomplete=ok);db.close();
       localStorage.setItem('archivio.folders',JSON.stringify([{id:'v',name:'Vacanze',c:'sky',at:1,modAt:1}]))
@@ -257,6 +261,19 @@ def check_words(page):
     for wrong in ['boletta', 'bolletat', 'bollettta']:
         assert fixed(wrong) == ['t', 'x'] and label() == 'Forse cercavi «bolletta» · 2 risultati', (wrong, label())
     assert fixed('vacnze') == ['v'] and fixed('luce boletta') == ['t']
+    # Nei titoli: parola non finita, prima lettera, parole attaccate, quattro lettere, due refusi insieme.
+    for wrong, right in [('rferto', 'r'), ('refferto', 'r'), ('refer mrio', 'r'), ('teferto', 'r'), ('reffe', 'r'),
+                         ('contrato', 'k'), ('lavro', 'k'), ('contrato lavro', 'k'), ('refrto mrio', 'r')]:
+        assert fixed(wrong) == [right], (wrong, label())
+    # La parola sbagliata sta in un testo: i risultati restano e il titolo simile si propone.
+    assert ask('garanza') == ['s']
+    page.wait_for_selector('#searchFix')
+    assert ids() == ['s'] and 'garanzia' in page.inner_text('#searchFix')
+    click(page, '#searchFix')
+    assert ids() == ['g'] and page.input_value('#sq') == 'garanzia'
+    ask('casa')
+    page.wait_for_timeout(500)
+    assert ids() == [] and label() == 'Nessun risultato'
     ask('zzzzzz')
     page.wait_for_timeout(500)
     assert ids() == [] and label() == 'Nessun risultato' and page.locator('#sres .shelp').is_visible()

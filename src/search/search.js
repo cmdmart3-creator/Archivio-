@@ -227,6 +227,14 @@ function searchFor(terms,pool,folders){
 }
 // I refusi si cercano solo quando si smette di scrivere, così ogni lettera resta immediata.
 let typoTimer=0;
+function suggestTitle(tk,all,shown){
+  // Qui la parola esiste già da qualche parte: si guardano solo gli elementi che non la contengono.
+  const next=fixTitle(tk,all,shown,false);if(!next||next.terms.some((t,k)=>t.t!==tk[k].t&&tk[k].t.length<6))return;
+  const {res,folders}=searchFor(next.terms,all,shown),n=res.length+folders.length,words=next.terms.map(t=>t.t).join(' ');
+  if(!n)return;
+  $('#sres .slabel')?.insertAdjacentHTML('afterend','<button class="allbtn" id="searchFix"><span>Forse cercavi «'+esc(words)+'»</span><span>'+n+'</span></button>');
+  $('#searchFix').onclick=()=>{$('#sq').value=words;searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0}
+}
 function runSearch(typos=false){
   clearTimeout(typoTimer);
   let tk=searchTerms($('#sq').value);const filtered=!!Object.keys(filters).length;
@@ -241,14 +249,20 @@ function runSearch(typos=false){
       const free=filtered?searchFor(tk,every,pool):null,n=free?free.res.length+free.folders.length:0;
       if(n)help='<button class="allbtn" id="searchFree"><span>Cerca senza filtri</span><span>'+n+'</span></button>';
       else{
-        const next=typos===true?fixTypos(tk,all,shown):null,found=next&&searchFor(next,all,shown);
-        if(found&&(found.res.length||found.folders.length)){tk=next;({res,folders}=found);fixed=next.map(t=>t.t).join(' ')}
-        else{
-          if(typos!==true&&tk.some(canFix))typoTimer=setTimeout(()=>{if(!$('#search').hidden)runSearch(true)},250);
+        // A parità di errori vince il titolo.
+        const next=typos===true?[fixTitle(tk,all,shown),fixTypos(tk,all,shown)].filter(Boolean).sort((a,b)=>a.cost-b.cost):[];
+        for(const {terms} of next){
+          const found=searchFor(terms,all,shown);
+          if(found.res.length||found.folders.length){tk=terms;({res,folders}=found);fixed=terms.map(t=>t.t).join(' ');break}
+        }
+        if(!fixed){
+          if(typos!==true&&tk.some(t=>/^[a-z]{4,}$/.test(t.t)))typoTimer=setTimeout(()=>{if(!$('#search').hidden)runSearch(true)},250);
           help='<p class="shelp">'+(tk.length>1?'Prova con meno parole.':'Controlla come è scritta o prova con una parola più breve.')+'</p>'
         }
       }
     }
+    // Trovata solo dentro i testi, ma un titolo le somiglia: si propone, senza togliere i risultati.
+    else if(res.length&&!folders.length&&tk.some(t=>/^[a-z]{6,}$/.test(t.t))&&titleRank(res[0],tk))typoTimer=setTimeout(()=>{if(!$('#search').hidden)suggestTitle(tk,all,shown)},250);
     const n=res.length+folders.length;
     label=(fixed?'Forse cercavi «'+esc(fixed)+'» · ':'')+(n?n+(n===1?' risultato':' risultati'):'Nessun risultato')
   }
