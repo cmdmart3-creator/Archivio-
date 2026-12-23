@@ -10678,7 +10678,7 @@ if(window.TOUR)(()=>{
       async menu(){aimed=null;host.menu(true);await nap(320);host.aim(host.menuBox(),true);await h.wait(500)},
       async pick(n,files){
         const row=host.menu(true)[n];await h.reach(row.x,row.y,'Tocca');h.press(row.x,row.y);row.hit();await h.wait(500);
-        host.menu(false);host.lift();host.veil();await addFiles(files);check()
+        host.menu(false);host.lift();host.veil();await nap(380);await addFiles(files);check()
       },
       photos:()=>[0,3].map((k,n)=>new File([tourSeed.pics[k][0],new Uint8Array([n+1])],'Tramonto '+(n+1)+'.jpg',{type:'image/jpeg'})),
       go:async v=>{goView(v);await nap(360)},
