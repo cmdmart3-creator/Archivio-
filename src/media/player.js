@@ -12,7 +12,7 @@ const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
 const WAVE_MAX=12e6,WAVE_SECONDS=360;
 const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 let mpNow=null;   // lettore aperto nel visore
-function mediaPlayer(m,{blob=null,compact=false}={}){
+function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   const video=m.tagName==='VIDEO';
   const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
   const play=btn('play','mp-play','Riproduci'),back=btn('back','mp-skip','Indietro di 10 secondi',ico('back10',30)),fwd=btn('fwd','mp-skip','Avanti di 10 secondi',ico('fwd10',30));
@@ -77,6 +77,7 @@ function mediaPlayer(m,{blob=null,compact=false}={}){
   m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
+    if(rescue)return rescue();
     const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });
@@ -123,8 +124,8 @@ function mediaPlayer(m,{blob=null,compact=false}={}){
   return{el,m,video,toggle,wake,state}
 }
 /* Nel visore: il video riempie lo schermo, l'audio ha tempo grande, onda e bagliore. */
-function viewerMedia(m,blob){
-  const p=mpNow=mediaPlayer(m,{blob});
+function viewerMedia(m,blob,rescue=null){
+  const p=mpNow=mediaPlayer(m,{blob,rescue});
   vb.classList.add('vid',p.video?'mp-v':'mp-a');vw.classList.remove('bare');
   if(!p.video){const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');vb.append(glow)}
   m.src=vURL;vb.append(m,p.el);p.state()

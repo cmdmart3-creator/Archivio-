@@ -1,11 +1,22 @@
 """Visore multimediale, PDF con MIME generico e indicizzazione in background."""
+import io
 import os
+import wave
 from regression import URL, items, ready, serve, sync_playwright
+
+
+
+def sound():
+    out = io.BytesIO()
+    with wave.open(out, 'wb') as w:
+        w.setparams((1, 2, 8000, 0, 'NONE', ''))
+        w.writeframes(bytes(16000))
+    return out.getvalue()
 
 
 def check_media(page):
     page.set_input_files('#fin', [
-        dict(name='voce.webm', mimeType='audio/webm', buffer=b'audio'),
+        dict(name='voce.wav', mimeType='audio/wav', buffer=sound()),
         dict(name='pagina.pdf', mimeType='application/octet-stream', buffer=b'%PDF-1.4'),
         dict(name='testo.txt', mimeType='text/plain', buffer=b'testo'),
     ])
@@ -17,14 +28,14 @@ def check_media(page):
         page.locator(f'#list [data-id="{db[name]}"]').first.click()
         page.wait_for_selector('#viewer')
 
-    open_file('voce.webm')
+    open_file('voce.wav')
     page.locator('#vBody audio').evaluate("""a=>{
         for(const t of ['pointerdown','pointermove','pointerup'])
             a.dispatchEvent(new PointerEvent(t,{bubbles:true,pointerId:1,clientX:t==='pointerdown'?300:30}));
         a.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}))
     }""")
     page.wait_for_timeout(450)
-    assert page.inner_text('#vTitle') == 'voce.webm'
+    assert page.inner_text('#vTitle') == 'voce.wav'
     assert not page.locator('#viewer.bare').count()
     page.click('#vClose')
     page.wait_for_selector('#viewer', state='hidden')

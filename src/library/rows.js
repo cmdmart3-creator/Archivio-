@@ -10,7 +10,7 @@ const leftText=i=>'Si elimina tra '+left(i)+(left(i)===1?' giorno':' giorni');
 const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):(i.fav?'★ ':'')+base;
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
 // Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
-const EXTC={PDF:'red',XLS:'green',XLSX:'green',CSV:'green',DOC:'blue',DOCX:'blue',ZIP:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
+const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',DOC:'blue',DOCX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
 const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};

@@ -159,12 +159,28 @@ function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&li
 function fNew(){const id=filter.startsWith('f:')?filter.slice(2):'';const f=id&&FOLDERS.get(id);return f&&!f.del?(f.smart?{links:[id]}:{folderId:id}):{}}
 function fTag(i){const f=folderOf(i);return f&&!filter.startsWith('f:')?f.name+' · ':''}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.crossOrigin='anonymous';s.src=src;s.onload=()=>res();s.onerror=()=>{s.remove();rej(new Error('load'))};document.head.append(s)})}
-// .ts resta fuori: per i browser è anche un formato video.
-const TEXT_EXT=new Set('txt md markdown csv tsv json log xml html htm css js mjs jsx tsx yaml yml toml ini conf srt vtt ics vcf sql sh py rb php java kt swift c h cpp hpp cs go rs tex mtl gcode'.split(' '));
+const TEXT_EXT=new Set('txt md markdown csv tsv json log xml html htm css js mjs jsx tsx yaml yml toml ini conf srt vtt ics vcf sql sh py rb php java kt swift c h cpp hpp cs go rs tex mtl gcode gpx kml geojson ipynb ts bat cmd ps1 vue svelte scss less properties env lua pl r dart scala ass diff patch ino scad plist nfo'.split(' '));
+const extLow=n=>{const s=String(n||''),d=s.lastIndexOf('.');return d<0?'':s.slice(d+1).toLowerCase()};
+// Negativi digitali: sono foto, anche se il browser da solo non li disegna (raw.js).
+const RAW_EXT=new Set('cr2 cr3 crw nef nrw arw srf sr2 raf orf rw2 rwl pef dng srw x3f 3fr fff iiq mrw dcr kdc erf mef mos'.split(' '));
+const PIC_EXT=new Set(['tif','tiff','psd','psb',...RAW_EXT]);
+/* Formati che l'app legge da sé, con il modo in cui si mostrano: restano di tipo 'doc', così le versioni precedenti ne ripristinano le copie. */
+const RICH=Object.fromEntries(Object.entries({
+  doc:'docx docm dotx odt ott rtf doc dot pptx pptm ppsx odp ppt pps epub eml msg',
+  sheet:'xlsx xlsm xltx xlsb xls ods numbers',
+  arc:'tar tgz gz tbz2 bz2 txz xz rar 7z',
+  draw:'dxf dwg',look:'pages key sldprt sldasm slddrw f3d f3z',sign:'p7m'
+}).flatMap(([how,list])=>list.split(' ').map(e=>[e,how])));
+const richOf=name=>{const e=extLow(name);return Object.hasOwn(RICH,e)?RICH[e]:''};
+const AUDIO_EXT=new Set('mp3 m4a aac wav ogg oga opus flac aif aiff wma amr ac3'.split(' '));
+const VIDEO_EXT=new Set('mov mp4 m4v webm mkv avi wmv asf mpg mpeg mts m2ts 3gp flv vob'.split(' '));
 function kindOf(f){const e=(String(f.name).split('.').pop()||'').toLowerCase(),t=f.type||'';
-  if(t.startsWith('image/')||['heic','heif','jpg','jpeg','png','gif','webp','avif'].includes(e))return'image';
-  if(t.startsWith('audio/'))return'doc';
-  if(t.startsWith('video/')||['mov','mp4','m4v','webm'].includes(e))return'video';
+  // L'estensione viene prima: molti sistemi dichiarano i DXF come immagini, gli RTF come testo e i .ts come video.
+  if(richOf(f.name))return'doc';
+  if(e==='ts')return'text';
+  if(t.startsWith('image/')||PIC_EXT.has(e)||['heic','heif','jpg','jpeg','png','gif','webp','avif'].includes(e))return'image';
+  if(t.startsWith('audio/')||AUDIO_EXT.has(e))return'doc';
+  if(t.startsWith('video/')||VIDEO_EXT.has(e))return'video';
   if(t==='application/pdf'||e==='pdf')return'pdf';
   if(t.startsWith('text/')||TEXT_EXT.has(e))return'text';
   return'doc'}

@@ -67,7 +67,7 @@ function dismiss(){
 const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
 function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
 vb.addEventListener('pointerdown',e=>{
-  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip'))return;
+  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs,.vbody a'))return;
   if(e.isPrimary)PT.clear();
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
@@ -76,7 +76,9 @@ vb.addEventListener('pointerdown',e=>{
     if(pic){zBegin();const [a,c]=[...PT.values()],m={x:(a.x+c.x)/2,y:(a.y+c.y)/2};G={t:'pinch',d0:Math.max(1,Math.hypot(a.x-c.x,a.y-c.y)),s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()}}
     else G={t:'none'};   // sui documenti il pinch passa dagli eventi touch
     return}
-  if(PT.size===1)G={t:'wait',x0:e.clientX,y0:e.clientY,t0:performance.now(),zx:Z.x,zy:Z.y};
+  // Una tabella larga scorre da sé: lì il gesto orizzontale non cambia file.
+  const wide=e.target.closest('.rtab');
+  if(PT.size===1)G={t:'wait',wide:!!wide&&wide.scrollWidth>wide.clientWidth+2,x0:e.clientX,y0:e.clientY,t0:performance.now(),zx:Z.x,zy:Z.y};
 });
 vb.addEventListener('pointermove',e=>{
   if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!G)return;
@@ -86,7 +88,7 @@ vb.addEventListener('pointermove',e=>{
   const dx=e.clientX-G.x0,dy=e.clientY-G.y0;
   if(G.t==='wait'){if(Math.hypot(dx,dy)<8)return;
     if(Z.s>1.01){if(pic){G.t='pan';G.g=zGeo();zBegin()}else{G.t='none';return}}   // zoomato: niente swipe né chiusura
-    else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1)G.t='swipe';
+    else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1&&!G.wide)G.t='swipe';
     else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc'))G.t='down';
     else{G.t='none';return}}
   if(G.t==='pan'){zFit(G.g,Z.s,G.zx+dx,G.zy+dy,true);applyZ(0)}
@@ -116,7 +118,7 @@ vb.addEventListener('pointerup',vUp);vb.addEventListener('pointercancel',vCancel
 let TD=null;
 const tMid=e=>{const a=e.touches[0],c=e.touches[1];return{x:(a.clientX+c.clientX)/2,y:(a.clientY+c.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-c.clientX,a.clientY-c.clientY))}};
 vb.addEventListener('touchstart',e=>{
-  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip')){TD=null;return}
+  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
   if(TD?.on)vReset();   // un altro dito interrompe la chiusura
   if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}

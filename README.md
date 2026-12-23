@@ -6,7 +6,7 @@ App personale per foto, video, documenti e note. In Safari su iPhone apri il sit
 - Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
-- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract e il convertitore STEP richiedono la rete al primo uso.
+- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
 
 ## Copie e ripristino
 
@@ -25,6 +25,18 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+
+## Nuovi formati dalla v169
+
+- **Foto RAW**: CR2, CR3, CRW (Canon), NEF, NRW (Nikon), ARW, SR2, SRF (Sony), RAF (Fujifilm), ORF (Olympus), RW2 (Panasonic), RWL (Leica), PEF (Pentax), DNG, SRW (Samsung), X3F (Sigma), 3FR, FFF (Hasselblad), IIQ (Phase One), MRW, DCR, KDC, ERF, MEF, MOS. L’app mostra il JPEG che la fotocamera salva dentro il file, con dati di scatto, miniatura e orientamento; se manca o è piccolo sviluppa i dati del sensore con LibRaw, a metà risoluzione. Si aprono anche **TIFF** e **PSD**.
+- **Documenti**: DOCX, ODT, RTF, EPUB, PPTX, ODP, EML, MSG e, solo per il testo, i vecchi DOC e PPT. L’impaginazione è semplificata: servono per leggere, non per stampare. Il testo entra nella ricerca, anche per i file già salvati. Gli allegati delle email si salvano in una cartella. Le immagini remote delle email non si caricano.
+- **Fogli**: XLSX, XLS, XLSB, XLSM, ODS come tabelle, un foglio alla volta, fino a 20.000 righe. Anche **CSV** e **TSV** diventano tabelle e il **Markdown** è formattato.
+- **Archivi**: TAR, GZ, TGZ, BZ2, XZ, RAR e 7Z fino a 300 MB si estraggono in una cartella, come gli ZIP. Quelli con password no.
+- **Disegni e modelli**: DXF e DWG come disegno (solo spazio modello); PLY, FBX, DAE, GLTF, IGES e BREP nel visore 3D. Un GLTF che rimanda ad altri file va esportato come GLB.
+- **Firme P7M**: si vede il documento contenuto e dal menu **…** lo si può salvare. L’app **non verifica la firma**.
+- **Solo anteprima**: Pages, Numbers, Keynote, SolidWorks e Fusion mostrano l’immagine che il programma ha salvato nel file, se c’è.
+- **Video e audio**: se il browser non riproduce un MKV o un TS, l’app prova a cambiare solo il contenitore, senza perdita (fino a 600 MB). Per AVI, WMV, MPG e simili c’è **Converti** (fino a 300 MB): scarica circa 32 MB al primo uso, può richiedere diversi minuti e l’app deve restare aperta. Dal menu **…** si salva la copia MP4. L’originale non cambia.
+- Ogni lettore si scarica al primo uso e poi funziona offline. Le licenze sono in `vendor/formati.LICENSE.txt`. FFmpeg (GPL) non è incluso: arriva da jsDelivr, con controllo dell’impronta.
 
 ## Lettore audio e video dalla v168
 

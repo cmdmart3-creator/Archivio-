@@ -178,6 +178,7 @@ async function publishFile(it,f,thumb){
 }
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
 function tprog(x){$('#toast').style.setProperty('--tp',x)}
+const RICH_NOW=10*1048576;
 const NP=[];   // allegati in caricamento
 const panelOpen=()=>!!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]');
 // Con «into» (cartella e prefisso degli avvisi) i file entrano in quella cartella senza cambiare schermata, e l'esito torna a chi chiama.
@@ -195,22 +196,30 @@ async function addFiles(list,nid,into){
       try{if(await skipDuplicate(f)){skipped++;continue}}
       catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     }
+    // Un .ts può essere TypeScript o un video: lo dicono i primi byte.
+    if(extLow(f.name)==='ts'&&f.size>188){const b=new Uint8Array(await f.slice(0,189).arrayBuffer().catch(()=>new ArrayBuffer(0)));if(b[0]===0x47&&b[188]===0x47)pe.kind='video'}
     const id=uid(),kind=pe.kind;
     const it={id,kind,name:f.name||'file',type:f.type||'',size:f.size,addedAt:pe.addedAt,text:''};
     if(nid)it.note=nid;
     else if(pe.links)it.links=pe.links;
     else if(pe.folderId)it.folderId=pe.folderId;
     setPend(pe,.55);tprog((n-.5)/arr.length);
-    if(kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}
+    const raw=kind==='image'&&RAW_EXT.has(extLow(it.name));
+    if(raw||kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}
     let vis=null;
     try{
-      if(kind==='image')vis=await decode(f);
+      if(kind==='image'){const pic=await withTimeout(picture(it,f),90000);if(pic)vis=await decode(pic)}
       else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
       else if(kind==='pdf'){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
       else if(kind==='text'){const p=await textPreview(f,60000);it.text=p.text;it.textPartial=p.partial}
       else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it));
+      else if(richOf(it.name)){
+        // Il testo dei documenti più pesanti si legge dopo, in background.
+        if(DOCS.indexed(it.name)&&f.size<=RICH_NOW)Object.assign(it,await richIndex(it,f));
+        const pic=await withTimeout(richThumb(it.name,f),30000).catch(()=>null);if(pic)vis=pic instanceof Blob?await decode(pic):pic
+      }
     }catch(e){if(kind==='pdf')it.pdfIndex='pending'}
     setPend(pe,.85);
     let tb=null;

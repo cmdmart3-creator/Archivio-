@@ -48,7 +48,7 @@ def check_offline(browser, url):
     }''')
     for path in ['fonts/RoundPegs-Regular.woff2', 'fonts/Tiny5Mono-CRTBold.woff2', 'fonts/Outfit-Regular.woff2',
                  'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js',
-                 'vendor/three-0.170.0-archivio.min.js', *engine]:
+                 'vendor/three-0.170.0-archivio-2.min.js', *engine]:
         assert page.evaluate('async path=>(await (await fetch(path)).blob()).size', path) == (HTML.parent / path).stat().st_size
     page.click('#bNote')
     page.fill('#nbody', 'Nota senza rete')

@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "description": "Rigenera le librerie dei formati in vendor/: npm install --ignore-scripts && npm run build",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@e965/xlsx": "0.20.3",
+    "@node-projects/acad-ts": "3.10.0",
+    "esbuild": "0.28.2",
+    "libarchive-wasm": "1.2.0",
+    "libraw-wasm-nothread": "1.6.0-nothread.1",
+    "marked": "18.4.4",
+    "mediabunny": "1.66.8",
+    "utif2": "4.1.0"
+  }
+}

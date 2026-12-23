@@ -2,12 +2,13 @@
 // I modelli restano di tipo 'doc': le versioni precedenti dell'app possono così ripristinarne le copie.
 // Misure in MB: il modello aperto occupa in memoria diverse volte il file, soprattutto OBJ (testo) e 3MF (compresso).
 // Oltre M3D_EASY si chiede prima conferma; oltre M3D_MAX non si apre. Il motore STEP si ferma a 2 GB di memoria: un file da 85 MB non basta mai.
-const M3D_EASY={stl:100,glb:100,obj:40,'3mf':30,step:20,stp:20};
-const M3D_MAX={stl:300,glb:300,obj:120,'3mf':80,step:50,stp:50};
+const M3D_EASY={stl:100,glb:100,ply:100,obj:40,fbx:40,gltf:40,dae:30,'3mf':30,step:20,stp:20,iges:20,igs:20,brep:20};
+const M3D_MAX={stl:300,glb:300,ply:300,obj:120,fbx:120,gltf:120,dae:80,'3mf':80,step:50,stp:50,iges:50,igs:50,brep:50};
 /* Il browser non dice quanta memoria ha il dispositivo. L'app impara da ciò che succede qui: la misura più grande riuscita
    e la più piccola non riuscita. Se la pagina si ricarica mentre apre un modello, al riavvio trova ancora il segno 'run'. */
 const M3D_KEY='archivio.m3d';
 const m3dKind=ext=>isStep(ext)?'step':ext;
+const CAD_READ={step:'ReadStepFile',stp:'ReadStepFile',iges:'ReadIgesFile',igs:'ReadIgesFile',brep:'ReadBrepFile'};
 function m3dMemo(){
   let m=null;try{m=JSON.parse(localStorage.getItem(M3D_KEY))}catch(e){}
   const o=v=>v&&typeof v==='object'?v:{};
@@ -38,11 +39,12 @@ setTimeout(m3dRecover,1500);
 // In background o chiudendo l'app l'interruzione non dipende dal modello.
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')m3dRunEnd()});
 window.addEventListener('pagehide',()=>m3dRunEnd());
-const isStep=ext=>ext==='step'||ext==='stp';
+// Superfici esatte, da convertire: STEP, IGES e BREP usano lo stesso motore.
+const isStep=ext=>Object.hasOwn(CAD_READ,ext);
 const m3dExt=it=>{const e=String(it.name).split('.').pop().toLowerCase();return it.kind==='doc'&&Object.hasOwn(M3D_MAX,e)?e:''};
 let m3dP=null,m3dNow=null;
 function m3dLib(){
-  return m3dP??=loadScript('./vendor/three-0.170.0-archivio.min.js').then(()=>{
+  return m3dP??=loadScript('./vendor/three-0.170.0-archivio-2.min.js').then(()=>{
     if(!window.Archivio3D)throw Error('3d');return window.Archivio3D
   }).catch(e=>{m3dP=null;throw e})
 }
@@ -57,7 +59,7 @@ function m3dDispose(root){
 const STEP_LIB=['./vendor/occt-import-js-0.0.23.js','./vendor/occt-import-js-0.0.23.wasm'];
 const STEP_JOB=`onmessage=async e=>{
   try{
-    const occt=await occtimportjs({wasmBinary:e.data.wasm,print(){},printErr(){}}),r=occt.ReadStepFile(new Uint8Array(e.data.file),null);
+    const occt=await occtimportjs({wasmBinary:e.data.wasm,print(){},printErr(){}}),r=occt[e.data.how](new Uint8Array(e.data.file),null);
     if(!r.success)throw Error('step');
     const meshes=[],move=[];
     for(const m of r.meshes){
@@ -72,8 +74,8 @@ const STEP_JOB=`onmessage=async e=>{
 }`;
 const stepCached=async()=>{try{return !!await caches.match(new URL(STEP_LIB[1],location.href).href)}catch(e){return false}};
 const STEP_WAIT=600; // secondi
-async function stepMeshes(blob,alive,say){
-  if(!await stepCached())say('Scarico il convertitore STEP, circa 8 MB. Serve solo la prima volta…');
+async function stepMeshes(blob,ext,alive,say){
+  if(!await stepCached())say('Scarico il convertitore CAD, circa 8 MB. Serve solo la prima volta…');
   const load=async u=>{const r=await fetch(u);if(!r.ok)throw Error('rete');return r};
   let code,wasm;
   try{[code,wasm]=await Promise.all([load(STEP_LIB[0]).then(r=>r.text()),load(STEP_LIB[1]).then(r=>r.arrayBuffer())])}
@@ -97,13 +99,15 @@ async function stepMeshes(blob,alive,say){
       },250);
       worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data.meshes);
       worker.onerror=e=>{e.preventDefault();no(Error('step'))};
-      worker.postMessage({file,wasm},[file,wasm])
+      worker.postMessage({file,wasm,how:CAD_READ[ext]},[file,wasm])
     })
   }finally{clearInterval(timer);worker?.terminate();worker=null;lock?.release().catch(()=>{});URL.revokeObjectURL(url)}
 }
+// I file Collada possono essere in UTF-16.
+async function textAll(blob){return (await textPreview(blob,Infinity)).text.replace(/^\uFEFF/,'')}
 async function m3dParse(L,blob,ext,onTexture,alive,say){
   if(isStep(ext)){
-    const list=await stepMeshes(blob,alive,say);if(!list)return null;
+    const list=await stepMeshes(blob,ext,alive,say);if(!list)return null;
     // Finita la memoria il motore può rispondere con un modello vuoto.
     if(!list.length&&blob.size>M3D_EASY.step*1048576)throw Error('memory');
     const root=new L.Group(),material=new L.MeshStandardMaterial({vertexColors:true,side:L.DoubleSide,roughness:.6,metalness:.05});
@@ -118,9 +122,18 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
   // Un modello può indicare risorse in rete: qui si leggono solo quelle contenute nel file.
   const manager=new L.LoadingManager(onTexture);
   manager.setURLModifier(u=>/^(blob:|data:)/.test(u)?u:'data:,');
-  if(ext==='glb'){
+  if(ext==='glb'||ext==='gltf'){
+    if(ext==='gltf'){
+      // Spesso geometria e immagini stanno in file separati, che qui non ci sono.
+      const j=JSON.parse(await blob.text());if((j.buffers||[]).some(b=>b.uri&&!/^data:/.test(b.uri)))throw Error('separato')
+    }
     const loader=new L.GLTFLoader(manager);loader.setMeshoptDecoder(L.MeshoptDecoder);
     return (await loader.parseAsync(await blob.arrayBuffer(),'')).scene
+  }
+  if(ext==='fbx'||ext==='dae'){
+    const root=ext==='fbx'?new L.FBXLoader(manager).parse(await blob.arrayBuffer(),''):new L.ColladaLoader(manager).parse(await textAll(blob),'')?.scene;
+    if(!root)throw Error('vuoto');
+    root.traverse(o=>{for(const m of [o.material].flat())if(m)m.side=L.DoubleSide});return root
   }
   let root;
   if(ext==='stl'){
@@ -128,11 +141,16 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
     g.computeVertexNormals(); // molti programmi lasciano a zero le normali nel file
     const color=!!g.attributes.color;
     root=new L.Mesh(g,new L.MeshStandardMaterial({color:color?0xffffff:0xb9c2cc,vertexColors:color,roughness:.6,metalness:.05}))
+  }else if(ext==='ply'){
+    const g=new L.PLYLoader(manager).parse(await blob.arrayBuffer()),color=!!g.attributes.color;
+    // Senza facce è una nuvola di punti, come quelle degli scanner.
+    if(!g.index){g.computeBoundingSphere();root=new L.Points(g,new L.PointsMaterial({size:(g.boundingSphere?.radius||1)*.006,color:color?0xffffff:0xb9c2cc,vertexColors:color}))}
+    else{if(!g.attributes.normal)g.computeVertexNormals();root=new L.Mesh(g,new L.MeshStandardMaterial({color:color?0xffffff:0xb9c2cc,vertexColors:color,roughness:.6,metalness:.05}))}
   }else if(ext==='obj')root=new L.OBJLoader(manager).parse(await blob.text());
   else root=new L.ThreeMFLoader(manager).parse(await blob.arrayBuffer());
   root.traverse(o=>{for(const m of [o.material].flat())if(m)m.side=L.DoubleSide});
   // Nella stampa 3D l'altezza è Z.
-  if(ext!=='obj')root.rotation.x=-Math.PI/2;
+  if(ext!=='obj'&&ext!=='ply')root.rotation.x=-Math.PI/2;
   return root
 }
 /* Prepara la scena con il modello centrato e di raggio 1, così luci e distanze valgono per ogni misura. */
@@ -270,9 +288,10 @@ async function showModel(it,blob,seq,anyway=false){
     if(seq!==vSeq||!box.isConnected)return;
     vw.classList.remove('bare');box.replaceChildren(note);
     say(full?'La memoria disponibile non basta per questo modello. Chiudi le altre app e riprova, oppure tocca Condividi per aprirlo con un\'altra app.':
-      isStep(ext)&&(why==='rete'||why==='load')?'Per il primo file STEP serve la connessione: riprova quando sei online.':
+      isStep(ext)&&(why==='rete'||why==='load')?'Per il primo file CAD serve la connessione: riprova quando sei online.':
       isStep(ext)&&why==='vuoto'?'Il file non contiene geometria: potrebbe essere un assieme che rimanda ad altri file.':
       isStep(ext)&&why==='tempo'?'Il modello è troppo complesso da convertire qui. Tocca Condividi per aprirlo con un\'altra app.':
+      why==='separato'?'Questo GLTF usa altri file che non contiene. Esportalo come GLB, che riunisce tutto.':
       /DRACO|KTX2/i.test(why)?'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.':
       'Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un\'altra app.',false)
   }
@@ -326,12 +345,12 @@ async function zipFile(blob,e){
   return new File(parts,name,{type:UNZIP_TYPE[name.split('.').pop().toLowerCase()]||''})
 }
 // Gli allegati restano con la loro nota e il cestino non si modifica.
-const canUnzip=it=>!!it&&it.kind!=='note'&&extOf(it.name)==='ZIP'&&!it.note&&!it.trashedAt;
+const canUnzip=it=>!!it&&it.kind!=='note'&&(extOf(it.name)==='ZIP'||richOf(it.name)==='arc')&&!it.note&&!it.trashedAt;
 /* I file da estrarre e, se non si può, il motivo. */
 function unzipPlan(list){
   const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
-  return {wanted,total,why:list.some(e=>e.locked)?'Gli ZIP protetti da password non si possono estrarre qui.':
-    wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per ZIP.':
+  return {wanted,total,why:list.some(e=>e.locked)?'Gli archivi protetti da password non si possono estrarre qui.':
+    wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per archivio.':
     typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':''}
 }
 /* Null se «step», chiamata a ogni file, restituisce false. */
@@ -344,20 +363,20 @@ async function unzipRead(blob,list,step){
   return {files,bad}
 }
 function unzipFolder(it){
-  const used=new Set(fList().map(f=>f.name)),base=it.name.replace(/\.zip$/i,'').trim().slice(0,36)||'ZIP';
+  const used=new Set(fList().map(f=>f.name)),base=it.name.replace(/(\.tar)?\.[a-z0-9]{1,5}$/i,'').trim().slice(0,36)||'Archivio';
   let name=base;for(let n=2;used.has(name);n++)name=base+' '+n;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
   return fPut(f)?f:null
 }
-const badFiles=n=>n===1?'1 file dello ZIP era danneggiato o non leggibile':n+' file dello ZIP erano danneggiati o non leggibili';
+const badFiles=n=>n===1?'1 file dell\'archivio era danneggiato o non leggibile':n+' file dell\'archivio erano danneggiati o non leggibili';
 /* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
 async function unzipAll(it,blob,list,seq,button){
   button.disabled=true;
   const gone=()=>seq!==vSeq||vw.hidden||vw._ct;   // chiudere il visore annulla, senza aver salvato nulla
-  const out=await unzipRead(blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'});
+  const out=await arcRead(it,blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'});
   if(!out||gone())return;
   button.disabled=false;button.textContent='Estrai in una cartella';
-  if(!out.files.length){toast('Nessun file leggibile in questo ZIP');return}
+  if(!out.files.length){toast('Nessun file leggibile in questo archivio');return}
   const f=unzipFolder(it);if(!f)return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
@@ -374,17 +393,17 @@ async function unzipMany(ids){
   const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
-      const it=items.get(id),label=ids.length>1?'ZIP '+(n+1)+' di '+ids.length+' · ':'';
-      const no=why=>failed.push({name:it?.name||'ZIP',why});
+      const it=items.get(id),label=ids.length>1?'Archivio '+(n+1)+' di '+ids.length+' · ':'';
+      const no=why=>failed.push({name:it?.name||'Archivio',why});
       if(!canUnzip(it)){no('Il file non è più disponibile.');continue}
       tell(label+'Apro…');tprog(0);
       let out;
       try{
         const blob=await get('blobs',id);if(!fitsBlob(blob,it))throw Error('zip');
-        const list=await zipIndex(blob);if(!list)throw Error('zip');
+        const list=await arcList(it,blob);if(!list)throw Error('zip');
         const {wanted,why}=unzipPlan(list);
-        if(why||!wanted.length){no(why||'Lo ZIP è vuoto.');continue}
-        out=await unzipRead(blob,wanted,k=>{tell(label+'Estraggo '+k+' di '+wanted.length+'…');tprog((k-1)/wanted.length)})
+        if(why||!wanted.length){no(why||'L\'archivio è vuoto.');continue}
+        out=await arcRead(it,blob,wanted,k=>{tell(label+'Estraggo '+k+' di '+wanted.length+'…');tprog((k-1)/wanted.length)})
       }catch(e){no('Contenuto non leggibile.');continue}
       if(!out.files.length){no('Nessun file leggibile.');continue}
       const f=unzipFolder(it);if(!f){stop='Cartella non salvata. Controlla lo spazio disponibile.';break}
@@ -404,15 +423,16 @@ async function unzipMany(ids){
   if(made.length)text.push((added===1?'1 file estratto':added+' file estratti')+' in '+(made.length===1?'una cartella':made.length+' cartelle')+(skipped?' · Duplicati saltati '+skipped:'')+'.');
   if(bad)text.push(bad===1?'1 file danneggiato saltato.':bad+' file danneggiati saltati.');
   if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
-  else if(failed.length)text.push(failed.length+' ZIP non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
+  else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
   if(stop)text.push(stop);
   toast(text.join(' '),show,failed.length||bad||stop?8000:5000,'Mostra',true)
 }
 async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
-  const list=await zipIndex(blob).catch(()=>null);
+  if(!isZip(it))box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+'</b>Apro…</div>';
+  let why0='';const list=await arcList(it,blob,()=>seq===vSeq&&box.isConnected).catch(e=>{why0=WHY[e?.message]||'';return null});
   if(seq!==vSeq||!box.isConnected)return;
-  if(!list){box.innerHTML='<div class="docph"><b>ZIP</b>Contenuto non leggibile.<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
+  if(!list){box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+'</b>'+(why0||'Contenuto non leggibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
   const {wanted,total,why}=unzipPlan(list);
   box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
