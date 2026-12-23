@@ -22,12 +22,17 @@
     const keys=s.getAllKeys();
     onRead(s.getAll(),values=>{
       keys.result.forEach((id,k)=>{
-        if(items.has(id)&&values[k] instanceof Blob)thumbs.set(id,URL.createObjectURL(values[k]))
+        if(items.has(id)&&values[k] instanceof Blob)thumbs.set(id,values[k])
       })
     })
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
   BOOTED=true;render();restorePreparedBackup();
+  // Gli altri indirizzi a piccoli passi, così anche la prima apertura di Foto o Tutto non li aspetta.
+  setTimeout(()=>{const ids=thumbs.keys(),warm=()=>{
+    for(const end=performance.now()+8;performance.now()<end;){const k=ids.next();if(k.done)return;thumbs.get(k.value)}
+    setTimeout(warm,50)
+  };warm()},1500);
   try{navigator.storage?.persist?.().catch(()=>{})}catch(e){}
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});

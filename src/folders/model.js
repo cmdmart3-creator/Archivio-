@@ -105,9 +105,9 @@ function autoLink(i,s){
 const QHIT=new Map();
 function queryHit(i,query){
   let hits=QHIT.get(query);
-  if(!hits){if(QHIT.size>100)QHIT.clear();QHIT.set(query,hits=new WeakMap())}
+  if(!hits){if(QHIT.size>Math.max(100,2*FOLDERS.size))QHIT.clear();QHIT.set(query,hits=new WeakMap());hits.words=norm(query).split(/\s+/)}
   let hit=hits.get(i);
-  if(hit===undefined)hits.set(i,hit=norm(query).split(/\s+/).every(t=>searchText(i).includes(t)));
+  if(hit===undefined)hits.set(i,hit=hits.words.every(t=>searchText(i).includes(t)));
   return hit
 }
 const hasLink=(i,key,id)=>Array.isArray(i[key])&&i[key].includes(id);

@@ -244,7 +244,7 @@ function openNote(id){
   if(nSession){if(nId!==id)toast('Chiudi la nota corrente prima di aprirne un’altra');return}
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
-  noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false};
+  noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false,item:n};
   $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);if(n.trashedAt)$('#nview').querySelectorAll('[data-task]').forEach(b=>b.disabled=true);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false,retry){
@@ -301,7 +301,9 @@ async function closeNote(deleting=false){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }
     ta.blur();showNotePage(false);nId=null;nSession=null;
-    if(deleting===true&&id&&items.has(id)&&!items.get(id).trashedAt)removeItem(id);else render();
+    if(deleting===true&&id&&items.has(id)&&!items.get(id).trashedAt)removeItem(id);
+    // Nota solo letta: fuori dalla Home l'elenco è già giusto.
+    else if(filter==='all'&&!ARCH&&!TRASH||!session.item||items.get(id)!==session.item)render();
     setTimeout(()=>{if($('#note').hidden&&!nSession)ta.value=''},260);
   }finally{session.closing=false;ta.readOnly=false}
 }

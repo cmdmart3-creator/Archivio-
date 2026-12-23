@@ -38,6 +38,15 @@ function selIn(id){
   }
   setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
 }
+// Entrare in selezione cambia solo i cerchietti: ricreare un elenco lungo costerebbe secondi.
+function selPaint(){
+  for(const el of listEl.querySelectorAll(SELQ)){
+    const on=SEL.ids.has(selKey(el));let m=el.querySelector('.mk');
+    if(!m){m=document.createElement('span');el.matches('.row')?el.lastElementChild.replaceWith(m):el.prepend(m)}
+    el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);
+    const cls='mk'+(on?' on':'');if(m.className!==cls){m.className=cls;m.innerHTML=on?ico('check',14):''}
+  }
+}
 const listEl=$('#list'),SELQ='[data-id],[data-note],.folcard',selKey=e=>e.dataset.id||e.dataset.note||e.dataset.fopen;
 // In Cartelle si scelgono le cartelle: l'unica azione è Elimina.
 const selFold=()=>filter==='folders'&&!ARCH&&!TRASH;
@@ -53,7 +62,7 @@ listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();render();if(id)selIn(id)}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
@@ -69,7 +78,7 @@ function toggleSel(id){
 $('#sCancel').addEventListener('click',()=>endSel());
 $('#sAll').addEventListener('click',()=>{
   const ids=selIds();
-  SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();render()
+  SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();selPaint()
 });
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel(false);await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await restoreItems(ids)});

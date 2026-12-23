@@ -1,6 +1,8 @@
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
-const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+(memoOf(i)?' hm':'')+'" data-sw="'+esc(i.id)+'"><button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>'+html+'</div>';
+const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+(memoOf(i)?' hm':'')+'" data-sw="'+esc(i.id)+'">'+html+'</div>';
+// Archivia ed Elimina nascono al primo swipe: in ogni riga sarebbero metà della pagina.
+const swActs=()=>'<button class="act l" data-swact="arc" tabindex="-1"><span class="in">'+ico(ARCH||TRASH?'restore':'archive',22)+(ARCH||TRASH?'Ripristina':'Archivia')+'</span></button><button class="act r" data-swact="del" tabindex="-1"><span class="in">'+ico('trash',22)+'Elimina</span></button>';
 let VIEWKEY='',DASHN={};
 const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
 const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):when(i);

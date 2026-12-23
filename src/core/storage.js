@@ -64,5 +64,7 @@ async function put(st,v,k){
 }
 const get=(st,k)=>tx(st,'readonly',s=>s.get(k));
 
-const items=new Map(),thumbs=new Map();
+const items=new Map();
+// All'avvio contiene i Blob: l'indirizzo si crea la prima volta che l'anteprima si mostra.
+const thumbs=new class extends Map{get(id){let u=super.get(id);if(u instanceof Blob)this.set(id,u=URL.createObjectURL(u));return u}};
 let filter='all',PREVF='all';

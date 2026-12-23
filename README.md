@@ -204,6 +204,7 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 - **Documenti**: caselle di testo una volta sola, oggetti delle email con lettere divise, emoji negli RTF, mesi e giorni in italiano nei fogli, immagini delle email mai perse.
 - **Ricerca**: nei risultati si legge sempre la cartella e si trovano tutte le cartelle, non solo le prime dieci.
 - **Finestre**: la pagina dietro una conferma resta ferma. Un avviso scaduto non è più raggiungibile. Con i filtri aperti il gesto Indietro chiude solo i filtri.
+- **Archivi grandi**: avvio, selezione, ordinamento e chiusura di una nota solo letta sono più rapidi, perché l’elenco non si ricrea quando non serve e le parti lontane dallo schermo si preparano dopo.
 - **Librerie**: EXIF e lettura del testo nelle foto arrivano da jsDelivr e si usano solo se l’impronta è quella attesa.
 - Il token del bot e la chiave delle copie Telegram restano in chiaro nei dati di questo sito, perché servono all’invio automatico. Chi può leggere quei dati può leggere anche le copie nella chat.
 
