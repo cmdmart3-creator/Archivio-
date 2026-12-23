@@ -26,6 +26,10 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Come funziona, dalla v183
+
+In fondo alle **Impostazioni** la voce **Come funziona** spiega le funzioni in nove argomenti, che si aprono sul posto. Dove serve, un pulsante porta alla pagina giusta delle Impostazioni. I testi sono dentro l’app, quindi si leggono anche offline; stanno in `src/settings/guide.js` e vanno aggiornati insieme alle funzioni.
+
 ## Home, smistamento e archiviati dalla v180
 
 - **Una riga di numeri**: a riposo la Home mostra Foto, File, Note e Cartelle su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.

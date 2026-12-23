@@ -877,6 +877,20 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setIc{display:grid;place-items:center;flex:none;width:28px;height:28px;color:rgba(255,255,255,.82)}
 .setIc svg{width:22px;height:22px}
 #featuresList>.cgt{margin-top:24px}
+/* Come funziona: ogni argomento si apre sul posto. */
+.setGuide{margin-top:14px}
+#guideList summary{list-style:none;cursor:pointer}
+#guideList summary::-webkit-details-marker{display:none}
+#guideList details+details{border-top:1px solid var(--sep)}
+#guideList .chev{transition:transform .2s}
+#guideList [open]>summary .chev{transform:rotate(90deg)}
+.gBody{padding:2px 16px 16px 56px}
+.gBody dl{display:grid;gap:12px;margin:0}
+.gBody dt{font-size:15px;font-weight:600;line-height:1.3}
+.gBody dd{margin:2px 0 0;font-size:15px;line-height:1.42;color:var(--mute);overflow-wrap:anywhere}
+.gGo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.gGo button{min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
+@media(max-width:360px){.gBody{padding-left:16px}}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
@@ -1521,7 +1535,7 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </dialog>
 
-<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
+<!-- impostazioni: prima schermata con lo stato del backup, cinque categorie e la guida -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
@@ -1535,6 +1549,9 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bFeatures"><span class="setIc"><i data-i="toggle"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Testo, note e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp setGuide">
+      <button class="row" id="bGuide"><span class="setIc"><i data-i="book"></i></span><span class="rt"><b>Come funziona</b><small>Guida a tutte le funzioni</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
 </section>
@@ -1629,6 +1646,14 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="infoControls"></div>
     <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer"></p>
+  </div>
+</section>
+
+<!-- guida: argomenti e testi in guide.js -->
+<section class="sheet subp" id="pGuide" aria-labelledby="pGuideT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pGuideT">Come funziona</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <div class="grp" id="guideList"></div>
   </div>
 </section>
 
@@ -1843,6 +1868,7 @@ const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
 P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
 P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
+P.book='<path d="M12 6.8C10 5.4 7.2 4.9 3.8 5v13c3.4-.1 6.2.4 8.2 1.8 2-1.4 4.8-1.9 8.2-1.8V5c-3.4-.1-6.2.4-8.2 1.8z"/><path d="M12 6.8v13"/>';
 P.info='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
@@ -2272,7 +2298,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=182;
+const VERSION=183;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9334,6 +9360,84 @@ $('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.curre
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});
+/* ---------- Come funziona: la guida dentro le Impostazioni ---------- */
+// Tutti i testi stanno qui. Se cambi una funzione, aggiorna anche la sua voce.
+// Ogni argomento: icona, titolo, sottotitolo, voci [nome, spiegazione], pulsanti [riga delle Impostazioni da aprire, etichetta].
+const GUIDE=[
+  ['plus','Aggiungere','Foto, file, note e cartelle',[
+    ['Il pulsante +','Nella Home e in File sceglie qualsiasi file, in Foto solo foto e video. In Note crea una nota, in Cartelle una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
+    ['+ tenuto premuto','Nuova nota o Nuova cartella, da quasi ogni schermata.'],
+    ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
+    ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
+    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano note.']
+  ],[]],
+  ['stack','Home e aspetto','Numeri, sezioni e colori',[
+    ['I numeri in alto','Toccane uno per aprire la sezione. Tirali giù, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
+    ['Riprendi','Gli ultimi file che hai aperto.'],
+    ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva in Home.'],
+    ['Sezioni','In Home scegli quali mostrare, in che ordine e con quanti elementi.'],
+    ['Aspetto','Colori dello sfondo, stile dei numeri e galleria delle foto. Dimensione del testo e movimenti sono in Info e accessibilità.']
+  ],[['bHomeSet','Apri Home'],['bCustom','Apri Aspetto']]],
+  ['check','Gesti e selezione','Swipe, più elementi, ordine',[
+    ['Swipe su una riga','Verso destra compare Archivia, verso sinistra Elimina. Continua verso destra fino in fondo per archiviare subito.'],
+    ['Tieni premuto','Seleziona un elemento; poi tocca gli altri, o Tutti. In basso trovi Condividi ed Elimina; nel menu … Preferiti, Sposta in cartella e Archivia.'],
+    ['Ordine','In cima agli elenchi scegli Data, Nome, Peso o Tipo. Tocca di nuovo la stessa voce per invertire l’ordine.'],
+    ['Tornare indietro','Scorri dal bordo sinistro dello schermo.']
+  ],[]],
+  ['folder','Cartelle','Classiche, Smart e Archiviati',[
+    ['Classica','Ci metti tu gli elementi. Ognuno sta in una sola cartella.'],
+    ['Smart','Si riempie da sola con le regole che scegli: parole, tipo, date, dimensione o preferiti. Gli originali restano al loro posto.'],
+    ['Nota della cartella','Un testo in cima alla cartella, che si trova anche con la ricerca.'],
+    ['Eliminare','Tieni premuta la cartella, poi tocca il cestino. Scegli se eliminare solo la cartella o anche i contenuti.'],
+    ['Archiviati','Ciò che vuoi tenere ma non vedere ogni giorno. Li trovi in fondo a Cartelle e in Archivio.']
+  ],[['bArchiveSet','Apri Archivio']]],
+  ['search','Cerca','Nomi, testi, foto e filtri',[
+    ['Dove cerca','Nei nomi, nelle note, negli #hashtag, nel testo di PDF e documenti e nelle scritte delle foto.'],
+    ['Scritte nelle foto','Le legge il telefono, senza inviare le foto. Si spegne in Strumenti, con Rilevamento del testo.'],
+    ['Refusi','Se non trova niente, prova a correggere la parola e te lo dice.'],
+    ['Filtri','Tipo di file e Preferiti sono sotto il campo. In Filtri trovi cartella, posizione, periodo e dimensione.'],
+    ['Documenti riconosciuti','Bollette, fatture, contratti e altri documenti raggruppati da soli, in base alle parole che contengono. Può sbagliare. Si apre da Archivio.']
+  ],[['bFeatures','Apri Strumenti'],['bArchiveSet','Apri Archivio']]],
+  ['doc','Aprire i file','Visore, formati, video e PDF',[
+    ['Gesti','Scorri di lato per passare al file vicino, trascina giù per chiudere, tocca due volte o pizzica per ingrandire.'],
+    ['Nome e nota','Tocca il nome in alto per cambiarlo. La matita aggiunge una nota al file.'],
+    ['Menu …','Collegamenti unisce il file a note, foto o altri file. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
+    ['Formati','Si leggono anche Word, Excel, PowerPoint, EPUB, email, foto RAW, disegni CAD e modelli 3D. L’impaginazione dei documenti è semplificata.'],
+    ['Archivi compressi','ZIP, RAR, 7Z e simili si estraggono in una cartella: fino a 500 file e 300 MB, senza password.'],
+    ['Video che non partono','Per formati come AVI e WMV tocca Converti. Può richiedere minuti e l’app deve restare aperta.'],
+    ['Senza rete','Foto, testi e PDF si aprono sempre. I formati meno comuni scaricano il loro lettore la prima volta, poi funzionano anche offline.']
+  ],[]],
+  ['pen','Note','Scrittura, allegati e voce',[
+    ['Scrivere','In Note tocca +. Il testo si salva quando chiudi la nota. Usa #parola per ritrovarla.'],
+    ['Allegati','La graffetta aggiunge foto, file o la posizione attuale.'],
+    ['Strumenti di scrittura','Da attivare in Strumenti: liste da spuntare, grassetto, evidenziato, tabelle, modelli e registrazione vocale.'],
+    ['Cronologia','Riporta una nota a una versione precedente. Conserva le ultime 20.']
+  ],[['bFeatures','Apri Strumenti']]],
+  ['down','Backup','Dove sono i dati e come salvarli',[
+    ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza una copia perdi tutto.'],
+    ['Backup ZIP','Tocca Crea backup, poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],
+    ['Telegram','Una volta collegato invia da solo copie cifrate mentre l’app è aperta. Conserva la password: senza non si possono aprire.'],
+    ['Ripristino','Importa backup legge lo ZIP o le copie di Telegram. Per Telegram seleziona tutte le parti dell’ultima copia completa e quelle successive.'],
+    ['Che cosa resta fuori','Il cestino e la Cassaforte, che ha una copia sua.'],
+    ['Puntino sull’ingranaggio','C’è un backup da fare o da salvare.']
+  ],[['wBackup','Apri Backup']]],
+  ['lock','Cestino, spazio e Cassaforte','Recuperare, controllare, proteggere',[
+    ['Cestino','Gli elementi eliminati restano '+TRASH_DAYS+' giorni. Dopo ogni eliminazione hai qualche secondo per toccare Annulla.'],
+    ['Spazio e controlli','Mostra che cosa occupa spazio, i file più grandi e i duplicati. Verifica anche che i file e i backup ZIP siano leggibili.'],
+    ['Cassaforte privata','Note e file cifrati con una password, separati dal resto, fino a 32 MB. Si attiva in Strumenti e si apre da Archivio. Si blocca da sola dopo 2 minuti o se esci dall’app.'],
+    ['Attenzione','La password della Cassaforte non si recupera e i backup normali non la includono: esporta la sua copia cifrata. Aggiungere un file ne fa una copia; l’originale resta dov’era.']
+  ],[['bArchiveSet','Apri Archivio'],['bFeatures','Apri Strumenti']]]
+];
+$('#guideList').innerHTML=GUIDE.map(([icon,title,sub,rows,go])=>
+  '<details><summary class="row"><span class="setIc">'+ico(icon)+'</span><span class="rt"><b>'+title+'</b><small>'+sub+'</small></span>'+ico('chev',16).replace('<svg','<svg class="chev"')+'</summary><div class="gBody"><dl>'
+  +rows.map(([name,text])=>'<div><dt>'+name+'</dt><dd>'+text+'</dd></div>').join('')+'</dl>'
+  +(go.length?'<div class="gGo">'+go.map(([id,label])=>'<button type="button" data-go="'+id+'">'+label+'</button>').join('')+'</div>':'')+'</div></details>').join('');
+// Apre la pagina dalla sua riga: Indietro riporta lì, così si impara anche dove si trova.
+$('#guideList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;
+  closeSub($('#pGuide'),false);$('#'+b.dataset.go).click()
+});
+$('#bGuide').addEventListener('click',e=>openSub('pGuide',e.currentTarget));
 /* Dettaglio dello spazio: misura ciò che l'app può vedere su questo indirizzo e libera solo i residui di Archivio.
    La stima del browser vale per l'intero indirizzo (origine): su GitHub Pages comprende anche le altre pagine
    pubblicate dallo stesso account. Contenuti, cassaforte e dati di altre pagine non vengono mai cancellati. */

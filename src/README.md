@@ -14,7 +14,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia; `memo.*` per le note di file e cartelle | notes, memo, regression |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, lettore audio e video (`player.js`), modelli 3D ed estrazione degli archivi (`model3d.js`), RAW, TIFF e PSD (`raw.js`), lettura di documenti e fogli (`documents.js`), loro visore, CAD, archivi, firme e conversione video (`rich.js`), EXIF e OCR | formats, media, player, pdf, pdf_open, pdf_copy, viewer, model3d, clipboard |
-| settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization |
+| settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), guida Come funziona (`guide.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization |
 | ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), + tenuto premuto (`addmenu.js`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow, motion |
 | backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, backup_roundtrip, offline, regression |
 | health | Duplicati, spazio e integrità | health |
@@ -26,9 +26,10 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 2. Includi ogni file una volta in [index.template.html](index.template.html) con una riga come `<!-- include home/sections.js -->` nella sezione appropriata. Il modello stabilisce anche l'ordine degli stili. I percorsi delle risorse sono relativi alla pagina finale.
 3. Il JavaScript principale condivide un unico blocco lessicale. Evita nomi globali duplicati e accessi immediati a variabili inizializzate più avanti. Per nuovi componenti preferisci una funzione con stato privato e un punto di ingresso esplicito. Le preferenze di prima visualizzazione e la Cassaforte hanno script separati.
 4. Per una funzione opzionale registra il controllo in `settings/features.js` e gestisci anche la disattivazione a finestra aperta. Per una sezione Home verifica ordine, visibilità e limite con preferenze precedenti.
-5. Aggiungi un test che riproduca il caso utente. Per nuove risorse locali indispensabili offline aggiorna `CORE` in `../sw.js` e verifica il caricamento senza rete.
+5. Aggiorna i testi della guida **Come funziona** in `settings/guide.js`: descrivono ogni funzione e nessun test può dire se sono ancora veri.
+6. Aggiungi un test che riproduca il caso utente. Per nuove risorse locali indispensabili offline aggiorna `CORE` in `../sw.js` e verifica il caricamento senza rete.
 
-6. Le librerie dei formati stanno in `../vendor/` e si rigenerano da `../tools/vendorfmt/` e `../tools/vendor3d/`, tranne occt-import-js, copiato da npm. Lavorano nei worker creati da `inWorker` (`media/raw.js`), tranne marked e three, che girano nella pagina. Per un nuovo formato aggiorna le estensioni in `folders/model.js`, `ON_DEMAND` in `../sw.js` e `../tests/formats.py`.
+7. Le librerie dei formati stanno in `../vendor/` e si rigenerano da `../tools/vendorfmt/` e `../tools/vendor3d/`, tranne occt-import-js, copiato da npm. Lavorano nei worker creati da `inWorker` (`media/raw.js`), tranne marked e three, che girano nella pagina. Per un nuovo formato aggiorna le estensioni in `folders/model.js`, `ON_DEMAND` in `../sw.js` e `../tests/formats.py`.
 
 ## Regole per i dati
 

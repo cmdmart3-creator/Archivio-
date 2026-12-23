@@ -1,0 +1,78 @@
+/* ---------- Come funziona: la guida dentro le Impostazioni ---------- */
+// Tutti i testi stanno qui. Se cambi una funzione, aggiorna anche la sua voce.
+// Ogni argomento: icona, titolo, sottotitolo, voci [nome, spiegazione], pulsanti [riga delle Impostazioni da aprire, etichetta].
+const GUIDE=[
+  ['plus','Aggiungere','Foto, file, note e cartelle',[
+    ['Il pulsante +','Nella Home e in File sceglie qualsiasi file, in Foto solo foto e video. In Note crea una nota, in Cartelle una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
+    ['+ tenuto premuto','Nuova nota o Nuova cartella, da quasi ogni schermata.'],
+    ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
+    ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
+    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano note.']
+  ],[]],
+  ['stack','Home e aspetto','Numeri, sezioni e colori',[
+    ['I numeri in alto','Toccane uno per aprire la sezione. Tirali giù, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
+    ['Riprendi','Gli ultimi file che hai aperto.'],
+    ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva in Home.'],
+    ['Sezioni','In Home scegli quali mostrare, in che ordine e con quanti elementi.'],
+    ['Aspetto','Colori dello sfondo, stile dei numeri e galleria delle foto. Dimensione del testo e movimenti sono in Info e accessibilità.']
+  ],[['bHomeSet','Apri Home'],['bCustom','Apri Aspetto']]],
+  ['check','Gesti e selezione','Swipe, più elementi, ordine',[
+    ['Swipe su una riga','Verso destra compare Archivia, verso sinistra Elimina. Continua verso destra fino in fondo per archiviare subito.'],
+    ['Tieni premuto','Seleziona un elemento; poi tocca gli altri, o Tutti. In basso trovi Condividi ed Elimina; nel menu … Preferiti, Sposta in cartella e Archivia.'],
+    ['Ordine','In cima agli elenchi scegli Data, Nome, Peso o Tipo. Tocca di nuovo la stessa voce per invertire l’ordine.'],
+    ['Tornare indietro','Scorri dal bordo sinistro dello schermo.']
+  ],[]],
+  ['folder','Cartelle','Classiche, Smart e Archiviati',[
+    ['Classica','Ci metti tu gli elementi. Ognuno sta in una sola cartella.'],
+    ['Smart','Si riempie da sola con le regole che scegli: parole, tipo, date, dimensione o preferiti. Gli originali restano al loro posto.'],
+    ['Nota della cartella','Un testo in cima alla cartella, che si trova anche con la ricerca.'],
+    ['Eliminare','Tieni premuta la cartella, poi tocca il cestino. Scegli se eliminare solo la cartella o anche i contenuti.'],
+    ['Archiviati','Ciò che vuoi tenere ma non vedere ogni giorno. Li trovi in fondo a Cartelle e in Archivio.']
+  ],[['bArchiveSet','Apri Archivio']]],
+  ['search','Cerca','Nomi, testi, foto e filtri',[
+    ['Dove cerca','Nei nomi, nelle note, negli #hashtag, nel testo di PDF e documenti e nelle scritte delle foto.'],
+    ['Scritte nelle foto','Le legge il telefono, senza inviare le foto. Si spegne in Strumenti, con Rilevamento del testo.'],
+    ['Refusi','Se non trova niente, prova a correggere la parola e te lo dice.'],
+    ['Filtri','Tipo di file e Preferiti sono sotto il campo. In Filtri trovi cartella, posizione, periodo e dimensione.'],
+    ['Documenti riconosciuti','Bollette, fatture, contratti e altri documenti raggruppati da soli, in base alle parole che contengono. Può sbagliare. Si apre da Archivio.']
+  ],[['bFeatures','Apri Strumenti'],['bArchiveSet','Apri Archivio']]],
+  ['doc','Aprire i file','Visore, formati, video e PDF',[
+    ['Gesti','Scorri di lato per passare al file vicino, trascina giù per chiudere, tocca due volte o pizzica per ingrandire.'],
+    ['Nome e nota','Tocca il nome in alto per cambiarlo. La matita aggiunge una nota al file.'],
+    ['Menu …','Collegamenti unisce il file a note, foto o altri file. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
+    ['Formati','Si leggono anche Word, Excel, PowerPoint, EPUB, email, foto RAW, disegni CAD e modelli 3D. L’impaginazione dei documenti è semplificata.'],
+    ['Archivi compressi','ZIP, RAR, 7Z e simili si estraggono in una cartella: fino a 500 file e 300 MB, senza password.'],
+    ['Video che non partono','Per formati come AVI e WMV tocca Converti. Può richiedere minuti e l’app deve restare aperta.'],
+    ['Senza rete','Foto, testi e PDF si aprono sempre. I formati meno comuni scaricano il loro lettore la prima volta, poi funzionano anche offline.']
+  ],[]],
+  ['pen','Note','Scrittura, allegati e voce',[
+    ['Scrivere','In Note tocca +. Il testo si salva quando chiudi la nota. Usa #parola per ritrovarla.'],
+    ['Allegati','La graffetta aggiunge foto, file o la posizione attuale.'],
+    ['Strumenti di scrittura','Da attivare in Strumenti: liste da spuntare, grassetto, evidenziato, tabelle, modelli e registrazione vocale.'],
+    ['Cronologia','Riporta una nota a una versione precedente. Conserva le ultime 20.']
+  ],[['bFeatures','Apri Strumenti']]],
+  ['down','Backup','Dove sono i dati e come salvarli',[
+    ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza una copia perdi tutto.'],
+    ['Backup ZIP','Tocca Crea backup, poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],
+    ['Telegram','Una volta collegato invia da solo copie cifrate mentre l’app è aperta. Conserva la password: senza non si possono aprire.'],
+    ['Ripristino','Importa backup legge lo ZIP o le copie di Telegram. Per Telegram seleziona tutte le parti dell’ultima copia completa e quelle successive.'],
+    ['Che cosa resta fuori','Il cestino e la Cassaforte, che ha una copia sua.'],
+    ['Puntino sull’ingranaggio','C’è un backup da fare o da salvare.']
+  ],[['wBackup','Apri Backup']]],
+  ['lock','Cestino, spazio e Cassaforte','Recuperare, controllare, proteggere',[
+    ['Cestino','Gli elementi eliminati restano '+TRASH_DAYS+' giorni. Dopo ogni eliminazione hai qualche secondo per toccare Annulla.'],
+    ['Spazio e controlli','Mostra che cosa occupa spazio, i file più grandi e i duplicati. Verifica anche che i file e i backup ZIP siano leggibili.'],
+    ['Cassaforte privata','Note e file cifrati con una password, separati dal resto, fino a 32 MB. Si attiva in Strumenti e si apre da Archivio. Si blocca da sola dopo 2 minuti o se esci dall’app.'],
+    ['Attenzione','La password della Cassaforte non si recupera e i backup normali non la includono: esporta la sua copia cifrata. Aggiungere un file ne fa una copia; l’originale resta dov’era.']
+  ],[['bArchiveSet','Apri Archivio'],['bFeatures','Apri Strumenti']]]
+];
+$('#guideList').innerHTML=GUIDE.map(([icon,title,sub,rows,go])=>
+  '<details><summary class="row"><span class="setIc">'+ico(icon)+'</span><span class="rt"><b>'+title+'</b><small>'+sub+'</small></span>'+ico('chev',16).replace('<svg','<svg class="chev"')+'</summary><div class="gBody"><dl>'
+  +rows.map(([name,text])=>'<div><dt>'+name+'</dt><dd>'+text+'</dd></div>').join('')+'</dl>'
+  +(go.length?'<div class="gGo">'+go.map(([id,label])=>'<button type="button" data-go="'+id+'">'+label+'</button>').join('')+'</div>':'')+'</div></details>').join('');
+// Apre la pagina dalla sua riga: Indietro riporta lì, così si impara anche dove si trova.
+$('#guideList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]');if(!b)return;
+  closeSub($('#pGuide'),false);$('#'+b.dataset.go).click()
+});
+$('#bGuide').addEventListener('click',e=>openSub('pGuide',e.currentTarget));
