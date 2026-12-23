@@ -3,7 +3,7 @@
 App personale per foto, video e documenti, con note su file e cartelle. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati e cestino con conservazione per 30 giorni.
-- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Cartelle crea una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano un file di testo.
+- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Media foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Cartelle crea una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano un file di testo.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
@@ -20,30 +20,52 @@ Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto,
 
 ## Sviluppo
 
-I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
+I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
 
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Selezione più fluida dalla v184
+## Selezione più fluida dalla v186
 
 - **Tenendo premuto** l’elemento si stringe una volta sola, senza rimbalzi: foto e cartelle restano un po’ più piccole finché sono scelte, le righe cambiano solo colore e il nome non si sposta.
 - **Uscendo** dalla selezione i cerchietti sfumano e le foto tornano grandi, invece di sparire di colpo. Le due barre in basso si danno il cambio in dissolvenza.
 - Negli elenchi con **nomi su due righe** le altre righe non saltano più quando l’elenco si aggiorna.
 
+## Tour guidato dalla v185
+
+**Impostazioni → Come funziona → Guarda il tour** mostra i comandi passo per passo, in nove capitoli; ogni argomento della guida ha un pulsante **Guarda** con il suo capitolo. Non parte mai da solo.
+
+- Il tour è l’app vera, aperta in un riquadro con foto, file e note di prova: quando la grafica cambia, il tour mostra quella nuova. I nomi nel menu di **+** e in altri menu si leggono dall’app. I passi sulle note autonome compaiono solo se nell’archivio ce n’è ancora una.
+- Il riquadro usa una memoria separata, cancellata alla chiusura. Non legge né modifica l’archivio, non usa la rete e non apre finestre del telefono. Dall’app vera prende solo le scelte di Aspetto e Home.
+- Un passo che non trova più il suo elemento si salta, e `tests/tour.py` fallisce indicando quale aggiornare. I testi vanno comunque riletti quando una funzione cambia.
+
+## Come funziona, dalla v185
+
+In fondo alle **Impostazioni** la voce **Come funziona** spiega le funzioni in nove argomenti, che si aprono sul posto. Dove serve, un pulsante porta alla pagina giusta delle Impostazioni. I testi sono dentro l’app, quindi si leggono anche offline; stanno in `src/settings/guide.js` e vanno aggiornati insieme alle funzioni.
+
+## Cartelle suggerite dalla v184
+
+- L’avviso dopo un caricamento non cambia. Toccando **Metti in cartella**, se l’app ha un’idea il pannello mostra ogni file con la cartella suggerita e il motivo; **Sposta** li sistema insieme e per 5 secondi resta **Annulla**. Senza suggerimenti il pannello è quello di prima, che si raggiunge anche con **Scelgo a mano**.
+- Toccando la cartella accanto a un file la si cambia, o si lascia il file fuori. Niente si sposta senza conferma.
+- I suggerimenti vengono, nell’ordine, dai file simili già sistemati, dal nome di una cartella presente nel nome del file, dalla categoria del documento e, per le foto, da quelle scattate nelle stesse ore. Sistemando i file l’app ha più esempi: una correzione vale anche per i file simili successivi.
+- Se manca la cartella adatta ne propone una nuova, segnata con **+**: nasce solo alla conferma e Annulla la toglie.
+- Tutto avviene sul dispositivo, con il testo già letto. L’app non riconosce che cosa c’è in una foto senza scritte; il testo delle foto si legge dopo il caricamento, e se arriva a pannello aperto la riga si completa.
+
+Le prove sono in `tests/suggest.py`.
+
 ## Preferiti al posto di Note dalla v183
 
-- **Riquadri della Home**: Foto, File, Cartelle e Preferiti. Il riquadro Preferiti ha preso il posto di Note e si ordina o si nasconde come gli altri; la sezione Preferiti sotto i riquadri non c’è più.
+- **Riquadri della Home**: Media, File, Cartelle e Preferiti. Il riquadro Preferiti ha preso il posto di Note e si ordina o si nasconde come gli altri; la sezione Preferiti sotto i riquadri non c’è più.
 - **Niente più note autonome nuove**: le note si scrivono su un file o su una cartella. Quelle già salvate restano, si aprono e si modificano da Tutto l’archivio, dalle cartelle, dai Preferiti e dalla ricerca, ed entrano nei backup.
 - **Strumenti di scrittura**, il filtro Note della ricerca e il tipo Note delle cartelle Smart compaiono solo se nell’archivio c’è ancora una nota autonoma.
 - Un testo o un link incollato con la tastiera nell’archivio diventa un file di testo.
 
 ## Home, smistamento e archiviati dalla v180
 
-- **Una riga di numeri**: a riposo la Home mostra Foto, File, Cartelle e Preferiti su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
+- **Una riga di numeri**: a riposo la Home mostra Media, File, Cartelle e Preferiti su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
-- **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Foto recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
+- **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Media recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
 - **+ tenuto premuto**: Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
@@ -219,8 +241,8 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
-- **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Foto recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- **Media recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
+- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Media recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
@@ -228,14 +250,14 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i
 
 ## Aspetto e spazio dalla v131
 
-- **Aspetto** era diviso in quattro schede; dalla v150 sono tre: **Sfondo**, **Numeri** e **Foto**.
+- **Aspetto** era diviso in quattro schede; dalla v150 sono tre: **Sfondo**, **Numeri** e **Media**.
 - **Spazio e controlli** è l’unica voce sullo spazio: contenuti, analisi di app e altri dati con la pulizia dei residui, file più grandi, duplicati, integrità e verifica dei backup.
 - Il nero satinato di barre, menu e pannelli è un po’ più trasparente.
 
 ## Movimenti ovunque, più leggeri dalla v158
 
 - **Elenchi**: quando elimini, archivi, ripristini, aggiungi o riordini, gli elementi rimasti scivolano al nuovo posto, chi esce sfuma e chi entra compare. Si muove solo ciò che è in vista.
-- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Foto, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
+- **File aggiunti**: dalla v162, toccando l’avviso alla fine di un’importazione si va ai file appena arrivati: la cartella aperta, oppure Media, File o Tutto se sono di tipi diversi. Un velo chiaro e leggero li segnala per un paio di secondi.
 - **Scelte e schede**: il velo della voce attiva scivola su quella nuova, in Aspetto, nelle Impostazioni e nella barra di ordinamento. Le schede di Aspetto scorrono nel verso scelto. Filtri, campi facoltativi e titolo della sezione compaiono con una dissolvenza.
 - **Correzioni**: durante un’importazione le foto già arrivate non rifanno più l’ingresso e le barre di avanzamento crescono in modo continuo. L’ingresso a cascata è più breve.
 - **Fluidità**: due regole CSS facevano ricalcolare gli stili di tutta la pagina a ogni elemento inserito o tolto. Senza, ordinare o eliminare in un elenco di 500 note richiede circa un terzo del calcolo degli stili di prima (prove locali in Chromium).
@@ -283,16 +305,17 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 
 ## Riquadri, visore e note dalla v124
 
-- Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
+- Dalla v184 la sezione con foto e video si chiama **Media** (prima **Foto**) e la fila della Home **Media recenti**.
+- Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Media e File, ultima modifica per Note, elementi contenuti per Cartelle.
 - Dalla v125 in **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa.
-- Dalla v125, aprendo una foto da Foto recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
+- Dalla v125, aprendo una foto da Media recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
 - Dalla v125 il conteggio di Cartelle comprende le note e gli elementi delle cartelle Smart, contati una volta sola.
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
 
 ## Movimenti e Impostazioni dalla v126
 
-- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Foto recenti** il visore scorre tutte le foto, non solo le anteprime.
-- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
+- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Media recenti** il visore scorre tutte le foto, non solo le anteprime.
+- **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Media, File e Note.
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
 - **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file e Importa backup (dalla v173 senza Scrivi una nota) al posto dei riquadri a zero.

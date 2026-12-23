@@ -18,7 +18,7 @@ def start(page, records, ui=None):
 
 def check_empty(page):
     start(page, [dict(id='doc', kind='text', name='doc.txt', size=5, text='a', addedAt=1)])
-    assert page.locator(LABELS).all_inner_texts() == ['Foto', 'File', 'Cartelle', 'Preferiti']
+    assert page.locator(LABELS).all_inner_texts() == ['Media', 'File', 'Cartelle', 'Preferiti']
     assert page.locator('#list .d-fav .num').inner_text() == '00'
     click(page, '#list .d-fav')
     assert page.inner_text('.ttl2') == 'Preferiti' and 'Nessun preferito' in page.inner_text('#list')
@@ -35,7 +35,7 @@ def check_old_archive(page):
                  dict(id='n', kind='note', body='Lista della spesa', addedAt=2, updatedAt=2, fav=6)],
           dict(dash=dict(order=['note', 'file', 'media'], note=True, folder=False), homev=180,
                home=dict(order=['favorites', 'cards', 'resume', 'recent'], favorites=True)))
-    assert page.locator(LABELS).all_inner_texts() == ['File', 'Foto', 'Preferiti']
+    assert page.locator(LABELS).all_inner_texts() == ['File', 'Media', 'Preferiti']
     assert page.locator('#list .d-fav .num').inner_text() == '02'
     assert 'Preferiti' not in page.locator('#list .hh h2').all_inner_texts()
     # La nota di prima si apre dai Preferiti, da Tutto e dalla ricerca, e si modifica ancora.

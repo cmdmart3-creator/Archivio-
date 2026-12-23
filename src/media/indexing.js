@@ -57,7 +57,7 @@ async function updateIndex(it,fields){
     };
   },true);
   if(updated&&items.has(it.id)){
-    items.set(it.id,updated);
+    items.set(it.id,updated);sortFiles.refresh(it.id);
     if(!SEL.on&&filter.startsWith('f:')){
       const f=FOLDERS.get(filter.slice(2));
       if(f?.smart&&linked(it,f)!==linked(updated,f))render()
@@ -69,7 +69,7 @@ const DOC_TRIED=new Set();   // documenti già tentati in questa sessione
 let BGWAIT=false;            // foto rimandate perché il visore era aperto
 async function bgPump(){
   // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
-  if(BG){BGNEXT=true;return}if(!BOOTED)return;BG=true;
+  if(BG){BGNEXT=true;return}if(!BOOTED||window.TOUR)return;BG=true;
   try{
     // 1. dati di scatto delle foto già presenti (veloce)
     let moved=false;

@@ -1,0 +1,27 @@
+/* Tour: l'app dimostrativa occupa tutto lo schermo; sopra, un velo con un foro, il dito e la scheda. */
+html:root body.t2 #tourDlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0e0e10;box-shadow:none;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+#tourDlg:not([open]){display:none}
+#tourFrame,#tourFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e0e10}
+#tourFrame iframe{pointer-events:none;transition:opacity .16s}
+#tourDlg.swap iframe{opacity:.25}
+#tourHole{position:absolute;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.8);transition:left .4s var(--ease),top .4s var(--ease),width .4s var(--ease),height .4s var(--ease),opacity .2s;opacity:0;pointer-events:none}
+#tourDot{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.36);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 18px #0008;opacity:0;pointer-events:none;transition:opacity .2s}
+#tourDot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;opacity:0;transform:scale(.8);transition:transform .45s,opacity .2s}
+#tourDot.on{opacity:1}#tourDot.dn{background:rgba(255,255,255,.62)}#tourDot.dn::after{opacity:.75;transform:none}
+#tourPick{position:absolute;right:16px;bottom:calc(var(--sab) + 92px);width:230px;border-radius:24px;background:#303036;box-shadow:0 14px 44px #000a,inset 0 0 0 1px #ffffff1f;padding:8px 0;visibility:hidden;opacity:0;transform:scale(.7);transform-origin:90% 100%;transition:opacity .2s,transform .28s var(--ease),visibility .2s}
+#tourPick.on{visibility:visible;opacity:1;transform:none}
+#tourPick small{display:block;padding:4px 18px 6px;color:var(--mute);font-size:12px}
+#tourPick span{display:block;padding:12px 18px;font-size:16px}#tourPick span.hit{background:rgba(255,255,255,.14)}
+#tourCard{position:absolute;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(var(--sab) + 12px);max-height:50%;display:flex;flex-direction:column;padding:12px 16px 14px;border-radius:28px;background:#2b2b30;box-shadow:0 14px 48px #000b,inset 0 0 0 1px #ffffff1c}
+#tourCard.up{top:calc(var(--sat) + 12px);bottom:auto}
+.tourTop{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:13px;flex:none}
+#tourTxt{overflow-y:auto;overscroll-behavior:contain;min-height:0;zoom:var(--tz)}
+#tourTxt h2{margin:2px 0 4px;font-size:18px;font-weight:600;line-height:1.25}
+#tourTxt p{margin:0;font-size:15px;line-height:1.42;color:#d2d2d7}
+.tourBar{height:3px;margin:12px 0;border-radius:2px;background:#ffffff24;overflow:hidden;flex:none}
+#tourGo{display:block;height:100%;width:100%;border-radius:2px;background:#fff;transform:scaleX(0);transform-origin:0 0;transition:transform .3s}
+.tourBtns{display:flex;gap:8px;flex:none}
+.tourBtns button{min-height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
+.tourBtns button:disabled{opacity:.4}
+#tourNext{margin-left:auto;padding-inline:20px;background:#fff;color:#000}
+@media(max-height:480px){#tourCard{max-height:72%;max-width:min(400px,48%);margin:0 0 0 auto}#tourCard.left{margin:0 auto 0 0}}

@@ -45,7 +45,7 @@ def check_home_state(page):
     # La foto rimane visibile in Riprendi finché non viene nascosta anche quella sezione.
     assert page.inner_text('#sCount') == '2 scelti'
     click(page, '#home-resume')
-    # Senza Foto recenti le foto stanno in Aggiunti di recente.
+    # Senza Media recenti le foto stanno in Aggiunti di recente.
     assert page.inner_text('#sCount') == '2 scelti'
     page.select_option('select[data-count="recent"]', '1')
     assert page.inner_text('#sCount') == '1 scelto'

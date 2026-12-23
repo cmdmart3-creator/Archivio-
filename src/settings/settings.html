@@ -1,4 +1,4 @@
-<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
+<!-- impostazioni: prima schermata con lo stato del backup, cinque categorie e la guida -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
@@ -12,6 +12,9 @@
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bFeatures"><span class="setIc"><i data-i="toggle"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Testo, note e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <div class="grp setGuide">
+      <button class="row" id="bGuide"><span class="setIc"><i data-i="book"></i></span><span class="rt"><b>Come funziona</b><small>Guida a tutte le funzioni</small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
 </section>
@@ -106,5 +109,14 @@
     <div id="infoControls"></div>
     <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer"></p>
+  </div>
+</section>
+
+<!-- guida: argomenti e testi in guide.js -->
+<section class="sheet subp" id="pGuide" aria-labelledby="pGuideT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pGuideT">Come funziona</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <div class="grp"><button class="row" id="guideTour"><span class="setIc"><i data-i="play"></i></span><span class="rt"><b>Guarda il tour</b><small>L’app si mostra da sola, con dati di prova</small></span><i data-i="chev" class="chev"></i></button></div>
+    <div class="grp" id="guideList"></div>
   </div>
 </section>
