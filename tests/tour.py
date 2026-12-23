@@ -59,6 +59,21 @@ def speed(page, n):
     page.evaluate('n=>{tourHost.speed=n}', n)
 
 
+# Guarda anche ciò che succede tra un momento e l'altro: scheda, dito ed etichetta non si coprono, e la scheda non attraversa lo schermo.
+WATCH = '''()=>{const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClientRect(),see=s=>+getComputedStyle(q(s)).opacity;
+  const over=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>2&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>2;
+  window.BAD=new Set();let was=null;
+  setInterval(()=>{const d=q('#tourDlg');if(!d.open||!window.tourHost?.total||d.classList.contains('swap')){was=null;return}
+    const card=box('#tourCard'),shown=see('#tourCard'),at=tourHost.at,now={y:card.top,shown};
+    if(was&&Math.abs(was.y-now.y)>30&&was.shown>.7&&shown>.7)BAD.add(at+': la scheda salta');
+    was=now;if(shown<.7)return;
+    const label=see('#tourDot')>.5&&see('#tourLab')>.5&&box('#tourLab');
+    if(label&&over(label,card))BAD.add(at+': etichetta sulla scheda');
+    if(label&&see('#tourPick')>.5&&over(label,box('#tourPick')))BAD.add(at+': etichetta sul menu');
+    if(label&&(label.left<0||label.right>innerWidth||label.top<0||label.bottom>innerHeight))BAD.add(at+': etichetta fuori');
+  },30)}'''
+
+
 def check_chapter(browser, chapter, old_notes=False):
     seen, shots = [], os.getenv('TOUR_SHOTS')
     page = start(browser, seen=seen)
@@ -69,6 +84,7 @@ def check_chapter(browser, chapter, old_notes=False):
         ready(page)
         page.wait_for_timeout(300)
     before = page.evaluate(STATE)
+    page.evaluate(WATCH)
     guide(page)
     # start è il tour principale; gli altri si aprono dal loro argomento.
     page.evaluate("c=>document.querySelector(c==='start'?'#guideTour':`[data-tour=\"${c}\"]`).click()", chapter)
@@ -84,12 +100,15 @@ def check_chapter(browser, chapter, old_notes=False):
         assert page.evaluate('tourHost.at') == n, 'il tour deve aspettare Avanti'
         steps.add(page.inner_text('#tourT'))
         text = page.inner_text('#tourP')
-        assert 8 < len(text) <= 125, ('una frase breve per momento', text)
+        assert 8 < len(text) <= 100, ('una frase breve per momento', text)
+        lines = page.evaluate("Math.round(tourP.offsetHeight/parseFloat(getComputedStyle(tourP).lineHeight))")
+        assert lines == 2 or old_notes, ('due righe: la scheda non cambia altezza', text)
+        assert text.count('«') == text.count('»') and text[-1] in '.!?', text
         # La scheda resta nello schermo e non copre ciò che indica, se c'è posto.
         fit = page.evaluate('''()=>{const c=tourCard.getBoundingClientRect(),h=tourHole.getBoundingClientRect();
             return [c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,+tourHole.style.opacity?Math.max(0,Math.min(c.bottom,h.bottom)-Math.max(c.top,h.top)):0,h.height]}''')
         assert fit[0], (chapter, n, fit)
-        assert fit[2] > 440 or fit[1] < 24, ('scheda sopra il punto indicato', chapter, text, fit)
+        assert fit[1] < 4, ('scheda sopra il punto indicato', chapter, text, fit)
         if shots:
             page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}{"v" * old_notes}-{n:02}.png')
         page.click('#tourNext')
@@ -101,6 +120,7 @@ def check_chapter(browser, chapter, old_notes=False):
     assert page.evaluate(STATE) == before, 'il tour ha cambiato l’archivio vero'
     assert not seen, seen
     assert not page.problems, page.problems
+    assert not page.evaluate('[...BAD]'), (chapter, page.evaluate('[...BAD]'))
     page.close()
     print('check_tour', chapter, total, 'OK', flush=True)
 
@@ -182,7 +202,7 @@ def check_follows_ui(browser):
     cut = cut.replace('id="openRecognition"', 'id="altro"')
     page = start(browser, cut)
     guide(page)
-    assert 'Voce di prova e Nuova cartella' in page.locator('#guideList details').first.text_content()
+    assert '«Voce di prova» e «Nuova cartella»' in page.locator('#guideList details').first.text_content()
     page.evaluate("document.querySelector('[data-tour=\"add\"]').click()")
     speed(page, 8)
     page.wait_for_function('tourHost.total')
@@ -200,6 +220,7 @@ def check_follows_ui(browser):
     while page.inner_text('#tourT') != 'Documenti riconosciuti':
         page.wait_for_function('document.querySelector("#tourNext").matches(".now")')
         page.click('#tourNext')
+        page.wait_for_timeout(300)   # se la scheda cambia posto, il titolo nuovo arriva dopo la dissolvenza
     page.wait_for_function('!document.querySelector("#tourDlg").open', timeout=20000)
     page.close()
     print('check_follows_ui OK')

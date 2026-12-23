@@ -1379,26 +1379,26 @@ html:root body.t2 #memoDlg .allbtn{justify-content:flex-start;gap:14px;margin:6p
 html:root body.t2 #tourDlg{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#0e0e10;box-shadow:none;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
 #tourDlg:not([open]){display:none}
 #tourFrame,#tourFrame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0e0e10}
-#tourFrame iframe{pointer-events:none;transition:opacity .4s,transform .5s var(--ease)}
-#tourDlg.swap iframe{opacity:0;transform:scale(.96)}
-#tourHole{position:absolute;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.8);transition:left .7s var(--ease),top .7s var(--ease),width .7s var(--ease),height .7s var(--ease),opacity .4s;opacity:0;pointer-events:none}
+#tourFrame iframe{pointer-events:none;transition:opacity .3s}
+#tourDlg.swap iframe{opacity:0}
+.tourHole{position:absolute;border-radius:22px;box-shadow:0 0 0 200vmax rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.8);transition:left .18s,top .18s,width .18s,height .18s,opacity .25s;opacity:0;pointer-events:none}
+.tourHole.shut{box-shadow:0 0 0 200vmax rgba(0,0,0,.5)}
 #tourDot{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.36);box-shadow:0 0 0 2px rgba(255,255,255,.85),0 4px 18px #0008;opacity:0;pointer-events:none;transition:opacity .3s}
-#tourDot.go{transition:opacity .3s,transform .9s cubic-bezier(.45,0,.2,1)}
+#tourDot.go{transition:opacity .3s,transform .75s cubic-bezier(.45,0,.2,1)}
 #tourDot::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #fff;opacity:0;transform:scale(.8);transition:transform .45s,opacity .2s}
 #tourDot.on{opacity:1}#tourDot.dn{background:rgba(255,255,255,.62)}#tourDot.dn::after{opacity:.75;transform:none}
-#tourLab{position:absolute;left:50%;bottom:calc(100% + 14px);transform:translateX(calc(-50% + var(--shift,0px)));padding:7px 13px;border-radius:15px;background:#fff;color:#000;font:600 14px -apple-system,system-ui,sans-serif;white-space:nowrap}
-#tourLab.below{bottom:auto;top:calc(100% + 14px)}
-#tourLab:empty{display:none}
+#tourLab{position:absolute;left:50%;transform:translateX(calc(-50% + var(--shift,0px)));opacity:0;transition:opacity .15s;padding:7px 13px;border-radius:15px;background:#fff;color:#000;font:600 14px -apple-system,system-ui,sans-serif;white-space:nowrap}
+#tourDot.say #tourLab{opacity:1;transition:opacity .2s .6s}
 #tourPick{position:absolute;right:16px;bottom:calc(var(--sab) + 92px);width:230px;border-radius:24px;background:#303036;box-shadow:0 14px 44px #000a,inset 0 0 0 1px #ffffff1f;padding:8px 0;visibility:hidden;opacity:0;transform:scale(.7);transform-origin:90% 100%;transition:opacity .2s,transform .28s var(--ease),visibility .2s}
 #tourPick.on{visibility:visible;opacity:1;transform:none}
 #tourPick small{display:block;padding:4px 18px 6px;color:var(--mute);font-size:12px}
 #tourPick span{display:block;padding:12px 18px;font-size:16px}#tourPick span.hit{background:rgba(255,255,255,.14)}
-#tourCard{position:absolute;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(var(--sab) + 12px);max-height:50%;display:flex;flex-direction:column;padding:12px 16px 14px;border-radius:28px;background:#2b2b30;box-shadow:0 14px 48px #000b,inset 0 0 0 1px #ffffff1c}
+#tourCard{position:absolute;left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(var(--sab) + var(--gap,12px));max-height:50%;display:flex;flex-direction:column;padding:12px 16px 14px;border-radius:28px;background:#2b2b30;box-shadow:0 14px 48px #000b,inset 0 0 0 1px #ffffff1c}
 #tourCard.up{top:calc(var(--sat) + 12px);bottom:auto}
 .tourTop{display:flex;align-items:center;justify-content:space-between;color:var(--mute);font-size:13px;flex:none}
 #tourTxt{overflow-y:auto;overscroll-behavior:contain;min-height:0;zoom:var(--tz)}
 #tourTxt h2{margin:0 0 4px;font-size:14px;font-weight:600;line-height:1.3;color:var(--mute)}
-#tourTxt p{margin:0;font-size:17px;line-height:1.4;color:#ececf0}
+#tourTxt p{margin:0;font-size:17px;line-height:1.4;min-height:2.8em;color:#ececf0}   /* sempre due righe: la scheda non cambia altezza */
 /* Un punto per ogni momento del passo. */
 #tourDots{display:flex;gap:6px;height:6px;margin:14px 0 12px;flex:none}
 #tourDots i{width:6px;height:6px;border-radius:3px;background:#ffffff38;transition:width .35s var(--ease),background .35s}
@@ -1408,11 +1408,12 @@ html:root body.t2 #tourDlg{position:fixed;inset:0;width:100%;height:100%;max-wid
 .tourBtns button:disabled{opacity:.4}
 #tourNext{margin-left:auto;padding-inline:20px;transition:background .35s,color .35s}
 #tourNext.now{background:#fff;color:#000}
+#tourDlg:not(.keys) button:focus-visible{outline:none}
 html:not(.rm) #tourNext.now{animation:tourNow 1.6s .3s 2}
 @keyframes tourNow{50%{box-shadow:0 0 0 7px rgba(255,255,255,.18)}}
 /* Nell'app dimostrativa i tocchi sono simulati: iOS li prende per tastiera e disegnerebbe il contorno. */
 html.intour :focus,html.intour :focus-visible{outline:none!important}
-@media(max-height:480px){#tourCard{max-height:72%;max-width:min(400px,48%);margin:0 0 0 auto}#tourCard.left{margin:0 auto 0 0}}
+@media(max-height:480px){#tourCard{bottom:calc(var(--sab) + 12px);max-height:72%;max-width:min(400px,48%);margin:0 0 0 auto}#tourCard.left{margin:0 auto 0 0}}
 </style>
 <script>
 /* Tour: l'app vera gira in un riquadro con dati dimostrativi. Qui, prima di ogni altro script, si sostituiscono
@@ -1971,7 +1972,7 @@ try{uiApply(uiLoad())}catch(e){}
 <!-- tour guidato: il riquadro con l'app dimostrativa nasce all'apertura (tour.js) -->
 <dialog id="tourDlg" aria-labelledby="tourT">
   <div id="tourFrame"></div>
-  <div id="tourHole" aria-hidden="true"></div>
+  <div id="tourHole" class="tourHole" aria-hidden="true"></div>
   <div id="tourPick" aria-hidden="true"><small>Menu dell’iPhone</small><span>Libreria foto</span><span>Scatta foto o video</span><span>Scegli file</span></div>
   <div id="tourDot" aria-hidden="true"><b id="tourLab"></b></div>
   <section id="tourCard">
@@ -2422,7 +2423,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=189;
+const VERSION=190;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9688,29 +9689,30 @@ $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});
 /* ---------- Come funziona: la guida dentro le Impostazioni ---------- */
 // Tutti i testi stanno qui. Se cambi una funzione, aggiorna anche la sua voce.
+// Come nel tour: tra «» ciò che si legge su un pulsante da toccare; i luoghi (Home, Cartelle, Impostazioni) senza.
 // Ogni argomento: capitolo del tour (tour/steps.js), icona, titolo, sottotitolo, voci [nome, spiegazione], pulsanti [riga delle Impostazioni da aprire, etichetta].
 const GUIDE=[
   ['add','plus','Aggiungere','Foto, file e cartelle',[
     ['Un tocco su +','Aggiunge foto, video e file, anche più di uno insieme: il telefono chiede se prenderli dalla libreria, dalla fotocamera o da File.'],
     ['Il + segue la schermata','In '+SEC.media+' propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
-    ['+ tenuto premuto','Non sceglie file: apre un menu con '+[...$('#addMenu').querySelectorAll('button:not([hidden])')].map(b=>b.textContent.trim()).join(' e ')+', da quasi ogni schermata.'],
+    ['+ tenuto premuto','Non sceglie file: apre un menu con '+[...$('#addMenu').querySelectorAll('button:not([hidden])')].map(b=>'«'+b.textContent.trim()+'»').join(' e ')+', da quasi ogni schermata.'],
     ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
-    ['Cartella suggerita','Se l’app ha un’idea, accanto a ogni file trovi la cartella proposta e il motivo. Toccala per cambiarla, poi tocca Sposta. Con + la cartella è nuova e nasce solo quando confermi. L’app impara dai file già sistemati.'],
-    ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
+    ['Cartella suggerita','Se l’app ha un’idea, accanto a ogni file trovi la cartella proposta e il motivo. Toccala per cambiarla, poi tocca «Sposta». Con + la cartella è nuova e nasce solo quando confermi. L’app impara dai file già sistemati.'],
+    ['File già presenti','Se un file è identico a uno che hai già, l’app te lo dice: «Salta» non lo aggiunge, «Aggiungi copia» li tiene entrambi.'],
     ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano file di testo.']
   ],[]],
   ['home','stack','Home e aspetto','Numeri, sezioni e colori',[
-    ['I numeri in alto','Toccane uno per aprire la sezione. Tirali giù, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
-    ['Preferiti','Tocca la stella in un file aperto, o Aggiungi ai preferiti nella selezione. Li ritrovi tutti nel loro riquadro.'],
+    ['I numeri in alto','Toccane uno per aprire la sezione. Trascinali verso il basso, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
+    ['Preferiti','Tocca la stella in un file aperto, o «Aggiungi ai preferiti» nella selezione. Li ritrovi tutti nel loro riquadro.'],
     ['Riprendi','Gli ultimi file che hai aperto.'],
-    ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva in Home.'],
-    ['Sezioni','In Home scegli quali mostrare, in che ordine e con quanti elementi.'],
+    ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva nelle Impostazioni, in Home.'],
+    ['Sezioni','Nelle Impostazioni, in Home, scegli quali mostrare, in che ordine e con quanti elementi.'],
     ['Aspetto','Colori dello sfondo, stile dei numeri e galleria delle foto. Dimensione del testo e movimenti sono in Info e accessibilità.']
   ],[['bHomeSet','Apri Home'],['bCustom','Apri Aspetto']]],
-  ['hand','check','Gesti e selezione','Swipe, più elementi, ordine',[
-    ['Swipe su una riga','Verso destra compare Archivia, verso sinistra Elimina. Continua verso destra fino in fondo per archiviare subito.'],
-    ['Tieni premuto','Seleziona un elemento; poi tocca gli altri, o Tutti. In basso trovi Condividi ed Elimina; nel menu … Preferiti, Sposta in cartella e Archivia.'],
-    ['Ordine','In cima agli elenchi scegli Data, Nome, Peso o Tipo. Tocca di nuovo la stessa voce per invertire l’ordine.'],
+  ['hand','check','Gesti e selezione','Scorrere, scegliere, ordinare',[
+    ['Scorri una riga','Verso sinistra compare «Elimina», verso destra «Archivia». Se scorri verso destra fino in fondo, archivia subito.'],
+    ['Tieni premuto','Scegli un elemento; poi tocca gli altri, o «Tutti». In basso la freccia condivide e il cestino elimina; i tre puntini aprono gli altri comandi.'],
+    ['Ordine','In cima agli elenchi scegli «Data», «Nome», «Peso» o «Tipo». Tocca di nuovo la stessa voce per invertire l’ordine.'],
     ['Tornare indietro','Scorri dal bordo sinistro dello schermo.']
   ],[]],
   ['folders','folder','Cartelle','Classiche, Smart e Archiviati',[
@@ -9718,42 +9720,42 @@ const GUIDE=[
     ['Smart','Si riempie da sola con le regole che scegli: parole, tipo, date, dimensione o preferiti. Gli originali restano al loro posto.'],
     ['Nota della cartella','Un testo in cima alla cartella, che si trova anche con la ricerca.'],
     ['Eliminare','Tieni premuta la cartella, poi tocca il cestino. Scegli se eliminare solo la cartella o anche i contenuti.'],
-    ['Archiviati','Ciò che vuoi tenere ma non vedere ogni giorno. Li trovi in fondo a Cartelle e in Archivio.']
+    ['Archiviati','Ciò che vuoi tenere ma non vedere ogni giorno. Li trovi in fondo a Cartelle e nelle Impostazioni, in Archivio.']
   ],[['bArchiveSet','Apri Archivio']]],
   ['search','search','Cerca','Nomi, testi, foto e filtri',[
     ['Dove cerca','Nei nomi, nelle note, negli #hashtag, nel testo di PDF e documenti e nelle scritte delle foto.'],
-    ['Scritte nelle foto','Le legge il telefono, senza inviare le foto. Si spegne in Strumenti, con Rilevamento del testo.'],
-    ['Refusi','Se non trova niente, prova a correggere la parola e te lo dice.'],
-    ['Filtri','Tipo di file e Preferiti sono sotto il campo. In Filtri trovi cartella, posizione, periodo e dimensione.'],
-    ['Documenti riconosciuti','Bollette, fatture, contratti e altri documenti raggruppati da soli, in base alle parole che contengono. Può sbagliare. Si apre da Archivio.']
+    ['Scritte nelle foto','Le legge il telefono, senza inviare le foto. Si spegne in Strumenti, con «Rilevamento del testo».'],
+    ['Errori di scrittura','Se non trova niente, prova a correggere la parola e te lo dice.'],
+    ['Filtri','Tipo di file e Preferiti sono sotto il campo. In «Filtri» trovi cartella, posizione, periodo e dimensione.'],
+    ['Documenti riconosciuti','Bollette, fatture, contratti e altri documenti raggruppati da soli, in base alle parole che contengono. Può sbagliare. Si apre dalle Impostazioni, in Archivio.']
   ],[['bFeatures','Apri Strumenti'],['bArchiveSet','Apri Archivio']]],
   ['files','doc','Aprire i file','Visore, formati, video e PDF',[
-    ['Gesti','Scorri di lato per passare al file vicino, trascina giù per chiudere, tocca due volte o pizzica per ingrandire.'],
+    ['Gesti','Scorri di lato per passare al file vicino, trascina verso il basso per chiudere, tocca due volte o allarga con due dita per ingrandire.'],
     ['Nome e nota','Tocca il nome in alto per cambiarlo. La matita aggiunge una nota al file.'],
-    ['Menu …','Collegamenti unisce il file ad altri elementi. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
+    ['Tre puntini','«Collegamenti» unisce il file ad altri elementi. «Crea copia PDF» sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
     ['Formati','Si leggono anche Word, Excel, PowerPoint, EPUB, email, foto RAW, disegni CAD e modelli 3D. L’impaginazione dei documenti è semplificata.'],
     ['Archivi compressi','ZIP, RAR, 7Z e simili si estraggono in una cartella: fino a 500 file e 300 MB, senza password.'],
-    ['Video che non partono','Per formati come AVI e WMV tocca Converti. Può richiedere minuti e l’app deve restare aperta.'],
+    ['Video che non partono','Per formati come AVI e WMV tocca «Converti». Può richiedere minuti e l’app deve restare aperta.'],
     ['Senza rete','Foto, testi e PDF si aprono sempre. I formati meno comuni scaricano il loro lettore la prima volta, poi funzionano anche offline.']
   ],[]],
   ['notes','pen','Note','Su file e cartelle',[
     ['Su un file','Apri il file e tocca la matita. La nota si legge aprendolo e, negli elenchi, sotto al nome.'],
     ['Su una cartella','Tocca «Aggiungi una nota alla cartella» in cima alla cartella: vale per tutto il contenuto.'],
-    ['Salvataggio','Si salva da sola quando la chiudi. Usa #parola per ritrovarla con la ricerca.'],
+    ['Salvataggio','Si salva quando la chiudi con «Fatto». Usa #parola per ritrovarla con la ricerca.'],
     ['Note autonome','Non se ne creano più di nuove. Quelle già salvate restano e si modificano: le trovi in Tutto l’archivio, nelle cartelle e con la ricerca.']
   ],[]],
   ['backup','down','Backup','Dove sono i dati e come salvarli',[
-    ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza una copia perdi tutto.'],
-    ['Backup ZIP','Tocca Crea backup, poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],
-    ['Telegram','Una volta collegato invia da solo copie cifrate mentre l’app è aperta. Conserva la password: senza non si possono aprire.'],
-    ['Ripristino','Importa backup legge lo ZIP o le copie di Telegram. Per Telegram seleziona tutte le parti dell’ultima copia completa e quelle successive.'],
+    ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza un backup perdi tutto.'],
+    ['Backup ZIP','Tocca «Crea backup», poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],
+    ['Telegram','Una volta collegato invia da solo backup cifrati mentre l’app è aperta. Conserva la password: senza non si possono aprire.'],
+    ['Ripristino','«Importa backup» legge lo ZIP o i backup di Telegram. Per Telegram seleziona tutte le parti dell’ultimo backup completo e quelle successive.'],
     ['Che cosa resta fuori','Il cestino e la Cassaforte, che ha una copia sua.'],
     ['Puntino sull’ingranaggio','C’è un backup da fare o da salvare.']
   ],[['wBackup','Apri Backup']]],
   ['safe','lock','Cestino, spazio e Cassaforte','Recuperare, controllare, proteggere',[
-    ['Cestino','Gli elementi eliminati restano '+TRASH_DAYS+' giorni. Dopo ogni eliminazione hai qualche secondo per toccare Annulla.'],
+    ['Cestino','Gli elementi eliminati restano '+TRASH_DAYS+' giorni. Dopo ogni eliminazione hai qualche secondo per toccare «Annulla».'],
     ['Spazio e controlli','Mostra che cosa occupa spazio, i file più grandi e i duplicati. Verifica anche che i file e i backup ZIP siano leggibili.'],
-    ['Cassaforte privata','Note e file cifrati con una password, separati dal resto, fino a 32 MB. Si attiva in Strumenti e si apre da Archivio. Si blocca da sola dopo 2 minuti o se esci dall’app.'],
+    ['Cassaforte privata','Note e file cifrati con una password, separati dal resto, fino a 32 MB. Si accende in Strumenti e si apre da Archivio. Si blocca da sola dopo 2 minuti o se esci dall’app.'],
     ['Attenzione','La password della Cassaforte non si recupera e i backup normali non la includono: esporta la sua copia cifrata. Aggiungere un file ne fa una copia; l’originale resta dov’era.']
   ],[['bArchiveSet','Apri Archivio'],['bFeatures','Apri Strumenti']]]
 ];
@@ -10416,6 +10418,7 @@ document.addEventListener('keydown',e=>{
 // se la grafica cambia, cambia anche il tour. Un passo che non trova più il suo elemento si salta e finisce in «missed».
 const tour=(()=>{
   const dlg=$('#tourDlg'),box=$('#tourFrame'),hole=$('#tourHole'),dot=$('#tourDot'),card=$('#tourCard'),menu=$('#tourPick');
+  const DOCK=152;   // sotto restano visibili la barra, l'etichetta del dito e gli avvisi
   const DBS=['tour:archivio','tour:archivio-cassaforte'];
   let api=null,list=[],at=0,run=0,opener=null,timer=0;
   const wipe=()=>Promise.race([Promise.all(DBS.map(n=>new Promise(r=>{try{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=()=>r()}catch(e){r()}}))),new Promise(r=>setTimeout(r,800))]);
@@ -10425,37 +10428,75 @@ const tour=(()=>{
     $('#tourCh').textContent=ch;$('#tourT').textContent=title;$('#tourP').textContent=text;$('#tourTxt').scrollTop=0;
     move($('#tourTxt'),[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],420)
   }
-  function clear(){hole.style.opacity=0;dot.classList.remove('on','dn');menu.classList.remove('on')}
-  // La scheda resta dov'è finché può; se copre ciò che il passo indica scivola dall'altra parte.
+  function clear(){hole.style.opacity=0;spot=null;dot.classList.remove('on','dn','say');menu.classList.remove('on')}
+  /* La scheda ha tre posti: dock (sopra la barra in basso, il solito), low (in fondo, per i pannelli alti), up (in alto,
+     quando qualcosa si apre dal basso). Lo sceglie il passo prima di cominciare, così non si muove durante un gesto. */
+  let side='dock',pending=null,spot=null;
+  const wide=()=>innerHeight<=480,gap=v=>v==='dock'&&!wide()?DOCK:12;
+  const band=v=>{const h=card.offsetHeight,top=v==='up'?host.sat+12:innerHeight-host.sab-gap(v)-h;return [top,top+h]};
+  const cover=(r,v)=>{const [a,b]=band(v);return Math.max(0,Math.min(r.y+r.h,b+8)-Math.max(r.y,a-8))};
+  // Se deve cambiare posto non attraversa lo schermo: sfuma di qua e riappare di là.
+  function shift(change){
+    if(pending){pending.next.push(change);return}
+    if(still()||!card.animate){change();return}
+    const job=pending={next:[change]},out=card.animate([{opacity:1},{opacity:0}],{duration:140,fill:'forwards'});
+    const done=()=>{if(pending!==job)return;pending=null;for(const f of job.next)f();out.cancel();card.animate([{opacity:0},{opacity:1}],240)};
+    out.onfinish=done;setTimeout(done,400)
+  }
+  function seat(v,left=card.classList.contains('left')){side=v;card.classList.toggle('up',v==='up');card.classList.toggle('left',left);card.style.setProperty('--gap',gap(v)+'px')}
+  // Rimedio per gli schermi piccoli: se il posto scelto copre ciò che si indica, va dove copre meno. In alto coprirebbe il titolo: vale doppio.
   function place(r){
-    const h=card.offsetHeight+24,low=innerHeight-h-host.sab,high=h+host.sat,over=(a,b)=>Math.max(0,Math.min(r.y+r.h,b)-Math.max(r.y,a));
-    const down=over(low,innerHeight),top=over(0,high),up=card.classList.contains('up'),left=r.x+r.w/2>innerWidth/2,was=card.getBoundingClientRect();
-    if((up?top:down)>8&&(up?down<top:top<down))card.classList.toggle('up',!up);
-    card.classList.toggle('left',left);   // conta solo in orizzontale
-    const now=card.getBoundingClientRect(),dx=was.x-now.x,dy=was.y-now.y;
-    if(Math.abs(dx)+Math.abs(dy)>30)move(card,[{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],650)
+    if(wide()){const left=r.x+r.w/2>innerWidth/2;if(left!==card.classList.contains('left'))shift(()=>seat(side,left));return r}
+    const cost=v=>cover(r,v)*(v==='up'?2:1),now=cost(side);let to=side;
+    if(now>8)for(const v of ['dock','low','up'])if(cost(v)<cost(to)-16)to=v;
+    if(to!==side){side=to;shift(()=>seat(to))}
+    // Un pannello più alto dello spazio libero si incornicia fino alla scheda, non sotto.
+    if(!cover(r,to))return r;
+    const [a,b]=band(to),y=to==='up'?Math.max(r.y,b+8):r.y,end=to==='up'?r.y+r.h:Math.min(r.y+r.h,a-8);
+    return end-y>40?{...r,y,h:end-y}:r
+  }
+  // Il riquadro luminoso non vola da un punto all'altro: quello vecchio sfuma mentre compare il nuovo. Il velo resta costante.
+  function light(change){
+    const was=+hole.style.opacity;
+    if(was&&!still()&&hole.animate){const g=hole.cloneNode();g.removeAttribute('id');hole.after(g);g.animate([{opacity:1},{opacity:0}],{duration:320,fill:'forwards'});setTimeout(()=>g.remove(),320)}
+    hole.style.transition='none';change();hole.style.opacity=1;move(hole,[{opacity:0},{opacity:1}],320);void hole.offsetWidth;hole.style.transition=''
   }
   const host={sat:0,sab:0,missed:[],speed:1,
-    aim(r){if(!r){hole.style.opacity=0;return}
-      const x=Math.max(3,r.x),y=Math.max(3,r.y),w=Math.min(innerWidth-3,r.x+r.w)-x,h=Math.min(innerHeight-3,r.y+r.h)-y;
-      Object.assign(hole.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px',opacity:1});place({x,y,w,h})},
-    // Senza pressione il dito scivola fino al punto; premuto segue il movimento.
+    // fresh: un elemento nuovo. Altrimenti è lo stesso che si sposta, e il riquadro lo segue.
+    aim(r,fresh){
+      if(!r){hole.style.opacity=0;spot=null;return}
+      const x=Math.max(3,r.x),y=Math.max(3,r.y);
+      spot=place({x,y,w:Math.min(innerWidth-3,r.x+r.w)-x,h:Math.min(innerHeight-3,r.y+r.h)-y});
+      const set=()=>{hole.classList.remove('shut');Object.assign(hole.style,{left:spot.x+'px',top:spot.y+'px',width:spot.w+'px',height:spot.h+'px'})};
+      if(fresh||!+hole.style.opacity)light(set);else set()
+    },
+    // Solo velo: l'elemento toccato è sparito e il prossimo non c'è ancora.
+    veil(){spot=null;if(!hole.classList.contains('shut'))light(()=>{hole.classList.add('shut');Object.assign(hole.style,{left:'50%',top:'50%',width:0,height:0})})},
+    hides:r=>!wide()&&cover(r,side)>24,
+    // Senza pressione il dito scivola fino al punto; premuto segue il movimento. L'etichetta compare all'arrivo e sparisce al rilascio.
     finger(x,y,down,label){
       const at=(a,b)=>{dot.style.transform='translate('+a+'px,'+b+'px)'};
-      if(!down&&!dot.classList.contains('on')){dot.classList.remove('go');at(x+(x>innerWidth/2?-70:70),y+(y>innerHeight/2?-110:110));void dot.offsetWidth}
+      if(!down&&!dot.classList.contains('on')){dot.classList.remove('go');at(x+(x>innerWidth/2?-100:100),y+(y>innerHeight/2?0:40));void dot.offsetWidth}
       dot.classList.toggle('go',!down);at(x,y);dot.classList.add('on');dot.classList.toggle('dn',!!down);
-      if(label){const l=$('#tourLab');l.textContent=label;l.classList.toggle('below',y<130);const half=l.offsetWidth/2+10;l.style.setProperty('--shift',Math.max(0,half-x)-Math.max(0,x+half-innerWidth)+'px')}
+      if(!down)dot.classList.toggle('say',!!label);
+      if(label){
+        const l=$('#tourLab');l.textContent=label;
+        // Sta fuori da ciò che si tocca: sopra, o sotto se sopra non c'è posto.
+        const s=spot&&y>=spot.y&&y<=spot.y+spot.h?spot:{y:y-24,h:48},top=y-s.y<=96?s.y:y-24,end=s.y+s.h-y<=96?s.y+s.h:y+24,h=l.offsetHeight,up=top-h-9;
+        l.style.top=(up<host.sat+6||!wide()&&cover({y:up,h},side)>8?end+9:up)-y+22+'px';
+      }
+      const l=$('#tourLab'),half=l.offsetWidth/2+10;l.style.setProperty('--shift',Math.max(0,half-x)-Math.max(0,x+half-innerWidth)+'px')
     },
-    lift(){dot.classList.remove('on','dn')},
+    lift(){dot.classList.remove('on','dn','say')},
     // Il menu di sistema non si può mostrare: se ne disegna uno somigliante, dichiarato come tale.
     menu(on){menu.classList.toggle('on',on);for(const s of menu.children)s.classList.remove('hit');
       return [...menu.querySelectorAll('span')].map(s=>({x:menu.offsetLeft+s.offsetLeft+60,y:menu.offsetTop+s.offsetTop+s.offsetHeight/2,hit:()=>s.classList.add('hit')}))},
     menuBox:()=>({x:menu.offsetLeft-6,y:menu.offsetTop-6,w:menu.offsetWidth+12,h:menu.offsetHeight+12}),
     ready(a){
       clearTimeout(timer);api=a;list=[];const own=a.steps.filter(s=>(!s.old||host.notes)&&s.ch===(host.chapter||'start'));
-      own.forEach((s,i)=>s.beats.forEach((text,k)=>list.push({s,k,text,of:s.beats.length,head:s.name+' · '+(i+1)+' di '+own.length})));
+      own.forEach((s,i)=>{let to=s.side||'dock';s.beats.forEach((text,k)=>{to=s.sides[k]||to;list.push({s,k,text,to,of:s.beats.length,head:s.name+' · '+(i+1)+' di '+own.length})})});
       // Il tour principale è breve: conta i momenti, non i passi.
-      if(!host.chapter)list.forEach((b,i)=>{b.head=(i+1)+' di '+list.length;b.dot=i;b.of=list.length});
+      if(!host.chapter)list.forEach((b,i)=>{b.head=b.s.name+' · '+(i+1)+' di '+list.length;b.dot=i;b.of=list.length});
       host.total=list.length;show(0)
     },
     fail(){clearTimeout(timer);say('Tour','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova; la guida scritta resta qui.');box.replaceChildren()}
@@ -10472,11 +10513,12 @@ const tour=(()=>{
     const was=list[at],b=list[n],same=run&&b.s===was?.s&&n===at+1&&phase==='ready',id=same?run:++run;
     at=n;eager=false;host.at=n;
     $('#tourPrev').disabled=!n;$('#tourNext').textContent=n===list.length-1?'Fine':'Avanti';
-    $('#tourDots').innerHTML=Array.from({length:b.of},(_,k)=>'<i class="'+(k<(b.dot??b.k)?'was':k===(b.dot??b.k)?'on':'')+'"></i>').join('');
-    say(b.head,b.s.title,b.text());
+    const words=()=>{say(b.head,b.s.title,b.text());
+        $('#tourDots').innerHTML=Array.from({length:b.of},(_,k)=>'<i class="'+(k<(b.dot??b.k)?'was':k===(b.dot??b.k)?'on':'')+'"></i>').join('');},
+      go=()=>{if(b.to===side&&!pending)words();else{side=b.to;shift(()=>{seat(b.to);words()})}};
     setPhase('load');
-    if(same){api.next();return}
-    clear();dlg.classList.add('swap');
+    if(same){b.s.sides[b.k]?go():pending?shift(words):words();api.next();return}
+    clear();dlg.classList.add('swap');go();
     const mine=f=>k=>{if(id===run)f(k)};
     api.play(b.s.n,b.k,{beat:mine(()=>{dlg.classList.remove('swap');setPhase('read')}),act:mine(()=>setPhase('act')),ready:mine(()=>setPhase('ready'))}).then(result=>{
       if(id!==run||result!=='miss')return;
@@ -10493,7 +10535,7 @@ const tour=(()=>{
   async function open(chapter='',from=null){
     if(dlg.open)return;
     opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.notes=hasNotes();host.sat=inset('sat');host.sab=inset('sab');
-    clear();card.classList.remove('up');say('Tour','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
+    clear();pending=null;for(const a of card.getAnimations?.()||[])a.cancel();seat('dock',false);dlg.classList.remove('keys');say('Tour','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
     dlg.classList.add('swap');$('#tourDots').innerHTML='';phase='load';at=0;run++;$('#tourNext').classList.remove('now');$('#tourPrev').disabled=true;$('#tourNext').textContent='Avanti';
     dlg.showModal();$('#tourNext').focus({preventScroll:true});
     await wipe();if(!dlg.open)return;
@@ -10505,7 +10547,8 @@ const tour=(()=>{
   $('#tourX').onclick=close;
   $('#tourNext').onclick=next;$('#tourPrev').onclick=()=>show(at-1);
   $('#tourRe').onclick=()=>show(at);
-  dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft')$('#tourPrev').click()});
+  // Il contorno del pulsante serve solo a chi usa la tastiera.
+  dlg.addEventListener('keydown',e=>{dlg.classList.add('keys');if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft')$('#tourPrev').click()});
   return {open,host}
 })();
 $('#guideList').addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)tour.open(b.dataset.tour,b)});
@@ -10571,7 +10614,8 @@ if(window.TOUR)(()=>{
   const seen=el=>{if(!el||el.closest('[hidden]'))return false;const r=el.getBoundingClientRect();return r.width>1&&r.height>1&&(s=>s.visibility!=='hidden'&&s.opacity!=='0')(getComputedStyle(el))};
   const frame=()=>new Promise(r=>setTimeout(r,16));
   // quick: si arriva in fretta a un punto già visto, senza dito né attese. hurry: l'utente ha già letto.
-  const run={quick:false,hurry:false,go:null};
+  // after: dopo il gesto si guarda altrove (un elenco di selettori) o tutta l'app (null).
+  const run={quick:false,hurry:false,go:null,after:undefined};
   function tools(id){
     const check=()=>{if(id!==turn)throw STOP},still=flowStill();
     const nap=async ms=>{await new Promise(r=>setTimeout(r,ms));check()};   // tempi che servono all'app
@@ -10586,27 +10630,37 @@ if(window.TOUR)(()=>{
       },
       // Porta in vista un elemento lontano, senza spostare ciò che si vede già.
       async near(sel){
-        const e=await h.el(sel),r=e.getBoundingClientRect(),slow=!run.quick&&!still;
-        if(r.top<host.sat+60||r.bottom>innerHeight-90){if(getComputedStyle(e).position!=='fixed'&&!e.closest('nav,.top,.dockmenu,.vbot,.vtop')){e.scrollIntoView({block:'center',behavior:slow?'smooth':'auto'});await nap(slow?750:200)}}
+        const e=await h.el(sel),r=e.getBoundingClientRect(),slow=!run.quick&&!still,tall=r.height>innerHeight*.45;
+        if(r.top<host.sat+60||r.bottom>innerHeight-90||!tall&&host.hides({y:r.y,h:r.height})){if(getComputedStyle(e).position!=='fixed'&&!e.closest('nav,.top,.dockmenu,.vbot,.vtop')){
+          // Una sezione lunga si guarda dall'inizio, sotto la testata.
+          if(tall)e.style.scrollMarginTop=host.sat+84+'px';
+          e.scrollIntoView({block:tall?'start':'center',behavior:slow?'smooth':'auto'});await nap(slow?750:200);e.style.scrollMarginTop=''}}
         return e
       },
-      async aim(...sels){const pad=typeof sels.at(-1)==='number'?sels.pop():6;for(const s of sels)await h.near(s);aimed={sels,pad};follow();await h.wait(800)},
+      async aim(...sels){const pad=typeof sels.at(-1)==='number'?sels.pop():6;for(const s of sels)await h.near(s);
+        // Il riquadro compare quando ciò che indica si è fermato.
+        const spot=()=>box(sels).map(r=>[r.left,r.top,r.width,r.height].map(Math.round)).join();
+        for(let was='',now=spot(),k=0;was!==now&&k<8;k++){was=now;await nap(60);now=spot()}
+        if(aimed?.sels.join()!==sels.join())last='';
+        aimed={sels,pad};follow();await h.wait(600)},
       async mid(sel){const r=(await h.el(sel)).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}},
       // Il dito arriva piano, dice che cosa sta per fare e poi lo fa.
-      async reach(x,y,label){if(run.quick)return;host.finger(x,y,false,label);await h.wait(1150)},
+      async reach(x,y,label){if(run.quick)return;host.finger(x,y,false,label);await h.wait(1350)},
       press(x,y){if(!run.quick)host.finger(x,y,true)},
+      // Dopo il gesto ciò che si è toccato di solito sparisce: il suo riquadro non deve restare lì.
+      leave(){if(run.quick||run.after===undefined)return;aimed=null;last='';run.after?host.veil():host.aim(null)},
       send(e,type,x,y){e.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,composed:true,pointerId:7,pointerType:'touch',isPrimary:true,button:type==='pointermove'?-1:0,buttons:type==='pointerup'?0:1,clientX:x,clientY:y}))},
       async tap(sel,hold=0){
         const e=await h.near(sel),{x,y}=await h.mid(e);
         // Un tocco resta breve: oltre 380 ms per l'app è una pressione lunga.
         await h.reach(x,y,hold?'Tieni premuto':'Tocca');h.press(x,y);h.send(e,'pointerdown',x,y);
         try{await (hold?nap(run.quick?hold:Math.max(hold,1300/host.speed)):h.wait(200))}finally{h.send(e,'pointerup',x,y)}
-        if(!run.quick)host.finger(x,y);e.click();await h.wait(500);host.lift()
+        if(!run.quick)host.finger(x,y);e.click();h.leave();await h.wait(350);host.lift()
       },
       hold:sel=>h.tap(sel,650),
       async drag(sel,dx,dy,fx=.5,fy=.5){
         const e=await h.near(sel),r=e.getBoundingClientRect(),x=r.x+r.width*fx,y=r.y+r.height*fy;
-        await h.reach(x,y,dy>0?'Trascina giù':dx>0?'Scorri a destra':'Scorri a sinistra');h.press(x,y);await h.wait(250);
+        await h.reach(x,y,dy>0?'Trascina verso il basso':dx>0?'Scorri verso destra':'Scorri verso sinistra');h.press(x,y);await h.wait(250);
         // Il movimento parte subito: fermandosi, per l'app sarebbe una pressione lunga.
         h.send(e,'pointerdown',x,y);await nap(30);
         const ms=run.quick||still?120:Math.max(250,1300/host.speed),from=performance.now();
@@ -10621,10 +10675,10 @@ if(window.TOUR)(()=>{
       },
       async type(sel,text){const e=await h.el(sel);for(let k=run.quick?text.length:1;k<=text.length;k=run.quick&&k<text.length?text.length:k+1){e.value=text.slice(0,k);e.dispatchEvent(new Event('input',{bubbles:true}));await h.wait(140)}await h.wait(400)},
       // Il selettore del telefono è disegnato dal tour; ciò che arriva dopo è la vera aggiunta di file.
-      async menu(){aimed=null;host.menu(true);await nap(320);host.aim(host.menuBox());await h.wait(500)},
+      async menu(){aimed=null;host.menu(true);await nap(320);host.aim(host.menuBox(),true);await h.wait(500)},
       async pick(n,files){
         const row=host.menu(true)[n];await h.reach(row.x,row.y,'Tocca');h.press(row.x,row.y);row.hit();await h.wait(500);
-        host.menu(false);host.lift();host.aim(null);await addFiles(files);check()
+        host.menu(false);host.lift();host.veil();await nap(380);await addFiles(files);check()
       },
       photos:()=>[0,3].map((k,n)=>new File([tourSeed.pics[k][0],new Uint8Array([n+1])],'Tramonto '+(n+1)+'.jpg',{type:'image/jpeg'})),
       go:async v=>{goView(v);await nap(360)},
@@ -10634,14 +10688,15 @@ if(window.TOUR)(()=>{
     };
     return h
   }
-  // Il foro segue gli elementi mentre si muovono.
+  const box=sels=>sels.map(s=>typeof s==='string'?[...document.querySelectorAll(s)].find(seen):seen(s)&&s).filter(Boolean).map(e=>e.getBoundingClientRect());
+  // Il riquadro segue gli elementi mentre si muovono.
   let loop=0,last='';
   function follow(){
     clearTimeout(loop);if(!aimed)return;
-    const rs=aimed.sels.map(s=>typeof s==='string'?[...document.querySelectorAll(s)].find(seen):seen(s)&&s).filter(Boolean).map(e=>e.getBoundingClientRect());
+    const rs=box(aimed.sels);
     if(rs.length){const p=aimed.pad,x=Math.min(...rs.map(r=>r.left))-p,y=Math.min(...rs.map(r=>r.top))-p,r={x,y,w:Math.max(...rs.map(r=>r.right))+p-x,h:Math.max(...rs.map(r=>r.bottom))+p-y},key=[r.x,r.y,r.w,r.h].map(Math.round).join();
-      if(key!==last){last=key;host.aim(r)}}
-    else if(last){last='';host.aim(null)}   // l'elemento non c'è più
+      if(key!==last){const fresh=!last;last=key;host.aim(r,fresh)}}
+    else if(last){last='';host.veil()}   // l'elemento non c'è più
     loop=setTimeout(follow,90)
   }
   const until=async(ok,ms=1500)=>{for(const end=performance.now()+ms;!ok()&&performance.now()<end;)await frame()};
@@ -10660,134 +10715,137 @@ if(window.TOUR)(()=>{
   const file='#list .swr[data-sw="luce"]';
   const NAMES={start:'L’essenziale',add:'Aggiungere',home:'Home e aspetto',hand:'Gesti e selezione',folders:'Cartelle',search:'Cerca',files:'Aprire i file',notes:'Note',backup:'Backup',safe:'Cestino e sicurezza'};
   /* step(capitolo, titolo, preparazione nascosta, ...momenti)
-     Un momento è una frase breve e al massimo un'azione: [testo, dove guardare, azione, dove guardare dopo].
-     «Dove guardare» è un elenco di selettori, null per nessuno, una funzione, o niente per lasciare com'è. */
-  const S=[];const step=(ch,title,pre,...beats)=>S.push({ch,title,pre,beats}),old=(...a)=>{step(...a);S.at(-1).old=true};   // old: solo per chi ha ancora note autonome
+     Un momento è una frase breve e al massimo un'azione: [testo, dove guardare, azione, dove guardare dopo, posto della scheda da qui in poi].
+     «Dove guardare» è un elenco di selettori, null per nessuno, una funzione, o niente per lasciare com'è.
+     La scheda sta sopra la barra in basso. up(...) la mette in alto, se qualcosa si apre dal basso; low(...) in fondo, se si guarda un pannello alto.
+     Testi: al massimo due righe (88 caratteri); tra «» ciò che si legge su un pulsante da toccare; i luoghi (Home, Cartelle, Impostazioni) senza. */
+  const S=[];const step=(ch,title,pre,...beats)=>S.push({ch,title,pre,beats}),up=(...a)=>{step(...a);S.at(-1).side='up'},low=(...a)=>{step(...a);S.at(-1).side='low'},
+    old=(...a)=>{step(...a);S.at(-1).old=true};   // old: solo per chi ha ancora note autonome
 
   // Il tour principale: solo ciò che serve per orientarsi da soli. Il resto è nei capitoli e nella guida. Tienilo entro 12 momenti.
   step('start','La Home',null,
-    ['Questa è la Home. Tocca un numero per vedere solo quel tipo di file.',['#list>.dash'],async h=>{await h.tap('#list .d-media');await h.nap(400)},['.top','#list .media']],
-    ['La freccia in alto ti riporta alla Home.',['#bHome'],h=>h.tap('#bHome'),['#list>.dash']]);
-  step('start','Aggiungere',null,
-    ['Un tocco su + aggiunge foto e file.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.menu()}],
+    ['Questa è la Home. Tocca un numero per vedere solo quel tipo di elementi.',['#list>.dash'],async h=>{await h.tap('#list .d-media');await h.nap(400)},['#list .media']],
+    ['La freccia in alto a sinistra riporta alla Home.',['#bHome'],h=>h.tap('#bHome'),['#list>.dash']]);
+  up('start','Aggiungere',null,
+    ['Tocca + per aggiungere foto e file.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.menu()}],
     ['Scegli da dove prenderli. Poi, se vuoi, tocca «Metti in cartella».',undefined,h=>h.pick(0,h.photos()),['#toast']],
-    [()=>'Se invece tieni premuto +, trovi '+and(names('#addMenu'))+'.',['#bAdd'],h=>h.hold('#bAdd'),['#bAdd','#addMenu']]);
+    [()=>'Tieni premuto + per trovare '+and(names('#addMenu'))+'.',async h=>{hideToast();await h.aim('#bAdd')},h=>h.hold('#bAdd'),['#addMenu']]);
   step('start','Gli elenchi',h=>h.go('file'),
-    ['Scorri una riga verso sinistra per eliminare…',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
-    ['…e verso destra per archiviare: il file resta, ma fuori dagli elenchi.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},h=>h.drag(file+' .row',125,0,.2)],
+    ['Scorri una riga verso sinistra per eliminare il file.',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
+    ['Scorrila verso destra per archiviarlo: resta, ma fuori dagli elenchi.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},h=>h.drag(file+' .row',125,0,.2)],
     ['Tieni premuta una riga per scegliere più file insieme.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},async h=>{await h.hold(file+' .row');await h.nap(250)},['#selbar']]);
   step('start','Un file aperto',h=>h.go('media'),
-    ['Tocca un file per aprirlo. In basso: nota, preferiti, condividi e altro.',['#list .tile[data-id="foto0"]'],h=>h.open('#list .tile[data-id="foto0"]'),['.vbot']]);
+    ['Tocca un file per aprirlo. In basso trovi nota, preferiti, condividi e altro.',['#list .tile[data-id="foto0"]'],h=>h.open('#list .tile[data-id="foto0"]'),['.vbot']]);
   step('start','Cerca',null,
-    ['Cerca trova i nomi, ma anche le parole dentro documenti e foto.',['#bSearch'],async h=>{await h.tap('#bSearch');await h.nap(350);await h.aim('#search .sf');await h.type('#sq','deposito')},['#sres .row']]);
+    ['Tocca «Cerca»: trova i nomi e anche le parole dentro documenti e foto.',['#bSearch'],async h=>{await h.tap('#bSearch');await h.nap(350);await h.aim('#search .sf');await h.type('#sq','deposito')},['#sres .row']]);
   step('start','Backup',null,
-    ['I file stanno solo su questo telefono: ogni tanto crea un backup da qui.',['#bSet'],h=>h.set(),['#bkState']],
-    ['Il resto è spiegato in Come funziona, in fondo alle Impostazioni.',['#bGuide']]);
+    ['I file sono solo su questo telefono. Dall’ingranaggio puoi crearne un backup.',['#bSet'],h=>h.set(),['#bkState']],
+    ['Il resto è spiegato in «Come funziona», in fondo alle Impostazioni.',['#bGuide']]);
 
-  step('add','Un tocco su +',null,
-    ['Questo è il pulsante +. Serve per aggiungere qualcosa all’archivio.',['#bAdd']],
-    ['Toccalo una volta. Il telefono ti chiede da dove prendere i file.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.menu()}],
-    ['Scegli, per esempio, Libreria foto. Puoi prenderne più di una insieme.',undefined,h=>h.pick(0,h.photos()),['#toast']],
+  up('add','Un tocco su +',null,
+    ['Con + aggiungi foto e file all’archivio.',['#bAdd']],
+    ['Toccalo: il telefono ti chiede da dove prendere i file.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.menu()}],
+    ['Tocca, per esempio, «Libreria foto». Puoi scegliere più foto insieme.',undefined,h=>h.pick(0,h.photos()),['#toast']],
     ['Fatto: le foto sono nell’archivio. L’avviso in basso lo conferma.',['#toast']]);
-  step('add','Metti subito in cartella',async h=>addFiles(h.photos()),
-    ['Dopo un’aggiunta puoi sistemare i file subito. Tocca «Metti in cartella».',['#toast'],h=>h.tap('#tu'),['#sortDlg',0]],
-    ['Se vanno in cartelle diverse, tocca prima solo quelli da mettere insieme.',['#sortFiles'],h=>h.tap('#sortFiles [data-pick]')],
-    ['Poi tocca la cartella. I file scelti vanno lì.',['#sortFolders'],h=>h.tap('#sortFolders [data-into="casa"]')],
-    ['Gli altri aspettano la cartella successiva. Quando hai finito, tocca Fine.',['#sortDlg',0],h=>h.tap('#sortDone'),null]);
-  step('add','La cartella suggerita',async h=>{
+  up('add','Metti subito in cartella',async h=>addFiles(h.photos()),
+    ['Dopo un’aggiunta puoi sistemare subito i file: tocca «Metti in cartella».',['#toast'],h=>h.tap('#tu'),['#sortDlg',0]],
+    ['Se vanno in cartelle diverse, tocca prima quelli da mettere insieme.',['#sortFiles'],h=>h.tap('#sortFiles [data-pick]')],
+    ['Poi tocca la cartella: i file scelti vanno lì.',['#sortFolders'],h=>h.tap('#sortFolders [data-into="casa"]')],
+    ['Gli altri aspettano la cartella successiva. Quando hai finito, tocca «Fine».',['#sortDlg',0],h=>h.tap('#sortDone'),null]);
+  up('add','La cartella suggerita',async h=>{
     await addFiles([['Bolletta gas ottobre.txt','Bolletta gas\nPeriodo: ottobre\nImporto: 41,30 euro'],['Garanzia forno.txt','Certificato di garanzia\nValida due anni']].map(([n,t])=>new File([t],n,{type:'text/plain'})))},
-    ['Se l’app riconosce di che cosa parla un file, ti suggerisce la cartella.',['#toast'],h=>h.tap('#tu'),['#sortDlg',0]],
-    ['Accanto a ogni file c’è la cartella proposta. Sotto al nome c’è il motivo.',['#sortTips .tip']],
-    ['Non è quella giusta? Toccala e scegline un’altra.',['#sortTips [data-tip]'],h=>h.tap('#sortTips [data-tip]'),['#sortFolders']],
-    ['Se hai cambiato idea, Indietro lascia tutto com’era.',['#sortDone'],h=>h.tap('#sortDone'),['#sortDlg',0]],
-    ['Quando sei d’accordo, tocca Sposta. Prima di allora non si muove niente.',['#sortGo'],h=>h.tap('#sortGo'),['#toast']],
-    ['Anche dopo, per qualche secondo, puoi toccare Annulla.',['#toast']]);
-  step('add','Tieni premuto +',null,
-    ['Ora un gesto diverso, sullo stesso pulsante: una pressione lunga.',['#bAdd']],
-    ['Appoggia il dito su + e aspetta che si apra il menu.',['#bAdd'],h=>h.hold('#bAdd'),['#bAdd','#addMenu']],
+    ['Se l’app riconosce di che cosa parla un file, ti suggerisce una cartella.',['#toast'],h=>h.tap('#tu'),['#sortDlg',0]],
+    ['Accanto al file c’è la cartella proposta, sotto al nome il motivo.',['#sortTips .tip']],
+    ['Se non è quella giusta, toccala e scegline un’altra.',['#sortTips [data-tip]'],h=>h.tap('#sortTips [data-tip]'),['#sortFolders']],
+    ['Se cambi idea, tocca «Indietro» nel pannello: resta la cartella di prima.',['#sortDone'],h=>h.tap('#sortDone'),['#sortDlg',0]],
+    ['Tocca «Sposta» per confermare. Prima di allora non si muove niente.',['#sortGo'],h=>h.tap('#sortGo'),['#toast']],
+    ['Anche dopo, per qualche secondo, puoi toccare «Annulla».',['#toast']]);
+  up('add','Tieni premuto +',null,
+    ['Lo stesso pulsante ha un secondo gesto: la pressione lunga.',['#bAdd']],
+    ['Tieni premuto + finché si apre il menu.',['#bAdd'],h=>h.hold('#bAdd'),['#addMenu']],
     [()=>'Qui trovi '+and(names('#addMenu'))+'.',['#addMenu']],
-    ['In breve: un tocco aggiunge foto e file, la pressione lunga apre questo menu.',['#bAdd','#addMenu']]);
+    ['In breve: un tocco aggiunge foto e file, la pressione lunga apre questo menu.',['#addMenu']]);
   step('add','Il + segue la schermata',null,
-    ['Il + cambia in base a dove ti trovi.',['#bAdd']],
-    ['Dentro '+SEC.media+' propone solo foto e video.',async h=>{await h.go('media');await h.aim('#bAdd','.top')}],
-    ['In Cartelle, un tocco crea una cartella nuova.',async h=>{await h.go('folders');await h.aim('#bAdd','.top')}],
-    ['Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{await h.go('f:casa');await h.aim('#bAdd','.top')}]);
-  step('add','File già presenti',null,
-    ['Se aggiungi un file che hai già, l’app se ne accorge. Anche se ha un altro nome.',null,async h=>{
+    ['Il + cambia in base alla schermata in cui ti trovi.',['#bAdd']],
+    ['In '+SEC.media+' propone solo foto e video.',async h=>{await h.go('media');await h.aim('#bAdd')}],
+    ['In Cartelle crea una cartella nuova.',async h=>{await h.go('folders');await h.aim('#bAdd')}],
+    ['Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{await h.go('f:casa');await h.aim('#bAdd')}]);
+  up('add','File già presenti',null,
+    ['Se aggiungi un file che hai già, l’app se ne accorge, anche con un altro nome.',null,async h=>{
       const row=tourSeed.data.find(([i])=>i.id==='luce');addFiles([new File([row[1]],'Copia bolletta.txt',{type:'text/plain'})]).catch(()=>{});await h.nap(500)},['#duplicatePrompt',0]],
-    ['Tocca Salta per non aggiungerlo. L’altro pulsante tiene entrambi.',['#duplicatePrompt',0],h=>h.tap('#duplicatePrompt [value="skip"]'),null]);
+    ['Tocca «Salta» per non aggiungerlo, «Aggiungi copia» per tenerli entrambi.',['#duplicatePrompt',0],h=>h.tap('#duplicatePrompt [value="skip"]'),null]);
 
   step('home','I numeri aprono le sezioni',null,
-    ['Questa è la Home. Ogni numero dice quanti elementi hai di quel tipo.',['#list>.dash']],
-    ['Tocca un numero per vedere solo quelli.',['#list .d-media'],async h=>{await h.tap('#list .d-media');await h.nap(400)},['.top','#list .media']],
-    ['La freccia in alto a sinistra ti riporta alla Home.',['#bHome'],h=>h.tap('#bHome'),['#list>.dash']]);
-  step('home','Tira giù per i dettagli',null,
+    ['Ogni numero della Home dice quanti elementi hai di quel tipo.',['#list>.dash']],
+    ['Tocca un numero per vedere solo quelli.',['#list .d-media'],async h=>{await h.tap('#list .d-media');await h.nap(400)},['#list .media']],
+    ['La freccia in alto a sinistra riporta alla Home.',['#bHome'],h=>h.tap('#bHome'),['#list>.dash']]);
+  low('home','Tira giù per i dettagli',null,
     ['Sotto i numeri c’è una piccola maniglia.',['#list>.dash .lip',12]],
-    ['Trascina i numeri verso il basso.',['#list>.dash'],async h=>{await h.drag('#list .d-file',0,190);await h.nap(450)},['#list .d-all','#list>.dash .lip']],
-    ['Ora vedi lo spazio occupato e Tutto l’archivio. Un tocco sulla maniglia richiude.',['#list>.dash .lip',12],async h=>{await h.tap('#list>.dash .lip button');await h.nap(500)},['#list>.dash']]);
-  step('home','Riprendi e recenti',null,
+    ['Trascina i numeri verso il basso: compaiono i dettagli e Tutto l’archivio.',['#list>.dash'],async h=>{await h.drag('#list .d-file',0,190);await h.nap(450)},['#list .d-all','#list>.dash .lip']],
+    ['Tocca la maniglia per richiudere.',['#list>.dash .lip',12],async h=>{await h.tap('#list>.dash .lip button');await h.nap(500)},['#list>.dash']]);
+  low('home','Riprendi e recenti',null,
     ['In Riprendi ci sono gli ultimi file che hai aperto.',['#list .hsec']],
-    ['Più sotto trovi ciò che hai aggiunto da poco.',['#list .hsec:last-of-type']]);
-  step('home','Scegli che cosa vedere',null,
-    ['La Home si può cambiare. Tocca l’ingranaggio.',['#bSet'],h=>h.set()],
-    ['Poi tocca Home.',['#bHomeSet'],h=>h.open('#bHomeSet'),['#custom',0]],
-    ['Ogni voce si accende o si spegne con un tocco. «Da smistare» raccoglie ciò che non è in una cartella.',['#home-loose',10],h=>h.tap('#home-loose')],
-    ['«Riordina» mostra le maniglie per spostare le sezioni.',['#cOrder'],h=>h.tap('#cOrder'),['#custom',0]]);
-  step('home','Cambia l’aspetto',h=>h.set(),
-    ['Sempre nelle Impostazioni, Aspetto cambia i colori e lo stile.',['#bCustom'],h=>h.open('#bCustom'),['#custom',0]],
-    ['In alto scegli che cosa cambiare. Tocca Numeri.',['.cTabs'],h=>h.tap('[data-custom-tab="numbers"]')],
+    ['Più sotto, in Aggiunti di recente, ci sono gli ultimi arrivati.',['#list .hsec:last-of-type']]);
+  low('home','Scegli che cosa vedere',null,
+    ['La Home si può cambiare. Tocca l’ingranaggio.',['#bSet'],h=>h.set(),['#bHomeSet']],
+    ['Nelle Impostazioni tocca «Home».',['#bHomeSet'],h=>h.open('#bHomeSet'),['#custom',0]],
+    ['Tocca una voce per mostrarla. In Da smistare c’è ciò che è senza cartella.',['#home-loose',10],h=>h.tap('#home-loose')],
+    ['Tocca «Riordina» e usa le maniglie per spostare le sezioni.',['#cOrder'],h=>h.tap('#cOrder'),['#custom',0]]);
+  low('home','Cambia l’aspetto',h=>h.set(),
+    ['Nelle Impostazioni tocca «Aspetto» per cambiare colori e stile.',['#bCustom'],h=>h.open('#bCustom'),['#custom',0]],
+    ['In alto scegli che cosa cambiare: tocca «Numeri».',['.cTabs'],h=>h.tap('[data-custom-tab="numbers"]')],
     ['Tocca uno stile: l’anteprima cambia subito.',['.seg[data-k="num"]'],h=>h.tap('.seg[data-k="num"] [data-v="round"]')],
-    ['Puoi provarli tutti: non cambia niente nei tuoi file.',['.seg[data-k="num"]'],h=>h.tap('.seg[data-k="num"] [data-v="outfit"]')]);
+    ['Puoi provarli tutti: i tuoi file non cambiano.',['.seg[data-k="num"]'],h=>h.tap('.seg[data-k="num"] [data-v="outfit"]')]);
 
   step('hand','Scorri una riga',h=>h.go('file'),
     ['Ogni riga di un elenco nasconde due comandi.',[file,2]],
-    ['Scorri verso sinistra: compare Elimina.',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
-    ['Non succede niente finché non lo tocchi.',[file+' .act.r',2]],
-    ['Scorri verso destra: compare Archivia.',async h=>{swClose();await h.nap(400);await h.aim(file,2)},h=>h.drag(file+' .row',125,0,.2)],
-    ['Attenzione: se continui verso destra fino in fondo, archivia subito.',[file,2]]);
+    ['Scorri verso sinistra: compare «Elimina».',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
+    ['Finché non lo tocchi, non succede niente.',[file,2]],
+    ['Scorri verso destra: compare «Archivia».',async h=>{swClose();await h.nap(400);await h.aim(file,2)},h=>h.drag(file+' .row',125,0,.2)],
+    ['Attenzione: se scorri verso destra fino in fondo, archivia subito.',[file,2]]);
   step('hand','Scegli più elementi',h=>h.go('file'),
-    ['Per scegliere un elemento, tieni premuta la sua riga.',[file,2],async h=>{await h.hold(file+' .row');await h.nap(250)}],
-    ['Ora basta un tocco per aggiungerne altri.',['#list .swr[data-sw="garanzia"]',2],h=>h.tap('#list .swr[data-sw="garanzia"] .row')],
-    ['In basso compare la barra con i comandi. «Tutti» sceglie tutto l’elenco.',['#selbar']]);
-  step('hand','Che cosa fare con la selezione',async h=>{await h.go('file');await h.hold(file+' .row');await h.nap(250)},
-    ['La freccia verso l’alto condivide. Il cestino elimina.',['#sShare','#sDel']],
-    ['I tre puntini aprono gli altri comandi.',['#sMore'],h=>h.tap('#sMore'),['#sMenu','#sMore']],
+    ['Tieni premuta una riga per sceglierla.',[file,2],async h=>{await h.hold(file+' .row');await h.nap(250)}],
+    ['Ora basta un tocco per aggiungerne altre.',['#list .swr[data-sw="garanzia"]',2],h=>h.tap('#list .swr[data-sw="garanzia"] .row')],
+    ['In basso c’è la barra dei comandi. «Tutti» sceglie tutto l’elenco.',['#selbar']]);
+  up('hand','Che cosa fare con la selezione',async h=>{await h.go('file');await h.hold(file+' .row');await h.nap(250)},
+    ['La freccia verso l’alto condivide, il cestino elimina.',['#sShare','#sDel']],
+    ['Tocca i tre puntini per gli altri comandi.',['#sMore'],h=>h.tap('#sMore'),['#sMenu']],
     [()=>'Qui trovi '+and(names('#sMenu'))+'.',['#sMenu']]);
   step('hand','Preferiti',async h=>{await h.go('file');await h.open(file+' .row')},
-    ['Quando apri un file, in basso c’è una stella.',['#vFav']],
-    ['Toccala per aggiungerlo ai preferiti.',['#vFav'],h=>h.tap('#vFav')],
-    ['Nella Home, il numero Preferiti li raccoglie tutti.',async h=>{closeViewer();await h.nap(600);await h.go('all');await h.aim('#list .d-fav')},async h=>{await h.tap('#list .d-fav');await h.nap(400)},['.top','#list .group']]);
+    ['Quando un file è aperto, in basso c’è una stella.',['#vFav']],
+    ['Toccala per aggiungere il file ai preferiti.',['#vFav'],h=>h.tap('#vFav')],
+    ['Nella Home, il numero Preferiti li raccoglie tutti.',async h=>{closeViewer();await h.nap(600);await h.go('all');await h.aim('#list .d-fav')},async h=>{await h.tap('#list .d-fav');await h.nap(400)},['#list .media','#list .group']]);
   step('hand','Cambia l’ordine',h=>h.go('file'),
     ['In cima agli elenchi scegli come ordinare.',['#list .sortbar']],
-    ['Tocca Nome per l’ordine alfabetico.',['#list .sortbar'],h=>h.tap('#list [data-sort="name"]')],
-    ['Tocca ancora la stessa voce per invertirlo. La freccia mostra il verso.',['#list .sortbar'],h=>h.tap('#list [data-sort="name"]')]);
+    ['Tocca «Nome» per l’ordine alfabetico.',['#list .sortbar'],h=>h.tap('#list [data-sort="name"]')],
+    ['Toccalo di nuovo per invertire l’ordine: la freccia mostra il verso.',['#list .sortbar'],h=>h.tap('#list [data-sort="name"]')]);
 
-  step('folders','Dentro una cartella',null,
-    ['Il numero Cartelle le mostra tutte.',['#list .d-folder'],async h=>{await h.tap('#list .d-folder');await h.nap(400)},['#list .folgrid']],
+  low('folders','Dentro una cartella',null,
+    ['Nella Home, tocca il numero Cartelle per vederle tutte.',['#list .d-folder'],async h=>{await h.tap('#list .d-folder');await h.nap(400)},['#list .folgrid']],
     ['Tocca una cartella per aprirla.',['.folcard[data-fopen="casa"]'],async h=>{await h.tap('.folcard[data-fopen="casa"]');await h.nap(400)},['#list .group']],
     ['Ogni elemento sta in una sola cartella.',['#list .group']],
     ['La matita in alto cambia nome e colore.',['#list [data-fedit]']]);
   step('folders','Sposta in una cartella',h=>h.go('file'),
     ['Per spostare un file, tieni premuta la sua riga.',[file,2],async h=>{await h.hold(file+' .row');await h.nap(250)}],
-    ['Tocca i tre puntini.',['#sMore'],h=>h.tap('#sMore'),['#sMenu']],
+    ['Tocca i tre puntini.',['#sMore'],h=>h.tap('#sMore'),['#sMenu'],'up'],
     ['Tocca «Sposta in cartella».',['#sFold'],async h=>{await h.tap('#sFold');await h.nap(300)},['#fdlg .dlg-c']],
-    ['Scegli la cartella, e il file è a posto.',['#fMove'],h=>h.tap('#fMove [data-fid="casa"]'),null]);
+    ['Tocca la cartella: il file va lì.',['#fMove'],h=>h.tap('#fMove [data-fid="casa"]'),null,'dock']);
   step('folders','Crea una cartella',h=>h.go('folders'),
-    ['In Cartelle, tocca + per crearne una.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.nap(350)},['#fdlg .dlg-c',4]],
-    ['Scrivi il nome. Sotto, se vuoi, scegli il colore.',['#fIn'],h=>h.type('#fIn','Viaggi')],
-    ['Tocca Crea.',['#fOk'],async h=>{await h.tap('#fOk');await h.nap(350)},['#list .folgrid']]);
-  step('folders','Cartelle che si riempiono da sole',async h=>{await h.go('folders');await h.open('#bAdd')},
-    ['Una cartella Smart si riempie da sola. Creandola, tocca «Smart».',['#folderKind'],h=>h.tap('#folderKind [data-kind="smart"]')],
-    ['Dai una regola. Per esempio: tutto ciò che contiene «bolletta».',['#smartQuery'],h=>h.type('#smartQuery','bolletta')],
+    ['In Cartelle tocca + per crearne una.',['#bAdd'],async h=>{await h.tap('#bAdd');await h.nap(350)},['#fdlg .dlg-c',4]],
+    ['Scrivi il nome e, se vuoi, scegli il colore.',['#fIn'],h=>h.type('#fIn','Viaggi')],
+    ['Tocca «Crea».',['#fOk'],async h=>{await h.tap('#fOk');await h.nap(350)},['#list .folgrid']]);
+  low('folders','Cartelle che si riempiono da sole',async h=>{await h.go('folders');await h.open('#bAdd')},
+    ['Una cartella Smart si riempie da sola. Quando ne crei una, tocca «Smart».',['#folderKind'],h=>h.tap('#folderKind [data-kind="smart"]')],
+    ['Scrivi una regola, per esempio tutto ciò che contiene «bolletta».',['#smartQuery'],h=>h.type('#smartQuery','bolletta')],
     ['Ecco il risultato: le bollette compaiono qui da sole.',async h=>{fDialog.cur?.(null);await h.nap(400);await h.open('.folcard[data-fopen="bollette"]');await h.aim('#list .group')}],
     ['I file restano anche dov’erano: la cartella Smart li raccoglie soltanto.',['#list .group']]);
   step('folders','Archiviati',h=>h.go('folders'),
     ['Archivia ciò che vuoi tenere, ma non vedere ogni giorno.',null],
-    ['Lo ritrovi in fondo a Cartelle.',['#list .archlink'],async h=>{await h.tap('#list .archlink');await h.nap(400)},['.top','#list .group']],
+    ['Lo ritrovi in Archiviati, in fondo a Cartelle.',['#list .archlink'],async h=>{await h.tap('#list .archlink');await h.nap(400)},['#list .group']],
     ['Anche la ricerca continua a trovarlo.',['#list .group']]);
 
   step('search','Cerca, anche con un errore',null,
-    ['Il campo in basso cerca in tutto l’archivio. Toccalo.',['#bSearch'],async h=>{await h.tap('#bSearch');await h.nap(350)},['#search .sf']],
+    ['Tocca «Cerca» per cercare in tutto l’archivio.',['#bSearch'],async h=>{await h.tap('#bSearch');await h.nap(350)},['#search .sf']],
     ['Scrivi una parola. Qui c’è un errore: «boletta», con una elle sola.',['#search .sf'],h=>h.type('#sq','boletta'),['#sres']],
     ['L’app corregge la parola, te lo dice e trova lo stesso.',['#sres']]);
   step('search','Trova le parole dentro i file',h=>h.open('#bSearch'),
@@ -10796,94 +10854,95 @@ if(window.TOUR)(()=>{
     ['Vale anche per le scritte nelle foto, come un cartello o uno scontrino.',['#sres .row']]);
   step('search','Filtri',h=>h.open('#bSearch'),
     ['Sotto il campo ci sono i filtri rapidi.',['#searchTools']],
-    ['Un tocco li accende: ora vedi solo i PDF. Un altro tocco li spegne.',['#searchTools'],h=>h.tap('#quickFilters [data-kind="pdf"]'),['#sres .row']],
-    ['«Filtri» ne aggiunge altri: cartella, periodo, dimensione.',['#toggleFilters'],h=>h.tap('#toggleFilters'),['#search .ss',0]]);
-  step('search','Documenti riconosciuti',h=>h.set('#bArchiveSet'),
-    ['In Impostazioni, alla voce Archivio, c’è Documenti riconosciuti.',['#openRecognition'],h=>h.open('#openRecognition'),['#recognitionDlg',0]],
-    ['L’app raggruppa bollette, contratti e garanzie in base alle parole che contengono.',['#recognitionDlg',0]],
-    ['È un aiuto, e qualche volta può sbagliare.',['#recognitionDlg',0]]);
+    ['Tocca «PDF» per vedere solo i PDF. Un altro tocco lo spegne.',['#searchTools'],h=>h.tap('#quickFilters [data-kind="pdf"]'),['#sres .row']],
+    ['Tocca «Filtri» per gli altri: cartella, periodo, dimensione.',['#toggleFilters'],h=>h.tap('#toggleFilters'),['#search .ss',0]]);
+  up('search','Documenti riconosciuti',h=>h.set('#bArchiveSet'),
+    ['Nelle Impostazioni, in Archivio, tocca «Documenti riconosciuti».',['#openRecognition'],h=>h.open('#openRecognition'),['#recognitionDlg',0]],
+    ['L’app raggruppa bollette, contratti e garanzie in base alle parole.',['#recognitionDlg',0],undefined,undefined,'low'],
+    ['È un aiuto: qualche volta può sbagliare.',['#recognitionDlg',0]]);
 
   step('files','Sfoglia le foto',h=>h.go('media'),
     ['Tocca una foto per aprirla.',['#list .tile[data-id="foto0"]'],h=>h.open('#list .tile[data-id="foto0"]'),null],
-    ['Scorri di lato per passare alla successiva.',null,async h=>{await h.drag('#vBody',-230,0,.8,.35);await h.nap(600)}],
-    ['Tocca due volte per ingrandire, o allarga con due dita.',null,async h=>h.twice('#vBody')],
-    ['Per chiudere, tocca la × in alto oppure trascina la foto verso il basso.',null]);
+    ['Scorri verso sinistra per passare alla successiva.',null,async h=>{await h.drag('#vBody',-230,0,.8,.35);await h.nap(600)}],
+    ['Tocca due volte per ingrandire, oppure allarga con due dita.',null,async h=>h.twice('#vBody')],
+    ['Per chiudere tocca la × in alto, o trascina la foto verso il basso.',null]);
   step('files','Rinomina',async h=>{await h.go('file');await h.open(file+' .row')},
     ['In alto c’è il nome del file.',['#vTitle']],
-    ['Toccalo per cambiarlo, poi scrivi quello nuovo.',['#vTitle'],async h=>{await h.tap('#vTitle');await h.nap(250)},['.vtop']]);
-  step('files','Lavora sui PDF',async h=>{await h.go('file');await h.open('#list .swr[data-sw="garanzia"] .row')},
-    ['Quando un file è aperto, i tre puntini mostrano altri comandi.',['#vMore'],async h=>{await h.tap('#vMore');await h.nap(250)},['#vMenu']],
+    ['Toccalo e scrivi quello nuovo.',['#vTitle'],async h=>{await h.tap('#vTitle');await h.nap(250)},['.vtop']]);
+  up('files','Lavora sui PDF',async h=>{await h.go('file');await h.open('#list .swr[data-sw="garanzia"] .row')},
+    ['Quando un file è aperto, tocca i tre puntini per gli altri comandi.',['#vMore'],async h=>{await h.tap('#vMore');await h.nap(250)},['#vMenu',0]],
     ['«Collegamenti» unisce questo file ad altri che c’entrano.',['#vRelations']],
-    ['«Crea copia PDF» compare solo sui PDF.',['#vTools'],async h=>{await h.tap('#vTools');await h.nap(300)},['#pdfTools',0]],
-    ['Qui scegli le pagine, le giri, le unisci o firmi. L’originale non cambia.',['#pdfTools',0]]);
-  step('files','Tabelle e documenti',h=>h.go('file'),
-    ['Si aprono anche i fogli di calcolo.',['#list .swr[data-sw="spese"]',2],h=>h.open('#list .swr[data-sw="spese"] .row'),['#vBody table']],
-    ['Funziona anche con Word, PowerPoint, email, disegni CAD e modelli 3D.',['#vBody table']],
+    ['Tocca «Crea copia PDF»: compare solo sui PDF.',['#vTools'],async h=>{await h.tap('#vTools');await h.nap(300)},['#pdfTools',0]],
+    ['Qui scegli le pagine, le giri, le unisci o firmi. L’originale non cambia.',['#pdfTools',0],undefined,undefined,'low']);
+  low('files','Tabelle e documenti',h=>h.go('file'),
+    ['Tocca un foglio di calcolo: si apre come tabella.',['#list .swr[data-sw="spese"]',2],h=>h.open('#list .swr[data-sw="spese"] .row'),['#vBody table']],
+    ['Si aprono anche Word, PowerPoint, email, disegni CAD e modelli 3D.',['#vBody table']],
     ['Per i formati meno comuni, la prima volta serve internet.',['#vBody table']]);
 
   step('notes','Una nota su un file',async h=>{await h.go('media');await h.open('#list .tile[data-id="foto0"]')},
-    ['Puoi scrivere una nota su qualsiasi file. Tocca la matita.',['#vNote'],async h=>{await h.tap('#vNote');await h.nap(300)},['#memoDlg',0]],
+    ['Puoi scrivere una nota su qualsiasi file: tocca la matita.',['#vNote'],async h=>{await h.tap('#vNote');await h.nap(300)},['#memoDlg',0]],
     ['Scrivi quello che vuoi ricordare.',['#memoDlg',0],h=>h.type('#memoText','La spiaggia del primo giorno')],
-    ['Chiudi: si salva da sola.',['#memoDone'],async h=>{await h.tap('#memoDone');await h.nap(400)},['#vMemo','.vbot']],
-    ['La ritrovi aprendo il file e con la ricerca.',['#vMemo','.vbot']]);
+    ['Tocca «Fatto»: la nota si chiude e si salva.',['#memoDone'],async h=>{await h.tap('#memoDone');await h.nap(400)},['#vMemo','.vbot']],
+    ['La ritrovi quando apri il file e con la ricerca.',['#vMemo','.vbot']]);
   step('notes','Una nota su una cartella',h=>h.go('f:auto'),
-    ['Anche una cartella può avere una nota: sta qui in cima.',['#list .fmemo'],async h=>{await h.tap('#list .fmemo');await h.nap(300)},['#memoDlg',0]],
-    ['Se metti # davanti a una parola, la ritrovi più in fretta.',['#memoDlg',0],h=>h.type('#memoText','Tagliando a maggio #officina')],
-    ['Chiudi, e resta in cima alla cartella.',['#memoDone'],async h=>{await h.tap('#memoDone');await h.nap(400)},['#list .fmemo']]);
+    ['Anche una cartella può avere una nota: tocca la riga in cima.',['#list .fmemo'],async h=>{await h.tap('#list .fmemo');await h.nap(300)},['#memoDlg',0]],
+    ['Metti # davanti a una parola per ritrovarla più in fretta.',['#memoDlg',0],h=>h.type('#memoText','Tagliando a maggio #officina')],
+    ['Tocca «Fatto»: la nota resta in cima alla cartella.',['#memoDone'],async h=>{await h.tap('#memoDone');await h.nap(400)},['#list .fmemo']]);
   old('notes','Liste da spuntare',h=>h.go('every'),
-    ['Le tue vecchie note stanno in Tutto l’archivio.',['#list [data-note="spesa"]'],h=>h.open('#list [data-note="spesa"]'),['#nview']],
+    ['Le note di prima sono in Tutto l’archivio. Toccane una per aprirla.',['#list [data-note="spesa"]'],h=>h.open('#list [data-note="spesa"]'),['#nview']],
     ['Tocca una casella per spuntarla.',['#nview'],h=>h.tap('#nview [data-task]:not(:checked)')]);
   old('notes','Strumenti di scrittura',async h=>{await h.go('every');await h.open('#list [data-note="lisbona"]');await h.open('#note [data-nb="nEdit"]')},
     [()=>'Questa barra aggiunge '+and([...document.querySelectorAll('#noteTools [data-action]:not([data-action="history"])')].map(b=>b.textContent.replace('☑','').trim().toLowerCase()))+'.',['#noteTools']],
-    ['Si accende e si spegne in Impostazioni, alla voce Strumenti.',['#noteTools']],
+    ['Si accende e si spegne nelle Impostazioni, in Strumenti.',['#noteTools']],
     ['«Cronologia» riporta la nota a una versione precedente.',['#noteTools [data-action="history"]']]);
   old('notes','Allega foto e file',async h=>{await h.go('every');await h.open('#list [data-note="lisbona"]');await h.open('#note [data-nb="nEdit"]')},
-    ['La graffetta aggiunge un allegato alla nota.',['#nAtt'],async h=>{await h.tap('#nAtt');await h.nap(300)},['#noteAttMenu',0]],
+    ['Tocca la graffetta per aggiungere un allegato alla nota.',['#nAtt'],async h=>{await h.tap('#nAtt');await h.nap(300)},['#noteAttMenu',0]],
     ['Gli allegati restano insieme alla nota, anche nel cestino.',['#noteAttMenu',0]]);
 
   step('backup','Perché serve un backup',null,
-    ['I tuoi file stanno solo su questo telefono. Se lo perdi, senza una copia perdi tutto.',null],
-    ['Un puntino sull’ingranaggio ti avvisa quando è ora di fare una copia.',['#bSet'],h=>h.set(),['#bkState']],
-    ['In cima alle Impostazioni vedi se la copia c’è e se è aggiornata.',['#bkState']]);
-  step('backup','Crea la copia',h=>h.set('#wBackup'),
+    ['I tuoi file sono solo su questo telefono: se lo perdi senza un backup, perdi tutto.',null],
+    ['Un puntino sull’ingranaggio ti avvisa quando è ora di fare un backup.',['#bSet'],h=>h.set(),['#bkState']],
+    ['In cima alle Impostazioni vedi se il backup c’è e se è aggiornato.',['#bkState']]);
+  up('backup','Crea il backup',h=>h.set('#wBackup'),
     ['«Crea backup» prepara un unico file con tutto l’archivio.',['#bExport']],
     ['Poi salvalo fuori dall’app, per esempio su iCloud Drive.',['#bExport']],
     ['Il file non ha una password: chi lo riceve può aprirlo.',['#bExport']],
     ['Cestino e Cassaforte non sono compresi.',['#bExport']]);
-  step('backup','Rimetti i dati',h=>h.set('#wBackup'),
-    ['«Importa backup» legge la copia e rimette foto, file, note e cartelle.',['#bImport']],
-    ['Provalo una volta, prima di buttare le copie vecchie.',['#bImport']]);
-  step('backup','Copie automatiche',h=>h.set('#wBackup'),
-    ['Se usi Telegram, l’app può mandarti copie cifrate da sola, mentre è aperta.',['#bTg'],async h=>{await h.tap('#bTg');await h.nap(300)},['#tgP .tgSteps']],
+  up('backup','Ripristina i dati',h=>h.set('#wBackup'),
+    ['«Importa backup» rimette al loro posto foto, file, note e cartelle.',['#bImport']],
+    ['Provalo una volta, prima di buttare i backup vecchi.',['#bImport']]);
+  up('backup','Backup automatici',h=>h.set('#wBackup'),
+    ['Con Telegram l’app può inviarti backup cifrati da sola, mentre è aperta.',['#bTg'],async h=>{await h.tap('#bTg');await h.nap(300)},['#tgP .tgSteps']],
     ['I passi per collegarlo sono scritti qui.',['#tgP .tgSteps']],
-    ['Conserva bene la password: senza, le copie non si aprono.',['#tgP .tgSteps']]);
+    ['Conserva bene la password: senza, questi backup non si aprono.',['#tgP .tgSteps']]);
 
   step('safe','Hai eliminato per sbaglio?',h=>h.go('file'),
     ['Proviamo: scorri una riga verso sinistra.',[file,2],h=>h.drag(file+' .row',-125,0,.8)],
-    ['Tocca Elimina.',[file,2],async h=>{await h.tap(file+' .act.r');await h.nap(550)},['#toast']],
-    ['Per qualche secondo puoi toccare Annulla, e il file torna al suo posto.',['#toast'],async h=>{await h.tap('#tu');await h.nap(500)},[file,2]]);
-  step('safe','Il cestino',h=>h.set('#bArchiveSet'),
-    ['Il cestino è in Impostazioni, alla voce Archivio.',['#bTrash'],async h=>{await h.tap('#bTrash');await h.nap(550)},['#list .swr']],
-    [()=>'Ciò che elimini resta qui '+TRASH_DAYS+' giorni, poi sparisce.',['#list .swr']],
-    ['Per riprenderlo, scorri verso destra e tocca Ripristina.',['#list .swr'],h=>h.drag('#list .swr .row',125,0,.2)]);
-  step('safe','Spazio e controlli',h=>h.set('#bArchiveSet'),
-    ['Spazio e controlli dice che cosa occupa spazio.',['#openHealth'],h=>h.open('#openHealth'),['#healthDialog',0]],
-    ['Trova anche i file doppi e controlla che tutto si legga.',['#healthDialog',0]],
-    ['Non elimina niente da solo.',['#healthDialog',0]]);
-  step('safe','La Cassaforte',h=>h.set('#bArchiveSet'),
-    ['Per ciò che è privato c’è la Cassaforte. Si accende in Strumenti e si apre da qui.',['#openVault'],h=>h.open('#openVault'),['#vaultDlg',0]],
-    ['Scegli una password. Note e file qui dentro sono cifrati, separati dal resto.',['#vaultDlg',0]],
+    ['Tocca «Elimina».',[file,2],async h=>{await h.tap(file+' .act.r');await h.nap(550)},['#toast']],
+    ['Per qualche secondo puoi toccare «Annulla»: il file torna al suo posto.',['#toast'],async h=>{await h.tap('#tu');await h.nap(500)},[file,2]]);
+  up('safe','Il cestino',h=>h.set('#bArchiveSet'),
+    ['Nelle Impostazioni, in Archivio, tocca «Cestino».',['#bTrash'],async h=>{await h.tap('#bTrash');await h.nap(550)},['#list .swr']],
+    [()=>'Ciò che elimini resta qui '+TRASH_DAYS+' giorni, poi sparisce.',['#list .swr'],undefined,undefined,'dock'],
+    ['Per riprenderlo, scorri verso destra e tocca «Ripristina».',['#list .swr'],h=>h.drag('#list .swr .row',125,0,.2)]);
+  up('safe','Spazio e controlli',h=>h.set('#bArchiveSet'),
+    ['Tocca «Spazio e controlli» per sapere che cosa occupa spazio.',['#openHealth'],h=>h.open('#openHealth'),['#healthDialog',0]],
+    ['Trova anche i file doppi e controlla che tutto si legga.',['#healthDialog',0],undefined,undefined,'low'],
+    ['Da solo non elimina niente.',['#healthDialog',0]]);
+  up('safe','La Cassaforte',h=>h.set('#bArchiveSet'),
+    ['La Cassaforte protegge ciò che è privato. Si accende in Strumenti, si apre qui.',['#openVault'],h=>h.open('#openVault'),['#vaultDlg',0]],
+    ['Scegli una password: note e file qui dentro sono cifrati, separati dal resto.',['#vaultDlg',0],undefined,undefined,'low'],
     ['Si blocca da sola dopo 2 minuti, o quando esci dall’app.',['#vaultDlg',0]],
-    ['Importante: se dimentichi la password, nessuno può recuperarla.',['#vaultDlg',0]],
-    ['E i backup normali non la comprendono: esporta la sua copia da qui dentro.',['#vaultDlg',0]]);
+    ['Attenzione: se dimentichi la password, nessuno può recuperarla.',['#vaultDlg',0]],
+    ['I backup normali non la comprendono: esporta la sua copia da qui dentro.',['#vaultDlg',0]]);
 
   const show=async(h,look)=>{if(typeof look==='function')await look(h);else if(look)await h.aim(...look);else if(look===null){aimed=null;last='';host.aim(null)}};
   // Da from in poi si va al ritmo dell'utente; ciò che viene prima si rifà in fretta, a schermo velato.
   async function play(n,from,ui){
-    const id=++turn,s=S[n];run.go?.();
+    const id=++turn,s=S[n];run.go?.();aimed=null;clearTimeout(loop);
     // Un passo interrotto lascia finire ciò che ha avviato, poi si riparte puliti.
     play.last=(play.last||Promise.resolve()).catch(()=>{}).then(async()=>{
       if(id!==turn)return 'stop';
+      await new Promise(r=>setTimeout(r,320/host.speed));   // il velo copre prima che l'app si rimetta in ordine
       run.quick=true;run.hurry=false;
       try{await reset()}catch(e){console.error(e)}
       if(id!==turn)return 'stop';
@@ -10891,8 +10950,11 @@ if(window.TOUR)(()=>{
         const h=tools(id);if(s.pre)await s.pre(h);
         for(const [k,[text,look,act,after]] of s.beats.entries()){
           const live=k>=from;run.quick=!live;run.hurry=false;
+          run.after=live?after:undefined;
+          // Riquadro e scheda vanno al loro posto a schermo velato, prima del primo momento.
+          if(k===from){run.quick=true;await show(h,look);run.quick=false}
           if(live)ui.beat(k);
-          await show(h,look);
+          if(k!==from)await show(h,look);
           if(live)await h.wait(Math.min(4500,Math.max(1500,say(text).length*48)),true);
           if(act){if(live)ui.act(k);await act(h)}
           if(after!==undefined)await show(h,after);
@@ -10907,7 +10969,7 @@ if(window.TOUR)(()=>{
   }
   const say=t=>typeof t==='function'?t():t;
   const api={play,next:()=>run.go?.(),hurry:()=>{run.hurry=true},quick:()=>{run.quick=true;host.lift()},stop:()=>{turn++;run.go?.();aimed=null;clearTimeout(loop)},
-    steps:S.map((s,n)=>({n,ch:s.ch,old:s.old,name:NAMES[s.ch],title:s.title,beats:s.beats.map(b=>()=>say(b[0]))}))};
+    steps:S.map((s,n)=>({n,ch:s.ch,old:s.old,side:s.side,sides:s.beats.map(b=>b[4]),name:NAMES[s.ch],title:s.title,beats:s.beats.map(b=>()=>say(b[0]))}))};
   until(()=>BOOTED,15000).then(()=>BOOTED?host.ready(api):host.fail())
 })();
 }
