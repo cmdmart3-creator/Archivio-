@@ -26,12 +26,12 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 // bgv distingue uno sfondo scelto dalla v167 da quello iniziale della v151, che va sostituito.
-window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
+window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,folder:true,fav:true,order:['media','file','folder','fav']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'Aggiunti di recente'};
-const HOME_LIMITS=['resume','favorites','photos','recent'];
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Foto recenti',recent:'Aggiunti di recente'};
+const HOME_LIMITS=['resume','photos','recent'];
 UI0.limits={};
-UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:false,recent:true,loose:false,resume:true};
+UI0.home={order:Object.keys(HOME_LABELS),cards:true,photos:false,recent:true,loose:false,resume:true};
 UI0.homev=180;
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -70,7 +70,9 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
- ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
+ // Dalla v183 Preferiti è un riquadro e prende il posto di Note.
+ delete o.dash.note;
+ ['all',...d.dash.order].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-c',v[4])}
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.

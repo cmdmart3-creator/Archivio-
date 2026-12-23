@@ -44,7 +44,7 @@ def check(page):
     assert s['vis'] == OPEN and s['lip'] == OPEN, s
     # Il nome in ogni riquadro, senza simbolo.
     assert page.locator('#list .d-cat .dhead svg').count() == 0
-    assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Foto', 'File', 'Note', 'Cartelle']
+    assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Foto', 'File', 'Cartelle', 'Preferiti']
     assert page.get_by_role('button', name='File').first.is_visible()
     # Una riga sola: stessi numeri alla stessa altezza, dettagli e totale nascosti, niente che esca di lato.
     tops = page.locator('#list .d-cat .num').evaluate_all('l=>l.map(e=>Math.round(e.getBoundingClientRect().top))')
@@ -172,8 +172,8 @@ def check_touch(page):
 def check_variants(page):
     # Ogni combinazione di numeri e riquadri: niente uscite laterali, numeri dentro i fogli.
     combos = [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit')]
-    combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, note=False),
-                                      dict(media=False, file=False, note=False, folder=False))]
+    combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, fav=False),
+                                      dict(media=False, file=False, fav=False, folder=False))]
     for combo in combos:
         ui = dict(limits={'recent': 40}, **combo)
         page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))

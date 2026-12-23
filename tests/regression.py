@@ -64,7 +64,7 @@ def click(page, selector):
 
 
 def new_note(page):
-    """Apre una nota vuota restando nella schermata corrente: dall'app si crea in Note con il +."""
+    """Apre una nota vuota restando nella schermata corrente: dall'app non si crea più, ma quelle salvate si aprono qui."""
     page.evaluate('openNote(null)')
 
 
@@ -403,15 +403,15 @@ def check_reorder(page):
     assert page.locator('#home-resume').is_checked()
     open_custom_panel(page, 'cards')
     gesture('[data-key="media"]', 104)
-    assert order('dash') == ['file', 'note', 'media']
+    assert order('dash') == ['file', 'folder', 'media', 'fav']
     page.locator('[data-key="media"]').press('ArrowUp')
-    assert order('dash') == ['file', 'media', 'note']
+    assert order('dash') == ['file', 'media', 'folder', 'fav']
     page.reload()
     ready(page)
     click(page, '#bSet')
     click(page, '#bCustom')
     assert order('home') == moved
-    assert order('dash') == ['file', 'media', 'note']
+    assert order('dash') == ['file', 'media', 'folder', 'fav']
 
 
 def check_collection(page):

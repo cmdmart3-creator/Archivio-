@@ -1,6 +1,6 @@
 const resumeKey='archivio.resume';
 function homeLimit(k){
-  return UI.limits[k]||({photos:12,resume:8,recent:8,favorites:12})[k]||Infinity
+  return UI.limits[k]||({photos:12,resume:8,recent:8})[k]||Infinity
 }
 function limitControl(k){
   if(!HOME_LIMITS.includes(k))return '';
@@ -24,24 +24,22 @@ function rememberOpen(i){
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all,warn=''){
-  const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
+  const H=UI.home,rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
   const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!H.photos||!isMedia(i)).slice(0,homeLimit('recent')):[];
-  ORDER.fav=H.favorites?uniqIds(favs.slice(0,homeLimit('favorites'))):[];
+  ORDER.fav=[];
   // Lo scorrimento del visore segue l’ordine scelto per le sezioni della Home.
   ORDER.list=uniqIds(H.order.indexOf('photos')<H.order.indexOf('recent')?media.concat(other):other.concat(media));
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
-  const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
-      ORDER.fav=ORDER.fav.concat(uniqIds(list));
-      return list.length?strip('Riprendi',list,''):''
+      ORDER.fav=uniqIds(list);
+      return list.length?'<section class="hsec">'+hhead('Riprendi')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>':''
     },
-    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<p class="favhint">'+ico('star',18)+'<span>Tieni premuto un elemento per i preferiti.</span></p>':'',
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
-    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File e note recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
+    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));

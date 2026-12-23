@@ -92,12 +92,12 @@ def check_settings(page):
     page.wait_for_selector('#pTools.on')
     assert page.locator('#ocrT').is_visible()
     assert page.locator('[data-feature]').count() == 2
-    for key in ['notes', 'vault']:
-        page.locator('#feature-' + key).check()
+    assert page.locator('#feature-notes').is_hidden()   # nessuna nota autonoma
+    page.locator('#feature-vault').check()
     assert page.locator('#shareGuide').count() == 0
     click(page, '#featureDone')
     page.wait_for_selector('#pTools:not(.on)')
-    assert page.locator('#sTools').inner_text() == ('3' if page.locator('#ocrT').is_checked() else '2') + ' scelte attive su 3'
+    assert page.locator('#sTools').inner_text() == ('2 scelte attive' if page.locator('#ocrT').is_checked() else '1 scelta attiva') + ' su 2'
     page.click('#bArchiveSet')
     page.wait_for_selector('#pArchive.on')
     for selector in ['#openHealth', '#openRecognition', '#openVault']:

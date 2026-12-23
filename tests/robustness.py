@@ -94,7 +94,7 @@ def check_long_list(page):
     """Le anteprime lontane non si caricano e tenere premuto resta rapido e completo."""
     now = 1700000000000
     seed(page, [dict(id=f'n{k}', kind='note', body=f'Nota {k}\n' + 'testo ' * 300, addedAt=now + k) for k in range(600)])
-    click(page, '#list .dash [data-f2="note"]')
+    page.evaluate("goView('every')")
     page.wait_for_function("document.querySelectorAll('#list [data-note]').length===600")
     page.wait_for_timeout(1200)
     lit = page.evaluate("""()=>{let far=0;const read=Element.prototype.getBoundingClientRect;
@@ -235,7 +235,7 @@ def check_preferences(page):
       const u=uiLoad();u.bg={...u.bg,top:'',mid:'',low:'rame',amount:'soft'};localStorage.setItem('archivio.ui',JSON.stringify(u))}""")
     seed(page, [dict(id=k, kind='note', body=k) for k in 'ab'])
     assert page.evaluate('uiLoad().bg.low') == 'rame'
-    click(page, '#list .dash [data-f2="note"]')
+    page.evaluate("goView('every')")
     click(page, '[data-sort="name"]')
     assert page.get_attribute('[data-sort="name"]', 'aria-pressed') == 'true'
 

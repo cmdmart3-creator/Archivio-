@@ -61,7 +61,7 @@ def check_preferences(browser):
     chosen = {
         'archivio.ui': json.dumps(dict(bg=dict(kind='black'), num='dot', text=1.1, c=dict(all='yellow'), home=dict(loose=True))),
         'archivio.features': json.dumps(dict(notes=True)),
-        'archivio.sort': json.dumps(dict(note=['name', True])),
+        'archivio.sort': json.dumps(dict(file=['name', True])),
         'archivio.ocr': '0',
         'archivio.tgKey': 'SEGRETO',
     }
@@ -128,7 +128,7 @@ def check_preferences(browser):
     assert page.evaluate("document.documentElement.dataset.bg") == 'black'
     ui = json.loads(stored(page, 'archivio.ui'))
     assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['loose'] is True
-    assert json.loads(stored(page, 'archivio.sort')) == dict(note=['name', True])
+    assert json.loads(stored(page, 'archivio.sort')) == dict(file=['name', True])
     assert (stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('0', None)
     assert page.evaluate("enabled('notes')") is True
     # La stessa copia non chiede e non cambia nulla.
@@ -152,7 +152,7 @@ def check_preferences(browser):
     # Valori non validi o sconosciuti si ignorano.
     page = fresh({})
     load(page, packed([dict(id='n', kind='note', body='Prova', addedAt=1, modAt=1)],
-                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(note=['<b>'], altro=1), remOut='cal', ocr=1, tg='x')))
+                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(file=['<b>'], altro=1), remOut='cal', ocr=1, tg='x')))
     page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
     assert [stored(page, 'archivio.' + k) for k in ('ui', 'remOut', 'ocr', 'tg')] == [None] * 4
     page.context.close()

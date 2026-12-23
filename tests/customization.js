@@ -22,7 +22,7 @@ assert(!html.includes('data-v="aurora"')&&!html.includes('data-v="mosaico"'));
 assert(!html.includes('data-k="layout"')&&!html.includes('data-v="classic"'));
 assert(!dock.hidden);
 assert(!html.includes('data-k="meters"'));
-for(const key of ['num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.note','dash.folder'])assert(html.includes('data-k="'+key+'"'),key);
+for(const key of ['num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.folder','dash.fav'])assert(html.includes('data-k="'+key+'"'),key);
 assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
 // Testo, sfocatura e movimenti si regolano solo in Info e accessibilità.
 for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
@@ -34,7 +34,9 @@ assert.equal(ver.textContent,'Archivio · versione 101');
 for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','glowIntensity','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
 // Modalità Riordina.
 assert(html.includes('id="cOrder" aria-pressed="false"'));
-for(const key of ['resume','favorites','photos','recent'])assert(html.includes('data-count="'+key+'"'));
+for(const key of ['resume','photos','recent'])assert(html.includes('data-count="'+key+'"'));
+// v183: Preferiti è un riquadro, non più una sezione; le note autonome non hanno più un riquadro.
+for(const old of ['home.favorites','data-count="favorites"','dash.note'])assert(!html.includes(old),old);
 context.uiSet('limits.recent',4);
 context.cRender();
 // v164: Accesso rapido non c'è più.
