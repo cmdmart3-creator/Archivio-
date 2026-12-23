@@ -24,19 +24,18 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet", "bGuide"],
+        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet", "bTour"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
         "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
         "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],
         "pInfo": ["infoControls", "vVer"],
-        "pGuide": ["guideList"],
     }
     for page, names in pages.items():
         for name in names:
             assert ids[name][1] == page, (name, page)
-    for sub in ["pBackup", "pArchive", "pTools", "pInfo", "pGuide"]:
+    for sub in ["pBackup", "pArchive", "pTools", "pInfo"]:
         assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
-    # Spazio e controlli, Documenti e scadenze e la guida di Condividi sono sempre visibili; la Cassaforte dipende dall'interruttore.
+    # Spazio e controlli, Documenti e scadenze sono sempre visibili; la Cassaforte dipende dall'interruttore.
     assert "hidden" in ids["openVault"][2]
     for button in ["openHealth", "openRecognition"]:
         assert "hidden" not in ids[button][2]
@@ -107,13 +106,11 @@ def check_settings(page):
 
     # Tutte le pagine restano dentro lo schermo, anche con il testo ingrandito.
     for sheet, opener in [('#settings', None), ('#pBackup', '#wBackup'), ('#pArchive', '#bArchiveSet'),
-                          ('#pTools', '#bFeatures'), ('#pInfo', '#bInfoSet'), ('#pGuide', '#bGuide')]:
+                          ('#pTools', '#bFeatures'), ('#pInfo', '#bInfoSet')]:
         if opener:
             page.set_viewport_size(dict(width=390, height=844))
             click(page, opener)
             page.wait_for_selector(sheet + '.on')
-        if sheet == '#pGuide':
-            page.evaluate("document.querySelectorAll('#guideList details').forEach(d=>d.open=true)")
         for width, height in [(320, 650), (390, 844), (430, 932), (650, 320)]:
             page.set_viewport_size(dict(width=width, height=height))
             for zoom in [1, 1.2]:
@@ -173,47 +170,6 @@ def check_settings(page):
     page.wait_for_selector('#pArchive:not(.on)')
     assert page.locator('#settings').evaluate('el=>!el.classList.contains("on")')
     assert not errors, errors
-
-
-def check_guide(page):
-    from regression import URL, ready, click
-    errors = []
-    page.on('pageerror', lambda e: errors.append(str(e)))
-    page.goto(URL)
-    ready(page)
-    click(page, '#bSet')
-    page.click('#bGuide')
-    page.wait_for_selector('#pGuide.on')
-    topics = page.locator('#guideList details')
-    count = topics.count()
-    assert count == 9 and page.locator('#guideList details[open]').count() == 0
-    # Icone esistenti: un nome sbagliato lascerebbe un simbolo vuoto.
-    assert page.evaluate("[...document.querySelectorAll('#guideList svg,#bGuide svg')].every(s=>s.childElementCount)")
-    for n in range(count):
-        topic = topics.nth(n)
-        topic.locator('summary').click()
-        assert topic.locator('dl').is_visible()
-        topic.locator('summary').click()
-        assert topic.locator('dl').is_hidden()
-    # Ogni pulsante apre una sola pagina, quella della sua riga; Indietro riporta alla riga.
-    target = {'wBackup': 'pBackup', 'bArchiveSet': 'pArchive', 'bFeatures': 'pTools', 'bHomeSet': 'custom', 'bCustom': 'custom'}
-    page.evaluate("document.querySelectorAll('#guideList details').forEach(d=>d.open=true)")
-    for n in range(page.locator('[data-go]').count()):
-        button = page.locator('[data-go]').nth(n)
-        row, label = button.get_attribute('data-go'), button.inner_text()
-        button.click()
-        page.wait_for_selector('#' + target[row] + '.on')
-        assert page.locator('.subp.on,#custom.on').count() == 1, row
-        assert label == 'Apri ' + page.locator('#' + target[row] + ' h2').inner_text(), (row, label)
-        page.keyboard.press('Escape')
-        page.wait_for_selector('#' + target[row] + ':not(.on)', state='attached')
-        assert page.evaluate('document.activeElement.id') == row
-        click(page, '#bGuide')
-        page.wait_for_selector('#pGuide.on')
-    page.keyboard.press('Escape')
-    assert page.evaluate('document.activeElement.id') == 'bGuide'
-    assert not errors, errors
-    print('check_guide OK')
 
 
 def check_archive_space(page):
@@ -387,11 +343,6 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_settings(page)
-        page.close()
-        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
-        page.route('**/*', serve)
-        page.set_default_timeout(8000)
-        check_guide(page)
         page.close()
         page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
         page.route('**/*', serve)

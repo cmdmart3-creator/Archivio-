@@ -78,13 +78,10 @@ const tour=(()=>{
       return [...menu.querySelectorAll('span')].map(s=>({x:menu.offsetLeft+s.offsetLeft+60,y:menu.offsetTop+s.offsetTop+s.offsetHeight/2,hit:()=>s.classList.add('hit')}))},
     menuBox:()=>({x:menu.offsetLeft-6,y:menu.offsetTop-6,w:menu.offsetWidth+12,h:menu.offsetHeight+12}),
     ready(a){
-      clearTimeout(timer);api=a;list=[];const own=a.steps.filter(s=>(!s.old||host.notes)&&s.ch===(host.chapter||'start'));
-      own.forEach((s,i)=>{let to=s.side||'dock';s.beats.forEach((text,k)=>{to=s.sides[k]||to;list.push({s,k,text,to,of:s.beats.length,head:s.name+' · '+(i+1)+' di '+own.length})})});
-      // Il tour principale è breve: conta i momenti, non i passi.
-      if(!host.chapter)list.forEach((b,i)=>{b.head=b.s.name+' · '+(i+1)+' di '+list.length;b.dot=i;b.of=list.length});
+      clearTimeout(timer);api=a;list=a.steps.flatMap(s=>s.beats.map((text,k)=>({s,k,text,side:s.side||'dock'})));
       host.total=list.length;show(0)
     },
-    fail(){clearTimeout(timer);say('Tour','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova; la guida scritta resta qui.');box.replaceChildren()}
+    fail(){clearTimeout(timer);say('Tour dell’app','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova.');box.replaceChildren()}
   };
   // read: si legge. act: l'app si muove. ready: tocca all'utente.
   let phase='load',eager=false;
@@ -98,12 +95,12 @@ const tour=(()=>{
     const was=list[at],b=list[n],same=run&&b.s===was?.s&&n===at+1&&phase==='ready',id=same?run:++run;
     at=n;eager=false;host.at=n;
     $('#tourPrev').disabled=!n;$('#tourNext').textContent=n===list.length-1?'Fine':'Avanti';
-    const words=()=>{say(b.head,b.s.title,b.text());
-        $('#tourDots').innerHTML=Array.from({length:b.of},(_,k)=>'<i class="'+(k<(b.dot??b.k)?'was':k===(b.dot??b.k)?'on':'')+'"></i>').join('');},
-      go=()=>{if(b.to===side&&!pending)words();else{side=b.to;shift(()=>{seat(b.to);words()})}};
+    const words=()=>{say('Tour dell’app · '+(n+1)+' di '+list.length,b.s.title,b.text());
+      $('#tourDots').innerHTML=list.map((_,k)=>'<i class="'+(k<n?'was':k===n?'on':'')+'"></i>').join('')};
     setPhase('load');
-    if(same){b.s.sides[b.k]?go():pending?shift(words):words();api.next();return}
-    clear();dlg.classList.add('swap');go();
+    if(same){pending?shift(words):words();api.next();return}
+    clear();dlg.classList.add('swap');
+    if(b.side===side&&!pending)words();else{side=b.side;shift(()=>{seat(b.side);words()})}
     const mine=f=>k=>{if(id===run)f(k)};
     api.play(b.s.n,b.k,{beat:mine(()=>{dlg.classList.remove('swap');setPhase('read')}),act:mine(()=>setPhase('act')),ready:mine(()=>setPhase('ready'))}).then(result=>{
       if(id!==run||result!=='miss')return;
@@ -117,10 +114,10 @@ const tour=(()=>{
     else if(phase==='read'){setPhase('act');api.hurry()}
     else if(phase==='act'){eager=true;api.quick()}
   }
-  async function open(chapter='',from=null){
+  async function open(from){
     if(dlg.open)return;
-    opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.notes=hasNotes();host.sat=inset('sat');host.sab=inset('sab');
-    clear();pending=null;for(const a of card.getAnimations?.()||[])a.cancel();seat('dock',false);dlg.classList.remove('keys');say('Tour','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
+    opener=from;api=null;host.missed=[];host.done=-1;host.sat=inset('sat');host.sab=inset('sab');
+    clear();pending=null;for(const a of card.getAnimations?.()||[])a.cancel();seat('dock',false);dlg.classList.remove('keys');say('Tour dell’app','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
     dlg.classList.add('swap');$('#tourDots').innerHTML='';phase='load';at=0;run++;$('#tourNext').classList.remove('now');$('#tourPrev').disabled=true;$('#tourNext').textContent='Avanti';
     dlg.showModal();$('#tourNext').focus({preventScroll:true});
     await wipe();if(!dlg.open)return;
@@ -136,5 +133,4 @@ const tour=(()=>{
   dlg.addEventListener('keydown',e=>{dlg.classList.add('keys');if(e.key==='ArrowRight')$('#tourNext').click();else if(e.key==='ArrowLeft')$('#tourPrev').click()});
   return {open,host}
 })();
-$('#guideList').addEventListener('click',e=>{const b=e.target.closest('[data-tour]');if(b)tour.open(b.dataset.tour,b)});
-$('#guideTour').addEventListener('click',e=>tour.open('',e.currentTarget));
+$('#bTour').addEventListener('click',e=>tour.open(e.currentTarget));

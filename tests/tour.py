@@ -8,7 +8,6 @@ import sys
 
 from regression import HTML, URL, click, ready, sync_playwright, serve
 
-CHAPTERS = ['add', 'home', 'hand', 'folders', 'search', 'files', 'notes', 'backup', 'safe', 'start']
 STATE = '''async()=>{
   const names=(await indexedDB.databases()).map(d=>d.name).sort();
   const db=await new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
@@ -48,10 +47,9 @@ def start(browser, source=None, seen=None):
     return page
 
 
-def guide(page):
+def launch(page):
     click(page, '#bSet')
-    click(page, '#bGuide')
-    page.wait_for_selector('#pGuide.on')
+    page.click('#bTour')
 
 
 def speed(page, n):
@@ -74,55 +72,45 @@ WATCH = '''()=>{const q=s=>document.querySelector(s),box=s=>q(s).getBoundingClie
   },30)}'''
 
 
-def check_chapter(browser, chapter, old_notes=False):
+def check_tour(browser):
     seen, shots = [], os.getenv('TOUR_SHOTS')
     page = start(browser, seen=seen)
-    if old_notes:
-        page.evaluate('''()=>new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>{const t=q.result.transaction('items','readwrite');
-            t.objectStore('items').put({id:'n',kind:'note',body:'Mia nota',addedAt:1,updatedAt:1});t.oncomplete=()=>{q.result.close();r()}}})''')
-        page.reload()
-        ready(page)
-        page.wait_for_timeout(300)
     before = page.evaluate(STATE)
     page.evaluate(WATCH)
-    guide(page)
-    # start è il tour principale; gli altri si aprono dal loro argomento.
-    page.evaluate("c=>document.querySelector(c==='start'?'#guideTour':`[data-tour=\"${c}\"]`).click()", chapter)
+    launch(page)
     speed(page, float(os.getenv('TOUR_SPEED', 4)))
     page.wait_for_function('tourHost.total')
     total = page.evaluate('tourHost.total')
-    assert chapter != 'start' or total <= 12, 'il tour principale deve restare breve'
-    steps = set()
+    assert total <= 12, 'il tour deve restare breve'
     for n in range(total):
         page.wait_for_function('n=>tourHost.done>=n||tourHost.missed.length', arg=n, timeout=30000)
-        assert not page.evaluate('tourHost.missed'), ('passi saltati', chapter, page.evaluate('tourHost.missed'), n)
+        assert not page.evaluate('tourHost.missed'), ('passi saltati', page.evaluate('tourHost.missed'), n)
         page.wait_for_timeout(750)
         assert page.evaluate('tourHost.at') == n, 'il tour deve aspettare Avanti'
-        steps.add(page.inner_text('#tourT'))
         text = page.inner_text('#tourP')
         assert 8 < len(text) <= 100, ('una frase breve per momento', text)
         lines = page.evaluate("Math.round(tourP.offsetHeight/parseFloat(getComputedStyle(tourP).lineHeight))")
-        assert lines == 2 or old_notes, ('due righe: la scheda non cambia altezza', text)
+        assert lines == 2, ('due righe: la scheda non cambia altezza', text)
         assert text.count('«') == text.count('»') and text[-1] in '.!?', text
         # La scheda resta nello schermo e non copre ciò che indica, se c'è posto.
         fit = page.evaluate('''()=>{const c=tourCard.getBoundingClientRect(),h=tourHole.getBoundingClientRect();
             return [c.top>=0&&c.bottom<=innerHeight&&c.left>=0&&c.right<=innerWidth,+tourHole.style.opacity?Math.max(0,Math.min(c.bottom,h.bottom)-Math.max(c.top,h.top)):0,h.height]}''')
-        assert fit[0], (chapter, n, fit)
-        assert fit[1] < 4, ('scheda sopra il punto indicato', chapter, text, fit)
+        assert fit[0], (n, fit)
+        assert fit[1] < 4, ('scheda sopra il punto indicato', text, fit)
         if shots:
-            page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}{"v" * old_notes}-{n:02}.png')
+            page.screenshot(path=f'{shots}/{n:02}.png')
         page.click('#tourNext')
-    assert chapter != 'notes' or len(steps) == (5 if old_notes else 2), steps
     page.wait_for_selector('#tourDlg:not([open])', state='attached')
     page.wait_for_timeout(700)
     assert page.locator('iframe').count() == 0
-    assert page.locator('#pGuide.on').count() == 1
+    # Si torna alla riga da cui si era partiti.
+    assert page.locator('#settings.on').count() == 1 and page.evaluate('document.activeElement.id') == 'bTour'
     assert page.evaluate(STATE) == before, 'il tour ha cambiato l’archivio vero'
     assert not seen, seen
     assert not page.problems, page.problems
-    assert not page.evaluate('[...BAD]'), (chapter, page.evaluate('[...BAD]'))
+    assert not page.evaluate('[...BAD]'), page.evaluate('[...BAD]')
     page.close()
-    print('check_tour', chapter, total, 'OK', flush=True)
+    print('check_tour', total, 'OK', flush=True)
 
 
 def ready_at(page, n):
@@ -133,8 +121,7 @@ def check_controls(browser):
     """Il tour aspetta; Avanti in anticipo, Indietro, Rivedi, Salta e chiusura a metà non lasciano niente in sospeso."""
     page = start(browser)
     before = page.evaluate(STATE)
-    guide(page)
-    page.click('#guideTour')
+    launch(page)
     page.wait_for_function('tourHost.total')
     # A velocità normale si ha il tempo di leggere prima che succeda qualcosa, e poi il tour aspetta.
     page.wait_for_function('!document.querySelector("#tourDlg.swap")')
@@ -187,6 +174,7 @@ def check_controls(browser):
     page.keyboard.press('Escape')
     page.wait_for_selector('#tourDlg:not([open])', state='attached')
     page.wait_for_timeout(1500)
+    assert page.locator('#settings.on').count() == 1, 'Esc chiude solo il tour'
     assert page.evaluate(STATE) == before
     assert not page.problems, page.problems
     page.close()
@@ -194,33 +182,22 @@ def check_controls(browser):
 
 
 def check_follows_ui(browser):
-    """Una voce in più nel menu del + compare da sola in tour e guida; un passo senza elemento si salta."""
+    """Una voce in più nel menu del + compare da sola nel tour; un passo senza elemento si salta."""
     source = HTML.read_text(encoding='utf-8')
     entry = '<button role="menuitem" id="addFolder">'
-    assert source.count(entry) == 1
+    last = "['#bSet'],h=>h.set(),['#bkState']"
+    assert source.count(entry) == 1 and source.count(last) == 1
     cut = source.replace(entry, '<button role="menuitem"><span>Voce di prova</span></button>' + entry)
-    cut = cut.replace('id="openRecognition"', 'id="altro"')
-    page = start(browser, cut)
-    guide(page)
-    assert '«Voce di prova» e «Nuova cartella»' in page.locator('#guideList details').first.text_content()
-    page.evaluate("document.querySelector('[data-tour=\"add\"]').click()")
+    page = start(browser, cut.replace(last, last.replace('#bSet', '#manca')))
+    launch(page)
     speed(page, 8)
     page.wait_for_function('tourHost.total')
-    for n in range(40):
+    texts = []
+    for n in range(page.evaluate('tourHost.total') - 1):
         ready_at(page, n)
-        if '«Voce di prova» e «Nuova cartella»' in page.inner_text('#tourP'):
-            break
+        texts.append(page.inner_text('#tourP'))
         page.click('#tourNext')
-    else:
-        raise AssertionError('voce nuova assente')
-    page.click('#tourX')
-    page.evaluate("document.querySelector('[data-tour=\"search\"]').click()")
-    speed(page, 8)
-    page.wait_for_function('tourHost.total')
-    while page.inner_text('#tourT') != 'Documenti riconosciuti':
-        page.wait_for_function('document.querySelector("#tourNext").matches(".now")')
-        page.click('#tourNext')
-        page.wait_for_timeout(300)   # se la scheda cambia posto, il titolo nuovo arriva dopo la dissolvenza
+    assert any('«Voce di prova» e «Nuova cartella»' in t for t in texts), texts
     page.wait_for_function('!document.querySelector("#tourDlg").open', timeout=20000)
     page.close()
     print('check_follows_ui OK')
@@ -231,23 +208,17 @@ def check_plain_link(browser):
     page = start(browser)
     page.goto(URL + '?tour=1')
     ready(page)
-    assert 'mio.txt' in page.inner_text('#list') and page.evaluate('window.TOUR===null')
+    page.wait_for_function("document.querySelector('#list').textContent.includes('mio.txt')")
+    assert page.evaluate('window.TOUR===null')
     page.close()
     print('check_plain_link OK')
 
 
 if __name__ == '__main__':
-    # Senza argomenti prova tutto; con i nomi dei capitoli (o «controlli») solo quelli, per dividere il lavoro.
-    wanted = sys.argv[1:] or CHAPTERS + ['note-autonome', 'controlli']
+    # Senza argomenti prova tutto; con dei nomi (tour, plain_link, controls, follows_ui) solo quelli.
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for name in wanted:
-            if name == 'controlli':
-                check_plain_link(browser)
-                check_controls(browser)
-                check_follows_ui(browser)
-            elif name == 'note-autonome':
-                check_chapter(browser, 'notes', True)
-            else:
-                check_chapter(browser, name)
+        for check in (check_tour, check_plain_link, check_controls, check_follows_ui):
+            if not sys.argv[1:] or check.__name__.removeprefix('check_') in sys.argv[1:]:
+                check(browser)
         browser.close()
