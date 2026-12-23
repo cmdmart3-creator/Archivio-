@@ -32,7 +32,7 @@ const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favori
 const HOME_LIMITS=['resume','favorites','photos','recent'];
 UI0.limits={};
 UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:false,recent:true,loose:false,resume:true};
-UI0.homev=179;
+UI0.homev=180;
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 window.uiStill=u=>u.rm==='on'||u.rm!=='off'&&sysStill();
@@ -59,10 +59,10 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
    if(Number.isInteger(n)&&n>=1&&n<=50)o.limits[k]=n
  }
  o.home={...d.home};
- // Dalla v179 la Home iniziale ha Riprendi e un solo elenco di recenti. Chi non aveva mai cambiato le sezioni passa a quella nuova.
- const first=u.homev!==179&&u.home&&['cards','favorites','photos','recent'].every(k=>u.home[k]!==false)&&!u.home.loose&&!u.home.resume&&!u.home.inbox;
- o.homev=179;if(first)u.home={...u.home,photos:false,resume:true};
- else if(u.homev!==179&&u.home)u.home={photos:true,resume:false,...u.home};
+ // Dalla v180 la Home iniziale ha Riprendi e un solo elenco di recenti. Chi non aveva mai cambiato le sezioni passa a quella nuova.
+ const first=u.homev!==180&&u.home&&['cards','favorites','photos','recent'].every(k=>u.home[k]!==false)&&!u.home.loose&&!u.home.resume&&!u.home.inbox;
+ o.homev=180;if(first)u.home={...u.home,photos:false,resume:true};
+ else if(u.homev!==180&&u.home)u.home={photos:true,resume:false,...u.home};
  for(const k of d.home.order)if(typeof u.home?.[k]==='boolean')o.home[k]=u.home[k];
  let sections=Array.isArray(u.home?.order)?u.home.order:[];
  // Dalla v118 Raccolta e Da organizzare sono un'unica sezione, Da smistare: resta visibile se lo era una delle due

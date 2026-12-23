@@ -26,7 +26,7 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Home, smistamento e archiviati dalla v179
+## Home, smistamento e archiviati dalla v180
 
 - **Una riga di numeri**: a riposo la Home mostra Foto, File, Note e Cartelle su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
@@ -147,7 +147,7 @@ Dalla v153 i numeri inseguono lo scorrimento con un movimento continuo e senza r
 
 Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la scheda **Stile** di Aspetto non ci sono più, e una vecchia scelta salvata viene ignorata. Dalla v151 nomi e numeri restano fermi sotto la testata e i contenuti sfumano sotto di loro, senza bordi. Foto, File, Note e Cartelle mostrano dalla v155 il nome in piccolo al posto dell’icona, con la descrizione vicino al numero. Un tocco apre sempre la sezione.
 
-- Dalla v179 a riposo c’è una riga sola di numeri, che scorrendo si stringe con nome e numero affiancati. **Tutto l’archivio** e i dettagli si vedono con la griglia aperta.
+- Dalla v180 a riposo c’è una riga sola di numeri, che scorrendo si stringe con nome e numero affiancati. **Tutto l’archivio** e i dettagli si vedono con la griglia aperta.
 - Tirando giù la pila, o toccando la maniglia, la griglia si apre anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo ci passano sotto. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 

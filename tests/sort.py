@@ -1,4 +1,4 @@
-"""Smistamento dopo un caricamento, + tenuto premuto, avviso backup, numero grande delle sezioni, Home della v179."""
+"""Smistamento dopo un caricamento, + tenuto premuto, avviso backup, numero grande delle sezioni, Home della v180."""
 import json
 import os
 
@@ -187,7 +187,7 @@ def check_home(page):
     assert home(None) == [True, False] and home(dict(home=old)) == [True, False]
     # Chi aveva scelto altro, o sceglie dopo, resta com'è.
     assert home(dict(home={**old, 'loose': True})) == [False, True]
-    assert home(dict(homev=179, home=old)) == [False, True]
+    assert home(dict(homev=180, home=old)) == [False, True]
     home(None)
 
 
