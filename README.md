@@ -32,7 +32,7 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - **Uscendo** dalla selezione i cerchietti sfumano e le foto tornano grandi, invece di sparire di colpo. Le due barre in basso si danno il cambio in dissolvenza.
 - Negli elenchi con **nomi su due righe** le altre righe non saltano più quando l’elenco si aggiorna.
 
-## Senza guida né tour dalla v192
+## Senza guida né tour dalla v193
 
 La guida **Come funziona** e il **Tour dell’app** sono stati tolti dalle Impostazioni. Se un tour era rimasto interrotto, l’app elimina i suoi dati di prova all’apertura; l’archivio non cambia.
 
