@@ -87,10 +87,13 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   // Le registrazioni WebM non dichiarano la durata: il browser la trova andando in fondo.
   m.addEventListener('loadedmetadata',()=>{if(m.duration===Infinity){probing=true;m.currentTime=1e101}else wave();draw()});
   m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
+  let ready=false,again=false;m.addEventListener('loadeddata',()=>{ready=true});
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
-    if(rescue)return rescue();
-    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
+    if(rescue&&!ready)return rescue();
+    // Si vedeva: non è il formato. Si riprova una volta dallo stesso punto, per esempio dopo che iOS ha liberato la memoria.
+    if(ready&&!again){again=true;const t=m.currentTime;m.addEventListener('loadedmetadata',()=>{m.currentTime=t},{once:true});m.load();return}
+    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':ready?'La riproduzione si è interrotta: il file può essere danneggiato.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });
   el.addEventListener('click',e=>{

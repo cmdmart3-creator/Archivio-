@@ -47,6 +47,11 @@ function legacy(file){
   };
   for(let i=0;i<recs.length;i++){
     const r=recs[i],type=r[0][1].trim();
+    // Gli oggetti dello spazio carta si disegnerebbero sopra il modello.
+    if(CLASS[type]&&num(r,'67')===1||type==='POLYLINE'&&num(r,'67')===1){
+      if(type==='POLYLINE'||num(r,'66')){while(['VERTEX','ATTRIB'].includes(recs[i+1]?.[0][1].trim()))i++;if(recs[i+1]?.[0][1].trim()==='SEQEND')i++}
+      continue
+    }
     if(type==='POLYLINE'){
       const v=[];while(recs[i+1]?.[0][1].trim()==='VERTEX')v.push(recs[++i]);
       if(recs[i+1]?.[0][1].trim()==='SEQEND')i++;

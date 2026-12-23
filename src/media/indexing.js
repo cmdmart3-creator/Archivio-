@@ -31,7 +31,7 @@ function ocrStatus(msg){
   const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
   const im=liveItems().filter(i=>i.kind==='image');
-  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr===-1).length;
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;
   const found=im.filter(i=>i.text).length;
   el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto'+(failed?' · '+failed+' non lette. Spegni e riattiva per riprovare.':''):'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
 }
@@ -65,6 +65,8 @@ async function updateIndex(it,fields){
   }
 }
 window.addEventListener('online',()=>setTimeout(bgPump,500));
+const DOC_TRIED=new Set();   // documenti già tentati in questa sessione
+let BGWAIT=false;            // foto rimandate perché il visore era aperto
 async function bgPump(){
   // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
   if(BG){BGNEXT=true;return}if(!BOOTED)return;BG=true;
@@ -93,13 +95,16 @@ async function bgPump(){
     // Documenti, fogli ed email, anche aggiunti prima che l'app li leggesse.
     for(const it of items.values()){
       if(!idle())break;
-      if(it.kind==='note'||it.trashedAt||it.docIndex==='done'||it.docIndex==='none'||!DOCS.indexed(it.name)||it.size>150*1048576)continue;
+      if(it.kind==='note'||it.trashedAt||['done','none','try2'].includes(it.docIndex)||DOC_TRIED.has(it.id)||!DOCS.indexed(it.name)||it.size>150*1048576)continue;
       try{
         const blob=await get('blobs',it.id);if(!blob)continue;
-        const r=await richIndex(it,blob);if(r.docIndex==='pending')break;
-        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000).catch(()=>null);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
-        await updateIndex(it,r)
-      }catch(e){}
+        // Il tentativo si annota prima di leggere: un file che blocca l'app non deve bloccarla a ogni apertura.
+        const was=it.docIndex||'',mark=was==='try1'?'try2':'try1';await updateIndex(it,{docIndex:mark});
+        const r=await richIndex(it,blob);
+        if(r.docIndex==='try1'){DOC_TRIED.add(it.id);continue}
+        await updateIndex(it,r.docIndex==='pending'?{docIndex:was||'pending'}:r);if(r.docIndex==='pending')continue;
+        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
+      }catch(e){DOC_TRIED.add(it.id)}
     }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
     if(ocrOn()){
@@ -107,18 +112,23 @@ async function bgPump(){
       try{
         for(const it of items.values()){
           if(!idle()||!ocrOn())break;
-          if(it.kind!=='image'||it.trashedAt||(it.ocr&&it.ocr!==-1))continue;
+          // RAW, TIFF e PSD vanno prima convertiti: una volta sola, e mai insieme al visore. -2: tentativo fatto.
+          const heavy=needsPic(it);
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy)))continue;
+          if(heavy&&!vw.hidden){BGWAIT=true;continue}
           if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib(),worker=T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}});
             // Un motore pronto dopo il limite va chiuso, o resterebbe acceso.
             try{OCR.w=await withTimeout(worker,120000)}catch(e){worker.then(w=>w.terminate()).catch(()=>{});throw e}}
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
-            const pic=await withTimeout(picture(it,b),90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
+            if(heavy)await updateIndex(it,{ocr:-2});
+            // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
+            const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
             fields={ocr:1,text:ocrWords(r.data||{})};
           }catch(e){
-            fields={ocr:-1};
+            fields={ocr:heavy?-2:-1};
             if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
           }finally{dropVis(v);dropVis(c)}
           try{await updateIndex(it,fields)}catch(e){break}ocrStatus();

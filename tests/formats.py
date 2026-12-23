@@ -8,6 +8,8 @@ import os
 import random
 import struct
 import tarfile
+import zipfile
+import zlib
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 from PIL import Image, ImageDraw
@@ -124,10 +126,21 @@ def raws():
     return out
 
 
-def psd():
-    w, h = 300, 200
-    im = Image.new('RGB', (w, h), (10, 200, 30))
-    return (b'8BPS' + struct.pack('>H6xHIIHH', 1, 3, h, w, 8, 3) + bytes(12) + struct.pack('>H', 0) + b''.join(c.tobytes() for c in im.split()))
+def psd(kind='rgb', size=(300, 200)):
+    """Immagine unita di un PSD, sempre dello stesso verde."""
+    w, h = size
+    n, color = w * h, (10, 200, 30)
+    head = lambda channels, depth, mode, table=b'': b'8BPS' + struct.pack('>H6xHIIHH', 1, channels, h, w, depth, mode) + struct.pack('>I', len(table)) + table + bytes(8)
+    if kind == 'rle':
+        rows = [b''.join(bytes([257 - min(128, w - x), v]) for x in range(0, w, 128)) for v in color]
+        return head(3, 8, 3) + b'\0\1' + b''.join(struct.pack('>H', len(r)) * h for r in rows) + b''.join(r * h for r in rows)
+    if kind == '16':
+        return head(3, 16, 3) + bytes(2) + b''.join(bytes([v, 0]) * n for v in color)
+    if kind == 'cmyk':
+        return head(4, 8, 4) + bytes(2) + b''.join(bytes([v]) * n for v in (*color, 255))
+    if kind == 'tavolozza':
+        return head(1, 8, 2, b''.join(bytes([0] * 7 + [v] + [0] * 248) for v in color)) + bytes(2) + b'\7' * n
+    return head(3, 8, 3) + bytes(2) + b''.join(bytes([v]) * n for v in color)
 
 
 def tiff(mode):
@@ -136,10 +149,10 @@ def tiff(mode):
     return out.getvalue()
 
 
-def tar():
+def tar(start=''):
     out = io.BytesIO()
     with tarfile.open(fileobj=out, mode='w:gz') as t:
-        for name in ['uno.txt', 'perché/èlite.xml']:
+        for name in [start + 'uno.txt', 'perché/' + start + 'èlite.xml']:
             info = tarfile.TarInfo(name)
             info.size = len(name)
             t.addfile(info, io.BytesIO(name.encode()[:len(name)]))
@@ -185,6 +198,36 @@ def text(page, wanted):
     return page.inner_text('#vBody')
 
 
+def rar(names, wrong=None, more=False):
+    """RAR 4 senza compressione; «wrong» ha un controllo che non torna, «more» rimanda a un altro volume."""
+    def block(kind, flags, head, data=b''):
+        body = struct.pack('<BHH', kind, flags, 7 + len(head)) + head
+        return struct.pack('<H', zlib.crc32(body) & 0xffff) + body + data
+    out = b'Rar!\x1a\x07\0' + block(0x73, 0, bytes(6))
+    for name in names:
+        data = name.encode() * 50
+        crc = zlib.crc32(data) ^ (name == wrong)
+        out += block(0x74, 0x8000, struct.pack('<IIBIIBBHI', len(data), len(data), 3, crc, 0x5a000000, 20, 0x30, len(name), 0o100644) + name.encode(), data)
+    return out + block(0x7b, 0x4000 | more, b'')
+
+
+def zipped(files):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return out.getvalue()
+
+
+def change(page, item, body):
+    """Modifica una voce salvata, come se fosse arrivata da una versione o da una sessione precedente."""
+    page.evaluate("""async([id,body])=>{
+      const r=indexedDB.open('archivio'),db=await new Promise(a=>r.onsuccess=()=>a(r.result)),tx=db.transaction('items','readwrite'),s=tx.objectStore('items'),q=s.get(id);
+      q.onsuccess=()=>{const it=q.result;Function('it',body)(it);s.put(it)};
+      await new Promise(ok=>tx.oncomplete=ok);db.close()
+    }""", [item['id'], body])
+
+
 def check_raw(page):
     red, blue = (220, 40, 40), (40, 120, 200)
     got = add(page, raws())
@@ -215,7 +258,23 @@ def check_raw(page):
 
 
 def check_pictures(page):
-    got = add(page, {'a.psd': psd(), 'rgb.tif': tiff('RGB'), 'stampa.tiff': tiff('CMYK')})
+    turned = io.BytesIO()
+    im = Image.new('RGB', (300, 200), (40, 120, 200))
+    im.paste((220, 40, 40), (0, 0, 100, 60))
+    im.save(turned, 'TIFF', tiffinfo={274: 6})
+    kinds = {k + '.psd': psd(k) for k in ['rle', '16', 'cmyk', 'tavolozza']}
+    more = add(page, {**kinds, 'grande.psd': psd('rle', (6000, 4000))})
+    for name, it in more.items():
+        show(page, it)
+        p = picture(page)
+        # Oltre i 16 milioni di pixel l'immagine si riduce.
+        assert p['w'] == (3000 if name == 'grande.psd' else 300) and near(p['c'], (10, 200, 30)) and near(p['a'], (10, 200, 30)), (name, p)
+        close(page)
+    got = add(page, {'a.psd': psd(), 'rgb.tif': tiff('RGB'), 'stampa.tiff': tiff('CMYK'), 'girata.tif': turned.getvalue()})
+    show(page, got['girata.tif'])
+    p = picture(page)
+    assert (p['w'], p['h']) == (200, 300) and near(p['b'], (220, 40, 40)), p
+    close(page)
     for it in [got['a.psd'], got['rgb.tif'], got['stampa.tiff']]:
         show(page, it)
         p = picture(page)
@@ -283,6 +342,73 @@ def check_old(page):
     assert now['docIndex'] == 'done' and 'Punto beta' in now['text'], now
 
 
+def check_mail(page):
+    head = 'From: a@b.it\r\nSubject: prova\r\nMIME-Version: 1.0\r\n'
+    mixed = head + 'Content-Type: multipart/mixed; boundary=B\r\n\r\n--B\r\n\r\nTesto principale\r\n\r\nSecondo capoverso\r\n--B\r\nContent-Type: text/html\r\n\r\n<p>Firma<img src="cid:logo 100%"></p>\r\n' \
+        '--B\r\nContent-Type: application/pdf\r\nContent-Disposition: attachment; filename="fattura.pdf"; filename*=UTF-8\'\'fattura%20marzo.pdf\r\n\r\nabc\r\n--B--\r\n'
+    got = add(page, {'mista.eml': mixed.encode(), 'spazi.eml': (head + 'Content-Transfer-Encoding: quoted-printable\r\n\r\nInizio' + ' ' * 400000 + 'fine\r\n').encode()})
+    show(page, got['mista.eml'])
+    t = text(page, 'Testo principale')
+    assert all(w in t for w in ['Secondo capoverso', 'Firma', 'fattura marzo.pdf']) and 'UTF-8' not in t, t
+    close(page)
+    assert got['spazi.eml']['docIndex'] == 'done'
+
+
+def check_structure(page):
+    """Numerazione, tabelle, capitoli e file con password."""
+    w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    para = ''.join(f'<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="{n}"/></w:numPr></w:pPr><w:r><w:t>{t}</w:t></w:r></w:p>' for n, t in [(1, 'uno'), (1, 'due'), (2, 'tre'), (3, 'sette')])
+    docx = zipped({'_rels/.rels': '<Relationships/>', 'word/document.xml': f'<w:document {w}><w:body>{para}</w:body></w:document>',
+                   'word/numbering.xml': f'<w:numbering {w}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/></w:lvl></w:abstractNum>'
+                   '<w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>'
+                   '<w:num w:numId="3"><w:abstractNumId w:val="0"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="7"/></w:lvlOverride></w:num></w:numbering>'})
+
+    def table(inner):
+        return '<t:table><t:table-row><t:table-cell>' + inner + '</t:table-cell></t:table-row></t:table>'
+    deep = '<x:p>fondo</x:p>'
+    for _ in range(18):
+        deep = table(deep)
+    merged = ('<t:table><t:table-row><t:table-cell t:number-rows-spanned="2"><x:p>Nord</x:p></t:table-cell><t:table-cell><x:p>Gen</x:p></t:table-cell></t:table-row>'
+              '<t:table-row><t:covered-table-cell/><t:table-cell><x:p>Feb</x:p></t:table-cell></t:table-row></t:table>')
+    odt = zipped({'content.xml': '<o:document-content xmlns:o="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:t="urn:oasis:names:tc:opendocument:xmlns:table:1.0" '
+                  'xmlns:x="urn:oasis:names:tc:opendocument:xmlns:text:1.0"><o:body><o:text>' + merged + deep + '</o:text></o:body></o:document-content>'})
+    page_of = '<html xmlns="http://www.w3.org/1999/xhtml"><head><title/><script src="a.js"/></head><body><p>Capitolo {}</p></body></html>'
+    epub = zipped({'META-INF/container.xml': '<container><rootfiles><rootfile full-path="o.opf"/></rootfiles></container>', '1.xhtml': page_of.format('primo'), '2.xhtml': page_of.format('secondo'),
+                   'c.png': b'non e\' un\'immagine',
+                   'o.opf': '<package><manifest><item id="a" href="1.xhtml"/><item id="b" href="2.xhtml"/><item id="c" href="c.png" properties="cover-image"/></manifest><spine><itemref idref="a"/><itemref idref="b"/></spine></package>'})
+    locked, other = (zipped({'content.xml': bytes([n]), 'META-INF/manifest.xml': '<manifest><encryption-data/></manifest>'}) for n in (1, 2))
+    got = add(page, {'numeri.docx': docx, 'tabelle.odt': odt, 'libro.epub': epub, 'chiuso.odt': locked, 'chiuso.ods': other})
+    show(page, got['numeri.docx'])
+    text(page, 'sette')
+    assert page.locator('#vBody p>span').all_inner_texts() == ['1.', '2.', '3.', '7.']
+    close(page)
+    show(page, got['tabelle.odt'])
+    assert text(page, 'fondo').count('fondo') == 1
+    assert page.evaluate("[document.querySelector('#vBody td').rowSpan,document.querySelectorAll('#vBody table')[0].rows[1].cells.length]") == [2, 1]
+    close(page)
+    show(page, got['libro.epub'])
+    assert 'Capitolo primo' in text(page, 'Capitolo secondo')
+    close(page)
+    for name in ['chiuso.odt', 'chiuso.ods']:
+        show(page, got[name])
+        text(page, 'protetto da password')
+        close(page)
+    # Una copertina illeggibile non impedisce la ricerca nel libro; un file che ha già bloccato l'app due volte non si riprova.
+    change(page, got['libro.epub'], "delete it.text;delete it.docIndex")
+    change(page, got['numeri.docx'], "delete it.text;it.docIndex='try2'")
+    page.reload()
+    ready(page)
+    for _ in range(150):
+        now = {i['name']: i for i in items(page)}
+        if now['libro.epub'].get('docIndex'):
+            break
+        page.wait_for_timeout(100)
+    page.wait_for_timeout(500)
+    now = {i['name']: i for i in items(page)}
+    assert now['libro.epub']['docIndex'] == 'done' and 'primo' in now['libro.epub']['text'], now['libro.epub']
+    assert now['numeri.docx']['docIndex'] == 'try2', now['numeri.docx']
+
+
 def check_sheets(page):
     got = add(page, {**fixture('spese.xlsx', 'spese.xls'), 'dati.csv': 'nome;città\n"Rossi; Mario";Forlì\n'.encode(),
                      'leggimi.md': b'# Titolo\n\nTesto **forte** <img src=x onerror="window.HACK=1">\n\n- a\n- b\n'})
@@ -302,6 +428,23 @@ def check_sheets(page):
     text(page, 'Forlì')
     assert page.locator('#vBody td').nth(2).inner_text() == 'Rossi; Mario'
     close(page)
+    got |= add(page, {'banca.csv': 'Estratto di Rossi, Mario\nData;Importo;Nota\n05/03/2026;1.234,56;affitto, marzo\n'.encode(),
+                      'banca.xls': b'<table><tr><td>Data</td><td>Importo</td></tr><tr><td>05/03/2026</td><td>1.234,56</td></tr></table>',
+                      'date.xlsx': zipped({
+                          '[Content_Types].xml': '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+                          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+                          'xl/workbook.xml': '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="A" sheetId="1" r:id="r1"/></sheets></workbook>',
+                          'xl/_rels/workbook.xml.rels': '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>',
+                          'xl/styles.xml': '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="3"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="22"/></cellXfs></styleSheet>',
+                          'xl/worksheets/sheet1.xml': '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" s="1"><v>46086</v></c><c r="B1" s="2"><v>46086.5</v></c></row></sheetData></worksheet>'})})
+    for name, wanted in [('banca.csv', ['1.234,56', 'affitto, marzo']), ('banca.xls', ['1.234,56', '05/03/2026']), ('date.xlsx', ['05/03/2026', '05/03/2026 12:00'])]:
+        show(page, got[name])
+        text(page, wanted[0])
+        cells = page.locator('#vBody td').all_inner_texts()
+        assert all(w in cells for w in wanted), (name, cells)
+        # Una tabella che entra nello schermo lascia allo swipe il gesto orizzontale.
+        page.wait_for_function("[...document.querySelectorAll('#vBody .rtab')].every(t=>t.classList.contains('wide')===t.scrollWidth>t.clientWidth+2)")
+        close(page)
     show(page, got['leggimi.md'])
     text(page, 'Titolo')
     assert page.evaluate("[document.querySelector('#vBody h1').textContent,document.querySelectorAll('#vBody li').length,window.HACK===undefined]") == ['Titolo', 2, True]
@@ -338,6 +481,29 @@ def check_archives(page):
     close(page)
 
 
+def check_damaged(page):
+    """Un archivio danneggiato o incompleto non deve sembrare estratto per intero."""
+    bad = bytearray(tar('x'))
+    bad[-8] ^= 1
+    noise = random.Random(2).randbytes(200000)
+    files = {'buono.rar': rar(['a.txt', 'b.txt']), 'crc.rar': rar(['c.txt', 'd.txt'], wrong='d.txt'), 'volume.rar': rar(['e.txt'], more=True),
+             'crc.tar.gz': bytes(bad), 'corto.tar': gzip.decompress(tar('y'))[:1024], 'buono.tar': gzip.decompress(tar('z')), 'pieno.txt.gz': gzip.compress(noise) + gzip.compress(noise) + bytes(64)}
+    for name, short, bad in [('buono.rar', False, 0), ('crc.rar', False, 1), ('volume.rar', True, 0), ('crc.tar.gz', True, 0), ('corto.tar', True, 0), ('buono.tar', False, 0), ('pieno.txt.gz', False, 0)]:
+        show(page, add(page, {name: files[name]})[name])
+        page.wait_for_selector('#vBody .vunzip')
+        assert ('Archivio incompleto' in page.inner_text('#vBody')) == short, name
+        page.click('#vBody .vunzip')
+        page.wait_for_selector('#viewer', state='hidden')
+        if short or bad:
+            page.wait_for_function("w=>document.querySelector('#toast').textContent.includes(w)", arg='Archivio incompleto' if short else 'danneggiato')
+        else:
+            page.wait_for_timeout(700)
+            assert 'danneggiat' not in page.inner_text('#toast'), name
+        page.reload()
+        ready(page)
+    assert next(i for i in items(page) if i['name'] == 'pieno.txt')['size'] == 400000
+
+
 def check_drawings(page):
     got = add(page, fixture('pianta-AC1015.dwg', 'pianta-AC1032.dwg', 'metri.dxf', 'r12.dxf', 'staffa.sldprt', 'cubo.iges', 'cubo.brep'))
     for name in ['pianta-AC1015.dwg', 'pianta-AC1032.dwg', 'metri.dxf', 'r12.dxf']:
@@ -364,6 +530,12 @@ def check_signed(page):
     show(page, got['contratto.pdf.p7m'])
     page.wait_for_selector('#vBody canvas')
     assert 'non verificata' in page.inner_text('#vInfo')
+    # Se il salvataggio non riesce l'app lo dice e il documento resta disponibile.
+    page.evaluate("()=>{const put=IDBObjectStore.prototype.put;window.undo=()=>{IDBObjectStore.prototype.put=put};IDBObjectStore.prototype.put=function(){throw new DOMException('pieno','QuotaExceededError')}}")
+    page.click('#vMore')
+    page.click('#vSaveIn')
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('interrotto')")
+    page.evaluate('undo()')
     page.click('#vMore')
     page.click('#vSaveIn')
     for _ in range(100):
@@ -398,7 +570,7 @@ def main():
     only = os.environ.get('ONLY')
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
-        for check in [check_raw, check_pictures, check_documents, check_old, check_sheets, check_archives, check_drawings, check_signed, check_video]:
+        for check in [check_raw, check_pictures, check_documents, check_old, check_mail, check_structure, check_sheets, check_archives, check_damaged, check_drawings, check_signed, check_video]:
             if only and 'check_' + only != check.__name__:
                 continue
             context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)

@@ -653,7 +653,8 @@ body.selecting #mainbar{display:none}
 .rdoc section+section{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff24}
 .rdoc .vzip{padding:0;margin-bottom:18px}
 /* Le tabelle larghe scorrono in orizzontale dentro la pagina. */
-.rtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;margin-bottom:.8em}
+.rtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-y;margin-bottom:.8em}
+.rtab.wide{touch-action:pan-x pan-y}
 .rtab table{border-collapse:collapse;font-size:14px;line-height:1.35}
 .rtab td,.rtab th{border:1px solid #ffffff24;padding:6px 9px;text-align:left;vertical-align:top;min-width:2.2em;max-width:min(70vw,360px);font-weight:400;overflow-wrap:break-word}
 .rgrid table{width:max-content}
@@ -2096,7 +2097,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=170;
+const VERSION=171;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2954,7 +2955,7 @@ async function addFiles(list,nid,into){
     if(raw||kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}
     let vis=null;
     try{
-      if(kind==='image'){const pic=await withTimeout(picture(it,f),90000);if(pic)vis=await decode(pic)}
+      if(kind==='image'){const pic=await pictureIn(it,f,90000);if(pic)vis=await decode(pic)}
       else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
       else if(kind==='pdf'){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
@@ -3162,7 +3163,8 @@ const RAWS=(()=>{
   async function develop(blob,alive){
     const file=await blob.arrayBuffer();
     const r=await inWorker({js:[LIBRAW[0]],wasm:[LIBRAW[1]],data:file,move:[file],alive,limit:120,job:`async(file,[wasmBinary])=>{
-      const lib=await ArchivioRaw.LibRaw({locateFile:f=>f,instantiateWasm:(env,ok)=>{WebAssembly.instantiate(wasmBinary,env).then(r=>ok(r.instance));return {}},print(){},printErr(){}}),raw=new lib.LibRaw();
+      // Senza la seconda parte un motore che non parte lascerebbe in attesa fino al limite di tempo.
+      const lib=await new Promise((ok,no)=>ArchivioRaw.LibRaw({locateFile:f=>f,instantiateWasm:(env,go)=>{WebAssembly.instantiate(wasmBinary,env).then(r=>go(r.instance)).catch(no);return {}},print(){},printErr(){}}).then(ok,no)),raw=new lib.LibRaw();
       raw.open(new Uint8Array(file),{halfSize:true,useCameraWb:true,outputBps:8});
       const p=raw.imageData();if(!p||!p.data||!p.width)throw Error('raw');
       const data=new Uint8Array(p.data);return {out:{data,w:p.width,h:p.height,n:p.colors||3},move:[data.buffer]}
@@ -3172,7 +3174,7 @@ const RAWS=(()=>{
   /* quick: solo ciò che è già nel file, senza sviluppare. */
   async function picture(blob,{quick=false,alive}={}){
     const p=await preview(blob).catch(()=>null);
-    if(p&&(quick||Math.max(p.w,p.h)>=GOOD))return p.blob;
+    if(p&&Math.max(p.w,p.h)>=GOOD)return p.blob;
     if(quick)return null;
     if(blob.size<=250*1048576)try{const b=await develop(blob,alive);if(b)return b}catch(e){if(!p)throw e}
     if(p)return p.blob;
@@ -3183,17 +3185,21 @@ const RAWS=(()=>{
 /* ---------- immagini che il browser non disegna: TIFF e PSD ---------- */
 // I canvas di iOS arrivano a circa 16 milioni di pixel: oltre si riduce facendo la media.
 const PIX_MAX=16e6;
-async function pixelBlob(src,w,h,n){
+async function pixelBlob(src,w,h,n,turn=1){
   const k=Math.ceil(Math.sqrt(w*h/PIX_MAX)),W=Math.floor(w/k)||1,H=Math.floor(h/k)||1,out=new ImageData(W,H),o=out.data;let clear=false;
   for(let y=0,q=0;y<H;y++)for(let x=0;x<W;x++,q+=4){
     let r=0,g=0,b=0,a=0;
     for(let j=0;j<k;j++)for(let i=0;i<k;i++){const p=((y*k+j)*w+x*k+i)*n;r+=src[p];g+=src[n<3?p:p+1];b+=src[n<3?p:p+2];a+=n===4?src[p+3]:255}
     const d=k*k;o[q]=r/d;o[q+1]=g/d;o[q+2]=b/d;o[q+3]=a/d;if(a<255*d)clear=true
   }
-  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  let c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  // Orientamento TIFF: dal 5 all'8 i lati si scambiano.
+  const m=[,null,[-1,0,0,1,W,0],[-1,0,0,-1,W,H],[1,0,0,-1,0,H],[0,1,1,0,0,0],[0,1,-1,0,H,0],[0,-1,-1,0,H,W],[0,-1,1,0,0,W]][turn];
+  if(m){const r=document.createElement('canvas'),x=r.getContext('2d');r.width=turn>4?H:W;r.height=turn>4?W:H;x.setTransform(...m);x.drawImage(c,0,0);c.width=c.height=0;c=r}
   try{return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('canvas')),clear?'image/png':'image/jpeg',.93))}finally{c.width=c.height=0}
 }
 async function tiffBlob(blob,alive){
+  if(blob.size>250*1048576)throw Error('grande');
   const file=await blob.arrayBuffer();
   const r=await inWorker({js:['./vendor/utif-4.1.0.js'],data:file,move:[file],alive,limit:90,job:`async file=>{
     const U=ArchivioTiff.UTIF,pages=U.decode(file).filter(p=>p.t256&&p.t257),area=p=>p.t256[0]*p.t257[0];
@@ -3202,41 +3208,48 @@ async function tiffBlob(blob,alive){
     let p=pages[0];if(p.t254&&p.t254[0]&1)p=pages.reduce((a,b)=>area(b)>area(a)?b:a);
     if(area(p)>12e7)throw Error('grande');
     U.decodeImage(file,p);const data=U.toRGBA8(p);
-    return {out:{data,w:p.width,h:p.height},move:[data.buffer]}
+    return {out:{data,w:p.width,h:p.height,turn:p.t274&&p.t274[0]},move:[data.buffer]}
   }`});
-  return r&&pixelBlob(r.data,r.w,r.h,4)
+  return r&&pixelBlob(r.data,r.w,r.h,4,r.turn)
 }
-/* PSD e PSB: l'immagine unita che Photoshop salva in fondo al file. */
-async function psdBlob(blob){
-  const d=new DataView(await blob.arrayBuffer()),u=new Uint8Array(d.buffer);
-  if(d.getUint32(0)!==0x38425053)throw Error('psd');
-  const big=d.getUint16(4)===2,ch=d.getUint16(12),h=d.getUint32(14),w=d.getUint32(18),depth=d.getUint16(22),mode=d.getUint16(24),n=w*h;
-  if(!n||n>12e7||![8,16].includes(depth)||![1,2,3,4,8].includes(mode))throw Error('psd');
-  let p=26;const palette=u.subarray(p+4,p+4+d.getUint32(p));p+=4+d.getUint32(p);p+=4+d.getUint32(p);
-  p+=big?8+d.getUint32(p)*2**32+d.getUint32(p+4):4+d.getUint32(p);
-  const how=d.getUint16(p);p+=2;if(how>1)throw Error('psd');
-  const step=depth/8,line=w*step,want=mode===3?Math.min(ch,3):mode===4?Math.min(ch,4):1,out=new Uint8Array(n*3).fill(mode===4?0:255),ink=mode===4?new Uint8Array(n*4):null;
-  const rows=how?new Uint32Array(ch*h):null;
-  if(how)for(let i=0;i<rows.length;i++){rows[i]=big?d.getUint32(p):d.getUint16(p);p+=big?4:2}
-  const buf=new Uint8Array(line);
-  for(let c=0;c<want;c++)for(let y=0;y<h;y++){
-    let row;
-    if(how){
-      const end=p+rows[c*h+y];let q=0;
-      while(p<end&&q<line){const k=d.getInt8(p++);if(k>=0){buf.set(u.subarray(p,p+Math.min(k+1,line-q)),q);p+=k+1;q+=k+1}else if(k>-128){buf.fill(u[p++],q,q+1-k);q+=1-k}}
-      p=end;row=buf
-    }else{row=u.subarray(p,p+line);p+=line}
-    for(let x=0,o=y*w;x<w;x++,o++){
-      const v=row[x*step];
-      if(ink)ink[o*4+c]=v;
-      else if(mode===3)out[o*3+c]=v;
-      else if(mode===2){out[o*3]=palette[v];out[o*3+1]=palette[v+256];out[o*3+2]=palette[v+512]}
-      else out[o*3]=out[o*3+1]=out[o*3+2]=v
+/* PSD e PSB: l'immagine unita che Photoshop salva in fondo al file. Si legge a tratti e solo quella: i livelli possono pesare centinaia di MB. */
+async function psdBlob(blob,alive=()=>true){
+  const view=async(at,len)=>{if(!(at>=0&&len>=0)||at+len>blob.size)throw Error('psd');return new DataView(await blob.slice(at,at+len).arrayBuffer())};
+  const d=await view(0,30);if(d.getUint32(0)!==0x38425053)throw Error('psd');
+  const big=d.getUint16(4)===2,ch=d.getUint16(12),h=d.getUint32(14),w=d.getUint32(18),depth=d.getUint16(22),mode=d.getUint16(24);
+  if(!(w*h)||w*h>4e8||![8,16].includes(depth)||![1,2,3,4,8].includes(mode))throw Error('psd');
+  const colors=d.getUint32(26),palette=mode===2?new Uint8Array((await view(30,768)).buffer):null;
+  let p=30+colors;p+=4+(await view(p,4)).getUint32(0);
+  const layers=await view(p,big?8:4);p+=big?8+layers.getUint32(0)*2**32+layers.getUint32(4):4+layers.getUint32(0);
+  const how=(await view(p,2)).getUint16(0);p+=2;if(how>1)throw Error('psd');
+  const step=depth/8,line=w*step,want=mode===3?Math.min(ch,3):mode===4?Math.min(ch,4):1,k=Math.ceil(Math.sqrt(w*h/PIX_MAX)),W=Math.floor(w/k)||1,H=Math.floor(h/k)||1;
+  let rows=null;
+  if(how){const unit=big?4:2,v=await view(p,ch*h*unit);rows=new Uint32Array(ch*h);for(let i=0;i<rows.length;i++)rows[i]=big?v.getUint32(i*4):v.getUint16(i*2);p+=ch*h*unit}
+  const out=new Uint8Array(W*H*3).fill(mode===4?0:255),ink=mode===4?new Uint8Array(W*H*4):null,buf=new Uint8Array(line),maps=palette?[0,256,512].map(o=>palette.subarray(o,o+256)):[null],sum=maps.map(()=>new Uint32Array(W));
+  for(let c=0;c<want;c++)for(let y=0;y<h;){
+    if(!alive())return null;
+    let n=0,size=0;while(y+n<h&&(!n||size<8e6)){size+=rows?rows[c*h+y+n]:line;n++}
+    const v=await view(p,size),u=new Uint8Array(v.buffer);p+=size;
+    for(let q=0;n--;y++){
+      let row;
+      if(rows){
+        const end=q+rows[c*h+y];let x=0;
+        while(q<end&&x<line){const m=v.getInt8(q++);if(m>=0){buf.set(u.subarray(q,q+Math.min(m+1,line-x)),x);q+=m+1;x+=m+1}else if(m>-128){buf.fill(u[q++],x,x+1-m);x+=1-m}}
+        q=end;row=buf
+      }else{row=u.subarray(q,q+line);q+=line}
+      const Y=Math.floor(y/k);if(Y>=H)continue;
+      for(let m=0;m<maps.length;m++){const map=maps[m],s=sum[m];for(let X=0,x=0;X<W;X++)for(let i=0;i<k;i++,x++){const b=row[x*step];s[X]+=map?map[b]:b}}
+      if(y%k<k-1&&y<h-1)continue;
+      const area=k*(y%k+1);
+      for(let m=0;m<maps.length;m++){const s=sum[m];for(let X=0,o=Y*W;X<W;X++,o++){
+        const b=s[X]/area;
+        if(ink)ink[o*4+c]=b;else if(palette)out[o*3+m]=b;else if(mode===3)out[o*3+c]=b;else out[o*3]=out[o*3+1]=out[o*3+2]=b
+      }s.fill(0)}
     }
   }
   // In CMYK i valori sono già invertiti: 255 è assenza d'inchiostro.
-  if(ink)for(let i=0;i<n;i++)for(let c=0;c<3;c++)out[i*3+c]=ink[i*4+c]*(want>3?ink[i*4+3]:255)/255;
-  return pixelBlob(out,w,h,3)
+  if(ink)for(let i=0;i<W*H;i++)for(let c=0;c<3;c++)out[i*3+c]=ink[i*4+c]*(want>3?ink[i*4+3]:255)/255;
+  return pixelBlob(out,W,H,3)
 }
 const needsPic=it=>PIC_EXT.has(extLow(it.name));
 /* Un'immagine che il browser sa disegnare. Per i formati comuni è il file stesso; con quick null se serve un lavoro lungo. */
@@ -3245,11 +3258,13 @@ async function picture(it,blob,opt={}){
   if(!PIC_EXT.has(e))return blob;
   if(RAW_EXT.has(e))return RAWS.picture(blob,opt);
   if(opt.quick)return null;
-  if(e.startsWith('ps'))return psdBlob(blob);
+  if(e.startsWith('ps'))return psdBlob(blob,opt.alive);
   // Safari apre da solo quasi tutti i TIFF.
   try{const v=await createImageBitmap(blob);v.close();return blob}catch(err){}
   return tiffBlob(blob,opt.alive)
 }
+/* Con un limite di tempo: scaduto, il lavoro si ferma davvero. */
+async function pictureIn(it,blob,ms){let on=true;try{return await withTimeout(picture(it,blob,{alive:()=>on}),ms)}finally{on=false}}
 /* Nel visore la miniatura fa da anteprima finché l'immagine non è pronta. */
 async function showPicture(it,blob,seq){
   const quick=thumbs.get(it.id),alive=()=>seq===vSeq&&!vw._ct;
@@ -3276,7 +3291,7 @@ async function showPicture(it,blob,seq){
 /* Ogni lettore restituisce {html,res}: html passa sempre da clean(), che tiene solo struttura e testo, e res apre le immagini
    interne al documento quando arrivano sullo schermo. L'impaginazione originale non viene riprodotta. */
 const DOCS=(()=>{
-  const MB=1048576,XLSX_LIB='./vendor/xlsx-0.20.3.js';
+  const MB=1048576,TEXT_MAX=40*MB,XLSX_LIB='./vendor/xlsx-0.20.3.js';
   const IMG={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp'};
   const kids=(n,name)=>[...n?.children||[]].filter(c=>c.localName===name),kid=(n,name)=>kids(n,name)[0];
   const all=(n,name)=>[...n?.getElementsByTagNameNS('*',name)||[]];
@@ -3294,17 +3309,23 @@ const DOCS=(()=>{
 
   /* --- contenitore ZIP --- */
   async function unzip(blob){
-    const list=await zipIndex(blob);if(!list)throw Error('zip');
+    const list=await zipIndex(blob);
+    if(!list){
+      // Un file Office con password è un contenitore di altro tipo.
+      if((await compound(blob).catch(()=>null))?.names.includes('EncryptedPackage'))throw Error('password');
+      throw Error('zip')
+    }
     const map=new Map(list.map(e=>[e.name,e])),lower=new Map(list.map(e=>[e.name.toLowerCase(),e]));
     const find=n=>map.get(n)||lower.get(String(n).toLowerCase());
-    const file=async n=>{
-      const e=find(n);if(!e)return null;if(e.locked)throw Error('password');if(e.size>200*MB)throw Error('grande');
+    // Il testo si interpreta nella pagina: oltre questo limite la bloccherebbe.
+    const file=async(n,max=TEXT_MAX)=>{
+      const e=find(n);if(!e)return null;if(e.locked)throw Error('password');if(e.size>max)throw Error('grande');
       return zipFile(blob,e)
     };
     return {list,has:n=>!!find(n),file,
       text:async n=>{const f=await file(n);return f?charset(await f.arrayBuffer()).replace(/^\uFEFF/,''):null},
       xml:async n=>{const f=await file(n);return f?xml(charset(await f.arrayBuffer()).replace(/^\uFEFF/,'')):null},
-      res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n);return f&&new Blob([f],{type})}}
+      res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n,200*MB);return f&&new Blob([f],{type})}}
   }
   async function rels(z,part){
     const cut=part.lastIndexOf('/')+1,d=await z.xml(part.slice(0,cut)+'_rels/'+part.slice(cut)+'.rels').catch(()=>null),map=new Map();
@@ -3324,15 +3345,26 @@ const DOCS=(()=>{
       const pr=kid(s,'pPr'),out=at(kid(pr,'outlineLvl'),'val'),num=kid(pr,'numPr');
       styles.set(at(s,'styleId'),{level:+level||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
     }
-    const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),{fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)}]))]));
-    for(const n of all(nd,'num'))nums.set(at(n,'numId'),abs.get(at(kid(n,'abstractNumId'),'val')));
+    const level=l=>({fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)});
+    const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),level(l)]))]));
+    for(const n of all(nd,'num')){
+      // Le liste con lo stesso modello continuano la numerazione, salvo quelle che dichiarano da dove ripartire.
+      const base=at(kid(n,'abstractNumId'),'val'),levels=new Map(abs.get(base)),from=new Map();
+      for(const o of kids(n,'lvlOverride')){
+        const i=+at(o,'ilvl'),l=kid(o,'lvl'),start=at(kid(o,'startOverride'),'val'),was=levels.get(i);
+        if(l)levels.set(i,level(l));else if(was&&start!==null)levels.set(i,{...was,start:+start});
+        if(start!==null)from.set(i,+start)
+      }
+      nums.set(at(n,'numId'),{base,levels,from})
+    }
     const alpha=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(97+(n-1)%26)+s;return s};
     const roman=n=>[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
     const show=(n,f)=>f==='decimalZero'?pad2(n):f==='lowerLetter'?alpha(n):f==='upperLetter'?alpha(n).toUpperCase():f==='lowerRoman'?roman(n):f==='upperRoman'?roman(n).toUpperCase():String(n);
     function mark(id,lvl){
-      const list=nums.get(id),l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
+      const num=nums.get(id),list=num?.levels,l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
       if(l.fmt==='bullet')return '•';
-      const c=count.get(id)||[];c[lvl]=(c[lvl]??l.start-1)+1;c.length=lvl+1;count.set(id,c);
+      const c=count.get(num.base)||[];if(num.from){for(const i of num.from.keys())c.length=Math.min(c.length,i);num.from=null}
+      c[lvl]=(c[lvl]??l.start-1)+1;c.length=lvl+1;count.set(num.base,c);
       return l.text.replace(/%(\d)/g,(_,k)=>{const q=list.get(k-1);return show(c[k-1]??q?.start??1,q?.fmt)})
     }
     const on=(pr,name)=>{const k=kid(pr,name);return !!k&&!['0','false','none'].includes(at(k,'val'))};
@@ -3422,9 +3454,12 @@ const DOCS=(()=>{
   }
 
   /* --- OpenDocument: testi e presentazioni --- */
+  const sealed=async z=>!!(await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data');
+  // Solo le righe della tabella stessa, non quelle delle tabelle dentro le celle.
+  const tableRows=n=>[...n.children].flatMap(c=>c.localName==='table-row'?[c]:/^table-(header-rows|rows|row-group)$/.test(c.localName)?tableRows(c):[]);
   async function odf(blob){
-    const z=await unzip(blob),d=await z.xml('content.xml');if(!d)throw Error('odf');
-    if((await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data'))throw Error('password');
+    const z=await unzip(blob);if(await sealed(z))throw Error('password');
+    const d=await z.xml('content.xml');if(!d)throw Error('odf');
     const look=new Map();
     for(const s of [...all(d,'style'),...all(await z.xml('styles.xml').catch(()=>null),'style')]){
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
@@ -3444,7 +3479,7 @@ const DOCS=(()=>{
           case 'tab':h+='\u2003';break;
           case 'line-break':h+='<br>';break;
           case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i,depth+1)+'</li>').join('')+'</ul>';break;
-          case 'table':h+='<table>'+all(c,'table-row').slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
+          case 'table':h+='<table>'+tableRows(c).slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'" rowspan="'+(+at(t,'number-rows-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
           case 'image':h+=pic(at(c,'href'));break;
           case 'page':h+='<section><small>Diapositiva '+(all(d,'page').indexOf(c)+1)+'</small>'+flow(c)+'</section>';break;
           case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c,depth);break;
@@ -3459,6 +3494,8 @@ const DOCS=(()=>{
   }
 
   /* --- EPUB --- */
+  // In XHTML questi elementi possono chiudersi da soli; letti come HTML nasconderebbero il resto del capitolo.
+  const EMPTY=/<(title|script|style|iframe|textarea|noscript)\b([^<>]*)\/>/gi;
   async function epub(blob){
     const z=await unzip(blob),opf=at(all(await z.xml('META-INF/container.xml'),'rootfile')[0],'full-path'),d=await z.xml(opf);if(!d)throw Error('epub');
     const files=new Map(all(d,'item').map(i=>[at(i,'id'),{to:path(opf,at(i,'href')),type:at(i,'media-type'),props:at(i,'properties')||''}]));
@@ -3470,7 +3507,7 @@ const DOCS=(()=>{
       const f=files.get(at(ref,'idref'));if(!f)continue;
       if(locked.has(f.to))throw Error('drm');
       if(html.length>8*MB){partial=true;break}
-      const page=new DOMParser().parseFromString(await z.text(f.to).catch(()=>null)||'','text/html');
+      const page=new DOMParser().parseFromString((await z.text(f.to).catch(()=>null)||'').replace(EMPTY,'<$1$2></$1>'),'text/html');
       for(const im of page.querySelectorAll('img,image')){
         const src=im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href');
         const to=page.createElement('img');to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
@@ -3531,11 +3568,14 @@ const DOCS=(()=>{
   const words2047=s=>String(s||'').replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1').replace(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi,(all,cs,how,t)=>{
     try{return charset(how.toLowerCase()==='b'?byteString(atob(t.replace(/\s/g,''))):byteString(t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))),cs)}catch(e){return all}});
   function mimePart(s){
-    const cut=/\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
+    // Una parte senza intestazioni inizia con la riga vuota.
+    const cut=/^\r?\n|\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
     // Le intestazioni moderne possono contenere UTF-8 senza codifica.
     for(const l of head.split(/\r?\n/)){const k=l.indexOf(':');if(k>0&&!h.has(l.slice(0,k).toLowerCase()))h.set(l.slice(0,k).toLowerCase(),/[\x80-\xff]/.test(l)?charset(byteString(l.slice(k+1).trim())):l.slice(k+1).trim())}
     const par=(v,name)=>{
-      const parts=[...String(v||'').matchAll(new RegExp(';\\s*'+name+'(\\*\\d*\\*?)?\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|[^;]*)','gi'))];if(!parts.length)return '';
+      const all=[...String(v||'').matchAll(new RegExp(';\\s*'+name+'(\\*\\d*\\*?)?\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|[^;]*)','gi'))];if(!all.length)return '';
+      // Con entrambe le forme del nome vale quella estesa, che conserva gli accenti.
+      const ext=all.filter(p=>p[1]),parts=ext.length?ext:all.slice(0,1);
       let t=parts.map(p=>p[2].trim().replace(/^"|"$/g,'').replace(/\\(.)/g,'$1')).join('');
       if(parts[0][1]?.endsWith('*')){const m=/^([^']*)'[^']*'(.*)$/.exec(t);try{t=charset(byteString((m?m[2]:t).replace(/%([0-9a-f]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16)))),m?.[1])}catch(e){}}
       return words2047(t)
@@ -3546,34 +3586,37 @@ const DOCS=(()=>{
   function mimeBytes(p){
     const how=(p.h.get('content-transfer-encoding')||'').toLowerCase();
     if(how==='base64'){const t=p.body.replace(/[^A-Za-z0-9+/]/g,'');return byteString(atob(t.slice(0,t.length-(t.length%4===1?1:0))))}
-    if(how==='quoted-printable')return byteString(p.body.replace(/[ \t]+(?=\r?\n)/g,'').replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))));
+    if(how==='quoted-printable')return byteString(p.body.split('\n').map(l=>{let n=l.length;while(n&&' \t\r'.includes(l[n-1]))n--;return l.slice(0,n)}).join('\r\n').replace(/=\r\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))));
     return byteString(p.body)
   }
   const mailHead=(subject,rows)=>'<h2>'+esc(subject||'Senza oggetto')+'</h2>'+rows.filter(r=>r[1]).map(r=>'<p><small>'+r[0]+': '+esc(r[1])+'</small></p>').join('')+'<hr>';
   const plain=t=>t.split(/\r?\n/).map(l=>'<p>'+esc(l)+'</p>').join('');
   async function eml(blob){
-    const root=mimePart(await latin(blob)),files=[],cid=new Map();let html='',text='',n=0;
+    const root=mimePart(await latin(blob)),files=[],cid=new Map();let n=0;
     const save=p=>{const ext={'message/rfc822':'eml','text/calendar':'ics','text/html':'html','text/plain':'txt','application/pdf':'pdf'}[p.type]||IMG[p.type.split('/')[1]]&&p.type.split('/')[1]||'bin';
       files.push(new File([mimeBytes(p)],(p.name||'Allegato '+(files.length+1)+'.'+ext).replace(/[\\/]/g,'_'),{type:p.type}))};
-    (function walk(p,depth){
-      if(++n>500||depth>20)return;
+    // Il corpo è la somma delle parti nel loro ordine; solo tra alternative si sceglie, preferendo l'HTML.
+    const body=(function walk(p,depth){
+      const none={h:''};if(++n>500||depth>20)return none;
       if(p.type.startsWith('multipart/')&&p.boundary){
-        const b='--'+p.boundary;let from=p.body.startsWith(b)?0:p.body.indexOf('\n'+b)+1;if(!from&&!p.body.startsWith(b))return;
+        const b='--'+p.boundary,got=[];let from=p.body.startsWith(b)?0:p.body.indexOf('\n'+b)+1;if(!from&&!p.body.startsWith(b))return none;
         for(;;){
           const start=p.body.indexOf('\n',from)+1;if(!start||p.body.startsWith(b+'--',from))break;
           let end=p.body.indexOf('\n'+b,start-1);const last=end<0;if(last)end=p.body.length;
-          walk(mimePart(p.body.slice(start,Math.max(start,end)).replace(/\r$/,'')),depth+1);if(last)break;from=end+1
+          got.push(walk(mimePart(p.body.slice(start,Math.max(start,end)).replace(/\r$/,'')),depth+1));if(last)break;from=end+1
         }
-        return
+        if(p.type!=='multipart/alternative')return {h:got.map(x=>x.h).join(''),rich:got.some(x=>x.rich)};
+        const full=got.filter(x=>x.h);return full.filter(x=>x.rich).pop()||full.pop()||none
       }
       const id=(p.h.get('content-id')||'').replace(/[<>\s]/g,'');
-      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return}
-      if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return}
-      const t=charset(mimeBytes(p),p.charset);if(p.type==='text/html')html+=t;else if(p.type==='text/plain')text+=t;else save(p)
-    })(root,0);
+      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return none}
+      if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return none}
+      const bytes=mimeBytes(p);let t;try{t=new TextDecoder(p.charset||'utf-8',{fatal:!p.charset}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
+      if(p.type==='text/html')return {h:t,rich:true};if(p.type==='text/plain')return {h:plain(t)};save(p);return none
+    })(root,0).h;
     if(!root.h.size)throw Error('eml');
     const g=k=>words2047(root.h.get(k)),when=new Date(g('date'));
-    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+(html||plain(text)),files,res:async k=>cid.get(k)}
+    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
   }
 
   /* --- vecchi file Office ed Outlook: contenitore a settori --- */
@@ -3666,40 +3709,49 @@ const DOCS=(()=>{
     if(!c.names.some(n=>n.startsWith('__substg1.0_')))throw Error('msg');
     const props=c.get('__properties_version1.0');let when='';
     if(props){const d=new DataView(props.buffer,props.byteOffset,props.byteLength);for(const id of [0x0e060040,0x00390040])for(let p=32;p+16<=props.length;p+=16)if(!when&&d.getUint32(p,true)===id){const t=Number(d.getBigUint64(p+8,true)/10000n)-11644473600000;if(t>0)when=new Date(t).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})}}
-    const files=[],cid=new Map();
+    const files=[],cid=new Map(),lost=[];
     for(const base of new Set(c.names.map(n=>/^__attach[^/]*\//.exec(n)?.[0]).filter(Boolean))){
-      const data=c.get(base+'__substg1.0_37010102');if(!data)continue;
+      const data=c.get(base+'__substg1.0_37010102');if(!data){lost.push(text(base,'3001')||text(base,'3704')||'Messaggio');continue}
       const f=new File([data],(text(base,'3707')||text(base,'3704')||'Allegato '+(files.length+1)).replace(/[\\/]/g,'_'),{type:text(base,'370E')});files.push(f);
       const id=text(base,'3712');if(id&&IMG[extLow(f.name)])cid.set(id,new Blob([f],{type:IMG[extLow(f.name)]}))
     }
     const raw=c.get('__substg1.0_10130102'),rtf=c.get('__substg1.0_10090102'),t=text('','1000');
     const head=raw?ansi.decode(raw.subarray(0,2000)):'',name=text('','0C1A'),mail=text('','5D01')||text('','0C1F');
     const html=raw?charset(raw,/charset=["']?([\w-]+)/i.exec(head)?.[1]):text('','1013')||(t?plain(t):rtf?rtfHtml(lzfu(rtf)):'');
-    return {html:mailHead(text('','0037'),[['Da',name+(mail.includes('@')&&mail!==name?' <'+mail+'>':'')],['A',text('','0E04')],['Cc',text('','0E03')],['Data',when]])+html,files,res:async k=>cid.get(k)}
+    return {html:mailHead(text('','0037'),[['Da',name+(mail.includes('@')&&mail!==name?' <'+mail+'>':'')],['A',text('','0E04')],['Cc',text('','0E03')],['Data',when]])+(lost.length?'<p><small>Messaggi allegati che qui non si aprono: '+esc(lost.join(', '))+'</small></p>':'')+html,files,res:async k=>cid.get(k)}
   }
 
   /* --- fogli di calcolo --- */
   const ROWS=20000,COLS=200;
   async function sheets(blob,alive){
+    const head=new Uint8Array(await blob.slice(0,1024).arrayBuffer()),start=ansi.decode(head),zip=start.startsWith('PK');
+    // ODS, e pagine o testi salvati come .xls, contengono già i numeri scritti come si vedono.
+    const ods=zip&&start.slice(30,120).includes('opendocument'),raw=!zip&&!head.some(b=>b<9)&&!start.startsWith('ID;')&&!start.includes('schemas-microsoft-com:office:spreadsheet');
+    if(zip&&await unzip(blob).then(sealed,()=>false))throw Error('password');
     const file=await blob.arrayBuffer();
-    return inWorker({js:[XLSX_LIB],data:file,move:[file],alive,limit:90,job:`async file=>{
-      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,sheetRows:${ROWS+1}})}
+    return inWorker({js:[XLSX_LIB],data:{file,raw,ods},move:[file],alive,limit:90,job:`async({file,raw,ods})=>{
+      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${ROWS+1}})}
       catch(e){throw Error(/password|encrypt/i.test(e&&e.message)?'password':'xlsx')}
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
         const ws=wb.Sheets[name];if(!ws||!ws['!ref'])return {name,rows:[]};
         const r=XLSX.utils.decode_range(ws['!ref']),partial=r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
         // I numeri si scrivono all'italiana: la libreria conosce solo il punto per i decimali.
-        for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
-        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r,dateNF:'dd/mm/yyyy'});
+        // Le date nel formato breve di Excel seguono la lingua del computer; la libreria le scrive con il mese davanti.
+        const days=c=>/^m\\/d\\/yy(yy)?(\\\\? h:mm)?$/.exec(c.z===14?'m/d/yy':c.z===22?'m/d/yy h:mm':c.z||'');
+        const y1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
+        if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c))c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
+        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r});
         while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
         return {name,rows,partial}
       })}
     }`})
   }
-  /* CSV: separatore riconosciuto dalla prima riga, virgolette comprese. */
+  /* CSV: il separatore è quello che dà lo stesso numero di colonne in quasi tutte le prime righe: la prima può essere un titolo. */
   function csv(text,partial){
-    const line=text.slice(0,text.search(/\r?\n|$/)).replace(/"[^"]*"/g,''),sep=['\t',';',',','|'].reduce((a,b)=>line.split(b).length>line.split(a).length?b:a);
+    const all=['\t',';',',','|'],lines=text.slice(0,50000).replace(/"[^"]*"/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(0,20);
+    const steady=s=>{const n=new Map();for(const l of lines){const k=l.split(s).length;if(k>1)n.set(k,(n.get(k)||0)+1)}return Math.max(0,...n.values())/lines.length};
+    const score=all.map(steady),sep=all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
     const rows=[];let row=[],v='',q=false;
     for(let i=text.charCodeAt(0)===0xfeff?1:0;i<text.length;i++){
       const c=text[i];
@@ -3760,6 +3812,7 @@ const DOCS=(()=>{
   const KEEP=new Set('p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
   const DROP=new Set('script style head title iframe object embed form input button select textarea noscript template svg math video audio link meta base'.split(' '));
   const BLOCK=new Set('div article main header footer aside address center'.split(' '));
+  const unescaped=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
   function clean(html){
     const src=new DOMParser().parseFromString(html,'text/html').body,out=document.createDocumentFragment();
     (function copy(from,to){
@@ -3773,7 +3826,7 @@ const DOCS=(()=>{
         }
         const e=document.createElement(tag);
         if(tag==='img'){
-          const s=n.getAttribute('src')||'',key=n.getAttribute('data-r')||(/^cid:/i.test(s)?decodeURIComponent(s.slice(4)):'');
+          const s=n.getAttribute('src')||'',key=n.getAttribute('data-r')||(/^cid:/i.test(s)?unescaped(s.slice(4)):'');
           // Le immagini in rete non si caricano: segnalerebbero la lettura a chi ha scritto.
           if(/^data:image\/(png|jpe?g|gif|webp);/i.test(s))e.src=s;else if(key)e.dataset.r=key;else continue;
           e.alt=n.getAttribute('alt')||'';e.draggable=false
@@ -3829,7 +3882,11 @@ const CAD_LIB='./vendor/acad-3.10.0.js',ARC_LIB=['./vendor/libarchive-1.2.0.js',
 /* Contenuto che si può aggiungere all'archivio dal menu «…»: il documento dentro una firma, un video convertito. */
 let vOut=null;
 function setOut(label,file){vOut=file?{label,file}:null}
-$('#vSaveIn').addEventListener('click',async()=>{const o=vOut;vMenuClose();if(o){vOut=null;await addFiles([o.file],null,{id:items.get(vId)?.folderId,label:''});toast('Aggiunto: '+o.file.name)}});
+$('#vSaveIn').addEventListener('click',async()=>{const o=vOut;vMenuClose();if(!o)return;
+  const r=await addFiles([o.file],null,{id:items.get(vId)?.folderId,label:''}).catch(()=>null);
+  if(r?.ok||r?.skipped){if(vOut===o)vOut=null;toast(r.ok?'Aggiunto: '+o.file.name:'Già presente nell\'archivio: '+o.file.name)}
+  else toast(r?.err||'Non riesco a salvare: controlla lo spazio disponibile e riprova.',null,6000)
+});
 
 const WHY={
   password:'Il file è protetto da password.',drm:'Il libro è protetto da DRM: si apre solo con l\'app del negozio.',grande:'Il file è troppo grande per essere aperto qui.',
@@ -3856,10 +3913,13 @@ function richImages(root,res,seq){
   imgs.forEach(im=>watch.observe(im))
 }
 const GRID=200;
+/* Solo una tabella più larga dello schermo tiene per sé il gesto orizzontale: sulle altre lo swipe cambia file. */
+const wideTab=new ResizeObserver(list=>{for(const {target:t} of list){const box=t.closest('.rtab');box?.classList.toggle('wide',box.scrollWidth>box.clientWidth+2)}});
+const watchWide=root=>root.querySelectorAll('.rtab,.rtab>table').forEach(e=>wideTab.observe(e));
 /* Tabella a blocchi: un foglio con migliaia di righe non rallenta l'apertura. */
 function gridView(rows,note=''){
   const box=document.createElement('div'),scroll=document.createElement('div'),table=document.createElement('table'),body=document.createElement('tbody');
-  box.className='rgrid';scroll.className='rtab';table.append(body);scroll.append(table);box.append(scroll);
+  box.className='rgrid';scroll.className='rtab';table.append(body);scroll.append(table);box.append(scroll);watchWide(box);
   const cols=rows.slice(0,2000).reduce((a,r)=>Math.max(a,r.length),0),num=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;let n=0;
   const more=document.createElement('button');more.type='button';more.className='vunzip';
   const add=()=>{
@@ -3883,18 +3943,21 @@ async function textView(name,p){
     const rows=DOCS.csv(p.text,p.partial);
     if(rows.some(r=>r.length>1))return gridView(rows,p.partial?'Il file continua: qui vedi solo la prima parte.':'')
   }
-  if(e==='md'||e==='markdown'){
-    try{
-      const box=document.createElement('div');box.className='rdoc';box.append(DOCS.clean((await withTimeout(mdLib(),8000)).parse(p.text)));return box
-    }catch(err){}
-  }
   const pre=document.createElement('pre');pre.textContent=p.text;
+  if(e==='md'||e==='markdown'){
+    const build=marked=>{const box=document.createElement('div');box.className='rdoc';box.append(DOCS.clean(marked.parse(p.text)));watchWide(box);return box};
+    // La prima volta il testo si legge subito e si formatta appena la libreria è arrivata.
+    if(window.ArchivioMd)try{return build(ArchivioMd.marked)}catch(err){}
+    else mdLib().then(m=>{if(!pre.isConnected)return;const at=vb.scrollTop/(vb.scrollHeight-vb.clientHeight||1);pre.replaceWith(build(m));if(at>.01)vb.scrollTop=at*(vb.scrollHeight-vb.clientHeight);else vRestore()}).catch(()=>{})
+  }
   if(['txt','md','markdown'].includes(e)||!e)pre.className='prose';
   return pre
 }
 
 /* ---------- disegni CAD ---------- */
+const CAD_MAX=30*1048576;
 async function cadBlob(blob,name,alive){
+  if(blob.size>CAD_MAX)throw Error('grande');
   const file=await blob.arrayBuffer(),svg=await inWorker({js:[CAD_LIB],data:{file,dwg:extLow(name)==='dwg'},move:[file],alive,limit:90,job:`async d=>({out:ArchivioCad.cadSvg(d.file,d.dwg)})`});
   if(svg===null)return null;
   const d=new DOMParser().parseFromString(svg,'image/svg+xml'),root=d.documentElement,NS='http://www.w3.org/2000/svg';
@@ -3916,41 +3979,137 @@ async function cadBlob(blob,name,alive){
 
 /* ---------- TAR, GZ, RAR e 7Z ---------- */
 const ARC_MAX=300*1048576;
-const ARC_JOB=`async({file,only},[wasm],say)=>{
+/* Il motore non confronta il controllo d'integrità dei RAR e non segnala i volumi mancanti: li legge questa funzione dalle
+   intestazioni. Le voci sono nello stesso ordine; crc è null se il file ne usa un altro o continua altrove. */
+const rarFacts=`(file)=>{
+  const u=new Uint8Array(file),d=new DataView(file),list=[];let cut=false,p;
+  if(d.byteLength<20||d.getUint32(0)!==0x52617221)return null;
+  if(u[6]===0){
+    for(p=7;p+7<=u.length;){
+      const type=u[p+2],flags=d.getUint16(p+3,true),size=d.getUint16(p+5,true);if(size<7)break;
+      if(type===0x73&&flags&128)return null;
+      if(type===0x7b){if(flags&1)cut=true;return {list,cut}}
+      let data=flags&0x8000||type===0x74?p+11<=u.length?d.getUint32(p+7,true):0:0;
+      if(type===0x74&&p+32<=u.length){
+        if(flags&0x100&&p+36<=u.length)data+=d.getUint32(p+32,true)*2**32;
+        if(flags&3)cut=true;
+        if(!(flags&1))list.push(flags&2?null:d.getUint32(p+16,true))
+      }
+      p+=size+data
+    }
+    // Il blocco finale è facoltativo: senza, i dati non devono comunque superare la fine del file.
+    return {list,cut:cut||p>u.length||p<u.length&&p+7>u.length}
+  }
+  const num=()=>{let v=0,k=1;for(;;){const b=u[p++];if(b===undefined)throw 0;v+=(b&127)*k;if(b<128)return v;k*=128}};
+  try{
+    for(p=8;p<u.length;){
+      p+=4;const size=num(),end=p+size,type=num(),flags=num();if(type===4)return null;
+      if(flags&1)num();const data=flags&2?num():0;
+      if(type===5){if(num()&1)cut=true;return {list,cut}}
+      if(type===2){
+        if(flags&24)cut=true;
+        const kind=num();num();num();if(kind&2)p+=4;
+        if(!(flags&8))list.push(kind&4&&!(flags&16)?d.getUint32(p,true):null)
+      }
+      p=end+data
+    }
+  }catch(e){}
+  return {list,cut:true}
+}`;
+/* Nomi dei TAR scritti senza UTF-8, che il motore restituisce vuoti; e la fine, che deve essere un blocco di zeri. */
+const tarFacts=`(file)=>{
+  const u=new Uint8Array(file);if(u.length<512||String.fromCharCode(...u.subarray(257,262))!=='ustar')return null;
+  const text=(at,n)=>{let e=at;while(e<at+n&&u[e])e++;return new TextDecoder('windows-1252').decode(u.subarray(at,e))},names=[];
+  for(let p=0;p+512<=u.length&&u[p];){
+    const type=String.fromCharCode(u[p+156]),size=u[p+124]&128?NaN:parseInt(text(p+124,12),8)||0;if(!(size>=0))break;
+    if(!'xgLK'.includes(type)){const pre=u[p+263]===48?text(p+345,155):'';names.push((pre?pre+'/':'')+text(p,100))}
+    p+=512+Math.ceil(size/512)*512
+  }
+  return {names,cut:u.subarray(u.length-512).some(b=>b)}
+}`;
+const ARC_JOB=`async({file,only,damaged},[wasm],say)=>{
   // Il motore cerca il suo .wasm accanto alla pagina: qui è già in memoria.
   self.fetch=async()=>new Response(wasm,{headers:{'Content-Type':'application/wasm'}});
-  const mod=await ArchivioArc.libarchiveWasm({wasmBinary:wasm});
+  const mod=await ArchivioArc.libarchiveWasm({wasmBinary:wasm}),reason=mod.error_string;
   // Alla creazione fallita la libreria leggerebbe il messaggio da un indirizzo sbagliato.
   mod.error_string=()=>'archivio';
   // Nomi in UTF-8: è la lingua di sistema del motore, che parte in ASCII e non offre un comando per cambiarla. L'indirizzo vale per questa versione.
   mod.module.HEAP32[223432/4]=1;
-  const a=new ArchivioArc.ArchiveReader(mod,new Int8Array(file)),list=[],files=[],move=[];
-  let n=0,bad=0;
-  for(;;){
+  const rar=(${rarFacts})(file),tar=(${tarFacts})(file);
+  const table=new Int32Array(256).map((_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xedb88320:n>>>1;return n}),sum=b=>{let c=-1;for(let i=0;i<b.length;i++)c=table[(c^b[i])&255]^c>>>8;return (c^-1)>>>0};
+  const a=new ArchivioArc.ArchiveReader(mod,new Int8Array(file)),list=[],files=[],move=[],sizes=new Map(),done=new Map();
+  let n=0,bad=0,all=0,partial=!!(damaged||rar&&rar.cut||tar&&tar.cut);
+  const skip=()=>{try{a.skipData()}catch(e){partial=true}},keep=(name,data)=>{files.push({name,data});move.push(data.buffer)};
+  for(;all<60000;all++){
     const e=a.nextEntryPointer();if(!e)break;
-    if(a.getEntryFiletype(e)!=='File'){a.skipData();continue}
-    const name=a.getEntryPathname(e)||'File '+(n+1),size=a.getEntrySize(e),locked=!!a.isEntryEncrypted(e);
+    const type=a.getEntryFiletype(e),path=a.getEntryPathname(e)||tar&&tar.names[all]||'',link=type==='File'?'':a.getHardlinkTarget(e)||'';
+    if(type!=='File'&&!link){skip();continue}
+    const name=path||'File '+(n+1),size=link?sizes.get(link):a.getEntrySize(e),locked=!!a.isEntryEncrypted(e);
+    // Un collegamento a un file che non c'è: qualcosa manca.
+    if(link&&size===undefined){partial=true;skip();continue}
     if(only&&only.includes(n)){
       say(files.length+bad+1);
-      let data=null;try{data=locked?null:size?a.readData(size):new Int8Array()}catch(err){}
-      if(data&&data.length===size){files.push({name,data});move.push(data.buffer)}else bad++
-    }else a.skipData();
-    list.push({name,size,locked,n});if(++n>20000)break
+      let data=null;try{data=link?done.get(link)&&done.get(link).slice():locked?null:size?a.readData(size):new Int8Array()}catch(err){}
+      const crc=rar&&rar.list[all];
+      if(data&&data.length===size&&(crc==null||sum(new Uint8Array(data.buffer,data.byteOffset,data.length))===crc)){done.set(path,data);keep(name,data)}else bad++
+    }
+    if(!link)only&&only.includes(n)||skip();
+    sizes.set(path,size);list.push({name,size,locked,n});if(++n>20000)break
   }
-  return {out:{list,files,bad},move}
+  // Se la lettura si è fermata per un errore l'elenco non è completo.
+  if(n<=20000&&(reason(a.archive)||rar&&rar.list.length>all))partial=true;
+  return {out:{list,files,bad,partial},move}
 }`;
-const arcRun=async(blob,opt)=>{const file=await blob.arrayBuffer();return inWorker({js:[ARC_LIB[0]],wasm:[ARC_LIB[1]],job:ARC_JOB,move:[file],limit:180,...opt,data:{file,only:opt.only}})};
+/* Decomprime un GZIP: il browser ne controlla l'integrità, ma considera errori più parti di seguito e il riempimento di zeri in fondo.
+   In quel caso si cerca dove finisce la parte e la si decomprime da sola. Null oltre il limite. */
+async function gunzip(blob,max){
+  const parts=[];let at=0,total=0,u=null;
+  const one=async b=>{
+    const own=[],reader=b.stream().pipeThrough(new DecompressionStream('gzip')).getReader();let size=0;
+    try{for(;;){
+      const {done,value}=await reader.read();if(done)break;
+      size+=value.length;if(total+size>max){reader.cancel().catch(()=>{});return {big:true}}own.push(value)
+    }}catch(e){return null}
+    return {own,size}
+  };
+  for(;;){
+    let end=blob.size,r=await one(blob.slice(at));
+    if(!r){
+      u??=new Uint8Array(await blob.arrayBuffer());
+      const ends=[];let last=u.length;while(last>at&&!u[last-1])last--;
+      for(let i=at+18;i+4<last&&ends.length<20;i++)if(u[i]===31&&u[i+1]===139&&u[i+2]===8&&u[i+3]<32)ends.push(i);
+      // La chiusura stessa può terminare con degli zeri.
+      for(let i=last;i<=last+8&&i<u.length;i++)ends.push(i);
+      for(end of ends)if((r=await one(blob.slice(at,end))))break;
+      if(!r)return {ok:false}
+    }
+    if(r.big)return null;
+    parts.push(...r.own);total+=r.size;at=end;
+    if(at>=blob.size||u&&!u.subarray(at).some(b=>b))return {blob:new Blob(parts),ok:true}
+  }
+}
+const isGz=async b=>{const u=new Uint8Array(await b.slice(0,2).arrayBuffer());return u[0]===31&&u[1]===139};
+const isTar=async b=>new TextDecoder('latin1').decode(await b.slice(257,262).arrayBuffer())==='ustar';
+/* Il TAR dentro un TGZ si decomprime prima: il motore non ne controlla l'integrità. Se è danneggiato il motore recupera più dati del browser. */
+async function arcRun(blob,opt){
+  let src=blob,damaged=false;
+  if(await isGz(blob)&&typeof DecompressionStream==='function'){const z=await gunzip(blob,UNZIP_MAX+32*1048576);if(z&&!z.ok)damaged=true;else if(z&&await isTar(z.blob))src=z.blob}
+  if(opt.alive&&!opt.alive())return null;
+  const file=await src.arrayBuffer();
+  return inWorker({js:[ARC_LIB[0]],wasm:[ARC_LIB[1]],job:ARC_JOB,move:[file],limit:180,...opt,data:{file,only:opt.only,damaged}})
+}
 const isZip=it=>extOf(it.name)==='ZIP';
-/* Elenco dei file contenuti, per ogni tipo di archivio. Un .gz può essere un solo file compresso, senza elenco. */
+/* Elenco dei file contenuti, per ogni tipo di archivio; partial se l'archivio è incompleto. Un .gz può essere un solo file compresso, senza elenco. */
 async function arcList(it,blob,alive){
   if(isZip(it))return zipIndex(blob);
   if(blob.size>ARC_MAX)throw Error('grande');
-  const r=await arcRun(blob,{alive}).catch(e=>{if(e.message==='rete')throw e;return {list:[]}});if(!r)return null;
-  if(!r.list.length&&extLow(it.name)==='gz'){
-    const d=new DataView(await blob.slice(0,2).arrayBuffer()),tail=new DataView(await blob.slice(-4).arrayBuffer());
-    if(d.getUint16(0)===0x1f8b)return [{name:it.name.replace(/\.gz$/i,'')||'File',size:tail.getUint32(0,true),gz:true}]
+  const r=await arcRun(blob,{alive}).catch(e=>{if(WHY[e.message])throw e;return {list:[]}});if(!r)return null;
+  if(!r.list.length&&extLow(it.name)==='gz'&&await isGz(blob)){
+    const tail=new DataView(await blob.slice(-4).arrayBuffer());
+    return [{name:it.name.replace(/\.gz$/i,'')||'File',size:tail.getUint32(0,true),gz:true}]
   }
-  return r.list.length?r.list.sort((a,b)=>byTitle.compare(a.name,b.name)):null
+  if(!r.list.length)return null;
+  const list=r.list.sort((a,b)=>byTitle.compare(a.name,b.name));list.partial=r.partial;return list
 }
 /* Null se «step», chiamata a ogni file, restituisce false. */
 async function arcRead(it,blob,list,step){
@@ -3958,12 +4117,11 @@ async function arcRead(it,blob,list,step){
   const named=(data,path)=>{const name=path.split(/[\\/]/).pop();return new File([data],name,{type:UNZIP_TYPE[extLow(name)]||''})};
   if(list[0]?.gz){
     if(step(1)===false)return null;
-    const parts=[],reader=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader();let size=0;
-    try{for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>UNZIP_MAX){reader.cancel().catch(()=>{});throw 0}parts.push(value)}}catch(e){return {files:[],bad:1}}
-    return {files:[named(new Blob(parts),list[0].name)],bad:0}
+    const z=await gunzip(blob,UNZIP_MAX);if(!z)throw Error('grande');
+    return z.ok?{files:[named(z.blob,list[0].name)],bad:0}:{files:[],bad:1}
   }
   let live=true;const r=await arcRun(blob,{only:list.map(e=>e.n),alive:()=>live,tick:n=>{if(step(n)===false)live=false}});
-  return r&&{files:r.files.map(f=>named(f.data,f.name)),bad:r.bad}
+  return r&&{files:r.files.map(f=>named(f.data,f.name)),bad:r.bad,partial:r.partial}
 }
 
 /* ---------- video e audio che il browser non riproduce ---------- */
@@ -4004,34 +4162,45 @@ async function recode(blob,audio,alive,tick){
 async function mediaRescue(it,blob,seq,audio){
   if(seq!==vSeq||vw._ct)return;
   const alive=()=>seq===vSeq&&!vw._ct,box=document.createElement('div');box.className='docph';box.setAttribute('role','status');
-  const say=t=>{box.innerHTML='<b>'+esc(extOf(it.name)||(audio?'AUDIO':'VIDEO'))+'</b><span>'+esc(t)+'</span>'},pct=t=>p=>{if(p>=0&&p<=1)box.querySelector('span').textContent=t+' '+Math.round(p*100)+'%'};
+  const say=t=>{if(!box.isConnected)show();box.innerHTML='<b>'+esc(extOf(it.name)||(audio?'AUDIO':'VIDEO'))+'</b><span>'+esc(t)+'</span>'},pct=t=>p=>{if(p>=0&&p<=1)box.querySelector('span').textContent=t+' '+Math.round(p*100)+'%'};
   // Restano solo il messaggio e, per l'audio, lo sfondo del lettore.
-  vb.querySelectorAll('audio,video,.mpc').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box);
-  const done=out=>{
+  const show=()=>{vb.querySelectorAll('audio,video,.mpc').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box)};
+  show();
+  // «next» parte se anche il risultato non si riproduce.
+  const done=(out,next)=>{
     if(!alive())return;
     const now=document.createElement(audio?'audio':'video');if(!audio){now.playsInline=true;now.setAttribute('playsinline','')}
     if(vURL)URL.revokeObjectURL(vURL);vURL=URL.createObjectURL(out);
-    vbClear();viewerMedia(now,out);
-    setOut('Salva la copia '+(audio?'M4A':'MP4'),new File([out],it.name.replace(/\.[^.]*$/,'')+(audio?'.m4a':'.mp4'),{type:out.type}));
-    toast('Per non ripetere la conversione: menu … → Salva la copia '+(audio?'M4A':'MP4'),null,5000);
+    // La copia si propone solo quando si vede; se il browser non lo comunica prima dell'avvio, dopo qualche secondo senza errori.
+    let told=false;
+    const offerCopy=()=>{
+      if(told||!alive()||!now.isConnected||now.error)return;told=true;
+      setOut('Salva la copia '+(audio?'M4A':'MP4'),new File([out],it.name.replace(/\.[^.]*$/,'')+(audio?'.m4a':'.mp4'),{type:out.type}));
+      toast('Per non ripetere la conversione: menu … → Salva la copia '+(audio?'M4A':'MP4'),null,5000)
+    };
+    now.addEventListener('loadeddata',offerCopy,{once:true});setTimeout(offerCopy,4000);
+    vbClear();viewerMedia(now,out,next?()=>{if(alive())next()}:null);
     if(!audio&&!thumbs.has(it.id)&&!it.trashedAt)videoFrame(out).then(v=>{const k=document.createElement('canvas'),z=360/Math.max(v.videoWidth,v.videoHeight);k.width=v.videoWidth*z;k.height=v.videoHeight*z;k.getContext('2d').drawImage(v,0,0,k.width,k.height);dropVis(v);return keepThumb(it.id,k)}).catch(()=>{})
   };
   if(!audio&&blob.size<=REMUX_MAX){
     say('Preparo il video…');
-    try{const out=await remux(blob,alive,pct('Preparo il video…'));if(!out)return;done(out);return}
+    try{const out=await remux(blob,alive,pct('Preparo il video…'));if(!out)return;done(out,offer);return}
     catch(e){if(!alive())return;if(e.message==='rete'){say(WHY.rete);return}}
   }
-  if(blob.size>FF_MAX){say('Il browser non riproduce questo formato e il file è troppo grande per convertirlo qui. Tocca Condividi per aprirlo con un\'altra app.');return}
-  say('Il browser non riproduce questo formato. Si può convertire qui, ma può richiedere diversi minuti: tieni aperta l\'app. La prima volta scarica circa 32 MB. L\'originale non cambia.');
-  const go=document.createElement('button');go.type='button';go.className='vunzip';go.textContent='Converti';box.append(go);
-  go.addEventListener('click',async()=>{
-    say('Converto…');let lock=null;
-    try{
-      lock=await navigator.wakeLock?.request('screen').catch(()=>null);
-      const out=await recode(blob,audio,alive,pct('Converto…'));if(out)done(out)
-    }catch(e){if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
-    finally{lock?.release().catch(()=>{})}
-  })
+  offer();
+  function offer(){
+    if(blob.size>FF_MAX){say('Il browser non riproduce questo formato e il file è troppo grande per convertirlo qui. Tocca Condividi per aprirlo con un\'altra app.');return}
+    say('Il browser non riproduce questo formato. Si può convertire qui, ma può richiedere diversi minuti: tieni aperta l\'app. La prima volta scarica circa 32 MB. L\'originale non cambia.');
+    const go=document.createElement('button');go.type='button';go.className='vunzip';go.textContent='Converti';box.append(go);
+    go.addEventListener('click',async()=>{
+      say('Converto…');let lock=null;
+      try{
+        lock=await navigator.wakeLock?.request('screen').catch(()=>null);
+        const out=await recode(blob,audio,alive,pct('Converto…'));if(out)done(out)
+      }catch(e){if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
+      finally{lock?.release().catch(()=>{})}
+    })
+  }
 }
 
 /* ---------- documenti, fogli, disegni e firme ---------- */
@@ -4079,7 +4248,7 @@ async function showRich(it,blob,seq,name=it.name,depth=0){
     page.append(DOCS.clean(d.html));
     if(!page.textContent.trim()&&!page.querySelector('img'))throw Error('vuoto');
     if(d.partial)$('#vInfo').textContent+=' · Anteprima parziale';
-    if(fill(page)){richImages(page,d.res,seq);vRestore()}
+    if(fill(page)){watchWide(page);richImages(page,d.res,seq);vRestore()}
   }catch(e){
     if(!alive())return;
     // Un'estensione può indicare tutt'altro: .key è anche una chiave di testo.
@@ -4108,12 +4277,18 @@ async function saveInFolder(it,files){
 }
 /* Miniatura e testo dei formati letti dall'app, all'importazione e in background. */
 async function richThumb(name,blob){
-  if(richOf(name)==='draw')return blob.size<20*1048576?cadBlob(blob,name):null;
+  if(richOf(name)==='draw')return blob.size<5*1048576?cadBlob(blob,name):null;
   return DOCS.thumb(name,blob)
 }
 const richIndex=async(it,blob)=>{
   try{const p=await withTimeout(DOCS.index(it.name,blob),30000);return {text:p.text,textPartial:p.partial,docIndex:'done'}}
-  catch(e){return e?.message==='rete'?{docIndex:'pending'}:{text:'',docIndex:'none'}}
+  catch(e){
+    const why=String(e?.message||e);
+    // Solo un difetto del file è definitivo: rete, versione di iOS, tempo e memoria possono cambiare.
+    if(why==='rete'||typeof DecompressionStream!=='function')return {docIndex:'pending'};
+    if(/^(timeout|tempo|worker)$|memory|allocat/i.test(why))return {docIndex:'try1'};
+    return {text:'',docIndex:'none'}
+  }
 };
 
 /* ---------- modelli 3D ---------- */
@@ -4466,7 +4641,7 @@ async function zipFile(blob,e){
 const canUnzip=it=>!!it&&it.kind!=='note'&&(extOf(it.name)==='ZIP'||richOf(it.name)==='arc')&&!it.note&&!it.trashedAt;
 /* I file da estrarre e, se non si può, il motivo. */
 function unzipPlan(list){
-  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
+  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^\/]*)$|(^|\/)__MACOSX\//i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
   return {wanted,total,why:list.some(e=>e.locked)?'Gli archivi protetti da password non si possono estrarre qui.':
     wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per archivio.':
     typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':''}
@@ -4486,12 +4661,15 @@ function unzipFolder(it){
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
   return fPut(f)?f:null
 }
+const PARTIAL='Archivio incompleto o danneggiato: possono mancare dei file. Conserva l\'originale.';
 const badFiles=n=>n===1?'1 file dell\'archivio era danneggiato o non leggibile':n+' file dell\'archivio erano danneggiati o non leggibili';
 /* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
 async function unzipAll(it,blob,list,seq,button){
   button.disabled=true;
   const gone=()=>seq!==vSeq||vw.hidden||vw._ct;   // chiudere il visore annulla, senza aver salvato nulla
-  const out=await arcRead(it,blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'});
+  let out;
+  try{out=await arcRead(it,blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'})}
+  catch(e){if(gone())return;button.disabled=false;button.textContent='Estrai in una cartella';toast(WHY[e?.message]||'Estrazione non riuscita: memoria insufficiente o archivio danneggiato.',null,6000);return}
   if(!out||gone())return;
   button.disabled=false;button.textContent='Estrai in una cartella';
   if(!out.files.length){toast('Nessun file leggibile in questo archivio');return}
@@ -4499,7 +4677,7 @@ async function unzipAll(it,blob,list,seq,button){
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
   await addFiles(out.files);
-  if(out.bad)toast(badFiles(out.bad),null,5000)
+  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');if(warn)toast(warn,null,8000)
 }
 /* Dalla selezione: uno ZIP alla volta, ognuno nella sua cartella, così in memoria c'è un solo ZIP.
    Uno ZIP che non si può estrarre non ferma gli altri; lo spazio esaurito sì. */
@@ -4507,7 +4685,7 @@ let UNZIPPING=false;
 async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
-  const made=[],failed=[];let added=0,skipped=0,bad=0,stop='';
+  const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
   const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
@@ -4522,10 +4700,10 @@ async function unzipMany(ids){
         const {wanted,why}=unzipPlan(list);
         if(why||!wanted.length){no(why||'L\'archivio è vuoto.');continue}
         out=await arcRead(it,blob,wanted,k=>{tell(label+'Estraggo '+k+' di '+wanted.length+'…');tprog((k-1)/wanted.length)})
-      }catch(e){no('Contenuto non leggibile.');continue}
+      }catch(e){no(WHY[e?.message]||'Contenuto non leggibile.');continue}
       if(!out.files.length){no('Nessun file leggibile.');continue}
       const f=unzipFolder(it);if(!f){stop='Cartella non salvata. Controlla lo spazio disponibile.';break}
-      made.push(f.id);bad+=out.bad;
+      made.push(f.id);bad+=out.bad;if(out.partial)cut.push(it.name);
       const r=await addFiles(out.files,null,{id:f.id,label});
       added+=r.ok;skipped+=r.skipped;if(r.err){stop=r.err;break}
     }
@@ -4540,10 +4718,11 @@ async function unzipMany(ids){
   const text=[];
   if(made.length)text.push((added===1?'1 file estratto':added+' file estratti')+' in '+(made.length===1?'una cartella':made.length+' cartelle')+(skipped?' · Duplicati saltati '+skipped:'')+'.');
   if(bad)text.push(bad===1?'1 file danneggiato saltato.':bad+' file danneggiati saltati.');
+  if(cut.length)text.push((cut.length===1?'«'+cut[0]+'» è incompleto o danneggiato':cut.length+' archivi sono incompleti o danneggiati')+': possono mancare dei file. Conserva l\'originale.');
   if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
   else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
   if(stop)text.push(stop);
-  toast(text.join(' '),show,failed.length||bad||stop?8000:5000,'Mostra',true)
+  toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,'Mostra',true)
 }
 async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
@@ -4552,7 +4731,7 @@ async function showZip(it,blob,seq){
   if(seq!==vSeq||!box.isConnected)return;
   if(!list){box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+'</b>'+(why0||'Contenuto non leggibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
   const {wanted,total,why}=unzipPlan(list);
-  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+
+  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+(list.partial?'<p role="status">'+PARTIAL+'</p>':'')+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
     (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>';
   if(!wanted.length||!canUnzip(it))return;
@@ -4604,7 +4783,7 @@ function pdfPos(){
   const c=cs[lo];return{p:lo+1,n:cs.length,f:Math.max(0,Math.min(1,(y-c.offsetTop)/Math.max(1,c.offsetHeight)))}
 }
 function vPosStore(){
-  const it=vId&&items.get(vId);if(!it||!vDoc())return;
+  const it=vId&&items.get(vId);if(!it||!vDoc()?.firstChild||vDoc().querySelector('.docph'))return;   // ancora in apertura: la posizione salvata resta
   if(it.kind==='pdf'||vPdf){const p=pdfPos();if(p)rpSet(vId,p.p>1||p.f>.04?{p:p.p,f:+p.f.toFixed(3)}:null)}
   else if(it.kind==='text'||richOf(it.name)){const max=vDoc().offsetHeight-vb.clientHeight,top=vb.classList.contains('zm')?-Z.y/Z.s:vb.scrollTop,s=max>0?Math.max(0,Math.min(1,top/max)):0;rpSet(vId,s>.01?{s:+s.toFixed(4)}:null)}
 }
@@ -4705,12 +4884,12 @@ function stash(next,order){
   const id=vId,it=id&&items.get(id);
   if(!it||!vBlob||!vNear(next,order).has(id)||vBlob.size>PRE_MAX)return false;
   const e={id,blob:vBlob,blobP:Promise.resolve(vBlob)};
-  if(vPdf){
+  if(vPdf&&it.kind==='pdf'){
     const p=pdfPos(),c=p&&vDoc().children[p.p-1];
     if(c&&c.width&&!c._hi&&!c._drawing){c.remove();c.style.transform='';e.page={n:p.p,canvas:c}}
     e.doc=vPdf;e.docP=Promise.resolve(vPdf);vPdf=null;
   }else if(it.kind==='pdf')return false;
-  if(vb.classList.contains('pic')){const im=vb.querySelector('img');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
+  if(vb.classList.contains('pic')){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
   if(vText)e.text=vText;
   VPRE.set(id,e);return true
 }
@@ -4743,7 +4922,9 @@ async function loadViewer(id,order=vList){
   setOut('',null);
   const rich=richOf(it.name);
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
-  vw.classList.toggle('mp',audio||it.kind==='video');
+  // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
+  const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
+  vw.classList.toggle('mp',audio||video);
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);
@@ -4751,7 +4932,7 @@ async function loadViewer(id,order=vList){
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
   else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
-  else if(it.kind==='video'){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
+  else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -4944,7 +5125,16 @@ function endRename(save){
 }
 async function renameItem(id,name){
   const it=items.get(id);if(!it||name===it.name)return;
-  try{const up={...it,name};await put('items',up);items.set(up.id,up);if(vId===up.id)$('#vTitle').textContent=up.name;render()}
+  const other=extLow(name)!==extLow(it.name);
+  try{
+    const up={...it,name};
+    // Con un'altra estensione cambia il lettore: il testo si rilegge e il file aperto si riapre.
+    if(other&&up.docIndex)delete up.docIndex;
+    await put('items',up);items.set(up.id,up);
+    if(other){DOC_TRIED.delete(id);const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
+    if(vId===up.id){if(other&&!vw.hidden&&!vw._ct)loadViewer(id,vList);else $('#vTitle').textContent=up.name}
+    render()
+  }
   catch(e){toast('Non riesco a salvare: riprova')}
 }
 $('#vTitle').addEventListener('click',startRename);
@@ -4958,7 +5148,7 @@ vName.addEventListener('blur',()=>endRename(true));
 function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
 // Uscita con lo swipe: il visore sta già scivolando via; appena è fuori si chiude, senza altre attese.
 function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
@@ -5062,10 +5252,13 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   // Le registrazioni WebM non dichiarano la durata: il browser la trova andando in fondo.
   m.addEventListener('loadedmetadata',()=>{if(m.duration===Infinity){probing=true;m.currentTime=1e101}else wave();draw()});
   m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
+  let ready=false,again=false;m.addEventListener('loadeddata',()=>{ready=true});
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
-    if(rescue)return rescue();
-    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
+    if(rescue&&!ready)return rescue();
+    // Si vedeva: non è il formato. Si riprova una volta dallo stesso punto, per esempio dopo che iOS ha liberato la memoria.
+    if(ready&&!again){again=true;const t=m.currentTime;m.addEventListener('loadedmetadata',()=>{m.currentTime=t},{once:true});m.load();return}
+    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':ready?'La riproduzione si è interrotta: il file può essere danneggiato.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });
   el.addEventListener('click',e=>{
@@ -6109,7 +6302,7 @@ function ocrStatus(msg){
   const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
   const im=liveItems().filter(i=>i.kind==='image');
-  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr===-1).length;
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;
   const found=im.filter(i=>i.text).length;
   el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto'+(failed?' · '+failed+' non lette. Spegni e riattiva per riprovare.':''):'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
 }
@@ -6143,6 +6336,8 @@ async function updateIndex(it,fields){
   }
 }
 window.addEventListener('online',()=>setTimeout(bgPump,500));
+const DOC_TRIED=new Set();   // documenti già tentati in questa sessione
+let BGWAIT=false;            // foto rimandate perché il visore era aperto
 async function bgPump(){
   // Una richiesta arrivata durante la lettura si esegue alla fine: può riguardare file nuovi.
   if(BG){BGNEXT=true;return}if(!BOOTED)return;BG=true;
@@ -6171,13 +6366,16 @@ async function bgPump(){
     // Documenti, fogli ed email, anche aggiunti prima che l'app li leggesse.
     for(const it of items.values()){
       if(!idle())break;
-      if(it.kind==='note'||it.trashedAt||it.docIndex==='done'||it.docIndex==='none'||!DOCS.indexed(it.name)||it.size>150*1048576)continue;
+      if(it.kind==='note'||it.trashedAt||['done','none','try2'].includes(it.docIndex)||DOC_TRIED.has(it.id)||!DOCS.indexed(it.name)||it.size>150*1048576)continue;
       try{
         const blob=await get('blobs',it.id);if(!blob)continue;
-        const r=await richIndex(it,blob);if(r.docIndex==='pending')break;
-        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000).catch(()=>null);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
-        await updateIndex(it,r)
-      }catch(e){}
+        // Il tentativo si annota prima di leggere: un file che blocca l'app non deve bloccarla a ogni apertura.
+        const was=it.docIndex||'',mark=was==='try1'?'try2':'try1';await updateIndex(it,{docIndex:mark});
+        const r=await richIndex(it,blob);
+        if(r.docIndex==='try1'){DOC_TRIED.add(it.id);continue}
+        await updateIndex(it,r.docIndex==='pending'?{docIndex:was||'pending'}:r);if(r.docIndex==='pending')continue;
+        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
+      }catch(e){DOC_TRIED.add(it.id)}
     }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
     if(ocrOn()){
@@ -6185,18 +6383,23 @@ async function bgPump(){
       try{
         for(const it of items.values()){
           if(!idle()||!ocrOn())break;
-          if(it.kind!=='image'||it.trashedAt||(it.ocr&&it.ocr!==-1))continue;
+          // RAW, TIFF e PSD vanno prima convertiti: una volta sola, e mai insieme al visore. -2: tentativo fatto.
+          const heavy=needsPic(it);
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy)))continue;
+          if(heavy&&!vw.hidden){BGWAIT=true;continue}
           if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib(),worker=T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}});
             // Un motore pronto dopo il limite va chiuso, o resterebbe acceso.
             try{OCR.w=await withTimeout(worker,120000)}catch(e){worker.then(w=>w.terminate()).catch(()=>{});throw e}}
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
-            const pic=await withTimeout(picture(it,b),90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
+            if(heavy)await updateIndex(it,{ocr:-2});
+            // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
+            const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
             fields={ocr:1,text:ocrWords(r.data||{})};
           }catch(e){
-            fields={ocr:-1};
+            fields={ocr:heavy?-2:-1};
             if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
           }finally{dropVis(v);dropVis(c)}
           try{await updateIndex(it,fields)}catch(e){break}ocrStatus();

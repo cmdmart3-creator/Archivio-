@@ -2,7 +2,7 @@
 /* Ogni lettore restituisce {html,res}: html passa sempre da clean(), che tiene solo struttura e testo, e res apre le immagini
    interne al documento quando arrivano sullo schermo. L'impaginazione originale non viene riprodotta. */
 const DOCS=(()=>{
-  const MB=1048576,XLSX_LIB='./vendor/xlsx-0.20.3.js';
+  const MB=1048576,TEXT_MAX=40*MB,XLSX_LIB='./vendor/xlsx-0.20.3.js';
   const IMG={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',bmp:'image/bmp'};
   const kids=(n,name)=>[...n?.children||[]].filter(c=>c.localName===name),kid=(n,name)=>kids(n,name)[0];
   const all=(n,name)=>[...n?.getElementsByTagNameNS('*',name)||[]];
@@ -20,17 +20,23 @@ const DOCS=(()=>{
 
   /* --- contenitore ZIP --- */
   async function unzip(blob){
-    const list=await zipIndex(blob);if(!list)throw Error('zip');
+    const list=await zipIndex(blob);
+    if(!list){
+      // Un file Office con password è un contenitore di altro tipo.
+      if((await compound(blob).catch(()=>null))?.names.includes('EncryptedPackage'))throw Error('password');
+      throw Error('zip')
+    }
     const map=new Map(list.map(e=>[e.name,e])),lower=new Map(list.map(e=>[e.name.toLowerCase(),e]));
     const find=n=>map.get(n)||lower.get(String(n).toLowerCase());
-    const file=async n=>{
-      const e=find(n);if(!e)return null;if(e.locked)throw Error('password');if(e.size>200*MB)throw Error('grande');
+    // Il testo si interpreta nella pagina: oltre questo limite la bloccherebbe.
+    const file=async(n,max=TEXT_MAX)=>{
+      const e=find(n);if(!e)return null;if(e.locked)throw Error('password');if(e.size>max)throw Error('grande');
       return zipFile(blob,e)
     };
     return {list,has:n=>!!find(n),file,
       text:async n=>{const f=await file(n);return f?charset(await f.arrayBuffer()).replace(/^\uFEFF/,''):null},
       xml:async n=>{const f=await file(n);return f?xml(charset(await f.arrayBuffer()).replace(/^\uFEFF/,'')):null},
-      res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n);return f&&new Blob([f],{type})}}
+      res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n,200*MB);return f&&new Blob([f],{type})}}
   }
   async function rels(z,part){
     const cut=part.lastIndexOf('/')+1,d=await z.xml(part.slice(0,cut)+'_rels/'+part.slice(cut)+'.rels').catch(()=>null),map=new Map();
@@ -50,15 +56,26 @@ const DOCS=(()=>{
       const pr=kid(s,'pPr'),out=at(kid(pr,'outlineLvl'),'val'),num=kid(pr,'numPr');
       styles.set(at(s,'styleId'),{level:+level||(out!==null&&+out<6?+out+1:0),num:num&&{id:at(kid(num,'numId'),'val'),lvl:+at(kid(num,'ilvl'),'val')||0}})
     }
-    const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),{fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)}]))]));
-    for(const n of all(nd,'num'))nums.set(at(n,'numId'),abs.get(at(kid(n,'abstractNumId'),'val')));
+    const level=l=>({fmt:at(kid(l,'numFmt'),'val'),text:at(kid(l,'lvlText'),'val')||'',start:+(at(kid(l,'start'),'val')??1)});
+    const nd=await z.xml(near('numbering.xml')).catch(()=>null),abs=new Map(all(nd,'abstractNum').map(a=>[at(a,'abstractNumId'),new Map(kids(a,'lvl').map(l=>[+at(l,'ilvl'),level(l)]))]));
+    for(const n of all(nd,'num')){
+      // Le liste con lo stesso modello continuano la numerazione, salvo quelle che dichiarano da dove ripartire.
+      const base=at(kid(n,'abstractNumId'),'val'),levels=new Map(abs.get(base)),from=new Map();
+      for(const o of kids(n,'lvlOverride')){
+        const i=+at(o,'ilvl'),l=kid(o,'lvl'),start=at(kid(o,'startOverride'),'val'),was=levels.get(i);
+        if(l)levels.set(i,level(l));else if(was&&start!==null)levels.set(i,{...was,start:+start});
+        if(start!==null)from.set(i,+start)
+      }
+      nums.set(at(n,'numId'),{base,levels,from})
+    }
     const alpha=n=>{let s='';for(;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(97+(n-1)%26)+s;return s};
     const roman=n=>[[1000,'m'],[900,'cm'],[500,'d'],[400,'cd'],[100,'c'],[90,'xc'],[50,'l'],[40,'xl'],[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']].reduce((s,[v,t])=>{while(n>=v){s+=t;n-=v}return s},'');
     const show=(n,f)=>f==='decimalZero'?pad2(n):f==='lowerLetter'?alpha(n):f==='upperLetter'?alpha(n).toUpperCase():f==='lowerRoman'?roman(n):f==='upperRoman'?roman(n).toUpperCase():String(n);
     function mark(id,lvl){
-      const list=nums.get(id),l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
+      const num=nums.get(id),list=num?.levels,l=list?.get(lvl);if(!l||l.fmt==='none')return l?'':null;
       if(l.fmt==='bullet')return '•';
-      const c=count.get(id)||[];c[lvl]=(c[lvl]??l.start-1)+1;c.length=lvl+1;count.set(id,c);
+      const c=count.get(num.base)||[];if(num.from){for(const i of num.from.keys())c.length=Math.min(c.length,i);num.from=null}
+      c[lvl]=(c[lvl]??l.start-1)+1;c.length=lvl+1;count.set(num.base,c);
       return l.text.replace(/%(\d)/g,(_,k)=>{const q=list.get(k-1);return show(c[k-1]??q?.start??1,q?.fmt)})
     }
     const on=(pr,name)=>{const k=kid(pr,name);return !!k&&!['0','false','none'].includes(at(k,'val'))};
@@ -148,9 +165,12 @@ const DOCS=(()=>{
   }
 
   /* --- OpenDocument: testi e presentazioni --- */
+  const sealed=async z=>!!(await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data');
+  // Solo le righe della tabella stessa, non quelle delle tabelle dentro le celle.
+  const tableRows=n=>[...n.children].flatMap(c=>c.localName==='table-row'?[c]:/^table-(header-rows|rows|row-group)$/.test(c.localName)?tableRows(c):[]);
   async function odf(blob){
-    const z=await unzip(blob),d=await z.xml('content.xml');if(!d)throw Error('odf');
-    if((await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data'))throw Error('password');
+    const z=await unzip(blob);if(await sealed(z))throw Error('password');
+    const d=await z.xml('content.xml');if(!d)throw Error('odf');
     const look=new Map();
     for(const s of [...all(d,'style'),...all(await z.xml('styles.xml').catch(()=>null),'style')]){
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
@@ -170,7 +190,7 @@ const DOCS=(()=>{
           case 'tab':h+='\u2003';break;
           case 'line-break':h+='<br>';break;
           case 'list':h+='<ul>'+kids(c,'list-header').concat(kids(c,'list-item')).map(i=>'<li>'+flow(i,depth+1)+'</li>').join('')+'</ul>';break;
-          case 'table':h+='<table>'+all(c,'table-row').slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
+          case 'table':h+='<table>'+tableRows(c).slice(0,2000).map(r=>'<tr>'+[...r.children].filter(t=>t.localName==='table-cell').slice(0,60).map(t=>'<td colspan="'+(+at(t,'number-columns-spanned')||1)+'" rowspan="'+(+at(t,'number-rows-spanned')||1)+'">'+flow(t)+'</td>').join('')+'</tr>').join('')+'</table>';break;
           case 'image':h+=pic(at(c,'href'));break;
           case 'page':h+='<section><small>Diapositiva '+(all(d,'page').indexOf(c)+1)+'</small>'+flow(c)+'</section>';break;
           case 'title':case 'desc':if(!/svg/.test(c.namespaceURI))h+=flow(c,depth);break;
@@ -185,6 +205,8 @@ const DOCS=(()=>{
   }
 
   /* --- EPUB --- */
+  // In XHTML questi elementi possono chiudersi da soli; letti come HTML nasconderebbero il resto del capitolo.
+  const EMPTY=/<(title|script|style|iframe|textarea|noscript)\b([^<>]*)\/>/gi;
   async function epub(blob){
     const z=await unzip(blob),opf=at(all(await z.xml('META-INF/container.xml'),'rootfile')[0],'full-path'),d=await z.xml(opf);if(!d)throw Error('epub');
     const files=new Map(all(d,'item').map(i=>[at(i,'id'),{to:path(opf,at(i,'href')),type:at(i,'media-type'),props:at(i,'properties')||''}]));
@@ -196,7 +218,7 @@ const DOCS=(()=>{
       const f=files.get(at(ref,'idref'));if(!f)continue;
       if(locked.has(f.to))throw Error('drm');
       if(html.length>8*MB){partial=true;break}
-      const page=new DOMParser().parseFromString(await z.text(f.to).catch(()=>null)||'','text/html');
+      const page=new DOMParser().parseFromString((await z.text(f.to).catch(()=>null)||'').replace(EMPTY,'<$1$2></$1>'),'text/html');
       for(const im of page.querySelectorAll('img,image')){
         const src=im.getAttribute('src')||im.getAttribute('href')||im.getAttribute('xlink:href');
         const to=page.createElement('img');to.setAttribute('data-r',path(f.to,src));(im.closest('svg')||im).replaceWith(to)
@@ -257,11 +279,14 @@ const DOCS=(()=>{
   const words2047=s=>String(s||'').replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi,'$1').replace(/=\?([^?*]+)[^?]*\?([bq])\?([^?]*)\?=/gi,(all,cs,how,t)=>{
     try{return charset(how.toLowerCase()==='b'?byteString(atob(t.replace(/\s/g,''))):byteString(t.replace(/_/g,' ').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)))),cs)}catch(e){return all}});
   function mimePart(s){
-    const cut=/\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
+    // Una parte senza intestazioni inizia con la riga vuota.
+    const cut=/^\r?\n|\r?\n\r?\n/.exec(s),head=(cut?s.slice(0,cut.index):s).replace(/\r?\n[ \t]+/g,' '),body=cut?s.slice(cut.index+cut[0].length):'',h=new Map();
     // Le intestazioni moderne possono contenere UTF-8 senza codifica.
     for(const l of head.split(/\r?\n/)){const k=l.indexOf(':');if(k>0&&!h.has(l.slice(0,k).toLowerCase()))h.set(l.slice(0,k).toLowerCase(),/[\x80-\xff]/.test(l)?charset(byteString(l.slice(k+1).trim())):l.slice(k+1).trim())}
     const par=(v,name)=>{
-      const parts=[...String(v||'').matchAll(new RegExp(';\\s*'+name+'(\\*\\d*\\*?)?\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|[^;]*)','gi'))];if(!parts.length)return '';
+      const all=[...String(v||'').matchAll(new RegExp(';\\s*'+name+'(\\*\\d*\\*?)?\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|[^;]*)','gi'))];if(!all.length)return '';
+      // Con entrambe le forme del nome vale quella estesa, che conserva gli accenti.
+      const ext=all.filter(p=>p[1]),parts=ext.length?ext:all.slice(0,1);
       let t=parts.map(p=>p[2].trim().replace(/^"|"$/g,'').replace(/\\(.)/g,'$1')).join('');
       if(parts[0][1]?.endsWith('*')){const m=/^([^']*)'[^']*'(.*)$/.exec(t);try{t=charset(byteString((m?m[2]:t).replace(/%([0-9a-f]{2})/gi,(_,x)=>String.fromCharCode(parseInt(x,16)))),m?.[1])}catch(e){}}
       return words2047(t)
@@ -272,34 +297,37 @@ const DOCS=(()=>{
   function mimeBytes(p){
     const how=(p.h.get('content-transfer-encoding')||'').toLowerCase();
     if(how==='base64'){const t=p.body.replace(/[^A-Za-z0-9+/]/g,'');return byteString(atob(t.slice(0,t.length-(t.length%4===1?1:0))))}
-    if(how==='quoted-printable')return byteString(p.body.replace(/[ \t]+(?=\r?\n)/g,'').replace(/=\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))));
+    if(how==='quoted-printable')return byteString(p.body.split('\n').map(l=>{let n=l.length;while(n&&' \t\r'.includes(l[n-1]))n--;return l.slice(0,n)}).join('\r\n').replace(/=\r\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16))));
     return byteString(p.body)
   }
   const mailHead=(subject,rows)=>'<h2>'+esc(subject||'Senza oggetto')+'</h2>'+rows.filter(r=>r[1]).map(r=>'<p><small>'+r[0]+': '+esc(r[1])+'</small></p>').join('')+'<hr>';
   const plain=t=>t.split(/\r?\n/).map(l=>'<p>'+esc(l)+'</p>').join('');
   async function eml(blob){
-    const root=mimePart(await latin(blob)),files=[],cid=new Map();let html='',text='',n=0;
+    const root=mimePart(await latin(blob)),files=[],cid=new Map();let n=0;
     const save=p=>{const ext={'message/rfc822':'eml','text/calendar':'ics','text/html':'html','text/plain':'txt','application/pdf':'pdf'}[p.type]||IMG[p.type.split('/')[1]]&&p.type.split('/')[1]||'bin';
       files.push(new File([mimeBytes(p)],(p.name||'Allegato '+(files.length+1)+'.'+ext).replace(/[\\/]/g,'_'),{type:p.type}))};
-    (function walk(p,depth){
-      if(++n>500||depth>20)return;
+    // Il corpo è la somma delle parti nel loro ordine; solo tra alternative si sceglie, preferendo l'HTML.
+    const body=(function walk(p,depth){
+      const none={h:''};if(++n>500||depth>20)return none;
       if(p.type.startsWith('multipart/')&&p.boundary){
-        const b='--'+p.boundary;let from=p.body.startsWith(b)?0:p.body.indexOf('\n'+b)+1;if(!from&&!p.body.startsWith(b))return;
+        const b='--'+p.boundary,got=[];let from=p.body.startsWith(b)?0:p.body.indexOf('\n'+b)+1;if(!from&&!p.body.startsWith(b))return none;
         for(;;){
           const start=p.body.indexOf('\n',from)+1;if(!start||p.body.startsWith(b+'--',from))break;
           let end=p.body.indexOf('\n'+b,start-1);const last=end<0;if(last)end=p.body.length;
-          walk(mimePart(p.body.slice(start,Math.max(start,end)).replace(/\r$/,'')),depth+1);if(last)break;from=end+1
+          got.push(walk(mimePart(p.body.slice(start,Math.max(start,end)).replace(/\r$/,'')),depth+1));if(last)break;from=end+1
         }
-        return
+        if(p.type!=='multipart/alternative')return {h:got.map(x=>x.h).join(''),rich:got.some(x=>x.rich)};
+        const full=got.filter(x=>x.h);return full.filter(x=>x.rich).pop()||full.pop()||none
       }
       const id=(p.h.get('content-id')||'').replace(/[<>\s]/g,'');
-      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return}
-      if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return}
-      const t=charset(mimeBytes(p),p.charset);if(p.type==='text/html')html+=t;else if(p.type==='text/plain')text+=t;else save(p)
-    })(root,0);
+      if(id&&p.type.startsWith('image/')){cid.set(id,new Blob([mimeBytes(p)],{type:p.type}));if(!p.attached)return none}
+      if(p.attached||p.name||!p.type.startsWith('text/')||p.type==='text/calendar'){save(p);return none}
+      const bytes=mimeBytes(p);let t;try{t=new TextDecoder(p.charset||'utf-8',{fatal:!p.charset}).decode(bytes)}catch(e){t=ansi.decode(bytes)}
+      if(p.type==='text/html')return {h:t,rich:true};if(p.type==='text/plain')return {h:plain(t)};save(p);return none
+    })(root,0).h;
     if(!root.h.size)throw Error('eml');
     const g=k=>words2047(root.h.get(k)),when=new Date(g('date'));
-    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+(html||plain(text)),files,res:async k=>cid.get(k)}
+    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
   }
 
   /* --- vecchi file Office ed Outlook: contenitore a settori --- */
@@ -392,40 +420,49 @@ const DOCS=(()=>{
     if(!c.names.some(n=>n.startsWith('__substg1.0_')))throw Error('msg');
     const props=c.get('__properties_version1.0');let when='';
     if(props){const d=new DataView(props.buffer,props.byteOffset,props.byteLength);for(const id of [0x0e060040,0x00390040])for(let p=32;p+16<=props.length;p+=16)if(!when&&d.getUint32(p,true)===id){const t=Number(d.getBigUint64(p+8,true)/10000n)-11644473600000;if(t>0)when=new Date(t).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})}}
-    const files=[],cid=new Map();
+    const files=[],cid=new Map(),lost=[];
     for(const base of new Set(c.names.map(n=>/^__attach[^/]*\//.exec(n)?.[0]).filter(Boolean))){
-      const data=c.get(base+'__substg1.0_37010102');if(!data)continue;
+      const data=c.get(base+'__substg1.0_37010102');if(!data){lost.push(text(base,'3001')||text(base,'3704')||'Messaggio');continue}
       const f=new File([data],(text(base,'3707')||text(base,'3704')||'Allegato '+(files.length+1)).replace(/[\\/]/g,'_'),{type:text(base,'370E')});files.push(f);
       const id=text(base,'3712');if(id&&IMG[extLow(f.name)])cid.set(id,new Blob([f],{type:IMG[extLow(f.name)]}))
     }
     const raw=c.get('__substg1.0_10130102'),rtf=c.get('__substg1.0_10090102'),t=text('','1000');
     const head=raw?ansi.decode(raw.subarray(0,2000)):'',name=text('','0C1A'),mail=text('','5D01')||text('','0C1F');
     const html=raw?charset(raw,/charset=["']?([\w-]+)/i.exec(head)?.[1]):text('','1013')||(t?plain(t):rtf?rtfHtml(lzfu(rtf)):'');
-    return {html:mailHead(text('','0037'),[['Da',name+(mail.includes('@')&&mail!==name?' <'+mail+'>':'')],['A',text('','0E04')],['Cc',text('','0E03')],['Data',when]])+html,files,res:async k=>cid.get(k)}
+    return {html:mailHead(text('','0037'),[['Da',name+(mail.includes('@')&&mail!==name?' <'+mail+'>':'')],['A',text('','0E04')],['Cc',text('','0E03')],['Data',when]])+(lost.length?'<p><small>Messaggi allegati che qui non si aprono: '+esc(lost.join(', '))+'</small></p>':'')+html,files,res:async k=>cid.get(k)}
   }
 
   /* --- fogli di calcolo --- */
   const ROWS=20000,COLS=200;
   async function sheets(blob,alive){
+    const head=new Uint8Array(await blob.slice(0,1024).arrayBuffer()),start=ansi.decode(head),zip=start.startsWith('PK');
+    // ODS, e pagine o testi salvati come .xls, contengono già i numeri scritti come si vedono.
+    const ods=zip&&start.slice(30,120).includes('opendocument'),raw=!zip&&!head.some(b=>b<9)&&!start.startsWith('ID;')&&!start.includes('schemas-microsoft-com:office:spreadsheet');
+    if(zip&&await unzip(blob).then(sealed,()=>false))throw Error('password');
     const file=await blob.arrayBuffer();
-    return inWorker({js:[XLSX_LIB],data:file,move:[file],alive,limit:90,job:`async file=>{
-      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,sheetRows:${ROWS+1}})}
+    return inWorker({js:[XLSX_LIB],data:{file,raw,ods},move:[file],alive,limit:90,job:`async({file,raw,ods})=>{
+      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${ROWS+1}})}
       catch(e){throw Error(/password|encrypt/i.test(e&&e.message)?'password':'xlsx')}
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
         const ws=wb.Sheets[name];if(!ws||!ws['!ref'])return {name,rows:[]};
         const r=XLSX.utils.decode_range(ws['!ref']),partial=r.e.r-r.s.r>=${ROWS}||r.e.c-r.s.c>=${COLS};r.e.c=Math.min(r.e.c,r.s.c+${COLS-1});r.e.r=Math.min(r.e.r,r.s.r+${ROWS-1});
         // I numeri si scrivono all'italiana: la libreria conosce solo il punto per i decimali.
-        for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
-        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r,dateNF:'dd/mm/yyyy'});
+        // Le date nel formato breve di Excel seguono la lingua del computer; la libreria le scrive con il mese davanti.
+        const days=c=>/^m\\/d\\/yy(yy)?(\\\\? h:mm)?$/.exec(c.z===14?'m/d/yy':c.z===22?'m/d/yy h:mm':c.z||'');
+        const y1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
+        if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c))c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
+        const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r});
         while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
         return {name,rows,partial}
       })}
     }`})
   }
-  /* CSV: separatore riconosciuto dalla prima riga, virgolette comprese. */
+  /* CSV: il separatore è quello che dà lo stesso numero di colonne in quasi tutte le prime righe: la prima può essere un titolo. */
   function csv(text,partial){
-    const line=text.slice(0,text.search(/\r?\n|$/)).replace(/"[^"]*"/g,''),sep=['\t',';',',','|'].reduce((a,b)=>line.split(b).length>line.split(a).length?b:a);
+    const all=['\t',';',',','|'],lines=text.slice(0,50000).replace(/"[^"]*"/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(0,20);
+    const steady=s=>{const n=new Map();for(const l of lines){const k=l.split(s).length;if(k>1)n.set(k,(n.get(k)||0)+1)}return Math.max(0,...n.values())/lines.length};
+    const score=all.map(steady),sep=all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
     const rows=[];let row=[],v='',q=false;
     for(let i=text.charCodeAt(0)===0xfeff?1:0;i<text.length;i++){
       const c=text[i];
@@ -486,6 +523,7 @@ const DOCS=(()=>{
   const KEEP=new Set('p br b strong i em u s sub sup small h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code hr table thead tbody tfoot tr td th section a img span dl dt dd caption figure figcaption'.split(' '));
   const DROP=new Set('script style head title iframe object embed form input button select textarea noscript template svg math video audio link meta base'.split(' '));
   const BLOCK=new Set('div article main header footer aside address center'.split(' '));
+  const unescaped=s=>{try{return decodeURIComponent(s)}catch(e){return s}};
   function clean(html){
     const src=new DOMParser().parseFromString(html,'text/html').body,out=document.createDocumentFragment();
     (function copy(from,to){
@@ -499,7 +537,7 @@ const DOCS=(()=>{
         }
         const e=document.createElement(tag);
         if(tag==='img'){
-          const s=n.getAttribute('src')||'',key=n.getAttribute('data-r')||(/^cid:/i.test(s)?decodeURIComponent(s.slice(4)):'');
+          const s=n.getAttribute('src')||'',key=n.getAttribute('data-r')||(/^cid:/i.test(s)?unescaped(s.slice(4)):'');
           // Le immagini in rete non si caricano: segnalerebbero la lettura a chi ha scritto.
           if(/^data:image\/(png|jpe?g|gif|webp);/i.test(s))e.src=s;else if(key)e.dataset.r=key;else continue;
           e.alt=n.getAttribute('alt')||'';e.draggable=false

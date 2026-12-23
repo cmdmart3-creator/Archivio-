@@ -18,7 +18,8 @@
 .rdoc section+section{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff24}
 .rdoc .vzip{padding:0;margin-bottom:18px}
 /* Le tabelle larghe scorrono in orizzontale dentro la pagina. */
-.rtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;margin-bottom:.8em}
+.rtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-y;margin-bottom:.8em}
+.rtab.wide{touch-action:pan-x pan-y}
 .rtab table{border-collapse:collapse;font-size:14px;line-height:1.35}
 .rtab td,.rtab th{border:1px solid #ffffff24;padding:6px 9px;text-align:left;vertical-align:top;min-width:2.2em;max-width:min(70vw,360px);font-weight:400;overflow-wrap:break-word}
 .rgrid table{width:max-content}

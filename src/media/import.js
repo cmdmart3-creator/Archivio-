@@ -208,7 +208,7 @@ async function addFiles(list,nid,into){
     if(raw||kind==='image'&&window.exifr){try{const r=await withTimeout(readExif(f),8000);if(r.exif)it.exif=r.exif;if(r.takenAt)it.takenAt=r.takenAt;it.exv=1}catch(e){}}
     let vis=null;
     try{
-      if(kind==='image'){const pic=await withTimeout(picture(it,f),90000);if(pic)vis=await decode(pic)}
+      if(kind==='image'){const pic=await pictureIn(it,f,90000);if(pic)vis=await decode(pic)}
       else if(kind==='video'){vis=await videoFrame(f);it.dur=vis.duration||0}
       else if(kind==='pdf'){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
