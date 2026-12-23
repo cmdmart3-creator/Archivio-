@@ -31,15 +31,10 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 .toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
 .toolpanel h2{flex:1;font-size:19px;margin:0}
 .toolpanel header button{font-weight:600}
-.toolbody{overflow-y:auto;overscroll-behavior:contain;padding:4px 12px 18px}
-.toolbody .rt b,.toolbody .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-.toolbody .rt small{margin-top:4px}
-.toolbody .row{padding-block:14px}
-.toolbody .row:has(input:disabled){opacity:.5}
+.toolbody{overflow-y:auto;overscroll-behavior:contain}
 /* Strumenti: l'elenco sta nella pagina e scorre con lei. */
 #featuresList .row{padding-block:14px}
 #featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
-#featuresList .row:has(input:disabled){opacity:.5}
 
 #linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg::backdrop{background:#000a}
@@ -48,4 +43,4 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #linksDlg h2{margin:0 0 12px;font-size:20px}
 #linksDlg .dlg-b button{min-height:44px}
 #fdlg .sws{margin-top:2px}
-#vFold.on,#nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
+#nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}

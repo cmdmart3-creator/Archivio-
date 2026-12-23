@@ -21,6 +21,6 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
 {const t=document.getElementById('toast');let y0=null,dy=0;
   t.addEventListener('pointerdown',e=>{if(e.target.closest('#tu')||tSticky)return;y0=e.clientY;dy=0;clearTimeout(tT);t.classList.add('drag');try{t.setPointerCapture(e.pointerId)}catch(_){}});
   t.addEventListener('pointermove',e=>{if(y0===null)return;dy=Math.max(-10,e.clientY-y0);t.style.transform='translate(-50%,'+dy+'px)'});
-  const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';tT=setTimeout(hideToast,1500)}};
+  const up=()=>{if(y0===null)return;y0=null;t.classList.remove('drag');if(dy>26){t.style.transform='translate(-50%,'+(dy+40)+'px) scale(.94)';t.classList.remove('on');setTimeout(()=>{if(!t.classList.contains('on'))t.style.transform=''},400)}else{t.style.transform='';clearTimeout(tT);if(!tSticky)tT=setTimeout(hideToast,Math.max(1500,t._d-(Date.now()-tShown)))}};
   t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu'))$('#tu').onclick?.()});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}

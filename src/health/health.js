@@ -164,7 +164,7 @@ async function healthStorage(run){
     if(k<3)files.push(i)
   }
   const total=sizes.reduce((a,b)=>a+b,0);
-  files.sort((a,b)=>b.size-a.size);
+  files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
     +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>';
@@ -275,7 +275,7 @@ async function verifyBackup(file,active,progress){
       if(!entry||paths.has(entry.name))throw Error();
       paths.add(entry.name);
       if(i.kind==='note'){if(!zsame(await entry.async('string'),i.body))throw Error()}
-      else if(i.size==null||(await entry.async('uint8array')).length!==Number(i.size))throw Error()
+      else{const size=(await entry.async('blob')).size;if(i.size!=null&&size!==Number(i.size))throw Error()}
     }
     return healthMsg('Backup verificato · '+n+' elementi. Indice, dimensioni e CRC coerenti.')
   }catch(e){return healthMsg('Verifica non riuscita. ZIP illeggibile, incompleto o danneggiato.')}

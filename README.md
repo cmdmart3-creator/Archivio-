@@ -6,7 +6,7 @@ App personale per foto, video, documenti e note. In Safari su iPhone apri il sit
 - Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
-- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js, exifr e Tesseract richiedono la rete al primo uso.
+- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract e il convertitore STEP richiedono la rete al primo uso.
 
 ## Copie e ripristino
 
@@ -20,11 +20,22 @@ Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto,
 
 ## Sviluppo
 
-I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
+I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
 
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+
+## Correzioni dalla v167
+
+- **Note**: tenere premuta una riga in un elenco lungo non blocca più l’app. Una nota nel cestino non si modifica dalle caselle. Se il salvataggio non riesce, **Riprova** aggiunge anche i file scelti e la registrazione vocale resta nel pannello.
+- **Cartelle**: nella griglia ogni icona ha di nuovo il colore scelto per la cartella.
+- **Ricerca**: l’apostrofo dritto e quello tipografico si equivalgono. Un allegato segue la posizione e la cartella della sua nota nei filtri Posizione e Senza cartella.
+- **Visore**: ruotando il telefono PDF e testi restano dove stavi leggendo e le pagine tornano nitide.
+- **File**: i testi in Windows-1252, come i CSV di Excel, si leggono correttamente. I disegni su fondo trasparente hanno una miniatura visibile. Le copie PDF ricevono la miniatura durante l’indicizzazione. Vale per i file aggiunti da ora: indice e miniature già salvati non cambiano.
+- **Backup**: con molte note lo ZIP si prepara molto più in fretta. Una copia pronta da oltre 24 ore va rifatta. Condividi conta come backup anche se scegliere la cartella richiede più di 20 secondi. Telegram riparte se il browser ha chiuso la connessione ai dati.
+- **Cassaforte**: annullare la scelta di un file non la chiude più.
+- **Cestino**: sfiorare l’avviso dopo **Svuota** non accorcia più i 5 secondi di **Annulla**.
 
 ## Cestino e testata dalla v165
 

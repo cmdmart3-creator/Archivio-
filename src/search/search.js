@@ -8,10 +8,12 @@ function matchesFilters(i){
   const f=filters;
   if(f.kind&&f.kind!==i.kind)return false;
   if(f.category&&documentLabel(i)!==f.category)return false;
-  if(f.scope&&!!i.archived!==(f.scope==='archived'))return false;
+  // Un allegato sta dove sta la sua nota.
+  const home=i.note&&items.get(i.note)||i;
+  if(f.scope&&!!(i.archived||home.archived)!==(f.scope==='archived'))return false;
   if(f.folder){
     const folder=FOLDERS.get(f.folder);
-    if(f.folder==='*' ? folderOf(i) : !folder||folder.del||!inFolder(i,f.folder))return false
+    if(f.folder==='*' ? folderOf(home) : !folder||folder.del||!inFolder(i,f.folder))return false
   }
   if(f.fav&&!i.fav)return false;
   return inRange(i,f.range)

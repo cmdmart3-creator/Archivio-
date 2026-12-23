@@ -41,35 +41,25 @@ body.t2 .ic{border-radius:12px;color:var(--file-c)}
 /* Nella ricerca i menu dei filtri hanno lo stesso contorno sottile del campo. */
 body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 body.t2 .empty{padding-top:6vh}
-body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:4px 0 6px}
-.dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;padding:15px 15px 14px;text-align:left;min-height:126px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;transition:transform .2s ease,box-shadow .25s,opacity .25s}
+body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 .icin{animation:icin .34s cubic-bezier(.2,.9,.3,1.25)}
 @keyframes icin{from{transform:scale(.3) rotate(-70deg);opacity:0}}
 .dcard.wide{grid-column:1/-1;padding:18px 20px}
 .dcard .top2{display:flex;justify-content:space-between;gap:8px}
 .dcard .lbl{font-size:15px;font-weight:500;line-height:1.2}
-.dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:36px;line-height:.9;letter-spacing:.02em}
+.dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;line-height:.9;letter-spacing:.02em}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
 /* Dalla v136 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
    Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
-.dash .dcard.wide{min-height:0;padding:14px 20px 17px;gap:12px}
-.dash .d-cat{min-height:112px;padding:16px 20px 15px}
 .dash:is([data-tiles="1"],[data-tiles="3"])>.d-cat:last-child{grid-column:1/-1}
 .dash .d-cat .num{display:block;font-size:38px}
-.dash .d-cat .sub{font-size:13px;line-height:1.2;margin-top:6px;color:rgba(255,255,255,.7)}
+.dash .d-cat .sub{font-size:13px;line-height:1.2;color:rgba(255,255,255,.7)}
 .dash .dcard.wide .num{font-size:46px}
 .dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
-.dash .d-all .top2{align-items:center;margin:7px 1px 0 0}
-.dcard.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9),0 14px 30px -14px var(--g1)}
-.dash.picked .dcard:not(.on):not(.wide){opacity:.6}
+.dash .d-all .top2{align-items:center}
 .dcard:active{transform:scale(.97)}
-.d-all{--g1:var(--all-g1);--g2:var(--all-g2)}
-.d-media{--g1:var(--media-g1);--g2:var(--media-g2)}
-.d-file{--g1:var(--file-g1);--g2:var(--file-g2)}
-.d-note{--g1:var(--note-g1);--g2:var(--note-g2)}
-.d-folder{--g1:var(--folder-g1);--g2:var(--folder-g2)}
-.dhead{display:flex;align-items:center;gap:9px}
 
 #bSet.todo::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 2px #17171a}

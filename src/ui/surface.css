@@ -6,7 +6,7 @@
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
 :root body.t2{--s-base:rgba(255,255,255,.065);--s-float:rgba(42,42,47,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
- --s-blur:blur(28px) saturate(160%) brightness(.85);--s-line:rgba(255,255,255,.09);
+ --s-blur:blur(28px) saturate(160%) brightness(.85);
  --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
 /* Sfocatura ai bordi su No: stesso grigio, pieno */

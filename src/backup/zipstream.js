@@ -11,15 +11,24 @@ function bkZipDate(date){
   return [(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),((year-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate()]
 }
 class BackupZipStream{
-  constructor(sink){this.sink=sink;this.pos=0;this.entries=[];this.names=new Set()}
+  constructor(sink){this.sink=sink;this.pos=0;this.entries=[];this.names=new Set();this.queue=[];this.queued=0}
   async write(bytes){
     if(this.pos+bytes.byteLength>=0xffffffff)throw Error('zip64');
-    await this.sink.write(bytes);this.pos+=bytes.byteLength
+    if(this.queued+bytes.byteLength>BK_BLOCK)await this.drain();
+    this.queue.push(bytes);this.queued+=bytes.byteLength;this.pos+=bytes.byteLength;
+    if(this.queued>=BK_BLOCK)await this.drain()
+  }
+  // Una scrittura su disco costa molto più di una copia in memoria: le voci piccole si scrivono insieme.
+  async drain(){
+    if(!this.queued)return;
+    const all=new Uint8Array(this.queued);let at=0;
+    for(const bytes of this.queue){all.set(bytes,at);at+=bytes.byteLength}
+    this.queue=[];this.queued=0;await this.sink.write(all)
   }
   async add(path,data,date){
     const name=new TextEncoder().encode(path),size=typeof data==='string'?new TextEncoder().encode(data):data;
     const blob=size instanceof Blob?size:new Blob([size]);
-    if(!name.length||name.length>65535||blob.size>=0xffffffff||this.entries.length>=65535||this.names.has(path))throw Error('zip64');
+    if(!name.length||name.length>65535||blob.size>=0xffffffff||this.entries.length>=65534||this.names.has(path))throw Error('zip64');
     this.names.add(path);
     const offset=this.pos,[time,day]=bkZipDate(date),flags=0x0808;
     const local=new Uint8Array(30+name.length),l=new DataView(local.buffer);
@@ -46,7 +55,7 @@ class BackupZipStream{
     }
     const size=this.pos-start,n=this.entries.length,end=new Uint8Array(22),v=new DataView(end.buffer);
     v.setUint32(0,0x06054b50,true);v.setUint16(8,n,true);v.setUint16(10,n,true);v.setUint32(12,size,true);v.setUint32(16,start,true);
-    await this.write(end);await this.sink.close()
+    await this.write(end);await this.drain();await this.sink.close()
   }
 }
 /* Lettura degli ZIP non compressi a blocchi: indice e voci si leggono dal file, senza caricarlo tutto in RAM.
@@ -80,6 +89,8 @@ async function bkZipOpen(file){
     for(let i=0;i<e.length;i+=BK_BLOCK)crc=bkCRCStep(crc,await read(e.data+i,e.data+Math.min(i+BK_BLOCK,e.length)));
     if(((crc^0xffffffff)>>>0)!==e.crc)throw Error('danneggiato');
     e.async=async type=>{
+      // Porzione del file: i video lunghi non passano dalla memoria.
+      if(type==='blob')return file.slice(e.data,e.data+e.length);
       const bytes=await read(e.data,e.data+e.length);
       return type==='string'?new TextDecoder('utf-8',{ignoreBOM:true}).decode(bytes):type==='arraybuffer'?bytes.buffer:bytes
     }

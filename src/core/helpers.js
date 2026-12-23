@@ -1,6 +1,6 @@
 document.addEventListener('touchstart',()=>{},{passive:true});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[‘’ʼ]/g,"'");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
 const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' MB':(b/1073741824).toFixed(2).replace('.',',')+' GB';
@@ -25,7 +25,8 @@ const monthLabel=t=>dateText(monthDate,t);
 const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',note:'Note',fav:'Preferiti',folders:'Cartelle'};
 const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
-let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')||{}}catch(e){}
+let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')}catch(e){}
+if(!SORT||typeof SORT!=='object'||Array.isArray(SORT))SORT={};
 const sortOf=v=>{const x=SORT[v];return Array.isArray(x)&&SORTS[v]?.includes(x[0])?x:['date',false]};
 let SIZEB=false,HOMEY=0;
 const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
@@ -39,9 +40,13 @@ function liveItems(){
   for(const item of items.values())if(live(item))result.push(item);
   return result
 }
+const NOTEB=new WeakMap();   // ogni modifica crea un oggetto nuovo, come per la ricerca
 // Dimensione logica dei contenuti, indipendente dallo spazio stimato dal browser.
 function archiveItemBytes(i){
-  if(i.kind==='note')return new Blob([i.body||'']).size;
+  if(i.kind==='note'){
+    let n=NOTEB.get(i);if(n===undefined)NOTEB.set(i,n=new Blob([i.body||'']).size);
+    return n
+  }
   const n=Number(i.size);
   return Number.isFinite(n)&&n>=0?n:0
 }
@@ -57,7 +62,14 @@ async function archiveStorageEstimate(){
 // Una stima del browser inferiore al peso registrato non permette una ripartizione.
 const archiveOtherBytes=(total,usage)=>usage!==null&&usage>=total?usage-total:null;
 const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
-const noteTitle=nid=>{const n=items.get(nid);return n?(String(n.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):'Nota'};
+// Prime righe non vuote, senza dividere tutto il testo.
+function firstLines(body,max){
+  const re=/\S[^\n]*/g,text=String(body||''),lines=[];
+  for(let m;lines.length<max&&(m=re.exec(text));)lines.push(m[0].trim());
+  return lines
+}
+const itemTitle=i=>i.kind==='note'?firstLines(i.body,1)[0]||'Nota':i.name;
+const noteTitle=nid=>{const n=items.get(nid);return n?itemTitle(n):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
 // Elementi di un cestino appena svuotato: nascosti finché si può annullare (trash.js).
 const VOID=new Set();
@@ -66,4 +78,3 @@ let ATTC=new Map();
 let ARCH=false,TRASH=false;
 const pad2=n=>n<10?'0'+n:String(n);
 const dayKey=t=>{const d=new Date(t);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const itemTitle=i=>i.kind==='note'?(String(i.body||'').split('\n').map(x=>x.trim()).find(Boolean)||'Nota'):i.name;

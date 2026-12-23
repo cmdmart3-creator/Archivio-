@@ -1,6 +1,6 @@
 /* ---------- preferiti ---------- */
 async function setFav(ids){ // se sono già tutti preferiti li toglie, altrimenti li aggiunge
-  const list=ids.map(id=>items.get(id)).filter(Boolean);if(!list.length)return;
+  const list=ids.map(id=>items.get(id)).filter(Boolean);if(!list.length){render();return}
   const on=!list.every(i=>i.fav),now=Date.now();let n=0;
   try{
     const changed=await changeItems(ids,it=>{
@@ -13,7 +13,7 @@ async function setFav(ids){ // se sono già tutti preferiti li toglie, altriment
 }
 $('#vFav').addEventListener('click',()=>{if(vId)setFav([vId])});
 $('#nbFav').addEventListener('click',()=>{if(nId)setFav([nId])});
-$('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await setFav(ids)});
+$('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await setFav(ids)});
 
 /* ---------- selezione multipla ---------- */
 let lp=null,suppressClick=false;
@@ -22,10 +22,18 @@ function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold')
 // Alla selezione l'elemento rimbalza e i cerchietti compaiono a cascata, dal più vicino.
 function selIn(id){
   const els=[...listEl.querySelectorAll(SELQ)],mine=els.filter(e=>selKey(e)===id);
-  mine.forEach(e=>e.classList.add('grab'));
-  const at=mine.map(e=>e.getBoundingClientRect()).find(r=>r.bottom>0&&r.top<innerHeight);
+  // Si misura il contenitore: leggere una riga saltata da content-visibility obbligherebbe a impaginarla.
+  // Prima tutte le letture, poi le scritture.
+  const box=e=>(e.closest('.swr')||e).getBoundingClientRect(),near=[];
   for(const e of els){
-    const m=e.querySelector('.mk'),r=m&&e.getBoundingClientRect();if(!m||r.bottom<0||r.top>innerHeight)continue;
+    const r=box(e);
+    if(r.bottom>0&&r.top<innerHeight)near.push([e,r]);
+    else if(r.top>innerHeight&&!e.closest('.favs,.pstrip'))break
+  }
+  const at=near.find(([e])=>mine.includes(e))?.[1];
+  mine.forEach(e=>e.classList.add('grab'));
+  for(const [e,r] of near){
+    const m=e.querySelector('.mk');if(!m)continue;
     m.style.animationDelay=(at?Math.min(240,Math.round(Math.hypot(r.top-at.top,r.left-at.left)*.45)):0)+'ms';m.classList.add('mkin')
   }
   setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
@@ -51,20 +59,21 @@ const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
 });
-function endSel(){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);render()}
+// Con draw a false ridisegna l'azione che segue: un solo passaggio invece di due.
+function endSel(draw=true){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);if(draw)render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
   const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"],#list .folcard[data-fopen="'+CSS.escape(id)+'"]');if(!els.length){render();return}
   els.forEach(el=>{el.classList.toggle('sel',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
 }
-$('#sCancel').addEventListener('click',endSel);
+$('#sCancel').addEventListener('click',()=>endSel());
 $('#sAll').addEventListener('click',()=>{
   const ids=selIds();
   SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();render()
 });
-$('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel();await toggleArchive(ids,to)});
-$('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel();await restoreItems(ids)});
-$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel();await removeItems(ids)});
+$('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel(false);await toggleArchive(ids,to)});
+$('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await restoreItems(ids)});
+$('#sDel').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(TRASH){if(await destroyItems(ids))endSel();return}if(selFold()){if(await deleteFolders(ids)&&SEL.on)endSel();return}endSel(false);await removeItems(ids)});
 $('#sZip').addEventListener('click',()=>{const ids=[...SEL.ids];if(!ids.length)return;if(UNZIPPING){toast('Attendi la fine dell\'estrazione in corso');return}endSel();unzipMany(ids)});
 $('#sShare').addEventListener('click',async()=>{
   const ids=[...SEL.ids],button=$('#sShare'),files=[];
@@ -75,7 +84,7 @@ $('#sShare').addEventListener('click',async()=>{
       const it=items.get(id);
       if(!it)throw Error();
       if(it.kind==='note'){
-        const first=(String(it.body||'').split('\n').find(l=>l.trim())||'Nota').trim().replace(/[\\/:*?"<>|#]/g,'').slice(0,40)||'Nota';
+        const first=itemTitle(it).replace(/[\\/:*?"<>|#]/g,'').slice(0,40)||'Nota';
         files.push(new File([it.body||''],first+'.txt',{type:'text/plain'}))
       }else{
         const b=await get('blobs',id);

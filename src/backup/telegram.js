@@ -52,7 +52,8 @@ async function tgLinkDo(){if(TGRUN){tgMsg('Aspetta che finisca l\'invio in corso
       o.href=base+'?start='+code;o.hidden=false;
       tgMsg('Tocca «Apri il bot», poi «Avvia» in Telegram e torna qui su «Collega» entro 10 minuti.');return
     }
-    const pair=tgPair,up=await (await fetch(TGAPI(tok)+'/getUpdates')).json();
+    // Gli ultimi 100 messaggi: senza offset arriverebbero i più vecchi.
+    const pair=tgPair,up=await (await fetch(TGAPI(tok)+'/getUpdates?offset=-100')).json();
     const m=(up.result||[]).map(u=>u.message).find(x=>x&&x.chat&&x.chat.type==='private'&&x.text==='/start '+pair.code);
     if(!m){tgMsg('Codice non ricevuto. Usa «Apri il bot» qui sotto, tocca «Avvia» e riprova.');return}
     const who=[m.chat.first_name,m.chat.last_name,m.chat.username&&'@'+m.chat.username].filter(Boolean).join(' ');
@@ -78,7 +79,7 @@ $('#tgFull').addEventListener('click',async()=>{if(TGRUN)return;if(!await ask({t
 function tgAuto(){
   clearTimeout(tgTimer);
   if(!tgCfg()||document.hidden||navigator.onLine===false)return;
-  if(TGRUN||BG||IMPORTING||!db||PEND.length||NP.length||UNZIPPING){tgTimer=setTimeout(tgAuto,3000);return}
+  if(TGRUN||BG||IMPORTING||!BOOTED||PEND.length||NP.length||UNZIPPING){tgTimer=setTimeout(tgAuto,3000);return}
   tgRun(false)
 }
 window.addEventListener('online',tgAuto);
@@ -108,7 +109,7 @@ async function tgSend(c,blob,name,caption,onp){
   }
 }
 async function tgRun(manual,full){
-  const c=tgCfg();if(!c||TGRUN||!db)return;const gen=LS.get('archivio.tg'),same=()=>{if(LS.get('archivio.tg')!==gen)throw new Error('collegamento cambiato')};
+  const c=tgCfg();if(!c||TGRUN||!BOOTED)return;const gen=LS.get('archivio.tg'),same=()=>{if(LS.get('archivio.tg')!==gen)throw new Error('collegamento cambiato')};
   let sent={};try{sent=JSON.parse(LS.get('archivio.tgSent')||'{}')||{}}catch(e){}
   if(LS.get('archivio.tgV')!=='3'){for(const i of items.values())if((i.size||0)>45*1048576)delete sent[i.id];LS.set('archivio.tgSent',JSON.stringify(sent));LS.set('archivio.tgV','3')}   // la v45 saltava i file sopra i 45 MB: ora si mandano a pezzi
   // Anche gli ID importati come «constructor» devono avere un file nella prima copia.
@@ -127,7 +128,7 @@ async function tgRun(manual,full){
   const prefs=prefsNow(),psig=h32(prefKey(prefs)),pchg=!!manual&&Object.keys(prefs).length>0&&psig!==LS.get('archivio.tgPref');
   if(!ch.length&&!del.length&&!fchg&&!pchg){TGRUN=null;if(manual)toast(full?'Non c\'è niente da inviare':'Niente di nuovo da inviare');tgUI();return}
   const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
-  let k=0,nf=0,doneB=0,delivered=0;
+  let k=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
   try{
@@ -162,13 +163,13 @@ async function tgRun(manual,full){
       if(blob.size<=TG_CH){
         const data=await blob.arrayBuffer(),n=data.byteLength+tn+mj;await room(n);
         const path=uniq(dir,name);zip.file(path,data,{date,binary:true});if(th)zip.file('_archivio/anteprime/'+it.id+'.jpg',th,{binary:true});
-        meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;nf++;
-      }else{   // file grandi (video lunghi): spezzati in pezzi da 40 MB, ricomposti all'importazione
+        meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;
+      }else{   // file grandi (video lunghi): spezzati in pezzi da 28 MB, ricomposti all'importazione
         const nch=Math.ceil(blob.size/TG_CH);
         for(let q=0;q<nch;q++){
           const data=await blob.slice(q*TG_CH,Math.min(blob.size,(q+1)*TG_CH)).arrayBuffer(),lastc=q===nch-1,n=data.byteLength+(lastc?tn+mj:0);await room(n);
           zip.file('_archivio/pezzi/'+it.id+'/'+q,data,{binary:true});bytes+=n;
-          if(lastc){if(th)zip.file('_archivio/anteprime/'+it.id+'.jpg',th,{binary:true});meta.push({...it,chunks:nch});done.push([it.id,sg]);nf++}
+          if(lastc){if(th)zip.file('_archivio/anteprime/'+it.id+'.jpg',th,{binary:true});meta.push({...it,chunks:nch});done.push([it.id,sg])}
         }
       }
     }

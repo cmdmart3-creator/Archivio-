@@ -150,8 +150,13 @@ async function m3dScene(blob,ext,canvas,alive,say=()=>{}){
     let triangles=0;
     root.traverse(o=>{if(o.isMesh&&o.geometry)triangles+=(o.geometry.index||o.geometry.attributes.position)?.count/3||0});
     renderer=new L.WebGLRenderer({canvas,antialias:true,alpha:true});
-    const scene=new L.Scene(),pm=new L.PMREMGenerator(renderer),room=new L.RoomEnvironment();
-    env=pm.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.5;room.dispose();pm.dispose();
+    const scene=new L.Scene();
+    // Sta solo sulla scheda grafica: va rifatta se il sistema toglie e poi restituisce il contesto WebGL.
+    const light=()=>{
+      const pm=new L.PMREMGenerator(renderer),room=new L.RoomEnvironment();
+      env?.dispose();env=pm.fromScene(room,.04);scene.environment=env.texture;scene.environmentIntensity=.5;room.dispose();pm.dispose()
+    };
+    light();
     const sun=new L.DirectionalLight(0xffffff,1.1);sun.position.set(2,4,3);
     scene.add(holder,new L.HemisphereLight(0xffffff,0x555560,.6),sun);
     const camera=new L.PerspectiveCamera(40,1,.01,40);
@@ -161,7 +166,7 @@ async function m3dScene(blob,ext,canvas,alive,say=()=>{}){
       camera.position.set(.62,.5,.85).normalize().multiplyScalar(1.05/Math.sin(half));camera.lookAt(0,0,0)
     };
     const resize=(w,h,ratio)=>{renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
-    return Object.assign(view,{renderer,camera,fit,resize,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
+    return Object.assign(view,{renderer,camera,fit,resize,light,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
       render:()=>renderer.render(scene,camera),
       free(){view.draw=()=>{};m3dDispose(root);env.dispose();renderer.dispose();renderer.forceContextLoss()}})
   }catch(e){m3dDispose(root);env?.dispose();if(renderer){renderer.dispose();renderer.forceContextLoss()}throw e}
@@ -179,20 +184,22 @@ async function m3dThumb(blob,ext){
   // Aggiungere un file non deve avviare lo scaricamento del convertitore.
   if(isStep(ext)&&!await stepCached())return null;
   let live=true;
+  // Se la memoria finisce qui il file non è ancora salvato: al nuovo tentativo si salta la miniatura.
+  const run=uid();if(blob.size>M3D_HEAVY)m3dRun(ext,blob.size,blob.name,run);
   const work=m3dScene(blob,ext,document.createElement('canvas'),()=>live).then(view=>{
     if(!view)return null;
     try{view.resize(360,360,1);view.fit(1,1);return m3dShot(view)}finally{view.free()}
   });
-  try{return await withTimeout(work,25000)}finally{live=false}
+  try{return await withTimeout(work,25000)}finally{live=false;m3dRunEnd(run)}
 }
-/* I modelli salvati prima della v156 ricevono la miniatura alla prima apertura. */
-async function m3dKeepThumb(id,canvas){
+/* Miniatura recuperata dopo l'importazione: modelli 3D alla prima apertura, PDF durante l'indicizzazione. */
+async function keepThumb(id,canvas){
   try{
     const thumb=await toJpeg(canvas,360);let saved=false;
     await tx(['items','thumbs'],'readwrite',t=>onRead(t.objectStore('items').get(id),it=>{
       if(it&&!it.trashedAt){t.objectStore('thumbs').put(thumb,id);saved=true}
     }));
-    if(saved&&items.has(id)&&!thumbs.has(id)){thumbs.set(id,URL.createObjectURL(thumb));render()}
+    if(saved&&items.has(id)&&!thumbs.has(id)){thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
   }catch(e){}finally{dropVis(canvas)}
 }
 function m3dFree(){const v=m3dNow;m3dNow=null;v?.stop()}
@@ -225,7 +232,7 @@ async function showModel(it,blob,seq,anyway=false){
     if(!view){m3dRunEnd(run);return}
     if(!alive()){m3dRunEnd(run);view.free();return}
     const shot=!thumbs.has(it.id)&&!it.trashedAt;
-    if(shot){view.resize(360,360,1);view.fit(1,1);m3dKeepThumb(it.id,m3dShot(view))}
+    if(shot){view.resize(360,360,1);view.fit(1,1);keepThumb(it.id,m3dShot(view))}
     note.remove();box.append(canvas);box.classList.remove('ai-on');setTimeout(()=>glow.remove(),500);
     const controls=new view.L.OrbitControls(view.camera,canvas);
     controls.enableDamping=!flowStill();controls.dampingFactor=.12;controls.minDistance=.15;controls.maxDistance=14;
@@ -236,7 +243,7 @@ async function showModel(it,blob,seq,anyway=false){
     const home=()=>{controls.target.set(0,0,0);view.fit(box.clientWidth||1,box.clientHeight||1);draw()};
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){view.resize(w,h,Math.min(2,window.devicePixelRatio||1));draw()}};
     let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){first=false;home()}});watch.observe(box);
-    canvas.addEventListener('webglcontextrestored',()=>setTimeout(draw));
+    canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(!canvas.isConnected)return;view.light();draw()}));
     // Come nei PDF: muovendo il modello le barre si nascondono, un tocco le mostra o le nasconde.
     // Doppio tocco: torna alla vista iniziale.
     let down=null,last=0;
@@ -291,7 +298,7 @@ async function zipIndex(blob){
       method:d.getUint16(p+10,true),crc:d.getUint32(p+16,true),packed:d.getUint32(p+20,true),at:d.getUint32(p+42,true)});
     p=next+d.getUint16(p+30,true)+d.getUint16(p+32,true)
   }
-  return list.sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true}))
+  return list.sort((a,b)=>byTitle.compare(a.name,b.name))
 }
 const ZIP_ROWS=1000;
 // I file estratti stanno in memoria finché non vengono salvati.

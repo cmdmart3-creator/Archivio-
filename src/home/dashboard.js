@@ -12,13 +12,12 @@ function dash(preview=false){
   const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],note:['Note',noteSub],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi']};
   const D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
   if(!showAll&&!small.length&&!showFolder)return '';
-  const attrs=(key,f,label)=>preview?' data-sec="'+key+'"':' data-f2="'+f+'"';
-  const selected=(key,f)=>preview?'':(filter===f&&f!=='all'||key==='folder'&&isFView()?' on':'');
+  const attrs=(key,f)=>preview?' data-sec="'+key+'"':' data-f2="'+f+'"';
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
-    const [label,sub]=info[k],folder=k==='folder',f=folder?'folders':k;
-    return '<button type="button" class="dcard d-'+k+' d-cat'+selected(k,f)+'"'+attrs(k,f,label)+(!preview&&folder?' aria-label="Cartelle"':'')+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    const [label,sub]=info[k],folder=k==='folder';
+    return '<button type="button" class="dcard d-'+k+' d-cat"'+attrs(k,folder?'folders':k)+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
-  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all'+selected('all','all')+'"'+attrs('all','all',"Tutto l'archivio")+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash'+(!preview&&filter!=='all'?' picked':'')+'" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'"">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
+  const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all"'+attrs('all','all')+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
+  return '<div class="dash" data-small="'+small.length+'" data-tiles="'+(small.length+Number(showFolder))+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
 }

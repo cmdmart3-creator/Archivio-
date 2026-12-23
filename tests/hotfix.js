@@ -43,7 +43,8 @@ async function backup(){
     return {ctx,nav,run:s=>vm.runInContext(s,ctx)}
   }
   let {ctx,nav,run}=make();
-  let prepare=(bad=[])=>run('BK={rev:bkRev,at:25,bad:'+JSON.stringify(bad)+',file:{name:"archivio.zip"},url:"blob:zip",name:"archivio.zip",desc:"ZIP pronto"};bkUI()');
+  const AT=Date.now();
+  let prepare=(bad=[])=>run('BK={rev:bkRev,at:'+AT+',bad:'+JSON.stringify(bad)+',file:{name:"archivio.zip"},url:"blob:zip",name:"archivio.zip",desc:"ZIP pronto"};bkUI()');
   const button=ctx.$('#bxT'),dl=ctx.$('#bkFileDownload'),status=ctx.$('#bkStatus');
   let shares=0;
   nav.canShare=()=>true;
@@ -55,7 +56,7 @@ async function backup(){
   await ctx.saveBackup(true);assert.equal(shares,1);
   assert(status.textContent.includes('Controlla la copia in File'));
   // Condividi concluso: la copia completa aggiorna Ultimo backup.
-  assert.equal(storage.get('archivio.lastBackup'),'25');
+  assert.equal(storage.get('archivio.lastBackup'),String(AT));
   storage.delete('archivio.lastBackup');
   nav.share=()=>Promise.reject({name:'AbortError'});
   await ctx.saveBackup();assert(run('!!BK'));assert.equal(button.textContent,'Salva in File');
@@ -66,8 +67,8 @@ async function backup(){
   assert(!storage.has('archivio.lastBackup'));
   await ctx.saveBackup();assert.equal(dl.href,'blob:zip');assert(run('!!BK'));
   // Toccare Scarica registra il backup con l'ora della copia, senza tornare indietro.
-  assert.equal(storage.get('archivio.lastBackup'),'25');
-  storage.set('archivio.lastBackup','99');await ctx.saveBackup();assert.equal(storage.get('archivio.lastBackup'),'99');
+  assert.equal(storage.get('archivio.lastBackup'),String(AT));
+  storage.set('archivio.lastBackup',String(AT+74));await ctx.saveBackup();assert.equal(storage.get('archivio.lastBackup'),String(AT+74));
   storage.delete('archivio.lastBackup');
   prepare(['danneggiato']);assert.equal(button.textContent,'Salva copia parziale');
   run('BK.useDownload=true');await ctx.saveBackup();assert.equal(dl.href,'blob:zip');
@@ -75,13 +76,19 @@ async function backup(){
   assert(!storage.has('archivio.lastBackup'));
   prepare(['danneggiato']);
   run('bkRev++;bkUI()');assert.equal(button.textContent,'Crea backup');
+  // Una scelta della cartella più lunga del tempo limite resta un backup riuscito.
+  prepare();storage.delete('archivio.lastBackup');let settle;ctx.navigator.share=()=>new Promise(ok=>settle=ok);
+  const late=ctx.saveBackup();run('BK.saving=false;BK.shareAttempt++;BK.useDownload=true');settle();await late;
+  assert.equal(storage.get('archivio.lastBackup'),String(AT));assert.equal(run('BK.useDownload'),false);
+  // Dopo 24 ore il service worker non serve più il file: la copia va rifatta.
+  prepare();run('BK.at-=864e5;bkUI()');assert.equal(button.textContent,'Crea backup');
   console.log('check_backup_save OK');
 
   // ZIP conservato nel dispositivo, ripristinabile al riavvio (anche dopo una condivisione fallita).
   storage.clear();
   ctx.bkWorkerReady=async()=>true;
   const bytes=new Blob(['PK\x03\x04payload'],{type:'application/zip'});
-  const data={rev:0,stamp:['','{}'],at:Date.now(),bad:[],name:'archivio-backup-2026-12-19.zip',desc:'ZIP di prova',url:'blob:real',file:new File([bytes],'archivio-backup-2026-12-19.zip',{type:bytes.type})};
+  const data={rev:0,stamp:['','{}'],at:AT,bad:[],name:'archivio-backup-2026-12-19.zip',desc:'ZIP di prova',url:'blob:real',file:new File([bytes],'archivio-backup-2026-12-19.zip',{type:bytes.type})};
   await ctx.bkStage(data,bytes);
   assert(data.localURL.startsWith('https://test.example/Archivio-/__backup_local__/'));
   assert.equal((await cache.match(data.localURL)).headers.get('Content-Disposition'),'attachment; filename="'+data.name+'"');
@@ -128,7 +135,7 @@ async function backup(){
   assert(writer.token);
   await writer.add('Nota.txt','nota su disco');
   const native=await writer.finish();assert(native instanceof File);
-  const staged={rev:0,stamp:['','{}'],at:Date.now(),bad:[],name:native.name,desc:'Disco',diskToken:writer.token,file:native,url:'blob:disk'};
+  const staged={rev:0,stamp:['','{}'],at:AT,bad:[],name:native.name,desc:'Disco',diskToken:writer.token,file:native,url:'blob:disk'};
   await ctx.bkStage(staged,native);assert.equal(await cache.match(staged.localURL),undefined);
   assert(staged.localURL.endsWith('/'+native.name));
   const diskRecovered=make();diskRecovered.nav.storage=storageAPI;diskRecovered.ctx.bkWorkerReady=async()=>true;

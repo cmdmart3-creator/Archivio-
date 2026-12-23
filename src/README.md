@@ -7,16 +7,16 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | Area | Responsabilità | Test principali in `tests/` |
 | --- | --- | --- |
 | core | Apertura IndexedDB, transazioni, avvio e aggiornamenti | storage, offline |
-| library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, regression |
-| home | Struttura principale, sezioni e limiti | features, schedario |
+| library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, trash, library_actions, regression |
+| home | Struttura principale, sezioni e limiti | features, schedario, home_state |
 | collection | Posizione nelle note | regression |
 | folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | folders, folder_tabs, search, regression |
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
-| media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, modelli 3D e indice degli ZIP (`model3d.js`), EXIF e OCR | media, pdf, viewer, model3d |
-| settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance |
-| ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow |
-| backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, offline, regression |
+| media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, modelli 3D e indice degli ZIP (`model3d.js`), EXIF e OCR | media, pdf, pdf_open, pdf_copy, viewer, model3d, clipboard |
+| settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization |
+| ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow, motion |
+| backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, backup_roundtrip, offline, regression |
 | health | Duplicati, spazio e integrità | health |
 | vault | Interfaccia e archivio separato della Cassaforte | vault |
 
@@ -37,13 +37,14 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 
 ## Prima della pubblicazione
 
-Aggiorna insieme `VERSION` in `core/startup.js` e la cache `C` in `../sw.js`. Dalla radice del progetto esegui i comandi seguenti con Python, Node.js, Playwright, Chromium e PyMuPDF installati.
+Aggiorna insieme `VERSION` in `core/startup.js` e la cache `C` in `../sw.js`. Dalla radice del progetto esegui i comandi seguenti con Python, Node.js, Playwright, Chromium, PyMuPDF e Pillow installati.
 
 ```sh
 python3 tools/build.py
 python3 tools/build.py --check
 for test in tests/*.py; do python3 "$test" || exit 1; done
+for test in tests/*.js; do node "$test" || exit 1; done
 git diff --check
 ```
 
-Il test `structure.py` controlla anche la sintassi dei singoli file e degli script assemblati, gli ID HTML statici e la presenza delle risorse offline. Includi nel commit i sorgenti e la pagina generata. GitHub Pages serve direttamente i file alla radice.
+Il test `robustness.py` raccoglie i difetti corretti dalla v167, che toccano più aree. Il test `structure.py` controlla anche la sintassi dei singoli file e degli script assemblati, gli ID HTML statici e la presenza delle risorse offline. Includi nel commit i sorgenti e la pagina generata. GitHub Pages serve direttamente i file alla radice.

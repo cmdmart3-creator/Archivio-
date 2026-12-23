@@ -12,7 +12,7 @@ const png=new Blob(['img'],{type:'image/png'}),pdf=new Blob(['%PDF'],{type:'appl
 let n=0;
 const ctx=vm.createContext({$,document:$('document'),File,Blob,Date,setTimeout,
   ARCH:false,TRASH:false,filter:'all',FOLDERS:new Map([['folder',{id:'folder'}]]),
-  items:new Map(),NEW:new Set(),PEND:[],NP:[],db:{},busy:()=>false,uid:()=>'id'+(++n),render(){},
+  items:new Map(),NEW:new Set(),PEND:[],NP:[],BOOTED:true,busy:()=>false,uid:()=>'id'+(++n),render(){},
   fNew:()=>ctx.filter.startsWith('f:')?{folderId:ctx.filter.slice(2)}:{},
   put:async(store,v)=>notes.push({...v,view:ctx.filter}),
   goView(f){ctx.filter=f},newFolder(){ctx.folderCreated=true},openNote(){ctx.noteOpened=true},

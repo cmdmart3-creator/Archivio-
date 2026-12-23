@@ -1,5 +1,4 @@
 #healthDialog,#duplicatePrompt{margin:auto;padding:0;color:#fff;width:min(94vw,540px);max-width:100%}
-#healthDialog::backdrop,#duplicatePrompt::backdrop{background:#000a;backdrop-filter:blur(8px)}
 #healthDialog{max-height:88dvh}
 #healthDialog[open]{display:flex;flex-direction:column}
 #healthDialog .sh-b{overscroll-behavior:contain}
