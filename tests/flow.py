@@ -169,7 +169,7 @@ def check_long_list(browser):
     with zipfile.ZipFile(stream, 'w') as z:
         z.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=10, items=records)))
     load(page, dict(name='note.zip', mimeType='application/zip', buffer=stream.getvalue()))
-    click(page, '.d-note')
+    page.evaluate("goView('every')")
     page.wait_for_function("document.querySelectorAll('#list .group>.swr').length===300")
     heights = """async()=>{
       const two=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await two();

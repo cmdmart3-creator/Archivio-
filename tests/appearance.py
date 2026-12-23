@@ -35,8 +35,10 @@ for(const [top,mid,low,kind,black] of [['','','','black',''],['nero','nero','ner
   ctx.uiApply(load({bg:{top,mid,low}}));assert.equal(documentElement.dataset.bg,kind);assert.equal(documentElement.dataset.bgBlack,black);
   assert.equal(documentElement.dataset.bgMove,kind==='glass'?'on':'off');
 }
-ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
-assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
+ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],note:false,folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
+assert.equal(ui.c.media,'pink');// v183: Preferiti è un riquadro al posto di Note; l'ordine scelto per gli altri resta.
+assert.equal(ui.dash.order.join(','),'file,media,folder,fav');assert(!('note' in ui.dash)&&ui.dash.fav===true);
+assert.equal(load({dash:{fav:false}}).dash.fav,false);
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.loose,true);
 // v164: Accesso rapido non c'è più, le altre scelte restano.
 assert(!('quick' in ui.home)&&!ui.home.order.includes('quick')&&!('shortcuts' in ui));assert.deepEqual({...ui.limits},{recent:4});
@@ -61,15 +63,15 @@ for(const [saved,device,want,still] of [[true,false,'on',true],[true,true,'auto'
 sys=false;
 // v127: un solo materiale; la vecchia scelta delle superfici viene ignorata.
 assert.equal(load({glass:'solid'}).glass,undefined);
-// v163 e v164: Promemoria, In scadenza e Accesso rapido non ci sono più, il resto dell'ordine salvato rimane.
-const kept=list=>list.filter(k=>!['due','soon','quick'].includes(k)).join();
-const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,loose,resume,favorites,photos,recent';
+// v163, v164 e v183: Promemoria, In scadenza, Accesso rapido e la sezione Preferiti non ci sono più, il resto dell'ordine salvato rimane.
+const kept=list=>list.filter(k=>!['due','soon','quick','favorites'].includes(k)).join();
+const oldOrder=['due','cards','loose','resume','soon','quick','favorites','photos','recent'],newOrder='cards,loose,resume,photos,recent';
 assert.equal(load({}).home.order.join(),newOrder);
 assert.equal(load({home:{order:oldOrder}}).home.order.join(),newOrder);
 assert.equal(load({home:{rev:136,order:oldOrder}}).home.order.join(),kept(oldOrder));
 const mine=[...oldOrder].reverse();assert.equal(load({home:{order:mine}}).home.order.join(),kept(mine));
-const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
-Object.assign(ctx,{UI:load({dash:{order:['file','note','media']}}),liveItems:()=>items,
+const items=[...Array.from({length:5},()=>({kind:'image',size:10})),{kind:'pdf',size:20,fav:1},{kind:'note',size:0},{kind:'image',archived:true,size:40},{kind:'pdf',note:'n',size:12}];
+Object.assign(ctx,{UI:load({dash:{order:['file','fav','media']}}),liveItems:()=>items,favItems:()=>items.filter(i=>i.fav),
   isMedia:i=>i.kind==='image',isFile:i=>i.kind==='pdf',fList:()=>[{},{}],
   backupAge:()=>null,BK:false,filter:'all',
   performance:{now:()=>2000},pad2:n=>String(n).padStart(2,'0'),fmtSize:n=>n+' B',
@@ -80,14 +82,14 @@ assert(markup.includes('data-tiles="4"'));
 assert(markup.includes('d-file d-cat'));assert(!markup.includes('data-act="backup"'));
 assert(markup.includes('data-f2="folders"'));assert(markup.includes('07</span>'));
 assert(markup.includes('02</span>'));assert(!markup.includes('--ph'));
-assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="note"'));
+assert(markup.indexOf('data-f2="file"')<markup.indexOf('data-f2="fav"'));assert(!markup.includes('data-f2="note"'));
 assert(!markup.includes('class="meter"'));
 // v112: niente più percentuali, anche se una preferenza vecchia le chiede.
 ctx.UI.meters=true;
 markup=ctx.dash();
 assert(!markup.includes('del totale')&&!markup.includes('>foto e video</span>'));
 // v124: sotto il numero un dato nuovo, non il titolo ripetuto.
-assert(markup.includes('>50 B</span>')&&markup.includes('>20 B</span>')&&markup.includes('>nessuna nota</span>')&&markup.includes('>0 elementi</span>'));
+assert(markup.includes('>50 B</span>')&&markup.includes('>20 B</span>')&&markup.split('>20 B</span>').length===3&&markup.includes('>0 elementi</span>'));
 assert(!markup.includes('del limite'));
 delete ctx.UI.meters;
 markup=ctx.dash(true);
@@ -99,7 +101,7 @@ assert(ctx.dash().includes('>2 elementi</span>'));
 Object.assign(ctx,{fList:()=>[{},{}],folderOf:()=>null,linked:()=>false});
 ctx.UI.dash.file=false;ctx.UI.dash.folder=false;
 markup=ctx.dash();assert(markup.includes('data-tiles="2"'));assert(!markup.includes('data-f2="file"'));assert(!markup.includes('data-f2="folders"'));
-ctx.UI.dash.media=ctx.UI.dash.note=ctx.UI.dash.all=false;
+ctx.UI.dash.media=ctx.UI.dash.fav=ctx.UI.dash.all=false;
 assert.equal(ctx.dash(),'');assert(ctx.dash(true).includes('d-folder d-cat"'));
 console.log('check_appearance_logic OK');
 """

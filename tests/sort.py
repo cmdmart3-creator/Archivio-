@@ -96,7 +96,7 @@ def check_hold(page):
     # Tenendo premuto si apre il menu e il selettore dei file non parte.
     hold(page)
     assert page.locator('#addMenu').is_visible() and page.evaluate('picks') == 0 and page.evaluate(fill) == 1
-    assert page.locator('#addMenu button').all_inner_texts() == ['Nuova nota', 'Nuova cartella']
+    assert page.locator('#addMenu button').all_inner_texts() == ['Nuova cartella']
     page.click('#bAdd')
     page.wait_for_selector('#addMenu', state='hidden')
     assert page.evaluate('picks') == 0
@@ -107,11 +107,6 @@ def check_hold(page):
     page.fill('#fIn', 'Viaggi')
     page.click('#fOk')
     page.wait_for_function("document.querySelector('.ttl2').textContent==='Viaggi'")
-    hold(page)
-    page.click('#addNote')
-    page.wait_for_selector('#nbody', state='visible')
-    page.keyboard.press('Escape')
-    page.wait_for_selector('#note', state='hidden')
     click(page, '#bHome')
 
 

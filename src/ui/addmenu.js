@@ -1,4 +1,4 @@
-// Un tocco aggiunge; tenendo premuto si sceglie tra nota e cartella, da qualsiasi schermata.
+// Un tocco aggiunge; tenendo premuto si crea una cartella, da qualsiasi schermata.
 {
   const b=$('#bAdd'),menu=dockMenu(b,$('#addMenu'),()=>!TRASH,false);let t=0,at=null,held=false;
   const stop=()=>{clearTimeout(t);at=null;b.classList.remove('hold')};
@@ -17,5 +17,4 @@
     if(!held)menu.close();held=false;e.preventDefault();e.stopImmediatePropagation()
   },true);
 }
-$('#addNote').addEventListener('click',()=>openNote(null));
 $('#addFolder').addEventListener('click',async()=>{const f=await newFolder();if(f&&!f.smart)goView('f:'+f.id)});
