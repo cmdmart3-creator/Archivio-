@@ -26,7 +26,7 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Nuovi formati dalla v168
+## Nuovi formati dalla v169
 
 - **Foto RAW**: CR2, CR3, CRW (Canon), NEF, NRW (Nikon), ARW, SR2, SRF (Sony), RAF (Fujifilm), ORF (Olympus), RW2 (Panasonic), RWL (Leica), PEF (Pentax), DNG, SRW (Samsung), X3F (Sigma), 3FR, FFF (Hasselblad), IIQ (Phase One), MRW, DCR, KDC, ERF, MEF, MOS. L’app mostra il JPEG che la fotocamera salva dentro il file, con dati di scatto, miniatura e orientamento; se manca o è piccolo sviluppa i dati del sensore con LibRaw, a metà risoluzione. Si aprono anche **TIFF** e **PSD**.
 - **Documenti**: DOCX, ODT, RTF, EPUB, PPTX, ODP, EML, MSG e, solo per il testo, i vecchi DOC e PPT. L’impaginazione è semplificata: servono per leggere, non per stampare. Il testo entra nella ricerca, anche per i file già salvati. Gli allegati delle email si salvano in una cartella. Le immagini remote delle email non si caricano.
@@ -37,6 +37,12 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 - **Solo anteprima**: Pages, Numbers, Keynote, SolidWorks e Fusion mostrano l’immagine che il programma ha salvato nel file, se c’è.
 - **Video e audio**: se il browser non riproduce un MKV o un TS, l’app prova a cambiare solo il contenitore, senza perdita (fino a 600 MB). Per AVI, WMV, MPG e simili c’è **Converti** (fino a 300 MB): scarica circa 32 MB al primo uso, può richiedere diversi minuti e l’app deve restare aperta. Dal menu **…** si salva la copia MP4. L’originale non cambia.
 - Ogni lettore si scarica al primo uso e poi funziona offline. Le licenze sono in `vendor/formati.LICENSE.txt`. FFmpeg (GPL) non è incluso: arriva da jsDelivr, con controllo dell’impronta.
+
+## Lettore audio e video dalla v168
+
+Video e audio hanno i comandi dell’app al posto di quelli del browser: riproduzione, salti di 10 secondi, velocità fino a 2×, muto e, per i video, schermo intero. Durante la riproduzione i comandi del video si nascondono da soli e tornano con un tocco. Gli audio fino a 6 minuti e 12 MB mostrano la forma d’onda, calcolata sul dispositivo; gli altri hanno una barra semplice. Le note vocali si riascoltano con lo stesso lettore prima di allegarle.
+
+Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso. Su iPhone lo schermo intero usa il lettore di sistema.
 
 ## Correzioni dalla v167
 

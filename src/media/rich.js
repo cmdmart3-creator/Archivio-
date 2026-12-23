@@ -174,19 +174,18 @@ async function recode(blob,audio,alive,tick){
   }`});
   return r&&new Blob([r],{type:audio?'audio/mp4':'video/mp4'})
 }
-function playable(el,blob){
-  if(vURL)URL.revokeObjectURL(vURL);vURL=URL.createObjectURL(blob);el.src=vURL
-}
 /* Chiamata quando il lettore del browser rinuncia. */
-async function mediaRescue(it,blob,seq,el,audio){
-  if(seq!==vSeq||!el.isConnected)return;
+async function mediaRescue(it,blob,seq,audio){
+  if(seq!==vSeq||vw._ct)return;
   const alive=()=>seq===vSeq&&!vw._ct,box=document.createElement('div');box.className='docph';box.setAttribute('role','status');
   const say=t=>{box.innerHTML='<b>'+esc(extOf(it.name)||(audio?'AUDIO':'VIDEO'))+'</b><span>'+esc(t)+'</span>'},pct=t=>p=>{if(p>=0&&p<=1)box.querySelector('span').textContent=t+' '+Math.round(p*100)+'%'};
-  el.replaceWith(box);
+  // Restano solo il messaggio e, per l'audio, lo sfondo del lettore.
+  vb.querySelectorAll('audio,video,.mpc').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box);
   const done=out=>{
     if(!alive())return;
-    const now=document.createElement(audio?'audio':'video');now.controls=true;if(!audio){now.playsInline=true;now.setAttribute('playsinline','')}
-    playable(now,out);box.replaceWith(now);
+    const now=document.createElement(audio?'audio':'video');if(!audio){now.playsInline=true;now.setAttribute('playsinline','')}
+    if(vURL)URL.revokeObjectURL(vURL);vURL=URL.createObjectURL(out);
+    vbClear();viewerMedia(now,out);
     setOut('Salva la copia '+(audio?'M4A':'MP4'),new File([out],it.name.replace(/\.[^.]*$/,'')+(audio?'.m4a':'.mp4'),{type:out.type}));
     toast('Per non ripetere la conversione: menu … → Salva la copia '+(audio?'M4A':'MP4'),null,5000);
     if(!audio&&!thumbs.has(it.id)&&!it.trashedAt)videoFrame(out).then(v=>{const k=document.createElement('canvas'),z=360/Math.max(v.videoWidth,v.videoHeight);k.width=v.videoWidth*z;k.height=v.videoHeight*z;k.getContext('2d').drawImage(v,0,0,k.width,k.height);dropVis(v);return keepThumb(it.id,k)}).catch(()=>{})
