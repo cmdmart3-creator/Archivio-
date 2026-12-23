@@ -333,7 +333,7 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 @keyframes slidedn{from{opacity:0;transform:translateY(-16px)}}
 @keyframes vzoom{from{opacity:0;transform:scale(.93)}}
 @keyframes bump{0%{opacity:.15;transform:translateY(8px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
-@keyframes mkpop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes mkpop{from{opacity:0;transform:scale(.5)}}
 @keyframes chipout{to{opacity:0;transform:scale(.6)}}
 /* sovrapposizioni: lo sfondo sfuma, i pannelli si muovono in surface.css */
 .ov:not([hidden]) .ov-bg{animation:fadein .26s ease-out}
@@ -352,23 +352,37 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .dcard .num{display:inline-block}
 .dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
-#selbar:not([hidden]){animation:barup .36s var(--spring)}
-body.anim-bar #mainbar{animation:barup .36s var(--spring)}
-.mk.mkpop{animation:mkpop .32s var(--spring)}
-.row.sel,.tile.sel{transition:background-color .2s}
-.tile .mk{transition:background-color .2s,border-color .2s}
-/* selezione tenendo premuto: scale è separato da transform, che serve allo swipe */
-@keyframes grab{0%{scale:.94}45%{scale:1.025}72%{scale:.993}100%{scale:1}}
-@keyframes mkin{0%{opacity:0;transform:scale(.2)}65%{opacity:1;transform:scale(1.15)}100%{transform:none}}
-#list :is(.row,.tile,.fcard,.folcard).hold{scale:.94;transition:scale .36s .09s cubic-bezier(.4,0,.3,1),transform .16s var(--ease),background-color .3s .09s}
-#list .row.hold{background:rgba(255,255,255,.1);border-radius:20px}
-#list .grab{animation:grab .5s var(--ease)}
-#list .mk.mkin{animation:mkin .34s var(--ease) both}
+#selbar:not([hidden]){animation:selbarin .26s var(--ease)}
+@keyframes selbarin{from{opacity:0;transform:translateY(10px)}}
+body.anim-bar #mainbar{animation:fadein .24s ease-out}
+/* Selezione tenendo premuto: un solo movimento, senza rimbalzi. La pressione stringe l'elemento, la scelta completa
+   la stretta e la foto resta più piccola finché è scelta. Le righe cambiano solo fondo, così il testo resta nitido.
+   scale è separato da transform, che serve allo swipe. */
+.mk{transition:background-color .18s,border-color .18s}
+.mk.on:is(.mkpop,.mkin) svg{animation:mkpop .22s var(--ease)}
+@keyframes mkin{from{opacity:0;transform:scale(.7)}}
+#list .mk.mkin{animation:mkin .22s var(--ease) both}
+/* cerchietto che sfuma all'uscita: sopra la freccia già tornata, senza occupare spazio */
+#list .row>.mkout{position:absolute;right:8px;top:50%;margin:-12px -4px 0 0}
+.mkout{pointer-events:none}
 /* tocco */
-.tile,.row,.ach,.rquick button,.dcard{transition:transform .16s var(--ease),scale .2s var(--ease),background-color .2s}
+.tile,.row,.ach,.rquick button,.dcard{transition:transform .16s var(--ease),scale .22s var(--ease),background-color .2s}
+.fth{transition:scale .22s var(--ease)}
+.tile :is(img,.ph){transition:opacity .22s}
 .tile:active{transform:scale(.965)}
 .row:active{transform:scale(.985)}
 .ach:active,.rquick button:active{transform:scale(.95)}
+/* dopo i tocchi semplici: durante pressione e selezione la risposta è una sola */
+#list :is(.tile,.folcard,.fcard .fth){--held:.96;--picked:.92}
+#list .dcard.folcard{--held:.98;--picked:.96}
+#list :is(.tile,.folcard).hold,#list .fcard.hold .fth{scale:var(--held);transition:scale .42s cubic-bezier(.25,.6,.3,1)}
+#list :is(.tile,.folcard).sel,#list .fcard.sel .fth{scale:var(--picked)}
+#list .tile.sel :is(img,.ph){opacity:.72}
+#list .row:is(.hold,.sel){border-radius:18px}
+html:root body.t2 #list .row.row.hold{background:rgba(255,255,255,.1);transition:background-color .34s .08s}
+html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
+#list .hold,body.selecting #list :is(.tile,.row,.fcard,.folcard){transform:none}
+#list.bulk :is(.tile,.row,.folcard,.fth,.mk,img,.ph){transition:none}
 .ach.gone{animation:chipout .2s ease-in forwards;pointer-events:none}
 #sres.enter .row,#sres.enter .slabel{animation:rise .34s var(--ease) both}
 
@@ -626,11 +640,12 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile img{-webkit-user-drag:none}
 .mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff}
+/* stesso ingombro della freccia che sostituisce: il nome non si sposta */
+.row>.mk{margin:0 -4px}
 .mk.on{background:#0a84ff;border-color:#0a84ff}
 .tile .mk{position:absolute;z-index:2;top:6px;right:6px;box-shadow:0 1px 4px rgba(0,0,0,.5)}
-.tile.sel::before{content:"";position:absolute;inset:0;z-index:1;background:rgba(255,255,255,.18)}
 .row.sel{background:rgba(10,132,255,.14)}
-body.selecting #mainbar{display:none}
+body.selecting #mainbar{display:none;opacity:0;pointer-events:none}
 .vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);z-index:3;width:max-content;margin:0 auto}
 /* numero di pagina durante lo scorrimento dei PDF */
 .vpage{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;width:max-content;margin:0 auto;padding:5px 12px;border-radius:14px;background:rgba(30,30,34,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgba(255,255,255,.85);font:600 13px system-ui;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s,bottom .25s var(--ease);pointer-events:none}
@@ -1176,6 +1191,8 @@ html:root body.t2 :is(.sortbar,.seg) button:active{color:#fff}
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
 html:root body.t2 .sheet .sh-b{padding-inline:12px}
 #mainbar,.fadeB{transition:opacity .2s}
+/* entrando in selezione la barra sfuma sotto quella nuova; dove display non è animabile sparisce subito */
+#mainbar{transition:opacity .1s,display .1s allow-discrete}
 html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0}
 
 /* ---- movimento ----
@@ -2275,7 +2292,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=183;
+const VERSION=184;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2712,7 +2729,7 @@ $('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView
 const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
-  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);
+  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);if(viewPart(VIEWKEY)===view)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
   backupDot()
 }
@@ -2908,27 +2925,48 @@ $('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.len
 let lp=null,suppressClick=false;
 // Tenendo premuto l'elemento si stringe; se si lascia prima, torna com'era.
 function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
-// Alla selezione l'elemento rimbalza e i cerchietti compaiono a cascata, dal più vicino.
-function selIn(id){
-  const els=[...listEl.querySelectorAll(SELQ)],mine=els.filter(e=>selKey(e)===id);
-  // Si misura il contenitore: leggere una riga saltata da content-visibility obbligherebbe a impaginarla.
-  // Prima tutte le letture, poi le scritture.
-  const box=e=>(e.closest('.swr')||e).getBoundingClientRect(),near=[];
-  for(const e of els){
-    const r=box(e);
+// Elementi in vista con il loro riquadro. Si misura il contenitore: leggere una riga saltata da content-visibility obbligherebbe a impaginarla.
+function selNear(){
+  const near=[];
+  for(const e of listEl.querySelectorAll(SELQ)){
+    const r=(e.closest('.swr')||e).getBoundingClientRect();
     if(r.bottom>0&&r.top<innerHeight)near.push([e,r]);
     else if(r.top>innerHeight&&!e.closest('.favs,.pstrip'))break
   }
-  const at=near.find(([e])=>mine.includes(e))?.[1];
-  mine.forEach(e=>e.classList.add('grab'));
+  return near
+}
+// I cerchietti sfumano quasi insieme, a partire dall'elemento scelto. Prima tutte le letture, poi le scritture.
+function selIn(id){
+  const near=selNear(),at=near.find(([e])=>selKey(e)===id)?.[1];
   for(const [e,r] of near){
     const m=e.querySelector('.mk');if(!m)continue;
-    m.style.animationDelay=(at?Math.min(240,Math.round(Math.hypot(r.top-at.top,r.left-at.left)*.45)):0)+'ms';m.classList.add('mkin')
+    m.style.animationDelay=(at?Math.min(90,Math.round(Math.hypot(r.top-at.top,r.left-at.left)*.2)):0)+'ms';m.classList.add('mkin')
   }
-  setTimeout(()=>document.querySelectorAll('#list .grab,#list .mkin').forEach(e=>{e.classList.remove('grab','mkin');e.style.animationDelay=''}),700)
+  setTimeout(()=>listEl.querySelectorAll('.mkin').forEach(m=>{m.classList.remove('mkin');m.style.animationDelay=''}),400)
+}
+// Uscita: il disegno che segue ricrea gli elementi già a riposo, quindi da lì sfumano cerchietti e fondo e la foto torna grande.
+let SELOUT=null;
+const selShrink=e=>e.matches('.fcard')?e.querySelector('.fth'):e.matches('.row')?null:e;
+function selLeave(){
+  SELOUT=flowStill()?null:{at:performance.now(),was:new Map(selNear().filter(([e])=>e.querySelector('.mk')).map(([e])=>{
+    const s=SEL.ids.has(selKey(e))&&selShrink(e);return [selKey(e),{on:SEL.ids.has(selKey(e)),scale:s?getComputedStyle(s).scale:''}]
+  }))}
+}
+function selFade(){
+  const out=SELOUT;if(!out||SEL.on)return;SELOUT=null;
+  if(performance.now()-out.at>600)return;
+  const o={duration:220,easing:FLOW_EASE};
+  for(const [e] of selNear()){
+    const was=out.was.get(selKey(e));if(!was)continue;
+    const m=document.createElement('span');m.className='mk mkout'+(was.on?' on':'');m.setAttribute('aria-hidden','true');if(was.on)m.innerHTML=ico('check',14);
+    e.append(m);m.animate([{opacity:1},{opacity:0}],{duration:160,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{}).then(()=>m.remove());
+    if(e.matches('.row')){e.querySelector('.chev')?.animate([{opacity:0},{}],o);if(was.on)e.animate([{backgroundColor:'rgba(10,132,255,.14)'},{}],o)}
+    else if(was.scale&&was.scale!=='none')selShrink(e)?.animate([{scale:was.scale},{scale:1}],o)
+  }
 }
 // Entrare in selezione cambia solo i cerchietti: ricreare un elenco lungo costerebbe secondi.
 function selPaint(){
+  listEl.querySelectorAll('.mkout').forEach(m=>m.remove());   // selezione ripresa mentre la precedente sfumava
   for(const el of listEl.querySelectorAll(SELQ)){
     const on=SEL.ids.has(selKey(el));let m=el.querySelector('.mk');
     if(!m){m=document.createElement('span');el.matches('.row')?el.lastElementChild.replaceWith(m):el.prepend(m)}
@@ -2951,23 +2989,26 @@ listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').innerHTML=n===0?'Seleziona':n+'<span class="cw"> '+(fem?(n===1?'scelta':'scelte'):n===1?'scelto':'scelti')+'</span>'}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);SELOUT=null;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
   $('#sFav').querySelector('span').textContent=[...SEL.ids].every(id=>items.get(id)?.fav)?'Togli dai preferiti':'Aggiungi ai preferiti'
 });
 // Con draw a false ridisegna l'azione che segue: un solo passaggio invece di due.
-function endSel(draw=true){selMenu.close();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);if(draw)render()}
+function endSel(draw=true){selMenu.close();if(SEL.on)selLeave();SEL.on=false;SEL.ids.clear();document.body.classList.remove('selecting');$('#selbar').hidden=true;document.body.classList.add('anim-bar');setTimeout(()=>document.body.classList.remove('anim-bar'),450);if(draw)render()}
 function toggleSel(id){
   SEL.ids.has(id)?SEL.ids.delete(id):SEL.ids.add(id);selCount();const on=SEL.ids.has(id);
   const els=document.querySelectorAll('#list [data-id="'+CSS.escape(id)+'"],#list [data-note="'+CSS.escape(id)+'"],#list .folcard[data-fopen="'+CSS.escape(id)+'"]');if(!els.length){render();return}
-  els.forEach(el=>{el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.remove('mkpop');void m.offsetWidth;m.classList.add('mkpop')}});
+  els.forEach(el=>{el.classList.toggle('sel',on);el.setAttribute('aria-pressed',on);const m=el.querySelector('.mk');if(m){m.classList.toggle('on',on);m.innerHTML=on?ico('check',14):'';m.classList.toggle('mkpop',on)}});
 }
 $('#sCancel').addEventListener('click',()=>endSel());
 $('#sAll').addEventListener('click',()=>{
   const ids=selIds();
-  SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();selPaint()
+  SEL.ids=new Set(ids.every(id=>SEL.ids.has(id))?[]:ids);selCount();
+  // Centinaia di miniature in movimento insieme rallenterebbero il telefono: oltre un certo numero cambiano subito.
+  const many=ids.length>120;listEl.classList.toggle('bulk',many);selPaint();
+  if(many)requestAnimationFrame(()=>requestAnimationFrame(()=>listEl.classList.remove('bulk')))
 });
 $('#sArc').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;const to=!ARCH;endSel(false);await toggleArchive(ids,to)});
 $('#sBack').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await restoreItems(ids)});
@@ -5763,6 +5804,9 @@ function spots(box){
 }
 function glideFrom(box,old,move=true){
   const now=performance.now(),go=move&&!flowStill(),H=innerHeight,seen=new Set(),known=[],slide=[],show=[];
+  // Una riga appena ricreata vale l'altezza standard finché non si disegna (content-visibility): con i nomi su due righe
+  // le misure sarebbero sbagliate e l'elenco farebbe un salto. Si parte dall'altezza che aveva.
+  if(go)for(const el of box.querySelectorAll('.group>.swr')){const r=old.get(spotKey(el))?.r;if(r?.height)el.style.containIntrinsicHeight='auto '+r.height+'px'}
   // Prima tutte le letture, poi tutte le scritture: un solo calcolo della pagina.
   for(const [el,b] of go?nearby(box):[...box.querySelectorAll(SPOT)].map(el=>[el,1])){
     const k=spotKey(el);if(!k||seen.has(k))continue;
@@ -5774,7 +5818,8 @@ function glideFrom(box,old,move=true){
     if(!go||typeof b==='number')continue;
     if(!was){if(inView(b)&&!el.matches('.pop,.rin'))show.push(el);continue}
     if(typeof a==='number'){if(inView(b))slide.push([el,0,a*H]);continue}
-    const dx=a.left-b.left,dy=a.top-b.top;
+    // Una foto scelta è più piccola ma sta nello stesso posto: contano i centri.
+    const c=el.matches('.tile')?.5:0,dx=a.left-b.left+(a.width-b.width)*c,dy=a.top-b.top+(a.height-b.height)*c;
     if(a.width&&Math.hypot(dx,dy)>=1&&(inView(a)||inView(b)))slide.push([el,dx,Math.max(-H,Math.min(H,dy))])
   }
   const gone=go&&box.id==='list'?[...old].filter(([k,o])=>typeof o.r==='object'&&!seen.has(k)&&inView(o.r)&&!o.el.matches('.poof,.poofh,.gone')):[],home=gone.length&&box.getBoundingClientRect();

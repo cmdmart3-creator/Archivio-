@@ -100,9 +100,9 @@ def check_long_list(page):
     lit = page.evaluate("""()=>{let far=0;const read=Element.prototype.getBoundingClientRect;
       Element.prototype.getBoundingClientRect=function(){if(this.matches('.swr>.row'))far++;return read.call(this)};
       startSel('n599');Element.prototype.getBoundingClientRect=read;
-      return [far,document.querySelectorAll('#list .mkin').length,document.querySelectorAll('#list .grab').length]}""")
+      return [far,document.querySelectorAll('#list .mkin').length,document.querySelectorAll('#list .sel').length]}""")
     assert lit[0] < 50 and lit[1] > 3 and lit[2] == 1, lit
-    page.wait_for_function("!document.querySelector('#list .mkin,#list .grab')")
+    page.wait_for_function("!document.querySelector('#list .mkin')")
     draws = page.evaluate("""async()=>{let n=0;const w=new MutationObserver(l=>{n+=l.some(m=>m.removedNodes.length>0)});
       w.observe(document.querySelector('#list'),{childList:true});
       document.querySelector('#sFav').click();await new Promise(r=>setTimeout(r,600));w.disconnect();return n}""")

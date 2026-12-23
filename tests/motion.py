@@ -214,7 +214,52 @@ def check_added(page):
     assert not page.locator('.fresh').count() and page.locator('#bHome').is_hidden()
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added]
+def check_select(page):
+    """Tenendo premuto la foto si stringe una volta sola e resta così; il testo delle righe non si sposta."""
+    page.set_input_files('#fin', [dict(name='Contratto di locazione.xyz', mimeType='application/octet-stream', buffer=b'x')])
+    go(page, '#list [data-f2="media"]')
+    tile = page.locator('#list .tile[data-id]').nth(1)
+    fid = tile.get_attribute('data-id')
+    box = tile.bounding_box()
+    page.evaluate("""id=>{window.sizes=[];const f=()=>{const e=document.querySelector('#list .tile[data-id="'+id+'"]');
+      if(e)sizes.push(e.getBoundingClientRect().width);window.sizing=requestAnimationFrame(f)};f()}""", fid)
+    page.mouse.move(box['x'] + 40, box['y'] + 40)
+    page.mouse.down()
+    page.locator('#selbar').wait_for()
+    page.wait_for_timeout(100)
+    page.mouse.up()
+    page.wait_for_timeout(500)
+    sizes = page.evaluate('()=>{cancelAnimationFrame(sizing);return sizes}')
+    assert all(b <= a + .01 for a, b in zip(sizes, sizes[1:])) and sizes[-1] < sizes[0] * .93, sizes
+    # Uscita: i cerchietti sfumano; riselezionando subito ci sono tutti e restano.
+    page.evaluate("endSel()")
+    assert page.locator('#list .mkout').count() > 1
+    page.evaluate('id=>startSel(id)', fid)
+    page.wait_for_timeout(500)
+    assert page.locator('#list .mkout').count() == 0
+    assert page.locator('#list .tile .mk').count() == page.locator('#list .tile[data-id]').count()
+    page.evaluate("endSel()")
+    page.wait_for_function("!document.querySelector('#list .mk')")
+    go(page, '#list [data-f2="file"]')
+    width = "()=>document.querySelector('#list .row[data-id] .rt').getBoundingClientRect().width"
+    before = page.evaluate(width)
+    page.evaluate("startSel(document.querySelector('#list .row[data-id]').dataset.id)")
+    page.wait_for_timeout(400)
+    assert abs(page.evaluate(width) - before) < .5
+    page.evaluate("endSel()")
+    # Con nomi su due righe un nuovo disegno non sposta le altre righe.
+    page.set_input_files('#fin', [dict(name=f'Contratto di locazione dell appartamento {n}.xyz', mimeType='application/octet-stream',
+                                       buffer=b'y%d' % n) for n in range(4)])
+    page.wait_for_function("document.querySelectorAll('#list .row[data-id]').length>=5")
+    page.wait_for_timeout(900)
+    reset(page)
+    page.evaluate("startSel(document.querySelector('#list .row[data-id]').dataset.id)")
+    page.wait_for_timeout(400)
+    page.evaluate("endSel()")
+    assert page.evaluate('glides') == []
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

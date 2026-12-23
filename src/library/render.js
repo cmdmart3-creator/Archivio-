@@ -29,7 +29,7 @@ $('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView
 const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
-  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);
+  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);if(viewPart(VIEWKEY)===view)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
   backupDot()
 }

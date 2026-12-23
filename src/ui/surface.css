@@ -56,6 +56,8 @@ html:root body.t2 :is(.sortbar,.seg) button:active{color:#fff}
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
 html:root body.t2 .sheet .sh-b{padding-inline:12px}
 #mainbar,.fadeB{transition:opacity .2s}
+/* entrando in selezione la barra sfuma sotto quella nuova; dove display non è animabile sparisce subito */
+#mainbar{transition:opacity .1s,display .1s allow-discrete}
 html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0}
 
 /* ---- movimento ----

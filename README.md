@@ -26,6 +26,12 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Selezione più fluida dalla v184
+
+- **Tenendo premuto** l’elemento si stringe una volta sola, senza rimbalzi: foto e cartelle restano un po’ più piccole finché sono scelte, le righe cambiano solo colore e il nome non si sposta.
+- **Uscendo** dalla selezione i cerchietti sfumano e le foto tornano grandi, invece di sparire di colpo. Le due barre in basso si danno il cambio in dissolvenza.
+- Negli elenchi con **nomi su due righe** le altre righe non saltano più quando l’elenco si aggiorna.
+
 ## Preferiti al posto di Note dalla v183
 
 - **Riquadri della Home**: Foto, File, Cartelle e Preferiti. Il riquadro Preferiti ha preso il posto di Note e si ordina o si nasconde come gli altri; la sezione Preferiti sotto i riquadri non c’è più.
