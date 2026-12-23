@@ -85,7 +85,7 @@ function preOpen(e,it){
     e.docP.catch(()=>{})
   }else if(it.kind==='image'&&!needsPic(it)&&!richOf(it.name))e.blobP.then(blob=>{
     if(e.dead||e.taken||!blob||blob.size>PRE_MAX)return;
-    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;im.decode().catch(()=>{})
+    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>{im._bad=true};im.src=e.url;e.img=im;im.decode().catch(()=>{})
   })
 }
 /* Il file si comincia a leggere quando il dito tocca, non quando si alza. Se era uno scorrimento si lascia perdere. */
@@ -113,7 +113,7 @@ async function prefetch(seq){
       if(richOf(it.name))continue;
       if(it.kind==='image'){
         const pic=await picture(it,blob,{quick:true});if(!pic||pic.size>PRE_MAX||e.dead||e.taken)continue;
-        e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
+        e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>{im._bad=true};im.src=e.url;e.img=im;
         await im.decode().catch(()=>{})
       }else if(it.kind==='text')e.text=await textPreview(blob,300000);
       // PDF.js solo se già scaricato: il precaricamento non consuma rete.
@@ -189,7 +189,7 @@ async function loadViewer(id,order=vList){
   else if(rich==='arc')showZip(it,blob,vSeq);
   else if(rich)showRich(it,blob,vSeq);
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
-  else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
+  else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>picFail(im,it.name);if(!pre?.img)im.src=vURL;vb.append(im);if(im._bad)picFail(im,it.name)}
   else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
   else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
@@ -316,6 +316,8 @@ async function showPdf(blob,b,seq,pre){
       if(vw.hidden)await new Promise(r=>setTimeout(r,0));
       if(vSeq!==seq)return;
       const c=b.children[pos.p-1];vQuiet();
+      // Un pizzico iniziato prima delle pagine sposterebbe il punto di lettura salvato.
+      if(vb.classList.contains('zm')){DG=null;zReset()}
       vb.scrollTop=c.offsetTop+(pos.f||0)*c.offsetHeight-vb.clientHeight*.3;
       if(pos.p>1)vPage('Pagina '+pos.p+' di '+doc.numPages,1600)
     }

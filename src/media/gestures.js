@@ -1,7 +1,8 @@
 /* ZOOM — Z={s,x,y}: translate+scale (origine 0 0) sull'immagine (.pic) o sul contenitore .vdoc dei documenti.
    Nei documenti, da fermi vale lo scroll nativo; durante lo zoom (.zm) lo scroll diventa un translate. */
 const ZMAX=5;
-function zEl(){return vb.classList.contains('doc')?vb.querySelector('.vdoc'):vb.classList.contains('pic')?vb.querySelector('img'):null}
+// Finché al posto del documento c'è «Apro…» non c'è niente da ingrandire: lo zoom resterebbe attivo sul contenuto che arriva.
+function zEl(){return vb.classList.contains('doc')?vb.querySelector('.vdoc:not(:has(>.docph))'):vb.classList.contains('pic')?vb.querySelector('img'):null}
 function zGeo(){const el=zEl();if(!el)return null;const r=vb.getBoundingClientRect();return{el,doc:vb.classList.contains('doc'),W:vb.clientWidth,H:vb.clientHeight,ew:el.offsetWidth,eh:el.offsetHeight,vl:r.left,vt:r.top,L:r.left+el.offsetLeft,T:r.top+el.offsetTop}}
 function applyZ(ms){const el=zEl();if(!el)return;el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform='translate3d('+Z.x+'px,'+Z.y+'px,0) scale('+Z.s+')'}
 /* limiti di traslazione per la scala s: l'elemento non esce dallo schermo (se è più piccolo resta centrato / in alto) */
@@ -69,6 +70,7 @@ function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';
 vb.addEventListener('pointerdown',e=>{
   if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs,.vbody a'))return;
   if(e.isPrimary)PT.clear();
+  if(PT.size===2)return;   // un terzo dito non entra nel gesto
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
   if(PT.size===2){
@@ -121,7 +123,7 @@ vb.addEventListener('touchstart',e=>{
   if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
   if(TD?.on)vReset();   // un altro dito interrompe la chiusura
-  if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
+  if(doc&&e.touches.length===2&&zEl()){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
   if(doc&&Z.s>1.01&&e.touches.length===1){TD=null;zBegin();const t=e.touches[0];DG={t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()};return}
   if(vb.classList.contains('pic')||vb.classList.contains('zm')||e.touches.length!==1){TD=null;return}
   const t=e.touches[0];TD={x0:t.clientX,y0:t.clientY,t0:performance.now(),top:vb.scrollTop<=0,on:false}},{passive:true});
@@ -141,6 +143,8 @@ vb.addEventListener('touchmove',e=>{
 function tdEnd(e){
   if(DG){const d=DG;
     if(d.t==='pinch'&&e.touches.length<2){zEnd(d.lm.x,d.lm.y);const t=e.touches[0];DG=t&&Z.s>=1.03?{t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()}:null}
+    // Con tre dita può alzarsene uno della coppia: si riparte da quelle rimaste, senza salti.
+    else if(d.t==='pinch'){const m=tMid(e);Object.assign(d,{d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m})}
     else if(d.t==='pan'&&!e.touches.length){zSettle(vb.clientWidth/2,vb.clientHeight/2);DG=null}
     return}
   if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(e.type!=='touchcancel'&&(dy>110||(dy>40&&dy/dt>.5)))dismiss();else vReset()}

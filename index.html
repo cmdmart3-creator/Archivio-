@@ -290,6 +290,7 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .media{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));overflow:hidden;margin-bottom:12px}
 @media(min-width:560px){.media{grid-template-columns:repeat(var(--colsw),minmax(0,1fr))}}
 .tile{position:relative;aspect-ratio:1;overflow:hidden}
+.media>.tile{content-visibility:auto}
 .tile img{width:100%;height:100%;object-fit:cover}
 .tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
 .dur{position:absolute;right:6px;bottom:5px;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)}
@@ -435,6 +436,8 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 .ss.full.nss.ro{max-height:calc(100vh - var(--sat) - var(--sab) - 100px)}
 .nss.ro #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 190px)}
 .nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 330px)}
+/* Telefono in orizzontale: allegati bassi, il resto dello spazio è del testo */
+@media(max-height:480px){.nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 262px);min-height:84px}.nss.ro.nss .ach{height:60px;min-width:60px;border-radius:20px}}
 .nss.ro #nDel,.nss.ro #nAtt,.nss.ro #nDone,.nss.ro #nbody,.nss.ro .ach .ax{display:none}
 .nss.ro #nview{display:block;animation:nvin .25s ease-out}
 @keyframes nvin{from{opacity:0;transform:translateY(4px)}}
@@ -770,6 +773,7 @@ html.num-outfit .dash .dcard.wide .num{font-size:50px}
 html.num-outfit .dash .d-cat .num{font-size:41px}
 html.num-sys .num{font-family:-apple-system,system-ui,sans-serif!important;font-weight:700!important;letter-spacing:-.045em!important;font-variant-numeric:tabular-nums}
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
+html.rm dialog::backdrop{animation:none!important}
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
 #list .rt,#list .mh,#sres .rt,#nview,.sh-b .cgrp,.sh-b .cgt,.sh-b .grp,.sh-b .fn{zoom:var(--tz)}
 #nbody{font-size:calc(17px * var(--tz))!important}
@@ -1074,6 +1078,8 @@ html.sq .pstrip .tile{border-radius:8px}
 .nbar.dock .cb.cb{width:46px}
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
+/* Schermi stretti: del conteggio resta il numero, così i pulsanti non escono dalla capsula */
+@media(max-width:385px){#selbar.dock .cw{font-size:0}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
 /* menu Altre azioni sopra la capsula */
 .dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px}
 .dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:#fff;font-size:16px}
@@ -1154,7 +1160,8 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 /* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
 html:root body.t2 .sheet .sh-b{padding-inline:12px}
-html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
+#mainbar,.fadeB{transition:opacity .2s}
+html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0}
 
 /* ---- movimento ----
    Entrata .24s: 10 px dal basso e scala .96. Uscita .14s: sfuma scendendo di poco. */
@@ -1169,14 +1176,14 @@ dialog:not(#vaultDlg){transition:opacity .14s ease-in,transform .14s ease-in,dis
 dialog:not([open]){opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
 dialog[open]::backdrop{animation:fadein .2s ease-out}
 /* fogli */
-body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in}
-/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare */
+body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in,-webkit-backdrop-filter 0s .16s,backdrop-filter 0s .16s}
+/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare. Si toglie a uscita finita, o l'elenco si leggerebbe attraverso il pannello */
 html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:none}
 body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
 /* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
 body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
 /* trascinato in basso, continua verso il basso */
-body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in}
+body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in,-webkit-backdrop-filter 0s .22s,backdrop-filter 0s .22s}
 /* conferme e avvisi */
 .dlg-c{transform:translateY(10px) scale(.96);transform-origin:50% 100%;transition:transform .24s var(--ease),opacity .2s}
 .dlg.out .dlg-c{transform:translateY(8px) scale(.97);transition:transform .14s ease-in,opacity .14s ease-in}
@@ -1196,8 +1203,8 @@ body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
 /* uscita con lo swipe: il visore ha il suo livello già pronto e un'ombra sul bordo che scopre l'elenco */
 .viewer.back{will-change:transform;box-shadow:-10px 0 36px rgba(0,0,0,.55)}
-/* le tinte dello sfondo non lavorano quando sono coperte */
-html[data-bg-move="on"] body.ovopen .bg::before,html[data-bg-move="on"] body.ovopen .bg::after{animation-play-state:paused}
+/* le tinte dello sfondo non lavorano quando sono coperte; in Aspetto sì, per vedere l'effetto delle scelte */
+html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::before,html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::after{animation-play-state:paused}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
 .pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
 @keyframes flyin{from{opacity:0}}
@@ -2146,7 +2153,8 @@ let BOOTED=false;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('archivio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function hookDB(d){d.onclose=()=>{if(db===d)db=null};d.onversionchange=()=>{d.close();if(db===d)db=null};return d}
 let DBP=null;
-async function tx(store,mode,fn){
+// quiet: scrittura ricavata dai file (testo, dati di scatto), non una modifica dell'utente: la copia pronta resta valida.
+async function tx(store,mode,fn,quiet=false){
   // Riapri una connessione chiusa dal browser solo prima di iniziare il lavoro.
   // Una volta invocato, il callback non deve mai essere eseguito una seconda volta.
   let t;
@@ -2166,7 +2174,7 @@ async function tx(store,mode,fn){
     t.oncomplete=()=>{
       // La scrittura è già confermata, anche se l'aggiornamento della UI fallisce.
       resolve(result);
-      if(mode==='readwrite'&&t.objectStoreNames.contains('items')){
+      if(!quiet&&mode==='readwrite'&&t.objectStoreNames.contains('items')){
         LS.set('archivio.revision',uid());backupChanged()
       }
     };
@@ -2542,7 +2550,8 @@ const sched=(()=>{
     clearTimeout(settleId);
     settleId=setTimeout(()=>{
       if(!pile?.isConnected||touching||drag)return;
-      if(homing){homing=false;from=window.scrollY;return}
+      // Il ritorno all'inizio può rallentare a metà: finché non è arrivato non conta come uno scorrimento di chi usa l'app.
+      if(homing){from=window.scrollY;if(gone()<open-1&&homing++<8){settle();return}homing=false;return}
       const g=gone();if(pull||g<=shut+1||g>=open-1||document.body.matches('.ovopen,.shopen'))return;
       smooth(openAt()+(g-shut>(open-shut)/2?0:open-shut))
     },140)
@@ -2550,7 +2559,7 @@ const sched=(()=>{
   function openPile(){
     // Vicino all'inizio la pagina torna anche su; più in basso la griglia si apre sopra l'elenco, che resta dov'è.
     from=window.scrollY;
-    if(gone()<open-1&&shut-gone()<60){homing=true;smooth(openAt());settle()}
+    if(gone()<open-1&&shut-gone()<60){homing=1;smooth(openAt());settle()}
     glide(full-shut)
   }
   // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
@@ -2562,7 +2571,7 @@ const sched=(()=>{
     ask();settle()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});
-  window.addEventListener('touchstart',()=>{touching=true},{passive:true});
+  window.addEventListener('touchstart',()=>{touching=true;homing=false},{passive:true});
   for(const e of ['touchend','touchcancel'])window.addEventListener(e,()=>{touching=false;if(pile)settle()},{passive:true});
   const list=$('#list');
   // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.
@@ -2928,7 +2937,7 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
-function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
+function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').innerHTML=n===0?'Seleziona':n+'<span class="cw"> '+(fem?(n===1?'scelta':'scelte'):n===1?'scelto':'scelti')+'</span>'}
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
@@ -3198,10 +3207,12 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;
+  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
   try{for(const f of arr){
     const pe=pend[n];n++;
     if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
+    // Un file spostato o non ancora scaricato da iCloud entrerebbe nell'archivio senza contenuto.
+    if(!await blobReadable(f)){lost.push(pe.name);continue}
     try{if(await skipDuplicate(f)){skipped++;continue}}
     catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     // Un .ts può essere TypeScript o un video: lo dicono i primi byte.
@@ -3233,7 +3244,12 @@ async function addFiles(list,nid,into){
     let tb=null;
     if(vis){try{tb=await toJpeg(vis,360)}catch(e){}finally{dropVis(vis)}}
     try{await publishFile(it,f,tb)}
-    catch(e){err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+'. Verifica lo spazio e la destinazione.';break}
+    catch(e){
+      // Spazio finito o nota non più disponibile valgono anche per i file dopo; altri errori riguardano solo questo.
+      if(!['QuotaExceededError','ConflictError'].includes(e?.name)){lost.push(it.name);continue}
+      const left=arr.length-n;
+      err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+(left?left===1?' e un altro file':' e altri '+left+' file':'')+'. Verifica lo spazio e la destinazione.';break
+    }
     items.set(id,it);ok++;added.push(id);
     if(tb)thumbs.set(id,URL.createObjectURL(tb));
     NEW.add(id);
@@ -3250,6 +3266,7 @@ async function addFiles(list,nid,into){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
+  if(lost.length)err=(err?err+' ':ok?'Aggiunti '+ok+' file. ':'')+'Non riesco a leggere o salvare: '+lostNames(lost)+'.';
   if(into){setTimeout(bgPump,1500);setTimeout(tgAuto,4000);return {ok,skipped,err}}
   // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
   const open=!nid&&ok&&!panelOpen()?()=>showAdded(added,from):null;
@@ -3257,7 +3274,7 @@ async function addFiles(list,nid,into){
   const sort=open&&!from.startsWith('f:'),act=sort?()=>sortFiles(added):open,label=sort?'Metti in cartella':'Mostra',ms=sort?6500:4000,whole=sort?open:true;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),act,ms,label,whole);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,ms,label,whole);
+  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,open?ms:undefined,label,whole);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }
@@ -4056,14 +4073,22 @@ const DOCS=(()=>{
   }
   /* CSV: il separatore è quello che dà lo stesso numero di colonne in quasi tutte le prime righe: la prima può essere un titolo. */
   function csv(text,partial){
+    if(!text.includes('\n'))text=text.replace(/\r/g,'\n');   // vecchi file per Mac
+    const given=/^\ufeff?sep=(.)\r?\n/i.exec(text);           // riga con cui Excel dichiara il separatore
+    if(given)text=text.slice(given[0].length);
     const all=['\t',';',',','|'],lines=text.slice(0,50000).replace(/"[^"]*"/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(0,20);
     const steady=s=>{const n=new Map();for(const l of lines){const k=l.split(s).length;if(k>1)n.set(k,(n.get(k)||0)+1)}return Math.max(0,...n.values())/lines.length};
-    const score=all.map(steady),sep=all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
-    const rows=[];let row=[],v='',q=false;
-    for(let i=text.charCodeAt(0)===0xfeff?1:0;i<text.length;i++){
+    const score=all.map(steady),sep=given?.[1]||all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
+    const rows=[];let row=[],v='',q=false,open=null,stray=0;
+    for(let i=text.charCodeAt(0)===0xfeff?1:0;;i++){
+      if(i>=text.length){
+        // Virgolette mai chiuse, come in "5 pollici: si torna lì e valgono come testo, o tutto il resto finirebbe in una cella.
+        if(!q||partial||stray>=50)break;
+        stray++;i=open.i;rows.length=open.rows;row=open.row;v='"';q=false;continue
+      }
       const c=text[i];
       if(q){if(c!=='"')v+=c;else if(text[i+1]==='"'){v+='"';i++}else q=false}
-      else if(c==='"'&&!v)q=true;
+      else if(c==='"'&&!v){q=true;open={i,rows:rows.length,row:row.slice()}}
       else if(c===sep){row.push(v);v=''}
       else if(c==='\n'){row.push(v.replace(/\r$/,''));v='';rows.push(row);row=[]}
       else v+=c
@@ -4205,6 +4230,8 @@ function richFail(box,name,e){
   vb.className='vbody vid';
   box.className='docph';box.innerHTML='<b>'+esc(extOf(name)||'FILE')+'</b>'+(WHY[e?.message]||'Anteprima non disponibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.'
 }
+// Una foto che il browser non sa leggere mostra l'avviso degli altri formati, non il simbolo dell'immagine rotta.
+function picFail(im,name){if(im.parentNode!==vb)return;zReset();const box=document.createElement('div');im.replaceWith(box);richFail(box,name)}
 /* Immagini interne al documento: si estraggono solo quelle vicine allo schermo. */
 function richImages(root,res,seq){
   const imgs=[...root.querySelectorAll('img[data-r]')];if(!imgs.length)return;
@@ -4220,7 +4247,7 @@ function richImages(root,res,seq){
   },{root:vb,rootMargin:'800px 0px'});
   imgs.forEach(im=>watch.observe(im))
 }
-const GRID=200;
+const GRID=200,GRIDCOLS=200;
 /* Solo una tabella più larga dello schermo tiene per sé il gesto orizzontale: sulle altre lo swipe cambia file. */
 const wideTab=new ResizeObserver(list=>{for(const {target:t} of list){const box=t.closest('.rtab');box?.classList.toggle('wide',box.scrollWidth>box.clientWidth+2)}});
 const watchWide=root=>root.querySelectorAll('.rtab,.rtab>table').forEach(e=>wideTab.observe(e));
@@ -4228,14 +4255,15 @@ const watchWide=root=>root.querySelectorAll('.rtab,.rtab>table').forEach(e=>wide
 function gridView(rows,note=''){
   const box=document.createElement('div'),scroll=document.createElement('div'),table=document.createElement('table'),body=document.createElement('tbody');
   box.className='rgrid';scroll.className='rtab';table.append(body);scroll.append(table);box.append(scroll);watchWide(box);
-  const cols=rows.slice(0,2000).reduce((a,r)=>Math.max(a,r.length),0),num=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;let n=0;
+  const cols=rows.reduce((a,r)=>Math.max(a,r.length),0),num=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;let n=0;
   const more=document.createElement('button');more.type='button';more.className='vunzip';
   const add=()=>{
     let h='';
-    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
+    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,GRIDCOLS)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
     body.insertAdjacentHTML('beforeend',h);
     if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString('it')+')';else more.remove()
   };
+  if(cols>GRIDCOLS)note=(note?note+' ':'')+'Le colonne sono '+cols+': qui vedi le prime '+GRIDCOLS+'.';
   if(!rows.length){scroll.innerHTML='<p>Foglio vuoto</p>';return box}
   if(rows.length>GRID)box.append(more);
   add();more.addEventListener('click',add);
@@ -4256,7 +4284,7 @@ async function textView(name,p){
     const build=marked=>{const box=document.createElement('div');box.className='rdoc';box.append(DOCS.clean(marked.parse(p.text)));watchWide(box);return box};
     // La prima volta il testo si legge subito e si formatta appena la libreria è arrivata.
     if(window.ArchivioMd)try{return build(ArchivioMd.marked)}catch(err){}
-    else mdLib().then(m=>{if(!pre.isConnected)return;const at=vb.scrollTop/(vb.scrollHeight-vb.clientHeight||1);pre.replaceWith(build(m));if(at>.01)vb.scrollTop=at*(vb.scrollHeight-vb.clientHeight);else vRestore()}).catch(()=>{})
+    else mdLib().then(m=>{if(!pre.isConnected)return;const at=vb.scrollTop/(vb.scrollHeight-vb.clientHeight||1);pre.replaceWith(build(m));if(vb.classList.contains('zm'))return;if(at>.01)vb.scrollTop=at*(vb.scrollHeight-vb.clientHeight);else vRestore()}).catch(()=>{})
   }
   if(['txt','md','markdown'].includes(e)||!e)pre.className='prose';
   return pre
@@ -4572,7 +4600,7 @@ async function showFile(it,f,seq,depth){
   const k=kindOf(f),url=()=>{if(vURL)URL.revokeObjectURL(vURL);return vURL=URL.createObjectURL(f)};
   if(richOf(f.name)&&richOf(f.name)!=='arc')return showRich(it,f,seq,f.name,depth);
   if(k==='pdf'){vb.className='vbody doc';const d=document.createElement('div');d.className='vdoc';vb.append(d);url();return showPdf(f,d,seq,null)}
-  if(k==='image'){vb.className='vbody pic';const im=new Image();im.alt=f.name;im.draggable=false;im.src=url();vb.append(im);return}
+  if(k==='image'){vb.className='vbody pic';const im=new Image();im.alt=f.name;im.draggable=false;im.onerror=()=>picFail(im,f.name);im.src=url();vb.append(im);return}
   const box=document.createElement('div');box.className='vdoc';vb.className='vbody doc';vb.append(box);
   if(k==='text'){const v=await textView(f.name,await textPreview(f,300000));if(seq===vSeq)box.append(v);return}
   richFail(box,f.name)
@@ -5139,7 +5167,7 @@ function preOpen(e,it){
     e.docP.catch(()=>{})
   }else if(it.kind==='image'&&!needsPic(it)&&!richOf(it.name))e.blobP.then(blob=>{
     if(e.dead||e.taken||!blob||blob.size>PRE_MAX)return;
-    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;im.decode().catch(()=>{})
+    e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>{im._bad=true};im.src=e.url;e.img=im;im.decode().catch(()=>{})
   })
 }
 /* Il file si comincia a leggere quando il dito tocca, non quando si alza. Se era uno scorrimento si lascia perdere. */
@@ -5167,7 +5195,7 @@ async function prefetch(seq){
       if(richOf(it.name))continue;
       if(it.kind==='image'){
         const pic=await picture(it,blob,{quick:true});if(!pic||pic.size>PRE_MAX||e.dead||e.taken)continue;
-        e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
+        e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>{im._bad=true};im.src=e.url;e.img=im;
         await im.decode().catch(()=>{})
       }else if(it.kind==='text')e.text=await textPreview(blob,300000);
       // PDF.js solo se già scaricato: il precaricamento non consuma rete.
@@ -5243,7 +5271,7 @@ async function loadViewer(id,order=vList){
   else if(rich==='arc')showZip(it,blob,vSeq);
   else if(rich)showRich(it,blob,vSeq);
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
-  else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
+  else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>picFail(im,it.name);if(!pre?.img)im.src=vURL;vb.append(im);if(im._bad)picFail(im,it.name)}
   else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
   else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
@@ -5370,6 +5398,8 @@ async function showPdf(blob,b,seq,pre){
       if(vw.hidden)await new Promise(r=>setTimeout(r,0));
       if(vSeq!==seq)return;
       const c=b.children[pos.p-1];vQuiet();
+      // Un pizzico iniziato prima delle pagine sposterebbe il punto di lettura salvato.
+      if(vb.classList.contains('zm')){DG=null;zReset()}
       vb.scrollTop=c.offsetTop+(pos.f||0)*c.offsetHeight-vb.clientHeight*.3;
       if(pos.p>1)vPage('Pagina '+pos.p+' di '+doc.numPages,1600)
     }
@@ -5821,7 +5851,8 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');
 /* ZOOM — Z={s,x,y}: translate+scale (origine 0 0) sull'immagine (.pic) o sul contenitore .vdoc dei documenti.
    Nei documenti, da fermi vale lo scroll nativo; durante lo zoom (.zm) lo scroll diventa un translate. */
 const ZMAX=5;
-function zEl(){return vb.classList.contains('doc')?vb.querySelector('.vdoc'):vb.classList.contains('pic')?vb.querySelector('img'):null}
+// Finché al posto del documento c'è «Apro…» non c'è niente da ingrandire: lo zoom resterebbe attivo sul contenuto che arriva.
+function zEl(){return vb.classList.contains('doc')?vb.querySelector('.vdoc:not(:has(>.docph))'):vb.classList.contains('pic')?vb.querySelector('img'):null}
 function zGeo(){const el=zEl();if(!el)return null;const r=vb.getBoundingClientRect();return{el,doc:vb.classList.contains('doc'),W:vb.clientWidth,H:vb.clientHeight,ew:el.offsetWidth,eh:el.offsetHeight,vl:r.left,vt:r.top,L:r.left+el.offsetLeft,T:r.top+el.offsetTop}}
 function applyZ(ms){const el=zEl();if(!el)return;el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform='translate3d('+Z.x+'px,'+Z.y+'px,0) scale('+Z.s+')'}
 /* limiti di traslazione per la scala s: l'elemento non esce dallo schermo (se è più piccolo resta centrato / in alto) */
@@ -5889,6 +5920,7 @@ function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';
 vb.addEventListener('pointerdown',e=>{
   if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs,.vbody a'))return;
   if(e.isPrimary)PT.clear();
+  if(PT.size===2)return;   // un terzo dito non entra nel gesto
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
   if(PT.size===2){
@@ -5941,7 +5973,7 @@ vb.addEventListener('touchstart',e=>{
   if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
   if(TD?.on)vReset();   // un altro dito interrompe la chiusura
-  if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
+  if(doc&&e.touches.length===2&&zEl()){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
   if(doc&&Z.s>1.01&&e.touches.length===1){TD=null;zBegin();const t=e.touches[0];DG={t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()};return}
   if(vb.classList.contains('pic')||vb.classList.contains('zm')||e.touches.length!==1){TD=null;return}
   const t=e.touches[0];TD={x0:t.clientX,y0:t.clientY,t0:performance.now(),top:vb.scrollTop<=0,on:false}},{passive:true});
@@ -5961,6 +5993,8 @@ vb.addEventListener('touchmove',e=>{
 function tdEnd(e){
   if(DG){const d=DG;
     if(d.t==='pinch'&&e.touches.length<2){zEnd(d.lm.x,d.lm.y);const t=e.touches[0];DG=t&&Z.s>=1.03?{t:'pan',x0:t.clientX,y0:t.clientY,zx:Z.x,zy:Z.y,g:zGeo()}:null}
+    // Con tre dita può alzarsene uno della coppia: si riparte da quelle rimaste, senza salti.
+    else if(d.t==='pinch'){const m=tMid(e);Object.assign(d,{d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m})}
     else if(d.t==='pan'&&!e.touches.length){zSettle(vb.clientWidth/2,vb.clientHeight/2);DG=null}
     return}
   if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(e.type!=='touchcancel'&&(dy>110||(dy>40&&dy/dt>.5)))dismiss();else vReset()}
@@ -6554,15 +6588,19 @@ async function restoreItems(ids,quiet){
   showBack(back);
   if(!quiet)toast(back.length>1?back.length+' elementi ripristinati':'Ripristinato',()=>removeItems(back.map(i=>i.id)));
 }
+// Una domanda che nasce da sola, per esempio alla fine di un'importazione, aspetta quella già aperta.
+async function askNext(o){while(ask.cur)await wait(120);return ask({...o,own:true})}
 function ask(o){if(ask.cur)ask.cur(false);return new Promise(res=>{
+  // Se segue subito un'altra risposta, il secondo colpo di un doppio tocco non deve confermarla.
+  const early=()=>o.own&&performance.now()-(ask.closed??-1e4)<400;
   const d=$('#dlg');clearTimeout(d._t);$('#dlgT').textContent=o.title;$('#dlgN').textContent=o.n==null?'':pad2(o.n);$('#dlgM').textContent=o.sub;$('#dlgOk').textContent=o.ok;
   const alt=$('#dlgAlt');alt.hidden=!o.alt;alt.textContent=o.alt||'';   // seconda scelta facoltativa: risponde 'alt'
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
   // Il focus va alla finestra: su un pulsante lascerebbe il contorno anche con il tocco. Torna indietro solo a chi usa la tastiera.
   const old=document.activeElement,from=old?.matches('button:focus-visible')?old:null;d.focus({preventScroll:true});
   const k=e=>{if(e.key==='Escape')done(false)};
-  const done=v=>{if(ask.cur!==done)return;ask.cur=null;$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
-  ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>done(true);alt.onclick=()=>done('alt');$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
+  const done=v=>{if(ask.cur!==done)return;ask.cur=null;ask.closed=performance.now();$('#dlgOk').onclick=alt.onclick=$('#dlgNo').onclick=$('#dlgBg').onclick=null;document.removeEventListener('keydown',k);d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);if(from?.isConnected)from.focus({preventScroll:true});res(v)};
+  ask.cur=done;document.addEventListener('keydown',k);$('#dlgOk').onclick=()=>{if(!early())done(true)};alt.onclick=()=>{if(!early())done('alt')};$('#dlgNo').onclick=$('#dlgBg').onclick=()=>done(false);
 })}
 async function destroyItems(ids,all){
   const expected=new Map(items),targets=new Set(ids.filter(id=>expected.get(id)?.trashedAt));
@@ -6584,6 +6622,8 @@ async function voidItems(ids,all,done){
   const expected=new Map(items);
   ids=ids.filter(id=>items.get(id)?.trashedAt);if(!ids.length)return false;
   await (TRASH?poofOut(ids,all):null);
+  // Un'altra eliminazione può essere partita durante l'animazione.
+  if(voidRun)await voidRun.commit();
   ids.forEach(id=>VOID.add(id));
   let timer;
   const undo=()=>{
@@ -6667,7 +6707,7 @@ function ocrWords(d){
 }
 const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!IMPORTING&&BOOTED;
 let BG=false,BGNEXT=false;
-// PDF con password: inutile riaprirli a ogni passaggio.
+// PDF con password o danneggiati: inutile riaprirli a ogni passaggio.
 const PDF_LOCKED=new Set();
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
@@ -6679,7 +6719,7 @@ async function updateIndex(it,fields){
       if(!record||record.trashedAt||record.deletedAt||record.kind!==it.kind||record.addedAt!==it.addedAt||record.size!==it.size)return;
       updated={...record,...fields};store.put(updated);
     };
-  });
+  },true);
   if(updated&&items.has(it.id)){
     items.set(it.id,updated);
     if(!SEL.on&&filter.startsWith('f:')){
@@ -6714,7 +6754,7 @@ async function bgPump(){
         const p=await pdfInfo(blob);
         if(thumbs.has(it.id))dropVis(p.canvas);else await keepThumb(it.id,p.canvas);
         await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
-      }catch(e){if(e?.name==='PasswordException')PDF_LOCKED.add(it.id);if(!pdfP)break}
+      }catch(e){if(['PasswordException','InvalidPDFException'].includes(e?.name))PDF_LOCKED.add(it.id);if(!pdfP)break}
     }
     // Documenti, fogli ed email, anche aggiunti prima che l'app li leggesse.
     for(const it of items.values()){
@@ -6819,11 +6859,15 @@ function openSheet(el){document.body.classList.add('shopen');if(el.id==='setting
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 const PANELS=':is(dialog,.dlg)';
-function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')||document.querySelector(PANELS+':is([open],.dlg:not([hidden]))')?'hidden':''}
+function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden,panel=!!document.querySelector(PANELS+':is([open],.dlg:not([hidden]))'),c=document.body.classList;c.toggle('ovopen',on);c.toggle('dlopen',panel);document.documentElement.style.overflow=on||c.contains('shopen')||panel?'hidden':''}
 // La pagina resta ferma anche dietro conferme e finestre, comunque si aprano o si chiudano.
 {const seen=new MutationObserver(updOv);for(const el of document.querySelectorAll(PANELS))seen.observe(el,{attributes:true,attributeFilter:['open','hidden']})}
-function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
-function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');updOv()},220)}
+// Chiudendo a metà dell'ingresso l'uscita parte dall'opacità di quel momento, senza un lampo.
+const ovParts=el=>el.querySelectorAll('.ss,.ov-bg');
+function ovHold(el){for(const [e,o] of [...ovParts(el)].map(e=>[e,getComputedStyle(e).opacity]))e.style.opacity=o==='1'?'':o}
+function ovFree(el){for(const e of ovParts(el))e.style.opacity=''}
+function showOv(el){clearTimeout(el._t);ovFree(el);el.classList.remove('closing');el.hidden=false;updOv()}
+function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;ovHold(el);el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');ovFree(el);updOv()},220)}
 function showNotePage(on){const pg=$('#note');if(on){pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);updOv()}}
 function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
@@ -7068,7 +7112,7 @@ function saveNote(attach=false,retry){
   const run=()=>saveNote1(session,attach===true,retry);
   SAVING=SAVING.then(run,run);return SAVING
 }
-async function saveNote1(session,attach,retry=()=>saveNote()){
+async function saveNote1(session,attach,retry=()=>saveNote(),again=false){
   if(session!==nSession)return false;
   const body=$('#nbody').value;
   try{
@@ -7096,6 +7140,14 @@ async function saveNote1(session,attach,retry=()=>saveNote()){
     }
     session.base=body;return true
   }catch(e){
+    // Se è cambiato altro (preferiti, cartella) e il testo è lo stesso, si riprova sulla versione aggiornata.
+    if(e?.name==='ConflictError'&&nId&&!again){
+      const id=nId,cur=await get('items',id).catch(()=>null);
+      if(session!==nSession)return false;
+      if(cur&&!cur.trashedAt===!items.get(id)?.trashedAt&&String(cur.body||'').replace(/\r\n?/g,'\n')===session.base){
+        items.set(id,cur);return saveNote1(session,attach,retry,true)
+      }
+    }
     if(e?.name==='ConflictError')toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);
     else toast('Nota non salvata',()=>{if(session===nSession)retry()},6000,'Riprova');
     return false
@@ -7223,7 +7275,11 @@ async function closeMemo(){
   },4000,'Annulla',false,true)
 }
 $('#memoDone').onclick=closeMemo;
-$('#memoDel').onclick=()=>{const ta=$('#memoText');if(MEMO?.base)MEMO.first=ta.value.trim()||MEMO.first;ta.value='';closeMemo()};
+$('#memoDel').onclick=async()=>{
+  const ta=$('#memoText'),m=MEMO,text=ta.value;if(!m||m.closing)return;
+  if(m.base)m.first=text.trim()||m.first;ta.value='';await closeMemo();
+  if(MEMO===m)ta.value=text   // non si è potuta eliminare: il testo torna al suo posto
+};
 $('#memoDrop').onclick=()=>$('#memoDlg').close();
 $('#memoExtract').onclick=()=>{
   const ta=$('#memoText'),text=String(items.get(MEMO?.id)?.text||'').trim();if(!text)return;
@@ -7844,7 +7900,7 @@ function prefsApply(next){
 async function prefsRestore(raw,at){
   const next=prefsClean(raw);
   if(!Object.keys(next).length||!prefsDiffer(next))return '';
-  if(Object.keys(prefsNow()).length&&!await ask({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
+  if(Object.keys(prefsNow()).length&&!await askNext({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
   return prefsApply(next)?'ok':'errore'
 }
 /* ---------- impostazioni e backup ---------- */
@@ -7890,8 +7946,8 @@ function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-n
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
-// Un file della dimensione giusta può essere comunque illeggibile.
-const blobReadable=b=>b.slice(0,1).arrayBuffer().then(()=>true,()=>false);
+// Un file della dimensione giusta può essere comunque illeggibile: si provano il primo e l'ultimo byte.
+const blobReadable=b=>Promise.all(b.size?[b.slice(0,1).arrayBuffer(),b.slice(b.size-1).arrayBuffer()]:[b.arrayBuffer()]).then(()=>true,()=>false);
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
@@ -8330,8 +8386,8 @@ $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value=''
 async function reviveFolders(lost){
   const list=[...lost.values()].map(x=>({...x,cur:FOLDERS.get(x.f.id)})).filter(x=>x.cur?.del);if(!list.length)return 0;
   const one=list.length===1,names=list.slice(0,3).map(x=>'«'+x.f.name+'»').join(', ')+(list.length>3?' e altre '+(list.length-3):'');
-  if(!await ask({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
-    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')}))return 0;
+  if(!await askNext({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
+    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')+(list.some(x=>x.ids.some(id=>items.get(id)?.trashedAt))?' Quelli nel cestino ci restano.':'')}))return 0;
   const back=list.filter(x=>FOLDERS.get(x.f.id)?.del);
   if(!back.length||!fPutAll(back.map(x=>[x.f,x.cur])))return -1;
   const home=new Map(back.flatMap(x=>x.ids.map(id=>[id,x.f.id])));
@@ -8341,6 +8397,8 @@ async function reviveFolders(lost){
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
+  // Gli elementi in attesa di «Annulla» sono ancora nell'archivio: senza cancellarli ora, la copia non li rimetterebbe.
+  await voidRun?.commit();
   let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
   const lost=new Map();let lostAt=-1;   // cartelle vive nel backup completo più recente fra quelli scelti
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);
@@ -9394,7 +9452,8 @@ const EDGE=32;let SB=null;
 function backTarget(){
   if(document.querySelector('dialog[open]'))return null;
   if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
-  if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
+  // Se il visore si sta già chiudendo il gesto non serve più: sposterebbe fuori schermo il file aperto dopo.
+  if(!vw.hidden)return vw._ct||Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:()=>{if($('#filterForm').hidden)closeSearch();else{closeFilters();sbClear($('#search .ss'))}},wait:300};
   {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
@@ -9417,7 +9476,7 @@ function vwRelease(s,ended){
   vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
 }
 function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
-const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else{if(SB?.on)sbClear(SB.el);if(SB)document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -9448,7 +9507,7 @@ document.addEventListener('touchmove',e=>{
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();else document.body.classList.remove('peek');return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.

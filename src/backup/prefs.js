@@ -40,6 +40,6 @@ function prefsApply(next){
 async function prefsRestore(raw,at){
   const next=prefsClean(raw);
   if(!Object.keys(next).length||!prefsDiffer(next))return '';
-  if(Object.keys(prefsNow()).length&&!await ask({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
+  if(Object.keys(prefsNow()).length&&!await askNext({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
   return prefsApply(next)?'ok':'errore'
 }

@@ -40,6 +40,16 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 
 Le prove sono in `tests/sort.py` e `tests/schedario.py`.
 
+## Correzioni dalla v178
+
+- **Visore**: due swipe dal bordo uno dopo l’altro, o uno swipe mentre si chiude, non lasciano più il file successivo fuori schermo. Un pizzico mentre un file si apre non blocca più lo zoom e non fa perdere la pagina salvata di un PDF. Un terzo dito non fa saltare la foto. Una foto rovinata mostra «Anteprima non disponibile».
+- **Aggiunta di file**: un file che non si legge, per esempio non ancora scaricato da iCloud, viene segnalato invece di entrare vuoto, e un errore su un file non ferma gli altri. Solo se manca spazio l’aggiunta si interrompe, e dice quanti file restano fuori.
+- **Backup**: la copia pronta non scade più mentre l’app legge il testo di foto e documenti in background. Importando subito dopo **Svuota** gli elementi tornano. Un doppio tocco su **Ripristina** non conferma anche la domanda successiva.
+- **Note**: toccare la stella e chiudere subito non mostra più «Nota cambiata altrove». Se la nota di un file non si può eliminare, il testo resta nel riquadro. Con il telefono in orizzontale gli allegati sono più bassi e il testo ha più spazio.
+- **CSV**: virgolette mai chiuse, colonne in più dopo le prime righe, la riga `sep=` di Excel e i vecchi file per Mac si leggono bene; oltre 200 colonne l’app lo dice.
+- **Animazioni**: chiudendo Impostazioni l’elenco non si legge più attraverso il pannello e la barra in basso ricompare sfumando. Aprire e chiudere subito Cerca o una nota non fa più un lampo. Lo sfondo animato si ferma anche dietro Impostazioni e finestre, tranne in Aspetto, e con molte foto **Tutti** risponde prima.
+- **Selezione**: sugli schermi stretti i pulsanti restano nella barra; del conteggio si vede solo il numero.
+
 ## Ricerca dalla v177
 
 - Le **cartelle** si trovano anche dal nome; prima contava solo la loro nota.

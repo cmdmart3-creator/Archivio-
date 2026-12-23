@@ -482,14 +482,22 @@ const DOCS=(()=>{
   }
   /* CSV: il separatore è quello che dà lo stesso numero di colonne in quasi tutte le prime righe: la prima può essere un titolo. */
   function csv(text,partial){
+    if(!text.includes('\n'))text=text.replace(/\r/g,'\n');   // vecchi file per Mac
+    const given=/^\ufeff?sep=(.)\r?\n/i.exec(text);           // riga con cui Excel dichiara il separatore
+    if(given)text=text.slice(given[0].length);
     const all=['\t',';',',','|'],lines=text.slice(0,50000).replace(/"[^"]*"/g,'').split(/\r?\n/).filter(l=>l.trim()).slice(0,20);
     const steady=s=>{const n=new Map();for(const l of lines){const k=l.split(s).length;if(k>1)n.set(k,(n.get(k)||0)+1)}return Math.max(0,...n.values())/lines.length};
-    const score=all.map(steady),sep=all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
-    const rows=[];let row=[],v='',q=false;
-    for(let i=text.charCodeAt(0)===0xfeff?1:0;i<text.length;i++){
+    const score=all.map(steady),sep=given?.[1]||all[score.findIndex(s=>s>=.6)]||all[score.indexOf(Math.max(...score))];
+    const rows=[];let row=[],v='',q=false,open=null,stray=0;
+    for(let i=text.charCodeAt(0)===0xfeff?1:0;;i++){
+      if(i>=text.length){
+        // Virgolette mai chiuse, come in "5 pollici: si torna lì e valgono come testo, o tutto il resto finirebbe in una cella.
+        if(!q||partial||stray>=50)break;
+        stray++;i=open.i;rows.length=open.rows;row=open.row;v='"';q=false;continue
+      }
       const c=text[i];
       if(q){if(c!=='"')v+=c;else if(text[i+1]==='"'){v+='"';i++}else q=false}
-      else if(c==='"'&&!v)q=true;
+      else if(c==='"'&&!v){q=true;open={i,rows:rows.length,row:row.slice()}}
       else if(c===sep){row.push(v);v=''}
       else if(c==='\n'){row.push(v.replace(/\r$/,''));v='';rows.push(row);row=[]}
       else v+=c

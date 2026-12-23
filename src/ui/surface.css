@@ -53,7 +53,8 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 /* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
 html:root body.t2 .sheet .sh-b{padding-inline:12px}
-html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0;transition:opacity .2s}
+#mainbar,.fadeB{transition:opacity .2s}
+html:root body.t2.shopen :is(#mainbar,.fadeB){opacity:0}
 
 /* ---- movimento ----
    Entrata .24s: 10 px dal basso e scala .96. Uscita .14s: sfuma scendendo di poco. */
@@ -68,14 +69,14 @@ dialog:not(#vaultDlg){transition:opacity .14s ease-in,transform .14s ease-in,dis
 dialog:not([open]){opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
 dialog[open]::backdrop{animation:fadein .2s ease-out}
 /* fogli */
-body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in}
-/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare */
+body.t2 .sheet{transform:translateY(24px) scale(.97);opacity:0;transition:transform .16s ease-in,opacity .14s ease-in,-webkit-backdrop-filter 0s .16s,backdrop-filter 0s .16s}
+/* chiusi restano trasparenti e inerti: niente sfocatura da calcolare. Si toglie a uscita finita, o l'elenco si leggerebbe attraverso il pannello */
 html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:none}
 body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
 /* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
 body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
 /* trascinato in basso, continua verso il basso */
-body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in}
+body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in,-webkit-backdrop-filter 0s .22s,backdrop-filter 0s .22s}
 /* conferme e avvisi */
 .dlg-c{transform:translateY(10px) scale(.96);transform-origin:50% 100%;transition:transform .24s var(--ease),opacity .2s}
 .dlg.out .dlg-c{transform:translateY(8px) scale(.97);transition:transform .14s ease-in,opacity .14s ease-in}

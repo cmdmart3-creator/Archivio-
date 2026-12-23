@@ -94,7 +94,8 @@ const sched=(()=>{
     clearTimeout(settleId);
     settleId=setTimeout(()=>{
       if(!pile?.isConnected||touching||drag)return;
-      if(homing){homing=false;from=window.scrollY;return}
+      // Il ritorno all'inizio può rallentare a metà: finché non è arrivato non conta come uno scorrimento di chi usa l'app.
+      if(homing){from=window.scrollY;if(gone()<open-1&&homing++<8){settle();return}homing=false;return}
       const g=gone();if(pull||g<=shut+1||g>=open-1||document.body.matches('.ovopen,.shopen'))return;
       smooth(openAt()+(g-shut>(open-shut)/2?0:open-shut))
     },140)
@@ -102,7 +103,7 @@ const sched=(()=>{
   function openPile(){
     // Vicino all'inizio la pagina torna anche su; più in basso la griglia si apre sopra l'elenco, che resta dov'è.
     from=window.scrollY;
-    if(gone()<open-1&&shut-gone()<60){homing=true;smooth(openAt());settle()}
+    if(gone()<open-1&&shut-gone()<60){homing=1;smooth(openAt());settle()}
     glide(full-shut)
   }
   // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
@@ -114,7 +115,7 @@ const sched=(()=>{
     ask();settle()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});
-  window.addEventListener('touchstart',()=>{touching=true},{passive:true});
+  window.addEventListener('touchstart',()=>{touching=true;homing=false},{passive:true});
   for(const e of ['touchend','touchcancel'])window.addEventListener(e,()=>{touching=false;if(pile)settle()},{passive:true});
   const list=$('#list');
   // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.

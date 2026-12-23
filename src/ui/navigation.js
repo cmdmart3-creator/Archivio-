@@ -4,7 +4,8 @@ const EDGE=32;let SB=null;
 function backTarget(){
   if(document.querySelector('dialog[open]'))return null;
   if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
-  if(!vw.hidden)return Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
+  // Se il visore si sta già chiudendo il gesto non serve più: sposterebbe fuori schermo il file aperto dopo.
+  if(!vw.hidden)return vw._ct||Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:()=>{if($('#filterForm').hidden)closeSearch();else{closeFilters();sbClear($('#search .ss'))}},wait:300};
   {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
@@ -27,7 +28,7 @@ function vwRelease(s,ended){
   vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
 }
 function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
-const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on){sbClear(SB.el);document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else{if(SB?.on)sbClear(SB.el);if(SB)document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -58,7 +59,7 @@ document.addEventListener('touchmove',e=>{
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();else document.body.classList.remove('peek');return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.

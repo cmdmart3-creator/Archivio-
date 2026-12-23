@@ -5,7 +5,8 @@ let BOOTED=false;
 function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('archivio',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('items',{keyPath:'id'});d.createObjectStore('blobs');d.createObjectStore('thumbs')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function hookDB(d){d.onclose=()=>{if(db===d)db=null};d.onversionchange=()=>{d.close();if(db===d)db=null};return d}
 let DBP=null;
-async function tx(store,mode,fn){
+// quiet: scrittura ricavata dai file (testo, dati di scatto), non una modifica dell'utente: la copia pronta resta valida.
+async function tx(store,mode,fn,quiet=false){
   // Riapri una connessione chiusa dal browser solo prima di iniziare il lavoro.
   // Una volta invocato, il callback non deve mai essere eseguito una seconda volta.
   let t;
@@ -25,7 +26,7 @@ async function tx(store,mode,fn){
     t.oncomplete=()=>{
       // La scrittura è già confermata, anche se l'aggiornamento della UI fallisce.
       resolve(result);
-      if(mode==='readwrite'&&t.objectStoreNames.contains('items')){
+      if(!quiet&&mode==='readwrite'&&t.objectStoreNames.contains('items')){
         LS.set('archivio.revision',uid());backupChanged()
       }
     };

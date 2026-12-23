@@ -18,6 +18,8 @@ function richFail(box,name,e){
   vb.className='vbody vid';
   box.className='docph';box.innerHTML='<b>'+esc(extOf(name)||'FILE')+'</b>'+(WHY[e?.message]||'Anteprima non disponibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.'
 }
+// Una foto che il browser non sa leggere mostra l'avviso degli altri formati, non il simbolo dell'immagine rotta.
+function picFail(im,name){if(im.parentNode!==vb)return;zReset();const box=document.createElement('div');im.replaceWith(box);richFail(box,name)}
 /* Immagini interne al documento: si estraggono solo quelle vicine allo schermo. */
 function richImages(root,res,seq){
   const imgs=[...root.querySelectorAll('img[data-r]')];if(!imgs.length)return;
@@ -33,7 +35,7 @@ function richImages(root,res,seq){
   },{root:vb,rootMargin:'800px 0px'});
   imgs.forEach(im=>watch.observe(im))
 }
-const GRID=200;
+const GRID=200,GRIDCOLS=200;
 /* Solo una tabella più larga dello schermo tiene per sé il gesto orizzontale: sulle altre lo swipe cambia file. */
 const wideTab=new ResizeObserver(list=>{for(const {target:t} of list){const box=t.closest('.rtab');box?.classList.toggle('wide',box.scrollWidth>box.clientWidth+2)}});
 const watchWide=root=>root.querySelectorAll('.rtab,.rtab>table').forEach(e=>wideTab.observe(e));
@@ -41,14 +43,15 @@ const watchWide=root=>root.querySelectorAll('.rtab,.rtab>table').forEach(e=>wide
 function gridView(rows,note=''){
   const box=document.createElement('div'),scroll=document.createElement('div'),table=document.createElement('table'),body=document.createElement('tbody');
   box.className='rgrid';scroll.className='rtab';table.append(body);scroll.append(table);box.append(scroll);watchWide(box);
-  const cols=rows.slice(0,2000).reduce((a,r)=>Math.max(a,r.length),0),num=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;let n=0;
+  const cols=rows.reduce((a,r)=>Math.max(a,r.length),0),num=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;let n=0;
   const more=document.createElement('button');more.type='button';more.className='vunzip';
   const add=()=>{
     let h='';
-    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,200)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
+    for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,GRIDCOLS)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
     body.insertAdjacentHTML('beforeend',h);
     if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString('it')+')';else more.remove()
   };
+  if(cols>GRIDCOLS)note=(note?note+' ':'')+'Le colonne sono '+cols+': qui vedi le prime '+GRIDCOLS+'.';
   if(!rows.length){scroll.innerHTML='<p>Foglio vuoto</p>';return box}
   if(rows.length>GRID)box.append(more);
   add();more.addEventListener('click',add);
@@ -69,7 +72,7 @@ async function textView(name,p){
     const build=marked=>{const box=document.createElement('div');box.className='rdoc';box.append(DOCS.clean(marked.parse(p.text)));watchWide(box);return box};
     // La prima volta il testo si legge subito e si formatta appena la libreria è arrivata.
     if(window.ArchivioMd)try{return build(ArchivioMd.marked)}catch(err){}
-    else mdLib().then(m=>{if(!pre.isConnected)return;const at=vb.scrollTop/(vb.scrollHeight-vb.clientHeight||1);pre.replaceWith(build(m));if(at>.01)vb.scrollTop=at*(vb.scrollHeight-vb.clientHeight);else vRestore()}).catch(()=>{})
+    else mdLib().then(m=>{if(!pre.isConnected)return;const at=vb.scrollTop/(vb.scrollHeight-vb.clientHeight||1);pre.replaceWith(build(m));if(vb.classList.contains('zm'))return;if(at>.01)vb.scrollTop=at*(vb.scrollHeight-vb.clientHeight);else vRestore()}).catch(()=>{})
   }
   if(['txt','md','markdown'].includes(e)||!e)pre.className='prose';
   return pre
@@ -385,7 +388,7 @@ async function showFile(it,f,seq,depth){
   const k=kindOf(f),url=()=>{if(vURL)URL.revokeObjectURL(vURL);return vURL=URL.createObjectURL(f)};
   if(richOf(f.name)&&richOf(f.name)!=='arc')return showRich(it,f,seq,f.name,depth);
   if(k==='pdf'){vb.className='vbody doc';const d=document.createElement('div');d.className='vdoc';vb.append(d);url();return showPdf(f,d,seq,null)}
-  if(k==='image'){vb.className='vbody pic';const im=new Image();im.alt=f.name;im.draggable=false;im.src=url();vb.append(im);return}
+  if(k==='image'){vb.className='vbody pic';const im=new Image();im.alt=f.name;im.draggable=false;im.onerror=()=>picFail(im,f.name);im.src=url();vb.append(im);return}
   const box=document.createElement('div');box.className='vdoc';vb.className='vbody doc';vb.append(box);
   if(k==='text'){const v=await textView(f.name,await textPreview(f,300000));if(seq===vSeq)box.append(v);return}
   richFail(box,f.name)

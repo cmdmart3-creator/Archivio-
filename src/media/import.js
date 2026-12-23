@@ -188,10 +188,12 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;
+  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
   try{for(const f of arr){
     const pe=pend[n];n++;
     if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
+    // Un file spostato o non ancora scaricato da iCloud entrerebbe nell'archivio senza contenuto.
+    if(!await blobReadable(f)){lost.push(pe.name);continue}
     try{if(await skipDuplicate(f)){skipped++;continue}}
     catch(e){unchecked++} // Se il confronto fallisce, conserva il file in ingresso.
     // Un .ts può essere TypeScript o un video: lo dicono i primi byte.
@@ -223,7 +225,12 @@ async function addFiles(list,nid,into){
     let tb=null;
     if(vis){try{tb=await toJpeg(vis,360)}catch(e){}finally{dropVis(vis)}}
     try{await publishFile(it,f,tb)}
-    catch(e){err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+'. Verifica lo spazio e la destinazione.';break}
+    catch(e){
+      // Spazio finito o nota non più disponibile valgono anche per i file dopo; altri errori riguardano solo questo.
+      if(!['QuotaExceededError','ConflictError'].includes(e?.name)){lost.push(it.name);continue}
+      const left=arr.length-n;
+      err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+(left?left===1?' e un altro file':' e altri '+left+' file':'')+'. Verifica lo spazio e la destinazione.';break
+    }
     items.set(id,it);ok++;added.push(id);
     if(tb)thumbs.set(id,URL.createObjectURL(tb));
     NEW.add(id);
@@ -240,6 +247,7 @@ async function addFiles(list,nid,into){
     render();
     setTimeout(()=>{if(!PEND.length&&!NP.length){$('#toast').classList.remove('prog');NEW.clear()}},800);
   }
+  if(lost.length)err=(err?err+' ':ok?'Aggiunti '+ok+' file. ':'')+'Non riesco a leggere o salvare: '+lostNames(lost)+'.';
   if(into){setTimeout(bgPump,1500);setTimeout(tgAuto,4000);return {ok,skipped,err}}
   // Dalla Home e dalle sezioni l'avviso porta ai file; dentro una nota o un altro pannello resta un semplice avviso.
   const open=!nid&&ok&&!panelOpen()?()=>showAdded(added,from):null;
@@ -247,7 +255,7 @@ async function addFiles(list,nid,into){
   const sort=open&&!from.startsWith('f:'),act=sort?()=>sortFiles(added):open,label=sort?'Metti in cartella':'Mostra',ms=sort?6500:4000,whole=sort?open:true;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
   else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),act,ms,label,whole);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,ms,label,whole);
+  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,open?ms:undefined,label,whole);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }
