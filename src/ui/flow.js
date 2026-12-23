@@ -154,11 +154,13 @@ const PICKS='.seg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pre
 document.addEventListener('click',e=>{
   const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
   const a=from.getBoundingClientRect(),value=from.textContent;
-  // Dopo la risposta al tocco: l'elenco può aver ridisegnato la barra.
-  setTimeout(()=>{
+  // Dopo la risposta al tocco (l'elenco può aver ridisegnato la barra) ma prima del disegno: la voce nuova non si accende in anticipo.
+  requestAnimationFrame(()=>{
     const bar=box.isConnected?box:box.matches('.sortbar')&&$('#list .sortbar'),to=bar&&bar.querySelector(PICKED);
     if(!to||to===from||!to.offsetWidth||to.textContent===value)return;
-    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect(),css=getComputedStyle(to),veil=document.createElement('i');
+    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect();
+    if(Math.hypot(a.left-b.left,a.top-b.top)<1)return;   // stessa voce, ordine invertito: cambia solo la freccia
+    const css=getComputedStyle(to),veil=document.createElement('i');
     bar.querySelector('.pickveil')?.remove();
     veil.className='pickveil';veil.setAttribute('aria-hidden','true');
     const k=o.width/bar.offsetWidth||1;   // Dimensione testo ingrandisce con zoom

@@ -75,6 +75,15 @@ def check_glide(page):
     assert set(ids[1:]) <= {g[0] for g in page.evaluate('glides')}
 
 
+# Stato della scelta a ogni disegno, dal primo dopo il tocco.
+PICK = """async sort=>{const out=[],t=performance.now();
+  document.querySelector('#list .sortbar [data-sort="'+sort+'"]').click();
+  while(performance.now()-t<600){await new Promise(requestAnimationFrame);
+    const bar=document.querySelector('#list .sortbar');
+    out.push({veil:!!bar.querySelector('.pickveil'),bg:getComputedStyle(bar.querySelector('.on')).backgroundColor})}
+  return out}"""
+
+
 def check_sort(page):
     # L'ordine inverso sposta le foto, senza cascata; il velo della scelta scivola su Peso.
     reset(page)
@@ -85,6 +94,11 @@ def check_sort(page):
     click(page, '#list .sortbar button:not(.on)')
     page.wait_for_selector('#list .sortbar.picking .pickveil', state='attached')
     page.wait_for_function("!document.querySelector('.pickveil,.picking')")
+    # Un bagliore solo: in ogni fotogramma la scelta è accesa, dal velo o dal pulsante, mai spenta o in dissolvenza.
+    for sort, slides in [('date', True), ('date', False)]:
+        frames = page.evaluate(PICK, sort)
+        assert all(f['veil'] or f['bg'] == frames[-1]['bg'] for f in frames), frames
+        assert frames[0]['veil'] == slides and any(f['veil'] for f in frames) == slides, frames
 
 
 def check_progress(page):

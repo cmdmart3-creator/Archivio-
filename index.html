@@ -793,7 +793,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr small{font-size:13px;color:var(--mute);font-weight:400;display:block}
 .cr.sw2{padding-bottom:14px}
 .seg{display:flex;border-radius:15px;padding:3px;gap:2px}
-.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
+.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:color .2s}
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sws{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 6px;margin:0 -16px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
 .sws::-webkit-scrollbar{display:none}
@@ -1040,7 +1040,7 @@ html.sq .pstrip .tile{border-radius:8px}
 .allbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;padding:0 18px;height:56px;border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-weight:500}
 .allbtn span:last-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
 .sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.sortbar button{flex:1;height:38px;border-radius:16px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;transition:background-color .2s,color .2s}
+.sortbar button{flex:1;height:38px;border-radius:16px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;transition:color .2s}
 .sz{position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .fv{position:absolute;left:6px;top:5px;color:#ffd60a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .fv path{fill:currentColor}
@@ -1170,7 +1170,9 @@ html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
 html:root body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
 
 /* ---- tocco: si accende un velo, come nel menu «…» ---- */
-html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill,.sortbar button,.seg button:not(.on)):active{background:var(--s-press)}
+html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill):active{background:var(--s-press)}
+/* nelle scelte si accende solo il testo: un fondo qui lampeggerebbe prima dell'arrivo del velo */
+html:root body.t2 :is(.sortbar,.seg) button:active{color:#fff}
 
 /* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
@@ -2272,7 +2274,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=182;
+const VERSION=183;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -5845,11 +5847,13 @@ const PICKS='.seg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pre
 document.addEventListener('click',e=>{
   const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
   const a=from.getBoundingClientRect(),value=from.textContent;
-  // Dopo la risposta al tocco: l'elenco può aver ridisegnato la barra.
-  setTimeout(()=>{
+  // Dopo la risposta al tocco (l'elenco può aver ridisegnato la barra) ma prima del disegno: la voce nuova non si accende in anticipo.
+  requestAnimationFrame(()=>{
     const bar=box.isConnected?box:box.matches('.sortbar')&&$('#list .sortbar'),to=bar&&bar.querySelector(PICKED);
     if(!to||to===from||!to.offsetWidth||to.textContent===value)return;
-    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect(),css=getComputedStyle(to),veil=document.createElement('i');
+    const o=bar.getBoundingClientRect(),b=to.getBoundingClientRect();
+    if(Math.hypot(a.left-b.left,a.top-b.top)<1)return;   // stessa voce, ordine invertito: cambia solo la freccia
+    const css=getComputedStyle(to),veil=document.createElement('i');
     bar.querySelector('.pickveil')?.remove();
     veil.className='pickveil';veil.setAttribute('aria-hidden','true');
     const k=o.width/bar.offsetWidth||1;   // Dimensione testo ingrandisce con zoom
