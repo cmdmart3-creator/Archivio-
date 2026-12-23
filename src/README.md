@@ -17,6 +17,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization |
 | ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow, motion |
 | backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, backup_roundtrip, offline, regression |
+| report | Segnala un problema: cifratura e invio. Registro errori in `core/errors.js`; Worker e pagina di lettura in `../segnalazioni/` | report, report_worker |
 | health | Duplicati, spazio e integrità | health |
 | vault | Interfaccia e archivio separato della Cassaforte | vault |
 

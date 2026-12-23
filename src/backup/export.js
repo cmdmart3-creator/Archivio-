@@ -244,6 +244,6 @@ async function doBackup(){
     if(!bad.length&&$('#settings').classList.contains('on'))saveBackup(true);
   }catch(e){
     if(writer)try{await writer.abort()}catch(_){}
-    BKRUN=null;bkUI();toast(e?.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':e?.message==='zip64'?'Backup troppo grande per un unico ZIP.':'Backup non riuscito: controlla lo spazio disponibile.',null,6000)
+    logErr('backup',e);BKRUN=null;bkUI();toast(e?.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':e?.message==='zip64'?'Backup troppo grande per un unico ZIP.':'Backup non riuscito: controlla lo spazio disponibile.',null,6000)
   }
 }

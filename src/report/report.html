@@ -1,0 +1,17 @@
+<section class="sheet subp" id="pReport" aria-labelledby="pReportT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pReportT">Segnala un problema</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt"><label for="repText">Cosa è successo</label></h3>
+    <textarea class="rmsg repText" id="repText" maxlength="1200" rows="5" placeholder="Cosa stavi facendo e cosa non ha funzionato"></textarea>
+    <h3 class="cgt"><label for="repContact">Contatto, facoltativo</label></h3>
+    <input class="rmsg" id="repContact" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Solo se vuoi una risposta">
+    <h3 class="cgt">Dati tecnici</h3>
+    <div class="grp">
+      <label class="row" for="repTech"><i data-i="info"></i><span class="rt"><b>Allega dati tecnici</b><small>Aiutano a capire il problema</small></span><input type="checkbox" switch id="repTech" class="sw" checked></label>
+      <pre class="repData" id="repData" aria-label="Dati tecnici allegati"></pre>
+    </div>
+    <p class="fn">Si invia solo quello che vedi qui, cifrato sul dispositivo: può leggerlo soltanto chi sviluppa Archivio. Passa da Cloudflare e Telegram, che vedono la versione dell’app e l’orario; Cloudflare vede anche l’indirizzo IP.</p>
+    <p class="fn repMsg" id="repMsg" role="status"></p>
+    <div class="tgb repGo"><button class="tgbtn" id="repSend">Invia</button></div>
+  </div>
+</section>

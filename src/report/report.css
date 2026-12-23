@@ -1,0 +1,9 @@
+/* Segnala un problema */
+#pReport .rmsg{box-sizing:border-box;display:block}
+.rmsg.repText{height:auto;min-height:124px;padding:12px 14px;line-height:1.4;resize:none}
+.repData{margin:0;padding:2px 16px 14px;font:400 12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.repData[hidden]{display:none}
+.repMsg{color:#ffb340}
+.repMsg:empty{display:none}
+.repGo{margin-top:14px}
+.repGo .tgbtn:disabled{opacity:.5}

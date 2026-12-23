@@ -917,6 +917,15 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 }
 
 @media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}
+/* Segnala un problema */
+#pReport .rmsg{box-sizing:border-box;display:block}
+.rmsg.repText{height:auto;min-height:124px;padding:12px 14px;line-height:1.4;resize:none}
+.repData{margin:0;padding:2px 16px 14px;font:400 12.5px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
+.repData[hidden]{display:none}
+.repMsg{color:#ffb340}
+.repMsg:empty{display:none}
+.repGo{margin-top:14px}
+.repGo .tgbtn:disabled{opacity:.5}
 
 /* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni.
    Le tinte dell’app valgono per note e gli altri dettagli. */
@@ -1379,6 +1388,7 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="archive"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bFeatures"><span class="setIc"><i data-i="toggle"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Testo, note e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
       <button class="row" id="bInfoSet"><span class="setIc"><i data-i="info"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bReport" hidden><span class="setIc"><i data-i="send"></i></span><span class="rt"><b>Segnala un problema</b><small id="sReport"></small></span><i data-i="chev" class="chev"></i></button>
     </div>
   </div>
 </section>
@@ -1472,6 +1482,23 @@ try{uiApply(uiLoad())}catch(e){}
     <div id="infoControls"></div>
     <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
     <p class="fn" id="vVer"></p>
+  </div>
+</section>
+<section class="sheet subp" id="pReport" aria-labelledby="pReportT" inert>
+  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pReportT">Segnala un problema</h2><div class="side r"></div></div>
+  <div class="sh-b setBody">
+    <h3 class="cgt"><label for="repText">Cosa è successo</label></h3>
+    <textarea class="rmsg repText" id="repText" maxlength="1200" rows="5" placeholder="Cosa stavi facendo e cosa non ha funzionato"></textarea>
+    <h3 class="cgt"><label for="repContact">Contatto, facoltativo</label></h3>
+    <input class="rmsg" id="repContact" maxlength="100" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Solo se vuoi una risposta">
+    <h3 class="cgt">Dati tecnici</h3>
+    <div class="grp">
+      <label class="row" for="repTech"><i data-i="info"></i><span class="rt"><b>Allega dati tecnici</b><small>Aiutano a capire il problema</small></span><input type="checkbox" switch id="repTech" class="sw" checked></label>
+      <pre class="repData" id="repData" aria-label="Dati tecnici allegati"></pre>
+    </div>
+    <p class="fn">Si invia solo quello che vedi qui, cifrato sul dispositivo: può leggerlo soltanto chi sviluppa Archivio. Passa da Cloudflare e Telegram, che vedono la versione dell’app e l’orario; Cloudflare vede anche l’indirizzo IP.</p>
+    <p class="fn repMsg" id="repMsg" role="status"></p>
+    <div class="tgb repGo"><button class="tgbtn" id="repSend">Invia</button></div>
   </div>
 </section>
 
@@ -1677,6 +1704,30 @@ try{uiApply(uiLoad())}catch(e){}
 
 <script>
 {
+/* ---------- registro locale degli ultimi errori, allegato alle segnalazioni ---------- */
+// Resta sul dispositivo finché non si invia una segnalazione. Non contiene nomi di file né testo dell'archivio:
+// dei messaggi si conservano solo quelli scritti dal browser sul codice, senza le parti tra virgolette doppie e gli indirizzi.
+const ERR_KEY='archivio.errori',ERR_MAX=8;
+const errRead=()=>{try{const a=JSON.parse(localStorage.getItem(ERR_KEY)||'[]');return Array.isArray(a)?a.filter(x=>x&&typeof x==='object'):[]}catch(e){return []}};
+function errText(e){
+  const name=/^[A-Za-z]{1,40}$/.test(e?.name||'')?e.name:'Errore';
+  if(!['TypeError','ReferenceError','RangeError'].includes(name))return name;
+  const text=String(e.message||'').replace(/["“«][\s\S]*["”»]/g,'…').replace(/\b[a-z][a-z0-9+.-]*:\/?\/?\S+/gi,'…').replace(/\s+/g,' ').trim();
+  return name+(text?': '+text.slice(0,120):'')
+}
+function logErr(where,e){
+  if(e?.name==='AbortError')return;
+  try{
+    const at=/:(\d+):(\d+)\)?\s*(?:\n|$)/.exec(String(e?.stack||'')),list=errRead();
+    let v=0;try{v=VERSION}catch(_){}   // un errore durante l'avvio precede la costante
+    const row={t:Date.now(),v,m:where+' · '+errText(e)+(at?' ('+at[1]+':'+at[2]+')':'')},last=list.at(-1);
+    // Un errore che si ripete occupa una riga sola.
+    if(last&&last.m===row.m&&last.v===row.v)list.pop();
+    list.push(row);localStorage.setItem(ERR_KEY,JSON.stringify(list.slice(-ERR_MAX)))
+  }catch(_){}
+}
+window.addEventListener('error',e=>{if(e.error)logErr('app',e.error)});
+window.addEventListener('unhandledrejection',e=>logErr('app',e.reason));
 let UI=uiLoad();
 const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2.4"/>',pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',stack:'<rect x="4" y="4" width="16" height="6" rx="2"/><rect x="4" y="14" width="16" height="6" rx="2"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
@@ -2024,7 +2075,7 @@ async function tx(store,mode,fn){
         LS.set('archivio.revision',uid());backupChanged()
       }
     };
-    t.onabort=()=>reject(t.failure||t.error||new DOMException('Transazione annullata','AbortError'));
+    t.onabort=()=>{const e=t.failure||t.error||new DOMException('Transazione annullata','AbortError');logErr('memoria',e);reject(e)};
     try{
       const req=fn(Array.isArray(store)?t:t.objectStore(store));
       if(req)req.onsuccess=()=>{result=req.result}
@@ -2096,7 +2147,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=170;
+const VERSION=171;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -4029,7 +4080,7 @@ async function mediaRescue(it,blob,seq,audio){
     try{
       lock=await navigator.wakeLock?.request('screen').catch(()=>null);
       const out=await recode(blob,audio,alive,pct('Converto…'));if(out)done(out)
-    }catch(e){if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
+    }catch(e){if(e.message!=='rete')logErr('conversione',e);if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
     finally{lock?.release().catch(()=>{})}
   })
 }
@@ -4847,7 +4898,7 @@ async function showPdf(blob,b,seq,pre){
           await renew()
         }
         if(seq===vSeq&&doc===vPdf&&Z.s>=1.3&&!vb.classList.contains('zg'))zHi();
-      }catch(e){if(doc===vPdf)fail()}
+      }catch(e){if(doc===vPdf){logErr('pagina PDF',e);fail()}}
       finally{painting=false}
     }
     pdfObserver=new IntersectionObserver(entries=>{
@@ -4879,7 +4930,7 @@ async function showPdf(blob,b,seq,pre){
       vb.scrollTop=c.offsetTop+(pos.f||0)*c.offsetHeight-vb.clientHeight*.3;
       if(pos.p>1)vPage('Pagina '+pos.p+' di '+doc.numPages,1600)
     }
-  }catch(e){fail()}
+  }catch(e){if(vSeq===seq)logErr('apertura PDF',e);fail()}
 }
 function pdfFree(){
   hrTok++;
@@ -5065,6 +5116,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
     if(rescue)return rescue();
+    logErr('riproduzione, codice '+(m.error?.code||0),null);
     const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });
@@ -7277,7 +7329,7 @@ async function doBackup(){
     if(!bad.length&&$('#settings').classList.contains('on'))saveBackup(true);
   }catch(e){
     if(writer)try{await writer.abort()}catch(_){}
-    BKRUN=null;bkUI();toast(e?.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':e?.message==='zip64'?'Backup troppo grande per un unico ZIP.':'Backup non riuscito: controlla lo spazio disponibile.',null,6000)
+    logErr('backup',e);BKRUN=null;bkUI();toast(e?.message==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':e?.message==='zip64'?'Backup troppo grande per un unico ZIP.':'Backup non riuscito: controlla lo spazio disponibile.',null,6000)
   }
 }
 /* ---------- backup su Telegram: cifrato sul telefono (AES-256-GCM), solo le novità, a ogni apertura ---------- */
@@ -7470,7 +7522,7 @@ async function tgRun(manual,full){
     if(full){LS.set('archivio.tgFullAt',started);toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Conserva le copie precedenti fino alla verifica del ripristino',null,7000)}
     else if(manual)toast(k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
-    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
+    logErr('invio Telegram',e);TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
   }
 }
@@ -7666,7 +7718,7 @@ async function importFiles(e){
     const s=[pr==='ok'?'Impostazioni ripristinate':'',foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length)?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
-    const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
+    const m=err&&err.message;if(m!=='annullato'&&m!=='password')logErr('importazione',err);toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }
 /* ---------- personalizzazione ---------- */
 const uiSave=()=>{try{localStorage.setItem('archivio.ui',JSON.stringify(UI))}catch(e){toast('Personalizzazione attiva solo per questa sessione')}};
@@ -8253,7 +8305,7 @@ function setBackup(){
   const b=$('#wCreate');b.hidden=!action;b.textContent=action;b.setAttribute('aria-label',action==='Salva'?'Salva il backup':'Crea backup ora')
 }
 function setSummary(){
-  setBackup();setSpace();
+  setBackup();setSpace();repRow();
   $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===UI.bg.kind)[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
@@ -8445,6 +8497,112 @@ async function spaceClean(){
 function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.';$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});
+/* ---------- Segnala un problema: cifrato sul dispositivo, consegnato su Telegram ---------- */
+// url: indirizzo del Worker (segnalazioni/worker.js). key: chiave pubblica creata in segnalazioni/. Entrambi possono stare nel codice.
+// Finché uno dei due è vuoto la voce non compare nelle Impostazioni.
+const REPORT={url:'',key:''};
+const REP_DRAFT='archivio.segnalazione',REP_BYTES=2800;   // oltre, il messaggio cifrato non entra in un messaggio Telegram
+const repOn=()=>!!(REPORT.url&&REPORT.key&&window.crypto?.subtle);
+const repDraft=()=>{try{return prefObj(JSON.parse(LS.get(REP_DRAFT)||'null'))||{}}catch(e){return {}}};
+const repUtf=s=>new TextEncoder().encode(s);
+const repB64=u=>b64e(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const repUnb64=s=>b64d(s.replace(/-/g,'+').replace(/_/g,'/'));
+let REPRUN=false,repInfo=[],repErrs=[];
+
+function repDevice(){
+  const ua=navigator.userAgent,ios=/(?:iPhone )?OS (\d+(?:_\d+)*) like Mac/.exec(ua),android=/Android (\d+(?:\.\d+)*)/.exec(ua);
+  if(/iPhone|iPod/.test(ua))return 'iPhone'+(ios?', iOS '+ios[1].replace(/_/g,'.'):'');
+  if(/iPad/.test(ua)||/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)return 'iPad'+(ios?', iPadOS '+ios[1].replace(/_/g,'.'):'');
+  if(android)return 'Android '+android[1];
+  return /Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':/Linux/.test(ua)?'Linux':'Altro'
+}
+async function repCollect(){
+  const {usage}=await archiveStorageEstimate(),home=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+  repInfo=[
+    'Archivio v'+VERSION+', '+(home?'dalla schermata Home':'nel browser'),
+    'Dispositivo: '+repDevice(),
+    'Browser: '+navigator.userAgent.slice(0,260),
+    'Schermo: '+innerWidth+'×'+innerHeight,
+    'Spazio usato: '+(usage===null?'non disponibile':storageSize(usage))+', '+items.size+(items.size===1?' elemento':' elementi')
+  ];
+  repErrs=errRead().map(x=>new Date(x.t).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' v'+x.v+' '+x.m)
+}
+const repTech=errs=>[...repInfo,'Errori recenti: '+(errs.length?'':'nessuno'),...errs.map(x=>'- '+x)].join('\n');
+// Il testo da cifrare. Se non ci sta si tolgono prima gli errori più vecchi; null: descrizione troppo lunga.
+function repCompose(){
+  const text=$('#repText').value.trim(),contact=$('#repContact').value.trim(),tech=$('#repTech').checked;
+  for(let errs=tech?repErrs.slice():[];;errs.shift()){
+    const data=tech?repTech(errs):'',plain=JSON.stringify({testo:text,contatto:contact,dati:data});
+    if(repUtf(plain).length<=REP_BYTES)return {plain,data};
+    if(!errs.length)return null
+  }
+}
+function repPreview(){
+  const on=$('#repTech').checked,out=repCompose(),p=$('#repData');
+  p.hidden=!on;p.textContent=on?out?out.data:repTech(repErrs):'';
+  $('#repSend').disabled=REPRUN||!$('#repText').value.trim()
+}
+function repSave(pending){
+  const text=$('#repText').value,contact=$('#repContact').value;
+  LS.set(REP_DRAFT,text||contact?JSON.stringify({text,contact,tech:$('#repTech').checked,pending}):'')
+}
+// ECDH P-256 con una chiave usa e getta, HKDF e AES-256-GCM: chi invia non può più riaprire il messaggio.
+async function repSeal(plain){
+  const pub=repUnb64(REPORT.key),curve={name:'ECDH',namedCurve:'P-256'},s=crypto.subtle;
+  const to=await s.importKey('raw',pub,curve,false,[]),pair=await s.generateKey(curve,true,['deriveBits']);
+  const eph=new Uint8Array(await s.exportKey('raw',pair.publicKey)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const secret=await s.importKey('raw',await s.deriveBits({name:'ECDH',public:to},pair.privateKey,256),'HKDF',false,['deriveKey']);
+  const info=new Uint8Array([...repUtf('archivio-segnalazione-1'),...pub]);
+  const key=await s.deriveKey({name:'HKDF',hash:'SHA-256',salt:eph,info},secret,{name:'AES-GCM',length:256},false,['encrypt']);
+  const data=new Uint8Array(await s.encrypt({name:'AES-GCM',iv,additionalData:repUtf('ARS1')},key,repUtf(plain)));
+  return 'ARS1.'+repB64(new Uint8Array([...eph,...iv,...data]))
+}
+async function repPost(sealed){
+  const ac=new AbortController(),t=setTimeout(()=>ac.abort(),20000);
+  try{return (await fetch(REPORT.url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({v:VERSION,r:sealed}),signal:ac.signal})).status}
+  catch(e){return 0}
+  finally{clearTimeout(t)}
+}
+async function repSend(){
+  if(REPRUN||!$('#repText').value.trim())return;
+  const out=repCompose(),fields=[$('#repText'),$('#repContact'),$('#repTech')],b=$('#repSend'),say=m=>{$('#repMsg').textContent=m};
+  if(!out){say('La descrizione è troppo lunga: accorciala.');return}
+  REPRUN=true;b.disabled=true;b.textContent='Invio…';fields.forEach(x=>x.disabled=true);say('');repSave(true);
+  let status=-1;
+  try{status=await repPost(await repSeal(out.plain))}catch(e){logErr('segnalazione',e)}
+  REPRUN=false;b.textContent='Invia';fields.forEach(x=>x.disabled=false);
+  if(status===200){
+    $('#repText').value=$('#repContact').value='';repSave(false);repPreview();
+    if($('#pReport').classList.contains('on'))closeSub($('#pReport'));else repRow();
+    toast('Segnalazione inviata. Grazie!');return
+  }
+  say(status===-1?'Questo browser non riesce a cifrare la segnalazione. Non è stato inviato niente.'
+    :status===0?'Invio non confermato: controlla la connessione e riprova. La segnalazione resta salvata qui.'
+    :status===429?'Troppe segnalazioni in poco tempo. Resta salvata qui: riprova tra qualche minuto.'
+    :'Il servizio non è disponibile. La segnalazione resta salvata qui: riprova più tardi.');
+  repPreview();repRow()
+}
+function repRow(){
+  $('#bReport').hidden=!repOn();
+  $('#sReport').textContent=repDraft().pending?'Una segnalazione da inviare':'Invia un messaggio cifrato'
+}
+async function repOpen(opener){
+  if(!REPRUN){
+    const d=repDraft();$('#repText').value=String(d.text||'').slice(0,1200);$('#repContact').value=String(d.contact||'').slice(0,100);$('#repTech').checked=d.tech!==false;$('#repMsg').textContent=''
+  }
+  openSub('pReport',opener);repPreview();await repCollect();repPreview()
+}
+// Una segnalazione rimasta in sospeso si ripropone quando c'è rete, senza inviarla da sola.
+function repRemind(){
+  if(!repOn()||REPRUN||!BOOTED||navigator.onLine===false||!repDraft().pending||busy())return;
+  toast('Hai una segnalazione da inviare',()=>{$('#bSet').click();repOpen($('#bReport'))},6000,'Apri')
+}
+$('#bReport').addEventListener('click',e=>repOpen(e.currentTarget));
+for(const id of ['#repText','#repContact','#repTech'])$(id).addEventListener('input',()=>{repSave(!!repDraft().pending);repPreview()});
+$('#repSend').addEventListener('click',repSend);
+window.addEventListener('online',()=>setTimeout(repRemind,1500));
+setTimeout(repRemind,5000);
+repRow();
 
 /* ---------- indietro con lo swipe verso destra ---------- */
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)

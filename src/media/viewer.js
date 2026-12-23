@@ -285,7 +285,7 @@ async function showPdf(blob,b,seq,pre){
           await renew()
         }
         if(seq===vSeq&&doc===vPdf&&Z.s>=1.3&&!vb.classList.contains('zg'))zHi();
-      }catch(e){if(doc===vPdf)fail()}
+      }catch(e){if(doc===vPdf){logErr('pagina PDF',e);fail()}}
       finally{painting=false}
     }
     pdfObserver=new IntersectionObserver(entries=>{
@@ -317,7 +317,7 @@ async function showPdf(blob,b,seq,pre){
       vb.scrollTop=c.offsetTop+(pos.f||0)*c.offsetHeight-vb.clientHeight*.3;
       if(pos.p>1)vPage('Pagina '+pos.p+' di '+doc.numPages,1600)
     }
-  }catch(e){fail()}
+  }catch(e){if(vSeq===seq)logErr('apertura PDF',e);fail()}
 }
 function pdfFree(){
   hrTok++;

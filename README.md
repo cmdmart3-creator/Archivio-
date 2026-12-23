@@ -26,6 +26,14 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Segnala un problema dalla v171
+
+- **Impostazioni → Segnala un problema** invia allo sviluppatore una descrizione, un contatto facoltativo e i dati tecnici mostrati a schermo. La voce compare solo quando in `src/report/report.js` ci sono l’indirizzo del Worker e la chiave pubblica.
+- La segnalazione è cifrata sul dispositivo (ECDH P-256, HKDF, AES-256-GCM). Cloudflare e Telegram vedono solo versione dell’app, orario e dimensione; Cloudflare vede anche l’indirizzo IP.
+- L’app tiene in locale gli ultimi 8 errori, senza nomi di file né testo dell’archivio. Partono solo con una segnalazione, se **Allega dati tecnici** è attivo.
+- Se l’invio non riesce la segnalazione resta sul dispositivo e l’app la ripropone. Non parte mai da sola.
+- La pagina `segnalazioni/` crea le chiavi, trova il numero della chat, contiene il codice del Worker e apre i messaggi ricevuti. Chi perde la chiave privata o la sua password non può più leggere le segnalazioni.
+
 ## Nuovi formati dalla v169
 
 - **Foto RAW**: CR2, CR3, CRW (Canon), NEF, NRW (Nikon), ARW, SR2, SRF (Sony), RAF (Fujifilm), ORF (Olympus), RW2 (Panasonic), RWL (Leica), PEF (Pentax), DNG, SRW (Samsung), X3F (Sigma), 3FR, FFF (Hasselblad), IIQ (Phase One), MRW, DCR, KDC, ERF, MEF, MOS. L’app mostra il JPEG che la fotocamera salva dentro il file, con dati di scatto, miniatura e orientamento; se manca o è piccolo sviluppa i dati del sensore con LibRaw, a metà risoluzione. Si aprono anche **TIFF** e **PSD**.

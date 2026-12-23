@@ -90,6 +90,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
     if(rescue)return rescue();
+    logErr('riproduzione, codice '+(m.error?.code||0),null);
     const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });

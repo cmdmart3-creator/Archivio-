@@ -203,7 +203,7 @@ async function mediaRescue(it,blob,seq,audio){
     try{
       lock=await navigator.wakeLock?.request('screen').catch(()=>null);
       const out=await recode(blob,audio,alive,pct('Converto…'));if(out)done(out)
-    }catch(e){if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
+    }catch(e){if(e.message!=='rete')logErr('conversione',e);if(alive())say(e.message==='rete'?WHY.rete:'Conversione non riuscita. Tocca Condividi per aprirlo con un\'altra app.')}
     finally{lock?.release().catch(()=>{})}
   })
 }

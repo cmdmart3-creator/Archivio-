@@ -188,7 +188,7 @@ async function tgRun(manual,full){
     if(full){LS.set('archivio.tgFullAt',started);toast('Backup completo inviato'+(k>1?' in '+k+' parti':'')+'. Conserva le copie precedenti fino alla verifica del ripristino',null,7000)}
     else if(manual)toast(k>1?'Backup inviato su Telegram in '+k+' parti':'Backup inviato su Telegram');
   }catch(e){
-    TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
+    logErr('invio Telegram',e);TGRUN=null;const msg=e&&e.name==='TypeError'?'Telegram non raggiungibile':'Errore: '+String(e&&e.message||e).slice(0,80);TGERR=msg+(delivered?' · parti inviate '+delivered:'');tgUI();
     const lastErr=+LS.get('archivio.tgErrAt')||0;if(manual||Date.now()-lastErr>6*36e5){LS.set('archivio.tgErrAt',Date.now());toast('Backup su Telegram non riuscito · '+msg,null,4000)}
   }
 }

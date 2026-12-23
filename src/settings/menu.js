@@ -52,7 +52,7 @@ function setBackup(){
   const b=$('#wCreate');b.hidden=!action;b.textContent=action;b.setAttribute('aria-label',action==='Salva'?'Salva il backup':'Crea backup ora')
 }
 function setSummary(){
-  setBackup();setSpace();
+  setBackup();setSpace();repRow();
   $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===UI.bg.kind)[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';

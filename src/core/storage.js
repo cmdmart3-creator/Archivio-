@@ -29,7 +29,7 @@ async function tx(store,mode,fn){
         LS.set('archivio.revision',uid());backupChanged()
       }
     };
-    t.onabort=()=>reject(t.failure||t.error||new DOMException('Transazione annullata','AbortError'));
+    t.onabort=()=>{const e=t.failure||t.error||new DOMException('Transazione annullata','AbortError');logErr('memoria',e);reject(e)};
     try{
       const req=fn(Array.isArray(store)?t:t.objectStore(store));
       if(req)req.onsuccess=()=>{result=req.result}
