@@ -59,15 +59,22 @@ def speed(page, n):
     page.evaluate('n=>{tourHost.speed=n}', n)
 
 
-def check_chapter(browser, chapter):
+def check_chapter(browser, chapter, old_notes=False):
     seen, shots = [], os.getenv('TOUR_SHOTS')
     page = start(browser, seen=seen)
+    if old_notes:
+        page.evaluate('''()=>new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>{const t=q.result.transaction('items','readwrite');
+            t.objectStore('items').put({id:'n',kind:'note',body:'Mia nota',addedAt:1,updatedAt:1});t.oncomplete=()=>{q.result.close();r()}}})''')
+        page.reload()
+        ready(page)
+        page.wait_for_timeout(300)
     before = page.evaluate(STATE)
     guide(page)
     page.evaluate("c=>document.querySelector(`[data-tour=\"${c}\"]`).click()", chapter)
     speed(page, 4)
     page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
     total = int(page.inner_text('#tourCh').split(' di ')[1])
+    assert chapter != 'notes' or total == (5 if old_notes else 2), total
     for n in range(total):
         page.wait_for_function('n=>tourHost.done>=n||tourHost.missed.length', arg=n, timeout=30000)
         assert not page.evaluate('tourHost.missed'), ('passi saltati', chapter, page.evaluate('tourHost.missed'))
@@ -78,7 +85,7 @@ def check_chapter(browser, chapter):
         assert fit[0], (chapter, n, fit)
         assert fit[2] > 480 or fit[1] < 24, ('scheda sopra il punto indicato', chapter, page.inner_text('#tourT'), fit)
         if shots:
-            page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}-{n}.png')
+            page.screenshot(path=f'{shots}/{CHAPTERS.index(chapter)}{"v" * old_notes}-{n}.png')
         page.click('#tourNext')
     page.wait_for_selector('#tourDlg:not([open])', state='attached')
     page.wait_for_timeout(700)
@@ -122,15 +129,15 @@ def check_controls(browser):
 
 
 def check_follows_ui(browser):
-    """Senza Nuova nota nel menu del +, tour e guida parlano solo di Nuova cartella; un passo senza elemento si salta."""
+    """Una voce in più nel menu del + compare da sola in tour e guida; un passo senza elemento si salta."""
     source = HTML.read_text(encoding='utf-8')
-    cut, n = re.subn(r'  <button role="menuitem" id="addNote">.*?</button>\n', '  <button role="menuitem" id="addNote" hidden></button>\n', source)
-    assert n == 1
+    entry = '<button role="menuitem" id="addFolder">'
+    assert source.count(entry) == 1
+    cut = source.replace(entry, '<button role="menuitem"><span>Voce di prova</span></button>' + entry)
     cut = cut.replace('id="openRecognition"', 'id="altro"')
     page = start(browser, cut)
     guide(page)
-    assert 'Nuova nota' not in page.locator('#guideList details').first.text_content()
-    assert 'Nuova cartella' in page.locator('#guideList details').first.text_content()
+    assert 'Voce di prova e Nuova cartella' in page.locator('#guideList details').first.text_content()
     page.evaluate("document.querySelector('[data-tour=\"add\"]').click()")
     page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
     page.click('#tourNext')
@@ -138,7 +145,7 @@ def check_follows_ui(browser):
     page.click('#tourNext')
     page.wait_for_function("document.querySelector('#tourT').textContent.startsWith('Tieni premuto')")
     text = page.inner_text('#tourP')
-    assert '«Nuova cartella»' in text and 'nota' not in text.lower(), text
+    assert '«Voce di prova» e «Nuova cartella»' in text, text
     page.click('#tourX')
     page.evaluate("document.querySelector('[data-tour=\"search\"]').click()")
     speed(page, 6)
@@ -163,7 +170,7 @@ def check_plain_link(browser):
 
 if __name__ == '__main__':
     # Senza argomenti prova tutto; con i nomi dei capitoli (o «controlli») solo quelli, per dividere il lavoro.
-    wanted = sys.argv[1:] or CHAPTERS + ['controlli']
+    wanted = sys.argv[1:] or CHAPTERS + ['note-autonome', 'controlli']
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for name in wanted:
@@ -171,6 +178,8 @@ if __name__ == '__main__':
                 check_plain_link(browser)
                 check_controls(browser)
                 check_follows_ui(browser)
+            elif name == 'note-autonome':
+                check_chapter(browser, 'notes', True)
             else:
                 check_chapter(browser, name)
         browser.close()

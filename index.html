@@ -93,7 +93,7 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;line-height:.9;letter-spacing:.02em}
 .dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
-/* Dalla v136 due colonne: Foto, File, Note e Cartelle hanno la stessa forma e più aria.
+/* Dalla v136 due colonne: Foto, File, Cartelle e Preferiti hanno la stessa forma e più aria.
    Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
 .dash:is([data-tiles="1"],[data-tiles="3"])>.d-cat:last-child{grid-column:1/-1}
 .dash .d-cat .num{display:block;font-size:38px}
@@ -891,6 +891,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .gGo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .gGo button{min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
 @media(max-width:360px){.gBody{padding-left:16px}}
+#featuresList .cgt{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
@@ -976,7 +977,7 @@ html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap
 /* Nella Home la griglia è chiusa in una riga sola: schedario.js porta ogni riquadro al suo posto quando si apre. */
 html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){display:flex;gap:0;height:86px;padding:8px 0 0}
 html:root:root body.t2 #list>.dash:has(+.drawer)>.d-cat{flex:1 1 0;padding-right:0;overflow:visible}
-html:root:root body.t2 #list>.dash:has(+.drawer)>.d-folder{flex-grow:1.24}
+html:root:root body.t2 #list>.dash:has(+.drawer)>:is(.d-folder,.d-fav){flex-grow:1.24}
 html:root #list>.dash:has(+.drawer)>.d-cat .lbl{font-size:13px;letter-spacing:-.01em}
 html:root #list>.dash:has(+.drawer)>.d-cat>.dstat{width:max-content}
 html:root #list>.dash:has(+.drawer)>.d-cat .sub{position:absolute;left:100%;bottom:0;width:max-content;margin-left:9px;opacity:0}
@@ -1025,7 +1026,7 @@ html.num-jer #secNum .num{font-size:52px}
 .secn+.folhead>b{position:absolute;width:1px;height:1px;flex:none;overflow:hidden;clip-path:inset(50%)}
 .secn+.folhead>.cb{pointer-events:auto}
 
-/* ===== home ordinata, sezioni e preferiti ===== */
+/* ===== home ordinata, sezioni e Riprendi ===== */
 #bHome svg{transform:scaleX(-1)}
 body.insec .hb{display:none}
 body.t2.insec .top{justify-content:flex-start}
@@ -1044,9 +1045,7 @@ body.t2.insec .top{justify-content:flex-start}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 .fcard .mk{position:absolute;top:6px;right:6px;z-index:2}
 .fcard.sel .fth{box-shadow:inset 0 0 0 2px #0a84ff}
-.favhint{display:flex;align-items:center;gap:10px;margin:18px 8px 0;color:var(--mute);font-size:13px;line-height:1.35}
-.favhint svg{flex:none}
-/* Foto recenti: una sola fila che scorre di lato, come i Preferiti (dalla v136). */
+/* Foto recenti: una sola fila che scorre di lato, come Riprendi (dalla v136). */
 .pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 .pstrip::-webkit-scrollbar{display:none}
 .pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}
@@ -1425,12 +1424,12 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 // bgv distingue uno sfondo scelto dalla v167 da quello iniziale della v151, che va sostituito.
-window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
+window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,folder:true,fav:true,order:['media','file','folder','fav']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'Aggiunti di recente'};
-const HOME_LIMITS=['resume','favorites','photos','recent'];
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Foto recenti',recent:'Aggiunti di recente'};
+const HOME_LIMITS=['resume','photos','recent'];
 UI0.limits={};
-UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:false,recent:true,loose:false,resume:true};
+UI0.home={order:Object.keys(HOME_LABELS),cards:true,photos:false,recent:true,loose:false,resume:true};
 UI0.homev=180;
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
 window.sysStill=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -1469,7 +1468,9 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  if(u.home?.inbox===true){o.home.loose=true;sections=sections.filter(k=>k!=='loose').map(k=>k==='inbox'?'loose':k)}
  o.home.order=[...new Set([...sections.filter(k=>d.home.order.includes(k)),...d.home.order])];
  const ord=Array.isArray(o.dash.order)?o.dash.order.filter((k,i,a)=>d.dash.order.includes(k)&&a.indexOf(k)===i):[];d.dash.order.forEach(k=>ord.includes(k)||ord.push(k));o.dash.order=ord;
- ['all','media','file','note','folder'].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
+ // Dalla v183 Preferiti è un riquadro e prende il posto di Note.
+ delete o.dash.note;
+ ['all',...d.dash.order].forEach(k=>o.dash[k]=o.dash[k]!==false);return o};
 window.uiApply=function(u){const r=document.documentElement,st=r.style;
  for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],h=v[4].replace('#',''),L=(parseInt(h.slice(0,2),16)*.299+parseInt(h.slice(2,4),16)*.587+parseInt(h.slice(4,6),16)*.114)/255;st.setProperty('--'+k+'-ink',L>.72?'#141414':'#fff');st.setProperty('--'+k+'-c',v[4])}
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.
@@ -1508,9 +1509,8 @@ try{uiApply(uiLoad())}catch(e){}
   <button class="cb" id="bAdd" aria-label="Aggiungi" aria-haspopup="menu" aria-expanded="false" aria-describedby="addHow"><i data-i="plus"></i></button>
 </nav>
 
-<span id="addHow" hidden>Tieni premuto per una nuova nota o cartella</span>
+<span id="addHow" hidden>Tieni premuto per una nuova cartella</span>
 <div class="dockmenu addmenu" id="addMenu" role="menu" aria-label="Crea" hidden>
-  <button role="menuitem" id="addNote"><i data-i="pen"></i><span>Nuova nota</span></button>
   <button role="menuitem" id="addFolder"><i data-i="folder"></i><span>Nuova cartella</span></button>
 </div>
 
@@ -1830,7 +1830,7 @@ try{uiApply(uiLoad())}catch(e){}
       <div id="fForm" class="fform"><div class="seg" id="folderKind" role="group" aria-label="Tipo di cartella"><button type="button" data-kind="classic">Classica</button><button type="button" data-kind="smart">Smart</button></div>
       <input class="rmsg" id="fIn"  maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"><div id="smartFields" hidden>
         <input class="rmsg" id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave">
-        <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option><option value="note">Note</option></select>
+        <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option></select>
         <details id="smartAdvanced"><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         <label><input id="smartFav" type="checkbox"> Solo preferiti</label>
         <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
@@ -1949,7 +1949,7 @@ const $=s=>document.querySelector(s);
 // Interruttori solo per le scelte reali: cambiano l'aspetto, scaricano dati o nascondono contenuti.
 const featureGroups=[
   ['Note',[
-    ['notes','Strumenti di scrittura','Aggiunge alle note la barra per liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
+    ['notes','Strumenti di scrittura','Aggiunge alle note già salvate la barra per liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
   ]],
   ['Privacy',[
     ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']
@@ -1968,8 +1968,8 @@ function featureButtons(){
 }
 // Elenco disegnato una volta.
 function renderFeatures(){
-  $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
-    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('')
+  $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<section data-features="'+title+'"><h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
+    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div></section>').join('')
 }
 renderFeatures();
 $('#featuresList').onchange=e=>{
@@ -2007,8 +2007,8 @@ function dayLabel(t){
 const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
 const monthLabel=t=>dateText(monthDate,t);
-const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',note:'Note',fav:'Preferiti',folders:'Cartelle'};
-const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
+const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',fav:'Preferiti',folders:'Cartelle'};
+const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
 let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')}catch(e){}
 if(!SORT||typeof SORT!=='object'||Array.isArray(SORT))SORT={};
@@ -2057,6 +2057,8 @@ function firstLines(body,max){
   for(let m;lines.length<max&&(m=re.exec(text));){const line=plainLine(m[0].trim());if(line)lines.push(line)}
   return lines
 }
+// Dalla v183 non si creano più note autonome: quelle già salvate restano tra gli altri elementi.
+const hasNotes=()=>[...items.values()].some(i=>i.kind==='note'&&live(i));
 const itemTitle=i=>i.kind==='note'?firstLines(i.body,1)[0]||'Nota':i.name;
 const noteTitle=nid=>{const n=items.get(nid);return n?itemTitle(n):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli
@@ -2462,28 +2464,26 @@ function row(i,tokens){
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function homeInfo(){
   const all=liveItems().filter(i=>!i.archived&&!i.note),cnt=k=>all.filter(k).length,bytes=all.reduce((t,i)=>t+(i.size||0),0);
-  const counts={media:cnt(isMedia),file:cnt(isFile),note:cnt(i=>i.kind==='note'),folder:fList().length};
+  const favs=favItems(),weight=l=>fmtSize(l.reduce((t,i)=>t+(i.size||0),0)),size=f=>weight(all.filter(f));
+  const counts={media:cnt(isMedia),file:cnt(isFile),folder:fList().length,fav:favs.length};
   // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
-  // spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
-  const size=f=>fmtSize(all.filter(f).reduce((t,i)=>t+(i.size||0),0));
-  const lastNote=all.reduce((t,i)=>i.kind==='note'?Math.max(t,i.updatedAt||i.modAt||i.addedAt||0):t,0),nd=lastNote?calDays(lastNote):null;
-  const noteSub=nd===null?'nessuna nota':nd===0?'ultima oggi':nd===1?'ultima ieri':'ultima '+nd+' gg fa';
+  // spazio occupato per Foto, File e Preferiti, elementi contenuti per Cartelle.
   // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
   const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
-  const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],note:['Note',noteSub],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi']};
+  const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi'],fav:['Preferiti',weight(favs)]};
   return {all,bytes,counts,info}
 }
 function dash(preview=false){
-  const {all,bytes,counts,info}=homeInfo(),D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all,showFolder=preview||D.folder;
-  if(!showAll&&!small.length&&!showFolder)return '';
+  const {all,bytes,counts,info}=homeInfo(),D=UI.dash,small=D.order.filter(k=>(preview||D[k])&&info[k]),showAll=preview||D.all;
+  if(!showAll&&!small.length)return '';
   const attrs=(key,f)=>preview?'':' data-f2="'+f+'"';
   const stat=(n,sub)=>'<span class="dstat"><span class="num">'+pad2(n)+'</span><span class="sub" style="display:block">'+sub+'</span></span>';
   const card=k=>{
-    const [label,sub]=info[k],folder=k==='folder';
-    return '<button type="button" class="dcard d-'+k+' d-cat"'+attrs(k,folder?'folders':k)+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
+    const [label,sub]=info[k];
+    return '<button type="button" class="dcard d-'+k+' d-cat"'+attrs(k,k==='folder'?'folders':k)+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all"'+attrs('all','all')+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash" data-tiles="'+(small.length+Number(showFolder))+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+(showFolder?card('folder'):'')+'</div>'
+  return '<div class="dash" data-tiles="'+small.length+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+'</div>'
 }
 
 // Il numero grande di una sezione, con lo stesso dettaglio della Home.
@@ -2513,7 +2513,7 @@ const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
 const resumeKey='archivio.resume';
 function homeLimit(k){
-  return UI.limits[k]||({photos:12,resume:8,recent:8,favorites:12})[k]||Infinity
+  return UI.limits[k]||({photos:12,resume:8,recent:8})[k]||Infinity
 }
 function limitControl(k){
   if(!HOME_LIMITS.includes(k))return '';
@@ -2537,24 +2537,22 @@ function rememberOpen(i){
 // Da Foto recenti il visore scorre tutte le foto, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
 function homeView(all,warn=''){
-  const H=UI.home,favs=favItems(),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
+  const H=UI.home,rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
   const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!H.photos||!isMedia(i)).slice(0,homeLimit('recent')):[];
-  ORDER.fav=H.favorites?uniqIds(favs.slice(0,homeLimit('favorites'))):[];
+  ORDER.fav=[];
   // Lo scorrimento del visore segue l’ordine scelto per le sezioni della Home.
   ORDER.list=uniqIds(H.order.indexOf('photos')<H.order.indexOf('recent')?media.concat(other):other.concat(media));
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
-  const strip=(title,list,key)=>'<section class="hsec">'+hhead(title,key,key?'Tutti '+favs.length:'')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>';
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
-      ORDER.fav=ORDER.fav.concat(uniqIds(list));
-      return list.length?strip('Riprendi',list,''):''
+      ORDER.fav=uniqIds(list);
+      return list.length?'<section class="hsec">'+hhead('Riprendi')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>':''
     },
-    favorites:()=>favs.length?strip('Preferiti',favs.slice(0,homeLimit('favorites')),'fav'):all.length?'<p class="favhint">'+ico('star',18)+'<span>Tieni premuto un elemento per i preferiti.</span></p>':'',
     photos:()=>media.length?'<section class="hsec">'+hhead('Foto recenti','media','Tutte')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
-    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File e note recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
+    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
@@ -2615,7 +2613,7 @@ const sched=(()=>{
   function look(h,k,tall){
     const p=clamp((open-h)/(open-shut)),x=clamp((h-open)/(full-open)),out=[];
     // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
-    const u=1-(1-p)**2,side=clamp((x-.55)/.45);   // aprendo prima si scende e poi ci si sposta: File e Note si incrociano senza toccarsi
+    const u=1-(1-p)**2,side=clamp((x-.55)/.45);   // aprendo prima si scende e poi ci si sposta: i riquadri si incrociano senza toccarsi
     const move=(a,b)=>'translate('+a.toFixed(2)+'px,'+b.toFixed(2)+'px)';
     for(const c of cards){
       const z=x?c.big+(1-c.big)*x:c.big+(c.small-c.big)*u;
@@ -2785,7 +2783,7 @@ function pickPlace(isCurrent,done){
 function sectionView(all){
   const v=filter;if(v==='folders'){ORDER.list=[];const n=fList().length;return (n?sectionNumber(v,n):'')+foldersView()}
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
-  const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
+  const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i)));
   const smart=fid&&FOLDERS.get(fid)?.smart;
   const open=fid&&FOLDERS.get(fid),head=(list.length?sectionNumber(v,list.length):'')+(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
   if(!list.length){ORDER.list=[];if(fid)return head+'<p class="empty"><b>Nessun elemento</b>'+(smart?'Collega elementi esistenti o aggiungine di nuovi.':'Seleziona un elemento e spostalo qui.')+'</p>';if(v==='loose')return '<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.')+'</p>'}
@@ -2845,21 +2843,19 @@ function afterRender(){
 rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
-  {const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}
-  // Foto, file e Archivio aprono il selettore di sistema; note e cartelle creano subito l'elemento.
-  {const m=addMode(),direct={note:'Nuova nota',folder:'Nuova cartella'}[m];
-  $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi')}
+  // Foto, file e Archivio aprono il selettore di sistema; Cartelle ne crea subito una.
+  $('#bAdd').setAttribute('aria-label',{folder:'Nuova cartella',media:'Aggiungi foto o video',file:'Aggiungi documenti'}[addMode()]||'Aggiungi');
   const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
   const all=[...items.values()].filter(i=>TRASH?inTrash(i):live(i)&&(!i.note||ARCH)&&(ARCH?!!i.archived:!i.archived)).concat(ARCH||TRASH?[]:PEND);
   if(TRASH&&!all.length){ORDER.list=[];$('#list').innerHTML='<p class="empty"><b>Cestino vuoto</b>Gli elementi eliminati restano qui<br>per '+TRASH_DAYS+' giorni, poi spariscono.</p>';return}
-  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file o una nota verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
+  if(ARCH&&!all.length){ORDER.list=[];$('#list').innerHTML=top()+'<p class="empty"><b>Archivio vuoto</b>Scorri un file verso destra<br>per archiviarlo senza eliminarlo.</p>';return}
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all,backupBar())+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
+    $('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();
@@ -3133,32 +3129,23 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
 
 /* ---------- aggiunta file ---------- */
-// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
+// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Cartelle → nuova cartella
 const ACC={media:'image/*,video/*'};
 const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
-const ACC_SEC=['media','file','note'];
+const ACC_SEC=['media','file'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
 // nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}openFilePicker(m)});
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
 function clipboardFile(blob,type,index){
   const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
   const base=type.startsWith('image/')?'Foto-incollata':'File-incollato';
   return new File([blob],base+'-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
-// Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
-async function savePastedText(text){
-  ARCH=TRASH=false;
-  if(filter==='media'||filter==='file')goView('note');
-  else if(filter==='fav')goView('all');
-  const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
-  try{await put('items',n)}catch(e){toast('Nota non salvata. Verifica lo spazio disponibile.',null,5000);return}
-  items.set(n.id,n);NEW.add(n.id);render();
-  toast(/^\s*https?:\/\/\S+\s*$/.test(text)?'Link salvato nelle note':'Testo salvato nelle note');
-  setTimeout(()=>{if(!PEND.length&&!NP.length)NEW.delete(n.id)},1500)
-}
+// Un testo o un link incollato diventa un file di testo.
+const savePastedText=text=>savePastedFiles([new File([text],'Testo-incollato-'+Date.now()+'.txt',{type:'text/plain'})]);
 function savePastedFiles(files){
   // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
   const media=files.every(f=>/^(image|video)\//.test(f.type));
@@ -3177,7 +3164,7 @@ function pastedData(e){
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 document.addEventListener('paste',e=>{
   if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!BOOTED||busy())return;
-  const mode=addMode();if(mode==='folder'||mode==='note')return;
+  if(addMode()==='folder')return;
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });
@@ -3393,7 +3380,7 @@ async function addFiles(list,nid,into){
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }
-// Un tocco aggiunge; tenendo premuto si sceglie tra nota e cartella, da qualsiasi schermata.
+// Un tocco aggiunge; tenendo premuto si crea una cartella, da qualsiasi schermata.
 {
   const b=$('#bAdd'),menu=dockMenu(b,$('#addMenu'),()=>!TRASH,false);let t=0,at=null,held=false;
   const stop=()=>{clearTimeout(t);at=null;b.classList.remove('hold')};
@@ -3412,7 +3399,6 @@ async function addFiles(list,nid,into){
     if(!held)menu.close();held=false;e.preventDefault();e.stopImmediatePropagation()
   },true);
 }
-$('#addNote').addEventListener('click',()=>openNote(null));
 $('#addFolder').addEventListener('click',async()=>{const f=await newFolder();if(f&&!f.smart)goView('f:'+f.id)});
 /* ---------- lavoro pesante fuori dalla pagina ---------- */
 /* Esegue «job» in un worker con le librerie indicate, già nella copia locale o scaricate al primo uso (sw.js, ON_DEMAND).
@@ -5963,7 +5949,7 @@ document.addEventListener('click',e=>{
 /* Primo avvio: azioni chiare al posto dei riquadri a zero.
    Chi ha già scelto come comporre la Home ritrova le sue sezioni anche ad archivio vuoto. */
 const firstRun=()=>{if(items.size||PEND.length||fList().length)return false;try{return localStorage.getItem('archivio.ui')===null}catch(_){return true}};
-const heroView=()=>'<section class="hero"><div class="heroFan" aria-hidden="true"><span style="--c:var(--media-c)">'+ico('img',28)+'</span><span style="--c:var(--file-c)">'+ico('doc',28)+'</span><span style="--c:var(--note-c)">'+ico('pen',26)+'</span></div><b>Metti qui le prime cose</b>Foto, documenti e note restano su questo dispositivo.<button type="button" class="main" data-hero="bAdd">'+ico('plus',20)+'Aggiungi foto o file</button><button type="button" class="link" data-hero="bImport">Hai già una copia? Importa backup</button></section>';
+const heroView=()=>'<section class="hero"><div class="heroFan" aria-hidden="true"><span style="--c:var(--media-c)">'+ico('img',28)+'</span><span style="--c:var(--file-c)">'+ico('doc',28)+'</span><span style="--c:var(--folder-c)">'+ico('folder',26)+'</span></div><b>Metti qui le prime cose</b>Foto e documenti restano su questo dispositivo.<button type="button" class="main" data-hero="bAdd">'+ico('plus',20)+'Aggiungi foto o file</button><button type="button" class="link" data-hero="bImport">Hai già una copia? Importa backup</button></section>';
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)$('#'+b.dataset.hero).click()});
 /* ZOOM — Z={s,x,y}: translate+scale (origine 0 0) sull'immagine (.pic) o sul contenitore .vdoc dei documenti.
    Nei documenti, da fermi vale lo scroll nativo; durante lo zoom (.zm) lo scroll diventa un translate. */
@@ -8902,6 +8888,8 @@ function fDialog(o){
     $('#smartQuery').value=o.smart?.query||'';
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
+    // Il tipo Note serve solo a chi ne ha ancora.
+    $('#smartType [value=note]')?.remove();if(o.smart?.type==='note'||hasNotes())$('#smartType').add(new Option('Note','note'));
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
@@ -9174,17 +9162,16 @@ function cSwitchTab(tab){
   if(!flowStill())$('#c-'+tab).animate([{opacity:0,transform:'translateX('+way*28+'px)'},{}],{duration:240,easing:FLOW_EASE});
 }
 function cRender(fresh=false){
-  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',note:'Note'};
+  const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Foto',file:'File',folder:'Cartelle',fav:'Preferiti'};
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
   const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
   const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
-  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi spostare Foto, File e Note.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
+  const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi cambiarne l’ordine.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp">'
     +'<div class="cr inl dord"><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
-    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')
-    +'<div class="cr inl dord"><label class="dl" for="dash-folder">Cartelle</label><input type="checkbox" switch class="sw" data-k="dash.folder" id="dash-folder"'+(UI.dash.folder?' checked':'')+'></div></div>');
+    +UI.dash.order.map((k,n,a)=>'<div class="cr inl dord">'+grip('dash',k,L[k],n,a)+'<label class="dl" for="dash-'+k+'">'+L[k]+'</label><input type="checkbox" switch class="sw" data-k="dash.'+k+'" id="dash-'+k+'"'+(UI.dash[k]?' checked':'')+'></div>').join('')+'</div>');
   const sections=cGroup('Cosa mostrare nella Home','<p class="fn cHint">Attiva le sezioni e scegli quanti elementi mostrare.</p><div class="cgrp">'
     +UI.home.order.map((k,n,a)=>{
       const label=k==='cards'?'Riquadri principali':HOME_LABELS[k];
@@ -9424,7 +9411,9 @@ function setSummary(){
   $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===(document.documentElement.dataset.bg||UI.bg.kind))[1].toLowerCase();
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
-  const keys=featureGroups.flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
+  // Gli strumenti di scrittura servono solo a chi ha ancora note autonome.
+  const notes=hasNotes();$('#featuresList [data-features="Note"]').hidden=!notes;
+  const keys=featureGroups.filter(([title])=>notes||title!=='Note').flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
   $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
   $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
 }
@@ -9439,16 +9428,17 @@ $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$(
 // Tutti i testi stanno qui. Se cambi una funzione, aggiorna anche la sua voce.
 // Ogni argomento: capitolo del tour (tour/steps.js), icona, titolo, sottotitolo, voci [nome, spiegazione], pulsanti [riga delle Impostazioni da aprire, etichetta].
 const GUIDE=[
-  ['add','plus','Aggiungere','Foto, file, note e cartelle',[
+  ['add','plus','Aggiungere','Foto, file e cartelle',[
     ['Un tocco su +','Aggiunge foto, video e file, anche più di uno insieme: il telefono chiede se prenderli dalla libreria, dalla fotocamera o da File.'],
-    ['Il + segue la schermata','In Foto propone solo foto e video. In Note crea una nota, in Cartelle una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
+    ['Il + segue la schermata','In Foto propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
     ['+ tenuto premuto','Non sceglie file: apre un menu con '+[...$('#addMenu').querySelectorAll('button:not([hidden])')].map(b=>b.textContent.trim()).join(' e ')+', da quasi ogni schermata.'],
     ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
     ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
-    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano note.']
+    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano file di testo.']
   ],[]],
   ['home','stack','Home e aspetto','Numeri, sezioni e colori',[
     ['I numeri in alto','Toccane uno per aprire la sezione. Tirali giù, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
+    ['Preferiti','Tocca la stella in un file aperto, o Aggiungi ai preferiti nella selezione. Li ritrovi tutti nel loro riquadro.'],
     ['Riprendi','Gli ultimi file che hai aperto.'],
     ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva in Home.'],
     ['Sezioni','In Home scegli quali mostrare, in che ordine e con quanti elementi.'],
@@ -9477,18 +9467,18 @@ const GUIDE=[
   ['files','doc','Aprire i file','Visore, formati, video e PDF',[
     ['Gesti','Scorri di lato per passare al file vicino, trascina giù per chiudere, tocca due volte o pizzica per ingrandire.'],
     ['Nome e nota','Tocca il nome in alto per cambiarlo. La matita aggiunge una nota al file.'],
-    ['Menu …','Collegamenti unisce il file a note, foto o altri file. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
+    ['Menu …','Collegamenti unisce il file ad altri elementi. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
     ['Formati','Si leggono anche Word, Excel, PowerPoint, EPUB, email, foto RAW, disegni CAD e modelli 3D. L’impaginazione dei documenti è semplificata.'],
     ['Archivi compressi','ZIP, RAR, 7Z e simili si estraggono in una cartella: fino a 500 file e 300 MB, senza password.'],
     ['Video che non partono','Per formati come AVI e WMV tocca Converti. Può richiedere minuti e l’app deve restare aperta.'],
     ['Senza rete','Foto, testi e PDF si aprono sempre. I formati meno comuni scaricano il loro lettore la prima volta, poi funzionano anche offline.']
   ],[]],
-  ['notes','pen','Note','Scrittura, allegati e voce',[
-    ['Scrivere','In Note tocca +. Il testo si salva quando chiudi la nota. Usa #parola per ritrovarla.'],
-    ['Allegati','La graffetta aggiunge foto, file o la posizione attuale.'],
-    ['Strumenti di scrittura','Da attivare in Strumenti: liste da spuntare, grassetto, evidenziato, tabelle, modelli e registrazione vocale.'],
-    ['Cronologia','Riporta una nota a una versione precedente. Conserva le ultime 20.']
-  ],[['bFeatures','Apri Strumenti']]],
+  ['notes','pen','Note','Su file e cartelle',[
+    ['Su un file','Apri il file e tocca la matita. La nota si legge aprendolo e, negli elenchi, sotto al nome.'],
+    ['Su una cartella','Tocca «Aggiungi una nota alla cartella» in cima alla cartella: vale per tutto il contenuto.'],
+    ['Salvataggio','Si salva da sola quando la chiudi. Usa #parola per ritrovarla con la ricerca.'],
+    ['Note autonome','Non se ne creano più di nuove. Quelle già salvate restano e si modificano: le trovi in Tutto l’archivio, nelle cartelle e con la ricerca.']
+  ],[]],
   ['backup','down','Backup','Dove sono i dati e come salvarli',[
     ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza una copia perdi tutto.'],
     ['Backup ZIP','Tocca Crea backup, poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],
@@ -10185,7 +10175,7 @@ const tour=(()=>{
     menu(on){menu.classList.toggle('on',on);for(const s of menu.children)s.classList.remove('hit');
       return [...menu.querySelectorAll('span')].map(s=>({x:menu.offsetLeft+s.offsetLeft+60,y:menu.offsetTop+s.offsetTop+s.offsetHeight/2,hit:()=>s.classList.add('hit')}))},
     menuBox:()=>({x:menu.offsetLeft-6,y:menu.offsetTop-6,w:menu.offsetWidth+12,h:menu.offsetHeight+12}),
-    ready(a){clearTimeout(timer);api=a;list=a.steps.map((s,n)=>({...s,n})).filter(s=>!host.chapter||s.ch===host.chapter);show(0,1)},
+    ready(a){clearTimeout(timer);api=a;list=a.steps.map((s,n)=>({...s,n})).filter(s=>(!s.old||host.notes)&&(!host.chapter||s.ch===host.chapter));show(0,1)},
     fail(){clearTimeout(timer);say('Tour','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova; la guida scritta resta qui.');box.replaceChildren()}
   };
   async function show(n,way){
@@ -10204,7 +10194,7 @@ const tour=(()=>{
   }
   async function open(chapter='',from=null){
     if(dlg.open)return;
-    opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.sat=inset('sat');host.sab=inset('sab');
+    opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.notes=hasNotes();host.sat=inset('sat');host.sab=inset('sab');
     clear();card.classList.remove('up');say('Tour','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
     $('#tourGo').style.transform='';$('#tourPrev').disabled=true;$('#tourNext').textContent='Avanti';
     dlg.showModal();$('#tourNext').focus({preventScroll:true});
@@ -10256,8 +10246,9 @@ async function tourSeed(){
     pdf+='xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+end+'\n%%EOF';
     const pb=new Blob([pdf],{type:'application/pdf'});
     made.push([{id:'garanzia',kind:'pdf',name:'Garanzia lavatrice.pdf',type:'application/pdf',size:pb.size,text:'Garanzia lavatrice valida due anni',pdfIndex:'done',addedAt:now-3*DAY},pb]);
-    note('spesa','Lista della spesa\n- [x] Latte\n- [ ] Pane\n- [ ] Caffè\n- [ ] Pomodori',0);
-    note('lisbona','Idee per Lisbona #viaggi\nTram 28, Belém, **pastéis de nata**',5);
+    // Le note autonome non si creano più: ci sono solo se l'utente ne ha ancora.
+    if(TOUR.notes)note('spesa','Lista della spesa\n- [x] Latte\n- [ ] Pane\n- [ ] Caffè\n- [ ] Pomodori',0);
+    if(TOUR.notes)note('lisbona','Idee per Lisbona #viaggi\nTram 28, Belém, **pastéis de nata**',5);
     tourSeed.data=made;tourSeed.pics=pics
   }
   const rows=tourSeed.data.map(([i,...x])=>[{...i,modAt:1},...x]);
@@ -10350,7 +10341,7 @@ if(window.TOUR)(()=>{
   }
   const file='#list .swr[data-sw="luce"]',set=async(h,row)=>{await h.tap('#bSet');await h.nap(350);if(row){await h.tap(row);await h.nap(350)}};
   const NAMES={add:'Aggiungere',home:'Home e aspetto',hand:'Gesti e selezione',folders:'Cartelle',search:'Cerca',files:'Aprire i file',notes:'Note',backup:'Backup',safe:'Cestino e sicurezza'};
-  const S=[];const step=(ch,title,text,run)=>S.push({ch,title,text,run});
+  const S=[];const step=(ch,title,text,run)=>S.push({ch,title,text,run}),old=(...a)=>{step(...a);S.at(-1).old=true};   // old: solo per chi ha ancora note autonome
 
   step('add','Un tocco su +: foto e file','Tocca + una volta per aggiungere foto, video o qualsiasi file. Il telefono chiede da dove: la libreria, la fotocamera o File. Puoi sceglierne più di uno insieme.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd');await h.pick(0,h.photos());await h.aim('#toast')});
@@ -10358,8 +10349,8 @@ if(window.TOUR)(()=>{
     await addFiles(h.photos());await h.aim('#toast');await h.tap('#tu');await h.aim('#sortDlg',0);await h.wait(700);await h.tap('#sortFiles [data-pick]');await h.wait(500);await h.tap('#sortFolders [data-into="casa"]')});
   step('add','Tieni premuto +: crea',()=>'È un gesto diverso dal tocco. Tenendo premuto + non scegli file: trovi '+and(names('#addMenu'))+', da quasi ogni schermata. Per foto e file basta sempre il tocco.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd',650);await h.aim('#bAdd','#addMenu')});
-  step('add','Il + segue la schermata',()=>'Dentro Foto il tocco propone solo foto e video.'+($('#list .d-note')?' In Note apre una nota nuova.':'')+' In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
-    for(const v of ['media','note','folders','f:casa']){if(v==='note'&&!$('#list .d-note')&&filter==='all')continue;await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
+  step('add','Il + segue la schermata','Dentro Foto il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
+    for(const v of ['media','folders','f:casa']){await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
   step('add','File già presenti','Se aggiungi un file identico a uno che hai già, l’app se ne accorge anche se ha un altro nome. Puoi saltarlo o tenerne una copia.',async h=>{
     const row=tourSeed.data.find(([i])=>i.id==='luce');addFiles([new File([row[1]],'Copia bolletta.txt',{type:'text/plain'})]).catch(()=>{});await h.aim('#duplicatePrompt',0);await h.wait(900);await h.tap('#duplicatePrompt [value="skip"]')});
 
@@ -10367,7 +10358,7 @@ if(window.TOUR)(()=>{
     await h.aim('#list>.dash');await h.tap('#list .d-media');await h.nap(350);await h.aim('.top','#list .media');await h.wait(900);await h.tap('#bHome')});
   step('home','Tira giù per i dettagli','Trascina i numeri verso il basso, o tocca la maniglia: compaiono lo spazio occupato e Tutto l’archivio. Scorrendo la pagina si richiudono.',async h=>{
     await h.aim('#list>.dash','#list>.dash .lip');await h.drag('#list .d-file',0,190);await h.nap(450);await h.aim('#list .d-all','#list>.dash .lip')});
-  step('home','Riprendi e recenti','Sotto i numeri trovi gli ultimi file aperti, i preferiti e ciò che hai aggiunto da poco.',async h=>{await h.aim('#list .hsec');await h.wait(900);const more=[...document.querySelectorAll('#list .hsec')].at(-1);await h.aim(more)});
+  step('home','Riprendi e recenti','Sotto i numeri trovi gli ultimi file aperti e ciò che hai aggiunto da poco.',async h=>{await h.aim('#list .hsec');await h.wait(900);const more=[...document.querySelectorAll('#list .hsec')].at(-1);await h.aim(more)});
   step('home','Scegli che cosa vedere','In Impostazioni → Home accendi o spegni le sezioni e decidi quanti elementi mostrare. «Riordina» fa comparire le maniglie per spostarle. «Da smistare» raccoglie ciò che non è ancora in una cartella.',async h=>{
     await h.aim('#bSet');await set(h,'#bHomeSet');await h.aim('#custom',0);await h.wait(600);await h.tap('#home-loose');await h.wait(500);await h.tap('#cOrder')});
   step('home','Cambia l’aspetto','In Aspetto scegli i colori dello sfondo, lo stile dei numeri e quante foto stanno in una riga. La dimensione del testo è in Info e accessibilità.',async h=>{
@@ -10379,6 +10370,8 @@ if(window.TOUR)(()=>{
     await h.go('file');await h.aim(file,2);await h.tap(file+' .row',650);await h.nap(250);await h.tap('#list .swr[data-sw="garanzia"] .row');await h.aim('#selbar')});
   step('hand','Che cosa fare con la selezione',()=>'Nella barra ci sono Condividi ed Elimina. Il menu … contiene '+and(names('#sMenu'))+'.',async h=>{
     await h.go('file');await h.tap(file+' .row',650);await h.nap(250);await h.tap('#sMore');await h.aim('#sMenu','#selbar')});
+  step('hand','Preferiti','Tocca la stella in un file aperto per segnarlo. Lo ritrovi nel riquadro Preferiti della Home, insieme agli altri.',async h=>{
+    await h.go('file');await h.tap(file+' .row');await h.nap(500);await h.aim('#vFav');await h.tap('#vFav');await h.wait(500);await h.tap('#vClose');await h.nap(500);await h.go('all');await h.aim('#list .d-fav');await h.tap('#list .d-fav');await h.nap(350);await h.aim('.top','#list .group')});
   step('hand','Cambia l’ordine','In cima agli elenchi scegli come ordinare. Un secondo tocco sulla stessa voce inverte l’ordine: la freccia indica il verso.',async h=>{
     await h.go('file');await h.aim('#list .sortbar');await h.tap('#list [data-sort="name"]');await h.wait(900);await h.tap('#list [data-sort="name"]')});
 
@@ -10395,7 +10388,7 @@ if(window.TOUR)(()=>{
 
   step('search','Cerca, anche con un refuso','Tocca Cerca e scrivi. Se sbagli una lettera, l’app prova a correggere la parola e te lo dice.',async h=>{
     await h.aim('#bSearch');await h.tap('#bSearch');await h.nap(300);await h.aim('#search .sf','#sres');await h.type('#sq','boletta')});
-  step('search','Trova anche le parole dentro','La ricerca legge il testo di documenti, PDF e note, e le scritte nelle foto. Sotto al nome vedi il punto in cui compare la parola.',async h=>{
+  step('search','Trova anche le parole dentro','La ricerca legge il testo di documenti e PDF, le note e le scritte nelle foto. Sotto al nome vedi il punto in cui compare la parola.',async h=>{
     await h.tap('#bSearch');await h.nap(300);await h.type('#sq','deposito');await h.wait(500);await h.aim('#sres .row')});
   step('search','Filtri','I filtri rapidi si accendono con un tocco e si spengono con un altro. «Filtri» aggiunge cartella, posizione, periodo e dimensione. Le scelte valgono subito.',async h=>{
     await h.tap('#bSearch');await h.nap(300);await h.aim('#searchTools');await h.tap('#quickFilters [data-kind="pdf"]');await h.wait(800);await h.tap('#toggleFilters');await h.aim('#search .ss',0)});
@@ -10405,8 +10398,6 @@ if(window.TOUR)(()=>{
   step('files','Sfoglia e ingrandisci','Tocca una foto per aprirla. Scorri di lato per la successiva, tocca due volte o pizzica per ingrandire, trascina giù per chiudere.',async h=>{
     await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.drag('#vBody',-230,0,.8);await h.nap(600);await h.tap('#vBody');await h.nap(60);const m=await h.mid('#vBody');
     for(const k of [1,2]){const b=$('#vBody');host.finger(m.x,m.y,true);h.send(b,'pointerdown',m.x,m.y);h.send(b,'pointerup',m.x,m.y);await h.nap(110);host.finger(m.x,m.y);await h.nap(60)}host.lift();await h.wait(900)});
-  step('files','Una nota su qualsiasi file','La matita aggiunge una nota al file: si legge aprendolo, negli elenchi sotto al nome, e si trova con la ricerca. Chiudendo si salva da sola.',async h=>{
-    await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.aim('#vNote');await h.tap('#vNote');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','La spiaggia del primo giorno');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#vMemo','.vbot')});
   step('files','Rinomina','Tocca il nome in alto e scrivi quello nuovo. L’estensione del file resta com’è.',async h=>{
     await h.go('file');await h.tap(file+' .row');await h.nap(500);await h.aim('#vTitle');await h.tap('#vTitle');await h.nap(200);await h.aim('.vtop')});
   step('files','Il menu … e i PDF','«Collegamenti» unisce il file ad altri elementi. Sui PDF, «Crea copia PDF» sceglie, ruota e unisce pagine o aggiunge una firma disegnata: l’originale non cambia.',async h=>{
@@ -10414,14 +10405,16 @@ if(window.TOUR)(()=>{
   step('files','Tabelle e documenti','I fogli di calcolo si aprono come tabelle. Si leggono anche Word, PowerPoint, email, foto RAW, disegni CAD e modelli 3D. I formati meno comuni scaricano il loro lettore la prima volta.',async h=>{
     await h.go('file');await h.tap('#list .swr[data-sw="spese"] .row');await h.nap(600);await h.aim('#vBody table')});
 
-  step('notes','Scrivi una nota','In Note tocca + e scrivi. Si salva quando la chiudi. Una parola con # davanti diventa un’etichetta facile da ritrovare.',async h=>{
-    await h.go('note');await h.tap('#bAdd');await h.nap(300);await h.aim('#note .ss',0);await h.type('#nbody','Regalo per Marta #idee');await h.wait(500);await h.tap('#nDone');await h.nap(400);await h.aim('#list .group')});
-  step('notes','Liste da spuntare','In una nota aperta tocca una casella per spuntarla, senza entrare in modifica.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="spesa"]');await h.nap(400);await h.aim('#nview');await h.tap('#nview [data-task]:not(:checked)')});
-  step('notes','Strumenti di scrittura',()=>'Si accendono in Impostazioni → Strumenti e aggiungono questa barra: '+[...document.querySelectorAll('#noteTools [data-action]:not([data-action="history"])')].map(b=>b.textContent.replace('☑','').trim().toLowerCase()).join(', ')+'. «Cronologia» riporta a una versione precedente.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#noteTools')});
-  step('notes','Allega foto, file o la posizione','Con la graffetta aggiungi allegati alla nota. Gli allegati restano insieme a lei, anche nel cestino.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#nAtt');await h.tap('#nAtt');await h.nap(250);await h.aim('#noteAttMenu',0)});
+  step('notes','Una nota su qualsiasi file','La matita aggiunge una nota al file: si legge aprendolo, negli elenchi sotto al nome, e si trova con la ricerca. Chiudendo si salva da sola.',async h=>{
+    await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.aim('#vNote');await h.tap('#vNote');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','La spiaggia del primo giorno');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#vMemo','.vbot')});
+  step('notes','Una nota sulla cartella','Tocca il riquadro in cima alla cartella per scrivere ciò che vale per tutto il contenuto. Con # davanti a una parola la ritrovi più in fretta.',async h=>{
+    await h.go('f:auto');await h.aim('#list .fmemo');await h.tap('#list .fmemo');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','Tagliando a maggio #officina');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#list .fmemo')});
+  old('notes','Liste da spuntare','Le note autonome già salvate stanno in Tutto l’archivio. In una nota aperta tocca una casella per spuntarla, senza entrare in modifica.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="spesa"]');await h.nap(400);await h.aim('#nview');await h.tap('#nview [data-task]:not(:checked)')});
+  old('notes','Strumenti di scrittura',()=>'Si accendono in Impostazioni → Strumenti e aggiungono questa barra: '+[...document.querySelectorAll('#noteTools [data-action]:not([data-action="history"])')].map(b=>b.textContent.replace('☑','').trim().toLowerCase()).join(', ')+'. «Cronologia» riporta a una versione precedente.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#noteTools')});
+  old('notes','Allega foto, file o la posizione','Con la graffetta aggiungi allegati alla nota. Gli allegati restano insieme a lei, anche nel cestino.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#nAtt');await h.tap('#nAtt');await h.nap(250);await h.aim('#noteAttMenu',0)});
 
   step('backup','Perché serve un backup','I dati stanno solo sul telefono: se lo perdi o cancelli i dati del sito, senza una copia perdi tutto. Un puntino sull’ingranaggio avvisa quando serve.',async h=>{
     await h.aim('#bSet');await h.wait(700);await set(h);await h.aim('#bkState')});
@@ -10452,7 +10445,7 @@ if(window.TOUR)(()=>{
     });
     return play.last
   }
-  until(()=>BOOTED,15000).then(()=>BOOTED?host.ready({steps:S.map(s=>({ch:s.ch,name:NAMES[s.ch],title:s.title})),play,stop:()=>{turn++;aimed=null;clearTimeout(loop)}}):host.fail())
+  until(()=>BOOTED,15000).then(()=>BOOTED?host.ready({steps:S.map(s=>({ch:s.ch,old:s.old,name:NAMES[s.ch],title:s.title})),play,stop:()=>{turn++;aimed=null;clearTimeout(loop)}}):host.fail())
 })();
 }
 </script>

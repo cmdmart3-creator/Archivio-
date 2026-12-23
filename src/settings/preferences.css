@@ -131,6 +131,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .gGo{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .gGo button{min-height:44px;padding:0 16px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font:600 15px -apple-system,system-ui,sans-serif}
 @media(max-width:360px){.gBody{padding-left:16px}}
+#featuresList .cgt{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
 .tgSteps b{color:#fff}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */

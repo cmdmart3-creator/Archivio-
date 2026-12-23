@@ -25,7 +25,7 @@ const tour=(()=>{
     menu(on){menu.classList.toggle('on',on);for(const s of menu.children)s.classList.remove('hit');
       return [...menu.querySelectorAll('span')].map(s=>({x:menu.offsetLeft+s.offsetLeft+60,y:menu.offsetTop+s.offsetTop+s.offsetHeight/2,hit:()=>s.classList.add('hit')}))},
     menuBox:()=>({x:menu.offsetLeft-6,y:menu.offsetTop-6,w:menu.offsetWidth+12,h:menu.offsetHeight+12}),
-    ready(a){clearTimeout(timer);api=a;list=a.steps.map((s,n)=>({...s,n})).filter(s=>!host.chapter||s.ch===host.chapter);show(0,1)},
+    ready(a){clearTimeout(timer);api=a;list=a.steps.map((s,n)=>({...s,n})).filter(s=>(!s.old||host.notes)&&(!host.chapter||s.ch===host.chapter));show(0,1)},
     fail(){clearTimeout(timer);say('Tour','Tour non disponibile','Non riesco a preparare la dimostrazione. Chiudi e riprova; la guida scritta resta qui.');box.replaceChildren()}
   };
   async function show(n,way){
@@ -44,7 +44,7 @@ const tour=(()=>{
   }
   async function open(chapter='',from=null){
     if(dlg.open)return;
-    opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.sat=inset('sat');host.sab=inset('sab');
+    opener=from;api=null;host.chapter=chapter;host.missed=[];host.done=-1;host.notes=hasNotes();host.sat=inset('sat');host.sab=inset('sab');
     clear();card.classList.remove('up');say('Tour','Preparo la dimostrazione…','Vedrai l’app con foto e file di prova. Il tuo archivio non viene toccato.');
     $('#tourGo').style.transform='';$('#tourPrev').disabled=true;$('#tourNext').textContent='Avanti';
     dlg.showModal();$('#tourNext').focus({preventScroll:true});

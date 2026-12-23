@@ -2,16 +2,17 @@
 // Tutti i testi stanno qui. Se cambi una funzione, aggiorna anche la sua voce.
 // Ogni argomento: capitolo del tour (tour/steps.js), icona, titolo, sottotitolo, voci [nome, spiegazione], pulsanti [riga delle Impostazioni da aprire, etichetta].
 const GUIDE=[
-  ['add','plus','Aggiungere','Foto, file, note e cartelle',[
+  ['add','plus','Aggiungere','Foto, file e cartelle',[
     ['Un tocco su +','Aggiunge foto, video e file, anche più di uno insieme: il telefono chiede se prenderli dalla libreria, dalla fotocamera o da File.'],
-    ['Il + segue la schermata','In Foto propone solo foto e video. In Note crea una nota, in Cartelle una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
+    ['Il + segue la schermata','In Foto propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
     ['+ tenuto premuto','Non sceglie file: apre un menu con '+[...$('#addMenu').querySelectorAll('button:not([hidden])')].map(b=>b.textContent.trim()).join(' e ')+', da quasi ogni schermata.'],
     ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
     ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
-    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano note.']
+    ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano file di testo.']
   ],[]],
   ['home','stack','Home e aspetto','Numeri, sezioni e colori',[
     ['I numeri in alto','Toccane uno per aprire la sezione. Tirali giù, o tocca la maniglia sotto, per vedere i dettagli e Tutto l’archivio.'],
+    ['Preferiti','Tocca la stella in un file aperto, o Aggiungi ai preferiti nella selezione. Li ritrovi tutti nel loro riquadro.'],
     ['Riprendi','Gli ultimi file che hai aperto.'],
     ['Da smistare','Tutto ciò che non è ancora in una cartella. Si attiva in Home.'],
     ['Sezioni','In Home scegli quali mostrare, in che ordine e con quanti elementi.'],
@@ -40,18 +41,18 @@ const GUIDE=[
   ['files','doc','Aprire i file','Visore, formati, video e PDF',[
     ['Gesti','Scorri di lato per passare al file vicino, trascina giù per chiudere, tocca due volte o pizzica per ingrandire.'],
     ['Nome e nota','Tocca il nome in alto per cambiarlo. La matita aggiunge una nota al file.'],
-    ['Menu …','Collegamenti unisce il file a note, foto o altri file. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
+    ['Menu …','Collegamenti unisce il file ad altri elementi. Crea copia PDF sceglie, ruota e unisce pagine o aggiunge una firma disegnata, senza valore legale di firma digitale.'],
     ['Formati','Si leggono anche Word, Excel, PowerPoint, EPUB, email, foto RAW, disegni CAD e modelli 3D. L’impaginazione dei documenti è semplificata.'],
     ['Archivi compressi','ZIP, RAR, 7Z e simili si estraggono in una cartella: fino a 500 file e 300 MB, senza password.'],
     ['Video che non partono','Per formati come AVI e WMV tocca Converti. Può richiedere minuti e l’app deve restare aperta.'],
     ['Senza rete','Foto, testi e PDF si aprono sempre. I formati meno comuni scaricano il loro lettore la prima volta, poi funzionano anche offline.']
   ],[]],
-  ['notes','pen','Note','Scrittura, allegati e voce',[
-    ['Scrivere','In Note tocca +. Il testo si salva quando chiudi la nota. Usa #parola per ritrovarla.'],
-    ['Allegati','La graffetta aggiunge foto, file o la posizione attuale.'],
-    ['Strumenti di scrittura','Da attivare in Strumenti: liste da spuntare, grassetto, evidenziato, tabelle, modelli e registrazione vocale.'],
-    ['Cronologia','Riporta una nota a una versione precedente. Conserva le ultime 20.']
-  ],[['bFeatures','Apri Strumenti']]],
+  ['notes','pen','Note','Su file e cartelle',[
+    ['Su un file','Apri il file e tocca la matita. La nota si legge aprendolo e, negli elenchi, sotto al nome.'],
+    ['Su una cartella','Tocca «Aggiungi una nota alla cartella» in cima alla cartella: vale per tutto il contenuto.'],
+    ['Salvataggio','Si salva da sola quando la chiudi. Usa #parola per ritrovarla con la ricerca.'],
+    ['Note autonome','Non se ne creano più di nuove. Quelle già salvate restano e si modificano: le trovi in Tutto l’archivio, nelle cartelle e con la ricerca.']
+  ],[]],
   ['backup','down','Backup','Dove sono i dati e come salvarli',[
     ['Dove sono i dati','Solo su questo dispositivo. Se cancelli i dati del sito o perdi il telefono, senza una copia perdi tutto.'],
     ['Backup ZIP','Tocca Crea backup, poi salva il file, per esempio su iCloud Drive. Non è cifrato: chi ha il file può leggerlo.'],

@@ -77,7 +77,7 @@ if(window.TOUR)(()=>{
   }
   const file='#list .swr[data-sw="luce"]',set=async(h,row)=>{await h.tap('#bSet');await h.nap(350);if(row){await h.tap(row);await h.nap(350)}};
   const NAMES={add:'Aggiungere',home:'Home e aspetto',hand:'Gesti e selezione',folders:'Cartelle',search:'Cerca',files:'Aprire i file',notes:'Note',backup:'Backup',safe:'Cestino e sicurezza'};
-  const S=[];const step=(ch,title,text,run)=>S.push({ch,title,text,run});
+  const S=[];const step=(ch,title,text,run)=>S.push({ch,title,text,run}),old=(...a)=>{step(...a);S.at(-1).old=true};   // old: solo per chi ha ancora note autonome
 
   step('add','Un tocco su +: foto e file','Tocca + una volta per aggiungere foto, video o qualsiasi file. Il telefono chiede da dove: la libreria, la fotocamera o File. Puoi sceglierne più di uno insieme.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd');await h.pick(0,h.photos());await h.aim('#toast')});
@@ -85,8 +85,8 @@ if(window.TOUR)(()=>{
     await addFiles(h.photos());await h.aim('#toast');await h.tap('#tu');await h.aim('#sortDlg',0);await h.wait(700);await h.tap('#sortFiles [data-pick]');await h.wait(500);await h.tap('#sortFolders [data-into="casa"]')});
   step('add','Tieni premuto +: crea',()=>'È un gesto diverso dal tocco. Tenendo premuto + non scegli file: trovi '+and(names('#addMenu'))+', da quasi ogni schermata. Per foto e file basta sempre il tocco.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd',650);await h.aim('#bAdd','#addMenu')});
-  step('add','Il + segue la schermata',()=>'Dentro Foto il tocco propone solo foto e video.'+($('#list .d-note')?' In Note apre una nota nuova.':'')+' In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
-    for(const v of ['media','note','folders','f:casa']){if(v==='note'&&!$('#list .d-note')&&filter==='all')continue;await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
+  step('add','Il + segue la schermata','Dentro Foto il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
+    for(const v of ['media','folders','f:casa']){await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
   step('add','File già presenti','Se aggiungi un file identico a uno che hai già, l’app se ne accorge anche se ha un altro nome. Puoi saltarlo o tenerne una copia.',async h=>{
     const row=tourSeed.data.find(([i])=>i.id==='luce');addFiles([new File([row[1]],'Copia bolletta.txt',{type:'text/plain'})]).catch(()=>{});await h.aim('#duplicatePrompt',0);await h.wait(900);await h.tap('#duplicatePrompt [value="skip"]')});
 
@@ -94,7 +94,7 @@ if(window.TOUR)(()=>{
     await h.aim('#list>.dash');await h.tap('#list .d-media');await h.nap(350);await h.aim('.top','#list .media');await h.wait(900);await h.tap('#bHome')});
   step('home','Tira giù per i dettagli','Trascina i numeri verso il basso, o tocca la maniglia: compaiono lo spazio occupato e Tutto l’archivio. Scorrendo la pagina si richiudono.',async h=>{
     await h.aim('#list>.dash','#list>.dash .lip');await h.drag('#list .d-file',0,190);await h.nap(450);await h.aim('#list .d-all','#list>.dash .lip')});
-  step('home','Riprendi e recenti','Sotto i numeri trovi gli ultimi file aperti, i preferiti e ciò che hai aggiunto da poco.',async h=>{await h.aim('#list .hsec');await h.wait(900);const more=[...document.querySelectorAll('#list .hsec')].at(-1);await h.aim(more)});
+  step('home','Riprendi e recenti','Sotto i numeri trovi gli ultimi file aperti e ciò che hai aggiunto da poco.',async h=>{await h.aim('#list .hsec');await h.wait(900);const more=[...document.querySelectorAll('#list .hsec')].at(-1);await h.aim(more)});
   step('home','Scegli che cosa vedere','In Impostazioni → Home accendi o spegni le sezioni e decidi quanti elementi mostrare. «Riordina» fa comparire le maniglie per spostarle. «Da smistare» raccoglie ciò che non è ancora in una cartella.',async h=>{
     await h.aim('#bSet');await set(h,'#bHomeSet');await h.aim('#custom',0);await h.wait(600);await h.tap('#home-loose');await h.wait(500);await h.tap('#cOrder')});
   step('home','Cambia l’aspetto','In Aspetto scegli i colori dello sfondo, lo stile dei numeri e quante foto stanno in una riga. La dimensione del testo è in Info e accessibilità.',async h=>{
@@ -106,6 +106,8 @@ if(window.TOUR)(()=>{
     await h.go('file');await h.aim(file,2);await h.tap(file+' .row',650);await h.nap(250);await h.tap('#list .swr[data-sw="garanzia"] .row');await h.aim('#selbar')});
   step('hand','Che cosa fare con la selezione',()=>'Nella barra ci sono Condividi ed Elimina. Il menu … contiene '+and(names('#sMenu'))+'.',async h=>{
     await h.go('file');await h.tap(file+' .row',650);await h.nap(250);await h.tap('#sMore');await h.aim('#sMenu','#selbar')});
+  step('hand','Preferiti','Tocca la stella in un file aperto per segnarlo. Lo ritrovi nel riquadro Preferiti della Home, insieme agli altri.',async h=>{
+    await h.go('file');await h.tap(file+' .row');await h.nap(500);await h.aim('#vFav');await h.tap('#vFav');await h.wait(500);await h.tap('#vClose');await h.nap(500);await h.go('all');await h.aim('#list .d-fav');await h.tap('#list .d-fav');await h.nap(350);await h.aim('.top','#list .group')});
   step('hand','Cambia l’ordine','In cima agli elenchi scegli come ordinare. Un secondo tocco sulla stessa voce inverte l’ordine: la freccia indica il verso.',async h=>{
     await h.go('file');await h.aim('#list .sortbar');await h.tap('#list [data-sort="name"]');await h.wait(900);await h.tap('#list [data-sort="name"]')});
 
@@ -122,7 +124,7 @@ if(window.TOUR)(()=>{
 
   step('search','Cerca, anche con un refuso','Tocca Cerca e scrivi. Se sbagli una lettera, l’app prova a correggere la parola e te lo dice.',async h=>{
     await h.aim('#bSearch');await h.tap('#bSearch');await h.nap(300);await h.aim('#search .sf','#sres');await h.type('#sq','boletta')});
-  step('search','Trova anche le parole dentro','La ricerca legge il testo di documenti, PDF e note, e le scritte nelle foto. Sotto al nome vedi il punto in cui compare la parola.',async h=>{
+  step('search','Trova anche le parole dentro','La ricerca legge il testo di documenti e PDF, le note e le scritte nelle foto. Sotto al nome vedi il punto in cui compare la parola.',async h=>{
     await h.tap('#bSearch');await h.nap(300);await h.type('#sq','deposito');await h.wait(500);await h.aim('#sres .row')});
   step('search','Filtri','I filtri rapidi si accendono con un tocco e si spengono con un altro. «Filtri» aggiunge cartella, posizione, periodo e dimensione. Le scelte valgono subito.',async h=>{
     await h.tap('#bSearch');await h.nap(300);await h.aim('#searchTools');await h.tap('#quickFilters [data-kind="pdf"]');await h.wait(800);await h.tap('#toggleFilters');await h.aim('#search .ss',0)});
@@ -132,8 +134,6 @@ if(window.TOUR)(()=>{
   step('files','Sfoglia e ingrandisci','Tocca una foto per aprirla. Scorri di lato per la successiva, tocca due volte o pizzica per ingrandire, trascina giù per chiudere.',async h=>{
     await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.drag('#vBody',-230,0,.8);await h.nap(600);await h.tap('#vBody');await h.nap(60);const m=await h.mid('#vBody');
     for(const k of [1,2]){const b=$('#vBody');host.finger(m.x,m.y,true);h.send(b,'pointerdown',m.x,m.y);h.send(b,'pointerup',m.x,m.y);await h.nap(110);host.finger(m.x,m.y);await h.nap(60)}host.lift();await h.wait(900)});
-  step('files','Una nota su qualsiasi file','La matita aggiunge una nota al file: si legge aprendolo, negli elenchi sotto al nome, e si trova con la ricerca. Chiudendo si salva da sola.',async h=>{
-    await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.aim('#vNote');await h.tap('#vNote');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','La spiaggia del primo giorno');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#vMemo','.vbot')});
   step('files','Rinomina','Tocca il nome in alto e scrivi quello nuovo. L’estensione del file resta com’è.',async h=>{
     await h.go('file');await h.tap(file+' .row');await h.nap(500);await h.aim('#vTitle');await h.tap('#vTitle');await h.nap(200);await h.aim('.vtop')});
   step('files','Il menu … e i PDF','«Collegamenti» unisce il file ad altri elementi. Sui PDF, «Crea copia PDF» sceglie, ruota e unisce pagine o aggiunge una firma disegnata: l’originale non cambia.',async h=>{
@@ -141,14 +141,16 @@ if(window.TOUR)(()=>{
   step('files','Tabelle e documenti','I fogli di calcolo si aprono come tabelle. Si leggono anche Word, PowerPoint, email, foto RAW, disegni CAD e modelli 3D. I formati meno comuni scaricano il loro lettore la prima volta.',async h=>{
     await h.go('file');await h.tap('#list .swr[data-sw="spese"] .row');await h.nap(600);await h.aim('#vBody table')});
 
-  step('notes','Scrivi una nota','In Note tocca + e scrivi. Si salva quando la chiudi. Una parola con # davanti diventa un’etichetta facile da ritrovare.',async h=>{
-    await h.go('note');await h.tap('#bAdd');await h.nap(300);await h.aim('#note .ss',0);await h.type('#nbody','Regalo per Marta #idee');await h.wait(500);await h.tap('#nDone');await h.nap(400);await h.aim('#list .group')});
-  step('notes','Liste da spuntare','In una nota aperta tocca una casella per spuntarla, senza entrare in modifica.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="spesa"]');await h.nap(400);await h.aim('#nview');await h.tap('#nview [data-task]:not(:checked)')});
-  step('notes','Strumenti di scrittura',()=>'Si accendono in Impostazioni → Strumenti e aggiungono questa barra: '+[...document.querySelectorAll('#noteTools [data-action]:not([data-action="history"])')].map(b=>b.textContent.replace('☑','').trim().toLowerCase()).join(', ')+'. «Cronologia» riporta a una versione precedente.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#noteTools')});
-  step('notes','Allega foto, file o la posizione','Con la graffetta aggiungi allegati alla nota. Gli allegati restano insieme a lei, anche nel cestino.',async h=>{
-    await h.go('note');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#nAtt');await h.tap('#nAtt');await h.nap(250);await h.aim('#noteAttMenu',0)});
+  step('notes','Una nota su qualsiasi file','La matita aggiunge una nota al file: si legge aprendolo, negli elenchi sotto al nome, e si trova con la ricerca. Chiudendo si salva da sola.',async h=>{
+    await h.go('media');await h.tap('#list .tile[data-id="foto0"]');await h.nap(650);await h.aim('#vNote');await h.tap('#vNote');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','La spiaggia del primo giorno');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#vMemo','.vbot')});
+  step('notes','Una nota sulla cartella','Tocca il riquadro in cima alla cartella per scrivere ciò che vale per tutto il contenuto. Con # davanti a una parola la ritrovi più in fretta.',async h=>{
+    await h.go('f:auto');await h.aim('#list .fmemo');await h.tap('#list .fmemo');await h.nap(250);await h.aim('#memoDlg',0);await h.type('#memoText','Tagliando a maggio #officina');await h.wait(500);await h.tap('#memoDone');await h.nap(350);await h.aim('#list .fmemo')});
+  old('notes','Liste da spuntare','Le note autonome già salvate stanno in Tutto l’archivio. In una nota aperta tocca una casella per spuntarla, senza entrare in modifica.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="spesa"]');await h.nap(400);await h.aim('#nview');await h.tap('#nview [data-task]:not(:checked)')});
+  old('notes','Strumenti di scrittura',()=>'Si accendono in Impostazioni → Strumenti e aggiungono questa barra: '+[...document.querySelectorAll('#noteTools [data-action]:not([data-action="history"])')].map(b=>b.textContent.replace('☑','').trim().toLowerCase()).join(', ')+'. «Cronologia» riporta a una versione precedente.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#noteTools')});
+  old('notes','Allega foto, file o la posizione','Con la graffetta aggiungi allegati alla nota. Gli allegati restano insieme a lei, anche nel cestino.',async h=>{
+    await h.go('every');await h.tap('#list [data-note="lisbona"]');await h.nap(400);await h.tap('#note [data-nb="nEdit"]');await h.nap(300);await h.aim('#nAtt');await h.tap('#nAtt');await h.nap(250);await h.aim('#noteAttMenu',0)});
 
   step('backup','Perché serve un backup','I dati stanno solo sul telefono: se lo perdi o cancelli i dati del sito, senza una copia perdi tutto. Un puntino sull’ingranaggio avvisa quando serve.',async h=>{
     await h.aim('#bSet');await h.wait(700);await set(h);await h.aim('#bkState')});
@@ -179,5 +181,5 @@ if(window.TOUR)(()=>{
     });
     return play.last
   }
-  until(()=>BOOTED,15000).then(()=>BOOTED?host.ready({steps:S.map(s=>({ch:s.ch,name:NAMES[s.ch],title:s.title})),play,stop:()=>{turn++;aimed=null;clearTimeout(loop)}}):host.fail())
+  until(()=>BOOTED,15000).then(()=>BOOTED?host.ready({steps:S.map(s=>({ch:s.ch,old:s.old,name:NAMES[s.ch],title:s.title})),play,stop:()=>{turn++;aimed=null;clearTimeout(loop)}}):host.fail())
 })();

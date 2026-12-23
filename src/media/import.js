@@ -1,30 +1,21 @@
 /* ---------- aggiunta file ---------- */
-// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
+// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Cartelle → nuova cartella
 const ACC={media:'image/*,video/*'};
 const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
-const ACC_SEC=['media','file','note'];
+const ACC_SEC=['media','file'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
 // nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
-$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}openFilePicker(m)});
+$('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
 function clipboardFile(blob,type,index){
   const ext=CLIP_EXT[type]||String(type.split('/')[1]||'').replace(/[^a-z0-9]/gi,'').slice(0,8)||'bin';
   const base=type.startsWith('image/')?'Foto-incollata':'File-incollato';
   return new File([blob],base+'-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
-// Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
-async function savePastedText(text){
-  ARCH=TRASH=false;
-  if(filter==='media'||filter==='file')goView('note');
-  else if(filter==='fav')goView('all');
-  const now=Date.now(),n={id:uid(),kind:'note',body:text,addedAt:now,updatedAt:now,...fNew()};
-  try{await put('items',n)}catch(e){toast('Nota non salvata. Verifica lo spazio disponibile.',null,5000);return}
-  items.set(n.id,n);NEW.add(n.id);render();
-  toast(/^\s*https?:\/\/\S+\s*$/.test(text)?'Link salvato nelle note':'Testo salvato nelle note');
-  setTimeout(()=>{if(!PEND.length&&!NP.length)NEW.delete(n.id)},1500)
-}
+// Un testo o un link incollato diventa un file di testo.
+const savePastedText=text=>savePastedFiles([new File([text],'Testo-incollato-'+Date.now()+'.txt',{type:'text/plain'})]);
 function savePastedFiles(files){
   // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
   const media=files.every(f=>/^(image|video)\//.test(f.type));
@@ -43,7 +34,7 @@ function pastedData(e){
 const editable=el=>!!el?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');
 document.addEventListener('paste',e=>{
   if(e.defaultPrevented||editable(e.target)||editable(document.activeElement)||!BOOTED||busy())return;
-  const mode=addMode();if(mode==='folder'||mode==='note')return;
+  if(addMode()==='folder')return;
   const data=pastedData(e);if(!data.files.length&&!data.text.trim())return;
   e.preventDefault();if(data.files.length)savePastedFiles(data.files);else savePastedText(data.text)
 });

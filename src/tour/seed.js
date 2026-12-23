@@ -33,8 +33,9 @@ async function tourSeed(){
     pdf+='xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+end+'\n%%EOF';
     const pb=new Blob([pdf],{type:'application/pdf'});
     made.push([{id:'garanzia',kind:'pdf',name:'Garanzia lavatrice.pdf',type:'application/pdf',size:pb.size,text:'Garanzia lavatrice valida due anni',pdfIndex:'done',addedAt:now-3*DAY},pb]);
-    note('spesa','Lista della spesa\n- [x] Latte\n- [ ] Pane\n- [ ] Caffè\n- [ ] Pomodori',0);
-    note('lisbona','Idee per Lisbona #viaggi\nTram 28, Belém, **pastéis de nata**',5);
+    // Le note autonome non si creano più: ci sono solo se l'utente ne ha ancora.
+    if(TOUR.notes)note('spesa','Lista della spesa\n- [x] Latte\n- [ ] Pane\n- [ ] Caffè\n- [ ] Pomodori',0);
+    if(TOUR.notes)note('lisbona','Idee per Lisbona #viaggi\nTram 28, Belém, **pastéis de nata**',5);
     tourSeed.data=made;tourSeed.pics=pics
   }
   const rows=tourSeed.data.map(([i,...x])=>[{...i,modAt:1},...x]);

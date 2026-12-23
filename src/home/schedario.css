@@ -19,7 +19,7 @@ html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap
 /* Nella Home la griglia è chiusa in una riga sola: schedario.js porta ogni riquadro al suo posto quando si apre. */
 html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){display:flex;gap:0;height:86px;padding:8px 0 0}
 html:root:root body.t2 #list>.dash:has(+.drawer)>.d-cat{flex:1 1 0;padding-right:0;overflow:visible}
-html:root:root body.t2 #list>.dash:has(+.drawer)>.d-folder{flex-grow:1.24}
+html:root:root body.t2 #list>.dash:has(+.drawer)>:is(.d-folder,.d-fav){flex-grow:1.24}
 html:root #list>.dash:has(+.drawer)>.d-cat .lbl{font-size:13px;letter-spacing:-.01em}
 html:root #list>.dash:has(+.drawer)>.d-cat>.dstat{width:max-content}
 html:root #list>.dash:has(+.drawer)>.d-cat .sub{position:absolute;left:100%;bottom:0;width:max-content;margin-left:9px;opacity:0}
