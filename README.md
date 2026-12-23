@@ -40,6 +40,11 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 
 Le prove sono in `tests/sort.py` e `tests/schedario.py`.
 
+## Refusi nei titoli dalla v179
+
+- La correzione guarda **prima i titoli** di file, note e cartelle: anche con la parola non finita, la prima lettera sbagliata, parole di quattro lettere, parole attaccate come «ContrattoLavoro» o più refusi insieme.
+- Se la parola scritta male compare solo dentro qualche testo, i risultati restano e sopra appare **Forse cercavi «…»** con i titoli simili.
+
 ## Correzioni dalla v178
 
 - **Visore**: due swipe dal bordo uno dopo l’altro, o uno swipe mentre si chiude, non lasciano più il file successivo fuori schermo. Un pizzico mentre un file si apre non blocca più lo zoom e non fa perdere la pagina salvata di un PDF. Un terzo dito non fa saltare la foto. Una foto rovinata mostra «Anteprima non disponibile».
