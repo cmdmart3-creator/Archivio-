@@ -1,10 +1,10 @@
 // sezioni: stesso elenco, ordinabile per data, nome, peso o tipo
 function sectionView(all){
-  const v=filter;if(v==='folders'){ORDER.list=[];return foldersView()}
+  const v=filter;if(v==='folders'){ORDER.list=[];const n=fList().length;return (n?sectionNumber(v,n):'')+foldersView()}
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
   const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
   const smart=fid&&FOLDERS.get(fid)?.smart;
-  const open=fid&&FOLDERS.get(fid),head=(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
+  const open=fid&&FOLDERS.get(fid),head=(list.length?sectionNumber(v,list.length):'')+(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
   if(!list.length){ORDER.list=[];if(fid)return head+'<p class="empty"><b>Nessun elemento</b>'+(smart?'Collega elementi esistenti o aggiungine di nuovi.':'Seleziona un elemento e spostalo qui.')+'</p>';if(v==='loose')return '<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.')+'</p>'}
   const names=by==='name'&&new Map(list.map(i=>[i,itemTitle(i)]));
   const coll=(a,b)=>byTitle.compare(names.get(a),names.get(b)),byDate=(a,b)=>dateOf(b)-dateOf(a);
@@ -16,7 +16,7 @@ function sectionView(all){
   // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Foto
   const split=v==='media'||by==='date'||by==='type';
   ORDER.list=[];SIZEB=by==='size'&&v==='media';
-  let h=(v==='loose'?'':head)+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
+  let h=head+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
   for(const [k,g] of groups){const m=split?g.filter(isMedia):[],r=split?g.filter(i=>!isMedia(i)):g;ORDER.list.push(...uniqIds(m.concat(r)));
     h+='<section>'+(k?'<h2 class="mh">'+esc(k)+'</h2>':'<div style="height:10px"></div>')+grid(m)+group(r)+'</section>'}
   SIZEB=false;return h;
@@ -24,7 +24,7 @@ function sectionView(all){
 function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
 }
-$('#bHome').addEventListener('click',()=>ARCH||TRASH?$('#bArc').click():goView(backView()));
+$('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView()));
 // Ordinare non cambia schermata: gli elementi raggiungono il posto nuovo invece di rientrare a cascata.
 const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
@@ -41,13 +41,14 @@ function rowSize(){rowSize1('--rowh',':not(.hm)');rowSize1('--rowmh','.hm')}
 function rowSize1(prop,kind){
   if(rowText[prop]===UI.text)return;
   const s=$('#list .group>.swr'+kind),r=s?.querySelector('.row');if(!r)return;
-  s.style.contentVisibility='visible';const h=r.getBoundingClientRect().height;s.style.contentVisibility='';
+  // l'altezza di partenza è quella di un nome su una riga
+  const b=r.querySelector('b');s.style.contentVisibility='visible';b.style.whiteSpace='nowrap';const h=r.getBoundingClientRect().height;s.style.contentVisibility=b.style.whiteSpace='';
   if(h){rowText[prop]=UI.text;document.documentElement.style.setProperty(prop,h+'px')}
 }
 function afterRender(){
   const l=$('#list'),key=[TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join()].join('|');
   // profondità della schermata: Home, sezione, cartella aperta. Decide da che lato si entra.
-  const deep=TRASH||ARCH?1:filter==='all'?0:filter.startsWith('f:')?2:1,
+  const deep=TRASH?(TRASHFROM==='arch'?3:1):ARCH?2:filter==='all'?0:filter.startsWith('f:')?2:1,
     way=VIEWKEY?Math.sign(deep-(afterRender.deep||0)):0;afterRender.deep=deep;
   const all=viewPart(key)!==viewPart(VIEWKEY);VIEWKEY=key;
   if(all){const kids=[...l.children];l.classList.remove('enter','fwd','back');void l.offsetWidth;
@@ -58,14 +59,14 @@ function afterRender(){
   else{clearTimeout(l._et);l.classList.remove('enter')}
   // numeri del cruscotto: piccola animazione quando cambiano
   l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
-rowSize();sched.sync();freshMark();
+rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
   {const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}
   // Foto, file e Archivio aprono il selettore di sistema; note e cartelle creano subito l'elemento.
   {const m=addMode(),direct={note:'Nuova nota',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi')}
-  const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';$('#bArc').setAttribute('aria-pressed',ARCH||TRASH?'true':'false');$('#bArc').setAttribute('aria-label',TRASH?'Esci dal cestino':'Archiviati');const bi=TRASH||ARCH?'x':'archive';if(($('#bArc').dataset.ic||'archive')!==bi){$('#bArc').dataset.ic=bi;$('#bArc').innerHTML=ico(bi,22);$('#bArc').firstChild.classList.add('icin')}
+  const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();
@@ -75,7 +76,7 @@ function render0(){
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all)+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
+    $('#list').innerHTML=homeView(all,backupBar())+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();
@@ -97,7 +98,7 @@ document.addEventListener('click',e=>{
   const fb=e.target.closest('[data-fopen],[data-fedit]');
   if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d){if(fb.closest('#search')){closeSearch(true);if(ARCH){ARCH=false;filter='all'}}goView('f:'+d.fopen)}else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
-  if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
+  if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='arch')openArch();else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
   if(!t){if(SEL.on&&!suppressClick&&!e.target.closest('#selbar,.dockmenu,.top,.toast,#search,#viewer,#settings,#custom,#note,#dlg,#pdlg,#fdlg,.sortbar,.favs'))endSel();suppressClick=false;return}
   if(suppressClick){suppressClick=false;return}

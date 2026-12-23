@@ -2,6 +2,7 @@
    contenuti sfumano sotto di loro, senza bordi; tirandoli giù si riaprono. schedario.js regola altezze e posizioni.
    --th altezza della testata, --open altezza dei tasselli aperti. Senza script il pannello resta aperto. */
 .dash>:is(.lip,.pane){display:none}
+/* Griglia completa: anteprima delle Impostazioni e Home senza contenuti sotto i numeri. */
 html:root body.t2 .dash{position:relative;gap:8px 18px;grid-auto-rows:78px;margin:4px 0 0;padding:8px 0}
 html:root body.t2 .dash:has(>.d-all){grid-template-rows:88px}
 html:root:root body.t2 .dash>.dcard{height:78px;min-height:0;justify-content:flex-start;gap:0;border-radius:22px;padding:7px 8px;transition:background-color .2s,scale .16s var(--ease)}
@@ -15,20 +16,30 @@ html:root .dash>.d-cat .lbl{color:var(--mute);font-size:14px;font-weight:500;lin
 html:root .dash>.d-cat>.dstat{position:relative;display:flex;align-items:flex-end;gap:9px;width:100%;margin-top:2px;transform-origin:0 0}
 html:root .dash>.d-cat .num{flex:none;width:max-content}
 html:root .dash>.d-cat .sub{flex:1;min-width:0;margin:0 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Nella Home la griglia è chiusa in una riga sola: schedario.js porta ogni riquadro al suo posto quando si apre. */
+html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){display:flex;gap:0;height:86px;padding:8px 0 0}
+html:root:root body.t2 #list>.dash:has(+.drawer)>.d-cat{flex:1 1 0;padding-right:0;overflow:visible}
+html:root:root body.t2 #list>.dash:has(+.drawer)>.d-folder{flex-grow:1.24}
+html:root #list>.dash:has(+.drawer)>.d-cat .lbl{font-size:13px;letter-spacing:-.01em}
+html:root #list>.dash:has(+.drawer)>.d-cat>.dstat{width:max-content}
+html:root #list>.dash:has(+.drawer)>.d-cat .sub{position:absolute;left:100%;bottom:0;width:max-content;margin-left:9px;opacity:0}
+html:root #list>.dash:has(+.drawer):not(.full)>.d-cat .sub{display:none!important}
+html:root:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer)>.d-all{position:absolute;left:0;right:0;top:8px;width:auto;opacity:0;visibility:hidden}
+html:root:root body.t2 #list>.dash.out:has(>.d-cat):has(+.drawer)>.d-all{visibility:visible}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
 /* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
-html:root body.t2 #list>.dash:has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
-html:root #list>.dash:has(+.drawer)>*{pointer-events:auto}
+html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>*{pointer-events:auto}
 /* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
-html:root #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash:has(+.drawer)>.d-cat>.dstat{will-change:transform}
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>:is(.dcard,.lip),html:root #list>.dash:has(>.d-cat):has(+.drawer)>.d-cat>.dstat{will-change:transform}
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:200px;contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 /* la tinta sta su un livello suo, senza sfocatura: la trasparenza graduale non dipende da come Safari tratta i livelli sfocati */
 html:root #list>.dash.stuck>.pane::before{content:"";position:absolute;inset:0;background:var(--veil);opacity:var(--veiled,1)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:root body.t2 .top.onpile::before{opacity:calc(1 - var(--veiled,1))}
-html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
 html:root #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
@@ -37,4 +48,18 @@ html:root #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-selec
 .drawer>.hsec:first-child,.drawer>.hsec:first-child>.hh:first-child{margin-top:0}
 .drawer :focus-visible{scroll-margin-top:200px}
 #list.enter>.drawer{--i:3!important}
-html:root #list.enter .dash:has(+.drawer) .dcard{animation:none}
+html:root #list.enter .dash:has(>.d-cat):has(+.drawer) .dcard{animation:none}
+
+/* Numero grande delle sezioni (schedario.js) */
+#secNum{position:absolute;left:24px;top:calc(100% + 2px);transform-origin:0 0;pointer-events:none;will-change:transform}
+:where(#secNum) .num{font-family:Doto,ui-monospace,monospace;font-weight:900;letter-spacing:.02em}
+#secNum .num{display:block;font-size:44px;line-height:1}
+html.num-jer #secNum .num{font-size:52px}
+.secn{height:46px;margin:0 8px 10px;padding:0 0 4px calc(var(--nw,50px) + 10px);display:flex;align-items:flex-end;color:var(--mute);font-size:14px;line-height:1.3}
+.secn span{opacity:var(--gone,1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.secn:has(+.folhead) span{margin-right:60px}
+/* in una cartella la matita sta sulla riga del numero, che dice già quanti elementi ci sono */
+.secn+.folhead{height:46px;margin:-56px 2px 10px;justify-content:flex-end;pointer-events:none}
+.secn+.folhead>i{display:none}
+.secn+.folhead>b{position:absolute;width:1px;height:1px;flex:none;overflow:hidden;clip-path:inset(50%)}
+.secn+.folhead>.cb{pointer-events:auto}

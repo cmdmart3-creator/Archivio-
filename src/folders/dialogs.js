@@ -58,7 +58,7 @@ function foldersView(){const L=fList(),counts=folderCounts(),free=liveItems().fi
   if(SEL.on){for(const id of SEL.ids)if(!L.some(f=>f.id===id))SEL.ids.delete(id);selCount()}
   return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?free.filter(i=>linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard'+selc(f)+'"'+press(f)+' data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+mk(f)+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
-   +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')}
+   +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')+archLink()}
 const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
 const fAuto=()=>setTimeout(()=>{try{tgAuto()}catch(e){}},4000);
 function fDialog(o){
@@ -190,14 +190,14 @@ function availableFolders(){
   const raw=localStorage.getItem(FKEY);
   return new Set((raw===null?[]:JSON.parse(raw)).filter(f=>!f.del&&!f.smart).map(f=>f.id));
 }
-async function moveItems(ids,fid){
+async function moveItems(ids,fid,quiet){
   const f=fid&&FOLDERS.get(fid);let prev;
   try{
     if(fid&&(!f||f.del||!availableFolders().has(fid))){toast('Cartella non disponibile');return false}
     prev=await changeFolders(ids,()=>fid);
   }catch(e){render();toast('Non riesco a salvare: riprova');return false}
   render();syncItemBtns();
-  const n=prev.size;if(!n)return true;fAuto();
+  const n=prev.size;if(!n)return true;fAuto();if(quiet)return true;
   toast(n>1?n+(fid?' elementi in «'+f.name+'»':' elementi tolti dalla cartella'):(fid?'Spostato in «'+f.name+'»':'Tolto dalla cartella'),async()=>{
     try{
       const valid=availableFolders();

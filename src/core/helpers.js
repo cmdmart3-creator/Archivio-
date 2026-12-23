@@ -64,10 +64,12 @@ async function archiveStorageEstimate(){
 // Una stima del browser inferiore al peso registrato non permette una ripartizione.
 const archiveOtherBytes=(total,usage)=>usage!==null&&usage>=total?usage-total:null;
 const attOf=nid=>[...items.values()].filter(i=>i.note===nid&&live(i)).sort((a,b)=>a.addedAt-b.addedAt);
+// Negli elenchi i segni di scrittura non servono: resta il testo, con la spunta sulle voci fatte.
+const plainLine=s=>s.replace(/^- \[ \] ?/,'').replace(/^- \[[xX]\] ?/,'✓ ').replace(/\*\*([^*\n]+)\*\*|==([^=\n]+)==/g,(_,a,b)=>a||b).replace(/^\|(.*)\|$/,(_,r)=>r.split('|').map(c=>c.trim()).filter(Boolean).join(' · ')).trim();
 // Prime righe non vuote, senza dividere tutto il testo.
 function firstLines(body,max){
   const re=/\S[^\n]*/g,text=String(body||''),lines=[];
-  for(let m;lines.length<max&&(m=re.exec(text));)lines.push(m[0].trim());
+  for(let m;lines.length<max&&(m=re.exec(text));){const line=plainLine(m[0].trim());if(line)lines.push(line)}
   return lines
 }
 const itemTitle=i=>i.kind==='note'?firstLines(i.body,1)[0]||'Nota':i.name;

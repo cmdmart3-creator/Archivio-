@@ -72,8 +72,10 @@ def check_rich(page):
     page.evaluate("localStorage.setItem('archivio.features','{}')")
     page.reload()
     ready(page)
-    click(page, '#list [data-note]')
-    assert not page.locator('#nview [data-task]').count()
+    # Senza strumenti di scrittura la barra sparisce, ma in lettura le liste restano liste e negli elenchi non si vedono i segni.
+    click(page, '#list .row[data-note]')
+    assert page.locator('#nview [data-task]').count() and '- [' not in page.inner_text('#nview')
+    assert '- [' not in page.inner_text('#list') and '**' not in page.inner_text('#list')
     click(page, '#nEdit')
     assert not page.is_visible('#noteTools')
 

@@ -34,3 +34,12 @@
 .dockmenu,#selbar.dock{transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete}
 .dockmenu[hidden]{opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
 #selbar.dock[hidden]{opacity:0;transform:translateY(14px);pointer-events:none}
+
+/* Aggiungi, tenuto premuto: il pulsante si gonfia, poi il + diventa una × e si apre il menu */
+.addmenu{left:auto;right:max(22px,calc(50% - 200px));width:230px;margin:0;bottom:calc(var(--sab) + 84px)}
+html:root .addmenu{transform-origin:calc(100% - 28px) 100%}
+#bAdd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html:root body.t2 #bAdd{transition:scale .2s var(--ease)}
+html:root body.t2 #bAdd.hold{scale:1.14;transition:scale .36s cubic-bezier(.3,0,.4,1)}
+#bAdd svg{transition:rotate .26s var(--ease)}
+#bAdd[aria-expanded=true] svg{rotate:45deg}

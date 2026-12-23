@@ -1,6 +1,6 @@
 /* Menu «Altre azioni» delle barre a capsula. Si chiude toccando fuori, con Esc o dopo una scelta. */
 const DOCK_MENUS=new Set();
-function dockMenu(btn,menu,onOpen){
+function dockMenu(btn,menu,onOpen,tap=true){
   const m={at:0,
     get isOpen(){return menu.hidden===false},
     open(focus){
@@ -11,7 +11,7 @@ function dockMenu(btn,menu,onOpen){
     },
     close(){if(menu.hidden!==false)return;menu.hidden=true;m.at=Date.now();btn.setAttribute('aria-expanded','false')}
   };
-  btn.addEventListener('click',e=>m.isOpen?m.close():m.open(e.detail===0));
+  if(tap)btn.addEventListener('click',e=>m.isOpen?m.close():m.open(e.detail===0));
   menu.addEventListener('click',e=>{if(e.target.closest('button'))m.close()});
   menu.addEventListener('keydown',e=>{
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();m.close();btn.focus()}

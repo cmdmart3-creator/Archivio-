@@ -1,7 +1,7 @@
 // Interruttori solo per le scelte reali: cambiano l'aspetto, scaricano dati o nascondono contenuti.
 const featureGroups=[
   ['Note',[
-    ['notes','Strumenti di scrittura','Liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
+    ['notes','Strumenti di scrittura','Aggiunge alle note la barra per liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
   ]],
   ['Privacy',[
     ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']

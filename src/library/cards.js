@@ -1,3 +1,4 @@
+function archLink(){const n=liveItems().filter(i=>i.archived&&!i.note).length;return '<button class="trashbar tolink archlink" data-act="arch">'+ico('archive',20)+'<span>Archiviati</span><em>'+(n||'Nessuno')+'</em>'+chev()+'</button>'}
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+'<span>Cestino</span><em>'+(n||'Vuoto')+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?' elemento · ':' elementi · ')+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+' · spariscono dopo '+TRASH_DAYS+' giorni</p>'}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+(memoOf(i)?' hm':'')+'" data-sw="'+esc(i.id)+'">'+html+'</div>';

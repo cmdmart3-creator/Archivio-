@@ -83,8 +83,9 @@ function richText(text){
   }).join('')
 }
 function richNote(text){
-  const lines=text.split('\n'),out=[];
-  for(let i=0;i<lines.length;i++){
+  // Le righe vuote iniziali non si mostrano ma contano: l'indice serve a spuntare la riga giusta.
+  const lines=text.split('\n'),out=[],top=lines.findIndex(l=>l.trim());
+  for(let i=top;i<lines.length;i++){
     const line=lines[i],m=line.match(taskLine);
     if(m){
       out.push('<label class="task"><input type="checkbox" data-task="'+i+'"'+(m[2]===' '?'':' checked')+'><span>'+richText(m[4])+'</span></label>')
@@ -96,7 +97,7 @@ function richNote(text){
       }
       i--;
       out.push('<table>'+rows+'</table>')
-    }else if(i===0)out.push('<b class="nt">'+richText(line)+'</b>');
+    }else if(i===top)out.push('<b class="nt">'+richText(line)+'</b>');
     else out.push('<div>'+ (richText(line)||'<br>')+'</div>')
   }
   return out.join('')
@@ -227,11 +228,9 @@ noteTools.addEventListener('click',e=>{
   if(!text)ta.setSelectionRange(start+2,start+2+sample.length)
 });
 function noteHTML(t){
-  if(enabled('notes')&&String(t||'').trim())return richNote(String(t).replace(/\r\n?/g,'\n'));
-  t=String(t||'').replace(/^\s*\n/,'');
-  if(!t.trim())return '<span class="nv-empty">Nessun testo</span>';
-  const k=t.indexOf('\n'),first=k<0?t:t.slice(0,k),rest=k<0?'':t.slice(k+1).replace(/\s+$/,'');
-  return '<b class="nt">'+fmtNote(first)+'</b>'+(rest.trim()?'<span class="nb">'+fmtNote(rest)+'</span>':'');
+  // In lettura liste e grassetti si vedono sempre: l'interruttore riguarda solo la barra per scriverli.
+  t=String(t||'').replace(/\r\n?/g,'\n');
+  return t.trim()?richNote(t):'<span class="nv-empty">Nessun testo</span>'
 }
 function fmtNote(t){
   return esc(t).replace(/(https?:\/\/(?:\([^\s<()]*\)|[^\s<])*?)(?=[.,;:!?)\]]*(?:\s|$|&quot;|&#39;|&lt;|&gt;))/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/(^|\s)(#[\p{L}\p{N}_-]+)/gu,'$1<span class="tag">$2</span>');

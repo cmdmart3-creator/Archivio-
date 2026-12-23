@@ -89,7 +89,8 @@ def check(page):
     assert page.locator('#list .d-all button').count() == 0
     assert page.locator('#bSet.todo').get_attribute('aria-label') == 'Impostazioni, backup da fare'
     # Dagli Archiviati al cestino e ritorno.
-    click(page, '#bArc')
+    click(page, '#list [data-f2="folders"]')
+    click(page, '#list [data-act="arch"]')
     page.locator('.tolink').click()
     assert title(page) == 'Cestino'
     # Il velo della testata non copre ciò che sta appena sotto.
@@ -150,6 +151,8 @@ def check(page):
     assert trashed(page) == {'p2'}
     click(page, '#bHome')
     assert title(page) == 'Archiviati'
+    click(page, '#bHome')
+    assert title(page) == 'Cartelle'
     click(page, '#bHome')
     assert title(page) == 'Archivio' and page.locator('#bAdd').is_visible()
     # Fuori dal cestino: Elimina nella barra, Preferiti nel menu.
