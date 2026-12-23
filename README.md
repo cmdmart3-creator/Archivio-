@@ -29,6 +29,7 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 ## Correzioni dalla v167
 
 - **Note**: tenere premuta una riga in un elenco lungo non blocca più l’app. Una nota nel cestino non si modifica dalle caselle. Se il salvataggio non riesce, **Riprova** aggiunge anche i file scelti e la registrazione vocale resta nel pannello.
+- **Cartelle**: nella griglia ogni icona ha di nuovo il colore scelto per la cartella.
 - **Ricerca**: l’apostrofo dritto e quello tipografico si equivalgono. Un allegato segue la posizione e la cartella della sua nota nei filtri Posizione e Senza cartella.
 - **Visore**: ruotando il telefono PDF e testi restano dove stavi leggendo e le pagine tornano nitide.
 - **File**: i testi in Windows-1252, come i CSV di Excel, si leggono correttamente. I disegni su fondo trasparente hanno una miniatura visibile. Le copie PDF ricevono la miniatura durante l’indicizzazione. Vale per i file aggiunti da ora: indice e miniature già salvati non cambiano.

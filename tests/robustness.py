@@ -240,6 +240,17 @@ def check_preferences(page):
     assert page.get_attribute('[data-sort="name"]', 'aria-pressed') == 'true'
 
 
+def check_folder_colors(page):
+    """Nella griglia Cartelle ogni icona ha il colore scelto."""
+    page.evaluate("""localStorage.setItem('archivio.folders',JSON.stringify(
+      [{id:'a',name:'Casa',c:'sky',at:1},{id:'b',name:'Lavoro',c:'pink',at:2},{id:'s',name:'Auto',c:'lime',at:3,smart:{query:'auto'}}]))""")
+    seed(page, [dict(id='n', kind='note', body='Nota', folderId='a')])
+    click(page, '#list .dash [data-f2="folders"]')
+    for name, color in (('a', 'rgb(100, 210, 255)'), ('b', 'rgb(255, 111, 181)')):
+        page.wait_for_selector(f'.folcard[data-fopen="{name}"] > svg')
+        assert page.eval_on_selector(f'.folcard[data-fopen="{name}"] > svg', 'e=>getComputedStyle(e).color') == color
+
+
 CHECKS = [v for k, v in list(globals().items()) if k.startswith('check_')]
 
 

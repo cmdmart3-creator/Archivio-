@@ -1,6 +1,6 @@
 /* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni.
    Le tinte dell’app valgono per note e gli altri dettagli. */
-html:root .dcard{--fc:#d0d0da!important;--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
+html:root .dcard{--all-c:#d0d0da!important;--media-c:#d0d0da!important;--file-c:#d0d0da!important;--note-c:#d0d0da!important;--rem-c:#d0d0da!important;--folder-c:#d0d0da!important}
 html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html:root .dash .dcard>.sqr{display:none!important}
 html:root .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
