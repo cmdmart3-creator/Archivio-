@@ -5,6 +5,7 @@ let exP=null,tsP=null;
 function exifLib(){if(!exP)exP=loadScript(EXIFR).then(()=>{if(!window.exifr)throw new Error('load');return window.exifr}).catch(e=>{exP=null;throw e});return exP}
 function tessLib(){if(!tsP)tsP=loadScript(TESS+'tesseract.min.js').then(()=>{if(!window.Tesseract)throw new Error('load');return window.Tesseract}).catch(e=>{tsP=null;throw e});return tsP}
 async function readExif(blob){
+  if(RAW_EXT.has(extLow(blob.name)))return RAWS.info(blob);
   const ex=await exifLib();let d=null;
   try{d=await ex.parse(blob,{gps:false})}catch(e){}
   if(!d)return{};const o={},T=v=>String(v).replace(/\u0000/g,'').trim();
@@ -73,7 +74,7 @@ async function bgPump(){
     for(const it of items.values()){
       if(!idle())break;
       if(it.kind!=='image'||it.exv||it.trashedAt)continue;
-      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
+      let r={};try{const b=await get('blobs',it.id);if(b)r=await withTimeout(RAW_EXT.has(extLow(it.name))?RAWS.info(b):readExif(b),10000)}catch(e){break}   // libreria non scaricabile: riprova più tardi
       const fields={exv:1};if(r.exif)fields.exif=r.exif;if(r.takenAt)fields.takenAt=r.takenAt;
       try{await updateIndex(it,fields)}catch(e){break}if(r.takenAt)moved=true;
     }
@@ -89,6 +90,17 @@ async function bgPump(){
         await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
       }catch(e){if(e?.name==='PasswordException')PDF_LOCKED.add(it.id);if(!pdfP)break}
     }
+    // Documenti, fogli ed email, anche aggiunti prima che l'app li leggesse.
+    for(const it of items.values()){
+      if(!idle())break;
+      if(it.kind==='note'||it.trashedAt||it.docIndex==='done'||it.docIndex==='none'||!DOCS.indexed(it.name)||it.size>150*1048576)continue;
+      try{
+        const blob=await get('blobs',it.id);if(!blob)continue;
+        const r=await richIndex(it,blob);if(r.docIndex==='pending')break;
+        if(!thumbs.has(it.id)){const pic=await withTimeout(richThumb(it.name,blob),30000).catch(()=>null);if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
+        await updateIndex(it,r)
+      }catch(e){}
+    }
     // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
     if(ocrOn()){
       OCR.on=true;ocrStatus();
@@ -102,7 +114,7 @@ async function bgPump(){
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
-            v=await decode(b);c=fitCanvas(v,1800);
+            const pic=await withTimeout(picture(it,b),90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
             fields={ocr:1,text:ocrWords(r.data||{})};
           }catch(e){

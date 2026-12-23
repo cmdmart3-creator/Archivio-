@@ -54,7 +54,7 @@ async function put(st,v,k){
       checkVersion(cur,prev);
       v.modAt=nextStamp(cur);
       // Conserva l'indicizzazione completata mentre era aperto l'editor.
-      if(cur)for(const field of ['text','ocr','exif','exv','takenAt','pdfIndex']){
+      if(cur)for(const field of ['text','ocr','exif','exv','takenAt','pdfIndex','docIndex','textPartial']){
         if(cur[field]!==undefined&&v[field]===prev[field])v[field]=cur[field]
       }
       s.put(v)

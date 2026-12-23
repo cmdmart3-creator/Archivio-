@@ -8,7 +8,7 @@ import zipfile
 from PIL import Image, ImageChops
 from regression import DB, HTML, URL, items, ready, serve, sync_playwright
 
-LIB = 'vendor/three-0.170.0-archivio.min.js'
+LIB = 'vendor/three-0.170.0-archivio-2.min.js'
 STEP_LIB = 'vendor/occt-import-js-0.0.23'
 P = [(0, 0, 0), (40, 0, 0), (40, 20, 0), (0, 20, 0), (0, 0, 10), (40, 0, 10), (40, 20, 10), (0, 20, 10)]
 F = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
@@ -410,7 +410,7 @@ def check_unzip(page):
             for _ in range(4):
                 page.wait_for_selector('#duplicatePrompt[open]')
                 page.evaluate("document.querySelector('#duplicatePrompt').close('keep')")
-        page.wait_for_selector('#toast:has-text("1 file dello ZIP era danneggiato")')
+        page.wait_for_selector('#toast:has-text("1 file dell\'archivio era danneggiato")')
         assert app(page, "FOLDERS.get(filter.slice(2)).name") == folder
         new = [i for i in items(page) if i['id'] not in before]
         before |= {i['id'] for i in new}

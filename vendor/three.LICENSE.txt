@@ -1,4 +1,4 @@
-three-0.170.0-archivio.min.js contiene parti di three.js, fflate e meshoptimizer, tutte con licenza MIT.
+three-0.170.0-archivio-2.min.js contiene parti di three.js, fflate e meshoptimizer, tutte con licenza MIT.
 
 == three.js ==
 The MIT License

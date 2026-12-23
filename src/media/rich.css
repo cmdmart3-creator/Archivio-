@@ -1,0 +1,36 @@
+/* documenti, fogli e tabelle letti dall'app (rich.js) */
+.rdoc{box-sizing:border-box;width:100%;max-width:720px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.55 -apple-system,system-ui,sans-serif;color:#ececf0;overflow-wrap:anywhere}
+.rdoc p{margin:0 0 .7em;min-height:.4em}
+.rdoc p[data-l]{display:flex;gap:.55em;margin:0 0 .35em calc((var(--l,1) - 1) * 1.2em)}
+.rdoc p[data-l]>span:first-child{flex:none;min-width:1.1em;color:var(--mute)}
+.rdoc p[data-l="2"]{--l:2}.rdoc p[data-l="3"]{--l:3}.rdoc p[data-l="4"]{--l:4}.rdoc p[data-l="5"]{--l:5}.rdoc p[data-l="6"]{--l:6}.rdoc p[data-l="7"]{--l:7}.rdoc p[data-l="8"]{--l:8}
+.rdoc h1,.rdoc h2,.rdoc h3,.rdoc h4,.rdoc h5,.rdoc h6{margin:1.1em 0 .45em;line-height:1.25;font-weight:650}
+.rdoc h1{font-size:1.55em}.rdoc h2{font-size:1.32em}.rdoc h3{font-size:1.15em}.rdoc h4,.rdoc h5,.rdoc h6{font-size:1em}
+.rdoc ul,.rdoc ol{margin:0 0 .7em;padding-left:1.4em}
+.rdoc li>p{margin-bottom:.2em}
+.rdoc a[href]{color:#64b5ff;text-decoration:underline;text-underline-offset:2px}
+.rdoc small{color:var(--mute);font-size:.82em}
+.rdoc hr{border:0;border-top:1px solid #ffffff2e;margin:1.2em 0}
+.rdoc blockquote{margin:0 0 .7em;padding:2px 0 2px 14px;border-left:3px solid #ffffff2e}
+.vbody .rdoc pre{padding:12px 14px;margin:0 0 .8em;border-radius:12px;background:#ffffff0f;font-size:.82em}
+.rdoc code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
+.rdoc img{display:block;margin:.6em auto;border-radius:6px;max-width:100%;max-height:none;height:auto;min-height:1px}
+.rdoc section+section{margin-top:26px;padding-top:18px;border-top:1px solid #ffffff24}
+.rdoc .vzip{padding:0;margin-bottom:18px}
+/* Le tabelle larghe scorrono in orizzontale dentro la pagina. */
+.rtab{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;margin-bottom:.8em}
+.rtab table{border-collapse:collapse;font-size:14px;line-height:1.35}
+.rtab td,.rtab th{border:1px solid #ffffff24;padding:6px 9px;text-align:left;vertical-align:top;min-width:2.2em;max-width:min(70vw,360px);font-weight:400;overflow-wrap:break-word}
+.rgrid table{width:max-content}
+.rtab td p{margin:0;min-height:0}
+.rsheet,.rgrid{width:100%}
+.rsheet>.rgrid,.vdoc>.rgrid{align-self:stretch}
+.rgrid .rtab td{white-space:pre-wrap;color:#ececf0}
+.rgrid .rtab th{color:var(--mute);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.rgrid .rtab td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rgrid>p{color:var(--mute);font-size:14px;padding:0 10px}
+.rgrid>.vunzip{max-width:340px;margin-inline:auto}
+.vtabs{display:flex;gap:8px;overflow-x:auto;padding:0 2px 12px;touch-action:pan-x}
+.vtabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:#ffffff14;color:#fff;font-size:15px}
+.vtabs button[aria-pressed=true]{background:#fff;color:#111}
+.vbody.pic img.pquick{width:100%;height:100%;filter:blur(2px)}

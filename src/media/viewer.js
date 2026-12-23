@@ -43,12 +43,12 @@ function pdfPos(){
 }
 function vPosStore(){
   const it=vId&&items.get(vId);if(!it||!vDoc())return;
-  if(it.kind==='pdf'){const p=pdfPos();if(p)rpSet(vId,p.p>1||p.f>.04?{p:p.p,f:+p.f.toFixed(3)}:null)}
-  else if(it.kind==='text'){const max=vDoc().offsetHeight-vb.clientHeight,top=vb.classList.contains('zm')?-Z.y/Z.s:vb.scrollTop,s=max>0?Math.max(0,Math.min(1,top/max)):0;rpSet(vId,s>.01?{s:+s.toFixed(4)}:null)}
+  if(it.kind==='pdf'||vPdf){const p=pdfPos();if(p)rpSet(vId,p.p>1||p.f>.04?{p:p.p,f:+p.f.toFixed(3)}:null)}
+  else if(it.kind==='text'||richOf(it.name)){const max=vDoc().offsetHeight-vb.clientHeight,top=vb.classList.contains('zm')?-Z.y/Z.s:vb.scrollTop,s=max>0?Math.max(0,Math.min(1,top/max)):0;rpSet(vId,s>.01?{s:+s.toFixed(4)}:null)}
 }
 function vRestore(){
   const it=vId&&items.get(vId),pos=it&&rpGet(vId);if(!pos)return;
-  if(it.kind==='text'&&pos.s){vQuiet();vb.scrollTop=pos.s*(vb.scrollHeight-vb.clientHeight)}
+  if(pos.s&&(it.kind==='text'||richOf(it.name))){vQuiet();vb.scrollTop=pos.s*(vb.scrollHeight-vb.clientHeight)}
 }
 let vQuietUntil=0;
 const vQuiet=()=>{vQuietUntil=Date.now()+400};
@@ -83,7 +83,7 @@ function preOpen(e,it){
       e.task=task;return e.doc=await withTimeout(task.promise,25000)
     })();
     e.docP.catch(()=>{})
-  }else if(it.kind==='image')e.blobP.then(blob=>{
+  }else if(it.kind==='image'&&!needsPic(it)&&!richOf(it.name))e.blobP.then(blob=>{
     if(e.dead||e.taken||!blob||blob.size>PRE_MAX)return;
     e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;im.decode().catch(()=>{})
   })
@@ -110,8 +110,10 @@ async function prefetch(seq){
     const e=preWarm(id),blob=await e.blobP;
     if(e.dead||e.taken||!blob||seq!==vSeq)continue;
     try{
+      if(richOf(it.name))continue;
       if(it.kind==='image'){
-        e.url=URL.createObjectURL(blob);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
+        const pic=await picture(it,blob,{quick:true});if(!pic||e.dead||e.taken)continue;
+        e.url=URL.createObjectURL(pic);const im=new Image();im.alt=it.name;im.draggable=false;im.src=e.url;e.img=im;
         await im.decode().catch(()=>{})
       }else if(it.kind==='text')e.text=await textPreview(blob,300000);
       // PDF.js solo se già scaricato: il precaricamento non consuma rete.
@@ -174,13 +176,21 @@ async function loadViewer(id,order=vList){
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
   vGest();zReset();pdfFree();vPage('',0);
-  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
+  const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':RAW_EXT.has(extLow(it.name))?'Foto RAW':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
-  if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
-  else if(String(it.type||blob.type).startsWith('audio/')){
-    vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
+  setOut('',null);
+  const rich=richOf(it.name);
+  // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
+  if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
+  else if(rich==='arc')showZip(it,blob,vSeq);
+  else if(rich)showRich(it,blob,vSeq);
+  else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
+  else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
+  else if(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))){
+    const seq=vSeq;
+    vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.addEventListener('error',()=>mediaRescue(it,blob,seq,audio,true),{once:true});audio.src=vURL;vb.append(audio)
   }
-  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
+  else if(it.kind==='video'){const seq=vSeq;vb.classList.add('vid');const v=document.createElement('video');v.addEventListener('error',()=>mediaRescue(it,blob,seq,v,false),{once:true});v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -190,16 +200,15 @@ async function loadViewer(id,order=vList){
   // Anche i file salvati come generici prima che l'app ne riconoscesse l'estensione.
   else if(it.kind==='text'||it.kind==='doc'&&kindOf(it)==='text'){
     vb.classList.add('doc');
-    const seq=vSeq,d=document.createElement('div'),pre2=document.createElement('pre');d.className='vdoc';
-    // Testo e Markdown in colonna di lettura; CSV, JSON, log e codice a spaziatura fissa.
-    const ext=extOf(it.name);if(['TXT','MD','MARK'].includes(ext)||!ext&&String(it.type||'').startsWith('text/plain'))pre2.className='prose';
+    const seq=vSeq,d=document.createElement('div');let view;d.className='vdoc';
     try{
       const p=pre?.text||await textPreview(blob,300000);if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;
-      vText=p;pre2.textContent=p.text;
+      view=await textView(it.name,p);if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;
+      vText=p;
       if(p.partial)$('#vInfo').textContent+=' · Anteprima parziale';
       if(it.textPartial)$('#vInfo').textContent+=' · Ricerca nei primi 60.000 caratteri';
-    }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;pre2.textContent='Anteprima non disponibile'}
-    d.append(pre2);vb.append(d);
+    }catch(e){if(seq!==vSeq||request!==viewerRequest||vw._ct)return false;view=document.createElement('pre');view.textContent='Anteprima non disponibile'}
+    d.append(view);vb.append(d);
   }
   else if(m3dExt(it))showModel(it,blob,vSeq);
   else if(extOf(it.name)==='ZIP')showZip(it,blob,vSeq);
@@ -216,7 +225,7 @@ async function showPdf(blob,b,seq,pre){
     const f=document.createElement('iframe');f.src=vURL;f.title='PDF';vb.append(f);
   };
   const status=items.get(vId).pdfIndex;
-  if(status!=='done')$('#vInfo').textContent+=status==='partial'?' · Ricerca solo nella prima parte':' · Indicizzazione in attesa';
+  if(status!=='done'&&items.get(vId)?.kind==='pdf')$('#vInfo').textContent+=status==='partial'?' · Ricerca solo nella prima parte':' · Indicizzazione in attesa';
   try{
     let doc=null;
     if(pre?.docP){
@@ -351,6 +360,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* Menu Altre azioni: azioni meno frequenti, con il nome scritto. */
 const vMenuCtl=dockMenu($('#vMore'),$('#vMenu'),()=>{
   const it=items.get(vId);if(!it)return false;
+  $('#vSaveIn').hidden=!vOut||!canSaveAll(it);$('#vSaveLabel').textContent=vOut?.label||'';
   const f=folderOf(it);$('#vFoldNow').textContent=f?'Ora in: '+f.name:'';
   $('#vDel').querySelector('span').textContent=it.trashedAt?'Elimina definitivamente':'Elimina';
 });
