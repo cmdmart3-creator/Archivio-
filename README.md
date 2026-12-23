@@ -54,7 +54,7 @@ Video e audio hanno i comandi dell’app al posto di quelli del browser: riprodu
 
 Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso.
 
-Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel visore resta il pulsante di riproduzione e alla chiusura il video si ferma dov’era. Audio, note vocali e altri dispositivi mantengono il lettore dell’app.
+Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel visore resta il pulsante di riproduzione e alla chiusura il video si ferma dov’era (dalla v171 senza i comandi di Safari in basso). Audio, note vocali e altri dispositivi mantengono il lettore dell’app.
 
 ## Correzioni dalla v167
 

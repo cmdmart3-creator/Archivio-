@@ -285,7 +285,7 @@ async function mediaRescue(it,blob,seq,audio){
   const alive=()=>seq===vSeq&&!vw._ct,box=document.createElement('div');box.className='docph';box.setAttribute('role','status');
   const say=t=>{if(!box.isConnected)show();box.innerHTML='<b>'+esc(extOf(it.name)||(audio?'AUDIO':'VIDEO'))+'</b><span>'+esc(t)+'</span>'},pct=t=>p=>{if(p>=0&&p<=1)box.querySelector('span').textContent=t+' '+Math.round(p*100)+'%'};
   // Restano solo il messaggio e, per l'audio, lo sfondo del lettore.
-  const show=()=>{vb.querySelectorAll('audio,video,.mpc').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box)};
+  const show=()=>{vb.querySelectorAll('audio,video,.mpc,.mp-still').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box)};
   show();
   // «next» parte se anche il risultato non si riproduce.
   const done=(out,next)=>{

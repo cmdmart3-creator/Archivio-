@@ -697,6 +697,7 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .viewer.bare .mp-bar{translate:0 14px}
 /* iPhone: solo il pulsante che apre il lettore di sistema */
 .mp-sys :is(.mp-bar,.mp-skip){display:none}
+.vbody .mp-still{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;object-fit:contain;background:#000}
 .viewer.mp .mp-sys~.vexif{bottom:calc(var(--sab) + 24px)}
 .viewer.mp.trashed .mp-sys~.vexif{bottom:calc(var(--sab) + 84px)}
 /* audio */
@@ -4164,7 +4165,7 @@ async function mediaRescue(it,blob,seq,audio){
   const alive=()=>seq===vSeq&&!vw._ct,box=document.createElement('div');box.className='docph';box.setAttribute('role','status');
   const say=t=>{if(!box.isConnected)show();box.innerHTML='<b>'+esc(extOf(it.name)||(audio?'AUDIO':'VIDEO'))+'</b><span>'+esc(t)+'</span>'},pct=t=>p=>{if(p>=0&&p<=1)box.querySelector('span').textContent=t+' '+Math.round(p*100)+'%'};
   // Restano solo il messaggio e, per l'audio, lo sfondo del lettore.
-  const show=()=>{vb.querySelectorAll('audio,video,.mpc').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box)};
+  const show=()=>{vb.querySelectorAll('audio,video,.mpc,.mp-still').forEach(n=>n.remove());vw.classList.remove('bare');vb.append(box)};
   show();
   // «next» parte se anche il risultato non si riproduce.
   const done=(out,next)=>{
@@ -5219,15 +5220,25 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   }
   const toggle=()=>{
     if(!m.paused){m.pause();return}
-    // Prima dei metadati non si può chiedere lo schermo intero: ci pensa iOS, perché manca playsinline.
-    if(system&&m.readyState)try{m.webkitEnterFullscreen()}catch(e){}
+    if(system){cover?.remove();if(m.readyState)enter();else m.addEventListener('loadedmetadata',enter,{once:true})}
     m.play().catch(()=>{})
   };
-  if(system){
-    m.playsInline=false;m.removeAttribute('playsinline');
-    // Chiuso il lettore il video si ferma dov'è, salvo quando continua in Picture in Picture.
-    m.addEventListener('webkitendfullscreen',()=>setTimeout(()=>{if(m.webkitPresentationMode!=='picture-in-picture'&&!m.webkitDisplayingFullscreen)m.pause()},300))
+  /* Uscendo dal lettore di sistema Safari può lasciare i propri comandi sul video nella pagina: cambiare l'attributo
+     glieli fa ricalcolare e il fotogramma corrente, disegnato sopra, li copre comunque. */
+  let cover=null;
+  const enter=()=>{try{m.webkitEnterFullscreen()}catch(e){}};
+  const pip=()=>m.webkitPresentationMode==='picture-in-picture';
+  function leave(){
+    if(!m.isConnected||pip()||m.webkitDisplayingFullscreen)return;
+    m.controls=true;m.controls=false;m.pause();cover?.remove();
+    try{
+      const c=document.createElement('canvas'),k=Math.min(1,1600/Math.max(m.videoWidth,m.videoHeight));
+      c.width=Math.round(m.videoWidth*k);c.height=Math.round(m.videoHeight*k);c.className='mp-still';c.setAttribute('aria-hidden','true');
+      c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.after(c);cover=c
+    }catch(e){}
   }
+  // La modalità Picture in Picture può essere dichiarata poco dopo la chiusura.
+  if(system)for(const type of ['webkitendfullscreen','webkitpresentationmodechanged'])m.addEventListener(type,()=>setTimeout(leave,300));
   // I comandi del video si nascondono durante la riproduzione, ma non mentre li si usa.
   let idle=0;
   function wake(){
@@ -5243,7 +5254,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     if(m.requestFullscreen)m.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));
     else try{m.webkitEnterFullscreen()}catch(e){toast('Avvia il video, poi riprova')}
   }
-  m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
+  if(!system)m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
   m.addEventListener('play',()=>{state();if(!raf)loop();wake()});
   m.addEventListener('pause',()=>{state();if(video&&m.isConnected)vw.classList.remove('bare');wake()});
   m.addEventListener('volumechange',state);

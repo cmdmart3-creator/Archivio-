@@ -169,7 +169,6 @@ def check_iphone(browser, clip):
     db = {i['name']: i['id'] for i in items(page)}
     page.locator(f'#list [data-id="{db["clip.webm"]}"]').first.click()
     page.wait_for_function("(v=>v?.duration<9&&v.currentTime===0)(document.querySelector('#vBody video'))")
-    assert not page.evaluate("document.querySelector('#vBody video').hasAttribute('playsinline')")
     assert page.locator('#vMore').is_visible()
     assert not any(page.locator(s).is_visible() for s in ('.mp-bar', '[data-mp=back]', '[data-mp=fwd]'))
     shot(page, 'iphone')
@@ -184,6 +183,18 @@ def check_iphone(browser, clip):
     page.evaluate(leave, 'inline')
     page.wait_for_function("document.querySelector('#vBody video').paused")
     assert page.evaluate("document.querySelector('#vBody video').currentTime") > .3
+    # Il fotogramma copre tutto il video, compresa la zona dei comandi di Safari, e resta sotto il pulsante play.
+    page.wait_for_selector('#vBody .mp-still')
+    seen = page.evaluate('''()=>{const c=document.querySelector('.mp-still'),v=document.querySelector('#vBody video'),r=c.getBoundingClientRect();
+        document.querySelector('.mpc').style.pointerEvents='none';
+        const low=document.elementFromPoint(innerWidth/2,innerHeight-30);document.querySelector('.mpc').style.pointerEvents='';
+        return {controls:v.controls,size:[r.width,r.height],low:low===c,play:!!document.elementFromPoint(innerWidth/2,innerHeight/2).closest('[data-mp=play]'),
+          pixel:[...c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data]}}''')
+    assert not seen['controls'] and seen['low'] and seen['play'] and seen['size'] == [375, 667], seen
+    assert max(seen['pixel'][:3]) > 60, seen
+    shot(page, 'iphone-dopo')
+    page.locator('[data-mp=play]').tap()
+    page.wait_for_function("window.system===2&&!document.querySelector('.mp-still')")
     page.click('#vClose')
     page.wait_for_selector('#viewer', state='hidden')
     page.locator(f'#list [data-id="{db["tono.wav"]}"]').first.click()
