@@ -26,6 +26,16 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Cartelle suggerite dalla v184
+
+- L’avviso dopo un caricamento non cambia. Toccando **Metti in cartella**, se l’app ha un’idea il pannello mostra ogni file con la cartella suggerita e il motivo; **Sposta** li sistema insieme e per 5 secondi resta **Annulla**. Senza suggerimenti il pannello è quello di prima, che si raggiunge anche con **Scelgo a mano**.
+- Toccando la cartella accanto a un file la si cambia, o si lascia il file fuori. Niente si sposta senza conferma.
+- I suggerimenti vengono, nell’ordine, dai file simili già sistemati, dal nome di una cartella presente nel nome del file, dalla categoria del documento e, per le foto, da quelle scattate nelle stesse ore. Sistemando i file l’app ha più esempi: una correzione vale anche per i file simili successivi.
+- Se manca la cartella adatta ne propone una nuova, segnata con **+**: nasce solo alla conferma e Annulla la toglie.
+- Tutto avviene sul dispositivo, con il testo già letto. L’app non riconosce che cosa c’è in una foto senza scritte; il testo delle foto si legge dopo il caricamento, e se arriva a pannello aperto la riga si completa.
+
+Le prove sono in `tests/suggest.py`.
+
 ## Preferiti al posto di Note dalla v183
 
 - **Riquadri della Home**: Media, File, Cartelle e Preferiti. Il riquadro Preferiti ha preso il posto di Note e si ordina o si nasconde come gli altri; la sezione Preferiti sotto i riquadri non c’è più.
