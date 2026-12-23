@@ -20,11 +20,23 @@ Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto,
 
 ## Sviluppo
 
-I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
+I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
 
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+
+## Tour guidato dalla v185
+
+**Impostazioni → Come funziona → Guarda il tour** mostra i comandi passo per passo, in nove capitoli; ogni argomento della guida ha un pulsante **Guarda** con il suo capitolo. Non parte mai da solo.
+
+- Il tour è l’app vera, aperta in un riquadro con foto, file e note di prova: quando la grafica cambia, il tour mostra quella nuova. I nomi nel menu di **+** e in altri menu si leggono dall’app. I passi sulle note autonome compaiono solo se nell’archivio ce n’è ancora una.
+- Il riquadro usa una memoria separata, cancellata alla chiusura. Non legge né modifica l’archivio, non usa la rete e non apre finestre del telefono. Dall’app vera prende solo le scelte di Aspetto e Home.
+- Un passo che non trova più il suo elemento si salta, e `tests/tour.py` fallisce indicando quale aggiornare. I testi vanno comunque riletti quando una funzione cambia.
+
+## Come funziona, dalla v185
+
+In fondo alle **Impostazioni** la voce **Come funziona** spiega le funzioni in nove argomenti, che si aprono sul posto. Dove serve, un pulsante porta alla pagina giusta delle Impostazioni. I testi sono dentro l’app, quindi si leggono anche offline; stanno in `src/settings/guide.js` e vanno aggiornati insieme alle funzioni.
 
 ## Cartelle suggerite dalla v184
 
