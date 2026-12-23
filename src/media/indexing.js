@@ -57,7 +57,7 @@ async function updateIndex(it,fields){
     };
   },true);
   if(updated&&items.has(it.id)){
-    items.set(it.id,updated);
+    items.set(it.id,updated);sortFiles.refresh(it.id);
     if(!SEL.on&&filter.startsWith('f:')){
       const f=FOLDERS.get(filter.slice(2));
       if(f?.smart&&linked(it,f)!==linked(updated,f))render()
