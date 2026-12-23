@@ -70,13 +70,16 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
  // Tinta satinata: il colore è smorzato col grigio e pesa meno se è chiaro, così il testo resta leggibile.
  // In movimento le macchie sono più raccolte e un po' più presenti, altrimenti non si noterebbero.
  // I neutri restano com'è il loro colore e un po' più coprenti; il nero scurisce la zona.
- for(const k of ['top','mid','low']){const v=PAL[u.bg[k]],flat=['nero','grafite','grigio'].includes(u.bg[k]);let t='transparent';
+ for(const k of ['top','mid','low']){const v=PAL[u.bg[k]],flat=['nero','grafite','grigio','silver'].includes(u.bg[k]);let t='transparent';
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
-   t='rgba('+p.map(x=>Math.round(flat?x:x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)*(flat?u.bg[k]==='nero'?2:1.5:1)).toFixed(3)+')'}
+   t='rgba('+p.map(x=>Math.round(flat?x:x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)*(flat?{nero:2,silver:1.6}[u.bg[k]]||1.5:1)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
- r.dataset.bg=u.bg.kind;r.dataset.bgMove=u.bg.move&&u.bg.kind==='glass'&&!uiStill(u)?'on':'off';
- document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',u.bg.kind==='black'?'#000000':'#1f2024');
+ // Una zona Nero è nera piena anche sotto la tinta. Senza nessun colore (solo Nero o Nessuno) la pagina è come con Nero.
+ const zones=['top','mid','low'],kind=zones.every(k=>!u.bg[k]||u.bg[k]==='nero')?'black':u.bg.kind;
+ r.dataset.bg=kind;r.dataset.bgMove=u.bg.move&&kind==='glass'&&!uiStill(u)?'on':'off';
+ r.dataset.bgBlack=zones.filter(k=>u.bg[k]==='nero').join(' ');
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',kind==='black'||u.bg.top==='nero'?'#000000':'#1f2024');
  const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}

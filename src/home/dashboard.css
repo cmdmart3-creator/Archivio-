@@ -1,18 +1,30 @@
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
 /* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
    come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
-body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--page:radial-gradient(75% 26% at 88% 13%,rgba(255,255,255,.055),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,#1f2024 0%,#1c1c20 32%,#323237 61%,#2d2d30 78%,#232222 100%)}
+body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
 html.blur-off body.t2{--veil:#1f1f23}
-/* Sfondo nero: pagina piena, senza tinte né sfumature. */
+/* Zone Nero: anche il grigio di base e il velo della zona diventano neri, così sugli OLED i pixel restano spenti. */
+html[data-bg-black~="top"] body.t2{--s1:#000;--s2:#000;--shine:transparent}
+html[data-bg-black~="mid"] body.t2{--s3:#000}
+html[data-bg-black~="low"] body.t2{--s4:#000;--s5:#000}
+html[data-bg-black~="top"] body.t2 :is(.top,.pane),html[data-bg-black~="low"] .fadeB{--veil:rgba(0,0,0,.5)}
+html[data-bg-black~="top"].blur-off body.t2 :is(.top,.pane),html[data-bg-black~="low"].blur-off .fadeB{--veil:#000}
+/* Sfondo nero, o nessun colore nelle tre zone: pagina piena, senza tinte né sfumature. */
+html[data-bg="black"]{--bg:#000}
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
 html[data-bg="black"].blur-off body.t2{--veil:#000}
 body.t2 .bg{background:var(--page),var(--bg)}
 /* Sfondo animato (Aspetto → Sfondo): le stesse tinte, più raccolte, su due strati più larghi dello schermo che scivolano
    in direzioni diverse. Solo transform, così se ne occupa la scheda grafica. */
 html[data-bg-move="on"] body.t2 .bg{background:var(--satin);overflow:hidden}
+/* Le macchie si muovono, le zone Nero no: una maschera ferma le tiene fuori dai bordi neri, dietro c'è la pagina nera. */
+html:is([data-bg-black~="top"],[data-bg-black~="low"]){--bg:#000}
+html[data-bg-move="on"]:is([data-bg-black~="top"],[data-bg-black~="low"]) .bg{--m1:#000;--m2:#000;-webkit-mask-image:linear-gradient(var(--m1) 12%,#000 42%,#000 60%,var(--m2) 90%);mask-image:linear-gradient(var(--m1) 12%,#000 42%,#000 60%,var(--m2) 90%)}
+html[data-bg-move="on"][data-bg-black~="top"] .bg{--m1:transparent}
+html[data-bg-move="on"][data-bg-black~="low"] .bg{--m2:transparent}
 html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-40%;animation:bgDrift 13s ease-in-out infinite alternate}
 html[data-bg-move="on"] .bg::before{background:radial-gradient(53% 23% at 29% 23%,var(--bg-top,transparent),transparent),radial-gradient(55% 23% at 60% 77%,var(--bg-low,transparent),transparent)}
-html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,rgba(255,255,255,.055),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:17s;animation-direction:alternate-reverse}
+html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,var(--shine),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:17s;animation-direction:alternate-reverse}
 html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
 @keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}

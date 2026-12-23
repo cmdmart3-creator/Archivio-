@@ -30,6 +30,11 @@ assert.equal(load({bg:{move:false}}).bg.move,false);
 assert.deepEqual({...load({bg:{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false}}).bg},{...ctx.UI0.bg});
 assert.equal(load({bg:{top:'',mid:'',low:'rame',amount:'mid',move:false}}).bg.low,'rame');
 assert(props['--bg-top'].startsWith('rgba('));assert.equal(props['--bg-low'],'transparent');
+// v167: senza colori la pagina è nera; una zona Nero è nera anche accanto a un colore.
+for(const [top,mid,low,kind,black] of [['','','','black',''],['nero','nero','nero','black','top mid low'],['nero','','','black','top'],['nero','silver','nero','glass','top low'],['','silver','','glass','']]){
+  ctx.uiApply(load({bg:{top,mid,low}}));assert.equal(documentElement.dataset.bg,kind);assert.equal(documentElement.dataset.bgBlack,black);
+  assert.equal(documentElement.dataset.bgMove,kind==='glass'?'on':'off');
+}
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
 assert.equal(ui.c.media,'pink');assert.equal(ui.dash.order.join(','),'note,file,media');
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.loose,true);
@@ -161,6 +166,16 @@ def check_browser():
         assert page.locator('#cTints').is_hidden()
         choose('bg.kind', 'glass')
         assert page.evaluate(backdrop) == tinted and page.locator('#cTints').is_visible()
+        # v167: tolti tutti i colori la pagina è nera piena, e le tinte restano a portata di mano.
+        for zone in ['top', 'mid', 'low']:
+            page.click(f'.cColorSections [data-zone="{zone}"]')
+            page.click('.sws [data-v=""]')
+        assert page.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.bg'));return [c.backgroundImage,c.backgroundColor]})()") == ['none, none', 'rgb(0, 0, 0)']
+        assert page.locator('#cTints').is_visible()
+        for zone, tint in [('top', 'sky'), ('mid', 'violet')]:
+            page.click(f'.cColorSections [data-zone="{zone}"]')
+            page.click(f'.sws [data-v="{tint}"]')
+        assert page.evaluate(backdrop) == tinted
         # Sfondo animato: si spegne e si accende da qui, si ferma con Nero e con i movimenti ridotti.
         drift = "['::before','::after'].map(x=>getComputedStyle(document.querySelector('.bg'),x).animationName)"
         assert page.evaluate(drift) == ['none', 'none']
