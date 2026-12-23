@@ -257,6 +257,15 @@ def check_select(page):
     page.wait_for_timeout(400)
     page.evaluate("endSel()")
     assert page.evaluate('glides') == []
+    # Riprendi: la spunta resta dentro l'angolo tondo della scheda scelta, che è più piccola.
+    click(page, '#bHome')
+    page.evaluate("id=>{localStorage.setItem('archivio.resume',JSON.stringify([id]));render();startSel(id)}", fid)
+    page.wait_for_timeout(500)
+    gap = page.evaluate("""()=>{const c=document.querySelector('#list .fcard.sel'),t=c.querySelector('.fth').getBoundingClientRect(),
+      m=c.querySelector('.mk').getBoundingClientRect(),r=24*t.width/104,x=m.left+m.width/2-(t.right-r),y=t.top+r-(m.top+m.height/2);
+      return r-Math.hypot(Math.max(0,x),Math.max(0,y))-m.width/2}""")
+    assert gap > 2.5, gap
+    page.evaluate("endSel()")
 
 
 CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select]
