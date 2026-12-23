@@ -408,7 +408,6 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:#242426;border-radius:18px;text-align:left}
 #notePanel summary{cursor:pointer;overflow-wrap:anywhere}
 #notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
-#notePanel audio{width:100%;margin-bottom:10px}
 /* nota: modalità lettura */
 #nClose,#nEdit,#nview{display:none}
 .nss.ro .nhead .cb{display:none}
@@ -633,6 +632,72 @@ body.selecting #mainbar{display:none}
   .vexif{bottom:calc(var(--sab) + 70px)}
   .top{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
   .ss{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+}
+/* lettore audio e video (player.js) */
+.mpc button{display:grid;place-items:center;flex:none;color:inherit;transition:scale .16s var(--ease)}
+.mpc button:active{scale:.93}
+.mp-play{width:76px;height:76px;border-radius:50%}
+.mp-skip{width:52px;height:52px;border-radius:50%}
+.mp-sm{min-width:44px;height:44px;font-size:14px;font-weight:600}
+.mp-s{--mp:0%;position:relative;display:flex;align-items:center;height:36px;touch-action:none;cursor:pointer;border-radius:8px}
+.mp-s i{width:100%;height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--mp),rgba(255,255,255,.26) 0);transition:height .16s var(--ease)}
+.mp-s.on i{height:9px}
+.mp-s.wave i{height:100%!important;border-radius:0;-webkit-mask:var(--wave) 0 0/100% 100% no-repeat;mask:var(--wave) 0 0/100% 100% no-repeat}
+.mp-t,.mp-d{font-variant-numeric:tabular-nums}
+.vbody:is(.mp-v,.mp-a){padding:0;overflow:hidden;touch-action:none}
+/* video */
+.vbody.mp-v video{position:absolute;inset:0;width:100%;height:100%}
+.mp-mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:26px;pointer-events:none}
+.mp-mid button{pointer-events:auto}
+.mp-bar{position:absolute;left:14px;right:14px;bottom:calc(var(--sab) + 14px);max-width:560px;margin:0 auto;padding:6px 18px 4px;border-radius:28px}
+.mp-line{display:flex;align-items:center;margin-right:-10px}
+.mp-times{flex:1;font-size:13px;color:rgba(255,255,255,.6);white-space:nowrap}
+.mp-times .mp-t{color:#fff}
+html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
+.mp-mid,.mp-bar{transition:opacity .25s,translate .3s var(--ease)}
+.viewer.bare :is(.mp-mid,.mp-bar){opacity:0;pointer-events:none}
+.viewer.bare .mp-mid button{pointer-events:none}
+.viewer.bare .mp-bar{translate:0 14px}
+/* audio */
+.mp-a>.air::before,.mp-a>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
+.mp-audio{position:relative;z-index:4;width:min(100% - 52px,440px);text-align:center}
+.mp-audio .mp-t{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:76px;line-height:1;white-space:nowrap}
+.mp-audio .mp-t i{font-style:normal;display:inline-block;width:.12em;height:.46em;margin:0 .12em .09em;color:transparent;overflow:hidden;background:linear-gradient(#fff .12em,transparent 0 .34em,#fff 0)}
+.mp-of{margin:8px 0 34px;font-size:14px;color:rgba(255,255,255,.66)}
+.mp-audio .mp-s{height:84px}
+.mp-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:34px}
+.mp-audio .mp-play,.mp-mini .mp-play{background:#fff;color:#000}
+.mp-a>.docph,.mp-v>.docph{position:relative;z-index:4}
+/* nota vocale appena registrata */
+.mp-mini{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:8px 16px 8px 8px;border-radius:30px;background:rgba(255,255,255,.07)}
+#notePanel .mp-mini .mp-play{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#000}
+.mp-mini .mp-s{flex:1}
+.mp-mini .mp-t{font-size:13px}
+/* Con il lettore la barra in basso diventa un solo «…» accanto alla X; le sue azioni passano nel menu.
+   Nel cestino resta in basso, con Ripristina in evidenza. */
+.dockmenu .mpm{display:none}
+.viewer.mp .dockmenu .mpm{display:flex}
+.viewer.mp:not(.trashed) .vtop{padding-right:72px}
+.viewer.mp:not(.trashed) #vClose{position:absolute;right:14px;top:calc(var(--sat) + 8px)}
+.viewer.mp:not(.trashed) .vbot{left:auto;right:68px;top:calc(var(--sat) + 8px);bottom:auto;margin:0;padding:0;border-radius:50%}
+.viewer.mp:not(.trashed) .vbot #vMore{width:46px;height:46px}
+.viewer.mp:not(.trashed) .vbot :is(#vFav,#vShare){display:none}
+.viewer.mp:not(.trashed) .vtw{padding-right:56px;min-height:46px}
+.viewer.mp:not(.trashed).bare .vbot{translate:0 -12px}
+.viewer.mp:not(.trashed) .dockmenu{left:auto;right:14px;top:calc(var(--sat) + 64px);bottom:auto;transform-origin:calc(100% - 77px) 0;max-height:calc(100dvh - var(--sat) - var(--sab) - 84px)}
+.viewer.mp.trashed .mp-bar{bottom:calc(var(--sab) + 84px)}
+.viewer.mp .vexif{bottom:calc(var(--sab) + 112px)}
+.viewer.mp.trashed .vexif{bottom:calc(var(--sab) + 182px)}
+@media (orientation:landscape) and (max-height:560px){
+  .viewer.mp:not(.trashed) .vtop{padding-right:calc(max(14px,env(safe-area-inset-right)) + 58px)}
+  .viewer.mp:not(.trashed) #vClose{top:8px;right:max(14px,env(safe-area-inset-right))}
+  .viewer.mp:not(.trashed) .vbot{top:8px;right:calc(max(14px,env(safe-area-inset-right)) + 54px)}
+  .viewer.mp:not(.trashed) .dockmenu{top:62px;right:max(14px,env(safe-area-inset-right));max-height:calc(100dvh - 74px)}
+  .mp-bar{left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));bottom:calc(var(--sab) + 8px)}
+  .mp-audio .mp-t{font-size:52px}
+  .mp-of{margin:2px 0 8px}
+  .mp-audio .mp-s{height:56px}
+  .mp-ctl{margin-top:8px}
 }
 
 /* ---------- personalizzazione ---------- */
@@ -1421,6 +1486,8 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="vexif" id="vExif"></div>
   <div class="vpage" id="vPage" aria-hidden="true"></div>
   <div class="dockmenu" id="vMenu" role="menu" aria-label="Altre azioni" hidden>
+    <button role="menuitem" class="mpm" id="vFavM"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
+    <button role="menuitem" class="mpm" id="vShareM"><i data-i="share"></i><span>Condividi</span></button>
     <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina<small>Oppure tocca il nome in alto</small></span></button>
     <button role="menuitem" id="vFold"><i data-i="folder"></i><span>Sposta in cartella<small id="vFoldNow"></small></span></button>
     <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti<small>Associa note, foto o altri file</small></span></button>
@@ -1972,7 +2039,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=167;
+const VERSION=168;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3466,11 +3533,11 @@ async function loadViewer(id,order=vList){
   vGest();zReset();pdfFree();vPage('',0);
   const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
+  const audio=it.kind!=='image'&&String(it.type||blob.type).startsWith('audio/');
+  vw.classList.toggle('mp',audio||it.kind==='video');
   if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
-  else if(String(it.type||blob.type).startsWith('audio/')){
-    vb.classList.add('vid');const audio=document.createElement('audio');audio.controls=true;audio.src=vURL;vb.append(audio)
-  }
-  else if(it.kind==='video'){vb.classList.add('vid');const v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);v.src=vURL;vb.append(v)}
+  else if(audio)viewerMedia(document.createElement('audio'),blob);
+  else if(it.kind==='video'){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob)}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -3642,6 +3709,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 const vMenuCtl=dockMenu($('#vMore'),$('#vMenu'),()=>{
   const it=items.get(vId);if(!it)return false;
   const f=folderOf(it);$('#vFoldNow').textContent=f?'Ora in: '+f.name:'';
+  $('#vFavM').querySelector('span').textContent=it.fav?'Togli dai preferiti':'Aggiungi ai preferiti';
   $('#vDel').querySelector('span').textContent=it.trashedAt?'Elimina definitivamente':'Elimina';
 });
 const vMenuClose=()=>vMenuCtl.close();
@@ -3691,6 +3759,147 @@ function vTurn(){
   if(c){vQuiet();vb.scrollTop=c.offsetTop+at.f*c.offsetHeight-vb.clientHeight*.3}
   for(const k of pages)if(k._near&&!k._drawing&&k.width){k.width=k.height=0;k._hi=0;pdfObserver?.unobserve(k);pdfObserver?.observe(k)}
 }
+/* ---------- lettore audio e video ----------
+   Comandi dell'app al posto di quelli del browser. L'elemento <audio> o <video> resta quello nativo:
+   mediaPlayer(m) crea solo i comandi, che si fermano da soli quando l'elemento lascia la pagina. */
+P.pause='<path d="M8.5 6.5v11M15.5 6.5v11" stroke-width="4"/>';
+P.back10='<path d="M5.2 7.6A8.6 8.6 0 1 1 3.4 13"/><path d="M4.6 3.4V8h4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
+P.fwd10='<path d="M18.8 7.6A8.6 8.6 0 1 0 20.6 13"/><path d="M19.4 3.4V8h-4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
+P.sound='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>';
+P.muted='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5m0-5-5 5"/>';
+P.full='<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
+const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
+// La decodifica tiene in memoria tutto l'audio: oltre questi limiti resta la barra semplice.
+const WAVE_MAX=12e6,WAVE_SECONDS=360;
+const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+let mpNow=null;   // lettore aperto nel visore
+function mediaPlayer(m,{blob=null,compact=false}={}){
+  const video=m.tagName==='VIDEO';
+  const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
+  const play=btn('play','mp-play','Riproduci'),back=btn('back','mp-skip','Indietro di 10 secondi',ico('back10',30)),fwd=btn('fwd','mp-skip','Avanti di 10 secondi',ico('fwd10',30));
+  const rate=btn('rate','mp-sm','Velocità 1×','1×'),mute=btn('mute','mp-sm','Disattiva audio');
+  const line='<div class="mp-s" role="slider" tabindex="0" aria-label="Posizione" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0"><i></i></div>';
+  const el=document.createElement('div');
+  el.className='mpc '+(compact?'mp-mini':video?'mp-video':'mp-audio');
+  el.innerHTML=compact?play+line+'<span class="mp-t"></span>'
+    :video?'<div class="mp-mid">'+back+play+fwd+'</div><div class="mp-bar">'+line+'<div class="mp-line"><span class="mp-times"><span class="mp-t"></span> / <span class="mp-d"></span></span>'+rate+mute+btn('full','mp-sm','Schermo intero',ico('full'))+'</div></div>'
+    :'<div class="mp-t mp-big"></div><div class="mp-of">di <span class="mp-d"></span></div>'+line+'<div class="mp-ctl">'+rate+back+play+fwd+mute+'</div>';
+  const q=s=>el.querySelector(s),slider=q('.mp-s'),t=q('.mp-t'),d=q('.mp-d'),pb=q('[data-mp=play]'),mb=q('[data-mp=mute]');
+  let drag=null,want=null,raf=0,probing=false,shown='';
+  const total=()=>Number.isFinite(m.duration)?m.duration:0;
+  const at=()=>probing?0:drag??want??m.currentTime;
+  function draw(){
+    const all=total(),now=at(),text=mpTime(now);
+    slider.style.setProperty('--mp',(all?Math.min(100,now/all*100):0)+'%');
+    if(shown===text+all)return;shown=text+all;
+    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male.
+    if(t.classList.contains('mp-big'))t.innerHTML=text.replaceAll(':','<i>:</i>');else t.textContent=text;
+    if(d)d.textContent=mpTime(all);
+    slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+' di '+mpTime(all))
+  }
+  function state(){
+    pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
+    if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?'Riattiva audio':'Disattiva audio')}
+    el.parentElement?.classList.toggle('ai-on',!video&&!compact&&!m.paused);
+    draw()
+  }
+  function loop(){raf=0;if(!m.isConnected){m.pause();return}draw();if(!m.paused)raf=requestAnimationFrame(loop)}
+  // Un solo spostamento alla volta: durante il trascinamento vale l'ultima posizione chiesta.
+  function seek(s){
+    if(!total())return;
+    s=Math.max(0,Math.min(total(),s));
+    if(m.seeking)want=s;else{want=null;m.currentTime=s}
+    draw()
+  }
+  const toggle=()=>{if(m.paused)m.play().catch(()=>{});else m.pause()};
+  // I comandi del video si nascondono durante la riproduzione, ma non mentre li si usa.
+  let idle=0;
+  function wake(){
+    clearTimeout(idle);
+    if(video&&!m.paused)idle=setTimeout(()=>{
+      if(m.paused||!m.isConnected||vw.hidden)return;
+      if(drag!==null||vMenuCtl.isOpen||!vName.hidden||vw.querySelector(':focus-visible'))return wake();
+      vw.classList.add('bare')
+    },MP_IDLE)
+  }
+  function full(){
+    // Su iPhone a schermo intero c'è solo il lettore di sistema; altrove servono i comandi del browser.
+    if(m.requestFullscreen)m.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));
+    else try{m.webkitEnterFullscreen()}catch(e){toast('Avvia il video, poi riprova')}
+  }
+  m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
+  m.addEventListener('play',()=>{state();if(!raf)loop();wake()});
+  m.addEventListener('pause',()=>{state();if(video&&m.isConnected)vw.classList.remove('bare');wake()});
+  m.addEventListener('volumechange',state);
+  m.addEventListener('timeupdate',draw);
+  m.addEventListener('seeked',()=>{if(want!==null){const s=want;want=null;seek(s)}draw()});
+  // Le registrazioni WebM non dichiarano la durata: il browser la trova andando in fondo.
+  m.addEventListener('loadedmetadata',()=>{if(m.duration===Infinity){probing=true;m.currentTime=1e101}else wave();draw()});
+  m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
+  m.addEventListener('error',()=>{
+    if(!m.isConnected||!m.getAttribute('src'))return;
+    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
+    el.replaceWith(p)
+  });
+  el.addEventListener('click',e=>{
+    const k=e.target.closest('[data-mp]')?.dataset.mp;
+    if(k==='play')toggle();
+    else if(k==='back')seek(at()-10);
+    else if(k==='fwd')seek(at()+10);
+    else if(k==='mute')m.muted=!m.muted;
+    else if(k==='full')full();
+    else if(k==='rate'){
+      const r=MP_RATES[(MP_RATES.indexOf(m.playbackRate)+1)%MP_RATES.length],b=q('[data-mp=rate]');
+      m.playbackRate=r;b.textContent=String(r).replace('.',',')+'×';b.setAttribute('aria-label','Velocità '+b.textContent)
+    }
+  });
+  const move=e=>{const r=slider.getBoundingClientRect();drag=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))*total();seek(drag)};
+  const drop=()=>{if(drag===null)return;drag=null;slider.classList.remove('on');draw();wake()};
+  slider.addEventListener('pointerdown',e=>{if(e.button||!total())return;try{slider.setPointerCapture(e.pointerId)}catch(_){}slider.classList.add('on');move(e)});
+  slider.addEventListener('pointermove',e=>{if(drag!==null)move(e)});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])slider.addEventListener(type,drop);
+  slider.addEventListener('keydown',e=>{
+    const s={ArrowLeft:at()-5,ArrowDown:at()-5,ArrowRight:at()+5,ArrowUp:at()+5,Home:0,End:total()}[e.key];
+    if(s===undefined)return;
+    e.preventDefault();e.stopPropagation();seek(s)
+  });
+  /* Forma d'onda vera, usata come maschera della barra. */
+  async function wave(){
+    if(video||!blob||blob.size>WAVE_MAX||!total()||total()>WAVE_SECONDS)return;
+    try{
+      const Ctx=window.OfflineAudioContext||window.webkitOfflineAudioContext,data=await blob.arrayBuffer();
+      if(!m.isConnected)return;
+      const sound=(await new Ctx(1,1,8000).decodeAudioData(data)).getChannelData(0);
+      if(!m.isConnected)return;
+      slider.classList.add('wave');
+      const w=slider.clientWidth,h=slider.clientHeight,n=Math.floor(w/6),step=sound.length/n,peaks=[];
+      if(!n)throw Error('larghezza');
+      for(let i=0;i<n;i++){let top=0;for(let j=Math.floor(i*step),end=(i+1)*step;j<end;j++)top=Math.max(top,Math.abs(sound[j]||0));peaks.push(top)}
+      const max=peaks.reduce((a,b)=>Math.max(a,b),.01);
+      const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none">'+peaks.map((p,i)=>{const k=Math.max(3.5,p/max*h);return '<rect x="'+(i*6+1)+'" y="'+((h-k)/2).toFixed(1)+'" width="3.5" height="'+k.toFixed(1)+'" rx="1.75"/>'}).join('')+'</svg>';
+      slider.style.setProperty('--wave','url("data:image/svg+xml,'+encodeURIComponent(svg)+'")')
+    }catch(e){slider.classList.remove('wave')}
+  }
+  m.controls=false;m.preload='metadata';state();
+  return{el,m,video,toggle,wake,state}
+}
+/* Nel visore: il video riempie lo schermo, l'audio ha tempo grande, onda e bagliore. */
+function viewerMedia(m,blob){
+  const p=mpNow=mediaPlayer(m,{blob});
+  vb.classList.add('vid',p.video?'mp-v':'mp-a');vw.classList.remove('bare');
+  if(!p.video){const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');vb.append(glow)}
+  m.src=vURL;vb.append(m,p.el);p.state()
+}
+const mpOpen=()=>!vw.hidden&&!vw._ct&&mpNow?.m.isConnected?mpNow:null;
+vw.addEventListener('pointerup',()=>mpOpen()?.wake());
+vw.addEventListener('pointermove',e=>{const p=e.pointerType==='mouse'&&mpOpen();if(p?.video&&!p.m.paused){vw.classList.remove('bare');p.wake()}});
+document.addEventListener('keydown',e=>{
+  const p=e.key===' '&&!e.defaultPrevented&&mpOpen();
+  if(!p||document.querySelector('dialog[open],.dlg:not([hidden])')||e.target.closest?.('button,input,textarea,select,audio,video'))return;
+  e.preventDefault();p.toggle()
+});
+$('#vFavM').addEventListener('click',()=>$('#vFav').click());
+$('#vShareM').addEventListener('click',()=>$('#vShare').click());
 /* ---------- continuità dei movimenti ---------- */
 const flowStill=()=>document.documentElement.classList.contains('rm');
 const FLOW_EASE='cubic-bezier(.2,.8,.2,1)';
@@ -3935,7 +4144,7 @@ function dismiss(){
 const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
 function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
 vb.addEventListener('pointerdown',e=>{
-  if(e.target.closest('video,audio,.v3d canvas,.vunzip'))return;
+  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip'))return;
   if(e.isPrimary)PT.clear();
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   const pic=vb.classList.contains('pic');if(pic){try{vb.setPointerCapture(e.pointerId)}catch(_){}}
@@ -3971,7 +4180,7 @@ function vUp(e){
   if(g.t==='swipe'){const n=vList.indexOf(vId),dir=dx<0?1:-1,tgt=n+dir;if((Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45)&&tgt>=0&&tgt<vList.length)slideTo(tgt,dir);else setT(vb,'translate3d(0,0,0)',350)}
   else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
   else if(g.t==='pan')zSettle(e.clientX,e.clientY);
-  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400)vw.classList.toggle('bare')}}
+  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400&&!vb.classList.contains('mp-a'))vw.classList.toggle('bare')}}
 }
 function vCancel(e){PT.delete(e.pointerId);if(!G)return;const g=G;
   if(g.t==='swipe'||g.t==='down')vReset();
@@ -3984,7 +4193,7 @@ vb.addEventListener('pointerup',vUp);vb.addEventListener('pointercancel',vCancel
 let TD=null;
 const tMid=e=>{const a=e.touches[0],c=e.touches[1];return{x:(a.clientX+c.clientX)/2,y:(a.clientY+c.clientY)/2,d:Math.max(1,Math.hypot(a.clientX-c.clientX,a.clientY-c.clientY))}};
 vb.addEventListener('touchstart',e=>{
-  if(e.target.closest('video,audio,.v3d canvas,.vunzip')){TD=null;return}
+  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip')){TD=null;return}
   const doc=vb.classList.contains('doc')&&vb.querySelector('.vdoc');
   if(TD?.on)vReset();   // un altro dito interrompe la chiusura
   if(doc&&e.touches.length===2){TD=null;G=null;zBegin();const m=tMid(e);DG={t:'pinch',d0:m.d,s0:Z.s,x0:Z.x,y0:Z.y,mx:m.x,my:m.y,lm:m,g:zGeo()};return}
@@ -4971,7 +5180,7 @@ async function recordNote(){
     clearInterval(timer);stream?.getTracks().forEach(t=>t.stop())
   };
   const valid=()=>notePanel.open&&status.isConnected&&nSession===session;
-  notePanel.addEventListener('close',()=>{release();if(url)URL.revokeObjectURL(url)},{once:true});
+  notePanel.addEventListener('close',()=>{release();noteContent.querySelector('audio')?.pause();if(url)URL.revokeObjectURL(url)},{once:true});
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
     if(!valid()||document.hidden){release();status.textContent="Registrazione annullata";return}
@@ -4983,8 +5192,8 @@ async function recordNote(){
       if(!chunks.length){status.textContent='Nessun audio registrato';button.remove();return}
       const type=chunks[0].type||rec.mimeType,extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
       const file=new File(chunks,'Voce-'+start+'.'+extension,{type});
-      const player=document.createElement('audio');player.controls=true;player.src=url=URL.createObjectURL(file);
-      button.before(player);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
+      const player=document.createElement('audio');player.src=url=URL.createObjectURL(file);
+      const controls=mediaPlayer(player,{blob:file,compact:true});button.before(player,controls.el);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
       // Il pannello si chiude solo con la nota salvata: altrimenti la registrazione andrebbe persa.
       button.onclick=async()=>{
         button.disabled=true;const ok=await attachFiles([file],session);button.disabled=false;

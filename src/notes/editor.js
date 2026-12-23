@@ -161,7 +161,7 @@ async function recordNote(){
     clearInterval(timer);stream?.getTracks().forEach(t=>t.stop())
   };
   const valid=()=>notePanel.open&&status.isConnected&&nSession===session;
-  notePanel.addEventListener('close',()=>{release();if(url)URL.revokeObjectURL(url)},{once:true});
+  notePanel.addEventListener('close',()=>{release();noteContent.querySelector('audio')?.pause();if(url)URL.revokeObjectURL(url)},{once:true});
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:true});
     if(!valid()||document.hidden){release();status.textContent="Registrazione annullata";return}
@@ -173,8 +173,8 @@ async function recordNote(){
       if(!chunks.length){status.textContent='Nessun audio registrato';button.remove();return}
       const type=chunks[0].type||rec.mimeType,extension=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
       const file=new File(chunks,'Voce-'+start+'.'+extension,{type});
-      const player=document.createElement('audio');player.controls=true;player.src=url=URL.createObjectURL(file);
-      button.before(player);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
+      const player=document.createElement('audio');player.src=url=URL.createObjectURL(file);
+      const controls=mediaPlayer(player,{blob:file,compact:true});button.before(player,controls.el);status.textContent='Ascolta prima di allegare';button.textContent='Allega audio';
       // Il pannello si chiude solo con la nota salvata: altrimenti la registrazione andrebbe persa.
       button.onclick=async()=>{
         button.disabled=true;const ok=await attachFiles([file],session);button.disabled=false;
