@@ -33,7 +33,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr small{font-size:13px;color:var(--mute);font-weight:400;display:block}
 .cr.sw2{padding-bottom:14px}
 .seg{display:flex;border-radius:15px;padding:3px;gap:2px}
-.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:background-color .2s,color .2s}
+.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:color .2s}
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sws{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 6px;margin:0 -16px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
 .sws::-webkit-scrollbar{display:none}

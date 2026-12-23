@@ -27,7 +27,7 @@ html.sq .pstrip .tile{border-radius:8px}
 .allbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;padding:0 18px;height:56px;border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-weight:500}
 .allbtn span:last-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
 .sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.sortbar button{flex:1;height:38px;border-radius:16px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;transition:background-color .2s,color .2s}
+.sortbar button{flex:1;height:38px;border-radius:16px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;transition:color .2s}
 .sz{position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .fv{position:absolute;left:6px;top:5px;color:#ffd60a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .fv path{fill:currentColor}

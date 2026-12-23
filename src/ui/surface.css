@@ -48,7 +48,9 @@ html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
 html:root body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
 
 /* ---- tocco: si accende un velo, come nel menu «…» ---- */
-html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill,.sortbar button,.seg button:not(.on)):active{background:var(--s-press)}
+html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill):active{background:var(--s-press)}
+/* nelle scelte si accende solo il testo: un fondo qui lampeggerebbe prima dell'arrivo del velo */
+html:root body.t2 :is(.sortbar,.seg) button:active{color:#fff}
 
 /* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
