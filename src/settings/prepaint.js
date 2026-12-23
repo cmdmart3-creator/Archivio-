@@ -28,7 +28,7 @@ window.PAL={
 // bgv distingue uno sfondo scelto dalla v167 da quello iniziale della v151, che va sostituito.
 window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite',amount:'soft'},c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,sq:false,dash:{all:true,media:true,file:true,note:true,folder:true,order:['media','file','note']},num:'outfit',text:1,blur:'n'};
 // L'ordine delle voci è quello iniziale della Home: prima i riquadri, poi i contenuti.
-const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Foto recenti',recent:'Aggiunti di recente'};
+const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',favorites:'Preferiti',photos:'Media recenti',recent:'Aggiunti di recente'};
 const HOME_LIMITS=['resume','favorites','photos','recent'];
 UI0.limits={};
 UI0.home={order:Object.keys(HOME_LABELS),cards:true,favorites:true,photos:false,recent:true,loose:false,resume:true};

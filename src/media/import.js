@@ -1,11 +1,11 @@
 /* ---------- aggiunta file ---------- */
-// il "+" segue la sezione aperta: Foto → solo foto e video, File → documenti, Note → nuova nota
+// il "+" segue la sezione aperta: Media → solo foto e video, File → documenti, Note → nuova nota
 const ACC={media:'image/*,video/*'};
 const addMode=()=>!ARCH&&!TRASH?(filter==='folders'?'folder':ACC_SEC.includes(filter)?filter:'all'):'all';
 const ACC_SEC=['media','file','note'];
 function openFilePicker(m){const f=$('#fin');if(ACC[m])f.setAttribute('accept',ACC[m]);else f.removeAttribute('accept');f.click()}
 // Dalla v124 il + apre subito il selettore di sistema, senza pannello intermedio:
-// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Foto foto e video.
+// nella Home e in File quello di iOS (Libreria foto, Fotocamera, File), in Media foto e video.
 // In File niente accept: iOS lascia in grigio le estensioni che non conosce, come .step e .3mf. Incollare resta possibile con ⌘V o Ctrl+V.
 $('#bAdd').addEventListener('click',()=>{const m=addMode();if(m==='folder'){newFolder();return}if(m==='note'){openNote(null);return}openFilePicker(m)});
 const CLIP_EXT={'image/jpeg':'jpg','image/svg+xml':'svg','image/x-icon':'ico','application/pdf':'pdf','text/plain':'txt','text/markdown':'md','text/csv':'csv','application/json':'json','application/zip':'zip'};
@@ -14,7 +14,7 @@ function clipboardFile(blob,type,index){
   const base=type.startsWith('image/')?'Foto-incollata':'File-incollato';
   return new File([blob],base+'-'+Date.now()+'-'+(index+1)+'.'+ext,{type})
 }
-// Una nota appena incollata va dove l'utente la vedrà: in Foto e File passa a Note.
+// Una nota appena incollata va dove l'utente la vedrà: in Media e File passa a Note.
 async function savePastedText(text){
   ARCH=TRASH=false;
   if(filter==='media'||filter==='file')goView('note');
@@ -26,7 +26,7 @@ async function savePastedText(text){
   setTimeout(()=>{if(!PEND.length&&!NP.length)NEW.delete(n.id)},1500)
 }
 function savePastedFiles(files){
-  // Una foto in File o un documento in Foto non sarebbero visibili: passa alla sezione giusta.
+  // Una foto in File o un documento in Media non sarebbero visibili: passa alla sezione giusta.
   const media=files.every(f=>/^(image|video)\//.test(f.type));
   if(filter==='file'&&media)goView('media');
   else if(filter==='media'&&!media)goView('file');

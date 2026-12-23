@@ -44,7 +44,7 @@ def check(page):
     assert s['vis'] == OPEN and s['lip'] == OPEN, s
     # Il nome in ogni riquadro, senza simbolo.
     assert page.locator('#list .d-cat .dhead svg').count() == 0
-    assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Foto', 'File', 'Note', 'Cartelle']
+    assert page.locator('#list .d-cat .lbl').all_inner_texts() == ['Media', 'File', 'Note', 'Cartelle']
     assert page.get_by_role('button', name='File').first.is_visible()
     # Una riga sola: stessi numeri alla stessa altezza, dettagli e totale nascosti, niente che esca di lato.
     tops = page.locator('#list .d-cat .num').evaluate_all('l=>l.map(e=>Math.round(e.getBoundingClientRect().top))')

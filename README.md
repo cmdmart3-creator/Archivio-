@@ -3,7 +3,7 @@
 App personale per foto, video, documenti e note. In Safari su iPhone apri il sito, tocca Condividi e scegli **Aggiungi alla schermata Home**.
 
 - Preferiti, cartelle, allegati e cestino con conservazione per 30 giorni.
-- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Foto foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
+- Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Media foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Note crea una nota, in Cartelle una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano una nota.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
 - Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
@@ -30,7 +30,7 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 
 - **Una riga di numeri**: a riposo la Home mostra Foto, File, Note e Cartelle su una riga sola. Scorrendo si stringe accanto ai nomi; tirandola giù, o toccando la maniglia, si apre la griglia con i dettagli e Tutto l’archivio.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
-- **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Foto recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
+- **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Media recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
 - **+ tenuto premuto**: Nuova nota e Nuova cartella, da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
@@ -206,8 +206,8 @@ In **Impostazioni → Aspetto** gli stili dei numeri sono sei: si aggiunge **Out
 
 - **Libero** è un quarto stile dei riquadri: nella Home niente schede, bordi o bagliori, solo numeri e testo in bianco e nero. Il riflesso argento nelle cifre è sempre attivo e si ferma con Movimento su Fermo. Cartelle, finestre e Impostazioni tengono il fondo pieno.
 - I riquadri di **Classico** sono su due colonne in tutti gli stili: Foto, File, Note e Cartelle hanno la stessa forma. Con un numero dispari l’ultimo occupa tutta la riga.
-- **Foto recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
-- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Foto recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
+- **Media recenti** è una fila che scorre di lato, con 12 foto se il numero è Automatico. Senza preferiti, al posto della sezione c’è una sola riga di suggerimento.
+- L’ordine iniziale della Home è: Riquadri, Da smistare, Riprendi, Preferiti, Media recenti, Aggiunti di recente. Chi aveva già cambiato l’ordine tiene il proprio; le sezioni attive non cambiano.
 
 ## Predefiniti dalla v132
 
@@ -215,7 +215,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i
 
 ## Aspetto e spazio dalla v131
 
-- **Aspetto** era diviso in quattro schede; dalla v150 sono tre: **Sfondo**, **Numeri** e **Foto**.
+- **Aspetto** era diviso in quattro schede; dalla v150 sono tre: **Sfondo**, **Numeri** e **Media**.
 - **Spazio e controlli** è l’unica voce sullo spazio: contenuti, analisi di app e altri dati con la pulizia dei residui, file più grandi, duplicati, integrità e verifica dei backup.
 - Il nero satinato di barre, menu e pannelli è un po’ più trasparente.
 
@@ -270,15 +270,16 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 
 ## Riquadri, visore e note dalla v124
 
-- Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
+- Dalla v184 la sezione con foto e video si chiama **Media** (prima **Foto**) e la fila della Home **Media recenti**.
+- Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Media e File, ultima modifica per Note, elementi contenuti per Cartelle.
 - Dalla v125 in **Minimal** non c’è più il bordo fermo, resta solo la striscia luminosa.
-- Dalla v125, aprendo una foto da Foto recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
+- Dalla v125, aprendo una foto da Media recenti nella Home, il visore scorre tutte le foto e non solo le anteprime; il menu «…» e la barra di selezione si chiudono con una breve dissolvenza.
 - Dalla v125 il conteggio di Cartelle comprende le note e gli elementi delle cartelle Smart, contati una volta sola.
 - Dalla v124 la barra di lettura della nota (con **Modifica**) non compare più mentre si scrive.
 
 ## Movimenti e Impostazioni dalla v126
 
-- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Foto recenti** il visore scorre tutte le foto, non solo le anteprime.
+- **Foto**: aprendo una foto, l’immagine cresce dalla miniatura toccata; chiudendo (X, Esc o trascinando in basso) torna alla miniatura della foto in vista, se è sullo schermo. Da **Media recenti** il visore scorre tutte le foto, non solo le anteprime.
 - **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
