@@ -63,6 +63,11 @@ def click(page, selector):
     page.evaluate('s=>document.querySelector(s).click()', selector)
 
 
+def new_note(page):
+    """Apre una nota vuota restando nella schermata corrente: dall'app si crea in Note con il +."""
+    page.evaluate('openNote(null)')
+
+
 def open_custom_panel(page, panel):
     tab = {'colors': 'colors', 'numbers': 'numbers', 'cards': 'home',
            'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
@@ -112,7 +117,7 @@ def check_backup(page):
     click(page, '#bExport')
     page.wait_for_selector('#bExport.ready', state='attached')
     click(page, '#setDone')
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Ultima nota')
     click(page, '#nDone')
     page.wait_for_function("document.querySelector('#bxT').textContent==='Crea backup'")
@@ -138,7 +143,7 @@ def fail_write(page, number):
 
 
 def check_notes(page):
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Originale')
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')
@@ -173,7 +178,7 @@ def check_notes(page):
     assert all(not i.get('trashedAt') for i in items(page))
     page.reload()
     ready(page)
-    click(page, '#bNote')
+    new_note(page)
     fail_write(page, 1)
     page.fill('#nbody', 'Bozza da conservare')
     click(page, '#nDone')
@@ -292,11 +297,14 @@ def check_smart(page):
     assert not page.locator('#smartFields').is_visible()
     click(page, '[data-kind="smart"]')
     page.fill('#fIn', 'Automobile')
-    page.fill('#smartInfo', 'Targa AB 123 CD')
     page.fill('#smartQuery', 'nota')
     page.select_option('#smartType', 'note')
     click(page, '#fOk')
     page.wait_for_selector('[data-links]')
+    click(page, '.fmemo')
+    page.fill('#memoText', 'Targa AB 123 CD')
+    click(page, '#memoDone')
+    page.wait_for_selector('.fmemo.has')
     assert page.locator('#bAdd').get_attribute('aria-label') == 'Aggiungi'
     assert page.locator('#bAdd').get_attribute('aria-haspopup') is None
     assert page.locator('#list [data-note]').count() == 1
@@ -313,7 +321,7 @@ def check_smart(page):
     click(page, '[data-fopen]')
     assert page.locator('#list [data-id]').count() == 1
     assert not page.locator('#list [data-note]').count()
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Assicurazione')
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')
@@ -425,9 +433,9 @@ def check_collection(page):
     assert page.locator('#list > *').first.get_attribute('data-f2') == 'loose'
     assert page.locator(loose).inner_text().startswith('Da smistare')
     click(page, loose)
-    # Da smistare non ripete i pulsanti della barra: la matita crea la nota, il + importa.
+    # Da smistare non ripete i pulsanti della barra: il + importa.
     assert not page.locator('[data-capture]').count()
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Visita https://example.org')
     click(page, '#nDone')
     page.wait_for_selector('#note', state='hidden')

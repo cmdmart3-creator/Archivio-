@@ -79,7 +79,7 @@ Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel 
 
 ## Accesso rapido, tolto dalla v164
 
-La sezione facoltativa Accesso rapido della Home e il suo elenco nelle Impostazioni non ci sono più, perché ripetevano comandi già presenti: la penna crea una nota, **+** aggiunge file, il riquadro Cartelle apre le cartelle e lì **+** ne crea una. Le cartelle e le altre impostazioni della Home non cambiano.
+La sezione facoltativa Accesso rapido della Home e il suo elenco nelle Impostazioni non ci sono più, perché ripetevano comandi già presenti: la penna crea una nota (fino alla v172), **+** aggiunge file, il riquadro Cartelle apre le cartelle e lì **+** ne crea una. Le cartelle e le altre impostazioni della Home non cambiano.
 
 ## Calendario e promemoria, tolti dalla v163
 
@@ -192,6 +192,15 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - Impostazioni e Aspetto sono pannelli staccati dai bordi. Al tocco righe e pulsanti si accendono con lo stesso velo chiaro; la scelta attiva è sempre un velo più chiaro con testo bianco.
 - Con **Sfocatura ai bordi** su **No** il grigio diventa pieno e senza sfocatura.
 
+## Note su file e cartelle dalla v173
+
+- **Ogni file può avere la sua nota**: foto, video, audio, PDF, documenti, ZIP, modelli 3D e formati senza anteprima. Nel visore tocca la matita a sinistra della stella. Il testo compare nella stessa barra dei pulsanti e si nasconde con lei; tocca il testo per modificarlo. Con video e audio la matita sta in alto accanto a **…** e il testo sopra i comandi; nel lettore a schermo intero di iPhone non si vede.
+- **Inserisci il testo del file** copia nella nota il testo già letto dall’app, fino a 4.000 caratteri. Compare solo se quel testo c’è. Toccando fuori dalla finestra la nota si salva; **Elimina la nota** si può annullare.
+- **Nota della cartella**: sta in cima alla cartella, fino a 4.000 caratteri. Nelle cartelle Smart prende il posto di **Dettagli**, che resta visibile come nota.
+- Negli elenchi l’inizio della nota sta sotto il nome del file; sulle foto c’è una piccola matita. La ricerca trova anche queste note, evidenzia la parola e mostra le cartelle la cui nota corrisponde.
+- Le note di file e cartelle entrano nei backup e non compaiono nella sezione Note. Nel cestino la nota di un file si legge ma non si modifica.
+- La matita della Home non c’è più: le note autonome si creano in **Note** con **+**, poi si possono spostare in una cartella.
+
 ## Riquadri, visore e note dalla v124
 
 - Dalla v124 sotto il numero dei riquadri c’è un dato nuovo invece del titolo ripetuto: spazio occupato per Foto e File, ultima modifica per Note, elementi contenuti per Cartelle.
@@ -206,7 +215,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 - **Sezioni**: entrano da destra e, tornando indietro, da sinistra. Archiviati e Cestino si chiudono con la stessa freccia a sinistra di Foto, File e Note.
 - **Cerca**: la capsula in basso sale fino al campo di ricerca e torna giù alla chiusura. Filtri e Mostra risultati sono bianchi, come le altre azioni principali; l’azzurro indica solo i filtri attivi.
 - **Selezione**: accanto al conteggio c’è il pulsante **Tutti** (poi **Nessuno**). Menu **…** e barra di selezione escono sfumando.
-- **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file, Scrivi una nota e Importa backup al posto dei riquadri a zero.
+- **Primo avvio**: con l’archivio vuoto e nessuna preferenza salvata, la Home propone Aggiungi foto o file e Importa backup (dalla v173 senza Scrivi una nota) al posto dei riquadri a zero.
 - **Impostazioni**: le pagine entrano da destra e la prima schermata sparisce dietro, così si vede un pannello solo; il testo secondario è più chiaro. **Crea backup ora** è in evidenza solo quando la copia manca o ha almeno 7 giorni. In Home la quantità compare solo per le sezioni attive.
 - Con i **Movimenti** ridotti foto e ricerca si aprono senza spostamenti.
 
@@ -214,7 +223,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa s
 
 - **Una sola barra in basso**: nel visore, nella selezione e nella nota in lettura le azioni stanno in un’unica capsula traslucida, invece che in cerchi separati. Dalla v119 la barra della Home (Nuova nota, Cerca, Aggiungi) torna a elementi separati, come fino alla v115. Le azioni meno frequenti sono nel menu **…** con il nome scritto. Nel visore la capsula contiene Preferito, Condividi e **…** (Rinomina, Sposta in cartella, Collegamenti, Crea copia PDF, Elimina). Nella selezione contiene Annulla, il conteggio, Preferiti, Condividi e **…** (Sposta in cartella, Archivia o Ripristina, Elimina). Il menu si chiude toccando fuori, con Esc o dopo una scelta.
 - **Testata**: dalla v121 il nome del file e i dettagli sono allineati a sinistra e la X per chiudere sta a destra.
-- **Rinomina**: tocca il nome del file in alto e scrivi lì; Invio conferma, Esc annulla. L’estensione resta fuori dalla selezione. La penna resta solo per le note.
+- **Rinomina**: tocca il nome del file in alto e scrivi lì; Invio conferma, Esc annulla. L’estensione resta fuori dalla selezione. Dalla v173 la matita nel visore scrive la nota del file.
 - **Strumenti PDF** si chiama ora **Crea copia PDF** ed è nel menu **…**: crea una copia scegliendo, ruotando o unendo pagine, oppure con una firma disegnata. **Collegamenti** associa il file a note, foto o altri file.
 - **Lettura immersiva**: nei PDF e nei testi le barre si nascondono scorrendo verso il basso e tornano scorrendo verso l’alto, a fine documento o con un tocco. Nei PDF compare per un attimo il numero di pagina. Alla riapertura PDF e testi riprendono dal punto in cui li avevi lasciati (ultimi 150 file, solo su questo dispositivo).
 - **Testi più leggibili**: i file .txt e .md usano un carattere proporzionale in una colonna di lettura e seguono la Dimensione del testo; CSV, JSON, log e codice restano a spaziatura fissa.

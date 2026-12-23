@@ -122,7 +122,7 @@ def check_browser():
         ready(page)
         assert page.locator('[data-home-layout]').count() == 0
         # Primo avvio: un invito al posto dei riquadri a zero; con preferenze salvate tornano i riquadri.
-        assert page.locator('#list .hero button').count() == 3 and page.locator('#list .dcard').count() == 0
+        assert page.locator('#list .hero button').count() == 2 and page.locator('#list .dcard').count() == 0
         page.evaluate("localStorage.setItem('archivio.ui','{}')")
         page.reload()
         ready(page)

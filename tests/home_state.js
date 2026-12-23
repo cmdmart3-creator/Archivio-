@@ -15,7 +15,7 @@ const ctx={
   thumbs:new Map(),itemTitle:i=>i.id,extOf:()=>'',selc:()=>'',pop:()=>'',mk:()=>'',
   ORDER:{},SEL:{on:true,ids:new Set(items.keys())},selCount:()=>{count=ctx.SEL.ids.size}
 };
-ctx.window=ctx;vm.createContext(ctx);
+ctx.window=ctx;ctx.memoOf=i=>i.memo||'';vm.createContext(ctx);
 for(const file of ['settings/prepaint','library/cards','home/sections']){
   vm.runInContext(fs.readFileSync('src/'+file+'.js','utf8'),ctx)
 }

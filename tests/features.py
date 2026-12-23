@@ -1,7 +1,7 @@
 """Attivazione congiunta, condivisione e limiti della Home."""
 import os
 from playwright.sync_api import sync_playwright
-from regression import URL, ready, serve, items, click, open_custom_panel
+from regression import URL, ready, serve, items, click, open_custom_panel, new_note
 
 
 def check_features(page):
@@ -48,7 +48,7 @@ def check_features(page):
     page.wait_for_timeout(300)
     assert page.locator('dialog[open]').count() == 0 and len(items(page)) == 0
     for body in ['https://example.org/a?b=1&c=2', 'Città & foto #2']:
-        click(page, '#bNote')
+        new_note(page)
         page.fill('#nbody', body)
         click(page, '#nDone')
         page.wait_for_selector('#note', state='hidden')
@@ -56,7 +56,7 @@ def check_features(page):
     page.context.grant_permissions(['geolocation'])
     page.context.set_geolocation({'latitude': 45.123, 'longitude': 9.345})
     # La posizione si allega a una nota dalla graffetta.
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Cena')
     click(page, '#nAtt')
     click(page, '#noteAttPlace')

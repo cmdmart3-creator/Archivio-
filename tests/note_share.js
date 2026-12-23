@@ -13,7 +13,7 @@ const ctx=vm.createContext({
   navigator:{canShare:data=>!!data.files?.length,share:async data=>shared.push(data)},
   NP:[],attOf:()=>files,get:async(_,id)=>blobs.get(id),toast:(...args)=>messages.push(args),
   db:{},liveItems:()=>[note],render(){},
-  KN:{},norm:s=>s.toLowerCase(),location:{}
+  KN:{},memoOf:i=>i.memo||'',norm:s=>s.toLowerCase(),location:{}
 });
 const run=s=>vm.runInContext(s,ctx);
 for(const name of ['notes/editor','search/search']){

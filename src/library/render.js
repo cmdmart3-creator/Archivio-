@@ -4,7 +4,7 @@ function sectionView(all){
   const fid=v.startsWith('f:')?v.slice(2):'',sv=fid?'every':v,[by,rev]=sortOf(sv);
   const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i))||(v==='note'&&i.kind==='note'));
   const smart=fid&&FOLDERS.get(fid)?.smart;
-  const head=smart?smartHeader(FOLDERS.get(fid),list):folhead(fid);
+  const open=fid&&FOLDERS.get(fid),head=(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
   if(!list.length){ORDER.list=[];if(fid)return head+'<p class="empty"><b>Nessun elemento</b>'+(smart?'Collega elementi esistenti o aggiungine di nuovi.':'Seleziona un elemento e spostalo qui.')+'</p>';if(v==='loose')return '<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>';return '<p class="empty">'+(v==='fav'?'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.')+'</p>'}
   const names=by==='name'&&new Map(list.map(i=>[i,itemTitle(i)]));
   const coll=(a,b)=>byTitle.compare(names.get(a),names.get(b)),byDate=(a,b)=>dateOf(b)-dateOf(a);
@@ -35,12 +35,14 @@ function render(){
 }
 // Le righe fuori schermo non si disegnano (list.css): serve la loro altezza esatta, o lo scorrimento farebbe piccoli salti.
 // Dipende solo dal font e dalla Dimensione testo, quindi si misura una volta per dimensione.
-let rowText=0;
-function rowSize(){
-  if(rowText===UI.text)return;
-  const s=$('#list .group>.swr'),r=s?.querySelector('.row');if(!r)return;
+// Le righe con la nota di un file sono più alte e hanno la loro misura.
+const rowText={};
+function rowSize(){rowSize1('--rowh',':not(.hm)');rowSize1('--rowmh','.hm')}
+function rowSize1(prop,kind){
+  if(rowText[prop]===UI.text)return;
+  const s=$('#list .group>.swr'+kind),r=s?.querySelector('.row');if(!r)return;
   s.style.contentVisibility='visible';const h=r.getBoundingClientRect().height;s.style.contentVisibility='';
-  if(h){rowText=UI.text;document.documentElement.style.setProperty('--rowh',h+'px')}
+  if(h){rowText[prop]=UI.text;document.documentElement.style.setProperty(prop,h+'px')}
 }
 function afterRender(){
   const l=$('#list'),key=[TRASH,ARCH,filter,sortOf(SEC[filter]?filter:'every').join()].join('|');
@@ -59,7 +61,7 @@ function afterRender(){
 rowSize();sched.sync();freshMark();
 }
 function render0(){
-  document.body.classList.toggle('f-note',addMode()==='note');{const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}$('#bNote').tabIndex=addMode()==='note'?-1:0;
+  {const ai=addMode()==='note'?'pen':'plus',b=$('#bAdd');if((b.dataset.ic||'plus')!==ai){b.dataset.ic=ai;b.innerHTML=ico(ai,22);b.firstChild.classList.add('icin')}}
   // Foto, file e Archivio aprono il selettore di sistema; note e cartelle creano subito l'elemento.
   {const m=addMode(),direct={note:'Nuova nota',folder:'Nuova cartella'}[m];
   $('#bAdd').setAttribute('aria-label',direct||{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[m]||'Aggiungi')}
@@ -73,7 +75,7 @@ function render0(){
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all)+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file,<br>o la matita per scrivere una nota.</p>':'');return
+    $('#list').innerHTML=homeView(all)+(!all.length&&!favItems().length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();
@@ -93,7 +95,7 @@ document.addEventListener('click',e=>{
   if(fc&&suppressClick){suppressClick=false;return}
   if(fc&&SEL.on){toggleSel(fc.dataset.fopen);return}
   const fb=e.target.closest('[data-fopen],[data-fedit]');
-  if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d)goView('f:'+d.fopen);else editFolder(d.fedit);return}
+  if(fb){const d=fb.dataset;if(SEL.on)endSel();if('fopen' in d){if(fb.closest('#search')){closeSearch(true);if(ARCH){ARCH=false;filter='all'}}goView('f:'+d.fopen)}else editFolder(d.fedit);return}
   const a=e.target.closest('[data-act]');
   if(a){if(a.dataset.act==='trash')openTrash('arch');else if(a.dataset.act==='empty')destroyItems([...items.values()].filter(inTrash).map(i=>i.id),true);return}
   const t=e.target.closest('[data-id],[data-note]');
@@ -106,7 +108,7 @@ document.addEventListener('click',e=>{
 });
 function openItem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')openNote(id);else openViewer(id,[id])}
 function syncItemBtns(){
-  syncRelations();
+  syncRelations();syncMemo();
   const n=nId&&items.get(nId),v=vId&&items.get(vId);
   [['#vFav',v],['#nbFav',n]].forEach(([q,i])=>{const b=$(q),on=!!(i&&i.fav);b.classList.toggle('faved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Togli dai preferiti':'Aggiungi ai preferiti')});
   $('#nbFold').classList.toggle('on',!!folderOf(n));

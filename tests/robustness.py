@@ -4,7 +4,7 @@ import os
 import sys
 
 from pdf_copy import sample
-from regression import HTML, URL, click, items, ready, serve, sync_playwright
+from regression import HTML, URL, click, items, ready, serve, sync_playwright, new_note
 
 SEED = """async records=>{
   const r=indexedDB.open('archivio');const db=await new Promise(a=>r.onsuccess=()=>a(r.result));
@@ -52,14 +52,14 @@ def check_trashed_note(page):
 
 def check_new_note_links(page):
     """In una nota nuova Collegamenti compare appena la nota è salvata."""
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Nuova')
     page.wait_for_function("!document.querySelector('#nRelations').hidden")
 
 
 def check_failed_attachment(page):
     """Se la nota non si salva, Riprova aggiunge anche il file scelto."""
-    click(page, '#bNote')
+    new_note(page)
     page.evaluate("""()=>{const add=IDBObjectStore.prototype.put;let fail=true;
       IDBObjectStore.prototype.put=function(...a){
         if(this.name==='items'&&fail){fail=false;throw new DOMException('Full','QuotaExceededError')}return add.apply(this,a)}}""")
@@ -132,7 +132,7 @@ def check_transparent_thumb(page):
 
 def check_drop_text(page):
     """Il testo si può trascinare in una nota; i file restano gestiti dall'app."""
-    click(page, '#bNote')
+    new_note(page)
     blocked = page.evaluate("""()=>[false,true].map(file=>{const d=new DataTransfer();
       file?d.items.add(new File(['x'],'x.xyz')):d.setData('text/plain','ciao');
       return !document.querySelector('#nbody').dispatchEvent(new DragEvent('dragover',{bubbles:true,cancelable:true,dataTransfer:d}))})""")

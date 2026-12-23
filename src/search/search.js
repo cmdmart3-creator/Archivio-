@@ -218,13 +218,16 @@ $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
-function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
+function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,memoOf(i),KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
 function runSearch(){
   const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
   const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;
   if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
   else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
-  searchCount=res.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
-  $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+res.map(row).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
+  // Una cartella si trova dalle parole della sua nota.
+  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}).slice(0,10):[];
+  if(folders.length){const n=res.length+folders.length;label=n+(n===1?' risultato':' risultati')}
+  searchCount=res.length+folders.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
+  $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
   if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
 }

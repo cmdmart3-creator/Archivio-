@@ -2,14 +2,14 @@
 import os
 
 from playwright.sync_api import sync_playwright
-from regression import URL, click, items, ready, serve
+from regression import URL, click, items, ready, serve, new_note
 
 
 def check_rich(page):
     page.evaluate("localStorage.setItem('archivio.features', JSON.stringify({notes:true}))")
     page.reload()
     ready(page)
-    click(page, '#bNote')
+    new_note(page)
     # La barra di lettura (Modifica) compare solo leggendo.
     assert page.locator('.nbar').is_hidden()
     page.fill('#nbody', 'Pranzo\nPane')
@@ -46,7 +46,7 @@ def check_rich(page):
     page.wait_for_selector('#note', state='hidden')
     assert '- [ ] Pane' in items(page)[0]['body']
     assert '- [x] Pane' in items(page)[0]['history'][0]['body']
-    click(page, '#bNote')
+    new_note(page)
     page.click('[data-action="models"]')
     page.click('#noteContent .model')
     assert '- [ ] Pane' in page.input_value('#nbody')
@@ -82,7 +82,7 @@ def check_preservation(page):
     page.evaluate("localStorage.setItem('archivio.features', '{}')")
     page.reload()
     ready(page)
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Prima stesura')
     page.wait_for_timeout(800)
     assert items(page)[0]['body'] == 'Prima stesura'
@@ -92,7 +92,7 @@ def check_preservation(page):
     record = items(page)[0]
     assert record['body'] == 'Seconda stesura', record
     assert record['history'][0]['body'] == 'Prima stesura'
-    click(page, '#bNote')
+    new_note(page)
     page.fill('#nbody', 'Testo da recuperare')
     page.wait_for_timeout(800)
     page.fill('#nbody', '')

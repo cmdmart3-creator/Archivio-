@@ -183,7 +183,7 @@ async function loadViewer(id,order=vList){
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
   // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
   const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
-  vw.classList.toggle('mp',audio||video);
+  vw.classList.toggle('mp',audio||video);syncMemo();
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);

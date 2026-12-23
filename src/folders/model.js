@@ -113,7 +113,10 @@ const hasLink=(i,key,id)=>Array.isArray(i[key])&&i[key].includes(id);
 function linked(i,f){
   return !hasLink(i,'excluded',f.id)&&(hasLink(i,'links',f.id)||autoLink(i,f.smart))
 }
-function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:f.smart?{smart:smartData(f.smart)}:{})}}
+function fClean(f){if(!f||typeof f!=='object'||typeof f.id!=='string'||!FID.test(f.id))return null;const n=String(f.name==null?'':f.name).replace(/\s+/g,' ').trim().slice(0,40);if(!f.del&&!n)return null;return{id:f.id,name:n,c:(typeof f.c==='string'&&Object.prototype.hasOwnProperty.call(PAL,f.c))?f.c:'teal',at:+f.at||0,modAt:+f.modAt||0,...(f.del?{del:1}:{...(f.smart?{smart:smartData(f.smart)}:{}),...(typeof f.memo==='string'&&f.memo.trim()?{memo:f.memo.trim().slice(0,FMEMO_MAX)}:{})})}}
+const FMEMO_MAX=4000;
+// Le schede Smart create prima delle note di cartella hanno i «Dettagli».
+const folderMemo=f=>f?.memo||f?.smart?.info||'';
 let folderSnapshot=null;
 function refreshFolders(){
   const raw=localStorage.getItem(FKEY);

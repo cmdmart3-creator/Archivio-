@@ -12,7 +12,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | collection | Posizione nelle note | regression |
 | folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni | folders, folder_tabs, search, regression |
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
-| notes | Editor, salvataggio, allegati, checklist e cronologia | notes, regression |
+| notes | Editor, salvataggio, allegati, checklist e cronologia; `memo.*` per le note di file e cartelle | notes, memo, regression |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, lettore audio e video (`player.js`), modelli 3D ed estrazione degli archivi (`model3d.js`), RAW, TIFF e PSD (`raw.js`), lettura di documenti e fogli (`documents.js`), loro visore, CAD, archivi, firme e conversione video (`rich.js`), EXIF e OCR | formats, media, player, pdf, pdf_open, pdf_copy, viewer, model3d, clipboard |
 | settings | Preferenze iniziali, Impostazioni e sottopagine (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization |
 | ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`) | regression, viewer, flow, motion |

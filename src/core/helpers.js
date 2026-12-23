@@ -29,6 +29,8 @@ let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')}cat
 if(!SORT||typeof SORT!=='object'||Array.isArray(SORT))SORT={};
 const sortOf=v=>{const x=SORT[v];return Array.isArray(x)&&SORTS[v]?.includes(x[0])?x:['date',false]};
 let SIZEB=false,HOMEY=0;
+// Nota di un file: solo testo, assente se vuota.
+const memoOf=i=>i&&i.kind!=='note'&&typeof i.memo==='string'?i.memo:'';
 const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
 const isMedia=i=>i.kind==='image'||i.kind==='video';
 const isFile=i=>i.kind==='pdf'||i.kind==='text'||i.kind==='doc';

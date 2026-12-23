@@ -302,7 +302,6 @@ async function closeNote(deleting=false){
     setTimeout(()=>{if($('#note').hidden&&!nSession)ta.value=''},260);
   }finally{session.closing=false;ta.readOnly=false}
 }
-$('#bNote').addEventListener('click',()=>openNote(null));
 $('#nbody').addEventListener('focus',()=>$('.nss').classList.remove('full'));
 $('#nbody').addEventListener('blur',()=>{$('.nss').classList.add('full')});
 $('#nbg').addEventListener('click',()=>closeNote());

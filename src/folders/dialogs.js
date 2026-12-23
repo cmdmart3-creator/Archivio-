@@ -42,6 +42,11 @@ $('#list').addEventListener('click',e=>{
 });
 function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=count??fCount(fid);
   return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
+function folderNote(f){
+  const text=folderMemo(f),at=' data-fmemo="'+esc(f.id)+'"';
+  return text?'<button class="fmemo has"'+at+' aria-label="Modifica la nota della cartella: '+esc(text)+'"><small>'+ico('pen',14)+'Nota della cartella</small><span>'+esc(text)+'</span></button>'
+    :'<button class="fmemo"'+at+'>'+ico('pen',16)+'Aggiungi una nota alla cartella</button>'
+}
 function folderCounts(){
   const counts=new Map();
   for(const i of items.values())if(i.folderId&&live(i)&&!i.archived&&!i.note)
@@ -64,7 +69,7 @@ function fDialog(o){
     const mode=$('#folderKind');
     $('#fdlg .dlg-c').scrollTop=0;
     mode.hidden=move||!!o.del||!!o.classicOnly;
-    $('#smartInfo').value=o.smart?.info||'';$('#smartQuery').value=o.smart?.query||'';
+    $('#smartQuery').value=o.smart?.query||'';
     $('#smartAdvanced').hidden=!enabled('smartRules');
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
@@ -99,7 +104,7 @@ function fDialog(o){
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
       const range=smart&&enabled('smartRules')?readRange('smart'):o.smart?.range;
       if(range===false){$('#smartAdvanced').open=true;$('#smartError').scrollIntoView({block:'nearest'});return}
-      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:$('#smartInfo').value,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
+      done({name:n.slice(0,40),c:col,...(smart?{smart:smartData({range,info:o.smart?.info,query:$('#smartQuery').value,type:$('#smartType').value,fav:$('#smartFav').checked})}:{})})};
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};

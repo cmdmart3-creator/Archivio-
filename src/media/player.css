@@ -43,16 +43,16 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 #notePanel .mp-mini .mp-play{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#000}
 .mp-mini .mp-s{flex:1}
 .mp-mini .mp-t{font-size:13px}
-/* Con il lettore la barra in basso diventa un solo «…» accanto alla X; le sue azioni passano nel menu.
+/* Con il lettore la barra in basso diventa un solo «…» accanto alla X, con la matita della nota; le altre azioni passano nel menu.
    Nel cestino resta in basso, con Ripristina in evidenza. */
 .dockmenu .mpm{display:none}
 .viewer.mp .dockmenu .mpm{display:flex}
 .viewer.mp:not(.trashed) .vtop{padding-right:72px}
 .viewer.mp:not(.trashed) #vClose{position:absolute;right:14px;top:calc(var(--sat) + 8px)}
-.viewer.mp:not(.trashed) .vbot{left:auto;right:68px;top:calc(var(--sat) + 8px);bottom:auto;margin:0;padding:0;border-radius:50%}
-.viewer.mp:not(.trashed) .vbot #vMore{width:46px;height:46px}
+.viewer.mp:not(.trashed) .vbot{left:auto;right:68px;top:calc(var(--sat) + 8px);bottom:auto;margin:0;padding:0;gap:0;border-radius:23px}
+.viewer.mp:not(.trashed) .vbot :is(#vNote,#vMore){width:46px;height:46px}
 .viewer.mp:not(.trashed) .vbot :is(#vFav,#vShare){display:none}
-.viewer.mp:not(.trashed) .vtw{padding-right:56px;min-height:46px}
+.viewer.mp:not(.trashed) .vtw{padding-right:102px;min-height:46px}
 .viewer.mp:not(.trashed).bare .vbot{translate:0 -12px}
 .viewer.mp:not(.trashed) .dockmenu{left:auto;right:14px;top:calc(var(--sat) + 64px);bottom:auto;transform-origin:calc(100% - 77px) 0;max-height:calc(100dvh - var(--sat) - var(--sab) - 84px)}
 .viewer.mp.trashed .mp-bar{bottom:calc(var(--sab) + 84px)}

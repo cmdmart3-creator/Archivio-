@@ -121,7 +121,7 @@ async function importFiles(e){
         for(const k of ['links','excluded']){
           if(Array.isArray(it[k]))it[k]=it[k].filter(id=>typeof id==='string'&&FID.test(id));else delete it[k]
         }
-        delete it.pending;delete it.p;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
+        delete it.pending;delete it.p;if(it.memo!==undefined&&(typeof it.memo!=='string'||it.kind==='note'))delete it.memo;if(it.folderId!==undefined&&!(typeof it.folderId==='string'&&FID.test(it.folderId)))delete it.folderId;
         const zp=it.zipPath,mo=it.metaOnly,nch=+it.chunks||0;
         ['zipPath','metaOnly','chunks','deletedAt','trashedAt'].forEach(x=>delete it[x]);
         if(it.kind==='note'){await restore(it,at);continue}

@@ -55,5 +55,5 @@ button.trashbar.tolink{width:100%;height:auto;border:0;color:var(--ink);padding:
 body.intrash #mainbar{justify-content:center}
 html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#ff6961}
 .trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
-body.intrash :is(#bNote,#bAdd){display:none}
+body.intrash #bAdd{display:none}
 #selbar #sDel{color:#ff6961}

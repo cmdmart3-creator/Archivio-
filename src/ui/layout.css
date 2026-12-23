@@ -35,6 +35,4 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 /* barra in basso */
 .bar{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px;max-width:560px;margin:0 auto}
 .bar .pill{flex:0 1 190px}
-#bNote{transition:width .32s cubic-bezier(.2,.8,.3,1),margin .32s cubic-bezier(.2,.8,.3,1),opacity .2s,transform .32s cubic-bezier(.2,.8,.3,1)}
-body.f-note #bNote{width:0;margin-right:-14px;opacity:0;transform:scale(.4);pointer-events:none;overflow:hidden}
-body.f-note .bar .pill{flex-basis:100%}
+#mainbar #bSearch{flex:1}

@@ -168,8 +168,8 @@ document.addEventListener('click',e=>{
   })
 },true);
 
-/* Primo avvio: due azioni chiare al posto dei riquadri a zero.
+/* Primo avvio: azioni chiare al posto dei riquadri a zero.
    Chi ha già scelto come comporre la Home ritrova le sue sezioni anche ad archivio vuoto. */
 const firstRun=()=>{if(items.size||PEND.length||fList().length)return false;try{return localStorage.getItem('archivio.ui')===null}catch(_){return true}};
-const heroView=()=>'<section class="hero"><div class="heroFan" aria-hidden="true"><span style="--c:var(--media-c)">'+ico('img',28)+'</span><span style="--c:var(--file-c)">'+ico('doc',28)+'</span><span style="--c:var(--note-c)">'+ico('pen',26)+'</span></div><b>Metti qui le prime cose</b>Foto, documenti e note restano su questo dispositivo.<button type="button" class="main" data-hero="bAdd">'+ico('plus',20)+'Aggiungi foto o file</button><button type="button" data-hero="bNote">'+ico('pen',20)+'Scrivi una nota</button><button type="button" class="link" data-hero="bImport">Hai già una copia? Importa backup</button></section>';
+const heroView=()=>'<section class="hero"><div class="heroFan" aria-hidden="true"><span style="--c:var(--media-c)">'+ico('img',28)+'</span><span style="--c:var(--file-c)">'+ico('doc',28)+'</span><span style="--c:var(--note-c)">'+ico('pen',26)+'</span></div><b>Metti qui le prime cose</b>Foto, documenti e note restano su questo dispositivo.<button type="button" class="main" data-hero="bAdd">'+ico('plus',20)+'Aggiungi foto o file</button><button type="button" class="link" data-hero="bImport">Hai già una copia? Importa backup</button></section>';
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)$('#'+b.dataset.hero).click()});

@@ -5,7 +5,7 @@ import os
 import threading
 import zipfile
 
-from regression import HTML, items, load, ready, sync_playwright
+from regression import HTML, items, load, ready, sync_playwright, new_note
 
 
 class LocalSite(SimpleHTTPRequestHandler):
@@ -50,7 +50,7 @@ def check_offline(browser, url):
                  'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js',
                  'vendor/three-0.170.0-archivio-2.min.js', *engine]:
         assert page.evaluate('async path=>(await (await fetch(path)).blob()).size', path) == (HTML.parent / path).stat().st_size
-    page.click('#bNote')
+    new_note(page)
     page.fill('#nbody', 'Nota senza rete')
     page.click('#nDone')
     page.wait_for_selector('#note', state='hidden')

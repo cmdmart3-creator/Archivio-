@@ -31,7 +31,8 @@ def check_viewer_flow(page, moves=True):
 
 def check_flow(page):
     # Primo avvio: i pulsanti dell'invito aprono le azioni vere.
-    page.click('.hero [data-hero="bNote"]')
+    assert page.locator('.hero [data-hero]').count() == 2 and not page.locator('#bNote').count()
+    page.evaluate('openNote(null)')
     page.wait_for_selector('#nbody')
     page.keyboard.press('Escape')
     page.wait_for_selector('#note', state='hidden')
@@ -66,7 +67,7 @@ def check_flow(page):
     page.click('#sCancel')
 
     # Un solo materiale per tutto ciò che sta sopra la pagina.
-    tints = page.evaluate("""()=>['#bNote','#selbar','#sMenu','#search .ss','#note .ss','#settings','#pArchive','#custom','#toast','#noteAttMenu','#healthDialog','#pdfTools']
+    tints = page.evaluate("""()=>['#bSearch','#selbar','#sMenu','#search .ss','#note .ss','#settings','#pArchive','#custom','#toast','#noteAttMenu','#healthDialog','#pdfTools']
       .map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)""")
     assert len(set(tints)) == 1 and '0.72' in tints[0], tints
     cards = page.evaluate("[...document.querySelectorAll('#list .dcard')].map(x=>getComputedStyle(x).backgroundColor)")

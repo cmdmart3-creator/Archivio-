@@ -1,0 +1,11 @@
+<!-- nota di un file o di una cartella -->
+<dialog id="memoDlg" class="toolpanel" aria-labelledby="memoTitle">
+  <header><h2 id="memoTitle">Nota<small id="memoFor"></small></h2><button id="memoDone">Fatto</button></header>
+  <div class="toolbody">
+    <textarea id="memoText" maxlength="10000" placeholder="Che cosa devi ricordare?" aria-label="Testo della nota"></textarea>
+    <p id="memoStatus" role="status"></p>
+    <button class="allbtn" id="memoExtract" hidden><i data-i="doc"></i><span>Inserisci il testo del file</span></button>
+    <button class="allbtn danger" id="memoDel" hidden><i data-i="trash"></i><span>Elimina la nota</span></button>
+    <button class="allbtn danger" id="memoDrop" hidden><i data-i="x"></i><span>Chiudi senza salvare</span></button>
+  </div>
+</dialog>

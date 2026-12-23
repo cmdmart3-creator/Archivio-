@@ -97,7 +97,7 @@ def check(page):
     assert page.locator('#list .tleft').all_inner_texts() == ['29 g', '2 g']
     assert page.locator('#list .tleft.soon').count() == 1
     assert page.locator('#bSearch').is_visible()
-    assert page.locator('#bNote').is_hidden() and page.locator('#bAdd').is_hidden()
+    assert page.locator('#bAdd').is_hidden()
     # Tenendo premuto si seleziona; lasciando prima l'elemento torna com'era.
     box = page.locator('#list [data-id=p1]').bounding_box()
     page.mouse.move(box['x'] + 40, box['y'] + 40)
@@ -138,7 +138,7 @@ def check(page):
     # Foto: eliminazione annullabile, poi ripristino.
     page.locator('#list [data-id=p1]').click()
     page.locator('#vBack').wait_for()
-    assert all(page.locator(s).is_hidden() for s in ('#vFav', '#vMore'))
+    assert all(page.locator(s).is_hidden() for s in ('#vNote', '#vFav', '#vMore'))
     page.locator('#vTitle').click()
     assert page.locator('#vName').is_hidden()
     page.locator('#vKill').click()
