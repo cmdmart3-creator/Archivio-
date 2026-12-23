@@ -34,10 +34,11 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 
 ## Tour guidato dalla v185
 
-**Impostazioni → Come funziona → Guarda il tour** mostra i comandi passo per passo, in nove capitoli; ogni argomento della guida ha un pulsante **Guarda** con il suo capitolo. Non parte mai da solo.
+**Impostazioni → Come funziona → Guarda il tour** mostra l’essenziale in 12 momenti: Home, aggiungere, elenchi, file aperto, ricerca e backup. Chi vuole di più trova in ogni argomento della guida il pulsante **Guarda**, con una dimostrazione dedicata. Non parte mai da solo.
 
 - Il tour è l’app vera, aperta in un riquadro con foto, file e note di prova: quando la grafica cambia, il tour mostra quella nuova. I nomi nel menu di **+** e in altri menu si leggono dall’app. I passi sulle note autonome compaiono solo se nell’archivio ce n’è ancora una.
 - Il riquadro usa una memoria separata, cancellata alla chiusura. Non legge né modifica l’archivio, non usa la rete e non apre finestre del telefono. Dall’app vera prende solo le scelte di Aspetto e Home.
+- Dalla v189 ogni passo è diviso in momenti: una frase breve, il tempo di leggerla, al massimo un gesto. Accanto al dito compare il nome del gesto. Poi il tour si ferma finché non si tocca **Avanti**. **Indietro** e **Rivedi** lavorano sul singolo momento.
 - Un passo che non trova più il suo elemento si salta, e `tests/tour.py` fallisce indicando quale aggiornare. I testi vanno comunque riletti quando una funzione cambia.
 
 ## Come funziona, dalla v185
