@@ -940,7 +940,7 @@ html:root #list>.dash:has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash
 /* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
 html:root #list>.dash.stuck>.pane{display:block;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,268px) + 50px);pointer-events:none!important;background:var(--veil);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html:root body.t2 .top.onpile::before{opacity:0}
+html:root body.t2 .top.onpile::before{opacity:calc(1 - var(--veiled,1))}
 html:root #list>.dash:has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,268px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
@@ -2420,7 +2420,11 @@ const sched=(()=>{
       if(c.cat)c.st.style.transform=t===1?'':'translate('+(c.dx*clamp(u)).toFixed(1)+'px,'+(c.dy*(1-t)).toFixed(1)+'px) scale('+(1-(1-NUM)*clamp(u)).toFixed(3)+')'
     }
     lip.style.transform='translateY('+vis.toFixed(2)+'px)';pane.style.transform='translateY('+(vis-open).toFixed(2)+'px)';
-    {const on=top<=th+.5&&gone<open-.5;pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)}pile.classList.toggle('shut',gone<=shut+1);
+    // Il velo cresce con la chiusura, senza scatti: serve intero solo quando i contenuti arrivano sotto i numeri.
+    // La sfumatura della testata gli lascia il posto nella stessa misura.
+    const on=top<=th+.5&&gone<open-.5,k=clamp((open-gone)/span),veil=on?k*k*(3-2*k):0,bar=$('.top');
+    pane.style.opacity=veil.toFixed(3);bar.style.setProperty('--veiled',veil.toFixed(3));
+    pile.classList.toggle('stuck',on);bar.classList.toggle('onpile',on);pile.classList.toggle('shut',gone<=shut+1);
     const grip=lip.firstElementChild,up=String(t>.5);
     if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
   }

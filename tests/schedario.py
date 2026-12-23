@@ -56,6 +56,18 @@ def check(page):
     pane = page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),c=getComputedStyle(p),b=p.getBoundingClientRect();
       return [c.backdropFilter.includes('blur'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
     assert pane == [True, 'rgba(0, 0, 0, 0)', True], pane
+    # Il velo cresce poco alla volta con la chiusura: nessuno stacco nello sfondo appena si comincia a scorrere.
+    page.evaluate("dispatchEvent(new Event('touchstart'))")
+    veil = []
+    for y in (0, 4, 44, 88, 132, 176, 900):
+        page.evaluate('y=>scrollTo(0,y)', y)
+        page.wait_for_timeout(500)
+        veil.append(page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),h=getComputedStyle(document.querySelector('.top'),'::before');
+          return [getComputedStyle(p).display==='none'?0:+getComputedStyle(p).opacity,+h.opacity]}'''))
+    page.evaluate("dispatchEvent(new Event('touchend'))")
+    page.wait_for_timeout(300)
+    assert veil[0] == [0, 1] and veil[1][0] < .02 and veil[-1] == [1, 0], veil
+    assert all(0 <= b[0] - a[0] < .4 and abs(a[0] + a[1] - 1) < .01 for a, b in zip(veil, veil[1:])), veil
     # Nel mezzo della corsa si muovono solo trasformazioni e opacità: nessuna altezza cambia.
     page.evaluate("dispatchEvent(new Event('touchstart'))")
     sizes = []
