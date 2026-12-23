@@ -39,6 +39,7 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - Il tour è l’app vera, aperta in un riquadro con foto, file e note di prova: quando la grafica cambia, il tour mostra quella nuova. I nomi nel menu di **+** e in altri menu si leggono dall’app. I passi sulle note autonome compaiono solo se nell’archivio ce n’è ancora una.
 - Il riquadro usa una memoria separata, cancellata alla chiusura. Non legge né modifica l’archivio, non usa la rete e non apre finestre del telefono. Dall’app vera prende solo le scelte di Aspetto e Home.
 - Dalla v189 ogni passo è diviso in momenti: una frase breve, il tempo di leggerla, al massimo un gesto. Accanto al dito compare il nome del gesto. Poi il tour si ferma finché non si tocca **Avanti**. **Indietro** e **Rivedi** lavorano sul singolo momento.
+- Dalla v190 la scheda ha un posto fisso per ogni passo e, se deve spostarsi, sfuma invece di attraversare lo schermo. Il riquadro luminoso passa da un elemento all’altro in dissolvenza e non finisce più sotto la scheda. L’etichetta del dito compare all’arrivo, fuori da ciò che indica. I testi stanno in due righe e mettono tra «» solo ciò che si legge su un pulsante; la guida segue la stessa regola.
 - Un passo che non trova più il suo elemento si salta, e `tests/tour.py` fallisce indicando quale aggiornare. I testi vanno comunque riletti quando una funzione cambia.
 
 ## Come funziona, dalla v185
