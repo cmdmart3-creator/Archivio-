@@ -15,7 +15,7 @@ const ctx=vm.createContext({$,document:$('document'),File,Blob,Date,setTimeout,
   items:new Map(),NEW:new Set(),PEND:[],NP:[],BOOTED:true,busy:()=>false,uid:()=>'id'+(++n),render(){},
   fNew:()=>ctx.filter.startsWith('f:')?{folderId:ctx.filter.slice(2)}:{},
   put:async(store,v)=>notes.push({...v,view:ctx.filter}),
-  goView(f){ctx.filter=f},newFolder(){ctx.folderCreated=true},openNote(){ctx.noteOpened=true},
+  goView(f){ctx.filter=f},newFolder(){ctx.folderCreated=true},
   toast(m){messages.push(m)}
 });
 vm.runInContext(fs.readFileSync('src/media/import.js','utf8'),ctx);
@@ -35,25 +35,23 @@ async function check(){
   ctx.filter='file';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='f:folder';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='folders';clickAdd();assert(ctx.folderCreated);assert(!$('#fin').clicked);
-  ctx.filter='note';clickAdd();assert(ctx.noteOpened);assert(!$('#fin').clicked);
   // Le foto senza un nome proprio ne ricevono uno; i file mantengono il loro.
   ctx.filter='all';assert(paste({files:[new File([png],'image.png',{type:'image/png'})]}));
   assert.equal(saved.length,1);assert.match(saved[0].files[0].name,/^Foto-incollata.*\.png$/);assert.equal(await saved[0].files[0].text(),'img');
   paste({items:[{kind:'file',type:'application/pdf',getAsFile:()=>new File([pdf],'doc.pdf',{type:'application/pdf'})}]});
   assert.equal(saved.length,2);assert.equal(saved[1].files[0].name,'doc.pdf');
-  // Testo e link diventano note nella stessa destinazione.
+  // Testo e link diventano file di testo nella stessa destinazione, non più note.
   ctx.filter='f:folder';paste({text:'ciao'});await tick();
-  assert.equal(notes.length,1);assert.equal(notes[0].body,'ciao');assert.equal(notes[0].folderId,'folder');assert.equal(notes[0].kind,'note');
-  paste({text:'https://a.it'});await tick();assert.equal(notes[1].body,'https://a.it');assert.match(messages.at(-1),/Link salvato/);
-  // In File una foto passa a Foto e un testo a Note; in Foto un documento passa a File.
+  assert.equal(saved.length,3);assert.match(saved[2].files[0].name,/^Testo-incollato.*\.txt$/);assert.equal(await saved[2].files[0].text(),'ciao');assert.equal(saved[2].view,'f:folder');
+  // In File una foto passa a Foto e in Foto un documento o un testo passa a File.
   ctx.filter='file';paste({files:[new File([png],'a.png',{type:'image/png'})]});assert.equal(saved.at(-1).view,'media');
   ctx.filter='media';paste({files:[new File([pdf],'b.pdf',{type:'application/pdf'})]});assert.equal(saved.at(-1).view,'file');
-  ctx.filter='file';paste({text:'testo'});await tick();assert.equal(ctx.filter,'note');assert.equal(notes.at(-1).body,'testo');
+  ctx.filter='media';paste({text:'testo'});await tick();assert.equal(saved.at(-1).view,'file');assert.equal(notes.length,0);
   // Appunti vuoti, campi di testo, finestre aperte e sezioni senza importazione: nessuna azione.
   const before=[saved.length,notes.length],photo={files:[new File([png],'x.png',{type:'image/png'})]};
   ctx.filter='all';assert(!paste());assert(!paste({...photo,field:true}));
   ctx.busy=()=>true;assert(!paste(photo));ctx.busy=()=>false;
-  for(const f of ['folders','note']){ctx.filter=f;assert(!paste(photo))}
+  ctx.filter='folders';assert(!paste(photo));
   await tick();assert.deepEqual([saved.length,notes.length],before);
   console.log('check_clipboard OK')
 }

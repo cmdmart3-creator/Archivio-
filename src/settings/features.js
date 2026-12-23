@@ -1,7 +1,7 @@
 // Interruttori solo per le scelte reali: cambiano l'aspetto, scaricano dati o nascondono contenuti.
 const featureGroups=[
   ['Note',[
-    ['notes','Strumenti di scrittura','Aggiunge alle note la barra per liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
+    ['notes','Strumenti di scrittura','Aggiunge alle note già salvate la barra per liste di controllo, grassetto, evidenziato, tabelle, modelli e registrazione vocale.']
   ]],
   ['Privacy',[
     ['vault','Cassaforte privata','Archivio cifrato con password, separato dal resto. Si apre da Impostazioni → Archivio.']
@@ -20,8 +20,8 @@ function featureButtons(){
 }
 // Elenco disegnato una volta.
 function renderFeatures(){
-  $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
-    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div>').join('')
+  $('#featuresList').innerHTML=featureGroups.map(([title,rows])=>'<section data-features="'+title+'"><h3 class="cgt">'+title+'</h3><div class="grp">'+rows.map(([key,label,desc])=>
+    '<label class="row"><span class="rt"><b>'+label+'</b><small>'+desc+'</small></span><input type="checkbox" class="sw" switch data-feature="'+key+'" id="feature-'+key+'"></label>').join('')+'</div></section>').join('')
 }
 renderFeatures();
 $('#featuresList').onchange=e=>{

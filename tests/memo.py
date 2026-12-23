@@ -53,15 +53,13 @@ def box(page, sel):
 
 
 def check_file_memo(page):
-    # La Home ha solo Cerca e +; una nota autonoma nasce in Note con il +.
+    # La Home ha solo Cerca e +; una nota autonoma di prima resta nell'archivio.
     assert page.locator('#mainbar button:visible').evaluate_all('l=>l.map(b=>b.id)') == ['bSearch', 'bAdd']
-    page.evaluate("goView('note')")
-    page.click('#bAdd')
+    page.evaluate('openNote(null)')
     page.wait_for_selector('#nbody')
     page.fill('#nbody', 'Appunto a parte')
     page.click('#nDone')
     page.wait_for_selector('#note', state='hidden')
-    page.evaluate("goView('all')")
 
     photo = bytes(page.evaluate(PIXEL, 'caldaia'))
     add(page, dict(name='caldaia.jpg', mimeType='image/jpeg', buffer=photo),
@@ -135,8 +133,7 @@ def check_file_memo(page):
     high, low = page.evaluate("""()=>{const v=k=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue(k));
       return [v('--rowmh'),v('--rowh')]}""")
     assert high > low > 50
-    page.evaluate("goView('note')")
-    assert page.locator('#list [data-note], #list [data-id]').count() == 1
+    assert page.locator('#list [data-note]').count() == 1
 
     # Ricerca nella nota, con la parola evidenziata.
     page.click('#bSearch')

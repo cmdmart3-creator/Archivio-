@@ -22,8 +22,8 @@ function dayLabel(t){
 const fmtDur=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const monthKey=t=>{const d=new Date(t);return d.getFullYear()*100+d.getMonth()};
 const monthLabel=t=>dateText(monthDate,t);
-const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',note:'Note',fav:'Preferiti',folders:'Cartelle'};
-const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],note:['date','name'],every:['date','name','size','type'],fav:['date','name','size','type']};
+const SEC={loose:'Da smistare',every:'Tutto',media:'Foto',file:'File',fav:'Preferiti',folders:'Cartelle'};
+const SORTS={loose:['date','name','size','type'],media:['date','name','size'],file:['date','name','size','type'],every:['date','name','size','type'],fav:['date','name','size','type']};
 const SLAB={date:'Data',name:'Nome',size:'Peso',type:'Tipo'};
 let SORT={};try{SORT=JSON.parse(localStorage.getItem('archivio.sort')||'{}')}catch(e){}
 if(!SORT||typeof SORT!=='object'||Array.isArray(SORT))SORT={};
@@ -72,6 +72,8 @@ function firstLines(body,max){
   for(let m;lines.length<max&&(m=re.exec(text));){const line=plainLine(m[0].trim());if(line)lines.push(line)}
   return lines
 }
+// Dalla v183 non si creano più note autonome: quelle già salvate restano tra gli altri elementi.
+const hasNotes=()=>[...items.values()].some(i=>i.kind==='note'&&live(i));
 const itemTitle=i=>i.kind==='note'?firstLines(i.body,1)[0]||'Nota':i.name;
 const noteTitle=nid=>{const n=items.get(nid);return n?itemTitle(n):'Nota'};
 // nel cestino: gli allegati di una nota cestinata viaggiano con lei e non si mostrano da soli

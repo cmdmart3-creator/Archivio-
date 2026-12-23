@@ -45,7 +45,7 @@ const sched=(()=>{
   function look(h,k,tall){
     const p=clamp((open-h)/(open-shut)),x=clamp((h-open)/(full-open)),out=[];
     // il numero va di lato più in fretta di quanto sale, così non passa sopra il nome
-    const u=1-(1-p)**2,side=clamp((x-.55)/.45);   // aprendo prima si scende e poi ci si sposta: File e Note si incrociano senza toccarsi
+    const u=1-(1-p)**2,side=clamp((x-.55)/.45);   // aprendo prima si scende e poi ci si sposta: i riquadri si incrociano senza toccarsi
     const move=(a,b)=>'translate('+a.toFixed(2)+'px,'+b.toFixed(2)+'px)';
     for(const c of cards){
       const z=x?c.big+(1-c.big)*x:c.big+(c.small-c.big)*u;
