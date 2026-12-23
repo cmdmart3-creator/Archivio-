@@ -348,7 +348,7 @@ async function zipFile(blob,e){
 const canUnzip=it=>!!it&&it.kind!=='note'&&(extOf(it.name)==='ZIP'||richOf(it.name)==='arc')&&!it.note&&!it.trashedAt;
 /* I file da estrarre e, se non si può, il motivo. */
 function unzipPlan(list){
-  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
+  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^\/]*)$|(^|\/)__MACOSX\//i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
   return {wanted,total,why:list.some(e=>e.locked)?'Gli archivi protetti da password non si possono estrarre qui.':
     wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per archivio.':
     typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':''}
@@ -368,12 +368,15 @@ function unzipFolder(it){
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,c:FNEXT[fList().length%FNEXT.length],at:Date.now()};
   return fPut(f)?f:null
 }
+const PARTIAL='Archivio incompleto o danneggiato: possono mancare dei file. Conserva l\'originale.';
 const badFiles=n=>n===1?'1 file dell\'archivio era danneggiato o non leggibile':n+' file dell\'archivio erano danneggiati o non leggibili';
 /* Estrae tutto in una nuova cartella con il nome dello ZIP. Lo ZIP resta dov'è. */
 async function unzipAll(it,blob,list,seq,button){
   button.disabled=true;
   const gone=()=>seq!==vSeq||vw.hidden||vw._ct;   // chiudere il visore annulla, senza aver salvato nulla
-  const out=await arcRead(it,blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'});
+  let out;
+  try{out=await arcRead(it,blob,list,n=>{if(gone())return false;button.textContent='Estraggo '+n+' di '+list.length+'…'})}
+  catch(e){if(gone())return;button.disabled=false;button.textContent='Estrai in una cartella';toast(WHY[e?.message]||'Estrazione non riuscita: memoria insufficiente o archivio danneggiato.',null,6000);return}
   if(!out||gone())return;
   button.disabled=false;button.textContent='Estrai in una cartella';
   if(!out.files.length){toast('Nessun file leggibile in questo archivio');return}
@@ -381,7 +384,7 @@ async function unzipAll(it,blob,list,seq,button){
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
   await addFiles(out.files);
-  if(out.bad)toast(badFiles(out.bad),null,5000)
+  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');if(warn)toast(warn,null,8000)
 }
 /* Dalla selezione: uno ZIP alla volta, ognuno nella sua cartella, così in memoria c'è un solo ZIP.
    Uno ZIP che non si può estrarre non ferma gli altri; lo spazio esaurito sì. */
@@ -389,7 +392,7 @@ let UNZIPPING=false;
 async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
-  const made=[],failed=[];let added=0,skipped=0,bad=0,stop='';
+  const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
   const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
@@ -404,10 +407,10 @@ async function unzipMany(ids){
         const {wanted,why}=unzipPlan(list);
         if(why||!wanted.length){no(why||'L\'archivio è vuoto.');continue}
         out=await arcRead(it,blob,wanted,k=>{tell(label+'Estraggo '+k+' di '+wanted.length+'…');tprog((k-1)/wanted.length)})
-      }catch(e){no('Contenuto non leggibile.');continue}
+      }catch(e){no(WHY[e?.message]||'Contenuto non leggibile.');continue}
       if(!out.files.length){no('Nessun file leggibile.');continue}
       const f=unzipFolder(it);if(!f){stop='Cartella non salvata. Controlla lo spazio disponibile.';break}
-      made.push(f.id);bad+=out.bad;
+      made.push(f.id);bad+=out.bad;if(out.partial)cut.push(it.name);
       const r=await addFiles(out.files,null,{id:f.id,label});
       added+=r.ok;skipped+=r.skipped;if(r.err){stop=r.err;break}
     }
@@ -422,10 +425,11 @@ async function unzipMany(ids){
   const text=[];
   if(made.length)text.push((added===1?'1 file estratto':added+' file estratti')+' in '+(made.length===1?'una cartella':made.length+' cartelle')+(skipped?' · Duplicati saltati '+skipped:'')+'.');
   if(bad)text.push(bad===1?'1 file danneggiato saltato.':bad+' file danneggiati saltati.');
+  if(cut.length)text.push((cut.length===1?'«'+cut[0]+'» è incompleto o danneggiato':cut.length+' archivi sono incompleti o danneggiati')+': possono mancare dei file. Conserva l\'originale.');
   if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
   else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
   if(stop)text.push(stop);
-  toast(text.join(' '),show,failed.length||bad||stop?8000:5000,'Mostra',true)
+  toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,'Mostra',true)
 }
 async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
@@ -434,7 +438,7 @@ async function showZip(it,blob,seq){
   if(seq!==vSeq||!box.isConnected)return;
   if(!list){box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+'</b>'+(why0||'Contenuto non leggibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
   const {wanted,total,why}=unzipPlan(list);
-  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+
+  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+(list.partial?'<p role="status">'+PARTIAL+'</p>':'')+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
     (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>';
   if(!wanted.length||!canUnzip(it))return;

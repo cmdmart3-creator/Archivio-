@@ -25,6 +25,7 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .viewer.bare .mp-bar{translate:0 14px}
 /* iPhone: solo il pulsante che apre il lettore di sistema */
 .mp-sys :is(.mp-bar,.mp-skip){display:none}
+.vbody .mp-still{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;object-fit:contain;background:#000}
 .viewer.mp .mp-sys~.vexif{bottom:calc(var(--sab) + 24px)}
 .viewer.mp.trashed .mp-sys~.vexif{bottom:calc(var(--sab) + 84px)}
 /* audio */

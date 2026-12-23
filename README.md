@@ -26,6 +26,16 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python, Chromium installati. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Correzioni ai formati dalla v171
+
+- **Archivi**: un RAR o un TAR danneggiato, incompleto o diviso in più parti ora lo dice, prima e dopo l’estrazione, e i file rovinati non si salvano. Prima potevano sembrare estratti per intero. Si estraggono anche i collegamenti fisici dei TAR e i GZ in più parti.
+- **Salva la copia** dal menu **…** conferma solo se il file è stato davvero aggiunto.
+- **Stabilità**: un documento che blocca l’app non viene riletto a ogni apertura: dopo due tentativi si lascia stare. RAW, TIFF e PSD si leggono in background una volta sola e mai con un file aperto. I PSD si aprono a tratti, senza caricarli per intero; i disegni CAD arrivano a 30 MB.
+- **Fogli**: le date brevi di Excel sono giorno/mese/anno; ODS e i file .xls esportati dalle banche come pagine o testo mantengono punti e virgole. Nei CSV la prima riga può essere un titolo.
+- **Documenti**: numerazione dei DOCX come in Word, celle unite negli ODT, capitoli degli EPUB che mancavano, corpo completo e nomi degli allegati nelle email, avviso quando il file ha una password.
+- **Video**: un errore a metà riproduzione non avvia più la conversione. Se il solo cambio di contenitore non basta resta **Converti**.
+- Rinominando un file con un’altra estensione cambia subito il lettore. I TIFF rispettano l’orientamento.
+
 ## Nuovi formati dalla v169
 
 - **Foto RAW**: CR2, CR3, CRW (Canon), NEF, NRW (Nikon), ARW, SR2, SRF (Sony), RAF (Fujifilm), ORF (Olympus), RW2 (Panasonic), RWL (Leica), PEF (Pentax), DNG, SRW (Samsung), X3F (Sigma), 3FR, FFF (Hasselblad), IIQ (Phase One), MRW, DCR, KDC, ERF, MEF, MOS. L’app mostra il JPEG che la fotocamera salva dentro il file, con dati di scatto, miniatura e orientamento; se manca o è piccolo sviluppa i dati del sensore con LibRaw, a metà risoluzione. Si aprono anche **TIFF** e **PSD**.
@@ -44,7 +54,7 @@ Video e audio hanno i comandi dell’app al posto di quelli del browser: riprodu
 
 Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso.
 
-Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel visore resta il pulsante di riproduzione e alla chiusura il video si ferma dov’era. Audio, note vocali e altri dispositivi mantengono il lettore dell’app.
+Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel visore resta il pulsante di riproduzione e alla chiusura il video si ferma dov’era (dalla v171 senza i comandi di Safari in basso). Audio, note vocali e altri dispositivi mantengono il lettore dell’app.
 
 ## Correzioni dalla v167
 

@@ -164,7 +164,8 @@ const RAWS=(()=>{
   async function develop(blob,alive){
     const file=await blob.arrayBuffer();
     const r=await inWorker({js:[LIBRAW[0]],wasm:[LIBRAW[1]],data:file,move:[file],alive,limit:120,job:`async(file,[wasmBinary])=>{
-      const lib=await ArchivioRaw.LibRaw({locateFile:f=>f,instantiateWasm:(env,ok)=>{WebAssembly.instantiate(wasmBinary,env).then(r=>ok(r.instance));return {}},print(){},printErr(){}}),raw=new lib.LibRaw();
+      // Senza la seconda parte un motore che non parte lascerebbe in attesa fino al limite di tempo.
+      const lib=await new Promise((ok,no)=>ArchivioRaw.LibRaw({locateFile:f=>f,instantiateWasm:(env,go)=>{WebAssembly.instantiate(wasmBinary,env).then(r=>go(r.instance)).catch(no);return {}},print(){},printErr(){}}).then(ok,no)),raw=new lib.LibRaw();
       raw.open(new Uint8Array(file),{halfSize:true,useCameraWb:true,outputBps:8});
       const p=raw.imageData();if(!p||!p.data||!p.width)throw Error('raw');
       const data=new Uint8Array(p.data);return {out:{data,w:p.width,h:p.height,n:p.colors||3},move:[data.buffer]}
@@ -174,7 +175,7 @@ const RAWS=(()=>{
   /* quick: solo ciò che è già nel file, senza sviluppare. */
   async function picture(blob,{quick=false,alive}={}){
     const p=await preview(blob).catch(()=>null);
-    if(p&&(quick||Math.max(p.w,p.h)>=GOOD))return p.blob;
+    if(p&&Math.max(p.w,p.h)>=GOOD)return p.blob;
     if(quick)return null;
     if(blob.size<=250*1048576)try{const b=await develop(blob,alive);if(b)return b}catch(e){if(!p)throw e}
     if(p)return p.blob;
@@ -185,17 +186,21 @@ const RAWS=(()=>{
 /* ---------- immagini che il browser non disegna: TIFF e PSD ---------- */
 // I canvas di iOS arrivano a circa 16 milioni di pixel: oltre si riduce facendo la media.
 const PIX_MAX=16e6;
-async function pixelBlob(src,w,h,n){
+async function pixelBlob(src,w,h,n,turn=1){
   const k=Math.ceil(Math.sqrt(w*h/PIX_MAX)),W=Math.floor(w/k)||1,H=Math.floor(h/k)||1,out=new ImageData(W,H),o=out.data;let clear=false;
   for(let y=0,q=0;y<H;y++)for(let x=0;x<W;x++,q+=4){
     let r=0,g=0,b=0,a=0;
     for(let j=0;j<k;j++)for(let i=0;i<k;i++){const p=((y*k+j)*w+x*k+i)*n;r+=src[p];g+=src[n<3?p:p+1];b+=src[n<3?p:p+2];a+=n===4?src[p+3]:255}
     const d=k*k;o[q]=r/d;o[q+1]=g/d;o[q+2]=b/d;o[q+3]=a/d;if(a<255*d)clear=true
   }
-  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  let c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').putImageData(out,0,0);
+  // Orientamento TIFF: dal 5 all'8 i lati si scambiano.
+  const m=[,null,[-1,0,0,1,W,0],[-1,0,0,-1,W,H],[1,0,0,-1,0,H],[0,1,1,0,0,0],[0,1,-1,0,H,0],[0,-1,-1,0,H,W],[0,-1,1,0,0,W]][turn];
+  if(m){const r=document.createElement('canvas'),x=r.getContext('2d');r.width=turn>4?H:W;r.height=turn>4?W:H;x.setTransform(...m);x.drawImage(c,0,0);c.width=c.height=0;c=r}
   try{return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('canvas')),clear?'image/png':'image/jpeg',.93))}finally{c.width=c.height=0}
 }
 async function tiffBlob(blob,alive){
+  if(blob.size>250*1048576)throw Error('grande');
   const file=await blob.arrayBuffer();
   const r=await inWorker({js:['./vendor/utif-4.1.0.js'],data:file,move:[file],alive,limit:90,job:`async file=>{
     const U=ArchivioTiff.UTIF,pages=U.decode(file).filter(p=>p.t256&&p.t257),area=p=>p.t256[0]*p.t257[0];
@@ -204,41 +209,48 @@ async function tiffBlob(blob,alive){
     let p=pages[0];if(p.t254&&p.t254[0]&1)p=pages.reduce((a,b)=>area(b)>area(a)?b:a);
     if(area(p)>12e7)throw Error('grande');
     U.decodeImage(file,p);const data=U.toRGBA8(p);
-    return {out:{data,w:p.width,h:p.height},move:[data.buffer]}
+    return {out:{data,w:p.width,h:p.height,turn:p.t274&&p.t274[0]},move:[data.buffer]}
   }`});
-  return r&&pixelBlob(r.data,r.w,r.h,4)
+  return r&&pixelBlob(r.data,r.w,r.h,4,r.turn)
 }
-/* PSD e PSB: l'immagine unita che Photoshop salva in fondo al file. */
-async function psdBlob(blob){
-  const d=new DataView(await blob.arrayBuffer()),u=new Uint8Array(d.buffer);
-  if(d.getUint32(0)!==0x38425053)throw Error('psd');
-  const big=d.getUint16(4)===2,ch=d.getUint16(12),h=d.getUint32(14),w=d.getUint32(18),depth=d.getUint16(22),mode=d.getUint16(24),n=w*h;
-  if(!n||n>12e7||![8,16].includes(depth)||![1,2,3,4,8].includes(mode))throw Error('psd');
-  let p=26;const palette=u.subarray(p+4,p+4+d.getUint32(p));p+=4+d.getUint32(p);p+=4+d.getUint32(p);
-  p+=big?8+d.getUint32(p)*2**32+d.getUint32(p+4):4+d.getUint32(p);
-  const how=d.getUint16(p);p+=2;if(how>1)throw Error('psd');
-  const step=depth/8,line=w*step,want=mode===3?Math.min(ch,3):mode===4?Math.min(ch,4):1,out=new Uint8Array(n*3).fill(mode===4?0:255),ink=mode===4?new Uint8Array(n*4):null;
-  const rows=how?new Uint32Array(ch*h):null;
-  if(how)for(let i=0;i<rows.length;i++){rows[i]=big?d.getUint32(p):d.getUint16(p);p+=big?4:2}
-  const buf=new Uint8Array(line);
-  for(let c=0;c<want;c++)for(let y=0;y<h;y++){
-    let row;
-    if(how){
-      const end=p+rows[c*h+y];let q=0;
-      while(p<end&&q<line){const k=d.getInt8(p++);if(k>=0){buf.set(u.subarray(p,p+Math.min(k+1,line-q)),q);p+=k+1;q+=k+1}else if(k>-128){buf.fill(u[p++],q,q+1-k);q+=1-k}}
-      p=end;row=buf
-    }else{row=u.subarray(p,p+line);p+=line}
-    for(let x=0,o=y*w;x<w;x++,o++){
-      const v=row[x*step];
-      if(ink)ink[o*4+c]=v;
-      else if(mode===3)out[o*3+c]=v;
-      else if(mode===2){out[o*3]=palette[v];out[o*3+1]=palette[v+256];out[o*3+2]=palette[v+512]}
-      else out[o*3]=out[o*3+1]=out[o*3+2]=v
+/* PSD e PSB: l'immagine unita che Photoshop salva in fondo al file. Si legge a tratti e solo quella: i livelli possono pesare centinaia di MB. */
+async function psdBlob(blob,alive=()=>true){
+  const view=async(at,len)=>{if(!(at>=0&&len>=0)||at+len>blob.size)throw Error('psd');return new DataView(await blob.slice(at,at+len).arrayBuffer())};
+  const d=await view(0,30);if(d.getUint32(0)!==0x38425053)throw Error('psd');
+  const big=d.getUint16(4)===2,ch=d.getUint16(12),h=d.getUint32(14),w=d.getUint32(18),depth=d.getUint16(22),mode=d.getUint16(24);
+  if(!(w*h)||w*h>4e8||![8,16].includes(depth)||![1,2,3,4,8].includes(mode))throw Error('psd');
+  const colors=d.getUint32(26),palette=mode===2?new Uint8Array((await view(30,768)).buffer):null;
+  let p=30+colors;p+=4+(await view(p,4)).getUint32(0);
+  const layers=await view(p,big?8:4);p+=big?8+layers.getUint32(0)*2**32+layers.getUint32(4):4+layers.getUint32(0);
+  const how=(await view(p,2)).getUint16(0);p+=2;if(how>1)throw Error('psd');
+  const step=depth/8,line=w*step,want=mode===3?Math.min(ch,3):mode===4?Math.min(ch,4):1,k=Math.ceil(Math.sqrt(w*h/PIX_MAX)),W=Math.floor(w/k)||1,H=Math.floor(h/k)||1;
+  let rows=null;
+  if(how){const unit=big?4:2,v=await view(p,ch*h*unit);rows=new Uint32Array(ch*h);for(let i=0;i<rows.length;i++)rows[i]=big?v.getUint32(i*4):v.getUint16(i*2);p+=ch*h*unit}
+  const out=new Uint8Array(W*H*3).fill(mode===4?0:255),ink=mode===4?new Uint8Array(W*H*4):null,buf=new Uint8Array(line),maps=palette?[0,256,512].map(o=>palette.subarray(o,o+256)):[null],sum=maps.map(()=>new Uint32Array(W));
+  for(let c=0;c<want;c++)for(let y=0;y<h;){
+    if(!alive())return null;
+    let n=0,size=0;while(y+n<h&&(!n||size<8e6)){size+=rows?rows[c*h+y+n]:line;n++}
+    const v=await view(p,size),u=new Uint8Array(v.buffer);p+=size;
+    for(let q=0;n--;y++){
+      let row;
+      if(rows){
+        const end=q+rows[c*h+y];let x=0;
+        while(q<end&&x<line){const m=v.getInt8(q++);if(m>=0){buf.set(u.subarray(q,q+Math.min(m+1,line-x)),x);q+=m+1;x+=m+1}else if(m>-128){buf.fill(u[q++],x,x+1-m);x+=1-m}}
+        q=end;row=buf
+      }else{row=u.subarray(q,q+line);q+=line}
+      const Y=Math.floor(y/k);if(Y>=H)continue;
+      for(let m=0;m<maps.length;m++){const map=maps[m],s=sum[m];for(let X=0,x=0;X<W;X++)for(let i=0;i<k;i++,x++){const b=row[x*step];s[X]+=map?map[b]:b}}
+      if(y%k<k-1&&y<h-1)continue;
+      const area=k*(y%k+1);
+      for(let m=0;m<maps.length;m++){const s=sum[m];for(let X=0,o=Y*W;X<W;X++,o++){
+        const b=s[X]/area;
+        if(ink)ink[o*4+c]=b;else if(palette)out[o*3+m]=b;else if(mode===3)out[o*3+c]=b;else out[o*3]=out[o*3+1]=out[o*3+2]=b
+      }s.fill(0)}
     }
   }
   // In CMYK i valori sono già invertiti: 255 è assenza d'inchiostro.
-  if(ink)for(let i=0;i<n;i++)for(let c=0;c<3;c++)out[i*3+c]=ink[i*4+c]*(want>3?ink[i*4+3]:255)/255;
-  return pixelBlob(out,w,h,3)
+  if(ink)for(let i=0;i<W*H;i++)for(let c=0;c<3;c++)out[i*3+c]=ink[i*4+c]*(want>3?ink[i*4+3]:255)/255;
+  return pixelBlob(out,W,H,3)
 }
 const needsPic=it=>PIC_EXT.has(extLow(it.name));
 /* Un'immagine che il browser sa disegnare. Per i formati comuni è il file stesso; con quick null se serve un lavoro lungo. */
@@ -247,11 +259,13 @@ async function picture(it,blob,opt={}){
   if(!PIC_EXT.has(e))return blob;
   if(RAW_EXT.has(e))return RAWS.picture(blob,opt);
   if(opt.quick)return null;
-  if(e.startsWith('ps'))return psdBlob(blob);
+  if(e.startsWith('ps'))return psdBlob(blob,opt.alive);
   // Safari apre da solo quasi tutti i TIFF.
   try{const v=await createImageBitmap(blob);v.close();return blob}catch(err){}
   return tiffBlob(blob,opt.alive)
 }
+/* Con un limite di tempo: scaduto, il lavoro si ferma davvero. */
+async function pictureIn(it,blob,ms){let on=true;try{return await withTimeout(picture(it,blob,{alive:()=>on}),ms)}finally{on=false}}
 /* Nel visore la miniatura fa da anteprima finché l'immagine non è pronta. */
 async function showPicture(it,blob,seq){
   const quick=thumbs.get(it.id),alive=()=>seq===vSeq&&!vw._ct;

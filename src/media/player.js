@@ -54,15 +54,25 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   }
   const toggle=()=>{
     if(!m.paused){m.pause();return}
-    // Prima dei metadati non si può chiedere lo schermo intero: ci pensa iOS, perché manca playsinline.
-    if(system&&m.readyState)try{m.webkitEnterFullscreen()}catch(e){}
+    if(system){cover?.remove();if(m.readyState)enter();else m.addEventListener('loadedmetadata',enter,{once:true})}
     m.play().catch(()=>{})
   };
-  if(system){
-    m.playsInline=false;m.removeAttribute('playsinline');
-    // Chiuso il lettore il video si ferma dov'è, salvo quando continua in Picture in Picture.
-    m.addEventListener('webkitendfullscreen',()=>setTimeout(()=>{if(m.webkitPresentationMode!=='picture-in-picture'&&!m.webkitDisplayingFullscreen)m.pause()},300))
+  /* Uscendo dal lettore di sistema Safari può lasciare i propri comandi sul video nella pagina: cambiare l'attributo
+     glieli fa ricalcolare e il fotogramma corrente, disegnato sopra, li copre comunque. */
+  let cover=null;
+  const enter=()=>{try{m.webkitEnterFullscreen()}catch(e){}};
+  const pip=()=>m.webkitPresentationMode==='picture-in-picture';
+  function leave(){
+    if(!m.isConnected||pip()||m.webkitDisplayingFullscreen)return;
+    m.controls=true;m.controls=false;m.pause();cover?.remove();
+    try{
+      const c=document.createElement('canvas'),k=Math.min(1,1600/Math.max(m.videoWidth,m.videoHeight));
+      c.width=Math.round(m.videoWidth*k);c.height=Math.round(m.videoHeight*k);c.className='mp-still';c.setAttribute('aria-hidden','true');
+      c.getContext('2d').drawImage(m,0,0,c.width,c.height);m.after(c);cover=c
+    }catch(e){}
   }
+  // La modalità Picture in Picture può essere dichiarata poco dopo la chiusura.
+  if(system)for(const type of ['webkitendfullscreen','webkitpresentationmodechanged'])m.addEventListener(type,()=>setTimeout(leave,300));
   // I comandi del video si nascondono durante la riproduzione, ma non mentre li si usa.
   let idle=0;
   function wake(){
@@ -78,7 +88,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     if(m.requestFullscreen)m.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));
     else try{m.webkitEnterFullscreen()}catch(e){toast('Avvia il video, poi riprova')}
   }
-  m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
+  if(!system)m.addEventListener('fullscreenchange',()=>{m.controls=document.fullscreenElement===m});
   m.addEventListener('play',()=>{state();if(!raf)loop();wake()});
   m.addEventListener('pause',()=>{state();if(video&&m.isConnected)vw.classList.remove('bare');wake()});
   m.addEventListener('volumechange',state);
@@ -87,10 +97,13 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   // Le registrazioni WebM non dichiarano la durata: il browser la trova andando in fondo.
   m.addEventListener('loadedmetadata',()=>{if(m.duration===Infinity){probing=true;m.currentTime=1e101}else wave();draw()});
   m.addEventListener('durationchange',()=>{if(probing&&total()){probing=false;m.currentTime=0;wave()}draw()});
+  let ready=false,again=false;m.addEventListener('loadeddata',()=>{ready=true});
   m.addEventListener('error',()=>{
     if(!m.isConnected||!m.getAttribute('src'))return;
-    if(rescue)return rescue();
-    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
+    if(rescue&&!ready)return rescue();
+    // Si vedeva: non è il formato. Si riprova una volta dallo stesso punto, per esempio dopo che iOS ha liberato la memoria.
+    if(ready&&!again){again=true;const t=m.currentTime;m.addEventListener('loadedmetadata',()=>{m.currentTime=t},{once:true});m.load();return}
+    const p=document.createElement('div');p.className='docph';p.textContent=compact?'Riproduzione non disponibile.':ready?'La riproduzione si è interrotta: il file può essere danneggiato.':'Questo dispositivo non riproduce il formato del file. Usa Condividi per aprirlo con un’altra app.';
     el.replaceWith(p)
   });
   el.addEventListener('click',e=>{

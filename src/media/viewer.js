@@ -42,7 +42,7 @@ function pdfPos(){
   const c=cs[lo];return{p:lo+1,n:cs.length,f:Math.max(0,Math.min(1,(y-c.offsetTop)/Math.max(1,c.offsetHeight)))}
 }
 function vPosStore(){
-  const it=vId&&items.get(vId);if(!it||!vDoc())return;
+  const it=vId&&items.get(vId);if(!it||!vDoc()?.firstChild||vDoc().querySelector('.docph'))return;   // ancora in apertura: la posizione salvata resta
   if(it.kind==='pdf'||vPdf){const p=pdfPos();if(p)rpSet(vId,p.p>1||p.f>.04?{p:p.p,f:+p.f.toFixed(3)}:null)}
   else if(it.kind==='text'||richOf(it.name)){const max=vDoc().offsetHeight-vb.clientHeight,top=vb.classList.contains('zm')?-Z.y/Z.s:vb.scrollTop,s=max>0?Math.max(0,Math.min(1,top/max)):0;rpSet(vId,s>.01?{s:+s.toFixed(4)}:null)}
 }
@@ -143,12 +143,12 @@ function stash(next,order){
   const id=vId,it=id&&items.get(id);
   if(!it||!vBlob||!vNear(next,order).has(id)||vBlob.size>PRE_MAX)return false;
   const e={id,blob:vBlob,blobP:Promise.resolve(vBlob)};
-  if(vPdf){
+  if(vPdf&&it.kind==='pdf'){
     const p=pdfPos(),c=p&&vDoc().children[p.p-1];
     if(c&&c.width&&!c._hi&&!c._drawing){c.remove();c.style.transform='';e.page={n:p.p,canvas:c}}
     e.doc=vPdf;e.docP=Promise.resolve(vPdf);vPdf=null;
   }else if(it.kind==='pdf')return false;
-  if(vb.classList.contains('pic')){const im=vb.querySelector('img');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
+  if(vb.classList.contains('pic')){const im=vb.querySelector('img:not(.pquick)');if(im){zReset();im.remove();im.style.transform=im.style.transition='';e.img=im;e.url=vURL;vURL=null}}
   if(vText)e.text=vText;
   VPRE.set(id,e);return true
 }
@@ -181,7 +181,9 @@ async function loadViewer(id,order=vList){
   setOut('',null);
   const rich=richOf(it.name);
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
-  vw.classList.toggle('mp',audio||it.kind==='video');
+  // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
+  const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
+  vw.classList.toggle('mp',audio||video);
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);
@@ -189,7 +191,7 @@ async function loadViewer(id,order=vList){
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
   else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;if(!pre?.img)im.src=vURL;vb.append(im)}
   else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
-  else if(it.kind==='video'){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
+  else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -382,7 +384,16 @@ function endRename(save){
 }
 async function renameItem(id,name){
   const it=items.get(id);if(!it||name===it.name)return;
-  try{const up={...it,name};await put('items',up);items.set(up.id,up);if(vId===up.id)$('#vTitle').textContent=up.name;render()}
+  const other=extLow(name)!==extLow(it.name);
+  try{
+    const up={...it,name};
+    // Con un'altra estensione cambia il lettore: il testo si rilegge e il file aperto si riapre.
+    if(other&&up.docIndex)delete up.docIndex;
+    await put('items',up);items.set(up.id,up);
+    if(other){DOC_TRIED.delete(id);const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
+    if(vId===up.id){if(other&&!vw.hidden&&!vw._ct)loadViewer(id,vList);else $('#vTitle').textContent=up.name}
+    render()
+  }
   catch(e){toast('Non riesco a salvare: riprova')}
 }
 $('#vTitle').addEventListener('click',startRename);
@@ -396,7 +407,7 @@ vName.addEventListener('blur',()=>endRename(true));
 function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
 // Uscita con lo swipe: il visore sta già scivolando via; appena è fuori si chiude, senza altre attese.
 function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
