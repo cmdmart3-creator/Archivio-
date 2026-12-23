@@ -61,7 +61,7 @@ const sched=(()=>{
     // Il velo cresce con la chiusura, senza scatti: serve intero solo quando i contenuti arrivano sotto i numeri.
     // La sfumatura della testata gli lascia il posto nella stessa misura.
     const on=top<=th+.5&&gone<open-.5,k=clamp((open-gone)/span),veil=on?k*k*(3-2*k):0,bar=$('.top');
-    pane.style.opacity=veil.toFixed(3);bar.style.setProperty('--veiled',veil.toFixed(3));
+    pane.style.setProperty('--veiled',veil.toFixed(3));bar.style.setProperty('--veiled',veil.toFixed(3));
     pile.classList.toggle('stuck',on);bar.classList.toggle('onpile',on);pile.classList.toggle('shut',gone<=shut+1);
     const grip=lip.firstElementChild,up=String(t>.5);
     if(grip.getAttribute('aria-expanded')!==up){grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',t>.5?'Schiaccia i riquadri':'Riapri i riquadri')}
