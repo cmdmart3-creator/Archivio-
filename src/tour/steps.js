@@ -85,7 +85,7 @@ if(window.TOUR)(()=>{
     await addFiles(h.photos());await h.aim('#toast');await h.tap('#tu');await h.aim('#sortDlg',0);await h.wait(700);await h.tap('#sortFiles [data-pick]');await h.wait(500);await h.tap('#sortFolders [data-into="casa"]')});
   step('add','Tieni premuto +: crea',()=>'È un gesto diverso dal tocco. Tenendo premuto + non scegli file: trovi '+and(names('#addMenu'))+', da quasi ogni schermata. Per foto e file basta sempre il tocco.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd',650);await h.aim('#bAdd','#addMenu')});
-  step('add','Il + segue la schermata','Dentro Foto il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
+  step('add','Il + segue la schermata','Dentro Media il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
     for(const v of ['media','folders','f:casa']){await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
   step('add','File già presenti','Se aggiungi un file identico a uno che hai già, l’app se ne accorge anche se ha un altro nome. Puoi saltarlo o tenerne una copia.',async h=>{
     const row=tourSeed.data.find(([i])=>i.id==='luce');addFiles([new File([row[1]],'Copia bolletta.txt',{type:'text/plain'})]).catch(()=>{});await h.aim('#duplicatePrompt',0);await h.wait(900);await h.tap('#duplicatePrompt [value="skip"]')});

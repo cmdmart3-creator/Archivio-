@@ -61,7 +61,7 @@ def check_viewer(page):
 
 
 def check_home_photos(page):
-    # Dalla Home il visore scorre tutte le foto, non solo le anteprime di Foto recenti.
+    # Dalla Home il visore scorre tutte le foto, non solo le anteprime di Media recenti.
     photos = [page.evaluate('''n=>{const c=document.createElement('canvas');c.width=c.height=8;
         const x=c.getContext('2d');x.fillStyle=`hsl(${n*25} 70% 50%)`;x.fillRect(0,0,8,8);
         return c.toDataURL('image/png').split(',')[1]}''', n) for n in range(14)]

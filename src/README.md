@@ -10,7 +10,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, trash, library_actions, regression |
 | home | Struttura principale, sezioni e limiti | features, schedario, home_state, sort |
 | collection | Posizione nelle note | regression |
-| folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni, smistamento dopo un caricamento (`sort.js`) | sort, folders, folder_tabs, search, regression |
+| folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni, smistamento dopo un caricamento (`sort.js`) e cartelle suggerite (`suggest.js`) | sort, suggest, folders, folder_tabs, search, regression |
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |
 | notes | Editor, salvataggio, allegati, checklist e cronologia; `memo.*` per le note di file e cartelle | notes, memo, regression |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, lettore audio e video (`player.js`), modelli 3D ed estrazione degli archivi (`model3d.js`), RAW, TIFF e PSD (`raw.js`), lettura di documenti e fogli (`documents.js`), loro visore, CAD, archivi, firme e conversione video (`rich.js`), EXIF e OCR | formats, media, player, pdf, pdf_open, pdf_copy, viewer, model3d, clipboard |
