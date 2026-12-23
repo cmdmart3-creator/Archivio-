@@ -18,7 +18,6 @@ async function tourSeed(){
       [['#87b6d9','#f1e4d2'],'#fffdf2',['#c9a227','#a37f1c','#6b5312']],[['#0b1d3a','#3b6ea5'],'#e8eefc',['#27496d','#1a3350','#0c1b2f']],[['#f3a6b8','#fde7d6'],'#fff',['#a6617d','#7d4562','#532c45']]];
     const pics=await Promise.all(P.map((p,k)=>photo(...p,k))),made=[];
     const text=(id,name,body,days,more={})=>{const b=new Blob([body],{type:'text/plain'});made.push([{id,kind:'text',name,type:'text/plain',size:b.size,text:body,docIndex:'done',addedAt:now-days*DAY,...more},b])};
-    const note=(id,body,days,more={})=>made.push([{id,kind:'note',body,addedAt:now-days*DAY,updatedAt:now-days*DAY,...more}]);
     pics.forEach(([b,t],k)=>made.push([{id:'foto'+k,kind:'image',name:'Vacanza '+(k+1)+'.jpg',type:'image/jpeg',size:b.size,text:'',exv:1,ocr:1,addedAt:now-(k+3)*DAY,...(k===1?{fav:now}:{})},b,t]));
     text('luce','Bolletta luce ottobre.txt','Bolletta energia elettrica\nPeriodo: ottobre\nImporto: 64,20 euro',1);
     text('affitto','Contratto affitto.txt','Contratto di locazione\nIl deposito cauzionale è pari a due mensilità.\nDurata: quattro anni più quattro.',2,{folderId:'casa',memo:'Disdetta: sei mesi prima'});
@@ -33,9 +32,6 @@ async function tourSeed(){
     pdf+='xref\n0 6\n0000000000 65535 f \n'+pos.map(p=>String(p).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size 6/Root 1 0 R>>\nstartxref\n'+end+'\n%%EOF';
     const pb=new Blob([pdf],{type:'application/pdf'});
     made.push([{id:'garanzia',kind:'pdf',name:'Garanzia lavatrice.pdf',type:'application/pdf',size:pb.size,text:'Garanzia lavatrice valida due anni',pdfIndex:'done',addedAt:now-3*DAY},pb]);
-    // Le note autonome non si creano più: ci sono solo se l'utente ne ha ancora.
-    if(TOUR.notes)note('spesa','Lista della spesa\n- [x] Latte\n- [ ] Pane\n- [ ] Caffè\n- [ ] Pomodori',0);
-    if(TOUR.notes)note('lisbona','Idee per Lisbona #viaggi\nTram 28, Belém, **pastéis de nata**',5);
     tourSeed.data=made;tourSeed.pics=pics
   }
   const rows=tourSeed.data.map(([i,...x])=>[{...i,modAt:1},...x]);

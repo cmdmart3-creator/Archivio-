@@ -3,7 +3,6 @@ const P={toggle:'<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
 P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
 P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
-P.book='<path d="M12 6.8C10 5.4 7.2 4.9 3.8 5v13c3.4-.1 6.2.4 8.2 1.8 2-1.4 4.8-1.9 8.2-1.8V5c-3.4-.1-6.2.4-8.2 1.8z"/><path d="M12 6.8v13"/>';
 P.info='<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.4"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
