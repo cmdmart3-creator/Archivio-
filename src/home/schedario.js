@@ -3,9 +3,9 @@
 // Ogni passaggio è una sola animazione affidata al browser: non dipende dalla velocità del gesto e resta fluida
 // anche mentre la pagina scorre o carica anteprime. Solo sotto il dito che trascina si disegna a mano.
 const sched=(()=>{
-  const SHUT=38,NUM=.56,PAD=8,STEPS=20,still=()=>uiStill(UI);
+  const SHUT=38,NUM=.56,PAD=8,STEPS=20,still=()=>uiStill(UI),bg=$('.bg');
   // Altezze visibili della pila: shut stretta, open a riposo, full con i dettagli.
-  let pile=null,drawer=null,lip=null,pane=null,cards=[],whole=null,open=0,shut=0,full=0,th=0;
+  let pile=null,drawer=null,lip=null,pane=null,skin=null,cards=[],whole=null,open=0,shut=0,full=0,th=0;
   // v e f (quanto i dettagli spingono giù i contenuti) sono i valori d'arrivo; run è l'animazione in corso.
   let pose='rest',v=0,f=0,run=null,homing=0,from=0,drag=null,moved=false;
   const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),ease=s=>1-(1-s)**3;
@@ -17,7 +17,7 @@ const sched=(()=>{
     if(p!==pile&&p)p.addEventListener('touchmove',hold,{passive:false});
     pile=p;drawer=p&&p.querySelector(':scope>.d-cat')&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
     if(!drawer){pile=null;pose='rest';f=0;drag=null;$('.top').classList.remove('onpile');return}
-    lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');th=$('.top').offsetHeight;whole=pile.querySelector('.d-all');
+    lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');skin=pane.firstElementChild;th=$('.top').offsetHeight;whole=pile.querySelector('.d-all');
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.d-cat')];els.forEach(e=>{e.style.height=''});
     const wide=pile.clientWidth,half=(wide-18)/2,lead=whole?96:0,rowH=86;
@@ -36,6 +36,7 @@ const sched=(()=>{
     }
     drawer.style.setProperty('--shut',shut+'px');pile.style.setProperty('--open',open+'px');pile.style.setProperty('--full',full+'px');
     if(pose!=='full')pose=slid()>10?'thin':'rest';
+    skin.style.height=bg.offsetHeight+'px';inStep();
     v=height();dress(v>open);put(v,f)
   }
   // Quanto i contenuti sono già saliti sotto la riga. Si leggono le posizioni della disposizione, che le animazioni non toccano.
@@ -55,7 +56,7 @@ const sched=(()=>{
         [c.sub,{opacity:clamp((x-.85)/.15),transform:x>.85?'none':'scale(0)'}])
     }
     if(whole)out.push([whole,{opacity:clamp((x-.45)/.55)}]);
-    out.push([drawer,{transform:move(0,Math.max(0,h-open)*k)}],[lip,{transform:move(0,h)}],[pane,{transform:move(0,h-(tall?full:open))}]);
+    out.push([drawer,{transform:move(0,Math.max(0,h-open)*k)}],[lip,{transform:move(0,h)}],[pane,{transform:move(0,h-(tall?full:open))}],[skin,{transform:move(0,(tall?full:open)-h)}]);   // lo sfondo copiato non si sposta con il suo riquadro
     return out
   }
   // A riposo niente trasformazione sui contenuti: i loro elementi fissi e le ombre restano normali.
@@ -70,9 +71,15 @@ const sched=(()=>{
     const grip=lip.firstElementChild,up=pose==='full';
     grip.setAttribute('aria-expanded',up);grip.setAttribute('aria-label',up?'Chiudi i dettagli':'Mostra i dettagli')
   }
-  // Il velo sfocato serve solo quando i contenuti passano sotto i numeri; sfuma da solo (schedario.css) e la testata gli lascia il posto.
+  // Le tinte della copia si muovono insieme a quelle della pagina.
+  function inStep(){
+    const tints=e=>e.getAnimations({subtree:true}).filter(a=>a.animationName==='bgDrift'),page=tints(bg);
+    for(const a of tints(skin)){const b=page.find(p=>p.effect.pseudoElement===a.effect.pseudoElement);if(b)a.currentTime=b.currentTime}
+  }
+  // La copia dello sfondo serve solo quando i contenuti passano sotto i numeri; sfuma da sola (schedario.css) e la testata le lascia il posto.
   function veil(){
     const on=pose==='thin'||(pose==='full'||drag)&&slid()>4&&pile.getBoundingClientRect().top<=th+.5;
+    if(on&&!pile.classList.contains('stuck'))inStep();
     pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)
   }
   // Punto raggiunto dall'animazione in corso: da lì riparte la successiva, senza salti.
@@ -111,10 +118,10 @@ const sched=(()=>{
     // Due soglie diverse: fermandosi sul confine la riga non va avanti e indietro.
     else if(pose==='rest'?d>10:d<4)go(d>10?'thin':'rest')
   }
-  // Le tinte animate dello sfondo si fermano mentre si scorre: il velo sfocato non va ricalcolato due volte.
-  const bg=$('.bg');let calm=0;
+  // Le tinte animate dello sfondo si fermano mentre si scorre, nella pagina e nella copia.
+  let calm=0;const calmBg=on=>{bg.classList.toggle('hold',on);skin?.classList.toggle('hold',on)};
   window.addEventListener('scroll',()=>{
-    bg?.classList.add('hold');clearTimeout(calm);calm=setTimeout(()=>bg?.classList.remove('hold'),250);
+    calmBg(true);clearTimeout(calm);calm=setTimeout(()=>{calmBg(false);if(pile)inStep()},250);
     if(pile)scrolled()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});

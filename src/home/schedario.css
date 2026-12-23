@@ -28,19 +28,19 @@ html:root:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer)>.d-all{position:ab
 html:root:root body.t2 #list>.dash.out:has(>.d-cat):has(+.drawer)>.d-all{visibility:visible}
 
 /* la sfumatura della testata si ferma al suo bordo, per non scurire i numeri */
-/* Nella Home i numeri restano sotto la testata. Niente ritagli, opacità o animazioni su .dash: spegnerebbero la sfocatura. */
+/* Nella Home i numeri restano sotto la testata. */
 html:root body.t2 #list>.dash:has(>.d-cat):has(+.drawer){position:sticky;top:var(--th,64px);z-index:3;margin-top:0;padding-bottom:0;animation:none;pointer-events:none}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>*{pointer-events:auto}
 /* ogni pezzo che si muove ha il suo livello: a velocità bassa scorre tra un pixel e l'altro invece di saltare */
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>:is(.dcard,.lip,.pane),html:root #list>.dash:has(>.d-cat):has(+.drawer)>.d-cat>.dstat{will-change:transform}
-/* velo dietro testata e numeri: sfoca ciò che ci passa sotto e svanisce in basso, senza un bordo. Solo quando serve. */
-html:root #list>.dash:has(>.d-cat):has(+.drawer)>.pane{display:block;visibility:hidden;transition:visibility 0s .24s;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,86px) + 50px);contain:strict;pointer-events:none!important;-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px);-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
-html:root #list>.dash.stuck:has(>.d-cat):has(+.drawer)>.pane{visibility:visible;transition-delay:0s}
+/* dietro testata e numeri c'è una copia dello sfondo della pagina, ferma allo stesso punto e allo stesso istante (schedario.js):
+   i contenuti sfumano nello sfondo vero, senza una fascia di tinta diversa. Solo quando serve. */
+html:root #list>.dash:has(>.d-cat):has(+.drawer)>.pane{display:block;visibility:hidden;opacity:0;transition:opacity .24s,visibility 0s .24s;position:absolute;z-index:-1;top:calc(var(--th,64px) * -1);left:calc(50% - 50vw);right:calc(50% - 50vw);height:calc(var(--th,64px) + var(--open,86px) + 50px);contain:strict;pointer-events:none!important;-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.74) calc(100% - 30px),rgba(0,0,0,.26) calc(100% - 14px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),rgba(0,0,0,.74) calc(100% - 30px),rgba(0,0,0,.26) calc(100% - 14px),transparent)}
+html:root #list>.dash.stuck:has(>.d-cat):has(+.drawer)>.pane{visibility:visible;opacity:1;transition-delay:0s}
 html:root #list>.dash.out:has(>.d-cat):has(+.drawer)>.pane{height:calc(var(--th,64px) + var(--full,268px) + 50px)}
-/* la tinta sta su un livello suo, senza sfocatura: la trasparenza graduale non dipende da come Safari tratta i livelli sfocati */
-html:root #list>.dash>.pane::before{content:"";position:absolute;inset:0;background:var(--veil);opacity:0;transition:opacity .24s}
-html:root #list>.dash.stuck>.pane::before{opacity:1}
-html.blur-off #list>.dash>.pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.pane>.bg{position:absolute;inset:0 0 auto;height:100vh;z-index:auto;will-change:transform}
+/* le zone Nero dello sfondo animato sono trasparenti: dietro c'è la pagina nera */
+html:is([data-bg-black~="top"],[data-bg-black~="low"]) .pane{background:#000}
 html:root body.t2 .top::before{transition:opacity .24s}
 html:root body.t2 .top.onpile::before{opacity:0}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}

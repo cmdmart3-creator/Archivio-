@@ -90,12 +90,18 @@ def check(page):
     page.wait_for_timeout(1500)
     s = page.evaluate(STATE)
     assert s['vis'] == SHUT and s['top'] == s['head'] and s['y'] == 900, s
-    # Il velo sfoca ciò che scorre sotto i numeri, senza schede, e lascia toccare l'elenco appena più in basso.
+    # Una copia dello sfondo copre ciò che scorre sotto i numeri, senza schede, e lascia toccare l'elenco appena più in basso.
     pane = page.evaluate('''()=>{const p=document.querySelector('#list>.dash>.pane'),c=getComputedStyle(p),b=p.getBoundingClientRect();
-      return [c.backdropFilter.includes('blur'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
+      return [c.backdropFilter==='none'&&p.firstElementChild.matches('.bg'),getComputedStyle(document.querySelector('#list .d-file')).backgroundColor,!!document.elementFromPoint(195,p.parentElement.getBoundingClientRect().top+140).closest('.drawer')]}''')
     assert pane == [True, 'rgba(0, 0, 0, 0)', True], pane
-    # Il velo e la testata si danno il cambio sfumando: nessuno stacco nello sfondo.
-    veil = '''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p,'::before'),h=getComputedStyle(document.querySelector('.top'),'::before');
+    # La copia sta nello stesso punto della pagina e le sue tinte sono allo stesso istante: nessuna fascia visibile.
+    same = page.evaluate('''()=>{const l=[document.querySelector('body>.bg'),document.querySelector('.pane>.bg')];
+      const box=l.map(e=>{const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height].map(Math.round).join()});
+      const at=l.map(e=>e.getAnimations({subtree:true}).filter(a=>a.animationName==='bgDrift').map(a=>a.currentTime));
+      return [box[0]===box[1],at[0].length,at[0].every((t,i)=>Math.abs(t-at[1][i])<20)]}''')
+    assert same == [True, 2, True], same
+    # La copia e la testata si danno il cambio sfumando: nessuno stacco nello sfondo.
+    veil = '''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p),h=getComputedStyle(document.querySelector('.top'),'::before');
       return [getComputedStyle(p).visibility,+v.opacity,+h.opacity]}'''
     assert page.evaluate(veil) == ['visible', 1, 0]
     page.evaluate('scrollTo(0,0)')

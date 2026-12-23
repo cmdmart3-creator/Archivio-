@@ -7,8 +7,8 @@ html.blur-off body.t2{--veil:#1f1f23}
 html[data-bg-black~="top"] body.t2{--s1:#000;--s2:#000;--shine:transparent}
 html[data-bg-black~="mid"] body.t2{--s3:#000}
 html[data-bg-black~="low"] body.t2{--s4:#000;--s5:#000}
-html[data-bg-black~="top"] body.t2 :is(.top,.pane),html[data-bg-black~="low"] .fadeB{--veil:rgba(0,0,0,.5)}
-html[data-bg-black~="top"].blur-off body.t2 :is(.top,.pane),html[data-bg-black~="low"].blur-off .fadeB{--veil:#000}
+html[data-bg-black~="top"] body.t2 .top,html[data-bg-black~="low"] .fadeB{--veil:rgba(0,0,0,.5)}
+html[data-bg-black~="top"].blur-off body.t2 .top,html[data-bg-black~="low"].blur-off .fadeB{--veil:#000}
 /* Sfondo nero, o nessun colore nelle tre zone: pagina piena, senza tinte né sfumature. */
 html[data-bg="black"]{--bg:#000}
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}

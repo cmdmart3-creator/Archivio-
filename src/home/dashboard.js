@@ -20,7 +20,7 @@ function dash(preview=false){
     return '<button type="button" class="dcard d-'+k+' d-cat"'+attrs(k,k==='folder'?'folders':k)+'><span class="dhead"><span class="lbl">'+label+'</span></span>'+stat(counts[k],sub)+'</button>'
   };
   const summary=showAll?'<'+(preview?'button type="button"':'div role="button" tabindex="0"')+' class="dcard wide d-all"'+attrs('all','all')+'><span class="top2"><span class="lbl">Tutto l\'archivio</span></span>'+stat(all.length,'elementi · '+fmtSize(bytes))+'</'+(preview?'button':'div')+'>':'';
-  return '<div class="dash" data-tiles="'+small.length+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"></i>'+summary+small.map(card).join('')+'</div>'
+  return '<div class="dash" data-tiles="'+small.length+'">'+(preview?'':'<div class="lip"><button type="button" aria-label="Schiaccia i riquadri"></button></div>')+'<i class="pane" aria-hidden="true"><b class="bg"></b></i>'+summary+small.map(card).join('')+'</div>'
 }
 
 // Il numero grande di una sezione, con lo stesso dettaglio della Home.
