@@ -4,9 +4,10 @@
 const GUIDE=[
   ['add','plus','Aggiungere','Foto, file e cartelle',[
     ['Un tocco su +','Aggiunge foto, video e file, anche più di uno insieme: il telefono chiede se prenderli dalla libreria, dalla fotocamera o da File.'],
-    ['Il + segue la schermata','In Foto propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
+    ['Il + segue la schermata','In '+SEC.media+' propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.'],
     ['+ tenuto premuto','Non sceglie file: apre un menu con '+[...$('#addMenu').querySelectorAll('button:not([hidden])')].map(b=>b.textContent.trim()).join(' e ')+', da quasi ogni schermata.'],
     ['Metti in cartella','Compare nell’avviso dopo un caricamento. Tocca subito una cartella per metterci tutto, oppure scegli prima solo alcuni file.'],
+    ['Cartella suggerita','Se l’app ha un’idea, accanto a ogni file trovi la cartella proposta e il motivo. Toccala per cambiarla, poi tocca Sposta. Con + la cartella è nuova e nasce solo quando confermi. L’app impara dai file già sistemati.'],
     ['File già presenti','Se un file è identico a uno che hai già, l’app chiede se saltarlo.'],
     ['Con una tastiera','⌘V o Ctrl+V incolla nell’archivio: le foto diventano foto, testi e link diventano file di testo.']
   ],[]],

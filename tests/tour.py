@@ -140,9 +140,9 @@ def check_follows_ui(browser):
     assert 'Voce di prova e Nuova cartella' in page.locator('#guideList details').first.text_content()
     page.evaluate("document.querySelector('[data-tour=\"add\"]').click()")
     page.wait_for_function("document.querySelector('#tourCh').textContent.includes(' di ')")
-    page.click('#tourNext')
-    page.wait_for_timeout(300)
-    page.click('#tourNext')
+    for _ in range(3):
+        page.click('#tourNext')
+        page.wait_for_timeout(300)
     page.wait_for_function("document.querySelector('#tourT').textContent.startsWith('Tieni premuto')")
     text = page.inner_text('#tourP')
     assert '«Voce di prova» e «Nuova cartella»' in text, text

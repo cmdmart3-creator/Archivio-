@@ -4,10 +4,10 @@ function homeInfo(){
   const favs=favItems(),weight=l=>fmtSize(l.reduce((t,i)=>t+(i.size||0),0)),size=f=>weight(all.filter(f));
   const counts={media:cnt(isMedia),file:cnt(isFile),folder:fList().length,fav:favs.length};
   // Dalla v124 il testo sotto il numero aggiunge un'informazione invece di ripetere il titolo:
-  // spazio occupato per Foto, File e Preferiti, elementi contenuti per Cartelle.
+  // spazio occupato per Media, File e Preferiti, elementi contenuti per Cartelle.
   // Come nelle schede: note comprese, cartelle Smart comprese, ogni elemento contato una volta sola.
   const smart=fList().filter(f=>f.smart),inFolders=all.filter(i=>folderOf(i)||smart.some(f=>linked(i,f))).length;
-  const info={media:['Foto',size(isMedia)],file:['File',size(isFile)],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi'],fav:['Preferiti',weight(favs)]};
+  const info={media:['Media',size(isMedia)],file:['File',size(isFile)],folder:['Cartelle',inFolders===1?'1 elemento':inFolders+' elementi'],fav:['Preferiti',weight(favs)]};
   return {all,bytes,counts,info}
 }
 function dash(preview=false){

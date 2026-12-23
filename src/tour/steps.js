@@ -83,9 +83,12 @@ if(window.TOUR)(()=>{
     await h.aim('#bAdd');await h.tap('#bAdd');await h.pick(0,h.photos());await h.aim('#toast')});
   step('add','Metti subito in cartella','Appena finito, l’avviso propone «Metti in cartella». Tocca una cartella e ci va tutto. Se vuoi dividerli, tocca prima solo alcuni file: gli altri aspettano la cartella successiva.',async h=>{
     await addFiles(h.photos());await h.aim('#toast');await h.tap('#tu');await h.aim('#sortDlg',0);await h.wait(700);await h.tap('#sortFiles [data-pick]');await h.wait(500);await h.tap('#sortFolders [data-into="casa"]')});
+  step('add','La cartella suggerita','Se l’app riconosce di che cosa si tratta, accanto a ogni file propone una cartella e spiega perché. Toccala per cambiarla. Con + la cartella è nuova. Niente si sposta finché non confermi, e poi puoi ancora annullare.',async h=>{
+    await addFiles([['Bolletta gas ottobre.txt','Bolletta gas\nPeriodo: ottobre\nImporto: 41,30 euro'],['Garanzia forno.txt','Certificato di garanzia\nValida due anni']].map(([n,t])=>new File([t],n,{type:'text/plain'})));
+    await h.tap('#tu');await h.aim('#sortDlg',0);await h.wait(1200);await h.aim('#sortTips [data-tip]');await h.wait(1200);await h.tap('#sortGo');await h.aim('#toast')});
   step('add','Tieni premuto +: crea',()=>'È un gesto diverso dal tocco. Tenendo premuto + non scegli file: trovi '+and(names('#addMenu'))+', da quasi ogni schermata. Per foto e file basta sempre il tocco.',async h=>{
     await h.aim('#bAdd');await h.tap('#bAdd',650);await h.aim('#bAdd','#addMenu')});
-  step('add','Il + segue la schermata','Dentro Foto il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
+  step('add','Il + segue la schermata','Dentro '+SEC.media+' il tocco propone solo foto e video. In Cartelle crea una cartella. Dentro una cartella, ciò che aggiungi finisce lì.',async h=>{
     for(const v of ['media','folders','f:casa']){await h.go(v);await h.aim('#bAdd','.top');await h.wait(800)}});
   step('add','File già presenti','Se aggiungi un file identico a uno che hai già, l’app se ne accorge anche se ha un altro nome. Puoi saltarlo o tenerne una copia.',async h=>{
     const row=tourSeed.data.find(([i])=>i.id==='luce');addFiles([new File([row[1]],'Copia bolletta.txt',{type:'text/plain'})]).catch(()=>{});await h.aim('#duplicatePrompt',0);await h.wait(900);await h.tap('#duplicatePrompt [value="skip"]')});
