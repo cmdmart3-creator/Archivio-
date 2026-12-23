@@ -31,8 +31,8 @@ $('#zin').addEventListener('change',async e=>{if(TGRUN||BKRUN){e.target.value=''
 async function reviveFolders(lost){
   const list=[...lost.values()].map(x=>({...x,cur:FOLDERS.get(x.f.id)})).filter(x=>x.cur?.del);if(!list.length)return 0;
   const one=list.length===1,names=list.slice(0,3).map(x=>'«'+x.f.name+'»').join(', ')+(list.length>3?' e altre '+(list.length-3):'');
-  if(!await ask({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
-    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')}))return 0;
+  if(!await askNext({title:one?'Ripristina cartella':'Ripristina cartelle',n:list.length,ok:'Ripristina',
+    sub:(one?'cartella eliminata':'cartelle eliminate')+' dopo questo backup: '+names+'. '+(one?'Torna con i suoi elementi, tranne quelli che hai già spostato altrove.':'Tornano con i loro elementi, tranne quelli che hai già spostato altrove.')+(list.some(x=>x.ids.some(id=>items.get(id)?.trashedAt))?' Quelli nel cestino ci restano.':'')}))return 0;
   const back=list.filter(x=>FOLDERS.get(x.f.id)?.del);
   if(!back.length||!fPutAll(back.map(x=>[x.f,x.cur])))return -1;
   const home=new Map(back.flatMap(x=>x.ids.map(id=>[id,x.f.id])));
@@ -42,6 +42,8 @@ async function reviveFolders(lost){
 async function importFiles(e){
   // prima i backup completi (.zip), poi i .arcv in ordine di data e di parte
   const fs=[...e.target.files].sort((a,b)=>(/\.zip$/i.test(b.name)-/\.zip$/i.test(a.name))||a.name.localeCompare(b.name,'it',{numeric:true}));e.target.value='';if(!fs.length)return;
+  // Gli elementi in attesa di «Annulla» sono ancora nell'archivio: senza cancellarli ora, la copia non li rimetterebbe.
+  await voidRun?.commit();
   let n=0,upd=0,gone=0,miss=0,pass=null,tries=0,wrote=false,man=null;const bad=[],T=$('#toast'),missing=new Set(),pending=new Map(),seen=new Map(),deletions=new Map();let half=0,fixed=0,foldersChanged=false,prefs=null;
   const lost=new Map();let lostAt=-1;   // cartelle vive nel backup completo più recente fra quelli scelti
   const validId=id=>typeof id==='string'&&/^[\w-]{1,80}$/.test(id);

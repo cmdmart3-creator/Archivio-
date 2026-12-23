@@ -26,6 +26,16 @@ I sorgenti sono divisi in [13 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Correzioni dalla v178
+
+- **Visore**: due swipe dal bordo uno dopo l’altro, o uno swipe mentre si chiude, non lasciano più il file successivo fuori schermo. Un pizzico mentre un file si apre non blocca più lo zoom e non fa perdere la pagina salvata di un PDF. Un terzo dito non fa saltare la foto. Una foto rovinata mostra «Anteprima non disponibile».
+- **Aggiunta di file**: un file che non si legge, per esempio non ancora scaricato da iCloud, viene segnalato invece di entrare vuoto, e un errore su un file non ferma gli altri. Solo se manca spazio l’aggiunta si interrompe, e dice quanti file restano fuori.
+- **Backup**: la copia pronta non scade più mentre l’app legge il testo di foto e documenti in background. Importando subito dopo **Svuota** gli elementi tornano. Un doppio tocco su **Ripristina** non conferma anche la domanda successiva.
+- **Note**: toccare la stella e chiudere subito non mostra più «Nota cambiata altrove». Se la nota di un file non si può eliminare, il testo resta nel riquadro. Con il telefono in orizzontale gli allegati sono più bassi e il testo ha più spazio.
+- **CSV**: virgolette mai chiuse, colonne in più dopo le prime righe, la riga `sep=` di Excel e i vecchi file per Mac si leggono bene; oltre 200 colonne l’app lo dice.
+- **Animazioni**: chiudendo Impostazioni l’elenco non si legge più attraverso il pannello e la barra in basso ricompare sfumando. Aprire e chiudere subito Cerca o una nota non fa più un lampo. Lo sfondo animato si ferma anche dietro Impostazioni e finestre, tranne in Aspetto, e con molte foto **Tutti** risponde prima.
+- **Selezione**: sugli schermi stretti i pulsanti restano nella barra; del conteggio si vede solo il numero.
+
 ## Annulla dopo ogni eliminazione dalla v172
 
 - **Elimina per sempre**, su uno o più elementi del cestino, mostra per 5 secondi **Annulla** come **Svuota**. La cancellazione vera avviene allo scadere, quando ne parte un’altra, oppure subito se metti l’app in secondo piano.

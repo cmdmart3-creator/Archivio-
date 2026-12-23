@@ -43,7 +43,7 @@ function ocrWords(d){
 }
 const idle=()=>!document.hidden&&!PEND.length&&!NP.length&&!UNZIPPING&&!IMPORTING&&BOOTED;
 let BG=false,BGNEXT=false;
-// PDF con password: inutile riaprirli a ogni passaggio.
+// PDF con password o danneggiati: inutile riaprirli a ogni passaggio.
 const PDF_LOCKED=new Set();
 // Applica solo i dati estratti al record corrente, senza ricreare file eliminati.
 async function updateIndex(it,fields){
@@ -55,7 +55,7 @@ async function updateIndex(it,fields){
       if(!record||record.trashedAt||record.deletedAt||record.kind!==it.kind||record.addedAt!==it.addedAt||record.size!==it.size)return;
       updated={...record,...fields};store.put(updated);
     };
-  });
+  },true);
   if(updated&&items.has(it.id)){
     items.set(it.id,updated);
     if(!SEL.on&&filter.startsWith('f:')){
@@ -90,7 +90,7 @@ async function bgPump(){
         const p=await pdfInfo(blob);
         if(thumbs.has(it.id))dropVis(p.canvas);else await keepThumb(it.id,p.canvas);
         await updateIndex(it,{text:p.text,pdfIndex:p.partial?'partial':'done'});
-      }catch(e){if(e?.name==='PasswordException')PDF_LOCKED.add(it.id);if(!pdfP)break}
+      }catch(e){if(['PasswordException','InvalidPDFException'].includes(e?.name))PDF_LOCKED.add(it.id);if(!pdfP)break}
     }
     // Documenti, fogli ed email, anche aggiunti prima che l'app li leggesse.
     for(const it of items.values()){
