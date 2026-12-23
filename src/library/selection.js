@@ -61,7 +61,7 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
-function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').textContent=n===0?'Seleziona':n+(fem?(n===1?' scelta':' scelte'):n===1?' scelto':' scelti')}
+function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?'Nessuna':'Nessuno'):fem?'Tutte':'Tutti';$('#sAll').setAttribute('aria-label',full?'Deseleziona tutto':'Seleziona tutto');$('#sCount').innerHTML=n===0?'Seleziona':n+'<span class="cw"> '+(fem?(n===1?'scelta':'scelte'):n===1?'scelto':'scelti')+'</span>'}
 function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?'Ripristina':'Archivia')+'</span>';$('#sDel').setAttribute('aria-label',TRASH?'Elimina per sempre i selezionati':selFold()?'Elimina le cartelle selezionate':'Elimina selezionati');SEL.on=true;SEL.ids=new Set(id?[id]:[]);document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;

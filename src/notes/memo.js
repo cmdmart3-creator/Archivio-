@@ -58,7 +58,11 @@ async function closeMemo(){
   },4000,'Annulla',false,true)
 }
 $('#memoDone').onclick=closeMemo;
-$('#memoDel').onclick=()=>{const ta=$('#memoText');if(MEMO?.base)MEMO.first=ta.value.trim()||MEMO.first;ta.value='';closeMemo()};
+$('#memoDel').onclick=async()=>{
+  const ta=$('#memoText'),m=MEMO,text=ta.value;if(!m||m.closing)return;
+  if(m.base)m.first=text.trim()||m.first;ta.value='';await closeMemo();
+  if(MEMO===m)ta.value=text   // non si è potuta eliminare: il testo torna al suo posto
+};
 $('#memoDrop').onclick=()=>$('#memoDlg').close();
 $('#memoExtract').onclick=()=>{
   const ta=$('#memoText'),text=String(items.get(MEMO?.id)?.text||'').trim();if(!text)return;

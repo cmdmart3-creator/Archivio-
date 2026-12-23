@@ -40,8 +40,8 @@ function calDays(t){return Math.max(0,Math.round((new Date().setHours(0,0,0,0)-n
 function backupAge(){const t=+LS.get('archivio.lastBackup')||0;return t?calDays(t):null}
 let BK=null,BKRUN=null,bkRev=0;
 function backupChanged(){bkRev++;if(BK)bkUI()}
-// Un file della dimensione giusta può essere comunque illeggibile.
-const blobReadable=b=>b.slice(0,1).arrayBuffer().then(()=>true,()=>false);
+// Un file della dimensione giusta può essere comunque illeggibile: si provano il primo e l'ultimo byte.
+const blobReadable=b=>Promise.all(b.size?[b.slice(0,1).arrayBuffer(),b.slice(b.size-1).arrayBuffer()]:[b.arrayBuffer()]).then(()=>true,()=>false);
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
 const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
 // Il file ZIP è conservato esclusivamente in una cache locale separata.

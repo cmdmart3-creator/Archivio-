@@ -47,6 +47,8 @@
 .ss.full.nss.ro{max-height:calc(100vh - var(--sat) - var(--sab) - 100px)}
 .nss.ro #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 190px)}
 .nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 330px)}
+/* Telefono in orizzontale: allegati bassi, il resto dello spazio è del testo */
+@media(max-height:480px){.nss.ro.has-att #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 262px);min-height:84px}.nss.ro.nss .ach{height:60px;min-width:60px;border-radius:20px}}
 .nss.ro #nDel,.nss.ro #nAtt,.nss.ro #nDone,.nss.ro #nbody,.nss.ro .ach .ax{display:none}
 .nss.ro #nview{display:block;animation:nvin .25s ease-out}
 @keyframes nvin{from{opacity:0;transform:translateY(4px)}}

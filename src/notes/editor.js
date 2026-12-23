@@ -4,11 +4,15 @@ function openSheet(el){document.body.classList.add('shopen');if(el.id==='setting
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 const PANELS=':is(dialog,.dlg)';
-function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden;document.body.classList.toggle('ovopen',on);document.documentElement.style.overflow=on||document.body.classList.contains('shopen')||document.querySelector(PANELS+':is([open],.dlg:not([hidden]))')?'hidden':''}
+function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden,panel=!!document.querySelector(PANELS+':is([open],.dlg:not([hidden]))'),c=document.body.classList;c.toggle('ovopen',on);c.toggle('dlopen',panel);document.documentElement.style.overflow=on||c.contains('shopen')||panel?'hidden':''}
 // La pagina resta ferma anche dietro conferme e finestre, comunque si aprano o si chiudano.
 {const seen=new MutationObserver(updOv);for(const el of document.querySelectorAll(PANELS))seen.observe(el,{attributes:true,attributeFilter:['open','hidden']})}
-function showOv(el){clearTimeout(el._t);el.classList.remove('closing');el.hidden=false;updOv()}
-function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');updOv()},220)}
+// Chiudendo a metà dell'ingresso l'uscita parte dall'opacità di quel momento, senza un lampo.
+const ovParts=el=>el.querySelectorAll('.ss,.ov-bg');
+function ovHold(el){for(const [e,o] of [...ovParts(el)].map(e=>[e,getComputedStyle(e).opacity]))e.style.opacity=o==='1'?'':o}
+function ovFree(el){for(const e of ovParts(el))e.style.opacity=''}
+function showOv(el){clearTimeout(el._t);ovFree(el);el.classList.remove('closing');el.hidden=false;updOv()}
+function hideOv(el){if(el.hidden||el.classList.contains('closing'))return;ovHold(el);el.classList.add('closing');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true;el.classList.remove('closing');ovFree(el);updOv()},220)}
 function showNotePage(on){const pg=$('#note');if(on){pg.querySelector('.ss').classList.add('full');showOv(pg);document.documentElement.style.overflow='hidden'}else{hideOv(pg);updOv()}}
 function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
@@ -254,7 +258,7 @@ function saveNote(attach=false,retry){
   const run=()=>saveNote1(session,attach===true,retry);
   SAVING=SAVING.then(run,run);return SAVING
 }
-async function saveNote1(session,attach,retry=()=>saveNote()){
+async function saveNote1(session,attach,retry=()=>saveNote(),again=false){
   if(session!==nSession)return false;
   const body=$('#nbody').value;
   try{
@@ -282,6 +286,14 @@ async function saveNote1(session,attach,retry=()=>saveNote()){
     }
     session.base=body;return true
   }catch(e){
+    // Se è cambiato altro (preferiti, cartella) e il testo è lo stesso, si riprova sulla versione aggiornata.
+    if(e?.name==='ConflictError'&&nId&&!again){
+      const id=nId,cur=await get('items',id).catch(()=>null);
+      if(session!==nSession)return false;
+      if(cur&&!cur.trashedAt===!items.get(id)?.trashedAt&&String(cur.body||'').replace(/\r\n?/g,'\n')===session.base){
+        items.set(id,cur);return saveNote1(session,attach,retry,true)
+      }
+    }
     if(e?.name==='ConflictError')toast('Nota cambiata altrove. Copia il testo prima di ricaricare.',null,6000);
     else toast('Nota non salvata',()=>{if(session===nSession)retry()},6000,'Riprova');
     return false
