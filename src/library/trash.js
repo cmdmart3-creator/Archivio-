@@ -57,7 +57,7 @@ async function removeItems(ids){
   catch(e){render();toast('Nessun elemento eliminato. Riapri Archivio e riprova.');return}
   render();if(!gone.length)return;
   const vis=gone.filter(i=>!i.note||!gone.some(n=>n.id===i.note));
-  toast(vis.length>1?vis.length+' elementi nel cestino':(vis[0].kind==='note'?'Nota nel cestino':'Spostato nel cestino'),()=>restoreItems(gone.map(i=>i.id),true));
+  toast(vis.length>1?vis.length+' elementi nel cestino':(vis[0].kind==='note'?'Nota nel cestino':'Spostato nel cestino'),()=>restoreItems(gone.map(i=>i.id),true),4000,'Annulla',false,true);
 }
 async function restoreItems(ids,quiet){
   let back;
@@ -82,20 +82,18 @@ async function destroyItems(ids,all){
     if(it.note&&targets.has(it.note)&&it.trashedAt===expected.get(it.note).trashedAt)targets.add(it.id)
   }
   ids=[...targets];
-  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:all?(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare':shown===1?'elemento · non si potrà più recuperare':'elementi · non si potranno più recuperare',ok:all?'Svuota':'Elimina'}))return false;
-  if(all)return emptyTrash(ids,expected);
-  const anim=TRASH?poofOut(ids):Promise.resolve();
-  try{await Promise.all([purge(ids,expected),anim])}catch(e){render();toast('Non riesco a eliminare: riprova');return false}
-  render();toast(shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');return true;
+  if(!await ask({title:all?'Svuota il cestino':'Elimina per sempre',n:shown,sub:(shown===1?'elemento':'elementi')+' · avrai 5 secondi per annullare',ok:all?'Svuota':'Elimina'}))return false;
+  return voidItems(ids,expected,all,all?'Cestino svuotato':shown>1?shown+' elementi eliminati per sempre':'Eliminato per sempre');
 }
-// Svuota: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
+// Svuota ed Elimina per sempre: gli elementi spariscono subito, ma si cancellano davvero dopo UNDO_MS, così Annulla li rimette com'erano.
 // Se l'app va in secondo piano si cancellano in quel momento: iOS potrebbe chiuderla prima della scadenza.
 const UNDO_MS=5000;
 let voidRun=null;
-async function emptyTrash(ids,expected){
-  await voidRun?.commit();
+async function voidItems(ids,expected,all,done){
+  // Chiudere l'eliminazione precedente può staccare allegati dalla loro nota: serve la loro versione aggiornata.
+  if(voidRun){await voidRun.commit();expected=new Map(items)}
   ids=ids.filter(id=>items.has(id));if(!ids.length)return false;
-  await (TRASH?poofOut(ids,true):null);
+  await (TRASH?poofOut(ids,all):null);
   ids.forEach(id=>VOID.add(id));
   let timer;
   const undo=()=>{
@@ -111,10 +109,10 @@ async function emptyTrash(ids,expected){
     let failed=false;
     try{await purge(ids,expected)}catch(e){failed=true}
     ids.forEach(id=>VOID.delete(id));
-    if(failed){render();toast('Non riesco a svuotare il cestino: riprova')}
+    if(failed){render();toast(all?'Non riesco a svuotare il cestino: riprova':'Non riesco a eliminare: riprova')}
   }};
   voidRun=run;render();$('#list .empty')?.classList.add('appear');
-  toast('Cestino svuotato',undo,UNDO_MS,'Annulla',false,true);
+  toast(done,undo,UNDO_MS,'Annulla',false,true);
   const button=$('#tu').onclick;
   timer=setTimeout(run.commit,UNDO_MS);
   return true

@@ -155,7 +155,7 @@ async function deleteFolders(ids){
       await changeFolders([...prev.keys()],(cur,id)=>cur?null:prev.get(id))
     }catch(e){toast('Cartella ripristinata, ma non tutti i contenuti')}
     render();fAuto()
-  });
+  },4000,'Annulla',false,true);
   fAuto();return true
 }
 

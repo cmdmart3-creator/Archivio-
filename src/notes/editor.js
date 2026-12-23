@@ -298,7 +298,7 @@ async function closeNote(deleting=false){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }
     ta.blur();showNotePage(false);nId=null;nSession=null;
-    if(deleting===true&&id&&items.has(id))removeItem(id);else render();
+    if(deleting===true&&id&&items.has(id)&&!items.get(id).trashedAt)removeItem(id);else render();
     setTimeout(()=>{if($('#note').hidden&&!nSession)ta.value=''},260);
   }finally{session.closing=false;ta.readOnly=false}
 }

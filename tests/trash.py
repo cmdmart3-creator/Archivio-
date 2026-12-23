@@ -24,6 +24,66 @@ def title(page):
     return page.locator('.ttl2').inner_text()
 
 
+def check_forever(page):
+    """Elimina per sempre si annulla da visore, nota e selezione; l'avviso resta anche toccando altrove."""
+    page.evaluate(SEED)
+    page.reload()
+    ready(page)
+    click(page, '#bTrash')
+    # Dal visore.
+    page.locator('#list [data-id=p1]').click()
+    page.locator('#vKill').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#viewer').hidden&&!document.querySelector('#list [data-id=p1]')")
+    page.locator('#toast.on').wait_for()
+    assert trashed(page) == {'p1', 'p2', 'n', 'a'}
+    page.locator('#tu').click()
+    page.locator('#list [data-id=p1]').wait_for()
+    # Dalla nota, con il suo allegato.
+    page.locator('#list [data-note=n]').click()
+    click(page, '#nDel')
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#note').hidden&&!document.querySelector('#list [data-note=n]')")
+    assert page.locator('#tm').inner_text() == 'Eliminato per sempre'
+    page.locator('#tu').click()
+    page.locator('#list [data-note=n]').wait_for()
+    assert trashed(page) == {'p1', 'p2', 'n', 'a'}
+    # Dalla selezione; una seconda eliminazione conclude la prima, e Annulla vale solo per l'ultima.
+    page.locator('#list [data-id=p1]').press('Space')
+    page.locator('#sDel').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#selbar').hidden&&!document.querySelector('#list [data-id=p1]')")
+    page.locator('#list [data-id=p2]').press('Space')
+    page.locator('#list [data-note=n]').click()
+    page.locator('#sDel').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_function("document.querySelector('#list .empty')")
+    assert page.locator('#tm').inner_text() == '2 elementi eliminati per sempre'
+    assert trashed(page) == {'p2', 'n', 'a'}
+    page.locator('#tu').click()
+    page.locator('#list [data-id=p2]').wait_for()
+    page.wait_for_timeout(5300)
+    assert trashed(page) == {'p2', 'n', 'a'}
+    # Senza Annulla si cancella allo scadere, allegato compreso.
+    page.locator('#list [data-note=n]').press('Space')
+    page.locator('#sDel').click()
+    page.locator('#dlgOk').click()
+    page.wait_for_timeout(6500)
+    assert trashed(page) == {'p2'} and all(i['id'] not in ('n', 'a') for i in items(page))
+    # Spostare nel cestino: Annulla resta anche toccando altrove.
+    page.reload()
+    ready(page)
+    page.locator('#list .row[data-note=v]').first.press('Space')
+    click(page, '#sDel')
+    page.locator('#toast.on').wait_for()
+    page.wait_for_timeout(600)
+    page.mouse.click(195, 500)
+    assert page.locator('#toast.on').count() == 1
+    page.locator('#tu').click()
+    page.wait_for_timeout(300)
+    assert trashed(page) == {'p2'}
+
+
 def check(page):
     # Home: niente bollino, puntino sull'ingranaggio finché manca una copia.
     assert page.locator('#list .d-all button').count() == 0
@@ -140,6 +200,7 @@ def check(page):
     assert trashed(page) == {'p2'} and page.locator('#toast.on').count() == 1
     page.wait_for_timeout(1500)
     assert not trashed(page) and page.locator('#toast.on').count() == 0
+    check_forever(page)
     # Se l'app va in secondo piano si cancella subito.
     page.evaluate(SEED)
     page.reload()
