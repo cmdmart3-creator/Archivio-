@@ -182,6 +182,8 @@ Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri 
 
 ## Schedario dalla v149
 
+Dalla v189 dietro ai numeri non c’è più il velo grigio sfocato, che con le tinte dello sfondo si vedeva come una fascia: c’è lo stesso sfondo della pagina, e i contenuti ci sfumano dentro senza un confine.
+
 Dalla v182 i numeri non inseguono più lo scorrimento: appena si scorre di qualche pixel si stringono con un'unica animazione breve, uguale piano o veloce, affidata al browser.
 
 Dalla v181 i numeri si rimpiccioliscono in modo più graduale anche con uno scorrimento veloce, e il velo dietro si sposta senza cambiare altezza: la pagina non viene ricalcolata a ogni fotogramma.

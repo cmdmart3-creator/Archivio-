@@ -200,7 +200,7 @@ def check_browser():
         assert page.evaluate(drift) == ['none', 'none']
         page.evaluate(reduce, 'off')
         assert page.evaluate(drift) == ['bgDrift', 'bgDrift']
-        assert page.locator('.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '13s'
+        assert page.locator('body>.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '13s'
         page.emulate_media(reduced_motion='no-preference')
         page.evaluate(reduce, 'auto')
         # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
