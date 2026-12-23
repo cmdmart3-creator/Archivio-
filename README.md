@@ -42,7 +42,9 @@ Esegui `python tests/regression.py` con Playwright per Python, Chromium installa
 
 Video e audio hanno i comandi dell’app al posto di quelli del browser: riproduzione, salti di 10 secondi, velocità fino a 2×, muto e, per i video, schermo intero. Durante la riproduzione i comandi del video si nascondono da soli e tornano con un tocco. Gli audio fino a 6 minuti e 12 MB mostrano la forma d’onda, calcolata sul dispositivo; gli altri hanno una barra semplice. Le note vocali si riascoltano con lo stesso lettore prima di allegarle.
 
-Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso. Su iPhone lo schermo intero usa il lettore di sistema.
+Con il lettore aperto la barra in basso diventa un pulsante **…** accanto alla X, con Preferiti, Condividi e le altre azioni. Nel cestino la barra resta in basso.
+
+Dalla v170 su iPhone i video si aprono direttamente nel lettore di sistema: nel visore resta il pulsante di riproduzione e alla chiusura il video si ferma dov’era. Audio, note vocali e altri dispositivi mantengono il lettore dell’app.
 
 ## Correzioni dalla v167
 

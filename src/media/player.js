@@ -11,9 +11,11 @@ const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
 // La decodifica tiene in memoria tutto l'audio: oltre questi limiti resta la barra semplice.
 const WAVE_MAX=12e6,WAVE_SECONDS=360;
 const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+// Su iPhone i video si guardano nel lettore di sistema: nel visore resta solo il pulsante che lo apre.
+const mpSystem=m=>m.tagName==='VIDEO'&&/iPhone|iPod/.test(navigator.userAgent)&&!!m.webkitEnterFullscreen;
 let mpNow=null;   // lettore aperto nel visore
 function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
-  const video=m.tagName==='VIDEO';
+  const video=m.tagName==='VIDEO',system=mpSystem(m);
   const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
   const play=btn('play','mp-play','Riproduci'),back=btn('back','mp-skip','Indietro di 10 secondi',ico('back10',30)),fwd=btn('fwd','mp-skip','Avanti di 10 secondi',ico('fwd10',30));
   const rate=btn('rate','mp-sm','Velocità 1×','1×'),mute=btn('mute','mp-sm','Disattiva audio');
@@ -50,19 +52,29 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     if(m.seeking)want=s;else{want=null;m.currentTime=s}
     draw()
   }
-  const toggle=()=>{if(m.paused)m.play().catch(()=>{});else m.pause()};
+  const toggle=()=>{
+    if(!m.paused){m.pause();return}
+    // Prima dei metadati non si può chiedere lo schermo intero: ci pensa iOS, perché manca playsinline.
+    if(system&&m.readyState)try{m.webkitEnterFullscreen()}catch(e){}
+    m.play().catch(()=>{})
+  };
+  if(system){
+    m.playsInline=false;m.removeAttribute('playsinline');
+    // Chiuso il lettore il video si ferma dov'è, salvo quando continua in Picture in Picture.
+    m.addEventListener('webkitendfullscreen',()=>setTimeout(()=>{if(m.webkitPresentationMode!=='picture-in-picture'&&!m.webkitDisplayingFullscreen)m.pause()},300))
+  }
   // I comandi del video si nascondono durante la riproduzione, ma non mentre li si usa.
   let idle=0;
   function wake(){
     clearTimeout(idle);
-    if(video&&!m.paused)idle=setTimeout(()=>{
+    if(video&&!system&&!m.paused)idle=setTimeout(()=>{
       if(m.paused||!m.isConnected||vw.hidden)return;
       if(drag!==null||vMenuCtl.isOpen||!vName.hidden||vw.querySelector(':focus-visible'))return wake();
       vw.classList.add('bare')
     },MP_IDLE)
   }
   function full(){
-    // Su iPhone a schermo intero c'è solo il lettore di sistema; altrove servono i comandi del browser.
+    // A schermo intero servono i comandi del browser.
     if(m.requestFullscreen)m.requestFullscreen().catch(()=>toast('Schermo intero non disponibile'));
     else try{m.webkitEnterFullscreen()}catch(e){toast('Avvia il video, poi riprova')}
   }
@@ -121,12 +133,12 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     }catch(e){slider.classList.remove('wave')}
   }
   m.controls=false;m.preload='metadata';state();
-  return{el,m,video,toggle,wake,state}
+  return{el,m,video,system,toggle,wake,state}
 }
 /* Nel visore: il video riempie lo schermo, l'audio ha tempo grande, onda e bagliore. */
 function viewerMedia(m,blob,rescue=null){
   const p=mpNow=mediaPlayer(m,{blob,rescue});
-  vb.classList.add('vid',p.video?'mp-v':'mp-a');vw.classList.remove('bare');
+  vb.classList.add('vid',p.video?'mp-v':'mp-a');vb.classList.toggle('mp-sys',p.system);vw.classList.remove('bare');
   if(!p.video){const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');vb.append(glow)}
   m.src=vURL;vb.append(m,p.el);p.state()
 }
