@@ -196,6 +196,7 @@ Un’installazione nuova, o **Ripristina tutte le impostazioni iniziali**, usa i
 
 - Importando un backup ZIP completo, l’app chiede se ripristinare le cartelle eliminate dopo quella copia. Tornano con nome, colore, nota e regole Smart. Gli elementi rientrano nella loro cartella solo se nel frattempo non sono stati messi in un’altra; quelli nel cestino ci restano. Con più backup vale il più recente. Le copie Telegram non fanno la domanda.
 - Le finestre di conferma non mostrano più un bordo bianco attorno ad **Annulla**, comparso nella v174.
+- I testi grigi sono un po’ più chiari, per leggerli meglio sullo sfondo.
 - **Impostazioni → Home** non mostra più i pallini colorati accanto ai riquadri.
 
 ## Revisione completa dalla v174
