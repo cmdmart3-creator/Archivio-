@@ -507,6 +507,9 @@ body.anim-bar #mainbar{animation:barup .36s var(--spring)}
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
+.shelp{color:var(--mute);font-size:15px;line-height:1.4;padding:2px 14px 12px}
+#searchFree{margin:6px 0 8px}
+.rfound{color:var(--mute)}
 /* documenti riconosciuti */
 #recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
 #recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
@@ -2249,28 +2252,15 @@ const whole=s=>s.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g,'');
 // Una riga di testo della nota; nella ricerca parte poco prima della parola trovata, evidenziata.
 function memoLine(i,tokens){
   const text=memoOf(i).replace(/\s+/g,' ').trim();if(!text)return '';
-  let html='';
-  if(tokens?.length){
-    const flat=norm(text),hit=tokens.map(t=>[flat.indexOf(t),t.length]).filter(([p])=>p>=0).sort((a,b)=>a[0]-b[0])[0];
-    if(hit){
-      let [a,len]=hit,b=a+len;
-      // norm() può cambiare la lunghezza: allora ogni posizione si riporta al testo originale, fino alla parola.
-      if(flat.length!==text.length){
-        const at=[];for(let k=0;k<text.length&&at.length<b;k++)for(const c of norm(text[k]))at.push(k);
-        a=at[a]??0;b=(at[b-1]??a)+1
-      }
-      const from=a>22?a-16:0;
-      html=(from?'…':'')+esc(whole(text.slice(from,a)))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(whole(text.slice(b,b+120)))
-    }
-  }
+  const html=tokens?.length?markLine(text,tokens):'';
   return '<span class="rmemo">'+ico('pen',13)+'<span>'+(html||esc(whole(text.slice(0,140))))+'</span></span>'
 }
 const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+(PAL[f.c]||PAL.teal)[4]+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+'</b><small>Cartella</small>'+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
-  if(i.kind==='note'){const L=firstLines(i.body,2);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small></span>'+(SEL.on?mk(i):chev())+'</button>'}
+  if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
   const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function dash(preview=false){
@@ -7141,6 +7131,134 @@ $('#vMemo').addEventListener('click',viewerMemo);
 $('#list').addEventListener('click',e=>{
   const b=e.target.closest('[data-fmemo]');if(b&&!SEL.on)openMemo({folder:true,id:b.dataset.fmemo})
 });
+/* ---------- parole cercate ---------- */
+// Una parola trova se stessa ovunque e, come parola intera, il suo singolare o plurale.
+const LETTER=/[a-z0-9]/;
+function wordForms(t){
+  if(!/^[a-z]{4,}$/.test(t))return [];
+  const end=t.at(-1),base=t.slice(0,-1),out=[];
+  // Le coppie che cambiano davvero numero: casa trova case, non caso.
+  for(const v of ({a:'e',e:'ai',o:'i',i:'oe'})[end]||'')out.push(base+v);
+  if(/[cg]a$/.test(t))out.push(base+'he');
+  if(/[cg]o$/.test(t))out.push(base+'hi');
+  if(/[cg]he$/.test(t))out.push(t.slice(0,-2)+'a');
+  if(/[cg]hi$/.test(t))out.push(t.slice(0,-2)+'o');
+  if(/[cg]ia$/.test(t))out.push(t.slice(0,-2)+'e');
+  if(/[cg]e$/.test(t))out.push(base+'ia');
+  if(end==='i')out.push(t+'o');
+  if(t.endsWith('io'))out.push(base);
+  return out
+}
+function searchTerm(t){
+  const forms=wordForms(t);
+  // Radice comune: se manca, il testo non contiene nessuna forma e basta una lettura.
+  let stem=t;for(const f of forms)while(!f.startsWith(stem))stem=stem.slice(0,-1);
+  return {t,forms,stem}
+}
+const searchTerms=q=>norm(q).split(/\s+/).filter(Boolean).map(searchTerm);
+// Posizione e lunghezza in un testo già normalizzato, oppure null.
+function findTerm(h,term){
+  const p=h.indexOf(term.t);if(p>=0)return [p,term.t.length];
+  if(!term.forms.length||!h.includes(term.stem))return null;
+  let best=null;
+  for(const f of term.forms)for(let k=h.indexOf(f);k>=0;k=h.indexOf(f,k+1)){
+    if(LETTER.test(h[k-1]||'')||LETTER.test(h[k+f.length]||''))continue;
+    if(!best||k<best[0])best=[k,f.length];
+    break
+  }
+  return best
+}
+const TITLEC=new WeakMap(),WORDC=new WeakMap();
+function titleText(i){let h=TITLEC.get(i);if(h===undefined){h=norm(itemTitle(i));TITLEC.set(i,h)}return h}
+// 0: tutte le parole nel titolo; 1: solo alcune; 2: soltanto nel contenuto.
+function titleRank(i,terms){
+  const h=titleText(i),n=terms.filter(t=>findTerm(h,t)).length;
+  return n===terms.length?0:n?1:2
+}
+/* Refusi: si guardano solo se non c'è altro da mostrare. Le parole vengono da titoli, note e inizio dei testi;
+   quella trovata si cerca poi dappertutto. */
+const wordsIn=s=>new Set(norm(s).match(/[a-z]{4,}/g)||[]);
+function itemWords(i){
+  let w=WORDC.get(i);
+  // Il testo della ricerca è già normalizzato: rifarlo per ogni elemento bloccherebbe la scrittura.
+  if(!w){w=new Set((searchText(i).slice(0,2500)+' '+norm(memoOf(i))).match(/[a-z]{4,}/g)||[]);WORDC.set(i,w)}
+  return w
+}
+// Lettere aggiunte, tolte, cambiate o scambiate con la vicina; oltre max non serve sapere quante.
+function typoDistance(a,b,max){
+  if(Math.abs(a.length-b.length)>max)return max+1;
+  let old=[],prev=Array.from({length:b.length+1},(_,k)=>k);
+  for(let x=1;x<=a.length;x++){
+    const row=[x];
+    for(let y=1;y<=b.length;y++){
+      row[y]=Math.min(prev[y]+1,row[y-1]+1,prev[y-1]+(a[x-1]===b[y-1]?0:1));
+      if(x>1&&y>1&&a[x-1]===b[y-2]&&a[x-2]===b[y-1])row[y]=Math.min(row[y],old[y-2]+1)
+    }
+    if(Math.min(...row)>max)return max+1;
+    old=prev;prev=row
+  }
+  return prev[b.length]
+}
+// Con quattro lettere quasi ogni parola somiglia a un'altra: casa diventerebbe caso.
+const canFix=term=>/^[a-z]{5,}$/.test(term.t);
+// Le stesse parole con i refusi corretti, oppure null se nulla somiglia.
+function fixTypos(terms,list,folders){
+  const sets=[...list.map(itemWords),...folders.map(f=>wordsIn(f.name+' '+folderMemo(f)))];
+  let changed=false;
+  const out=terms.map(term=>{
+    const t=term.t;
+    if(!canFix(term))return term;
+    if(list.some(i=>findTerm(searchText(i),term))||folders.some(f=>findTerm(norm(f.name+' '+folderMemo(f)),term)))return term;
+    let best=null,min=t.length>7?2:1;const seen=new Map();
+    for(const words of sets)for(const w of words)if(w[0]===t[0]&&Math.abs(w.length-t.length)<=min)seen.set(w,(seen.get(w)||0)+1);
+    let uses=0;
+    for(const [w,n] of seen){
+      const d=typoDistance(t,w,min);
+      if(d<min||d===min&&n>uses){best=w;min=d;uses=n}
+    }
+    if(!best)return term;
+    changed=true;return searchTerm(best)
+  });
+  return changed?out:null
+}
+// Pezzo di testo intorno alla prima parola trovata, anche in documenti lunghi: si legge a tratti e ci si ferma lì.
+function textAround(text,terms){
+  const s=String(text||''),STEP=4000;
+  // Quasi sempre bastano le minuscole, molto più rapide da ottenere; gli accenti si guardano dopo.
+  const low=s.toLowerCase();
+  if(low.length===s.length){
+    const hit=terms.map(t=>findTerm(low,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+    if(hit)return s.slice(Math.max(0,hit[0]-60),hit[0]+240)
+  }
+  for(let p=0;p<s.length;p+=STEP){
+    const part=s.slice(p,p+STEP+80),h=norm(part);
+    const hit=terms.map(t=>findTerm(h,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+    // norm() può accorciare il testo: il margine copre lo scarto, poi markLine trova il punto preciso.
+    if(hit)return part.length===h.length?part.slice(Math.max(0,hit[0]-60),hit[0]+240):part
+  }
+  return ''
+}
+// Riga con la parola evidenziata, che parte poco prima. Vuota se la parola non c'è.
+function markLine(text,terms){
+  const flat=norm(text),hit=terms.map(t=>findTerm(flat,t)).filter(Boolean).sort((a,b)=>a[0]-b[0])[0];
+  if(!hit)return '';
+  let [a,len]=hit,b=a+len;
+  // norm() può cambiare la lunghezza: allora ogni posizione si riporta al testo originale, fino alla parola.
+  if(flat.length!==text.length){
+    const at=[];for(let k=0;k<text.length&&at.length<b;k++)for(const c of norm(text[k]))at.push(k);
+    a=at[a]??0;b=(at[b-1]??a)+1
+  }
+  const from=a>22?a-16:0;
+  return (from?'…':'')+esc(whole(text.slice(from,a)))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(whole(text.slice(b,b+120)))
+}
+// Perché un elemento è tra i risultati, quando dal titolo e dalla sua nota non si capisce.
+function foundLine(i,terms){
+  if(!terms?.length)return '';
+  const title=titleText(i),memo=norm(memoOf(i)),missing=terms.filter(t=>!findTerm(title,t)&&!findTerm(memo,t));
+  if(!missing.length)return '';
+  const line=markLine(textAround(i.kind==='note'?i.body:i.text,missing).replace(/\s+/g,' ').trim(),missing);
+  return line?'<span class="rmemo rfound"><span>'+line+'</span></span>':''
+}
 /* ---------- ricerca ---------- */
 let searchLimit=40,searchScroll=0;
 let filters={},searchTrash=false;
@@ -7360,17 +7478,45 @@ $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scro
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
 const NORMC=new WeakMap();   // ogni modifica crea un oggetto nuovo: la cache si rinnova da sola
 function searchText(i){let h=NORMC.get(i);if(h===undefined){h=norm([i.name,i.body,i.text,memoOf(i),KN[i.kind],i.exif&&i.exif.make,i.exif&&i.exif.model,i.exif&&i.exif.lens].join(' '));NORMC.set(i,h)}return h}
-function runSearch(){
-  const tk=norm($('#sq').value).split(/\s+/).filter(Boolean);const filtered=!!Object.keys(filters).length;
-  const all=filtered?searchItems().filter(matchesFilters):searchItems();let res,label;
+// Elementi e cartelle che contengono tutte le parole: prima quelle nel titolo, poi i più recenti.
+function searchFor(terms,pool,folders){
+  const res=pool.filter(i=>{const h=searchText(i);return terms.every(t=>findTerm(h,t))});
+  const rank=terms.length?new Map(res.map(i=>[i,titleRank(i,terms)])):null;
+  res.sort((a,b)=>(rank?rank.get(a)-rank.get(b):0)||(b.addedAt||0)-(a.addedAt||0));
+  // Una cartella si trova dal nome e dalle parole della sua nota.
+  return {res,folders:terms.length?folders.filter(f=>{const h=norm(f.name+' '+folderMemo(f));return terms.every(t=>findTerm(h,t))}):[]}
+}
+// I refusi si cercano solo quando si smette di scrivere, così ogni lettera resta immediata.
+let typoTimer=0;
+function runSearch(typos=false){
+  clearTimeout(typoTimer);
+  let tk=searchTerms($('#sq').value);const filtered=!!Object.keys(filters).length;
+  const every=searchItems(),all=filtered?every.filter(matchesFilters):every;let res,folders=[],label,help='';
   if(!tk.length&&!filtered){res=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.updatedAt||b.addedAt)-(a.updatedAt||a.addedAt)).slice(0,6);label=TRASH?'Eliminati di recente':'Recenti'}
-  else{res=all.filter(i=>{if(!tk.length)return true;const h=searchText(i);return tk.every(t=>h.includes(t))}).sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));label=res.length?res.length+(res.length===1?' risultato':' risultati'):'Nessun risultato'}
-  // Una cartella si trova dalle parole della sua nota.
-  const folders=tk.length&&!filtered&&!TRASH?fList().filter(f=>{const m=norm(folderMemo(f)),h=norm(f.name)+' '+m;return m&&tk.some(t=>m.includes(t))&&tk.every(t=>h.includes(t))}):[];
-  if(folders.length){const n=res.length+folders.length;label=n+(n===1?' risultato':' risultati')}
+  else{
+    const pool=TRASH?[]:fList(),shown=filtered?[]:pool;
+    ({res,folders}=searchFor(tk,all,shown));
+    let fixed='';
+    if(!res.length&&!folders.length&&tk.length){
+      // Prima i filtri, che nascondono risultati veri; poi i refusi.
+      const free=filtered?searchFor(tk,every,pool):null,n=free?free.res.length+free.folders.length:0;
+      if(n)help='<button class="allbtn" id="searchFree"><span>Cerca senza filtri</span><span>'+n+'</span></button>';
+      else{
+        const next=typos===true?fixTypos(tk,all,shown):null,found=next&&searchFor(next,all,shown);
+        if(found&&(found.res.length||found.folders.length)){tk=next;({res,folders}=found);fixed=next.map(t=>t.t).join(' ')}
+        else{
+          if(typos!==true&&tk.some(canFix))typoTimer=setTimeout(()=>{if(!$('#search').hidden)runSearch(true)},250);
+          help='<p class="shelp">'+(tk.length>1?'Prova con meno parole.':'Controlla come è scritta o prova con una parola più breve.')+'</p>'
+        }
+      }
+    }
+    const n=res.length+folders.length;
+    label=(fixed?'Forse cercavi «'+esc(fixed)+'» · ':'')+(n?n+(n===1?' risultato':' risultati'):'Nessun risultato')
+  }
   searchCount=res.length+folders.length;const more=res.length>searchLimit;res=res.slice(0,searchLimit);ORDER.search=res.map(i=>i.id);
-  $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
-  if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch();$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
+  $('#sres').innerHTML=(res.length||tk.length||filtered?'<div class="slabel">'+label+'</div>':'')+help+folders.map(f=>folderRow(f,tk)).join('')+res.map(i=>row(i,tk)).join('')+(more?'<button class="allbtn" id="searchMore">Mostra altri risultati</button>':'');
+  if(more)$('#searchMore').onclick=()=>{const count=res.length;searchLimit+=40;runSearch(typos);$('#sres').querySelectorAll('[data-id],[data-note]')[count]?.focus()};
+  if($('#searchFree'))$('#searchFree').onclick=()=>{setFilters({});$('#toggleFilters').focus({preventScroll:true})}
 }
 
 /* Scrittura ZIP STORE incrementale: una sola finestra di memoria da 1 MiB.

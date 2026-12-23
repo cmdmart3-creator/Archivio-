@@ -212,6 +212,67 @@ def check_filters(page):
     assert page.locator('#searchTools').is_visible()
 
 
+def check_words(page):
+    """Cartelle per nome, singolare e plurale, refusi, punto in cui compare la parola e titolo prima del testo."""
+    page.evaluate("""async()=>{
+      const db=await new Promise(r=>{let q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+      const tx=db.transaction(['items'],'readwrite'),store=tx.objectStore('items'),now=Date.now();
+      store.clear();
+      const long='Parole qualsiasi è così. '.repeat(400);
+      for(const row of [
+        {id:'t',kind:'pdf',name:'Bolletta luce.pdf',addedAt:now-9e8,size:9,text:'Energia elettrica'},
+        {id:'x',kind:'pdf',name:'Scansione.pdf',addedAt:now,size:9,text:long+'qui la bolletta <b>dell’acqua</b>'},
+        {id:'n',kind:'note',body:'Riunione\\nPortare il preventivo della caldaia',addedAt:now},
+        {id:'c',kind:'text',name:'Caso 12.txt',addedAt:now,size:9,text:'niente'},
+        {id:'b',kind:'text',name:'Banca.txt',addedAt:now,size:9,text:'niente'}
+      ])store.put(row);
+      await new Promise(ok=>tx.oncomplete=ok);db.close();
+      localStorage.setItem('archivio.folders',JSON.stringify([{id:'v',name:'Vacanze',c:'sky',at:1,modAt:1}]))
+    }""")
+    page.reload()
+    ready(page)
+    click(page, '#bSearch')
+    label = lambda: page.locator('#sres .slabel').inner_text()
+    ids = lambda: page.locator('#sres .row').evaluate_all('l=>l.map(e=>e.dataset.id||e.dataset.note||e.dataset.fopen)')
+
+    def ask(text):
+        page.fill('#sq', text)
+        return ids()
+
+    assert ask('vacanze') == ['v'] and ask('vacanza') == ['v'] and label() == '1 risultato'
+    # Titolo prima del testo, anche se più vecchio; il plurale vale come il singolare.
+    assert ask('bolletta') == ['t', 'x'] and ask('bollette') == ['t', 'x'] and label() == '2 risultati'
+    # L'estratto compare solo dove il titolo non basta e non esegue mai il contenuto.
+    assert page.locator('#sres [data-id=t] mark').count() == 0
+    assert page.inner_text('#sres [data-id=x] mark') == 'bolletta' and page.locator('#sres b b').count() == 0
+    assert '<b>dell' in page.inner_text('#sres [data-id=x] .rfound')
+    assert ask('caldaia') == ['n'] and page.inner_text('#sres mark') == 'caldaia'
+    assert ask('banche') == ['b'] and ask('casa') == [] and ask('caso 12') == ['c']
+    # Refusi: solo quando non c'è altro, e dichiarati.
+    def fixed(text):
+        ask(text)
+        page.wait_for_function("document.querySelector('#sres .slabel').textContent.startsWith('Forse')")
+        return ids()
+
+    for wrong in ['boletta', 'bolletat', 'bollettta']:
+        assert fixed(wrong) == ['t', 'x'] and label() == 'Forse cercavi «bolletta» · 2 risultati', (wrong, label())
+    assert fixed('vacnze') == ['v'] and fixed('luce boletta') == ['t']
+    ask('zzzzzz')
+    page.wait_for_timeout(500)
+    assert ids() == [] and label() == 'Nessun risultato' and page.locator('#sres .shelp').is_visible()
+    # I filtri che nascondono i risultati si tolgono da lì.
+    ask('caldaia')
+    click(page, '#quickFilters [data-kind="pdf"]')
+    assert label() == 'Nessun risultato' and page.inner_text('#searchFree').split() == ['Cerca', 'senza', 'filtri', '1']
+    click(page, '#searchFree')
+    assert ids() == ['n'] and page.locator('#quickFilters .qf.on').count() == 0
+    # Una cartella trovata per nome si apre.
+    ask('vacanze')
+    click(page, '#sres [data-fopen=v]')
+    page.wait_for_selector('#search', state='hidden')
+    assert page.locator('.ttl2').inner_text() == 'Vacanze'
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -226,6 +287,7 @@ if __name__ == '__main__':
         ready(tab)
         check_typing_scroll(tab)
         check_filters(tab)
+        check_words(tab)
         # Fogli delle Impostazioni: angolo superiore = pulsante dell'intestazione + margine.
         tab.reload()
         ready(tab)
@@ -238,4 +300,4 @@ if __name__ == '__main__':
         assert not tab.locator('#settings').evaluate("el=>el.classList.contains('sqc')")
         browser.close()
         assert not errors, errors
-        print('check_filters OK')
+        print('check_filters, check_words OK')

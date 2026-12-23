@@ -36,6 +36,15 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - **Animazioni**: chiudendo Impostazioni l’elenco non si legge più attraverso il pannello e la barra in basso ricompare sfumando. Aprire e chiudere subito Cerca o una nota non fa più un lampo. Lo sfondo animato si ferma anche dietro Impostazioni e finestre, tranne in Aspetto, e con molte foto **Tutti** risponde prima.
 - **Selezione**: sugli schermi stretti i pulsanti restano nella barra; del conteggio si vede solo il numero.
 
+## Ricerca dalla v177
+
+- Le **cartelle** si trovano anche dal nome; prima contava solo la loro nota.
+- Singolare e plurale si equivalgono: «bollette» trova «bolletta». Se non c’è nessun risultato l’app prova a correggere un **refuso** e lo dice: «Forse cercavi «bolletta»».
+- Quando la parola sta dentro una nota, un PDF o una foto con testo, sotto al nome si legge il **punto in cui compare**, evidenziato.
+- I risultati con la parola nel **titolo** vengono prima di quelli che la contengono solo nel testo; a parità, i più recenti.
+- Se sono i filtri a nascondere i risultati, **Cerca senza filtri** li toglie e dice quanti ce ne sono.
+- Le regole delle cartelle Smart non cambiano: cercano le parole esatte come prima.
+
 ## Annulla dopo ogni eliminazione dalla v172
 
 - **Elimina per sempre**, su uno o più elementi del cestino, mostra per 5 secondi **Annulla** come **Svuota**. La cancellazione vera avviene allo scadere, quando ne parte un’altra, oppure subito se metti l’app in secondo piano.

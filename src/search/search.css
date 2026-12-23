@@ -43,3 +43,6 @@
 #sres:empty{display:none}
 #sres .row::before{left:64px}
 .slabel{color:var(--mute);font-size:13px;padding:10px 14px 4px}
+.shelp{color:var(--mute);font-size:15px;line-height:1.4;padding:2px 14px 12px}
+#searchFree{margin:6px 0 8px}
+.rfound{color:var(--mute)}
