@@ -30,7 +30,11 @@ $('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView
 const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
-  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);if(viewPart(VIEWKEY)===view)selFade();else SELOUT=null;
+  // Le file orizzontali restano dove si erano fatte scorrere; Riprendi torna all'inizio solo quando ha un file nuovo in testa.
+  const strips=['.pstrip','.favs'].map(q=>[q,q==='.favs'&&RESNEW?0:l.querySelector(q)?.scrollLeft]).filter(([,x])=>x);
+  render0();afterRender();const same=viewPart(VIEWKEY)===view;
+  if(same)for(const [q,x] of strips){const s=l.querySelector(q);if(s)s.scrollLeft=x}
+  glideFrom(l,old,same&&!QUIET);if(same)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
   backupDot()
 }
@@ -75,7 +79,7 @@ function render0(){
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
+    RESNEW=false;$('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();

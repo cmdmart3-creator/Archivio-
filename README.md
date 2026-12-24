@@ -189,6 +189,7 @@ Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la 
 - Tirando giù la pila, o toccando la maniglia, la griglia si apre anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
 - Dalla v194, tornando a una Home già scorsa, i numeri sono subito stretti e lo sfondo dietro di loro è già al suo posto. Prima, per un attimo, le anteprime si vedevano sotto il titolo e i numeri; succedeva anche chiudendo un file, quando si aggiorna **Riprendi**.
 - Dalla v194, con lo swipe indietro la sezione finisce di uscire mentre la schermata precedente entra, senza un vuoto in mezzo.
+- Dalla v195 **Riprendi** si aggiorna mentre il file è ancora aperto: chiudendolo la fila è già in ordine e non si muove. Prima le schede scivolavano a file chiuso e la fila scorreva di lato per poi saltare indietro. Riprendi e Media recenti restano dove le avevi fatte scorrere quando la Home si aggiorna per altri motivi.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo ci passano sotto. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.

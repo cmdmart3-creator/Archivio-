@@ -2326,7 +2326,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=194;
+const VERSION=195;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2485,7 +2485,14 @@ function recentIds(){
 function rememberOpen(i){
   if(!UI.home.resume||!i||i.note||i.archived||!live(i))return;
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
+  if(ids.join()!==recentIds().join())RESNEW=true;
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
+}
+// Riprendi si riordina mentre il file copre ancora la Home, un attimo prima di scoprirla: chi torna la trova già a posto, senza movimenti.
+let RESNEW=false,QUIET=false;
+function resumeFresh(){
+  if(!RESNEW||filter!=='all'||ARCH||TRASH)return;
+  QUIET=true;try{render()}finally{QUIET=false}
 }
 // Da Media recenti il visore scorre tutte le foto e i video, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
@@ -2772,7 +2779,11 @@ $('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView
 const viewPart=k=>k.split('|').filter((x,n)=>n!==3).join('|');
 function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
-  render0();afterRender();glideFrom(l,old,viewPart(VIEWKEY)===view);if(viewPart(VIEWKEY)===view)selFade();else SELOUT=null;
+  // Le file orizzontali restano dove si erano fatte scorrere; Riprendi torna all'inizio solo quando ha un file nuovo in testa.
+  const strips=['.pstrip','.favs'].map(q=>[q,q==='.favs'&&RESNEW?0:l.querySelector(q)?.scrollLeft]).filter(([,x])=>x);
+  render0();afterRender();const same=viewPart(VIEWKEY)===view;
+  if(same)for(const [q,x] of strips){const s=l.querySelector(q);if(s)s.scrollLeft=x}
+  glideFrom(l,old,same&&!QUIET);if(same)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
   backupDot()
 }
@@ -2817,7 +2828,7 @@ function render0(){
   if(!ARCH&&!TRASH){
     if(filter!=='all'){$('#list').innerHTML=sectionView(all);return}
     if(firstRun()){ORDER.list=[];ORDER.fav=[];$('#list').innerHTML=heroView();return}
-    $('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
+    RESNEW=false;$('#list').innerHTML=homeView(all,backupBar())+(!all.length?'<p class="empty"><b>Ancora niente qui</b>Tocca + per aggiungere foto e file.</p>':'');return
   }
   const list=all.sort((a,b)=>TRASH?b.trashedAt-a.trashedAt:(b.pending?b.addedAt:when(b))-(a.pending?a.addedAt:when(a)));
   const groups=new Map();
@@ -5174,7 +5185,7 @@ let viewerReturn=null,viewerRequest=0;
 async function openViewer(id,list,onClose=null){
   if(vw._ct)teardownViewer();
   // La miniatura vale solo per il file toccato: una nota aperta prima può averne lasciata un'altra.
-  const tap=!flowStill()&&vTap?.closest('[data-id]')?.dataset.id===id?vTap:null;vTap=null;
+  const tap=!flowStill()&&vTap?.closest('[data-id]')?.dataset.id===id?vTap:null;vTap=null;if(tap)vFrom=tap.matches('.fth')?'.fcard':'.tile';
   const order=(list||[]).filter(x=>{const i=items.get(x);return i&&i.kind!=='note'});
   if(!await loadViewer(id,order.includes(id)?order:[id]))return false;
   // La foto parte dalla miniatura: serve la sua misura, ma non oltre un attimo di attesa.
@@ -5575,10 +5586,10 @@ vName.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){e.preventDefault();endRename(false)}
 });
 vName.addEventListener('blur',()=>endRename(true));
-function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
+function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());resumeFresh();const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
 // Uscita con lo swipe: il visore sta già scivolando via; appena è fuori si chiude, senza altre attese.
 function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();resumeFresh();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
@@ -5765,7 +5776,7 @@ const flowStill=()=>document.documentElement.classList.contains('rm');
 const FLOW_EASE='cubic-bezier(.2,.8,.2,1)';
 
 /* Foto → visore: la foto cresce dalla miniatura toccata e, chiudendo, torna alla sua. */
-let vTap=null,vHole=null;
+let vTap=null,vHole=null,vFrom='.tile';
 const vPic=()=>{const im=vb.classList.contains('pic')&&vb.querySelector('img');return im&&im.naturalWidth?im:null};
 // Rettangolo occupato davvero dalla foto, senza le fasce attorno.
 function picRect(im){
@@ -5775,7 +5786,9 @@ function picRect(im){
 const thumbBox=el=>el&&(el.querySelector('.fth')||el);
 function thumbOf(id){
   if(!id)return null;
-  for(const el of document.querySelectorAll('#list .tile[data-id="'+CSS.escape(id)+'"],#list .fcard[data-id="'+CSS.escape(id)+'"]')){
+  const all=[...document.querySelectorAll('#list .tile[data-id="'+CSS.escape(id)+'"],#list .fcard[data-id="'+CSS.escape(id)+'"]')];
+  // La stessa foto può stare in Riprendi e in Media recenti: si torna nella fila da cui è partita.
+  for(const el of all.sort((a,b)=>b.matches(vFrom)-a.matches(vFrom))){
     const r=thumbBox(el).getBoundingClientRect();
     if(r.width&&r.bottom>80&&r.top<innerHeight-60&&r.right>0&&r.left<innerWidth)return thumbBox(el)
   }
@@ -5872,6 +5885,10 @@ function glideFrom(box,old,move=true){
     if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin')}
   }
   // «translate» è separata da «transform», che serve già allo swipe e al tocco.
+  // Safari aggancia lo scorrimento di una fila anche a una scheda che si sta spostando, e la insegue: durante il movimento niente aggancio.
+  const strips=new Set(slide.map(([el])=>el.closest('.favs,.pstrip')).filter(Boolean));
+  for(const s of strips)s.style.scrollSnapType='none';
+  if(strips.size)setTimeout(()=>{for(const s of strips)s.style.scrollSnapType=''},320);
   for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
   for(const el of show)el.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});
   if(gone.length){
@@ -6052,7 +6069,7 @@ vb.addEventListener('pointermove',e=>{
   if(G.t==='wait'){if(Math.hypot(dx,dy)<8)return;
     if(Z.s>1.01){if(pic){G.t='pan';G.g=zGeo();zBegin()}else{G.t='none';return}}   // zoomato: niente swipe né chiusura
     else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1&&!G.wide)G.t='swipe';
-    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc'))G.t='down';
+    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc')){G.t='down';resumeFresh()}
     else{G.t='none';return}}
   if(G.t==='pan'){zFit(G.g,Z.s,G.zx+dx,G.zy+dy,true);applyZ(0)}
   else if(G.t==='swipe'){const n=vList.indexOf(vId);const edge=(dx>0&&n<=0)||(dx<0&&n>=vList.length-1);setT(vb,'translate3d('+(edge?dx*.3:dx)+'px,0,0)',0)}
@@ -6097,7 +6114,7 @@ vb.addEventListener('touchmove',e=>{
   if(vb.classList.contains('pic')){e.preventDefault();return}
   if(!TD)return;if(e.touches.length!==1){if(TD.on)vReset();TD=null;return}
   const t=e.touches[0],dx=t.clientX-TD.x0,dy=t.clientY-TD.y0;
-  if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null}else{TD=null;return}}
+  if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null;resumeFresh()}else{TD=null;return}}
   e.preventDefault();const y=Math.max(0,dy);TD.dy=y;TD.dx=dx;
   setT(vb,'translate3d('+(dx*.4)+'px,'+y+'px,0) scale('+Math.max(.75,1-y/1200)+')',0);vw.style.backgroundColor='rgba(0,0,0,'+Math.max(.25,1-y/500)+')';vw.classList.add('bare');
 },{passive:false});
@@ -7277,7 +7294,7 @@ async function closeNote(deleting=false){
         &&![...items.values()].some(a=>a.note===id)&&!NP.some(x=>x.note===id)){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }
-    ta.blur();showNotePage(false);nId=null;nSession=null;
+    ta.blur();resumeFresh();showNotePage(false);nId=null;nSession=null;
     if(deleting===true&&id&&items.has(id)&&!items.get(id).trashedAt)removeItem(id);
     // Nota solo letta: fuori dalla Home l'elenco è già giusto.
     else if(filter==='all'&&!ARCH&&!TRASH||!session.item||items.get(id)!==session.item)render();
@@ -9845,7 +9862,7 @@ document.addEventListener('touchmove',e=>{
   const down=SB.down&&dy>0&&dy>Math.abs(dx)*1.3;
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
-    if(SB.el===vw){SB.x=t.clientX;SB.path=[]}   // parte da qui: senza lo scatto dei primi 10 px
+    if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
     SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}

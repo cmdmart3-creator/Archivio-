@@ -48,7 +48,7 @@ document.addEventListener('touchmove',e=>{
   const down=SB.down&&dy>0&&dy>Math.abs(dx)*1.3;
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
-    if(SB.el===vw){SB.x=t.clientX;SB.path=[]}   // parte da qui: senza lo scatto dei primi 10 px
+    if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
     SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}

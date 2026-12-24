@@ -5,7 +5,7 @@ let viewerReturn=null,viewerRequest=0;
 async function openViewer(id,list,onClose=null){
   if(vw._ct)teardownViewer();
   // La miniatura vale solo per il file toccato: una nota aperta prima può averne lasciata un'altra.
-  const tap=!flowStill()&&vTap?.closest('[data-id]')?.dataset.id===id?vTap:null;vTap=null;
+  const tap=!flowStill()&&vTap?.closest('[data-id]')?.dataset.id===id?vTap:null;vTap=null;if(tap)vFrom=tap.matches('.fth')?'.fcard':'.tile';
   const order=(list||[]).filter(x=>{const i=items.get(x);return i&&i.kind!=='note'});
   if(!await loadViewer(id,order.includes(id)?order:[id]))return false;
   // La foto parte dalla miniatura: serve la sua misura, ma non oltre un attimo di attesa.
@@ -406,10 +406,10 @@ vName.addEventListener('keydown',e=>{
   else if(e.key==='Escape'){e.preventDefault();endRename(false)}
 });
 vName.addEventListener('blur',()=>endRename(true));
-function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
+function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);vPosStore();rpSave();vb.querySelectorAll('video,audio').forEach(v=>v.pause());resumeFresh();const home=viewerHome(),ms=home?viewerShrink(home):200;vw.classList.add('closing');vw._ct=setTimeout(teardownViewer,ms)}
 // Uscita con lo swipe: il visore sta già scivolando via; appena è fuori si chiude, senza altre attese.
 function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
-function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();if(UI.home.resume&&filter==='all')render();onClose?.()}
+function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();resumeFresh();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
 const vGest=()=>{PT.clear();G=DG=TD=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
