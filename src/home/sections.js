@@ -19,7 +19,14 @@ function recentIds(){
 function rememberOpen(i){
   if(!UI.home.resume||!i||i.note||i.archived||!live(i))return;
   const ids=[i.id,...recentIds().filter(id=>id!==i.id)].slice(0,homeLimit('resume'));
+  if(ids.join()!==recentIds().join())RESNEW=true;
   try{localStorage.setItem(resumeKey,JSON.stringify(ids))}catch(e){}
+}
+// Riprendi si riordina mentre il file copre ancora la Home, un attimo prima di scoprirla: chi torna la trova già a posto, senza movimenti.
+let RESNEW=false,QUIET=false;
+function resumeFresh(){
+  if(!RESNEW||filter!=='all'||ARCH||TRASH)return;
+  QUIET=true;try{render()}finally{QUIET=false}
 }
 // Da Media recenti il visore scorre tutte le foto e i video, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);

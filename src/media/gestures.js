@@ -91,7 +91,7 @@ vb.addEventListener('pointermove',e=>{
   if(G.t==='wait'){if(Math.hypot(dx,dy)<8)return;
     if(Z.s>1.01){if(pic){G.t='pan';G.g=zGeo();zBegin()}else{G.t='none';return}}   // zoomato: niente swipe né chiusura
     else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1&&!G.wide)G.t='swipe';
-    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc'))G.t='down';
+    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc')){G.t='down';resumeFresh()}
     else{G.t='none';return}}
   if(G.t==='pan'){zFit(G.g,Z.s,G.zx+dx,G.zy+dy,true);applyZ(0)}
   else if(G.t==='swipe'){const n=vList.indexOf(vId);const edge=(dx>0&&n<=0)||(dx<0&&n>=vList.length-1);setT(vb,'translate3d('+(edge?dx*.3:dx)+'px,0,0)',0)}
@@ -136,7 +136,7 @@ vb.addEventListener('touchmove',e=>{
   if(vb.classList.contains('pic')){e.preventDefault();return}
   if(!TD)return;if(e.touches.length!==1){if(TD.on)vReset();TD=null;return}
   const t=e.touches[0],dx=t.clientX-TD.x0,dy=t.clientY-TD.y0;
-  if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null}else{TD=null;return}}
+  if(!TD.on){if(Math.hypot(dx,dy)<8)return;if(TD.top&&dy>0&&dy>Math.abs(dx)*1.2){TD.on=true;G=null;resumeFresh()}else{TD=null;return}}
   e.preventDefault();const y=Math.max(0,dy);TD.dy=y;TD.dx=dx;
   setT(vb,'translate3d('+(dx*.4)+'px,'+y+'px,0) scale('+Math.max(.75,1-y/1200)+')',0);vw.style.backgroundColor='rgba(0,0,0,'+Math.max(.25,1-y/500)+')';vw.classList.add('bare');
 },{passive:false});

@@ -311,7 +311,7 @@ async function closeNote(deleting=false){
         &&![...items.values()].some(a=>a.note===id)&&!NP.some(x=>x.note===id)){
       try{await purge([id])}catch(e){toast('Impossibile eliminare la bozza vuota');return}
     }
-    ta.blur();showNotePage(false);nId=null;nSession=null;
+    ta.blur();resumeFresh();showNotePage(false);nId=null;nSession=null;
     if(deleting===true&&id&&items.has(id)&&!items.get(id).trashedAt)removeItem(id);
     // Nota solo letta: fuori dalla Home l'elenco è già giusto.
     else if(filter==='all'&&!ARCH&&!TRASH||!session.item||items.get(id)!==session.item)render();

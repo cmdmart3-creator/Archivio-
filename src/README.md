@@ -8,7 +8,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | --- | --- | --- |
 | core | Apertura IndexedDB, transazioni, avvio e aggiornamenti | storage, offline |
 | library | Elenco, filtri di vista, selezione, swipe, relazioni e cestino | storage, relations, trash, library_actions, regression |
-| home | Struttura principale, sezioni e limiti | features, schedario, home_state, sort |
+| home | Struttura principale, sezioni e limiti | features, schedario, resume, home_state, sort |
 | collection | Posizione nelle note | regression |
 | folders | Cartelle classiche, regole Smart, inclusioni ed esclusioni, smistamento dopo un caricamento (`sort.js`) e cartelle suggerite (`suggest.js`) | sort, suggest, folders, folder_tabs, search, regression |
 | search | Ricerca, filtri, risultati, posizione di ritorno e categorie dei documenti (`recognition`) | search, recognition, regression |

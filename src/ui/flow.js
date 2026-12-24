@@ -3,7 +3,7 @@ const flowStill=()=>document.documentElement.classList.contains('rm');
 const FLOW_EASE='cubic-bezier(.2,.8,.2,1)';
 
 /* Foto → visore: la foto cresce dalla miniatura toccata e, chiudendo, torna alla sua. */
-let vTap=null,vHole=null;
+let vTap=null,vHole=null,vFrom='.tile';
 const vPic=()=>{const im=vb.classList.contains('pic')&&vb.querySelector('img');return im&&im.naturalWidth?im:null};
 // Rettangolo occupato davvero dalla foto, senza le fasce attorno.
 function picRect(im){
@@ -13,7 +13,9 @@ function picRect(im){
 const thumbBox=el=>el&&(el.querySelector('.fth')||el);
 function thumbOf(id){
   if(!id)return null;
-  for(const el of document.querySelectorAll('#list .tile[data-id="'+CSS.escape(id)+'"],#list .fcard[data-id="'+CSS.escape(id)+'"]')){
+  const all=[...document.querySelectorAll('#list .tile[data-id="'+CSS.escape(id)+'"],#list .fcard[data-id="'+CSS.escape(id)+'"]')];
+  // La stessa foto può stare in Riprendi e in Media recenti: si torna nella fila da cui è partita.
+  for(const el of all.sort((a,b)=>b.matches(vFrom)-a.matches(vFrom))){
     const r=thumbBox(el).getBoundingClientRect();
     if(r.width&&r.bottom>80&&r.top<innerHeight-60&&r.right>0&&r.left<innerWidth)return thumbBox(el)
   }
@@ -110,6 +112,10 @@ function glideFrom(box,old,move=true){
     if(e){const age=now-(BORN.get(k)??-ENTER);if(age<ENTER)e.style.animationDelay=-age+'ms';else e.classList.remove('pop','rin')}
   }
   // «translate» è separata da «transform», che serve già allo swipe e al tocco.
+  // Safari aggancia lo scorrimento di una fila anche a una scheda che si sta spostando, e la insegue: durante il movimento niente aggancio.
+  const strips=new Set(slide.map(([el])=>el.closest('.favs,.pstrip')).filter(Boolean));
+  for(const s of strips)s.style.scrollSnapType='none';
+  if(strips.size)setTimeout(()=>{for(const s of strips)s.style.scrollSnapType=''},320);
   for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
   for(const el of show)el.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});
   if(gone.length){
