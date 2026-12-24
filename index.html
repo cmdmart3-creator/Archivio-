@@ -1267,6 +1267,10 @@ html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* schermata che esce con lo swipe, sopra quella che entra e sotto testata e numeri (flow.js) */
+#list>.swipeout{position:fixed;inset:0;overflow:clip;pointer-events:none;animation:none!important;will-change:transform,opacity}
+.swipeout>div{position:absolute}
+.swipeout .swr{content-visibility:visible}
 /* file appena aggiunti, aperti dall'avviso (flow.js): velo chiaro e leggero */
 .fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(255,255,255,.12);animation:fresh 2.4s ease-in-out both}
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
@@ -5882,6 +5886,24 @@ function glideFrom(box,old,move=true){
   }
 }
 
+/* Indietro con lo swipe: la schermata lasciata finisce di uscire sopra quella che entra, senza un vuoto in mezzo.
+   Gli elementi già disegnati passano in un livello fermo sullo schermo, da x e opacità o in cui li ha lasciati il dito. */
+function swipeOut(l,go,x,o){
+  if(flowStill()){go();return}
+  l.querySelectorAll(':scope>:is(.swipeout,.leaving)').forEach(e=>e.remove());
+  const near=nearby(l),box=l.getBoundingClientRect(),mark=near.find(([,r])=>typeof r==='object'&&inView(r))?.[0]||l.firstElementChild,y=mark?.getBoundingClientRect().top;
+  const layer=document.createElement('div'),page=document.createElement('div');
+  layer.className='swipeout';layer.inert=true;layer.setAttribute('aria-hidden','true');layer.append(page);
+  Object.assign(page.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',padding:getComputedStyle(l).padding});
+  // Le righe lontane dallo schermo non servono: senza, il livello resta leggero anche con elenchi lunghi.
+  for(const [el,r] of near)if(typeof r==='number'&&el.matches('.swr'))el.remove();
+  page.append(...l.childNodes);
+  for(const e of page.querySelectorAll('[data-id],[data-note],[data-sw]'))for(const d of ['id','note','sw'])delete e.dataset[d];
+  go();l.append(layer);
+  if(mark)page.style.top=box.top+y-mark.getBoundingClientRect().top+'px';
+  layer.animate([{transform:'translate3d('+x+'px,0,0)',opacity:o},{opacity:0,offset:.7},{transform:'translate3d('+innerWidth+'px,0,0)',opacity:0}],{duration:200,easing:'ease-out',fill:'both'}).finished.catch(()=>{}).then(()=>layer.remove())
+}
+
 /* File appena aggiunti: dall'avviso si va dove stanno e una patina li segnala per un paio di secondi. */
 const FRESH_MS=2400;let FRESH=null;
 function freshMark(){
@@ -9850,8 +9872,9 @@ function sbEnd(e){
   const ok=e.type==='touchend'&&(s.dx>innerWidth*.3||(s.dx>40&&s.dx/Math.max(1,performance.now()-s.t0)>.5));
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
+  if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
   el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
-  setTimeout(async()=>{await s.go();if(s.wait)setTimeout(()=>sbClear(el),s.wait);else sbClear(el)},200);
+  setTimeout(async()=>{await s.go();setTimeout(()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
 

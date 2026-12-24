@@ -75,7 +75,8 @@ function sbEnd(e){
   const ok=e.type==='touchend'&&(s.dx>innerWidth*.3||(s.dx>40&&s.dx/Math.max(1,performance.now()-s.t0)>.5));
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
+  if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
   el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
-  setTimeout(async()=>{await s.go();if(s.wait)setTimeout(()=>sbClear(el),s.wait);else sbClear(el)},200);
+  setTimeout(async()=>{await s.go();setTimeout(()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
