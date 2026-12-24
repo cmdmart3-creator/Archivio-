@@ -222,12 +222,26 @@ async function keepThumb(id,canvas){
     if(saved&&items.has(id)&&!thumbs.has(id)){thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
   }catch(e){}finally{dropVis(canvas)}
 }
+/* Il bagliore cambia a ogni apertura: colori, lato da cui arriva, direzione, velocità e grandezza.
+   I centri stanno lungo il bordo dello schermo o poco fuori, su qualsiasi lato: anche muovendosi restano lontani dalla scritta al centro. */
+let m3dGlowAt=null;
+function m3dGlow(el){
+  const rnd=(a,b)=>a+Math.random()*(b-a),old=m3dGlowAt,set=(k,v)=>el.style.setProperty(k,v);
+  // Rispetto all'apertura precedente colore e lato cambiano sempre in modo evidente; il secondo bagliore è lontano dal primo.
+  const hue=old?old.hue+rnd(60,300):rnd(0,360),turn=old?old.turn+rnd(50,310):rnd(0,360);
+  m3dGlowAt={hue,turn};
+  [[hue,turn],[hue+rnd(50,310),turn+rnd(80,280)]].forEach(([h,t],i)=>{
+    const n=i+1,a=t*Math.PI/180,time=rnd(5,10);
+    set('--h'+n,(h%360).toFixed());set('--x'+n,(50+Math.cos(a)*rnd(68,82)).toFixed(1)+'%');set('--y'+n,(50+Math.sin(a)*rnd(45,60)).toFixed(1)+'%');
+    set('--r'+n,rnd(0,360).toFixed()+'deg');set('--z'+n,rnd(.75,1.1).toFixed(2));set('--t'+n,time.toFixed(1)+'s');set('--d'+n,(-rnd(0,time*2)).toFixed(1)+'s')
+  })
+}
 function m3dFree(){const v=m3dNow;m3dNow=null;v?.stop()}
 async function showModel(it,blob,seq,anyway=false){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
   // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
-  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
+  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');m3dGlow(glow);box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
   const say=(text,busy=true)=>{box.classList.toggle('ai-on',busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.',false);vb.append(note);return}

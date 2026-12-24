@@ -52,11 +52,13 @@
 .vbody pre.prose{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.62 -apple-system,system-ui,sans-serif;color:#ececf0;letter-spacing:.005em}
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
-/* Il centro del bagliore sta sul bordo inferiore; il livello è più piccolo di quello dei riquadri, per usare meno memoria.
+/* Colori, centro (x, y), direzione del percorso, grandezza e tempi li sceglie a caso m3dGlow (model3d.js). Il livello è più piccolo di quello dei riquadri, per usare meno memoria.
    La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
-.v3d>.air::before,.v3d>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
+.v3d>.air::before{--h:var(--h1);--x:var(--x1);--y:var(--y1);--r:var(--r1);--z:var(--z1);--t:var(--t1);--d:var(--d1)}
+.v3d>.air::after{--h:var(--h2);--x:var(--x2);--y:var(--y2);--r:var(--r2);--z:var(--z2);--t:var(--t2);--d:var(--d2)}
+.v3d>.air::before,.v3d>.air::after{--a1:hsl(var(--h) 95% 62% / .85);--a2:hsl(var(--h) 75% 36% / .45);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - 70%);bottom:calc(30% - var(--y));rotate:var(--r);scale:var(--z);animation-duration:var(--t);animation-delay:var(--d);background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgba(255,255,255,.88)}
+.v3d.ai-on>.docph{color:rgba(255,255,255,.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}

@@ -628,11 +628,13 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .vbody pre.prose{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.62 -apple-system,system-ui,sans-serif;color:#ececf0;letter-spacing:.005em}
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
-/* Il centro del bagliore sta sul bordo inferiore; il livello è più piccolo di quello dei riquadri, per usare meno memoria.
+/* Colori, centro (x, y), direzione del percorso, grandezza e tempi li sceglie a caso m3dGlow (model3d.js). Il livello è più piccolo di quello dei riquadri, per usare meno memoria.
    La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
-.v3d>.air::before,.v3d>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
+.v3d>.air::before{--h:var(--h1);--x:var(--x1);--y:var(--y1);--r:var(--r1);--z:var(--z1);--t:var(--t1);--d:var(--d1)}
+.v3d>.air::after{--h:var(--h2);--x:var(--x2);--y:var(--y2);--r:var(--r2);--z:var(--z2);--t:var(--t2);--d:var(--d2)}
+.v3d>.air::before,.v3d>.air::after{--a1:hsl(var(--h) 95% 62% / .85);--a2:hsl(var(--h) 75% 36% / .45);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - 70%);bottom:calc(30% - var(--y));rotate:var(--r);scale:var(--z);animation-duration:var(--t);animation-delay:var(--d);background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgba(255,255,255,.88)}
+.v3d.ai-on>.docph{color:rgba(255,255,255,.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}
@@ -2326,7 +2328,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=195;
+const VERSION=196;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -4951,12 +4953,26 @@ async function keepThumb(id,canvas){
     if(saved&&items.has(id)&&!thumbs.has(id)){thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
   }catch(e){}finally{dropVis(canvas)}
 }
+/* Il bagliore cambia a ogni apertura: colori, lato da cui arriva, direzione, velocità e grandezza.
+   I centri stanno lungo il bordo dello schermo o poco fuori, su qualsiasi lato: anche muovendosi restano lontani dalla scritta al centro. */
+let m3dGlowAt=null;
+function m3dGlow(el){
+  const rnd=(a,b)=>a+Math.random()*(b-a),old=m3dGlowAt,set=(k,v)=>el.style.setProperty(k,v);
+  // Rispetto all'apertura precedente colore e lato cambiano sempre in modo evidente; il secondo bagliore è lontano dal primo.
+  const hue=old?old.hue+rnd(60,300):rnd(0,360),turn=old?old.turn+rnd(50,310):rnd(0,360);
+  m3dGlowAt={hue,turn};
+  [[hue,turn],[hue+rnd(50,310),turn+rnd(80,280)]].forEach(([h,t],i)=>{
+    const n=i+1,a=t*Math.PI/180,time=rnd(5,10);
+    set('--h'+n,(h%360).toFixed());set('--x'+n,(50+Math.cos(a)*rnd(68,82)).toFixed(1)+'%');set('--y'+n,(50+Math.sin(a)*rnd(45,60)).toFixed(1)+'%');
+    set('--r'+n,rnd(0,360).toFixed()+'deg');set('--z'+n,rnd(.75,1.1).toFixed(2));set('--t'+n,time.toFixed(1)+'s');set('--d'+n,(-rnd(0,time*2)).toFixed(1)+'s')
+  })
+}
 function m3dFree(){const v=m3dNow;m3dNow=null;v?.stop()}
 async function showModel(it,blob,seq,anyway=false){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
   // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
-  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
+  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');m3dGlow(glow);box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
   const say=(text,busy=true)=>{box.classList.toggle('ai-on',busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.',false);vb.append(note);return}
