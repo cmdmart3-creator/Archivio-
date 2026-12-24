@@ -23,6 +23,10 @@ html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .
 #list{position:relative}
 .leaving{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .leaving>*{position:static!important;display:block!important;margin:0!important;padding:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;clip-path:none!important}
+/* schermata che esce con lo swipe, sopra quella che entra e sotto testata e numeri (flow.js) */
+#list>.swipeout{position:fixed;inset:0;overflow:clip;pointer-events:none;animation:none!important;will-change:transform,opacity}
+.swipeout>div{position:absolute}
+.swipeout .swr{content-visibility:visible}
 /* file appena aggiunti, aperti dall'avviso (flow.js): velo chiaro e leggero */
 .fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(255,255,255,.12);animation:fresh 2.4s ease-in-out both}
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}

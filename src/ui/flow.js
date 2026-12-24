@@ -124,6 +124,24 @@ function glideFrom(box,old,move=true){
   }
 }
 
+/* Indietro con lo swipe: la schermata lasciata finisce di uscire sopra quella che entra, senza un vuoto in mezzo.
+   Gli elementi già disegnati passano in un livello fermo sullo schermo, da x e opacità o in cui li ha lasciati il dito. */
+function swipeOut(l,go,x,o){
+  if(flowStill()){go();return}
+  l.querySelectorAll(':scope>:is(.swipeout,.leaving)').forEach(e=>e.remove());
+  const near=nearby(l),box=l.getBoundingClientRect(),mark=near.find(([,r])=>typeof r==='object'&&inView(r))?.[0]||l.firstElementChild,y=mark?.getBoundingClientRect().top;
+  const layer=document.createElement('div'),page=document.createElement('div');
+  layer.className='swipeout';layer.inert=true;layer.setAttribute('aria-hidden','true');layer.append(page);
+  Object.assign(page.style,{left:box.left+'px',top:box.top+'px',width:box.width+'px',padding:getComputedStyle(l).padding});
+  // Le righe lontane dallo schermo non servono: senza, il livello resta leggero anche con elenchi lunghi.
+  for(const [el,r] of near)if(typeof r==='number'&&el.matches('.swr'))el.remove();
+  page.append(...l.childNodes);
+  for(const e of page.querySelectorAll('[data-id],[data-note],[data-sw]'))for(const d of ['id','note','sw'])delete e.dataset[d];
+  go();l.append(layer);
+  if(mark)page.style.top=box.top+y-mark.getBoundingClientRect().top+'px';
+  layer.animate([{transform:'translate3d('+x+'px,0,0)',opacity:o},{opacity:0,offset:.7},{transform:'translate3d('+innerWidth+'px,0,0)',opacity:0}],{duration:200,easing:'ease-out',fill:'both'}).finished.catch(()=>{}).then(()=>layer.remove())
+}
+
 /* File appena aggiunti: dall'avviso si va dove stanno e una patina li segnala per un paio di secondi. */
 const FRESH_MS=2400;let FRESH=null;
 function freshMark(){

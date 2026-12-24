@@ -175,6 +175,72 @@ def check_touch(page):
     assert s['vis'] == SHUT and s['y'] > y, s
 
 
+# Fotogramma per fotogramma, da quando la Home è a schermo: altezza dei numeri, velo dietro di loro e scorrimento.
+BACK = '''go=>new Promise(done=>{const out=[];eval(go);
+  const f=()=>{const p=document.querySelector('#list>.dash');
+    if(p&&p.isConnected)out.push([Math.round(p.querySelector('.lip').getBoundingClientRect().top-p.getBoundingClientRect().top),+getComputedStyle(p.querySelector('.pane')).opacity,Math.round(scrollY)]);
+    out.length<40?requestAnimationFrame(f):done(out)};requestAnimationFrame(f)})'''
+
+
+def check_back(page):
+    """Tornando a una Home già scorsa i numeri sono subito stretti e coperti: i contenuti non si vedono dietro."""
+    load(page)
+    page.set_input_files('#fin', [dict(name=f'vero{n}.txt', mimeType='text/plain', buffer=b'testo %d' % n) for n in range(2)])
+    page.wait_for_function("document.querySelectorAll('#list [data-id]').length>30&&document.querySelector('#list').textContent.includes('vero1')")
+    page.wait_for_timeout(600)
+    swipe = """const l=document.querySelector('#list'),ev=(k,x)=>{const t=new Touch({identifier:1,target:l,clientX:x,clientY:500});
+      l.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[t],changedTouches:[t]}))};
+      ev('touchstart',5);for(const x of [30,90,160,240])ev('touchmove',x);ev('touchend',240)"""
+    for n, y in enumerate((60, 600)):
+        for go in (swipe, "document.querySelector('#bHome').click()"):
+            page.evaluate('y=>scrollTo(0,y)', y)
+            page.wait_for_timeout(700)
+            page.evaluate("document.querySelector('#list .d-file').click()")
+            page.wait_for_timeout(500)
+            seen = page.evaluate(BACK, go)
+            assert {tuple(f) for f in seen} == {(SHUT, 1, y)}, (y, seen)
+        # Anche un nuovo disegno a metà pagina non scopre i contenuti.
+        seen = page.evaluate(BACK, 'render()')
+        assert {tuple(f) for f in seen} == {(SHUT, 1, y)}, (y, seen)
+        # Chiudendo un file con lo swipe la Home si ridisegna da sola per aggiornare Riprendi.
+        page.evaluate("document.querySelector('#list>.dash').dataset.old='1';[...document.querySelectorAll('#list .group [data-id]')].find(e=>e.textContent.includes('vero" + str(n) + "')).click()")
+        page.wait_for_selector('#viewer:not([hidden])', timeout=5000)
+        page.wait_for_timeout(500)
+        seen = page.evaluate(BACK.replace('out.length<40', 'out.length<60'), swipe.replace("'#list'", "'#vBody'"))
+        assert page.evaluate("document.querySelector('#viewer').hidden&&!document.querySelector('#list>.dash').dataset.old"), 'la Home doveva ridisegnarsi'
+        assert {tuple(f) for f in seen} == {(SHUT, 1, y)}, (y, seen)
+    # Da una sezione scorsa a una Home in cima: i numeri sono subito larghi.
+    page.evaluate('scrollTo(0,0)')
+    page.wait_for_timeout(700)
+    page.evaluate("document.querySelector('#list .d-file').click()")
+    page.wait_for_timeout(500)
+    page.evaluate('scrollTo(0,600)')
+    page.wait_for_timeout(400)
+    seen = page.evaluate(BACK, "document.querySelector('#bHome').click()")
+    assert {tuple(f) for f in seen} == {(OPEN, 0, 0)}, seen
+
+
+def check_swipe_out(page):
+    """Indietro con lo swipe: la sezione esce mentre la Home entra, dal punto in cui l'ha lasciata il dito e senza un vuoto."""
+    page.evaluate(SEED.replace("name:'Documento '", "name:'Un nome lungo che occupa sempre due righe intere '"))
+    load(page)
+    for at in (0, 700):
+        page.evaluate("document.querySelector('#list .d-file').click()")
+        page.wait_for_timeout(500)
+        page.evaluate('y=>scrollTo(0,y)', at)
+        page.wait_for_timeout(400)
+        s = page.evaluate("""async()=>{const l=document.querySelector('#list'),box=e=>{const r=e.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top)]};
+          const ev=(k,x)=>{const t=new Touch({identifier:1,target:l,clientX:x,clientY:500});
+            l.dispatchEvent(new TouchEvent(k,{bubbles:true,cancelable:true,touches:k==='touchend'?[]:[t],changedTouches:[t]}))};
+          ev('touchstart',5);for(const x of [30,90,160])ev('touchmove',x);
+          const row=[...l.querySelectorAll('.swr')].find(e=>e.getBoundingClientRect().top>200),was=box(row);ev('touchend',160);
+          const g=l.querySelector('.swipeout'),out={was,now:box(row),home:!!l.querySelector(':scope>.dash'),kept:g.contains(row),ids:g.querySelectorAll('[data-id],[data-sw],[data-note]').length,
+            wide:document.documentElement.scrollWidth<=innerWidth,t:l.style.transform+l.style.opacity};
+          await new Promise(r=>setTimeout(r,500));out.left=l.querySelectorAll('.swipeout').length;return out}""")
+        assert s['home'] and s['kept'] and not s['ids'] and s['wide'] and not s['t'] and not s['left'], s
+        assert abs(s['was'][0] - s['now'][0]) <= 1 and abs(s['was'][1] - s['now'][1]) <= 1, s
+
+
 def check_variants(page):
     # Ogni combinazione di numeri e riquadri: niente uscite laterali, numeri dentro i fogli.
     combos = [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit')]
@@ -240,6 +306,10 @@ def main():
         page = new(reduced_motion='no-preference', is_mobile=True)
         check_touch(page)
         print('check_schedario_touch OK')
+        check_back(page)
+        print('check_schedario_back OK')
+        check_swipe_out(page)
+        print('check_schedario_swipe_out OK')
         # Movimento ridotto: la pila funziona, senza scorrimenti animati.
         page = new(reduced_motion='reduce')
         load(page)

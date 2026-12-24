@@ -34,7 +34,7 @@ function leaveArch(){
   if(TRASH&&TRASHFROM==='arch'){openArch(ARCHFROM);return}
   const set=(TRASH?TRASHFROM:ARCHFROM)==='set';
   if(TRASH||set)filter='all';else{filter='folders';PREVF='all'}
-  TRASH=ARCH=false;if(SEL.on)endSel();render();window.scrollTo({top:0});
+  TRASH=ARCH=false;if(SEL.on)endSel();render();window.scrollTo({top:0});sched.sync();
   if(set){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}
 }
 let SW=null,SWO=null;const REV=92;
