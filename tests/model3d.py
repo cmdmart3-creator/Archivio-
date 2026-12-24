@@ -338,7 +338,7 @@ def check_glow(page):
     # Ogni apertura ha colori, lato e movimento suoi: sempre diversi dalla precedente, sparsi su tutti i lati, mai dietro la scritta.
     show(page, item)
     page.wait_for_function("!!window.go")
-    looks = app(page, """()=>Array.from({length:60},()=>{const e=document.querySelector('.v3d>.air');m3dGlow(e);
+    looks = app(page, """()=>Array.from({length:60},()=>{const e=document.querySelector('.v3d>.air');airMix(e,'v3d',true);
       return ['::before','::after'].map(p=>{const s=getComputedStyle(e,p),n=k=>parseFloat(s.getPropertyValue(k));
         return {hue:n('--h'),x:n('--x'),y:n('--y'),left:parseFloat(s.left),top:parseFloat(s.top),image:s.backgroundImage,move:[s.rotate,s.scale,s.animationDuration,s.animationDelay].join()}})})""")
     apart = lambda a, b: min((a - b) % 360, (b - a) % 360)

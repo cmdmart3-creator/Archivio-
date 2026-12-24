@@ -82,7 +82,7 @@ async function importFiles(e){
     if(keys.length)await tx('blobs','readwrite',s=>{for(const k of keys)s.delete('__c:'+k)});
   }
   try{
-    toast('Importo…',null,0);T.classList.add('prog');tprog(0);const Z=await jszip();
+    toast('Importo…',null,0);airOn(T,true,'prog');tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
       const f=fs[fi];$('#tm').textContent=fs.length>1?'Importo '+(fi+1)+' di '+fs.length+'…':'Importo…';tprog(fi/fs.length);
       let buf;try{buf=await f.slice(0,34).arrayBuffer();if(isEnc(buf))buf=await f.arrayBuffer();else buf=null}catch(err){bad.push(f.name);continue}
