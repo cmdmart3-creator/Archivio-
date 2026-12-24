@@ -187,6 +187,7 @@ Dalla v154 lo Schedario è l’unica disposizione della Home: **Classico** e la 
 
 - Dalla v180 a riposo c’è una riga sola di numeri, che scorrendo si stringe con nome e numero affiancati. **Tutto l’archivio** e i dettagli si vedono con la griglia aperta.
 - Tirando giù la pila, o toccando la maniglia, la griglia si apre anche a metà di un elenco lungo, senza spostarlo. Riprendendo a scorrere si richiudono. Lasciata a metà, la pila si completa da sola.
+- Dalla v194, tornando a una Home già scorsa (swipe verso destra o freccia), i numeri sono subito stretti e lo sfondo dietro di loro è già al suo posto: prima, per un attimo, le anteprime si vedevano sotto il titolo e i numeri.
 - Le sezioni messe prima dei riquadri scorrono via normalmente; quelle dopo ci passano sotto. Senza sezioni dopo i riquadri la pila resta ferma e aperta.
 
 Il codice è in `src/home/schedario.js` e `schedario.css`, le prove in `tests/schedario.py`.

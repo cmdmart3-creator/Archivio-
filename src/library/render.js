@@ -23,6 +23,7 @@ function sectionView(all){
 }
 function goView(f){
   if(f===filter)return;if(filter==='all')HOMEY=window.scrollY;PREVF=filter;filter=f;if(SEL.on)endSel();render();window.scrollTo(0,f==='all'?HOMEY:0);
+  sched.sync();   // la Home riparte già con i numeri nella forma giusta per il punto in cui si torna
 }
 $('#bHome').addEventListener('click',()=>ARCH||TRASH?leaveArch():goView(backView()));
 // Ordinare non cambia schermata: gli elementi raggiungono il posto nuovo invece di rientrare a cascata.

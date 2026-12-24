@@ -37,7 +37,8 @@ const sched=(()=>{
     drawer.style.setProperty('--shut',shut+'px');pile.style.setProperty('--open',open+'px');pile.style.setProperty('--full',full+'px');
     if(pose!=='full')pose=slid()>10?'thin':'rest';
     skin.style.height=bg.offsetHeight+'px';inStep();
-    v=height();dress(v>open);put(v,f)
+    // Qui la pila è appena disegnata: il velo c'è subito, altrimenti i contenuti si vedrebbero dietro ai numeri mentre sfuma.
+    pane.style.transition='none';v=height();dress(v>open);put(v,f);void getComputedStyle(pane).opacity;pane.style.transition=''
   }
   // Quanto i contenuti sono già saliti sotto la riga. Si leggono le posizioni della disposizione, che le animazioni non toccano.
   const slid=()=>open-(drawer.offsetTop+(drawer.offsetParent||document.body).getBoundingClientRect().top-pile.getBoundingClientRect().top);
