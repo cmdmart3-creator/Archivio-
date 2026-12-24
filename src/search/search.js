@@ -211,7 +211,7 @@ function closeSearch(still){
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
 $('#sbg').addEventListener('click',closeSearch);
-$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;const ss=$('#search .ss');ss.classList.toggle('ai-on',!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
+$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;const ss=$('#search .ss');airOn(ss,!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
 $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});

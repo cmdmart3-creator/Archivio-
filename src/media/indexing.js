@@ -28,7 +28,7 @@ function exifLine(it){
 const ocrOn=()=>LS.get('archivio.ocr')!=='0';
 let OCR={on:false,w:null};
 function ocrStatus(msg){
-  const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
+  const el=$('#vOcr');if(!el)return;airOn($('#ocrGrp'),!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
   const im=liveItems().filter(i=>i.kind==='image');
   const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;

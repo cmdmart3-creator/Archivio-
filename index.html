@@ -266,10 +266,15 @@ body.intrash #bAdd{display:none}
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
 .sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
 .ai-on>.air,.toast.prog>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
-/* Il centro del bagliore sta a metà dell'elemento, che prosegue ben sotto il riquadro. Se il riquadro si accorcia ad
+/* Colori, centro (x, y), direzione del percorso, grandezza e tempi li sceglie a caso air.js; qui i valori di partenza.
+   Il centro del bagliore sta a metà dell'elemento, che prosegue ben oltre il riquadro. Se il riquadro si accorcia ad
    animazione in corso, iOS può usare per un po' le misure precedenti e alzarlo: con il centro sul bordo si vedrebbe un taglio. */
-.air::before,.air::after{content:"";position:absolute;left:-30%;right:-30%;top:-10%;bottom:-160%;transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow 6.5s ease-in-out infinite alternate;animation-play-state:paused;will-change:transform}
-.air::before{--a1:rgba(80,255,190,.85);--a2:rgba(14,140,110,.45)}.air::after{--a1:rgba(150,120,255,.85);--a2:rgba(70,50,220,.45);animation-duration:8.5s;animation-delay:-4s;animation-direction:alternate-reverse}
+.air::before,.air::after{content:"";position:absolute;--a1:hsl(var(--h) 90% 56% / .6);--a2:hsl(var(--h) 75% 36% / .4);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - var(--half,135%));bottom:calc(100% - var(--half,135%) - var(--y));rotate:var(--r);scale:var(--z);transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow var(--t) ease-in-out var(--d) infinite alternate;animation-play-state:paused;will-change:transform}
+.air::before{--h:var(--h1,158);--x:var(--x1,50%);--y:var(--y1,125%);--r:var(--r1,0deg);--z:var(--z1,1);--t:var(--t1,6.5s);--d:var(--d1,0s)}
+.air::after{--h:var(--h2,250);--x:var(--x2,50%);--y:var(--y2,125%);--r:var(--r2,0deg);--z:var(--z2,1);--t:var(--t2,8.5s);--d:var(--d2,-4s);animation-direction:alternate-reverse}
+/* A tutto schermo (modelli 3D e audio) il livello è più piccolo di quello dei riquadri, per usare meno memoria.
+   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
+:is(.v3d,.mp-a)>.air::before,:is(.v3d,.mp-a)>.air::after{--half:70%;--a1:hsl(var(--h) 95% 60% / .8);--a2:hsl(var(--h) 75% 36% / .45);background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 /* Con i movimenti ridotti il bagliore non parte proprio: un'animazione solo accorciata (preferences.css) disegnerebbe
    un fotogramma nella posizione iniziale, spostata e più tenue, prima di fermarsi. */
 html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
@@ -628,11 +633,8 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .vbody pre.prose{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:8px 22px;font:calc(17px * var(--tz)) / 1.62 -apple-system,system-ui,sans-serif;color:#ececf0;letter-spacing:.005em}
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
-/* Il centro del bagliore sta sul bordo inferiore; il livello è più piccolo di quello dei riquadri, per usare meno memoria.
-   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
-.v3d>.air::before,.v3d>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgba(255,255,255,.88)}
+.v3d.ai-on>.docph{color:rgba(255,255,255,.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}
@@ -751,7 +753,6 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .viewer.mp .mp-sys~.vexif{bottom:calc(var(--sab) + 24px)}
 .viewer.mp.trashed .mp-sys~.vexif{bottom:calc(var(--sab) + 84px)}
 /* audio */
-.mp-a>.air::before,.mp-a>.air::after{top:30%;bottom:-70%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 .mp-audio{position:relative;z-index:4;width:min(100% - 52px,440px);text-align:center}
 .mp-audio .mp-t{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:76px;line-height:1;white-space:nowrap}
 .mp-audio .mp-t i{font-style:normal;display:inline-block;width:.12em;height:.46em;margin:0 .12em .09em;color:transparent;overflow:hidden;background:linear-gradient(#fff .12em,transparent 0 .34em,#fff 0)}
@@ -2326,7 +2327,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=195;
+const VERSION=196;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3124,6 +3125,32 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu')){if(typeof t._whole==='function'){const go=t._whole;t._whole=false;hideToast();go()}else $('#tu').onclick?.()}});
   $('#tm').addEventListener('keydown',e=>{if(e.key==='Enter'&&typeof t._whole==='function'){dy=0;e.target.click()}});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
+/* ---------- bagliore «al lavoro» (progress.css) ---------- */
+/* A ogni accensione cambia: colori, lato da cui arriva, direzione, velocità e grandezza dei due bagliori sono scelti a caso.
+   Rispetto all'accensione precedente dello stesso riquadro colore e lato cambiano sempre in modo evidente.
+   I centri stanno lungo il bordo o poco fuori: anche muovendosi restano lontani dal testo al centro. */
+const AIRS=new Map();
+function airMix(el,key,full){
+  const rnd=(a,b)=>a+Math.random()*(b-a),old=AIRS.get(key),set=(k,v)=>el.style.setProperty(k,v);
+  const hue=old?old.hue+rnd(60,300):rnd(0,360),turn=old?old.turn+rnd(50,310):rnd(0,360);
+  AIRS.set(key,{hue,turn});
+  [[hue,turn],[hue+rnd(50,310),turn+rnd(80,280)]].forEach(([h,t],i)=>{
+    const n=i+1,a=t*Math.PI/180,time=rnd(5,10);
+    set('--h'+n,(h%360).toFixed());
+    set('--x'+n,(50+Math.cos(a)*rnd(80,92)).toFixed(1)+'%');set('--y'+n,(50+Math.sin(a)*(full?rnd(48,60):rnd(76,90))).toFixed(1)+'%');
+    // Il percorso corre lungo il bordo, in un verso o nell'altro: verso il centro coprirebbe il testo, verso fuori lascerebbe lo schermo buio.
+    // Nei riquadri, bassi e larghi, resta orizzontale.
+    set('--r'+n,((full?t+90+rnd(-25,25):0)%360+180*Math.round(Math.random())).toFixed()+'deg');
+    set('--z'+n,rnd(.75,1.1).toFixed(2));set('--t'+n,time.toFixed(1)+'s');set('--d'+n,(-rnd(0,time*2)).toFixed(1)+'s')
+  })
+}
+function airOn(box,on,cls='ai-on'){
+  const el=box.querySelector(':scope>.air');
+  // Se si riaccende mentre sta ancora sfumando prosegue com'era: i colori non cambiano mai sotto gli occhi.
+  // Un bagliore appena creato (altro audio, altro modello) riceve sempre i suoi colori.
+  if(on&&el&&(!el.style.length||!box.classList.contains(cls)&&+getComputedStyle(el).opacity<.05))airMix(el,box.id||box.classList[0],box.matches('.v3d,.mp-a'));
+  box.classList.toggle(cls,on)
+}
 
 /* ---------- aggiunta file ---------- */
 // il "+" segue la sezione aperta: Media → solo foto e video, File → documenti, Cartelle → nuova cartella
@@ -3306,7 +3333,7 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  $('#toast').classList.add('prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
+  airOn($('#toast'),true,'prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
   try{for(const f of arr){
     const pe=pend[n];n++;
     if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
@@ -4958,7 +4985,7 @@ async function showModel(it,blob,seq,anyway=false){
   // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
   const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
-  const say=(text,busy=true)=>{box.classList.toggle('ai-on',busy);note.querySelector('span').textContent=text};
+  const say=(text,busy=true)=>{airOn(box,busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.',false);vb.append(note);return}
   const risk=anyway?'':m3dRisk(ext,blob.size);
   if(risk){
@@ -5125,7 +5152,7 @@ async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
   const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
-  const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
+  const tell=text=>{airOn($('#toast'),true,'prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
       const it=items.get(id),label=ids.length>1?'Archivio '+(n+1)+' di '+ids.length+' · ':'';
@@ -5647,7 +5674,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   function state(){
     pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
     if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?'Riattiva audio':'Disattiva audio')}
-    el.parentElement?.classList.toggle('ai-on',!video&&!compact&&!m.paused);
+    if(el.parentElement)airOn(el.parentElement,!video&&!compact&&!m.paused);
     draw()
   }
   function loop(){raf=0;if(!m.isConnected){m.pause();return}draw();if(!m.paused)raf=requestAnimationFrame(loop)}
@@ -6820,7 +6847,7 @@ function exifLine(it){
 const ocrOn=()=>LS.get('archivio.ocr')!=='0';
 let OCR={on:false,w:null};
 function ocrStatus(msg){
-  const el=$('#vOcr');if(!el)return;$('#ocrGrp').classList.toggle('ai-on',!!OCR.on&&ocrOn());
+  const el=$('#vOcr');if(!el)return;airOn($('#ocrGrp'),!!OCR.on&&ocrOn());
   if(!ocrOn()){el.textContent='Spento';return}
   const im=liveItems().filter(i=>i.kind==='image');
   const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;
@@ -7828,7 +7855,7 @@ function closeSearch(still){
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
 $('#sbg').addEventListener('click',closeSearch);
-$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;const ss=$('#search .ss');ss.classList.toggle('ai-on',!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
+$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;const ss=$('#search .ss');airOn(ss,!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
 $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
@@ -8215,7 +8242,7 @@ async function restorePreparedBackup(){
 }
 function bkUI(){
   const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),status=$('#bkStatus');
-  g.classList.toggle('ai-on',!!BKRUN);
+  airOn(g,!!BKRUN);
   b.classList.toggle('ready',!!BK&&!BKRUN);
   b.disabled=!!BKRUN||!!BK?.saving;
   status.hidden=!BK?.status||!!BKRUN;
@@ -8370,7 +8397,7 @@ function tgBar(p){
 }
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
-  const c=tgCfg(),sm=$('#tgS');if(!sm)return;$('#tgGrp').classList.toggle('ai-on',!!TGRUN);
+  const c=tgCfg(),sm=$('#tgS');if(!sm)return;airOn($('#tgGrp'),!!TGRUN);
   const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
@@ -8623,7 +8650,7 @@ async function importFiles(e){
     if(keys.length)await tx('blobs','readwrite',s=>{for(const k of keys)s.delete('__c:'+k)});
   }
   try{
-    toast('Importo…',null,0);T.classList.add('prog');tprog(0);const Z=await jszip();
+    toast('Importo…',null,0);airOn(T,true,'prog');tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
       const f=fs[fi];$('#tm').textContent=fs.length>1?'Importo '+(fi+1)+' di '+fs.length+'…':'Importo…';tprog(fi/fs.length);
       let buf;try{buf=await f.slice(0,34).arrayBuffer();if(isEnc(buf))buf=await f.arrayBuffer();else buf=null}catch(err){bad.push(f.name);continue}

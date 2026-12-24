@@ -86,6 +86,16 @@ def check_audio(page, db):
     assert page.evaluate("(a=>[a.playbackRate,a.muted])(document.querySelector('#vBody audio'))") == [1.25, True]
     page.click('[data-mp=play]')
     page.wait_for_function("document.querySelector('#vBody').classList.contains('ai-on')")
+    # Il bagliore dell'audio cambia colori e posizione a ogni ascolto.
+    look = "(e=>['--h1','--x1','--y1','--h2','--x2','--y2'].map(k=>e.style.getPropertyValue(k)).join())(document.querySelector('#vBody>.air'))"
+    seen = [page.evaluate(look)]
+    for _ in range(2):
+        page.click('[data-mp=play]')
+        page.wait_for_function("getComputedStyle(document.querySelector('#vBody>.air')).opacity==='0'")
+        page.click('[data-mp=play]')
+        page.wait_for_function("document.querySelector('#vBody').classList.contains('ai-on')")
+        seen.append(page.evaluate(look))
+    assert len(set(seen)) == 3 and ',,' not in ''.join(seen), seen
     # L'audio tiene sempre i comandi in vista.
     page.mouse.click(180, 110)
     assert not page.locator('#viewer.bare').count()

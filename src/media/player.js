@@ -41,7 +41,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   function state(){
     pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
     if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?'Riattiva audio':'Disattiva audio')}
-    el.parentElement?.classList.toggle('ai-on',!video&&!compact&&!m.paused);
+    if(el.parentElement)airOn(el.parentElement,!video&&!compact&&!m.paused);
     draw()
   }
   function loop(){raf=0;if(!m.isConnected){m.pause();return}draw();if(!m.paused)raf=requestAnimationFrame(loop)}

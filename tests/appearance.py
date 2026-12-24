@@ -245,6 +245,18 @@ def check_browser():
         click(page, '#bSearch')
         page.fill('#sq', 'nota')
         assert page.evaluate(air, '#search .ss') == ['visible', 'running']
+        # Ogni accensione ha colori e posizione nuovi; riaccendendosi mentre sfuma resta com'è.
+        look = "s=>{const e=document.querySelector(s+'>.air');return ['--h1','--x1','--y1','--h2','--x2','--y2'].map(k=>e.style.getPropertyValue(k))}"
+        first = page.evaluate(look, '#search .ss')
+        page.fill('#sq', 'not')
+        assert page.evaluate(look, '#search .ss') == first and all(first), first
+        page.wait_for_function("(b=>!b.classList.contains('ai-on')&&getComputedStyle(b.querySelector('.air')).opacity==='0')(document.querySelector('#search .ss'))")
+        page.fill('#sq', 'nota')
+        second = page.evaluate(look, '#search .ss')
+        assert abs(int(first[0]) - int(second[0])) >= 59 and first[1:3] != second[1:3], (first, second)
+        for group, cls in [('#bkGrp', 'ai-on'), ('#tgGrp', 'ai-on'), ('#ocrGrp', 'ai-on'), ('#toast', 'prog')]:
+            looks = page.evaluate("([s,c,look])=>{look=eval(look);const b=document.querySelector(s);b.querySelector(':scope>.air').style.transition='none';return [0,1,2].map(()=>{airOn(b,false,c);airOn(b,true,c);const l=look(s);airOn(b,false,c);return l})}", [group, cls, look])
+            assert all(abs(int(a[0]) - int(b[0])) >= 59 for a, b in zip(looks, looks[1:])), (group, looks)
         page.keyboard.press('Escape')
         page.wait_for_selector('#search', state='hidden')
         for width in [320, 390, 768]:

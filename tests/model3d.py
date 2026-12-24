@@ -335,6 +335,23 @@ def check_glow(page):
         page.wait_for_selector('.v3d .air', state='detached')
         close(page)
     page.evaluate("document.documentElement.classList.remove('rm')")
+    # Ogni apertura ha colori, lato e movimento suoi: sempre diversi dalla precedente, sparsi su tutti i lati, mai dietro la scritta.
+    show(page, item)
+    page.wait_for_function("!!window.go")
+    looks = app(page, """()=>Array.from({length:60},()=>{const e=document.querySelector('.v3d>.air');airMix(e,'v3d',true);
+      return ['::before','::after'].map(p=>{const s=getComputedStyle(e,p),n=k=>parseFloat(s.getPropertyValue(k));
+        return {hue:n('--h'),x:n('--x'),y:n('--y'),left:parseFloat(s.left),top:parseFloat(s.top),image:s.backgroundImage,move:[s.rotate,s.scale,s.animationDuration,s.animationDelay].join()}})})""")
+    apart = lambda a, b: min((a - b) % 360, (b - a) % 360)
+    for old, new in zip(looks, looks[1:]):
+        assert apart(old[0]['hue'], new[0]['hue']) >= 58 and abs(old[0]['left'] - new[0]['left']) + abs(old[0]['top'] - new[0]['top']) > 40, (old, new)
+    for a, b in looks:
+        assert apart(a['hue'], b['hue']) >= 48 and a['image'] != b['image'] and a['move'] != b['move'], (a, b)
+        assert all(((g['x'] - 50) / 68) ** 2 + ((g['y'] - 50) / 45) ** 2 > .98 for g in (a, b)), (a, b)
+    first = [a for a, _ in looks]
+    assert len({int(g['hue'] % 360 // 60) for g in first}) == 6 and len({(g['x'] > 50, g['y'] > 50) for g in first}) == 4, first
+    page.evaluate("()=>{const f=window.go;window.go=null;f()}")
+    app_wait(page, '()=>!!m3dNow')
+    close(page)
     page.reload()
     ready(page)
 

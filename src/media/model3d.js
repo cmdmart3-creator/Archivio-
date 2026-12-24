@@ -229,7 +229,7 @@ async function showModel(it,blob,seq,anyway=false){
   // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
   const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
-  const say=(text,busy=true)=>{box.classList.toggle('ai-on',busy);note.querySelector('span').textContent=text};
+  const say=(text,busy=true)=>{airOn(box,busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say('Il modello supera '+M3D_MAX[ext]+' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.',false);vb.append(note);return}
   const risk=anyway?'':m3dRisk(ext,blob.size);
   if(risk){
@@ -396,7 +396,7 @@ async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
   const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
-  const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
+  const tell=text=>{airOn($('#toast'),true,'prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
       const it=items.get(id),label=ids.length>1?'Archivio '+(n+1)+' di '+ids.length+' · ':'';

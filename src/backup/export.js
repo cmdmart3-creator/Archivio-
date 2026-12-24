@@ -124,7 +124,7 @@ async function restorePreparedBackup(){
 }
 function bkUI(){
   const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),status=$('#bkStatus');
-  g.classList.toggle('ai-on',!!BKRUN);
+  airOn(g,!!BKRUN);
   b.classList.toggle('ready',!!BK&&!BKRUN);
   b.disabled=!!BKRUN||!!BK?.saving;
   status.hidden=!BK?.status||!!BKRUN;
