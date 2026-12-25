@@ -26,6 +26,15 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Note dei file scritte sul posto dalla v207
+
+- La nota di un file o di una cartella si scrive in una **capsula sopra la tastiera**, senza riquadri né contorni: il file resta visibile e la capsula cresce con il testo. Prima era una finestra in alto con un campo dentro.
+- Sopra la tastiera ci sono **Elenco**, che mette un punto alle righe (Invio continua, su un punto vuoto lo chiude), e **Testo del file**, se il file ne ha. Sono caratteri normali: la nota resta testo semplice.
+- Toccando una nota già scritta si apre intera, **in lettura** e senza tastiera; toccando il testo si modifica. La matita apre subito la scrittura.
+- Nel visore la nota mostra fino a quattro righe intere: prima l’ultima poteva essere tagliata a metà.
+
+Salvataggio, Annulla e dati non cambiano. Le prove sono in `tests/memo.py`.
+
 ## Fogli delle Impostazioni ai bordi dalla v205
 
 - Un foglio che riempie lo schermo (Impostazioni, Schermata Home, Backup con Telegram aperto) arriva ai lati e al fondo, con tondi solo gli angoli in alto: prima restava una striscia sottile in cui spuntavano pezzi della Home.

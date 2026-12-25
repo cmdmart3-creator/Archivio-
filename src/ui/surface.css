@@ -5,7 +5,7 @@
    --s-base  ciò che poggia sulla pagina (riquadri; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2,html:root body.t2 .viewer{--s-base:rgb(var(--w)/.065);--s-float:rgba(42,42,47,.72);--s-in:rgb(var(--w)/.07);--s-on:rgb(var(--w)/.17);--s-press:rgb(var(--w)/.13);
+:root body.t2,html:root body.t2 .viewer,html:root body.t2 #memoDlg.onview{--s-base:rgb(var(--w)/.065);--s-float:rgba(42,42,47,.72);--s-in:rgb(var(--w)/.07);--s-on:rgb(var(--w)/.17);--s-press:rgb(var(--w)/.13);
  --s-blur:blur(28px) saturate(160%) brightness(.85);
  --s-edge:inset 0 1px 0 rgb(var(--w)/.1),inset 0 0 0 1px rgb(var(--w)/.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
