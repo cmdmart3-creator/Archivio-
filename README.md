@@ -26,6 +26,12 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Testata senza fascia dalla v201
+
+- Con lo sfondo colorato, dietro **Archivio** si vedeva una fascia più accesa con un bordo sotto, che spariva quando i numeri si stringevano. Era il velo sfocato della testata: ora non ravviva più i colori e compare solo quando i contenuti le passano sotto. Anche quello della barra in basso non ravviva più i colori.
+
+Le prove sono in `tests/schedario.py`.
+
 ## Sfondo colorato per intero dalla v200
 
 - Con una tinta anche la base dello sfondo prende una sua versione scura, sfumata da una zona all’altra. Prima sotto le tinte restava un grigio fisso, visibile soprattutto a sinistra e con lo sfondo animato. Lo seguono i veli dietro testata e barra in basso.

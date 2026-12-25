@@ -100,14 +100,27 @@ def check(page):
       const at=l.map(e=>e.getAnimations({subtree:true}).filter(a=>a.animationName==='bgDrift').map(a=>a.currentTime));
       return [box[0]===box[1],at[0].length,at[0].every((t,i)=>Math.abs(t-at[1][i])<20)]}''')
     assert same == [True, 2, True], same
-    # La copia e la testata si danno il cambio sfumando: nessuno stacco nello sfondo.
+    # La copia compare e sparisce sfumando. Dalla v201 il velo della testata qui è sempre spento: sulle tinte faceva una fascia.
     veil = '''()=>{const p=document.querySelector('#list>.dash>.pane'),v=getComputedStyle(p),h=getComputedStyle(document.querySelector('.top'),'::before');
       return [getComputedStyle(p).visibility,+v.opacity,+h.opacity]}'''
     assert page.evaluate(veil) == ['visible', 1, 0]
     page.evaluate('scrollTo(0,0)')
-    page.wait_for_function('()=>{const o=(' + veil + ')();return o[1]>0&&o[1]<1&&o[2]>0&&o[2]<1}')
+    page.wait_for_function('()=>{const o=(' + veil + ')();return o[1]>0&&o[1]<1&&o[2]===0}')
     page.wait_for_timeout(600)
-    assert page.evaluate(veil) == ['hidden', 0, 1]
+    assert page.evaluate(veil) == ['hidden', 0, 0]
+    # In una sezione il velo c'è solo quando l'elenco passa sotto la testata.
+    section = "+getComputedStyle(document.querySelector('.top'),'::before').opacity"
+    page.locator('#list>.dash .d-file').click()
+    page.wait_for_function("document.body.classList.contains('insec')")
+    page.wait_for_timeout(500)
+    assert page.evaluate(section) == 0
+    page.evaluate('scrollTo(0,300)')
+    page.wait_for_timeout(500)
+    assert page.evaluate(section) == 1
+    page.evaluate('scrollTo(0,0)')
+    page.locator('#bHome').click()
+    page.wait_for_selector('#list>.dash')
+    page.wait_for_timeout(500)
     page.evaluate('scrollTo(0,900)')
     page.wait_for_timeout(700)
     # Tirata giù a metà elenco: si apre senza spostare l'elenco né aprire una sezione.

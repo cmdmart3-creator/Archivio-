@@ -75,9 +75,9 @@ html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%
 html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
 @keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
-/* sfocatura progressiva dietro intestazione e barra in basso. Quella in alto finisce con la testata: non deve velare ciò che sta appena sotto. */
-body.t2 .top::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb)) saturate(140%);backdrop-filter:blur(var(--eb)) saturate(140%);-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
-.fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,var(--veil) 0%,var(--veil) 45%,transparent 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);backdrop-filter:blur(calc(var(--eb) * .9)) saturate(140%);-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
+/* sfocatura progressiva dietro intestazione e barra in basso, senza ravvivare i colori: sulle tinte farebbe una fascia più accesa. Quella in alto finisce con la testata: non deve velare ciò che sta appena sotto. */
+body.t2 .top::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb));backdrop-filter:blur(var(--eb));-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
+.fadeB{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 128px);z-index:9;pointer-events:none;background:linear-gradient(to top,var(--veil) 0%,var(--veil) 45%,transparent 100%);-webkit-backdrop-filter:blur(calc(var(--eb) * .9));backdrop-filter:blur(calc(var(--eb) * .9));-webkit-mask-image:linear-gradient(to top,#000 48%,transparent);mask-image:linear-gradient(to top,#000 48%,transparent)}
 body.t2 .ttl2{display:block;margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em}
 body.t2 .cb,body.t2 .pill{transform:none;transition:transform .15s ease,background-color .15s}
 body.t2 #bSearch{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500}
@@ -1037,7 +1037,7 @@ html:root #list>.dash.out:has(>.d-cat):has(+.drawer)>.pane{height:calc(var(--th,
 /* le zone Nero dello sfondo animato sono trasparenti: dietro c'è la pagina nera */
 html:is([data-bg-black~="top"],[data-bg-black~="low"]) .pane{background:#000}
 html:root body.t2 .top::before{transition:opacity .24s}
-html:root body.t2 .top.onpile::before{opacity:0}
+html:root body.t2 .top.bare::before{opacity:0}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
@@ -2358,7 +2358,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=200;
+const VERSION=201;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2588,7 +2588,7 @@ const sched=(()=>{
     const p=$('#list>.dash');stop();
     if(p!==pile&&p)p.addEventListener('touchmove',hold,{passive:false});
     pile=p;drawer=p&&p.querySelector(':scope>.d-cat')&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
-    if(!drawer){pile=null;pose='rest';f=0;drag=null;$('.top').classList.remove('onpile');return}
+    if(!drawer){pile=null;pose='rest';f=0;drag=null;head();return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');skin=pane.firstElementChild;th=$('.top').offsetHeight;whole=pile.querySelector('.d-all');
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.d-cat')];els.forEach(e=>{e.style.height=''});
@@ -2653,8 +2653,11 @@ const sched=(()=>{
   function veil(){
     const on=pose==='thin'||(pose==='full'||drag)&&slid()>4&&pile.getBoundingClientRect().top<=th+.5;
     if(on&&!pile.classList.contains('stuck'))inStep();
-    pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)
+    pile.classList.toggle('stuck',on);head()
   }
+  // Il velo della testata serve solo se qualcosa le passa sotto: non a inizio pagina, né quando sotto ci sono i numeri,
+  // che hanno già la loro copia dello sfondo. Sempre acceso, sulle tinte si vedeva come una fascia.
+  function head(){$('.top').classList.toggle('bare',window.scrollY<=4||!!pile&&pile.getBoundingClientRect().top<=th+.5)}
   // Punto raggiunto dall'animazione in corso: da lì riparte la successiva, senza salti.
   function here(){
     if(!run)return [v,f];
@@ -2695,7 +2698,7 @@ const sched=(()=>{
   let calm=0;const calmBg=on=>{bg.classList.toggle('hold',on);skin?.classList.toggle('hold',on)};
   window.addEventListener('scroll',()=>{
     calmBg(true);clearTimeout(calm);calm=setTimeout(()=>{calmBg(false);if(pile)inStep()},250);
-    if(pile)scrolled()
+    if(pile)scrolled();head()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});
   window.addEventListener('touchstart',()=>{homing=0},{passive:true});
