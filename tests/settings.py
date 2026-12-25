@@ -243,15 +243,27 @@ def check_archive_space(page):
     click(page, '#pArchive .subBack')
     click(page, '#setDone')
     # Una stima mancante o minore del peso dei file non deve diventare zero.
-    for usage, label in [(None, '–'), (100, '100 B')]:
+    # Il totale non è mai minore dei contenuti: la stima incoerente si legge solo nella nota.
+    for usage, note in [(None, 'non fornisce una stima'), (100, 'La stima del browser (100 B) è più bassa')]:
         page.evaluate('usage=>window.testUsage=usage', usage)
         click(page, '#bSet')
-        page.wait_for_function("(label)=>document.querySelector('#vSpace').textContent===label", arg=label)
+        page.wait_for_function("(note)=>document.querySelector('#vSpaceNote').textContent.includes(note)", arg=note)
+        assert page.locator('#vSpace').inner_text()=='55 KB'
+        assert not page.locator('#vOtherRow').is_visible()
         assert page.locator('#vContent').inner_text()=='55 KB'
         assert page.locator('#vOther').inner_text()=='–'
         assert page.locator('#vStorageBar').is_hidden()
         assert page.locator('#sArchive').inner_text()=='55 KB · cestino: 1 elemento'
         click(page, '#setDone')
+    click(page, '#bSet')
+    click(page, '#bArchiveSet')
+    click(page, '#openHealth')
+    page.wait_for_selector('#healthQuota:has-text("non attendibile")')
+    assert 'Spazio totale stimato' not in page.inner_text('#healthQuota')
+    click(page, '#bSpaceScan')
+    page.wait_for_selector('#bSpaceClean')
+    report=page.inner_text('#spaceReport')
+    assert 'è incompleta' in report and 'Non spiegato' not in report and 'è vicina' not in report, report
     assert items(page)==snapshot
     print('check_archive_space OK')
 

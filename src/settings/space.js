@@ -132,11 +132,14 @@ function spaceRender(r){
   h+='<h3 class="cgt">Altri dati allo stesso indirizzo</h3>'
     +(others.length?'<div class="grp">'+others.join('')+'</div><p class="fn">Appartengono ad altre pagine pubblicate allo stesso indirizzo. Archivio non li cancella.</p>'
       :'<p class="fn">Nessuno trovato tra i dati che il browser permette di vedere.</p>');
-  const gap=r.usage===null?null:Math.max(0,r.usage-measured);
+  // Sotto i contenuti, o molto sotto quanto misurato, la stima è incompleta e la differenza non dice nulla.
+  const low=r.usage!==null&&(r.usage<r.content||r.usage<measured*.9),gap=r.usage===null||low?null:Math.max(0,r.usage-measured);
   h+='<h3 class="cgt">Confronto</h3><div class="grp">'+row('Misurato da Archivio',size(measured))
     +row('Stima del browser',r.usage===null?'Non disponibile':size(r.usage))
     +(gap===null?'':row('Non spiegato',size(gap)))+'</div>'
-    +'<p class="fn">'+(gap!==null&&gap>Math.max(50*1048576,measured)
+    +'<p class="fn">'+(r.usage===null?'Il browser non fornisce una stima: vale quanto misurato da Archivio.'
+      :low?'La stima del browser è più bassa di quanto misurato, quindi è incompleta: vale il valore misurato da Archivio.'
+      :gap>Math.max(50*1048576,measured)
       ?'La differenza non è leggibile dall’app. Può essere spazio di elementi eliminati che il browser non ha ancora liberato, dati di altre pagine allo stesso indirizzo o un’approssimazione del browser. Se resta, chiudere e riaprire l’app o riavviare il telefono può aiutare il browser a liberarlo.'
       :'La stima del browser è vicina a quanto misurato.')
     +(r.opaque?' I file scaricati da altri siti ('+r.opaque+') sono conteggiati dal browser con un margine che l’app non può leggere.':'')+'</p>';
