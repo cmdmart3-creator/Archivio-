@@ -42,7 +42,7 @@ html:root #list>.dash.out:has(>.d-cat):has(+.drawer)>.pane{height:calc(var(--th,
 /* le zone Nero dello sfondo animato sono trasparenti: dietro c'è la pagina nera */
 html:is([data-bg-black~="top"],[data-bg-black~="low"]) .pane{background:#000}
 html:root body.t2 .top::before{transition:opacity .24s}
-html:root body.t2 .top.onpile::before{opacity:0}
+html:root body.t2 .top.bare::before{opacity:0}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
 .dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}

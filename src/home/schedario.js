@@ -16,7 +16,7 @@ const sched=(()=>{
     const p=$('#list>.dash');stop();
     if(p!==pile&&p)p.addEventListener('touchmove',hold,{passive:false});
     pile=p;drawer=p&&p.querySelector(':scope>.d-cat')&&p.nextElementSibling?.classList.contains('drawer')?p.nextElementSibling:null;
-    if(!drawer){pile=null;pose='rest';f=0;drag=null;$('.top').classList.remove('onpile');return}
+    if(!drawer){pile=null;pose='rest';f=0;drag=null;head();return}
     lip=pile.querySelector('.lip');pane=pile.querySelector('.pane');skin=pane.firstElementChild;th=$('.top').offsetHeight;whole=pile.querySelector('.d-all');
     document.documentElement.style.setProperty('--th',th+'px');
     const els=[...pile.querySelectorAll(':scope>.d-cat')];els.forEach(e=>{e.style.height=''});
@@ -81,8 +81,11 @@ const sched=(()=>{
   function veil(){
     const on=pose==='thin'||(pose==='full'||drag)&&slid()>4&&pile.getBoundingClientRect().top<=th+.5;
     if(on&&!pile.classList.contains('stuck'))inStep();
-    pile.classList.toggle('stuck',on);$('.top').classList.toggle('onpile',on)
+    pile.classList.toggle('stuck',on);head()
   }
+  // Il velo della testata serve solo se qualcosa le passa sotto: non a inizio pagina, né quando sotto ci sono i numeri,
+  // che hanno già la loro copia dello sfondo. Sempre acceso, sulle tinte si vedeva come una fascia.
+  function head(){$('.top').classList.toggle('bare',window.scrollY<=4||!!pile&&pile.getBoundingClientRect().top<=th+.5)}
   // Punto raggiunto dall'animazione in corso: da lì riparte la successiva, senza salti.
   function here(){
     if(!run)return [v,f];
@@ -123,7 +126,7 @@ const sched=(()=>{
   let calm=0;const calmBg=on=>{bg.classList.toggle('hold',on);skin?.classList.toggle('hold',on)};
   window.addEventListener('scroll',()=>{
     calmBg(true);clearTimeout(calm);calm=setTimeout(()=>{calmBg(false);if(pile)inStep()},250);
-    if(pile)scrolled()
+    if(pile)scrolled();head()
   },{passive:true});
   window.addEventListener('resize',()=>{if(pile)sync()});
   window.addEventListener('touchstart',()=>{homing=0},{passive:true});
