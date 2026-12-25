@@ -9,7 +9,6 @@
 @keyframes barup{from{opacity:0;transform:translateY(26px) scale(.96)}}
 @keyframes slidedn{from{opacity:0;transform:translateY(-16px)}}
 @keyframes vzoom{from{opacity:0;transform:scale(.93)}}
-@keyframes bump{0%{opacity:.15;transform:translateY(8px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes mkpop{from{opacity:0;transform:scale(.5)}}
 @keyframes chipout{to{opacity:0;transform:scale(.6)}}
 /* sovrapposizioni: lo sfondo sfuma, i pannelli si muovono in surface.css */
@@ -27,7 +26,6 @@
 #list.enter>*{animation:rise .36s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
 #list.enter .dash .dcard{animation:rise .36s var(--ease) both;animation-delay:calc(var(--j,0) * 30ms)}
 .dcard .num{display:inline-block}
-.dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
 #selbar:not([hidden]){animation:selbarin .26s var(--ease)}
 @keyframes selbarin{from{opacity:0;transform:translateY(10px)}}

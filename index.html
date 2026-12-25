@@ -361,7 +361,6 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 @keyframes barup{from{opacity:0;transform:translateY(26px) scale(.96)}}
 @keyframes slidedn{from{opacity:0;transform:translateY(-16px)}}
 @keyframes vzoom{from{opacity:0;transform:scale(.93)}}
-@keyframes bump{0%{opacity:.15;transform:translateY(8px);filter:blur(3px)}100%{opacity:1;transform:none;filter:none}}
 @keyframes mkpop{from{opacity:0;transform:scale(.5)}}
 @keyframes chipout{to{opacity:0;transform:scale(.6)}}
 /* sovrapposizioni: lo sfondo sfuma, i pannelli si muovono in surface.css */
@@ -379,7 +378,6 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 #list.enter>*{animation:rise .36s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms)}
 #list.enter .dash .dcard{animation:rise .36s var(--ease) both;animation-delay:calc(var(--j,0) * 30ms)}
 .dcard .num{display:inline-block}
-.dcard .num.bump{animation:bump .5s var(--ease)}
 /* barre in basso */
 #selbar:not([hidden]){animation:selbarin .26s var(--ease)}
 @keyframes selbarin{from{opacity:0;transform:translateY(10px)}}
@@ -1329,6 +1327,18 @@ body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
 .hero button.main{margin-top:20px;background:#fff;color:#000}
 .hero button.link{min-height:44px;margin-top:6px;background:none;font-size:15px;font-weight:500;color:rgba(255,255,255,.72)}
 .hero button:active{transform:scale(.98)}
+/* ---------- stella dei preferiti e cifre della Home (accents.js) ---------- */
+.favfx{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:#ffd60a}
+.favfx>*{grid-area:1/1}
+.favfx .full path{fill:currentColor}
+/* il riempimento lo disegna il livello sopra: sotto resta il contorno */
+#vFav.favgo>svg path,#nbFav.favgo>svg path{fill:none}
+.favfx .halo{width:34px;height:34px;border:2px solid;border-radius:50%;opacity:0}
+.favfx .spark{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0}
+.num.rolling{position:relative;-webkit-text-fill-color:transparent}
+.roll{position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor;clip-path:inset(-.08em -3em)}   /* di lato libero: il numero di prima poteva essere più lungo */
+.roll>i{position:absolute;top:0;font-style:normal;white-space:pre}
+.roll>i::before{content:attr(data-c)}
 /* Note di file e cartelle: nel visore il testo sta nella stessa capsula dei pulsanti. */
 #vNote[data-on]{color:#ff8a70}
 .vbot{flex-wrap:wrap}
@@ -2358,7 +2368,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=201;
+const VERSION=202;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2858,8 +2868,8 @@ function afterRender(){
     if(way)l.classList.add(way>0?'fwd':'back');
     l.classList.add('enter');clearTimeout(l._et);l._et=setTimeout(()=>{l.classList.remove('enter')},1100)}
   else{clearTimeout(l._et);l.classList.remove('enter')}
-  // numeri del cruscotto: piccola animazione quando cambiano
-  l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
+  // numeri del cruscotto: girano le cifre cambiate (ui/accents.js)
+  l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;rollDigits(n,k,DASHN[k]);DASHN[k]=n.textContent});
 rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
@@ -2912,6 +2922,7 @@ function openItem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')o
 function syncItemBtns(){
   syncRelations();syncMemo();
   const n=nId&&items.get(nId),v=vId&&items.get(vId);
+  if(FAVFX&&FAVFX.id!==(FAVFX.b.id==='vFav'?vId:nId))favEnd();   // passando a un altro file l'effetto non lo segue
   [['#vFav',v],['#nbFav',n]].forEach(([q,i])=>{const b=$(q),on=!!(i&&i.fav);b.classList.toggle('faved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Togli dai preferiti':'Aggiungi ai preferiti')});
   $('#nbFold').classList.toggle('on',!!folderOf(n));
 }
@@ -3019,9 +3030,10 @@ async function setFav(ids){ // se sono già tutti preferiti li toglie, altriment
   }
   catch(e){render();toast('Non riesco a salvare: riprova');return}
   render();syncItemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
+  if(n)return on
 }
-$('#vFav').addEventListener('click',()=>{if(vId)setFav([vId])});
-$('#nbFav').addEventListener('click',()=>{if(nId)setFav([nId])});
+$('#vFav').addEventListener('click',async e=>{const b=e.currentTarget,id=vId;if(!id)return;const on=await setFav([id]);if(on!==undefined&&vId===id)favFx(b,id,on)});
+$('#nbFav').addEventListener('click',async e=>{const b=e.currentTarget,id=nId;if(!id)return;const on=await setFav([id]);if(on!==undefined&&nId===id)favFx(b,id,on)});
 $('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await setFav(ids)});
 
 /* ---------- selezione multipla ---------- */
@@ -6051,6 +6063,78 @@ document.addEventListener('click',e=>{
 const firstRun=()=>{if(items.size||PEND.length||fList().length)return false;try{return localStorage.getItem('archivio.ui')===null}catch(_){return true}};
 const heroView=()=>'<section class="hero"><div class="heroFan" aria-hidden="true"><span style="--c:var(--media-c)">'+ico('img',28)+'</span><span style="--c:var(--file-c)">'+ico('doc',28)+'</span><span style="--c:var(--folder-c)">'+ico('folder',26)+'</span></div><b>Metti qui le prime cose</b>Foto e documenti restano su questo dispositivo.<button type="button" class="main" data-hero="bAdd">'+ico('plus',20)+'Aggiungi foto o file</button><button type="button" class="link" data-hero="bImport">Hai già una copia? Importa backup</button></section>';
 $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-hero]');if(b)$('#'+b.dataset.hero).click()});
+/* ---------- stella dei preferiti e cifre della Home ----------
+   Movimenti adattati da beUI (vendor/beui.LICENSE.txt), riscritti senza React. */
+
+/* Stella: il giallo riempie dal centro con un anello e 8 scintille; togliendola si svuota e basta.
+   Lo stato vero è la classe faved (syncItemBtns): qui c'è solo un livello sopra il pulsante, tolto alla fine. */
+let FAVFX=null;
+function favEnd(){if(!FAVFX)return;const {b,layer}=FAVFX;FAVFX=null;layer.remove();b.classList.remove('favgo')}
+function favFx(b,id,on){
+  const disc=n=>'circle('+n+'% at 50% 55%)',old=FAVFX?.b===b&&FAVFX.layer.querySelector('.full');
+  const from=old?getComputedStyle(old).clipPath:disc(on?0:75);   // un secondo tocco riparte da dove era arrivato il colore
+  favEnd();if(flowStill()||!b.offsetWidth)return;
+  const layer=document.createElement('span'),line=b.querySelector('svg');
+  layer.className='favfx';layer.setAttribute('aria-hidden','true');
+  layer.innerHTML=ico('star',22)+(on?'<i class="halo"></i>'+'<i class="spark"></i>'.repeat(8):'');
+  const full=layer.firstChild,go=(el,frames,o)=>el.animate(frames,{easing:FLOW_EASE,fill:'both',...o});
+  full.classList.add('full');b.classList.add('favgo');b.append(layer);
+  const me=FAVFX={b,id,layer},all=[go(full,[{clipPath:from},{clipPath:disc(on?75:0)}],{duration:on?320:180})];
+  if(on){
+    for(const s of [line,full])all.push(go(s,[{scale:.7},{scale:1.08,offset:.6},{scale:1}],{duration:360,fill:'none'}));
+    all.push(go(layer.querySelector('.halo'),[{opacity:.8,scale:.3},{opacity:0,scale:1.8}],{duration:400}));
+    layer.querySelectorAll('.spark').forEach((s,n)=>{
+      const a=n/8*Math.PI*2-Math.PI/2,r=n%2?21:28;
+      all.push(go(s,[{opacity:0,translate:'0px 0px'},{opacity:1,offset:.5},{opacity:0,translate:(Math.cos(a)*r).toFixed(1)+'px '+(Math.sin(a)*r).toFixed(1)+'px'}],{duration:440,delay:n%2?70:40}))
+    })
+  }
+  Promise.allSettled(all.map(a=>a.finished)).then(()=>{if(FAVFX===me)favEnd()})
+}
+
+/* Cifre: girano solo quelle cambiate, verso l'alto se il numero cresce. Il testo vero resta al suo posto, trasparente:
+   misure e lettura accessibile non cambiano. Sopra c'è un livello con le cifre in ::before, messe dove le ha disegnate il browser.
+   La Home si ricrea a ogni disegno: il livello passa nel numero nuovo e le animazioni proseguono. */
+const ROLLS=new Map();
+function digitSpots(n,text){
+  // Le misure servono anche per il numero di prima: si rimette per un istante, senza che venga disegnato.
+  const now=n.textContent,range=document.createRange(),out=[];
+  if(text!==now)n.textContent=text;
+  const box=n.getBoundingClientRect(),z=box.width/n.offsetWidth||1,k=Math.abs(z-1)<.03?1:z,node=n.firstChild;   // offsetWidth è arrotondato
+  for(let i=0;i<text.length;i++){range.setStart(node,i);range.setEnd(node,i+1);out.push((range.getBoundingClientRect().left-box.left)/k)}
+  if(text!==now)n.textContent=now;
+  return out
+}
+function rollDigits(n,key,was){
+  let R=ROLLS.get(key);const now=n.textContent,same=was===undefined||was===now;
+  if(flowStill()){if(R)R.end();return}
+  if(same&&!R)return;
+  const a=R||same?null:digitSpots(n,was),b=same?null:digitSpots(n,now);
+  if(!R){
+    const layer=document.createElement('span');layer.className='roll';layer.setAttribute('aria-hidden','true');
+    R={layer,run:0,cells:new Map(),end(){layer.parentNode?.classList.remove('rolling');layer.remove();ROLLS.delete(key)}};
+    ROLLS.set(key,R)
+  }
+  const {layer,cells}=R,put=(c,x)=>{const e=document.createElement('i');e.dataset.c=c;e.x=x;e.style.left=x+'px';layer.append(e);return e};
+  const go=(el,frames,o,then)=>{R.run++;el.animate(frames,{duration:300,easing:FLOW_EASE,fill:'both',...o}).finished.catch(()=>{}).then(()=>{then?.();if(!--R.run)R.end()})};
+  // Il posto si conta da destra: le unità restano unità anche quando il numero si allunga.
+  if(a)[...was].forEach((c,i)=>cells.set(was.length-1-i,put(c,a[i])));
+  n.append(layer);n.classList.add('rolling');
+  if(same)return;
+  const y=+now>+was?60:-60;
+  for(let r=0;r<Math.max(now.length,was.length);r++){
+    const old=cells.get(r),i=now.length-1-r,c=now[i],o={delay:r*35};
+    if(old&&old.dataset.c===c){
+      const dx=old.x-b[i];if(Math.abs(dx)<.1)continue;
+      old.x=b[i];old.style.left=b[i]+'px';go(old,[{translate:dx+'px'},{translate:'0px'}],{composite:'add'});continue
+    }
+    if(old){
+      // Una cifra ancora in arrivo se ne va da dove si trova.
+      const at=getComputedStyle(old),from={opacity:at.opacity,transform:at.transform};
+      cells.delete(r);go(old,[from,{opacity:0,transform:'translateY('+-y+'%)'}],o,()=>old.remove())
+    }
+    if(c!==undefined){const e=put(c,b[i]);cells.set(r,e);go(e,[{opacity:0,transform:'translateY('+y+'%)'},{opacity:1,transform:'translateY(0%)'}],o)}
+  }
+}
 /* ZOOM — Z={s,x,y}: translate+scale (origine 0 0) sull'immagine (.pic) o sul contenitore .vdoc dei documenti.
    Nei documenti, da fermi vale lo scroll nativo; durante lo zoom (.zm) lo scroll diventa un translate. */
 const ZMAX=5;

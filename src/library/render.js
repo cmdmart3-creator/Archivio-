@@ -62,8 +62,8 @@ function afterRender(){
     if(way)l.classList.add(way>0?'fwd':'back');
     l.classList.add('enter');clearTimeout(l._et);l._et=setTimeout(()=>{l.classList.remove('enter')},1100)}
   else{clearTimeout(l._et);l.classList.remove('enter')}
-  // numeri del cruscotto: piccola animazione quando cambiano
-  l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;if(DASHN[k]!==undefined&&DASHN[k]!==n.textContent)n.classList.add('bump');DASHN[k]=n.textContent});
+  // numeri del cruscotto: girano le cifre cambiate (ui/accents.js)
+  l.querySelectorAll('.dash .dcard').forEach(c=>{const k=c.dataset.f2,n=c.querySelector('.num');if(!n)return;rollDigits(n,k,DASHN[k]);DASHN[k]=n.textContent});
 rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
@@ -116,6 +116,7 @@ function openItem(id){const it=items.get(id);if(!it)return;if(it.kind==='note')o
 function syncItemBtns(){
   syncRelations();syncMemo();
   const n=nId&&items.get(nId),v=vId&&items.get(vId);
+  if(FAVFX&&FAVFX.id!==(FAVFX.b.id==='vFav'?vId:nId))favEnd();   // passando a un altro file l'effetto non lo segue
   [['#vFav',v],['#nbFav',n]].forEach(([q,i])=>{const b=$(q),on=!!(i&&i.fav);b.classList.toggle('faved',on);b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Togli dai preferiti':'Aggiungi ai preferiti')});
   $('#nbFold').classList.toggle('on',!!folderOf(n));
 }

@@ -2,7 +2,7 @@
 import base64
 import os
 from flow import PHOTO
-from regression import URL, click, ready, serve, sync_playwright
+from regression import URL, click, new_note, ready, serve, sync_playwright
 
 # Registra ogni animazione avviata: nome, elemento e, per gli scivolamenti, lo spostamento iniziale.
 SPY = """()=>{window.ran=[];window.glides=[];window.smooth=[];
@@ -268,7 +268,102 @@ def check_select(page):
     page.evaluate("endSel()")
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select]
+def check_star(page):
+    """La stella si riempie solo dopo un tocco, non passando a un altro file."""
+    page.evaluate("document.documentElement.classList.remove('rm')")
+    go(page, '#list [data-f2="media"]')
+    page.locator('#list .tile[data-id]').first.click()
+    page.wait_for_selector('#viewer img')
+    page.wait_for_timeout(500)
+    # Livello presente subito dopo il tocco: scintille, stato e, alla fine, nessun resto.
+    tap = """async sel=>{const b=document.querySelector(sel),on=b.classList.contains('faved');b.click();
+      const t=performance.now();while(b.classList.contains('faved')===on&&performance.now()-t<3000)await new Promise(r=>setTimeout(r,1));
+      return [b.querySelectorAll('.favfx').length,b.querySelectorAll('.spark').length,b.classList.contains('faved'),b.getAttribute('aria-pressed')]}"""
+    clean = "!document.querySelector('.favfx,.favgo')"
+    assert page.evaluate(tap, '#vFav') == [1, 8, True, 'true']
+    # Durante l'effetto si passa a un altro file: il nuovo non lo eredita. Tornando alla preferita non riparte.
+    page.keyboard.press("ArrowRight")
+    page.wait_for_function("!document.querySelector('#vFav').classList.contains('faved')")
+    assert page.evaluate(clean)
+    page.wait_for_timeout(500)
+    page.keyboard.press("ArrowLeft")
+    page.wait_for_function("document.querySelector('#vFav').classList.contains('faved')")
+    assert page.evaluate(clean)
+    page.wait_for_timeout(500)
+    # Togliendola nessuna scintilla; un secondo tocco a metà non lascia due livelli.
+    assert page.evaluate(tap, '#vFav') == [1, 0, False, 'false']
+    assert page.evaluate(tap, '#vFav') == [1, 8, True, 'true']
+    page.wait_for_function(clean)
+    page.evaluate("document.documentElement.classList.add('rm')")
+    assert page.evaluate(tap, '#vFav') == [0, 0, False, 'false']
+    page.evaluate("document.documentElement.classList.remove('rm')")
+    click(page, '#vClose')
+    page.wait_for_selector('#viewer', state='hidden')
+    new_note(page)
+    page.fill('#nbody', 'Nota con stella')
+    click(page, '#nDone')
+    page.wait_for_function("document.querySelector('#nbFav').offsetWidth||document.querySelector('#note').hidden")
+    if page.locator('#note').is_hidden():
+        go(page, '#list [data-f2="all"]')
+        page.locator('#list [data-note]').first.click()
+    page.wait_for_selector('#nbFav', state='visible')
+    page.wait_for_timeout(400)
+    assert page.evaluate(tap, '#nbFav') == [1, 8, True, 'true']
+    page.wait_for_function(clean)
+    click(page, '#nClose')
+    page.wait_for_selector('#note', state='hidden')
+
+
+def check_digits(page):
+    """Nella Home girano solo le cifre cambiate; testo e misure restano quelli veri e un nuovo disegno prosegue."""
+    if page.locator('#bHome').is_visible():
+        click(page, '#bHome')
+    # Nove preferiti; gli altri si aggiungono e si tolgono dalla selezione, come fa l'utente.
+    ids = page.evaluate("""async()=>{const db=await new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+      const tx=db.transaction('items','readwrite'),s=tx.objectStore('items');
+      for(let n=0;n<12;n++)s.put({id:'cifra'+n,kind:'text',name:'cifra'+n+'.txt',size:5,text:'a',addedAt:Date.now()+n,...(n<9?{fav:n+1}:{})});
+      const all=await new Promise(r=>{const q=s.getAll();q.onsuccess=()=>r(q.result)});
+      for(const i of all)if(i.fav&&!i.id.startsWith('cifra')){delete i.fav;s.put(i)}
+      await new Promise(r=>tx.oncomplete=r);db.close();return ['cifra9','cifra10','cifra11']}""")
+    page.reload()
+    ready(page)
+    page.evaluate("document.documentElement.classList.remove('rm')")  # salvato da check_still
+    page.wait_for_timeout(700)
+    assert page.locator('#list .d-fav .num').inner_text() == '09' and page.locator('.roll').count() == 0
+    look = """async ids=>{const num=()=>document.querySelector('#list .d-fav .num'),old=num().textContent;
+      startSel(ids[0]);ids.slice(1).forEach(id=>toggleSel(id));document.querySelector('#sFav').click();
+      const t=performance.now();while(num().textContent===old&&performance.now()-t<3000)await new Promise(r=>setTimeout(r,1));
+      const n=num(),l=n.querySelector('.roll');if(!l)return {text:n.innerText};
+      const y=e=>e.getAnimations().map(a=>a.effect.getKeyframes()).find(k=>k[0].opacity==='0')?.[0].transform||'',
+        cells=[...l.children].map(e=>[e.dataset.c,e.getAnimations().length>0,y(e)]);
+      const size=[n.offsetWidth,n.offsetHeight];n.classList.remove('rolling');l.remove();const bare=[n.offsetWidth,n.offsetHeight];n.append(l);n.classList.add('rolling');
+      // un nuovo disegno a metà: stesso livello, stesse animazioni, nel numero nuovo
+      const run=l.querySelector('i:last-child').getAnimations()[0],at=run.currentTime;render();
+      const again=num();
+      return {text:n.innerText,content:n.textContent,hidden:l.getAttribute('aria-hidden'),cells,same:size.join()===bare.join(),
+        moved:again!==n&&again.querySelector('.roll')===l,goes:run.playState!=='idle'&&run.currentTime>=at,rolls:document.querySelectorAll('.d-fav .roll').length,
+        others:document.querySelectorAll('#list .dcard:not(.d-fav) .roll').length}}"""
+    done = "!document.querySelector('.roll,.rolling')"
+    for text, ids_now, cells in [('10', ids[:1], {('0', 'in'), ('1', 'in'), ('9', 'out'), ('0', 'out')}),
+                                 ('11', ids[1:2], {('1', 'still'), ('0', 'out'), ('1', 'in')})]:
+        s = page.evaluate(look, ids_now)
+        assert s['text'] == s['content'] == text and s['hidden'] == 'true' and s['same'], s
+        assert s['moved'] and s['goes'] and s['rolls'] == 1 and s['others'] == 0, s
+        assert {(c, 'still' if not moves else 'in' if y else 'out') for c, moves, y in s['cells']} == cells, s
+        assert all(y in ('', 'translateY(60%)') for _, _, y in s['cells']), s
+        page.wait_for_function(done)
+    s = page.evaluate(look, ids[1:2])
+    assert s['text'] == '10' and 'translateY(-60%)' in [y for _, _, y in s['cells']], s
+    # Un altro cambio mentre girano: resta un livello solo e alla fine il numero è quello giusto.
+    s = page.evaluate(look, ids[1:3])
+    assert s['text'] == '12' and s['rolls'] == 1, s
+    page.wait_for_function(done)
+    page.evaluate("document.documentElement.classList.add('rm')")
+    assert page.evaluate(look, ids[:1]) == {'text': '11'}
+    page.evaluate("document.documentElement.classList.remove('rm')")
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select, check_star, check_digits]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
