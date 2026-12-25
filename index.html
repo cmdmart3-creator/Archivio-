@@ -566,8 +566,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #searchFree{margin:6px 0 8px}
 .rfound{color:var(--mute)}
 /* documenti riconosciuti */
-#recognitionDlg{margin:auto;padding:16px;color:var(--ink);width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
-#recognitionDlg header{padding:0 0 10px}
+#recognitionDlg p{padding-inline:8px}
 #recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:var(--l-mute,#aaa);font-size:14px;display:block}
 #recognized article{border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
 #recognized article b{display:block;font-size:16px}
@@ -874,10 +873,10 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .subp{z-index:41}
 /* Alto quanto il contenuto e ancorato in basso: le voci stanno dove arriva il pollice.
    Se non ci sta (testo grande, schermo basso) si ferma sotto la barra di stato e scorre. */
-:is(#settings,.subp){top:auto;max-height:calc(100% - var(--sat) - 20px)}
-:is(#settings,.subp) .sh-b{padding-bottom:max(12px,calc(var(--sab) - 14px))}
-:is(#settings,.subp) .setBody>.grp:last-child{margin-bottom:0}
-.subp .subBack svg{transform:scaleX(-1)}
+:is(.sheet,.dpage){top:auto;max-height:calc(100% - var(--sat) - 20px)}
+:is(.sheet,.dpage) .sh-b{padding-bottom:max(12px,calc(var(--sab) - 14px))}
+.sheet .setBody>.grp:last-child{margin-bottom:0}
+.subBack svg{transform:scaleX(-1)}
 /* Il pulsante compare solo quando serve una copia e prende il posto della freccia. */
 .grp.bkState.bkState{display:flex;align-items:center;margin:4px 0 14px}
 .bkState .row{flex:1;width:auto;min-height:72px}
@@ -889,7 +888,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Voci con le scelte sulla stessa riga: se non ci stanno (testo grande, schermo stretto) vanno sotto. */
 #settings .row>svg:first-of-type{color:rgb(var(--w)/.82)}
 #settings .val{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:16px}
-#settings .val .num{color:var(--ink);font-size:18px;line-height:1}
 .setDot{width:22px;height:22px;border-radius:50%;flex:none}
 .setSeg{flex-wrap:wrap}
 .setSeg .rt{flex:1 0 auto}
@@ -904,6 +902,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .tgSteps b{color:var(--ink)}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
 .nsam{display:block;font-size:22px;line-height:1.1;margin-bottom:2px;color:var(--ink)}
+.seg .on>.nsam{color:inherit}
 .seg[data-k="num"] [data-v="dot"] .nsam{font-family:Doto,ui-monospace,monospace;font-weight:900}
 .seg[data-k="num"] [data-v="jer"] .nsam{font-family:Jersey,Doto,monospace;font-size:26px}
 .seg[data-k="num"] [data-v="sys"] .nsam{font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em}
@@ -973,7 +972,6 @@ html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:va
 #settings .row:has(>.val,>select)>.rt{min-width:min-content}
 #settings .row:has(>.val,>select)>.rt b{overflow-wrap:break-word}
 #settings .row>.val{flex:0 1 auto;max-width:62%;flex-wrap:wrap;overflow-wrap:break-word}
-#settings .val .num{flex:none;white-space:nowrap}
 
 /* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni. */
 html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
@@ -1179,14 +1177,14 @@ html:root body.t2 :is(.cb,.pill,.dock){box-shadow:var(--s-low)}
 html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-high)}
 html:root body.t2 dialog{border:0;border-radius:28px}
 /* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
-html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
+html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#duplicatePrompt){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
 html:root body.t2 dialog::backdrop{background:var(--l-scrim,rgba(0,0,0,.5));-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 #bSearch{color:rgb(var(--w)/.75);background:var(--s-float);box-shadow:var(--s-low)}
 html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
@@ -1213,9 +1211,19 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 /* nelle scelte si accende solo il testo: un fondo qui lampeggerebbe prima dell'arrivo del velo */
 html:root body.t2 :is(.sortbar,.seg) button:active{color:var(--ink)}
 
-/* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
-html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
-html:root body.t2 .sheet .sh-b{padding-inline:12px}
+/* ---- fogli: staccati dai bordi se sono bassi, come il menu «…»; quelli alti arrivano ai lati e al fondo (sheets.js) ---- */
+/* .dpage: le pagine che sono un <dialog> (Spazio e controlli, Documenti riconosciuti) hanno la stessa forma e lo stesso movimento */
+dialog.dpage{position:fixed;top:auto;width:auto;height:auto;max-width:720px;margin:0 auto;padding:0;overflow:hidden;color:var(--ink)}
+dialog.dpage[open]{display:flex;flex-direction:column}
+.dpage .sh-b{overscroll-behavior:contain}
+.dpage h2:focus{outline:none}
+html:root body.t2 dialog.dpage::backdrop{background:none}   /* il velo è già quello delle Impostazioni */
+html:root body.t2 :is(.sheet,.dpage){left:8px;right:8px;bottom:8px;border-radius:39px}
+html:root body.t2 :is(.sheet,.dpage) .sh-b{padding-inline:12px}
+@media(max-width:736px){
+  html:root body.t2 :is(.sheet,.dpage).edge{left:-1px;right:-1px;bottom:-1px;border-radius:39px 39px 0 0}   /* di 1 px oltre: il contorno resta solo in alto */
+  html:root body.t2 :is(.sheet,.dpage).edge .sh-b{padding-bottom:calc(var(--sab) + 16px)}
+}
 #mainbar,.fadeB{transition:opacity .2s}
 /* entrando in selezione la barra sfuma sotto quella nuova; dove display non è animabile sparisce subito */
 #mainbar{transition:opacity .1s,display .1s allow-discrete}
@@ -1240,6 +1248,10 @@ html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:n
 body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
 /* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
 body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
+@keyframes pageIn{from{opacity:0;transform:translateX(28px)}}
+dialog.dpage[open]{animation:pageIn .3s var(--ease)}
+dialog.dpage:not([open]){transform:translateX(28px)}
+dialog.dpage.downout:not([open]){transform:translateY(45%)}
 /* trascinato in basso, continua verso il basso */
 body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in,-webkit-backdrop-filter 0s .22s,backdrop-filter 0s .22s}
 /* conferme e avvisi */
@@ -1661,8 +1673,7 @@ try{uiApply(uiLoad())}catch(e){}
     <h3 class="cgt">Aspetto</h3>
     <div class="grp">
       <div class="row setSeg"><i data-i="contrast"></i><span class="rt"><b id="setting-theme">Tema</b></span><div class="seg" role="group" aria-labelledby="setting-theme" data-k="bg.kind"><button type="button" data-v="glass">Glass</button><button type="button" data-v="light">Chiaro</button><button type="button" data-v="black">Scuro</button></div></div>
-      <button class="row" id="bCustom"><i data-i="palette"></i><span class="rt"><b>Colore</b></span><span class="val" id="vColor"></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bNumbers"><i data-i="hash"></i><span class="rt"><b>Numeri</b></span><span class="val" id="vNum"></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bCustom"><i data-i="palette"></i><span class="rt"><b>Colore e numeri</b></span><span class="val" id="vColor"></span><i data-i="chev" class="chev"></i></button>
       <div class="row setSeg"><i data-i="letters"></i><span class="rt"><b id="setting-text">Testo</b></span><div class="seg setText" role="group" aria-labelledby="setting-text" data-k="text"><button type="button" data-v="1" aria-label="Normale">A</button><button type="button" data-v="1.1" aria-label="Grande">A</button><button type="button" data-v="1.2" aria-label="Molto grande">A</button></div></div>
       <label class="row" for="motionT"><i data-i="waves"></i><span class="rt"><b>Movimenti</b><small id="vMotion" hidden></small></span><input type="checkbox" switch id="motionT" class="sw"></label>
     </div>
@@ -1739,7 +1750,7 @@ try{uiApply(uiLoad())}catch(e){}
 </section>
 
 <section class="sheet" id="custom" aria-labelledby="cTitle" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Colore</h2><div class="side r"></div></div>
+  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Colore e numeri</h2><div class="side r"></div></div>
   <div id="cPreviewDock" class="cPreviewDock">
     <div class="cprev" id="cPrev" inert></div>
   </div>
@@ -1800,10 +1811,12 @@ try{uiApply(uiLoad())}catch(e){}
 <input type="file" id="ain" multiple hidden>
 <input type="file" id="zin" multiple hidden>
 
-<dialog id="recognitionDlg" aria-labelledby="detectTitle">
-  <header class="sh-h"><span class="side"></span><h2 id="detectTitle">Documenti riconosciuti</h2><button class="cb sm" id="detectDone" aria-label="Chiudi"><i data-i="x"></i></button></header>
+<dialog id="recognitionDlg" class="dpage" aria-labelledby="detectTitle">
+  <header class="sh-h"><div class="side"><button class="cb sm subBack" id="detectDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="detectTitle" tabindex="-1" autofocus>Documenti riconosciuti</h2><div class="side r"></div></header>
+  <div class="sh-b">
   <p>Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.</p>
   <div id="recognized"></div>
+  </div>
 </dialog>
 
 <div class="dlg attop" id="pdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
@@ -1875,10 +1888,7 @@ try{uiApply(uiLoad())}catch(e){}
 
 <!-- Stato dell’archivio -->
 <style>
-#healthDialog,#duplicatePrompt{margin:auto;padding:0;color:var(--ink);width:min(94vw,540px);max-width:100%}
-#healthDialog{max-height:88dvh}
-#healthDialog[open]{display:flex;flex-direction:column}
-#healthDialog .sh-b{overscroll-behavior:contain}
+#duplicatePrompt{margin:auto;padding:0;color:var(--ink);width:min(94vw,540px);max-width:100%}
 #healthDialog .cgt{margin:18px 12px 8px}
 #healthDialog .fn{margin:8px 10px 12px}
 #healthDialog .rt small,#healthDialog .rt b{white-space:normal;overflow-wrap:anywhere}
@@ -1899,8 +1909,8 @@ try{uiApply(uiLoad())}catch(e){}
 #duplicatePrompt p{line-height:1.5;overflow-wrap:anywhere}
 #duplicatePrompt button{font-size:15px}
 </style>
-<dialog id="healthDialog" aria-labelledby="healthTitle">
-  <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Spazio e controlli</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
+<dialog id="healthDialog" class="dpage" aria-labelledby="healthTitle">
+  <header class="sh-h"><div class="side"><button class="cb sm subBack" id="healthClose" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="healthTitle" tabindex="-1" autofocus>Spazio e controlli</h2><div class="side r"></div></header>
   <div class="sh-b">
     <section id="healthStorage"><div id="healthContent"></div></section>
     <h3 class="cgt">Libera spazio</h3>
@@ -1939,7 +1949,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Spazio e controlli":"Storage and checks","Chiudi":"Close","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Inserisci il testo del file":"Insert the file’s text","Elimina la nota":"Delete the note","Chiudi senza salvare":"Close without saving","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Indietro":"Back","Colore":"Color","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Numeri":"Numbers","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Inserisci il testo del file":"Insert the file’s text","Elimina la nota":"Delete the note","Chiudi senza salvare":"Close without saving","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Colore e numeri":"Color and numbers","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -1959,7 +1969,6 @@ P.palette='<path d="M12 20.5a8.5 8.5 0 1 1 8.5-8.5c0 2.5-1.9 3.9-4 3.9h-1.9a1.6 
 P.house='<path d="M4 10.8a2 2 0 0 1 .7-1.5l6-5.1a2 2 0 0 1 2.6 0l6 5.1a2 2 0 0 1 .7 1.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.6h4.4V20"/>';
 P.contrast='<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>';
 P.globe='<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.200 5 11.800 0 17M12 3.5c-5 5.200-5 11.800 0 17"/>';
-P.hash='<path d="M9.6 4l-2 16M16.4 4l-2 16M4.5 9h16M3.5 15h16"/>';
 P.letters='<path d="M3.5 18 8 6l4.5 12M5 14h6M15 18l2.8-7.500L20.6 18M16 15.500h3.6"/>';
 P.waves='<path d="M3.5 8.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0M3.5 15.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
@@ -2389,7 +2398,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=204;
+const VERSION=205;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -7144,7 +7153,7 @@ function showRecognition(){
     list.innerHTML=found.slice(0,limit).map(({i,category})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category)+'</small><button class="detect-action" data-doc="'+esc(i.id)+(EN?'">Open</button></article>':'">Apri</button></article>')).join('')||(EN?'<p>No documents recognized.</p>':'<p>Nessun documento riconosciuto.</p>');
     if(found.length>limit)list.insertAdjacentHTML('beforeend',(EN?'<button class="detect-action" id="detectMore">Show more</button>':'<button class="detect-action" id="detectMore">Mostra altri</button>'))
   }
-  paint();dlg.showModal();dlg.scrollTop=0;
+  paint();dlg.showModal();dlg.querySelector('.sh-b').scrollTop=0;
   list.onclick=e=>{
     if(e.target.closest('#detectMore')){limit+=30;paint();return}
     const b=e.target.closest('[data-doc]');if(!b)return;
@@ -9478,7 +9487,7 @@ let cZone='top';
 let cEdit=null;   // combinazione in lavorazione: {i: posizione, o -1 se nuova; n: nome; was: tinte da rimettere annullando}
 let cOrdering=false;
 let cTab='colors';
-const CUSTOM_TABS={colors:(EN?'Color':'Colore'),numbers:(EN?'Numbers':'Numeri'),home:(EN?'Home screen':'Schermata Home')};
+const CUSTOM_TABS={colors:(EN?'Color and numbers':'Colore e numeri'),home:(EN?'Home screen':'Schermata Home')};
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -9523,8 +9532,8 @@ function cRender(fresh=false){
           +'<button type="button" class="new" data-mix="new"><i>'+ico('plus',18)+(EN?'</i>Create</button></div>':'</i>Crea</button></div>')
           +(own>=0&&set<0?'<button type="button" class="cEditB" data-mix="edit">'+ico('pen',18)+(EN?'Edit ':'Modifica ')+esc(mixName(own))+'</button>':''))
         +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>The background is still for now because Motion is off in Settings.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>')
+        +cSet((EN?'Numbers':'Numeri'),(EN?'<div class="seg" role="group" aria-label="Number style" data-k="num">':'<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">')+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
-    numbers:()=>(EN?'<div class="cgrp"><div class="cr"><div class="seg" role="group" aria-label="Number style" data-k="num">':'<div class="cgrp"><div class="cr"><div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">')+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div></div></div>',
     home:()=>{
       const row=(group,k,label,n,order,on)=>'<div class="cr inl dord">'+(order?grip(group,k,label,n,order):'')+'<label class="dl" for="'+group+'-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="'+group+'.'+k+'" id="'+group+'-'+k+'"'+(on?' checked':'')+'></div>';
       return '<div class="cOrderBar"><span>'+(cOrdering?(EN?'Drag the handles or use the arrow keys.':'Trascina le maniglie o usa le frecce della tastiera.'):(EN?'Tap Reorder to change the order.':'Per cambiare l’ordine tocca Riordina.'))+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?(EN?'Done':'Fine'):(EN?'Reorder':'Riordina'))+'</button></div>'
@@ -9561,7 +9570,7 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);rowSize();sqRescan();if(!k||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=dash(true);render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
-// Colore, Numeri e Schermata Home usano lo stesso foglio, una pagina alla volta.
+// Colore e numeri e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;cRender(true);
   const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
@@ -9697,7 +9706,8 @@ $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.ta
 // Una sottopagina si apre sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 // Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
-const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on'));
+const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
+{const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
@@ -9776,7 +9786,6 @@ function setValues(){
   $('#settings').querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>{const on=String(uiGet(seg.dataset.k))===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
   const dark=UI.bg.kind==='black';
   $('#vColor').innerHTML=dark?(EN?'Black':'Nero'):'<i class="setDot" style="background:'+tintBg(bgNow())+'"></i>'+esc(mixLabel());
-  $('#vNum').innerHTML='<span class="num" aria-hidden="true">24</span>'+NUM_STYLES.find(([k])=>k===UI.num)[1];
   $('#langS').value=UI.lang;
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#vHome').textContent=sections===1?(EN?'1 section':'1 sezione'):sections+(EN?' sections':' sezioni');
@@ -9802,7 +9811,6 @@ $('#langS').addEventListener('change',e=>{
   location.reload()
 });
 $('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
-$('#bNumbers').addEventListener('click',e=>openCustom('numbers',e.currentTarget));
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
@@ -10046,7 +10054,8 @@ function setCols(n,x,y){
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
 const EDGE=32;let SB=null;
 function backTarget(){
-  if(document.querySelector('dialog[open]'))return null;
+  const dlgs=document.querySelectorAll('dialog[open]');
+  if(dlgs.length)return dlgs.length===1&&dlgs[0].matches('.dpage')?{el:dlgs[0],go:()=>dlgs[0].close(),wait:420}:null;
   if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   // Se il visore si sta già chiudendo il gesto non serve più: sposterebbe fuori schermo il file aperto dopo.
   if(!vw.hidden)return vw._ct||Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
@@ -10080,7 +10089,7 @@ document.addEventListener('touchstart',e=>{
   if(!edge&&(c.edge||e.target.closest('.swr,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
   const body=e.target.closest('.sh-b'),header=e.target.closest('.sh-h');
-  const down=c.el.classList.contains('sheet')&&c.el.contains(e.target)
+  const down=c.el.matches('.sheet,.dpage')&&c.el.contains(e.target)
     &&(header||(body&&body.scrollTop<=1))
     &&!e.target.closest('button,a,input,textarea,select,label,summary,[contenteditable]');
   SB={...c,x:t.clientX,y:t.clientY,t0:performance.now(),dx:0,dy:0,axis:'',down,on:false};
@@ -10093,7 +10102,7 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.matches('.sheet,.dpage'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){
@@ -10202,6 +10211,20 @@ function sqRescan(){   // dopo un cambio di angoli o di testo: rilegge i raggi e
 }
 new MutationObserver(ms=>{const l=[];for(const m of ms)m.addedNodes.forEach(n=>l.push(...sqFind(n)));if(l.length)sqInit(l)}).observe(document.body,{childList:true,subtree:true});
 sqInit(sqFind(document.body));
+/* ---------- fogli e pagine delle Impostazioni: sospesi se bassi, attaccati ai bordi se alti ---------- */
+// Un foglio che riempie lo schermo lascerebbe ai lati solo una striscia: arriva ai bordi. La larghezza la decide surface.css.
+// Si misura sempre da staccato: ai bordi è più largo, può guadagnare una riga e tornare basso, e oscillerebbe tra i due stati.
+{
+  const fit=el=>{
+    const body=el.querySelector('.sh-b'),y=body.scrollTop;
+    el.classList.remove('edge');
+    if(body.scrollHeight>body.clientHeight+1){el.classList.add('edge');body.scrollTop=y}
+  };
+  const watch=new ResizeObserver(list=>{for(const {target} of list)fit(target)});
+  const all=document.querySelectorAll('.sheet,.dpage');
+  for(const el of all)watch.observe(el);
+  addEventListener('resize',()=>all.forEach(fit));   // se cambia solo lo schermo il foglio può restare alto uguale
+}
 
 /* Stato dell’archivio. Le scansioni leggono i dati senza modificare IndexedDB. */
 const healthDialog=$('#healthDialog'),duplicatePrompt=$('#duplicatePrompt');

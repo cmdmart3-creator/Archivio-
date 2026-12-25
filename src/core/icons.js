@@ -9,7 +9,6 @@ P.palette='<path d="M12 20.5a8.5 8.5 0 1 1 8.5-8.5c0 2.5-1.9 3.9-4 3.9h-1.9a1.6 
 P.house='<path d="M4 10.8a2 2 0 0 1 .7-1.5l6-5.1a2 2 0 0 1 2.6 0l6 5.1a2 2 0 0 1 .7 1.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.6h4.4V20"/>';
 P.contrast='<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>';
 P.globe='<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.200 5 11.800 0 17M12 3.5c-5 5.200-5 11.800 0 17"/>';
-P.hash='<path d="M9.6 4l-2 16M16.4 4l-2 16M4.5 9h16M3.5 15h16"/>';
 P.letters='<path d="M3.5 18 8 6l4.5 12M5 14h6M15 18l2.8-7.500L20.6 18M16 15.500h3.6"/>';
 P.waves='<path d="M3.5 8.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0M3.5 15.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';

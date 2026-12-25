@@ -15,7 +15,7 @@ vm.runInContext('let UI=uiLoad()',context);
 vm.runInContext(fs.readFileSync('src/home/sections.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/settings/customize.js','utf8'),context);
 const page=tab=>{vm.runInContext("cTab='"+tab+"'",context);context.cRender(true);return body.innerHTML};
-const pages=Object.fromEntries(['colors','numbers','home'].map(k=>[k,page(k)])),html=Object.values(pages).join('');
+const pages=Object.fromEntries(['colors','home'].map(k=>[k,page(k)])),html=Object.values(pages).join('');
 for(const k in pages)assert.deepEqual([...pages[k].matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),[k]);
 assert(!html.includes('<details'));
 for(const key of ['num','bg.move','home.cards','dash.all','dash.media','dash.file','dash.folder','dash.fav'])assert.equal(html.split('data-k="'+key+'"').length,2,key);
@@ -29,10 +29,11 @@ assert(page('colors').includes('data-own="0"'));
 context.mixDo('new');
 assert(body.innerHTML.includes('id="cName"')&&body.innerHTML.includes('id="cAny"'));
 for(const key of ['top','mid','low'])assert(body.innerHTML.includes('data-zone="'+key+'"'));
+assert(!body.innerHTML.includes('data-k="num"'));   // creando una combinazione restano solo i colori
 assert.equal((body.innerHTML.match(/<button type="button" data-v=/g)||[]).length,6);
 context.mixCancel();assert(!body.innerHTML.includes('id="cName"'));
-// L'anteprima accompagna Colore e Numeri; la Home si vede già dietro.
-for(const [tab,hidden] of [['colors',false],['numbers',false],['home',true]]){page(tab);assert.equal(dock.hidden,hidden,tab)}
+// L'anteprima accompagna Colore e numeri; la Home si vede già dietro.
+for(const [tab,hidden] of [['colors',false],['home',true]]){page(tab);assert.equal(dock.hidden,hidden,tab)}
 assert(pages.home.includes('id="cOrder" aria-pressed="false"'));
-context.uiSet('num','tiny');assert(page('numbers').includes('data-v="tiny" aria-pressed="true"'));
+context.uiSet('num','tiny');assert(page('colors').includes('data-v="tiny" aria-pressed="true"'));
 console.log('check_customization OK');

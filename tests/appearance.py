@@ -172,7 +172,7 @@ def check_browser():
         assert page.locator('#cPrev').is_visible() and page.locator('#cPrev [data-act]').count() == 0
         assert page.locator('[data-set]').all_inner_texts() == ['Grafite', 'Rossi', 'Oceano', 'Tramonto', 'Bosco', 'Viola']
         assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Grafite'
-        assert page.locator('#custom :is(.sws,.seg)').count() == 0
+        assert page.locator('#custom :is(.sws,.seg:not([data-k="num"]))').count() == 0
         page.click('.sw[data-k="bg.move"]')      # acceso all'inizio: fermo, le tinte si confrontano
         before = page.evaluate(backdrop)
         # v200: una combinazione sceglie le tre tinte insieme e la base sotto le macchie non resta grigia.
@@ -189,7 +189,7 @@ def check_browser():
             page.click('.sws [data-v="mint"]')
             assert page.evaluate(backdrop) != red and page.evaluate(saved) == 'ruby,fiamma,coral|0'
             page.click(leave)
-            assert page.evaluate(backdrop) == red and page.locator('#cTitle').inner_text() == 'Colore'
+            assert page.evaluate(backdrop) == red and page.locator('#cTitle').inner_text() == 'Colore e numeri'
         page.click('[data-mix="new"]')
         assert page.locator('.sws button').count() == 6
         page.click('.sws [data-v="sky"]')
@@ -269,7 +269,7 @@ def check_browser():
         glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.boxShadow,c.clipPath]}''')
         assert glass == ['rgba(0, 0, 0, 0)', 'none', 'none'], glass
         # I numeri sono fermi e bianchi con ogni font.
-        open_custom_panel(page, 'numbers')
+        open_custom_panel(page, 'colors')
         number = preview.locator('.num')
         families = []
         for font in ['dot','jer','sys','round','tiny','outfit']:

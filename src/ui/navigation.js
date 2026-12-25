@@ -2,7 +2,8 @@
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
 const EDGE=32;let SB=null;
 function backTarget(){
-  if(document.querySelector('dialog[open]'))return null;
+  const dlgs=document.querySelectorAll('dialog[open]');
+  if(dlgs.length)return dlgs.length===1&&dlgs[0].matches('.dpage')?{el:dlgs[0],go:()=>dlgs[0].close(),wait:420}:null;
   if(!$('#dlg').hidden||!$('#pdlg').hidden||!$('#fdlg').hidden)return null;
   // Se il visore si sta già chiudendo il gesto non serve più: sposterebbe fuori schermo il file aperto dopo.
   if(!vw.hidden)return vw._ct||Z.s>1.01?null:{el:vw,go:closeViewer,edge:true,wait:300};
@@ -36,7 +37,7 @@ document.addEventListener('touchstart',e=>{
   if(!edge&&(c.edge||e.target.closest('.swr,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
   const body=e.target.closest('.sh-b'),header=e.target.closest('.sh-h');
-  const down=c.el.classList.contains('sheet')&&c.el.contains(e.target)
+  const down=c.el.matches('.sheet,.dpage')&&c.el.contains(e.target)
     &&(header||(body&&body.scrollTop<=1))
     &&!e.target.closest('button,a,input,textarea,select,label,summary,[contenteditable]');
   SB={...c,x:t.clientX,y:t.clientY,t0:performance.now(),dx:0,dy:0,axis:'',down,on:false};
@@ -49,7 +50,7 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.classList.contains('sheet'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.matches('.sheet,.dpage'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){

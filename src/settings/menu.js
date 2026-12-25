@@ -2,7 +2,8 @@
 // Una sottopagina si apre sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 // Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
-const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on'));
+const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
+{const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
@@ -81,7 +82,6 @@ function setValues(){
   $('#settings').querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>{const on=String(uiGet(seg.dataset.k))===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
   const dark=UI.bg.kind==='black';
   $('#vColor').innerHTML=dark?'Nero':'<i class="setDot" style="background:'+tintBg(bgNow())+'"></i>'+esc(mixLabel());
-  $('#vNum').innerHTML='<span class="num" aria-hidden="true">24</span>'+NUM_STYLES.find(([k])=>k===UI.num)[1];
   $('#langS').value=UI.lang;
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#vHome').textContent=sections===1?'1 sezione':sections+' sezioni';
@@ -107,7 +107,6 @@ $('#langS').addEventListener('change',e=>{
   location.reload()
 });
 $('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
-$('#bNumbers').addEventListener('click',e=>openCustom('numbers',e.currentTarget));
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.

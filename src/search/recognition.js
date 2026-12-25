@@ -35,7 +35,7 @@ function showRecognition(){
     list.innerHTML=found.slice(0,limit).map(({i,category})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category)+'</small><button class="detect-action" data-doc="'+esc(i.id)+'">Apri</button></article>').join('')||'<p>Nessun documento riconosciuto.</p>';
     if(found.length>limit)list.insertAdjacentHTML('beforeend','<button class="detect-action" id="detectMore">Mostra altri</button>')
   }
-  paint();dlg.showModal();dlg.scrollTop=0;
+  paint();dlg.showModal();dlg.querySelector('.sh-b').scrollTop=0;
   list.onclick=e=>{
     if(e.target.closest('#detectMore')){limit+=30;paint();return}
     const b=e.target.closest('[data-doc]');if(!b)return;

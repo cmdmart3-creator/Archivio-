@@ -16,14 +16,14 @@ html:root body.t2 :is(.cb,.pill,.dock){box-shadow:var(--s-low)}
 html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-high)}
 html:root body.t2 dialog{border:0;border-radius:28px}
 /* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
-html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
+html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#duplicatePrompt){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
 html:root body.t2 dialog::backdrop{background:var(--l-scrim,rgba(0,0,0,.5));-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 #bSearch{color:rgb(var(--w)/.75);background:var(--s-float);box-shadow:var(--s-low)}
 html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
@@ -50,9 +50,19 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 /* nelle scelte si accende solo il testo: un fondo qui lampeggerebbe prima dell'arrivo del velo */
 html:root body.t2 :is(.sortbar,.seg) button:active{color:var(--ink)}
 
-/* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
-html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}
-html:root body.t2 .sheet .sh-b{padding-inline:12px}
+/* ---- fogli: staccati dai bordi se sono bassi, come il menu «…»; quelli alti arrivano ai lati e al fondo (sheets.js) ---- */
+/* .dpage: le pagine che sono un <dialog> (Spazio e controlli, Documenti riconosciuti) hanno la stessa forma e lo stesso movimento */
+dialog.dpage{position:fixed;top:auto;width:auto;height:auto;max-width:720px;margin:0 auto;padding:0;overflow:hidden;color:var(--ink)}
+dialog.dpage[open]{display:flex;flex-direction:column}
+.dpage .sh-b{overscroll-behavior:contain}
+.dpage h2:focus{outline:none}
+html:root body.t2 dialog.dpage::backdrop{background:none}   /* il velo è già quello delle Impostazioni */
+html:root body.t2 :is(.sheet,.dpage){left:8px;right:8px;bottom:8px;border-radius:39px}
+html:root body.t2 :is(.sheet,.dpage) .sh-b{padding-inline:12px}
+@media(max-width:736px){
+  html:root body.t2 :is(.sheet,.dpage).edge{left:-1px;right:-1px;bottom:-1px;border-radius:39px 39px 0 0}   /* di 1 px oltre: il contorno resta solo in alto */
+  html:root body.t2 :is(.sheet,.dpage).edge .sh-b{padding-bottom:calc(var(--sab) + 16px)}
+}
 #mainbar,.fadeB{transition:opacity .2s}
 /* entrando in selezione la barra sfuma sotto quella nuova; dove display non è animabile sparisce subito */
 #mainbar{transition:opacity .1s,display .1s allow-discrete}
@@ -77,6 +87,10 @@ html:root body.t2 .sheet:not(.on){-webkit-backdrop-filter:none;backdrop-filter:n
 body.t2 .sheet.on{transform:none;opacity:1;transition:transform .3s var(--ease),opacity .18s ease-out}
 /* pagine interne: stesso gesto, ma di lato, nel verso della freccia Indietro */
 body.t2 :is(.subp,#custom):not(.on){transform:translateX(28px)}
+@keyframes pageIn{from{opacity:0;transform:translateX(28px)}}
+dialog.dpage[open]{animation:pageIn .3s var(--ease)}
+dialog.dpage:not([open]){transform:translateX(28px)}
+dialog.dpage.downout:not([open]){transform:translateY(45%)}
 /* trascinato in basso, continua verso il basso */
 body.t2 .sheet.downout:not(.on){transform:translateY(45%);transition:transform .22s ease-in,opacity .2s ease-in,-webkit-backdrop-filter 0s .22s,backdrop-filter 0s .22s}
 /* conferme e avvisi */
