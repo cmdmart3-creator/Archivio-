@@ -26,6 +26,14 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Stella e numeri animati dalla v202
+
+- Toccando la **stella** nel visore o in una nota il giallo la riempie dal centro, con un anello e otto scintille. Togliendola il colore si svuota verso il centro. L’effetto parte solo dopo il salvataggio e non passando a un altro file.
+- Quando un **numero della Home** cambia girano solo le cifre diverse, verso l’alto se aumenta e verso il basso se diminuisce. Prima sfocava tutto il numero.
+- Con i movimenti ridotti cambia solo lo stato. I movimenti sono adattati da beUI, con licenza MIT (`vendor/beui.LICENSE.txt`).
+
+Le prove sono in `tests/motion.py`.
+
 ## Testata senza fascia dalla v201
 
 - Con lo sfondo colorato, dietro **Archivio** si vedeva una fascia più accesa con un bordo sotto, che spariva quando i numeri si stringevano. Era il velo sfocato della testata: ora non ravviva più i colori e compare solo quando i contenuti le passano sotto. Anche quello della barra in basso non ravviva più i colori.

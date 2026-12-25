@@ -10,9 +10,10 @@ async function setFav(ids){ // se sono già tutti preferiti li toglie, altriment
   }
   catch(e){render();toast('Non riesco a salvare: riprova');return}
   render();syncItemBtns();toast(on?(n>1?n+' elementi nei preferiti':'Aggiunto ai preferiti'):(n>1?n+' elementi tolti dai preferiti':'Tolto dai preferiti'));setTimeout(tgAuto,4000);
+  if(n)return on
 }
-$('#vFav').addEventListener('click',()=>{if(vId)setFav([vId])});
-$('#nbFav').addEventListener('click',()=>{if(nId)setFav([nId])});
+$('#vFav').addEventListener('click',async e=>{const b=e.currentTarget,id=vId;if(!id)return;const on=await setFav([id]);if(on!==undefined&&vId===id)favFx(b,id,on)});
+$('#nbFav').addEventListener('click',async e=>{const b=e.currentTarget,id=nId;if(!id)return;const on=await setFav([id]);if(on!==undefined&&nId===id)favFx(b,id,on)});
 $('#sFav').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;endSel(false);await setFav(ids)});
 
 /* ---------- selezione multipla ---------- */
