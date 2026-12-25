@@ -216,7 +216,7 @@ def check(page):
     page.wait_for_timeout(500)
     assert not trashed(page)
     click(page, '#bHome')
-    page.locator('#pArchive.on').wait_for()
+    page.locator('#settings.on').wait_for()
     # Fatta una copia, il puntino sparisce.
     page.evaluate("localStorage.setItem('archivio.lastBackup',Date.now())")
     page.reload()

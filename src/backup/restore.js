@@ -206,12 +206,12 @@ async function importFiles(e){
       }
     });
     miss=missing.size;
-    T.classList.remove('prog');render();$('#vCount').textContent=liveItems().length;
+    T.classList.remove('prog');render();
     $('#tm').textContent='Contenuti importati';
     const revived=await reviveFolders(lost);if(revived>0){wrote=true;render()}else if(revived<0)bad.push('Cartelle');
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
     const s=[pr==='ok'?'Impostazioni ripristinate':'',revived>0?(revived===1?'Cartella ripristinata':revived+' cartelle ripristinate'):foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
     toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
-  }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();$('#vCount').textContent=liveItems().length;
+  }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }

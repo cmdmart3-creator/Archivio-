@@ -11,9 +11,7 @@ def open_vault(p):
     ready(p)
     click(p, '#bSet')
     if not p.evaluate("window.enabled('vault')"):
-        click(p, '#bFeatures')
         click(p, '#feature-vault')
-        click(p, '#featureDone')
     click(p, '#openVault')
     p.wait_for_selector('#vaultPass')
 

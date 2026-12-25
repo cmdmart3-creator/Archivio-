@@ -1,5 +1,5 @@
-/* ---------- Impostazioni: prima schermata, stato del backup e sottopagine ---------- */
-// Ogni categoria apre una pagina sopra le Impostazioni, con lo stesso tasto Indietro.
+/* ---------- Impostazioni: valori attuali, stato del backup e sottopagina Backup ---------- */
+// Una sottopagina si apre sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 // Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
 const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on'));
@@ -20,10 +20,9 @@ function closeSubs(focus){document.querySelectorAll('.subp.on').forEach(el=>clos
 document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click',()=>closeSub(b.closest('.subp'))));
 
 let setSpaceRun=0;
-// Archivio: quanto occupa l'app sul dispositivo e il cestino. Senza una stima valida vale il peso dei contenuti.
+// Quanto occupa l'app sul dispositivo. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes(),trash=[...items.values()].filter(inTrash).length;
-  const show=bytes=>$('#sArchive').textContent=storageSize(bytes).replace(/,0(?= )/,'')+' · '+(trash?'cestino: '+trash+(trash===1?' elemento':' elementi'):'cestino vuoto');
+  const run=++setSpaceRun,total=archiveContentBytes(),show=bytes=>$('#vSpace').textContent=storageSize(bytes).replace(/,0(?= )/,'');
   show(total);
   const {usage}=await archiveStorageEstimate();
   if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
@@ -72,20 +71,34 @@ function setBackup(){
   const b=$('#wCreate');b.hidden=!action;b.textContent=action;b.setAttribute('aria-label',action==='Salva'?'Salva il backup':'Crea backup ora')
 }
 function setSummary(){
-  setBackup();setSpace();
-  $('#sAspetto').textContent='Sfondo '+CUSTOM_OPTIONS['bg.kind'].find(([k])=>k===(document.documentElement.dataset.bg||UI.bg.kind))[1].toLowerCase();
-  const sections=UI.home.order.filter(k=>UI.home[k]).length;
-  $('#sHome').textContent=sections===1?'1 sezione attiva':sections+' sezioni attive';
+  setBackup();setSpace();setValues();
   // Gli strumenti di scrittura servono solo a chi ha ancora note autonome.
-  const notes=hasNotes();$('#featuresList [data-features="Note"]').hidden=!notes;
-  const keys=featureGroups.filter(([title])=>notes||title!=='Note').flatMap(([,rows])=>rows.map(([k])=>k)),on=keys.filter(enabled).length+(ocrOn()?1:0);
-  $('#sTools').textContent=on+(on===1?' scelta attiva':' scelte attive')+' su '+(keys.length+1);
-  $('#sInfo').textContent='Movimenti, testo · versione '+VERSION
+  $('#notesRow').hidden=!hasNotes();
+  $('#vVer').textContent='Archivio · versione '+VERSION
 }
+// Il valore attuale di ogni voce di Aspetto e Generali.
+function setValues(){
+  $('#settings').querySelectorAll('.seg').forEach(seg=>seg.querySelectorAll('button').forEach(b=>{const on=String(uiGet(seg.dataset.k))===b.dataset.v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}));
+  const dark=UI.bg.kind==='black';
+  $('#vColor').innerHTML=dark?'Nero':'<i class="setDot" style="background:'+tintBg(bgNow())+'"></i>'+esc(mixLabel());
+  $('#vNum').innerHTML='<span class="num" aria-hidden="true">24</span>'+NUM_STYLES.find(([k])=>k===UI.num)[1];
+  const sections=UI.home.order.filter(k=>UI.home[k]).length;
+  $('#vHome').textContent=sections===1?'1 sezione':sections+' sezioni';
+  $('#motionT').checked=!uiStill(UI);
+  // Finché l'interruttore non si tocca vale la scelta del dispositivo.
+  const auto=UI.rm==='auto'&&sysStill();$('#vMotion').hidden=!auto;$('#vMotion').textContent=auto?'Ridotti come sul dispositivo':''
+}
+$('#settings').addEventListener('click',e=>{
+  const b=e.target.closest('.seg button');if(b){segPick(b);setValues();return}
+  if(e.target.closest('#cReset'))ask({title:'Ripristina',n:null,sub:'aspetto e Home tornano come all\'inizio, le tue combinazioni restano',ok:'Ripristina'}).then(ok=>{
+    if(!ok)return;const mix=UI.mix;UI=JSON.parse(JSON.stringify(UI0));UI.mix=mix;cApply();setValues()
+  })
+});
+// Se la scelta coincide con quella del dispositivo si torna a seguirlo.
+$('#motionT').addEventListener('change',e=>{const on=e.target.checked;UI.rm=on===!sysStill()?'auto':on?'off':'on';cApply('rm');setValues()});
+$('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
+$('#bNumbers').addEventListener('click',e=>openCustom('numbers',e.currentTarget));
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));
-$('#bArchiveSet').addEventListener('click',e=>openSub('pArchive',e.currentTarget));
-$('#bFeatures').addEventListener('click',e=>openSub('pTools',e.currentTarget));
-$('#bInfoSet').addEventListener('click',e=>{infoRender();openSub('pInfo',e.currentTarget)});
 $('#wBackup').addEventListener('click',e=>openSub('pBackup',e.currentTarget));
 // Apre la pagina Backup e avvia subito la copia, così lo stato resta visibile.
 $('#wCreate').addEventListener('click',e=>{openSub('pBackup',e.currentTarget);$('#bExport').click()});

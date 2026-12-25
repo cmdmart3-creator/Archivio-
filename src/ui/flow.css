@@ -12,7 +12,7 @@
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
 /* uscita con lo swipe: il visore ha il suo livello già pronto e un'ombra sul bordo che scopre l'elenco */
 .viewer.back{will-change:transform;box-shadow:-10px 0 36px rgba(0,0,0,.55)}
-/* le tinte dello sfondo non lavorano quando sono coperte; in Aspetto sì, per vedere l'effetto delle scelte */
+/* le tinte dello sfondo non lavorano quando sono coperte; in Colore sì, per vedere l'effetto delle scelte */
 html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::before,html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::after{animation-play-state:paused}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
 .pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
@@ -32,7 +32,7 @@ html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
 html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
-:is(.seg,.cTabs,.sortbar){position:relative;isolation:isolate}
+:is(.seg,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
@@ -45,10 +45,6 @@ body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
 body.t2 :is(.sheet,dialog){--mute:rgba(255,255,255,.7)}
 body.t2 .dockmenu small{color:rgba(255,255,255,.76)}
 body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
-/* la nota sulla Cassaforte serve solo finché è spenta */
-.grp:has(#openVault:not([hidden]))+.vaultHint{display:none}
-/* Home: la quantità compare solo per le sezioni attive */
-.cHomeRow:has(input.sw:not(:checked)) .cCount{display:none}
 /* selezione: conteggio e Tutti */
 #selbar.dock #sCount{flex:1 1 auto;min-width:0;padding-left:4px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #selbar.dock #sAll.pill{flex:none;padding:0 14px;background:rgba(255,255,255,.12)}

@@ -72,7 +72,7 @@ def check_flow(page):
     page.click('#sCancel')
 
     # Un solo materiale per tutto ciò che sta sopra la pagina.
-    tints = page.evaluate("""()=>['#bSearch','#selbar','#sMenu','#search .ss','#note .ss','#settings','#pArchive','#custom','#toast','#noteAttMenu','#healthDialog','#pdfTools']
+    tints = page.evaluate("""()=>['#bSearch','#selbar','#sMenu','#search .ss','#note .ss','#settings','#pBackup','#custom','#toast','#noteAttMenu','#healthDialog','#pdfTools']
       .map(s=>getComputedStyle(document.querySelector(s)).backgroundColor)""")
     assert len(set(tints)) == 1 and '0.72' in tints[0], tints
     cards = page.evaluate("[...document.querySelectorAll('#list .dcard')].map(x=>getComputedStyle(x).backgroundColor)")
@@ -84,7 +84,7 @@ def check_flow(page):
     opacity = "getComputedStyle(document.querySelector('#settings')).opacity"
     page.click('#bSet')
     page.wait_for_selector('#settings.on')
-    for opener in ['#bArchiveSet', '#bCustom']:
+    for opener in ['#wBackup', '#bCustom']:
         click(page, opener)
         page.wait_for_function(opacity + "==='0'")
         page.keyboard.press('Escape')
@@ -180,8 +180,7 @@ def check_long_list(browser):
     lazy, before, small = page.evaluate(heights)
     assert lazy == 'auto' and abs(before - small) < .1, (lazy, before, small)
     click(page, '#bSet')
-    click(page, '#bInfoSet')
-    click(page, '#pInfo .seg[data-k="text"] [data-v="1.2"]')
+    click(page, '#settings .seg[data-k="text"] [data-v="1.2"]')
     _, before, large = page.evaluate(heights)
     assert large > small and abs(before - large) < .1, (small, before, large)
     page.close()

@@ -3,7 +3,12 @@ import json
 import os
 
 from playwright.sync_api import sync_playwright
-from regression import URL, ready, serve
+from regression import HTML, URL, ready, serve
+
+# In Home gli Aggiunti di recente sono 8: qui servono più righe per avere una pagina che scorre.
+SOURCE = HTML.read_text()
+LONG = SOURCE.replace('recent:8}[k]', 'recent:40}[k]')
+assert LONG != SOURCE
 
 SEED = '''async()=>{const r=indexedDB.open('archivio');const db=await new Promise(a=>r.onsuccess=()=>a(r.result));
   const tx=db.transaction('items','readwrite');
@@ -22,7 +27,6 @@ CLOSE = '''step=>new Promise(done=>{const p=document.querySelector('#list>.dash'
 
 
 def load(page, **ui):
-    ui = dict(limits={'recent': 40}, **ui)
     page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
     page.reload()
     ready(page)
@@ -260,8 +264,7 @@ def check_variants(page):
     combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, fav=False),
                                       dict(media=False, file=False, fav=False, folder=False))]
     for combo in combos:
-        ui = dict(limits={'recent': 40}, **combo)
-        page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(ui))
+        page.evaluate("u=>localStorage.setItem('archivio.ui',u)", json.dumps(combo))
         page.reload()
         ready(page)
         for y in (0, 700, 'full'):
@@ -304,6 +307,7 @@ def main():
         def new(**kw):
             context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, **kw)
             context.route('**/*', serve)
+            context.route(URL, lambda r: r.fulfill(body=LONG, content_type='text/html'))
             page = context.new_page()
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(URL)

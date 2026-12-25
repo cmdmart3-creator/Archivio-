@@ -149,11 +149,10 @@ def check_swipe_out(page):
 
 
 def check_still(page):
-    # Movimenti su Ridotti: stessi risultati, nessuno spostamento.
+    # Movimenti spento: stessi risultati, nessuno spostamento.
     go(page, '.d-media')
     click(page, '#bSet')
-    click(page, '#bInfoSet')
-    click(page, '#pInfo .seg[data-k="rm"] [data-v="on"]')
+    click(page, '#motionT')
     page.wait_for_function("document.documentElement.classList.contains('rm')")
     click(page, '#setDone')
     page.wait_for_timeout(500)

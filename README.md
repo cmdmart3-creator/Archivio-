@@ -26,6 +26,16 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Impostazioni in una pagina sola dalla v204
+
+- Le **Impostazioni** sono una pagina sola divisa per argomento: Aspetto, Generali, Ricerca, Archivio e Privacy. Ogni voce mostra il valore attuale e le scelte brevi si cambiano lì, senza entrare in un’altra pagina. Le categorie Archivio, Strumenti e Info e accessibilità non ci sono più.
+- **Tema** è Glass (lo sfondo satinato di sempre) o Scuro (nero pieno). **Movimenti** è un interruttore: finché non lo tocchi segue il dispositivo.
+- **Colore** ha sei combinazioni pronte: Grafite, Rossi, Oceano, Tramonto, Bosco e Viola. Con **Crea** ne componi una tua, con un nome e una tinta per zona tra sei colori di base o uno qualsiasi; poi si può modificare o eliminare. Chi aveva scelto le tinte zona per zona le ritrova come **La mia 1**, dopo quelle pronte.
+- **Galleria**: le colonne si cambiano con due dita, da 2 a 6; la foto in mezzo resta al suo posto. Al computer con il pinch sul trackpad, Ctrl e la rotella, oppure con i tasti + e −.
+- Non si scelgono più: intensità delle tinte, colonne, angoli delle foto (sempre tondi), sfocatura ai bordi e quanti elementi mostrare in Home (12 media, 8 negli altri elenchi).
+
+Le prove sono in `tests/settings.py`, `tests/appearance.py`, `tests/customization.js` e `tests/gallery.py`.
+
 ## Numero delle sezioni animato dalla v203
 
 - Anche nel numero grande in cima a una sezione o a una cartella girano solo le cifre cambiate, come nella Home. Passando a un’altra sezione il numero compare intero.
@@ -202,22 +212,19 @@ Calendario, promemoria, ricorrenze, date di scadenza suggerite, sezioni Promemor
 
 ## Impostazioni dalla v99
 
-Dalla v146 le Impostazioni e le loro pagine sono alte quanto il contenuto e stanno in basso, a portata di pollice; Aspetto e Home restano a tutta altezza. La prima schermata mostra dalla v144 una riga per il **Backup** e cinque categorie, ognuna con una pagina propria e il tasto Indietro: **Aspetto**, **Home**, **Archivio**, **Strumenti** e **Info e accessibilità**. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Lo spazio occupato è nel sottotitolo di **Archivio**, con il cestino. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta.
+Dalla v204 le Impostazioni sono una pagina sola, con in cima la riga del **Backup**; sotto, le voci divise per argomento. La riga del backup è rossa, con il pulsante **Crea** (o **Salva**, se la copia è già pronta), quando manca una copia o l’ultima ha almeno 7 giorni; altrimenti è verde e senza pulsante. Toccandola si apre la pagina Backup. Indietro, Esc e lo scorrimento dal bordo sinistro chiudono la pagina aperta. Dalla v146 il pannello è alto quanto il contenuto e sta in basso, a portata di pollice.
 
-- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. Si apre dalla riga del backup in cima alle Impostazioni. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram ora contano i giorni di calendario, non le ultime 24 ore.
-- **Archivio** riunisce spazio occupato, Cestino, Spazio e controlli, Documenti riconosciuti e Cassaforte privata.
-- **Strumenti** contiene dalla v118 tre scelte personali: Rilevamento del testo, Strumenti di scrittura e Cassaforte privata. Il resto è sempre attivo. Dalla v117 la pagina non ha più la frase introduttiva sulle funzioni sempre attive. Dalla v122 non c’è più la guida Condividi con Archivio (vedi sotto).
-- **Info e accessibilità** contiene Movimenti (dalla v154 Sistema, Completi o Ridotti; prima un interruttore), Dimensione del testo e Sfocatura ai bordi, prima presenti in Personalizzazione.
-- In **Aspetto** dalla v150 non c’è più lo Stile dei riquadri: resta un solo stile (vedi sotto). Gli stili dei numeri mostrano un’anteprima.
-- **Aspetto** ha tre schede brevi: Sfondo (Colori fino alla v150), Numeri e Foto. La scheda Stile c’è stata dalla v131 alla v149. **Home** apre direttamente sezioni e riquadri, senza schede: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Backup** raccoglie lo ZIP, l’importazione e Telegram, con la procedura di collegamento in tre passi. «Oggi», «ieri» e i giorni dell’ultimo backup e dell’ultimo invio a Telegram contano i giorni di calendario, non le ultime 24 ore.
+- **Schermata Home** apre sezioni e riquadri: le maniglie per l’ordine compaiono solo dopo aver toccato **Riordina**.
+- **Strumenti di scrittura** compare solo se nell’archivio c’è ancora una nota autonoma.
 
 ### Dettaglio spazio
 
-In **Impostazioni → Archivio → Spazio e controlli** il pulsante **Analizza lo spazio** mostra che cosa occupa spazio per questo sito: foto, file e note, l’app salvata per l’uso offline, le librerie scaricate (PDF, testo nelle foto, ZIP), la cassaforte, la copia di backup pronta, i residui di backup temporanei, le versioni precedenti e le preferenze. Elenca anche i dati di altre pagine pubblicate allo stesso indirizzo (per esempio altre app sullo stesso account GitHub Pages), che il browser conta insieme ad Archivio. In fondo confronta quanto misurato con la stima del browser e indica la parte non spiegata. **Libera i residui di Archivio** elimina residui di backup, versioni precedenti e librerie (si riscaricano quando servono); contenuti, cassaforte, copia di backup pronta e dati di altre pagine non vengono toccati. La voce «App e altri dati» si chiama ora **Altri dati del sito (stima)**. Dalla v106 le icone delle categorie della prima schermata delle Impostazioni sono solo simboli, senza riquadro colorato né animazione.
+In **Impostazioni → Spazio e controlli** il pulsante **Analizza lo spazio** mostra che cosa occupa spazio per questo sito: foto, file e note, l’app salvata per l’uso offline, le librerie scaricate (PDF, testo nelle foto, ZIP), la cassaforte, la copia di backup pronta, i residui di backup temporanei, le versioni precedenti e le preferenze. Elenca anche i dati di altre pagine pubblicate allo stesso indirizzo (per esempio altre app sullo stesso account GitHub Pages), che il browser conta insieme ad Archivio. In fondo confronta quanto misurato con la stima del browser e indica la parte non spiegata. **Libera i residui di Archivio** elimina residui di backup, versioni precedenti e librerie (si riscaricano quando servono); contenuti, cassaforte, copia di backup pronta e dati di altre pagine non vengono toccati. La voce «App e altri dati» si chiama ora **Altri dati del sito (stima)**. Dalla v106 le icone delle categorie della prima schermata delle Impostazioni sono solo simboli, senza riquadro colorato né animazione.
 
 ### Stile dei riquadri e indicatori
 
-Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati. Dalla v154 le tinte iniziali sono nero in alto, grigio al centro e grigio scuro in basso, e la tavolozza comincia dai neutri (fino alla v199). In **Aspetto → Sfondo** (prima Colori) scegli una tinta per ciascuna di tre zone, in alto, al centro e in basso, oppure nessuna, e l’intensità; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, acceso all’inizio dalla v154, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con Nero e con i movimenti ridotti. Dalla v167 una zona Nero è nera piena, senza il grigio di base sotto, e se nessuna zona ha un colore (solo Nero o Nessuno) tutto lo sfondo diventa nero; Nessuno accanto a un colore resta grigio. Sempre lì, **Nero** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
+Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati. Dalla v154 le tinte iniziali sono nero in alto, grigio al centro e grigio scuro in basso, e la tavolozza comincia dai neutri (fino alla v199). In **Impostazioni → Colore** scegli una combinazione o ne crei una, con una tinta per ciascuna di tre zone, in alto, al centro e in basso; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, acceso all’inizio dalla v154, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con il tema Scuro e con Movimenti spento. Dalla v167 una zona Nero è nera piena, senza il grigio di base sotto, e se nessuna zona ha un colore (solo Nero o Nessuno) tutto lo sfondo diventa nero; Nessuno accanto a un colore resta grigio. Il tema **Scuro** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 
@@ -381,7 +388,7 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 
 ## Funzionalità facoltative dalla v78
 
-In **Impostazioni → Strumenti** restano tre scelte personali: **Rilevamento del testo**, **Strumenti di scrittura** e **Cassaforte privata**. Le preferenze si applicano a questo browser. In **Impostazioni → Home** puoi limitare le anteprime della Home. La scelta “Automatico” conserva le impostazioni precedenti.
+Nelle **Impostazioni** restano tre scelte personali: **Testo nelle foto**, **Strumenti di scrittura** e **Cassaforte**. Le preferenze si applicano a questo browser.
 
 Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 
@@ -430,10 +437,10 @@ Per eseguire anche i test dedicati installa PyMuPDF, Pillow e Node.js e avvia og
 
 ## Personalizzazione della Home
 
-In **Impostazioni → Aspetto** puoi scegliere i colori dello sfondo, lo stile dei numeri e l’aspetto delle foto.
+Nelle **Impostazioni** puoi scegliere il tema, i colori dello sfondo e lo stile dei numeri.
 
 L'anteprima usa i conteggi reali senza aprire le sezioni. Le precedenti scelte di colore, ordine, visibilità dei riquadri e movimento vengono conservate. Le nuove opzioni non modificano i file o le note salvate.
 
 Le vecchie disposizioni (Aurora, Mosaico, Fasce e, dalla v154, Classico) passano automaticamente allo Schedario.
 
-Visibilità, ordine e quantità delle sezioni si scelgono in **Impostazioni → Home**. Le modifiche sono applicate e salvate subito.
+Visibilità e ordine delle sezioni si scelgono in **Impostazioni → Schermata Home**. Le modifiche sono applicate e salvate subito.

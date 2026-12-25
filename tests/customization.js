@@ -1,55 +1,38 @@
-/* Navigazione semplice e assenza di doppioni per i controlli della personalizzazione. */
+/* Pagine Colore, Numeri e Schermata Home: una alla volta, senza doppioni né scelte tolte. */
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
-const empty={addEventListener(){},querySelector(){return null},querySelectorAll(){return []},scrollTop:0,innerHTML:''};
-const body={...empty,classList:{toggle(){}}},preview={...empty},tabs={...empty},dock={...empty},info={...empty},ver={...empty};
+const empty={addEventListener(){},classList:{contains:()=>false},querySelector(){return null},querySelectorAll(){return []},scrollTop:0,innerHTML:''};
+const body={...empty,classList:{toggle(){}}},preview={...empty},dock={...empty};
 const store={};
 const doc={documentElement:{dataset:{},style:{setProperty(){}},classList:{toggle(){}}}};
 const context={document:doc,window:null,matchMedia:()=>({matches:false}),localStorage:{getItem:k=>store[k]||null},
-  $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTabs':tabs,'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#pInfoBody':empty,'#infoControls':info,'#vVer':ver})[s]||null,VERSION:101,
+  $:s=>({'#custom':{dataset:{}},'#cBody':body,'#cPrev':preview,'#cTitle':{...empty},'#cPreviewDock':dock,'#bCustom':empty,'#cBack':empty,'#list':empty,'#settings':empty})[s]||null,VERSION:101,
   ico:(name)=>'<svg data-icon="'+name+'"></svg>',esc:x=>x,dash:()=>'<div class="dash"></div>',
-  addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},rowSize(){},flowStill:()=>true,
+  addEventListener(){},finishOrder(){},requestAnimationFrame(){},sqRescan(){},rowSize(){},sched:{sync(){}},flowStill:()=>true,
   featureButtons(){},uiSave(){},render(){},filter:'all',toast(msg,undo){context.lastToast=[msg,undo]}};
 context.window=context;vm.createContext(context);
 vm.runInContext(fs.readFileSync('src/settings/prepaint.js','utf8'),context);
 vm.runInContext('let UI=uiLoad()',context);
 vm.runInContext(fs.readFileSync('src/home/sections.js','utf8'),context);
 vm.runInContext(fs.readFileSync('src/settings/customize.js','utf8'),context);
-context.cRender(true);
-const html=body.innerHTML;
-assert.deepEqual([...html.matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),['colors','numbers','home','app']);
+const page=tab=>{vm.runInContext("cTab='"+tab+"'",context);context.cRender(true);return body.innerHTML};
+const pages=Object.fromEntries(['colors','numbers','home'].map(k=>[k,page(k)])),html=Object.values(pages).join('');
+for(const k in pages)assert.deepEqual([...pages[k].matchAll(/data-custom-page="([^"]+)"/g)].map(x=>x[1]),[k]);
 assert(!html.includes('<details'));
-assert(!html.includes('data-v="aurora"')&&!html.includes('data-v="mosaico"'));
-assert(!html.includes('data-k="layout"')&&!html.includes('data-v="classic"'));
-assert(!dock.hidden);
-assert(!html.includes('data-k="meters"'));
-for(const key of ['num','cols','sq','home.cards','dash.all','dash.media','dash.file','dash.folder','dash.fav'])assert(html.includes('data-k="'+key+'"'),key);
-assert.equal((html.match(/data-k="home.cards"/g)||[]).length,1);
-// Testo, sfocatura e movimenti si regolano solo in Info e accessibilità.
-for(const key of ['text','blur','rm'])assert(!html.includes('data-k="'+key+'"'),key);
-context.infoRender();
-for(const key of ['text','blur','rm'])assert(info.innerHTML.includes('data-k="'+key+'"'),key);
-for(const v of ['auto','off','on'])assert(info.innerHTML.includes('data-v="'+v+'"'),v);
-assert.equal(ver.textContent,'Archivio · versione 101');
-// v150: un solo stile dei riquadri, nessun residuo degli altri.
-for(const old of ['data-style=','Minimal','Neon','Stile dei riquadri','glowIntensity','Spessore del contorno','Fasce','numScan','glowMotion'])assert(!html.includes(old),old);
-// Modalità Riordina.
-assert(html.includes('id="cOrder" aria-pressed="false"'));
-for(const key of ['resume','photos','recent'])assert(html.includes('data-count="'+key+'"'));
-// v183: Preferiti è un riquadro, non più una sezione; le note autonome non hanno più un riquadro.
-for(const old of ['home.favorites','data-count="favorites"','dash.note'])assert(!html.includes(old),old);
-context.uiSet('limits.recent',4);
-context.cRender();
-// v164: Accesso rapido non c'è più.
-for(const old of ['quickChoices','data-shortcut','home.quick','Accesso rapido'])assert(!body.innerHTML.includes(old),old);
-assert(body.innerHTML.includes('<option value="4" selected>4</option>'));
-assert(html.includes('id="cReset"'));
-for(const key of ['top','mid','low'])assert(html.includes('data-zone="'+key+'"'));
-assert(html.includes('data-k="bg.amount"')&&!html.includes('data-sec='));
-for(const tab of ['colors','numbers']){context.cSwitchTab(tab);assert(!dock.hidden,tab)}
-context.cSwitchTab('home');assert(dock.hidden);context.cRender();
-assert(body.innerHTML.includes('data-custom-page="home">'));
-context.cSwitchTab('app');assert(dock.hidden);context.cSwitchTab('colors');assert(!dock.hidden);
-context.uiSet('num','tiny');
-context.cRender();
-for(const v of ['tiny'])assert(body.innerHTML.includes('data-v="'+v+'" aria-pressed="true"'));
+for(const key of ['num','bg.move','home.cards','dash.all','dash.media','dash.file','dash.folder','dash.fav'])assert.equal(html.split('data-k="'+key+'"').length,2,key);
+// v204: intensità, colonne, angoli, sfocatura e numero di elementi non si scelgono più; tema, testo e movimenti stanno nelle Impostazioni.
+for(const key of ['bg.amount','cols','sq','blur','bg.kind','text','rm','layout','meters'])assert(!html.includes('data-k="'+key+'"'),key);
+for(const old of ['data-count=','<select','data-custom-tab','cReset','data-style=','Minimal','Neon','glowIntensity','Fasce','home.favorites','dash.note','home.quick','Accesso rapido'])assert(!html.includes(old),old);
+// Colore: sei combinazioni pronte, nessuna tinta singola finché non se ne crea una.
+assert.equal((pages.colors.match(/data-set=/g)||[]).length,6);assert(!pages.colors.includes('class="sws"')&&!pages.colors.includes('data-own='));
+vm.runInContext("UI.mix.push({n:'<b>',z:['sky','','#112233']})",context);
+assert(page('colors').includes('data-own="0"'));
+context.mixDo('new');
+assert(body.innerHTML.includes('id="cName"')&&body.innerHTML.includes('id="cAny"'));
+for(const key of ['top','mid','low'])assert(body.innerHTML.includes('data-zone="'+key+'"'));
+assert.equal((body.innerHTML.match(/<button type="button" data-v=/g)||[]).length,6);
+context.mixCancel();assert(!body.innerHTML.includes('id="cName"'));
+// L'anteprima accompagna Colore e Numeri; la Home si vede già dietro.
+for(const [tab,hidden] of [['colors',false],['numbers',false],['home',true]]){page(tab);assert.equal(dock.hidden,hidden,tab)}
+assert(pages.home.includes('id="cOrder" aria-pressed="false"'));
+context.uiSet('num','tiny');assert(page('numbers').includes('data-v="tiny" aria-pressed="true"'));
 console.log('check_customization OK');

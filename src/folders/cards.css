@@ -33,8 +33,6 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 .toolpanel header button{font-weight:600}
 .toolbody{overflow-y:auto;overscroll-behavior:contain}
 /* Strumenti: l'elenco sta nella pagina e scorre con lei. */
-#featuresList .row{padding-block:14px}
-#featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 
 #linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
 #linksDlg .fpick{margin:12px 0}

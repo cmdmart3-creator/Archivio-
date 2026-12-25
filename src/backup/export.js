@@ -6,28 +6,7 @@ function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SE
 $('#bArcSet').addEventListener('click',()=>{closeSheet($('#settings'));openArch('set')});
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
 $('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
-let settingsStorageRun=0;
-async function settingsStorage(){
-  const run=++settingsStorageRun,total=archiveContentBytes();
-  $('#vContent').textContent=storageSize(total);
-  $('#vSpace').textContent=$('#vOther').textContent='–';
-  $('#vStorageBar').hidden=true;
-  const {usage}=await archiveStorageEstimate();
-  if(run!==settingsStorageRun)return;
-  const other=archiveOtherBytes(total,usage);
-  // Il totale non può essere minore dei contenuti: senza una stima coerente vale il loro peso.
-  $('#vSpace').textContent=storageSize(other===null?total:usage);
-  $('#vOtherRow').hidden=other===null;
-  $('#vSpaceNote').textContent='I contenuti comprendono anche il cestino. '+(other!==null?'Gli altri dati sono una stima del browser.'
-    :(usage===null?'Il browser non fornisce una stima':'La stima del browser ('+storageSize(usage)+') è più bassa dei contenuti e non viene usata')+': il totale non comprende l’app e gli altri dati del sito.');
-  if(other===null)return;
-  $('#vOther').textContent=storageSize(other);
-  if(usage>0){
-    $('#vStorageFill').style.width=100*total/usage+'%';
-    $('#vStorageBar').hidden=false
-  }
-}
-$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();$('#vCount').textContent=liveItems().length;trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();$('#vVer').textContent='Archivio · versione '+VERSION;lastLabel();settingsStorage();setSummary()});
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();lastLabel();setSummary()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;

@@ -13,7 +13,6 @@ def check_recognition(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     click(page, '#openRecognition')
     page.wait_for_selector('#recognitionDlg[open]')
     assert 'Fattura' in page.inner_text('#recognized')

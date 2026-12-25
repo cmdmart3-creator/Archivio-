@@ -86,7 +86,6 @@ def check_offline(browser, url):
         assert not z.testzip()
     backup = dict(name='offline.zip', mimeType='application/zip', buffer=path.read_bytes())
     page.click('#pBackup .subBack')
-    page.click('#bArchiveSet')
     page.click('#openHealth')
     page.set_input_files('#healthZip', backup)
     page.wait_for_selector('#backupReport:has-text("Backup verificato")')

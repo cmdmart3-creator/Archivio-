@@ -1,13 +1,6 @@
 const resumeKey='archivio.resume';
 function homeLimit(k){
-  return UI.limits[k]||({photos:12,resume:8,recent:8})[k]||Infinity
-}
-function limitControl(k){
-  if(!HOME_LIMITS.includes(k))return '';
-  const values=[1,2,3,4,5,6,8,10,12,16,20,24,30,40,50];
-  if(UI.limits[k]&&!values.includes(UI.limits[k]))values.push(UI.limits[k]);
-  const opts=values.sort((a,b)=>a-b).map(n=>'<option value="'+n+'"'+(UI.limits[k]===n?' selected':'')+'>'+n+'</option>');
-  return '<label class="cCount">Mostra: <select data-count="'+k+'" aria-label="Numero di elementi: '+HOME_LABELS[k]+'"><option value="">Automatico</option>'+opts.join('')+'</select></label>'
+  return {photos:12,resume:8,recent:8}[k]
 }
 function recentIds(){
   try{

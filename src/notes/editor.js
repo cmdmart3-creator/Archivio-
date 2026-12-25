@@ -1,7 +1,7 @@
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
-function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
+function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom(true);closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 const PANELS=':is(dialog,.dlg)';
 function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden,panel=!!document.querySelector(PANELS+':is([open],.dlg:not([hidden]))'),c=document.body.classList;c.toggle('ovopen',on);c.toggle('dlopen',panel);document.documentElement.style.overflow=on||c.contains('shopen')||panel?'hidden':''}

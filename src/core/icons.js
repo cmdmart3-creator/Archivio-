@@ -3,13 +3,14 @@ const P={pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.
 P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
 P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
 P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
-// Categorie delle Impostazioni: ogni simbolo dice che cosa c'è nella pagina (Backup, Aspetto, Home, Archivio, Strumenti, Accessibilità).
+// Voci delle Impostazioni.
 P.backup='<path d="M3.6 12.9A8.5 8.5 0 1 0 6.3 5.7L3.5 8.3"/><path d="M3.5 3.8v4.5H8"/><path d="M12 7.8V12l2.9 1.8"/>';
 P.palette='<path d="M12 20.5a8.5 8.5 0 1 1 8.5-8.5c0 2.5-1.9 3.9-4 3.9h-1.9a1.6 1.6 0 0 0-1.2 2.6c.7.9.1 2-1.4 2z"/><path d="M7.8 12.6h.01M9.7 8.5h.01M14.2 8.2h.01" stroke-width="2.4"/>';
 P.house='<path d="M4 10.8a2 2 0 0 1 .7-1.5l6-5.1a2 2 0 0 1 2.6 0l6 5.1a2 2 0 0 1 .7 1.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.6h4.4V20"/>';
-P.cabinet='<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M5 12h14M10 7.8h4M10 16.2h4"/>';
-P.wrench='<path d="M14.4 6.9a.9.9 0 0 0 0 1.25l1.45 1.45a.9.9 0 0 0 1.25 0l3.4-3.4a5.4 5.4 0 0 1-7.15 7.15l-6.2 6.2a1.9 1.9 0 0 1-2.7-2.7l6.2-6.2a5.4 5.4 0 0 1 7.15-7.15z"/>';
-P.access='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="7.5" r=".7" fill="currentColor"/><path d="M8 10.2c2.6.8 5.4.8 8 0M12 10.8v2.7M12 13.5l-1.9 3.6M12 13.5l1.9 3.6"/>';
+P.contrast='<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>';
+P.hash='<path d="M9.6 4l-2 16M16.4 4l-2 16M4.5 9h16M3.5 15h16"/>';
+P.letters='<path d="M3.5 18 8 6l4.5 12M5 14h6M15 18l2.8-7.500L20.6 18M16 15.500h3.6"/>';
+P.waves='<path d="M3.5 8.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0M3.5 15.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0"/>';
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
 

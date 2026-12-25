@@ -43,13 +43,9 @@ def check_concurrent(page):
 def check_health(page):
     load(page, archive(3))
     click(page, '#bSet')
-    # Controlli e spazio è sempre in Archivio, senza interruttori dedicati.
-    click(page, '#bArchiveSet')
+    # Controlli e spazio è sempre nelle Impostazioni, senza interruttori dedicati.
     assert page.locator('#openHealth').is_visible()
-    click(page, '#pArchive .subBack')
-    click(page, '#bFeatures')
     assert page.locator('#feature-storage, #feature-integrity, #feature-duplicates, #feature-autoIntegrity').count() == 0
-    click(page, '#featureDone')
     click(page, '#setDone')
 
     def upload(txt):
@@ -86,7 +82,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     assert '18 B' in page.inner_text('#healthStorage')
     click(page, '#findDuplicates')
@@ -159,7 +154,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     page.wait_for_function("document.querySelector('#quickHealthBadge').textContent.includes('Anomalie da verificare')", timeout=15000)
     click(page, '#openHealth')
     page.wait_for_selector('#quickHealth:has-text("File mancanti 1")')
@@ -168,7 +162,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     assert 'Anomalie da verificare' in page.inner_text('#quickHealthBadge')
     assert page.locator('#openHealth').is_visible()
     assert items(page) == snapshot

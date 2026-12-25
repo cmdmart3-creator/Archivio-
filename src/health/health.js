@@ -122,7 +122,7 @@ async function healthAside(work){
   try{return await work()}
   finally{
     healthPreview=false;
-    if($('#pArchive').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
+    if($('#settings').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
   }
 }
 healthDialog.addEventListener('click',async e=>{
