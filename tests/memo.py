@@ -273,7 +273,101 @@ def check_backup_memo(page):
     other.close()
 
 
-CHECKS = [check_file_memo, check_folder_memo, check_media_memo, check_backup_memo]
+def keyboard(page, height):
+    """La tastiera di iOS riduce solo la parte visibile: qui se ne simula l'altezza."""
+    page.evaluate("""h=>{Object.defineProperty(visualViewport,'height',{get:()=>innerHeight-h,configurable:true});
+      visualViewport.dispatchEvent(new Event('resize'))}""", height)
+    page.wait_for_timeout(300)
+
+
+def check_writing(page):
+    """Si scrive in una capsula sopra la tastiera, che cresce con il testo; una nota già scritta si apre in lettura."""
+    add(page, dict(name='conti.txt', mimeType='text/plain', buffer=b'Totale 479\n' * 60))
+    until(page, lambda: one(page, 'conti.txt').get('text'))
+    openfile(page, 'conti.txt')
+    page.click('#vNote')
+    focused = "document.activeElement.id==='memoText'"
+    assert page.evaluate(focused)
+    keyboard(page, 260)
+    small = box(page, '#memoDlg')
+    assert abs(small['y'] + small['height'] - (667 - 260 - 8)) < 1.5 and small['height'] < 150, small
+    # Nessun contorno mentre si scrive; con Tab il campo si riconosce.
+    ring = "getComputedStyle(document.querySelector('#memoText')).boxShadow"
+    assert page.evaluate(ring) == 'none'
+    page.keyboard.press('Tab')
+    page.keyboard.press('Shift+Tab')
+    assert page.evaluate(focused) and page.evaluate(ring) != 'none'
+    # Elenco: Invio continua, un punto vuoto lo chiude, il pulsante toglie e rimette il punto.
+    page.keyboard.type('Spesa')
+    page.keyboard.press('Enter')
+    page.click('#memoList')
+    assert page.evaluate(focused)
+    page.keyboard.type('pane')
+    page.keyboard.press('Enter')
+    page.keyboard.type('latte')
+    page.keyboard.press('Enter')
+    page.keyboard.press('Enter')
+    page.keyboard.type('fine')
+    assert page.input_value('#memoText') == 'Spesa\n• pane\n• latte\nfine'
+    page.click('#memoList')
+    page.click('#memoList')
+    assert page.input_value('#memoText') == 'Spesa\n• pane\n• latte\nfine'
+    page.keyboard.press('Control+a')
+    page.click('#memoList')
+    assert page.input_value('#memoText') == '• Spesa\n• pane\n• latte\n• fine'
+    page.click('#memoList')
+    assert page.input_value('#memoText') == 'Spesa\npane\nlatte\nfine'
+    grown = box(page, '#memoDlg')
+    assert grown['height'] > small['height'] + 30 and abs(grown['y'] + grown['height'] - small['y'] - small['height']) < 1.5
+    # Una nota lunga resta sotto il nome del file e i pulsanti restano visibili.
+    page.fill('#memoText', '\n'.join(f'riga {n}' for n in range(60)))
+    page.click('#memoText')
+    page.keyboard.press('Control+End')
+    page.keyboard.press('Enter')
+    page.click('#memoList')
+    for width, height, kb in ((320, 568, 260), (667, 375, 200), (375, 667, 260)):
+        page.set_viewport_size({'width': width, 'height': height})
+        keyboard(page, kb)
+        dlg, done = box(page, '#memoDlg'), box(page, '#memoDone')
+        assert dlg['y'] >= 0 and dlg['x'] >= 0 and dlg['x'] + dlg['width'] <= width, (width, dlg)
+        assert done['y'] + done['height'] <= height - kb and box(page, '#memoText')['height'] > 50, (width, done)
+    assert box(page, '#memoDlg')['y'] >= 60
+    # Il punto lasciato vuoto in fondo non si salva.
+    page.click('#memoDone')
+    page.wait_for_selector('#memoDlg', state='hidden')
+    keyboard(page, 0)
+    assert one(page, 'conti.txt')['memo'].endswith('riga 59')
+    # Dal testo si apre in lettura, dall'inizio e senza tastiera; toccandolo si scrive. La matita scrive subito.
+    page.click('#vMemo')
+    assert not page.evaluate(focused) and page.locator('#memoList').is_hidden()
+    assert page.evaluate("document.querySelector('#memoText').scrollTop") == 0 and page.locator('#memoDel').is_visible()
+    page.wait_for_timeout(400)  # fine dell'animazione di apertura
+    assert abs(box(page, '#memoDlg')['height'] - (667 - 72 - 12)) < 2
+    page.click('#memoText')
+    assert page.evaluate(focused) and page.locator('#memoList').is_visible()
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#memoDlg', state='hidden')
+    page.click('#vNote')
+    assert page.evaluate(focused)
+    page.click('#memoDone')
+    page.wait_for_selector('#memoDlg', state='hidden')
+    # La capsula del visore lascia il posto a quella della nota e poi torna.
+    look = "getComputedStyle(document.querySelector('.vbot')).opacity"
+    page.click('#vMemo')
+    page.wait_for_timeout(300)
+    assert page.evaluate(look) == '0'
+    page.click('#memoDone')
+    page.wait_for_selector('#memoDlg', state='hidden')
+    page.wait_for_timeout(300)
+    assert page.evaluate(look) == '1'
+    # Nel visore solo righe intere, senza quelle vuote.
+    page.click('#vNote')
+    write(page, 'uno\n\ndue\n\ntre\n\nquattro\n\ncinque')
+    span = page.evaluate("""()=>{const e=document.querySelector('#vMemo span');return [e.textContent,e.clientHeight/parseFloat(getComputedStyle(e).lineHeight)]}""")
+    assert span[0] == 'uno\ndue\ntre\nquattro\ncinque' and abs(span[1] - 4) < .1, span
+
+
+CHECKS = [check_writing, check_file_memo, check_folder_memo, check_media_memo, check_backup_memo]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

@@ -1166,7 +1166,7 @@ html.rm #bAdd.hold:not([aria-expanded=true]) svg{color:inherit}
    --s-base  ciò che poggia sulla pagina (riquadri; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2,html:root body.t2 .viewer{--s-base:rgb(var(--w)/.065);--s-float:rgba(42,42,47,.72);--s-in:rgb(var(--w)/.07);--s-on:rgb(var(--w)/.17);--s-press:rgb(var(--w)/.13);
+:root body.t2,html:root body.t2 .viewer,html:root body.t2 #memoDlg.onview{--s-base:rgb(var(--w)/.065);--s-float:rgba(42,42,47,.72);--s-in:rgb(var(--w)/.07);--s-on:rgb(var(--w)/.17);--s-press:rgb(var(--w)/.13);
  --s-blur:blur(28px) saturate(160%) brightness(.85);
  --s-edge:inset 0 1px 0 rgb(var(--w)/.1),inset 0 0 0 1px rgb(var(--w)/.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
@@ -1339,12 +1339,13 @@ body.t2 :is(.sheet,dialog) .cgt{color:rgb(var(--w)/.62)}
 .viewer.memo:not(.mp) .vbot{width:min(430px,calc(100% - 28px))}
 .viewer.memo:not(.mp) .vbot .cb{flex:1}
 #vMemo{display:block;box-sizing:border-box;text-align:left;color:var(--ink);font-size:calc(16px*var(--tz));line-height:1.42}
-#vMemo span{display:block;max-height:min(24vh,190px);overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;overflow-wrap:anywhere}
+/* Poche righe intere: toccandole la nota si apre tutta. Nel cestino non si apre, quindi scorre. */
+#vMemo span{display:-webkit-box;-webkit-line-clamp:var(--ml,4);-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+.viewer.trashed #vMemo span{display:block;max-height:calc(1.42em*var(--ml,4));overflow-y:auto;overscroll-behavior:contain}
 .vbot #vMemo{flex:0 0 100%;padding:10px 15px 12px;border-bottom:1px solid rgb(var(--w)/.1);border-radius:26px 26px 0 0}
 /* Con il lettore i pulsanti stanno in alto: la nota resta da sola sopra i comandi. */
 .viewer>#vMemo{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(var(--sab) + 112px);max-width:560px;margin:0 auto;padding:12px 18px;border-radius:24px;transition:opacity .25s}
 html:root body.t2 .viewer>#vMemo{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
-.viewer>#vMemo span{max-height:min(16vh,112px)}
 .viewer>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 24px)}
 .viewer.trashed>#vMemo{bottom:calc(var(--sab) + 182px)}
 .viewer.trashed>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 84px)}
@@ -1371,20 +1372,34 @@ html:root body.t2 .fmemo.has{background:var(--s-base);box-shadow:var(--s-edge)}
 .fmemo:not(.has){display:flex;align-items:center;gap:9px;min-height:48px;padding-block:0;color:var(--l-mute,#c4c4ca);box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.14)}
 #sres .row .fold{color:var(--l-fc,var(--fc,var(--ink)))}
 
-/* finestra: sta in alto, così la tastiera non la copre */
-dialog#memoDlg{margin:calc(var(--sat) + 10px) auto auto;max-height:calc(100dvh - var(--sat) - 20px)}
-#memoDlg h2 small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--l-mute,#b4b4ba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#memoDlg .toolbody{padding:4px 16px 14px}
-#memoText{display:block;box-sizing:border-box;width:100%;height:min(30vh,240px);padding:13px 16px;border:0;border-radius:18px;outline:none;resize:none;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;background:rgb(var(--w)/.07)}
-#memoText:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+/* Scrittura: la capsula sta appena sopra la tastiera (--kb, da memo.js), al posto di quella del visore. */
+dialog#memoDlg{--mb:max(calc(var(--kb,0px) + 8px),calc(var(--sab) + 12px));position:fixed;inset:auto 0 var(--mb);margin:0 auto;padding:0;width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - var(--sat) - 72px - var(--mb));overflow:hidden;color:var(--ink);transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete,bottom .2s var(--ease),max-height .2s var(--ease)}
+#memoDlg[open]{display:flex;flex-direction:column}
+html:root body.t2 dialog#memoDlg::backdrop{background:rgba(0,0,0,.18)}
+/* Il nome del file si legge già dietro: qui serve solo a chi usa la voce. */
+#memoTitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);outline:none}
+.mbody{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#memoText{display:block;flex:0 1 auto;box-sizing:border-box;width:100%;min-height:calc(2.9em + 26px);padding:15px 20px 11px;border:0;outline:none;resize:none;field-sizing:content;background:none;color:inherit;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;caret-color:var(--l-orange,#ff8a70);overscroll-behavior:contain;scroll-padding:16px 0 12px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
 #memoText::placeholder{color:var(--l-mute,#a6a6ad)}
-#memoStatus{margin:10px 4px;font-size:14px;color:var(--l-red,#ff9f98)}
+/* Mentre si scrive basta il cursore; arrivando con Tab il campo si riconosce dal contorno. */
+#memoDlg.tabbed #memoText:focus{-webkit-mask:none;mask:none;border-radius:28px 28px 8px 8px;box-shadow:inset 0 0 0 2px rgb(var(--w)/.5)}
+#memoStatus{flex:none;margin:2px 20px 10px;font-size:14px;line-height:1.35;color:var(--l-red,#ff9f98)}
 #memoStatus:empty{display:none}
-html:root body.t2 #memoDlg .allbtn{justify-content:flex-start;gap:14px;margin:6px 0 0;min-height:50px;background:none;font-size:16px;font-weight:400;text-align:left}
-#memoDlg .danger,html:root body.t2 #memoDlg .danger span{color:var(--l-red,#ff8a83)}
+#memoDrop{display:flex;flex:none;align-items:center;gap:12px;min-height:48px;margin:0 8px 6px;padding:0 12px;border:0;border-radius:18px;background:none;color:var(--l-red,#ff8a83);font-size:16px;text-align:left}
+#memoDrop[hidden],#memoDlg .cb[hidden],.mtools [hidden]{display:none}
+.mbar{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:8px;padding:8px;border-top:1px solid rgb(var(--w)/.1)}
+.mtools{display:flex;flex:1;gap:6px;min-width:0;overflow-x:auto;border-radius:20px;scrollbar-width:none;visibility:hidden}
+.mtools::-webkit-scrollbar{display:none}
+#memoDlg.writing .mtools{visibility:visible}
+.mtools button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
+.mtools button:active,#memoDrop:active{background:var(--s-press)}
+html:root body.t2 #memoDlg .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.vbot,#vMemo{transition:opacity .15s}
+body.memoing :is(.vbot,.viewer>#vMemo,#mainbar){opacity:0}
 @media (orientation:landscape) and (max-height:560px){
-  #vMemo span{max-height:46px}
-  .viewer>#vMemo span{max-height:1.42em}
+  dialog#memoDlg{max-height:calc(100dvh - var(--sat) - 8px - var(--mb))}
+  #vMemo{--ml:2}
+  .viewer>#vMemo{--ml:1}
   .viewer>#vMemo{bottom:calc(var(--sab) + 102px);padding-block:11px}
   .viewer>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 10px)}
   .viewer.memo:not(.mp) .vbody:not(.doc):not(.ifr):not(.vid){padding-bottom:0}
@@ -1405,7 +1420,7 @@ html[data-theme="light"] .fadeB{--veil:color-mix(in srgb,var(--s5,#f0f0f4) 60%,t
 html[data-theme="light"] body.t2 #bAdd{box-shadow:0 8px 22px rgba(40,40,70,.25)}
 
 /* visore: tutto come in scuro */
-html[data-theme="light"] body.t2 .viewer{color-scheme:dark;color:#fff;--w:255 255 255;--ink:#fff;--mute:#a9a9af;--btn:#fff;--btnk:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
+html[data-theme="light"] body.t2 .viewer,html[data-theme="light"] body.t2 #memoDlg.onview{color-scheme:dark;color:#fff;--w:255 255 255;--ink:#fff;--mute:#a9a9af;--btn:#fff;--btnk:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
  --media-c:var(--media-fill);--file-c:var(--file-fill);--folder-c:var(--folder-fill);--note-c:var(--note-fill);--rem-c:var(--rem-fill);--all-c:var(--all-fill);
  --l-top:initial;--l-in:initial;--l-press:initial;--l-mute:initial;--l-red:initial;--l-orange:initial;--l-green:initial;--l-star:initial;--l-sky:initial;--l-white:initial;--l-scrim:initial}
 
@@ -1650,15 +1665,18 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
   <nav class="nbar dock" aria-label="Azioni nota"><button class="cb" data-nb="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="undel" id="nBack"><i data-i="restore"></i><span>Ripristina</span></button><button class="cb kill" data-nb="nDel" aria-label="Elimina per sempre"><i data-i="trash"></i></button><button class="cb" id="nbFav" aria-label="Aggiungi ai preferiti" aria-pressed="false"><i data-i="star"></i></button><button class="cb" id="nbFold" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" data-nb="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="nbedit" aria-label="Modifica" data-nb="nEdit"><i data-i="pen"></i><span>Modifica</span></button></nav>
 </div>
-<!-- nota di un file o di una cartella -->
-<dialog id="memoDlg" class="toolpanel" aria-labelledby="memoTitle">
-  <header><h2 id="memoTitle">Nota<small id="memoFor"></small></h2><button id="memoDone">Fatto</button></header>
-  <div class="toolbody">
+<!-- nota di un file o di una cartella: una capsula sopra la tastiera, così il file resta visibile -->
+<dialog id="memoDlg" aria-labelledby="memoTitle">
+  <h2 id="memoTitle" tabindex="-1" autofocus>Nota<small id="memoFor"></small></h2>
+  <div class="mbody">
     <textarea id="memoText" maxlength="10000" placeholder="Che cosa devi ricordare?" aria-label="Testo della nota"></textarea>
     <p id="memoStatus" role="status"></p>
-    <button class="allbtn" id="memoExtract" hidden><i data-i="doc"></i><span>Inserisci il testo del file</span></button>
-    <button class="allbtn danger" id="memoDel" hidden><i data-i="trash"></i><span>Elimina la nota</span></button>
-    <button class="allbtn danger" id="memoDrop" hidden><i data-i="x"></i><span>Chiudi senza salvare</span></button>
+    <button id="memoDrop" hidden><i data-i="x"></i><span>Chiudi senza salvare</span></button>
+  </div>
+  <div class="mbar">
+    <div class="mtools" role="group" aria-label="Strumenti della nota"><button id="memoList">• Elenco</button><button id="memoExtract" aria-label="Inserisci il testo del file" hidden>Testo del file</button></div>
+    <button class="cb sm" id="memoDel" aria-label="Elimina la nota" hidden><i data-i="trash"></i></button>
+    <button class="cb sm" id="memoDone" aria-label="Fatto"><i data-i="check"></i></button>
   </div>
 </dialog>
 
@@ -1949,7 +1967,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Inserisci il testo del file":"Insert the file’s text","Elimina la nota":"Delete the note","Chiudi senza salvare":"Close without saving","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Colore e numeri":"Color and numbers","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","• Elenco":"• List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Colore e numeri":"Color and numbers","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -2398,7 +2416,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=205;
+const VERSION=207;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -7551,7 +7569,30 @@ async function writeMemo(m,text,base){
   render();syncItemBtns();if(!$('#search').hidden)runSearch();
   fAuto()
 }
-function openMemo(m){
+// La tastiera di iOS copre la pagina senza rimpicciolirla: la capsula sale di quanto manca.
+let memoKb=0,memoGuess=0;
+const placeMemo=()=>{
+  const v=window.visualViewport;if(!v||!$('#memoDlg').open||v.scale>1.01)return;
+  const kb=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
+  if(kb>120)memoKb=kb;else if(memoGuess)return;
+  clearTimeout(memoGuess);memoGuess=0;$('#memoDlg').style.setProperty('--kb',kb+'px')
+};
+/* Si parte già dove arriverà la tastiera: un campo coperto farebbe scorrere tutta la pagina.
+   Se poi non compare (tastiera fisica) la capsula scende. */
+function guessMemo(){
+  if(!window.visualViewport||!matchMedia('(pointer:coarse) and (hover:none)').matches)return;
+  const high=innerHeight>innerWidth;
+  $('#memoDlg').style.setProperty('--kb',Math.round(memoKb&&memoKb<innerHeight*.6?memoKb:innerHeight*(high?.4:.5))+'px');
+  clearTimeout(memoGuess);memoGuess=setTimeout(()=>{memoGuess=0;placeMemo()},700)
+}
+for(const type of ['resize','scroll'])window.visualViewport?.addEventListener(type,placeMemo);
+// L'altezza segue il testo; dove field-sizing non c'è la calcola questa.
+const fitMemo=()=>{
+  if(CSS.supports('field-sizing','content'))return;
+  const ta=$('#memoText'),y=ta.scrollTop;ta.style.height='auto';ta.style.height=ta.scrollHeight+'px';ta.scrollTop=y
+};
+// read: la nota si apre intera e senza tastiera; toccando il testo si scrive.
+function openMemo(m,read){
   const o=memoOwner(m),dlg=$('#memoDlg'),ta=$('#memoText');
   if(!o||o.trashedAt||dlg.open)return;
   const text=memoValue(m,o);
@@ -7560,8 +7601,11 @@ function openMemo(m){
   ta.maxLength=m.folder?FMEMO_MAX:10000;ta.value=text;ta.readOnly=false;
   $('#memoFor').textContent=m.folder?(EN?'Folder ':'Cartella ')+o.name:o.name;
   $('#memoStatus').textContent='';$('#memoDrop').hidden=true;$('#memoDel').hidden=!text;
+  dlg.classList.remove('writing','tabbed');dlg.classList.toggle('onview',!m.folder&&!vw.hidden);dlg.style.removeProperty('--kb');clearTimeout(memoGuess);memoGuess=0;
   $('#memoExtract').hidden=m.folder||!String(o.text||'').trim();
-  dlg.showModal();ta.focus({preventScroll:true});ta.setSelectionRange(text.length,text.length);ta.scrollTop=0
+  document.body.classList.add('memoing');dlg.showModal();fitMemo();ta.scrollTop=0;
+  if(read&&text)return;
+  guessMemo();ta.focus({preventScroll:true});ta.setSelectionRange(text.length,text.length)
 }
 function saveMemo(){
   const m=MEMO;if(!m)return Promise.resolve(false);
@@ -7578,6 +7622,8 @@ function saveMemo(){
 }
 async function closeMemo(){
   const m=MEMO,ta=$('#memoText');if(!m||m.closing)return;
+  // Un punto dell'elenco rimasto vuoto in fondo non si salva.
+  if(ta.value.trim()!==m.base)ta.value=ta.value.replace(/(^|\n)• ?\s*$/,'');
   m.closing=true;ta.readOnly=true;
   const ok=await saveMemo();
   m.closing=false;ta.readOnly=false;
@@ -7591,20 +7637,45 @@ $('#memoDone').onclick=closeMemo;
 $('#memoDel').onclick=async()=>{
   const ta=$('#memoText'),m=MEMO,text=ta.value;if(!m||m.closing)return;
   if(m.base)m.first=text.trim()||m.first;ta.value='';await closeMemo();
-  if(MEMO===m)ta.value=text   // non si è potuta eliminare: il testo torna al suo posto
+  if(MEMO===m){ta.value=text;fitMemo()}   // non si è potuta eliminare: il testo torna al suo posto
 };
 $('#memoDrop').onclick=()=>$('#memoDlg').close();
 $('#memoExtract').onclick=()=>{
   const ta=$('#memoText'),text=String(items.get(MEMO?.id)?.text||'').trim();if(!text)return;
   const start=ta.value.trimEnd(),room=Math.max(0,Math.min(4000,ta.maxLength-start.length-1));
   ta.value=(start?start+'\n':'')+text.slice(0,room);
-  $('#memoExtract').hidden=true;
+  fitMemo();$('#memoExtract').hidden=true;
   $('#memoStatus').textContent=text.length>room?(EN?'Only the first ':'Inseriti solo i primi ')+room.toLocaleString(LC)+(EN?' characters were inserted.':' caratteri.'):''
 };
-$('#memoDlg').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeMemo()}});
+/* Elenco: aggiunge o toglie il punto alle righe scelte; Invio continua, su un punto vuoto lo chiude. */
+function putMemo(text,start,end,at){
+  const ta=$('#memoText');if(ta.value.length-(end-start)+text.length>ta.maxLength)return false;
+  ta.setRangeText(text,start,end,'end');if(at)ta.setSelectionRange(...at);
+  fitMemo();return true
+}
+$('#memoList').onclick=()=>{
+  const ta=$('#memoText'),v=ta.value,a=ta.selectionStart,b=ta.selectionEnd;if(ta.readOnly)return;
+  const start=v.slice(0,a).lastIndexOf('\n')+1,stop=v.indexOf('\n',b),end=stop<0?v.length:stop;
+  const rows=v.slice(start,end).split('\n'),full=rows.length>1?rows.filter(x=>x.trim()):rows,off=full.every(x=>x.startsWith('• '));
+  const next=rows.map(x=>off?x.replace(/^• /,''):x.startsWith('• ')||rows.length>1&&!x.trim()?x:'• '+x).join('\n');
+  const move=next.length-(end-start);
+  putMemo(next,start,end,a===b?[Math.max(start,a+move),Math.max(start,a+move)]:[start,start+next.length]);ta.focus({preventScroll:true})
+};
+$('#memoText').addEventListener('beforeinput',e=>{
+  const ta=e.target,at=ta.selectionStart;
+  if(!e.cancelable||e.isComposing||e.inputType!=='insertLineBreak'||at!==ta.selectionEnd)return;
+  const start=ta.value.slice(0,at).lastIndexOf('\n')+1,row=ta.value.slice(start,at);if(!row.startsWith('• '))return;
+  if(row.trim()==='•'?putMemo('',start,at):putMemo('\n• ',at,at))e.preventDefault()
+});
+$('#memoText').addEventListener('input',fitMemo);
+$('#memoText').addEventListener('focus',()=>$('#memoDlg').classList.add('writing'));
+// Toccando uno strumento la tastiera resta aperta.
+$('.mbar').addEventListener('mousedown',e=>{if(e.target.closest('.mtools'))e.preventDefault()});
+$('#memoDlg').addEventListener('pointerdown',()=>$('#memoDlg').classList.remove('tabbed'));
+$('#memoDlg').addEventListener('keydown',e=>{if(e.key==='Tab')$('#memoDlg').classList.add('tabbed');e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeMemo()}});
 $('#memoDlg').addEventListener('cancel',e=>{e.preventDefault();closeMemo()});
 $('#memoDlg').addEventListener('click',e=>{if(e.target===$('#memoDlg'))closeMemo()});
-$('#memoDlg').addEventListener('close',()=>{if($('#memoDlg').open)return;MEMO=null;$('#memoText').value=''});
+$('#memoDlg').addEventListener('close',()=>{if($('#memoDlg').open)return;MEMO=null;document.body.classList.remove('memoing');$('#memoText').value=''});
 // iOS può chiudere l'app in secondo piano: il testo si salva prima.
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&MEMO&&$('#memoText').value.trim())saveMemo()});
 
@@ -7613,20 +7684,20 @@ function syncMemo(){
   const it=vId&&items.get(vId),text=memoOf(it),el=$('#vMemo'),pen=$('#vNote'),bot=$('.vbot');
   const host=vw.classList.contains('mp')?vw:bot;
   if(el.parentNode!==host){if(host===bot)bot.prepend(el);else vw.append(el)}
-  const span=el.firstElementChild;
-  if(span.textContent!==text){span.textContent=text;span.scrollTop=0}
+  // Nelle poche righe dell'anteprima le righe vuote sprecherebbero spazio.
+  const span=el.firstElementChild,show=it?.trashedAt?text:text.replace(/\n\s*\n/g,'\n');
+  if(span.textContent!==show){span.textContent=show;span.scrollTop=0}
   el.hidden=!text;vw.classList.toggle('memo',!!text);
-  el.setAttribute('aria-label',(it?.trashedAt?(EN?'Note: ':'Nota: '):(EN?'Edit note: ':'Modifica nota: '))+text);
+  el.setAttribute('aria-label',(EN?'Note: ':'Nota: ')+text);
   pen.toggleAttribute('data-on',!!text);pen.setAttribute('aria-label',text?(EN?'Edit note':'Modifica nota'):(EN?'Add a note':'Aggiungi una nota'));
   sizeMemo()
 }
 const sizeMemo=()=>vw.style.setProperty('--vm',$('#vMemo').offsetHeight+'px');
 new ResizeObserver(sizeMemo).observe($('#vMemo'));
-const viewerMemo=()=>{if(vId)openMemo({id:vId})};
-$('#vNote').addEventListener('click',viewerMemo);
-$('#vMemo').addEventListener('click',viewerMemo);
+$('#vNote').addEventListener('click',()=>{if(vId)openMemo({id:vId})});
+$('#vMemo').addEventListener('click',()=>{if(vId)openMemo({id:vId},true)});
 $('#list').addEventListener('click',e=>{
-  const b=e.target.closest('[data-fmemo]');if(b&&!SEL.on)openMemo({folder:true,id:b.dataset.fmemo})
+  const b=e.target.closest('[data-fmemo]');if(b&&!SEL.on)openMemo({folder:true,id:b.dataset.fmemo},true)
 });
 /* ---------- parole cercate ---------- */
 // Una parola trova se stessa ovunque e, come parola intera, il suo singolare o plurale.
@@ -9053,7 +9124,7 @@ function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return ''
   return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?(EN?' item':' elemento'):(EN?' items':' elementi'))+'</b><button class="cb sm" data-fedit="'+esc(f.id)+(EN?'" aria-label="Edit folder">':'" aria-label="Modifica cartella">')+ico('pen',18)+'</button></div>'}
 function folderNote(f){
   const text=folderMemo(f),at=' data-fmemo="'+esc(f.id)+'"';
-  return text?'<button class="fmemo has"'+at+(EN?' aria-label="Edit the folder note: ':' aria-label="Modifica la nota della cartella: ')+esc(text)+'"><small>'+ico('pen',14)+(EN?'Folder note</small><span>':'Nota della cartella</small><span>')+esc(text)+'</span></button>'
+  return text?'<button class="fmemo has"'+at+(EN?' aria-label="Folder note: ':' aria-label="Nota della cartella: ')+esc(text)+'"><small>'+ico('pen',14)+(EN?'Folder note</small><span>':'Nota della cartella</small><span>')+esc(text)+'</span></button>'
     :'<button class="fmemo"'+at+'>'+ico('pen',16)+(EN?'Add a note to the folder</button>':'Aggiungi una nota alla cartella</button>')
 }
 function folderCounts(){
