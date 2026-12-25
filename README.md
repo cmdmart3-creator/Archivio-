@@ -6,7 +6,7 @@ App personale per foto, video e documenti, con note su file e cartelle. In Safar
 - Il pulsante **+** apre subito il selettore di sistema, senza pannello intermedio (dalla v124): nella Home e in File quello di iOS con Libreria foto, Fotocamera e File; in Media foto e video. Dalla v157 in File si può scegliere qualsiasi tipo di file: prima iOS poteva lasciare in grigio STEP, 3MF e altri formati. In Cartelle crea una cartella. Con una tastiera puoi ancora incollare con ⌘V nell’archivio: le foto diventano foto, testi e link diventano un file di testo.
 - Ricerca per nome, testo e hashtag. L’indice dei PDF e dei file di testo arriva a 60.000 caratteri. Nelle foto il riconoscimento del testo è facoltativo.
 - I dati sono salvati sul dispositivo in IndexedDB. Le preferenze, le cartelle e l’eventuale configurazione Telegram sono in localStorage. Cancellare i dati del sito può eliminare l’archivio.
-- Per l’uso offline apri prima il sito online. Se la rete è lenta o non risponde, l’app usa la copia locale dopo 4 secondi e si aggiorna alla riapertura successiva. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
+- Per l’uso offline apri prima il sito online. Dalla v197 l’app si apre subito dalla copia locale, senza aspettare la rete, e si aggiorna in background. Dopo l’installazione del service worker puoi esportare, verificare e importare ZIP anche senza rete. JSZip 3.10.1 è incluso in vendor con licenza MIT. PDF.js è incluso; exifr, Tesseract, il convertitore STEP e i lettori dei formati meno comuni richiedono la rete al primo uso.
 
 ## Copie e ripristino
 
@@ -25,6 +25,13 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 ## Verifiche locali
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
+
+## Avvio più rapido dalla v197
+
+- L’app si apre **dalla copia sul dispositivo** e non aspetta più la rete: prima, con una connessione lenta, potevano passare fino a 4 secondi.
+- Quando esce una **versione nuova** si vede per un momento quella precedente, poi l’app si ricarica da sola. Se stai usando una nota, un file, la ricerca o le Impostazioni aspetta che tu abbia finito.
+
+Le prove sono in `tests/sw_network.js` e `tests/offline.py`.
 
 ## Selezione più fluida dalla v186
 

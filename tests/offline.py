@@ -3,12 +3,25 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 import threading
+import time
 import zipfile
 
 from regression import HTML, items, load, ready, sync_playwright, new_note
 
 
+# Quando è attivo la pagina resta in attesa, come con una rete connessa che non risponde.
+STALLED = threading.Event()
+
+
 class LocalSite(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        if STALLED.is_set() and self.path.split('?')[0] in ('/', '/index.html'):
+            time.sleep(6)
+        try:
+            super().do_GET()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def log_message(self, *args):
         pass
 
@@ -34,6 +47,14 @@ def check_offline(browser, url):
         const keys=await (await caches.open(name)).keys();
         return keys.length>0 && keys.every(k=>!new URL(k.url).search)
     }''')
+    # Con una copia locale l'app si apre senza aspettare la rete.
+    STALLED.set()
+    started = time.monotonic()
+    page.goto(url)
+    ready(page)
+    waited = time.monotonic() - started
+    STALLED.clear()
+    assert waited < 3.5, f'apertura in {waited:.1f} s con la rete ferma'
     # Il convertitore STEP non si scarica con l'app, ma al primo uso resta disponibile senza rete.
     engine = ['vendor/occt-import-js-0.0.23.js', 'vendor/occt-import-js-0.0.23.wasm']
     assert page.evaluate("async list=>(await Promise.all(list.map(p=>caches.match(new URL(p,location.href).href)))).every(r=>!r)", engine)
