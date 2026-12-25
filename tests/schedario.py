@@ -305,7 +305,7 @@ def main():
         errors = []
 
         def new(**kw):
-            context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, **kw)
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True, **kw)
             context.route('**/*', serve)
             context.route(URL, lambda r: r.fulfill(body=LONG, content_type='text/html'))
             page = context.new_page()

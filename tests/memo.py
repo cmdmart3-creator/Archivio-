@@ -262,7 +262,7 @@ def check_backup_memo(page):
         click(page, '#bExport')
     payload = downloaded.value.path().read_bytes()
     # Su un dispositivo vuoto tornano la nota del file e quella della cartella.
-    other = page.context.browser.new_context()
+    other = page.context.browser.new_context(locale='it-IT')
     fresh = other.new_page()
     fresh.route('**/*', serve)
     fresh.goto(URL)
@@ -279,7 +279,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for check in CHECKS:
-            context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
             context.route('**/*', serve)

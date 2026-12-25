@@ -20,7 +20,7 @@ Dalla versione 139 ZIP e copie Telegram contengono anche le preferenze: Aspetto,
 
 ## Sviluppo
 
-I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
+I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file in `src/`, poi esegui `python3 tools/build.py` per rigenerare `index.html`. Il comando `python3 tools/build.py --check` verifica che la pagina pubblicata corrisponda ai sorgenti e che la versione coincida con la cache di `sw.js`.
 
 ## Verifiche locali
 
@@ -31,11 +31,12 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - Le **Impostazioni** sono una pagina sola divisa per argomento: Aspetto, Generali, Ricerca, Archivio e Privacy. Ogni voce mostra il valore attuale e le scelte brevi si cambiano lì, senza entrare in un’altra pagina. Le categorie Archivio, Strumenti e Info e accessibilità non ci sono più.
 - **Tema** è Glass (lo sfondo satinato di sempre), Chiaro o Scuro (nero pieno). Con Chiaro le combinazioni diventano pastello; il visore resta nero, perché foto e video si guardano così. **Movimenti** è un interruttore: finché non lo tocchi segue il dispositivo.
 - **Colore** ha sei combinazioni pronte: Grafite, Rossi, Oceano, Tramonto, Bosco e Viola. Con **Crea** ne componi una tua, con un nome e una tinta per zona tra sei colori di base o uno qualsiasi; poi si può modificare o eliminare. Chi aveva scelto le tinte zona per zona le ritrova come **La mia 1**, dopo quelle pronte.
+- **Lingua**: italiano o inglese. Con Auto l’app è in italiano sui telefoni in italiano e in inglese su tutti gli altri; in alternativa la scegli tu. Cambiano anche date, ordine alfabetico, decimali e i nomi delle cartelle dentro lo ZIP. Nomi, note e cartelle già creati restano come sono. La lingua vale per il dispositivo: non viaggia nei backup. La lettura del testo nelle foto e le categorie dei documenti restano pensate per testi in italiano.
 - **Galleria**: le colonne si cambiano con due dita, da 2 a 6; la foto in mezzo resta al suo posto. Al computer con il pinch sul trackpad, Ctrl e la rotella, oppure con i tasti + e −.
 - **Spazio e controlli** è in ordine: contenuti, Libera spazio, Controlli e file più grandi. Backup, Documenti riconosciuti e Cassaforte hanno la stessa testata delle altre pagine.
 - Non si scelgono più: intensità delle tinte, colonne, angoli delle foto (sempre tondi), sfocatura ai bordi e quanti elementi mostrare in Home (12 media, 8 negli altri elenchi).
 
-Le prove sono in `tests/settings.py`, `tests/appearance.py`, `tests/customization.js`, `tests/theme.py` (contrasto di ogni testo con il tema chiaro) e `tests/gallery.py`.
+Le prove sono in `tests/settings.py`, `tests/appearance.py`, `tests/customization.js`, `tests/theme.py` (contrasto di ogni testo con il tema chiaro), `tests/english.py` (ogni testo tradotto) e `tests/gallery.py`.
 
 ## Numero delle sezioni animato dalla v203
 

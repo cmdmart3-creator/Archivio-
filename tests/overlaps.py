@@ -213,7 +213,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         failed = []
         for check in [c for c in CHECKS if not sys.argv[1:] or c.__name__ in sys.argv[1:]]:
-            context = browser.new_context(viewport={'width': 390, 'height': 800}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 800}, has_touch=True)
             context.route('**/*', route)
             page = context.new_page()
             page.set_default_timeout(8000)

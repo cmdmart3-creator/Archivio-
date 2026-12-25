@@ -3,11 +3,13 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[‘’ʼ]/g,"'");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
-const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?(b/1048576).toFixed(1).replace('.',',')+' MB':(b/1073741824).toFixed(2).replace('.',',')+' GB';
-const byTitle=new Intl.Collator('it',{numeric:true,sensitivity:'base'});
-const shortDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short'});
-const longDate=new Intl.DateTimeFormat('it-IT',{day:'numeric',month:'short',year:'numeric'});
-const monthDate=new Intl.DateTimeFormat('it-IT',{month:'long',year:'numeric'});
+// La virgola dei decimali in inglese è un punto.
+const dec=n=>EN?String(n):String(n).replace('.',',');
+const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?dec((b/1048576).toFixed(1))+' MB':dec((b/1073741824).toFixed(2))+' GB';
+const byTitle=new Intl.Collator(LC,{numeric:true,sensitivity:'base'});
+const shortDate=new Intl.DateTimeFormat(LC,{day:'numeric',month:'short'});
+const longDate=new Intl.DateTimeFormat(LC,{day:'numeric',month:'short',year:'numeric'});
+const monthDate=new Intl.DateTimeFormat(LC,{month:'long',year:'numeric'});
 const dateText=(fmt,t)=>{const d=new Date(t);return isNaN(+d)?'Data sconosciuta':fmt.format(d)};
 const fmtDate=t=>dateText(shortDate,t);
 function dayLabel(t){
@@ -31,7 +33,12 @@ const sortOf=v=>{const x=SORT[v];return Array.isArray(x)&&SORTS[v]?.includes(x[0
 let SIZEB=false,HOMEY=0;
 // Nota di un file: solo testo, assente se vuota.
 const memoOf=i=>i&&i.kind!=='note'&&typeof i.memo==='string'?i.memo:'';
-const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
+const nFiles=n=>n+(EN&&n!==1?' files':' file');
+const andMore=n=>EN?' and '+n+' more':' e altri '+n;
+// Un giorno scritto come 2026-03-09.
+const fmtDay=d=>EN?new Date(d+'T12:00').toLocaleDateString(LC):d.split('-').reverse().join('/');
+// Un peso senza lo zero dopo la virgola.
+const roundSize=n=>storageSize(n).replace(/[.,]0(?= )/,'');
 const isMedia=i=>i.kind==='image'||i.kind==='video';
 const isFile=i=>i.kind==='pdf'||i.kind==='text'||i.kind==='doc';
 const live=i=>!i.trashedAt;                       // non nel cestino

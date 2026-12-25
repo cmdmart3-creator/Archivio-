@@ -15,7 +15,7 @@ const src=name=>fs.readFileSync(path.join(__dirname,'..','src',name),'utf8');
   let nodes=new Map();
   const element=sel=>{if(!nodes.has(sel))nodes.set(sel,{textContent:'',style:{},hidden:false,innerHTML:''});return nodes.get(sel)};
   const navigator={storage:{estimate:async()=>({usage:127*MB})}};
-  const ctx=vm.createContext({document:{addEventListener(){}},localStorage:{getItem:()=>null},navigator,
+  const ctx=vm.createContext({EN:false,LC:'it-IT',document:{addEventListener(){}},localStorage:{getItem:()=>null},navigator,
     Blob,items,$:element,healthActive:()=>true});
   vm.runInContext(src('core/helpers.js'),ctx);
   const menu=src('settings/menu.js');

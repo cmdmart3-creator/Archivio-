@@ -27,7 +27,7 @@ def check_relations(page):
         click(page, '#bExport')
     backup = dict(name='note.zip', mimeType='application/zip',
                   buffer=downloaded.value.path().read_bytes())
-    fresh = page.context.browser.new_context()
+    fresh = page.context.browser.new_context(locale='it-IT')
     try:
         fresh.route('**/*', serve)
         other = fresh.new_page()
@@ -52,7 +52,7 @@ def check_relations(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 320, 'height': 650}, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport={'width': 320, 'height': 650}, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(9000)
         errors = []

@@ -22,7 +22,7 @@ document.querySelectorAll('.subp .subBack').forEach(b=>b.addEventListener('click
 let setSpaceRun=0;
 // Quanto occupa l'app sul dispositivo. Senza una stima valida vale il peso dei contenuti.
 async function setSpace(){
-  const run=++setSpaceRun,total=archiveContentBytes(),show=bytes=>$('#vSpace').textContent=storageSize(bytes).replace(/,0(?= )/,'');
+  const run=++setSpaceRun,total=archiveContentBytes(),show=bytes=>$('#vSpace').textContent=roundSize(bytes);
   show(total);
   const {usage}=await archiveStorageEstimate();
   if(run===setSpaceRun&&archiveOtherBytes(total,usage)!==null&&usage>0)show(usage)
@@ -82,6 +82,7 @@ function setValues(){
   const dark=UI.bg.kind==='black';
   $('#vColor').innerHTML=dark?'Nero':'<i class="setDot" style="background:'+tintBg(bgNow())+'"></i>'+esc(mixLabel());
   $('#vNum').innerHTML='<span class="num" aria-hidden="true">24</span>'+NUM_STYLES.find(([k])=>k===UI.num)[1];
+  $('#langS').value=UI.lang;
   const sections=UI.home.order.filter(k=>UI.home[k]).length;
   $('#vHome').textContent=sections===1?'1 sezione':sections+' sezioni';
   $('#motionT').checked=!uiStill(UI);
@@ -91,11 +92,20 @@ function setValues(){
 $('#settings').addEventListener('click',e=>{
   const b=e.target.closest('.seg button');if(b){segPick(b);setValues();return}
   if(e.target.closest('#cReset'))ask({title:'Ripristina',n:null,sub:'aspetto e Home tornano come all\'inizio, le tue combinazioni restano',ok:'Ripristina'}).then(ok=>{
-    if(!ok)return;const mix=UI.mix;UI=JSON.parse(JSON.stringify(UI0));UI.mix=mix;cApply();setValues()
+    if(!ok)return;const {mix,lang}=UI;UI={...JSON.parse(JSON.stringify(UI0)),mix,lang};cApply();setValues()
   })
 });
 // Se la scelta coincide con quella del dispositivo si torna a seguirlo.
 $('#motionT').addEventListener('change',e=>{const on=e.target.checked;UI.rm=on===!sysStill()?'auto':on?'off':'on';cApply('rm');setValues()});
+// Il cambio di lingua ricarica la pagina, che poi riapre le Impostazioni. Si aspetta la fine di ciò che è in corso.
+$('#langS').addEventListener('change',e=>{
+  const old=UI.lang;UI.lang=e.target.value;
+  if(IMPORTING||BKRUN||TGRUN||PEND.length||NP.length||UNZIPPING||VOID.size){UI.lang=old;setValues();toast('Attendi la fine dell’operazione in corso');return}
+  uiSave();
+  if(uiLoad().lang!==UI.lang||langIsEn(UI.lang)===EN)return;
+  try{sessionStorage.setItem('archivio.lang','1')}catch(_){}
+  location.reload()
+});
 $('#bCustom').addEventListener('click',e=>openCustom('colors',e.currentTarget));
 $('#bNumbers').addEventListener('click',e=>openCustom('numbers',e.currentTarget));
 $('#bHomeSet').addEventListener('click',e=>openCustom('home',e.currentTarget));

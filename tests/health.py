@@ -170,7 +170,7 @@ def check_health(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+        context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
         context.route('**/*', serve)
         tab = context.new_page()
         tab.set_default_timeout(6000)
@@ -179,7 +179,7 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_health(tab)
-        fresh = browser.new_page()
+        fresh = browser.new_page(locale='it-IT')
         fresh.route('**/*', serve)
         fresh.set_default_timeout(10000)
         fresh.on('pageerror', lambda e: errors.append(str(e)))

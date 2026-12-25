@@ -486,7 +486,7 @@ def check_unzip_many(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 390, 'height': 844})
+        context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844})
         requests, errors = [], []
         context.route('**/*', site)
         context.route('**/' + LIB, lambda r: r.fulfill(path=HTML.parent / LIB, content_type='application/javascript',

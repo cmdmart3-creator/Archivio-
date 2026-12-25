@@ -26,7 +26,7 @@ function backupChanged(){bkRev++;if(BK)bkUI()}
 // Un file della dimensione giusta può essere comunque illeggibile: si provano il primo e l'ultimo byte.
 const blobReadable=b=>Promise.all(b.size?[b.slice(0,1).arrayBuffer(),b.slice(b.size-1).arrayBuffer()]:[b.arrayBuffer()]).then(()=>true,()=>false);
 function fitsBlob(b,it){return b instanceof Blob&&(it.size==null||b.size===Number(it.size))}
-const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?' e altri '+(a.length-3):'');
+const lostNames=a=>a.slice(0,3).join(', ')+(a.length>3?andMore(a.length-3):'');
 // Il file ZIP è conservato esclusivamente in una cache locale separata.
 const BK_CACHE='archivio-backup-ready-v1',BK_KEY='archivio.backupPronto',BK_TTL=864e5;
 const bkPrefix=()=>new URL('./__backup_local__/',location.href).href;
@@ -221,7 +221,7 @@ async function doBackup(){
     }
     await writer.add('_archivio/archivio.json',JSON.stringify({v:2,at,items:meta,all:list.map(i=>i.id),folders,prefs:prefsNow()}),d);
     BKRUN.msg='Chiudo il file ZIP…';bkUI();const out=await writer.finish();
-    const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nf+' file':'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
+    const what=[folderCount?folderCount+(folderCount===1?' cartella':' cartelle'):'',nf?nFiles(nf):'',nn?nn+(nn===1?' nota':' note'):''].filter(Boolean).join(' e ');
     const url=URL.createObjectURL(out),file=bkFile(out,name);
     const prepared={rev,at,bad,url,file,stamp,name,diskToken:writer.token,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size),
       status:bad.length?'Copia incompleta: conserva il backup precedente.':''};

@@ -1,4 +1,9 @@
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
+/* Lingua: quella scelta, oppure italiano se il telefono è in italiano e inglese in tutti gli altri casi. EN e LC servono già ai nomi qui sotto. */
+window.langIsEn=l=>l==='en'||l!=='it'&&!/^it\b/i.test(window.navigator?.language||'it');
+window.EN=(()=>{try{return langIsEn(JSON.parse(localStorage.getItem('archivio.ui')||'{}')?.lang)}catch(e){return langIsEn()}})();
+window.LC=!EN?'it-IT':/^en\b/i.test(navigator.language)?navigator.language:'en-GB';
+if(EN){const h=document.documentElement;h.lang='en';h.style.visibility='hidden'}   // fino alla traduzione della pagina (i18n/page.js)
 window.PAL={
  mint:['Menta','rgba(80,255,190,.95)','rgba(14,140,110,.55)','rgba(20,90,70,.35)','#4fe0b0'],
  sky:['Azzurro','rgba(100,210,255,.85)','rgba(10,110,180,.5)','rgba(5,70,120,.3)','#64d2ff'],
@@ -26,7 +31,7 @@ window.PAL={
  grigio:['Grigio','#8c8c94','#5c5c63','#3c3c41','#8c8c94']};
 // La chiave rem è la tinta di accento di collegamenti e pulsanti Salva: il nome resta per i colori già salvati.
 // bgv distingue uno sfondo scelto dalla v167 da quello iniziale della v151, che va sostituito.
-window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite'},mix:[],c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,dash:{all:true,media:true,file:true,folder:true,fav:true,order:['media','file','folder','fav']},num:'outfit',text:1};
+window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'grafite'},mix:[],c:{all:'mint',media:'violet',file:'orange',note:'coral',rem:'sky',folder:'teal'},rm:'auto',cols:3,dash:{all:true,media:true,file:true,folder:true,fav:true,order:['media','file','folder','fav']},num:'outfit',text:1,lang:'auto'};
 // Combinazioni pronte: nome e tinte in alto, al centro e in basso. La prima è lo sfondo iniziale.
 window.BGSETS=[['Grafite','nero','grigio','grafite'],['Rossi','ruby','fiamma','coral'],['Oceano','sky','cobalto','teal'],['Tramonto','fucsia','coral','orange'],['Bosco','mint','sage','teal'],['Viola','violet','fucsia','indigo']];
 // Una tinta è il nome di un colore dell'app oppure un colore scelto a mano, come #1a2b3c.
@@ -45,7 +50,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
- o.cols=one(numeric(o.cols),[2,3,4,5,6],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);delete o.glass;o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);// Fino alla v153 era un interruttore copiato una volta sola dal dispositivo: acceso resta Ridotti solo se non viene da lì.
+ o.cols=one(numeric(o.cols),[2,3,4,5,6],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);delete o.glass;o.lang=one(o.lang,['auto','it','en'],'auto');o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);// Fino alla v153 era un interruttore copiato una volta sola dal dispositivo: acceso resta Ridotti solo se non viene da lì.
  o.rm=o.rm===true&&!sysStill()?'on':one(o.rm,['auto','off','on'],'auto');
  // Dalla v204 angoli delle foto, sfocatura ai bordi, intensità delle tinte e numero di elementi in Home non si scelgono più.
  for(const k of ['sq','blur','limits'])delete o[k];

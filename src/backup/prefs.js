@@ -2,7 +2,8 @@
    Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
 const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
 const PREFS={
-  ui:['archivio.ui',prefObj,true],
+  // La lingua resta quella di questo dispositivo.
+  ui:['archivio.ui',v=>{if(!prefObj(v))return null;const {lang,...rest}=v;return Object.keys(rest).length?rest:null},true],
   features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
   sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
   ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
@@ -22,7 +23,7 @@ function prefsNow(){
 const prefKey=v=>JSON.stringify(v,(_,x)=>prefObj(x)?Object.fromEntries(Object.entries(x).sort(([a],[b])=>a<b?-1:1)):x);
 function prefsDiffer(next){const now=prefsNow();return Object.keys(next).some(k=>prefKey(now[k])!==prefKey(next[k]))}
 function prefsApply(next){
-  const old=[];
+  const old=[];if(next.ui)next={...next,ui:{...next.ui,lang:UI.lang}};
   try{
     for(const k in next){const [key,,json]=PREFS[k];old.push([key,localStorage.getItem(key)]);localStorage.setItem(key,json?JSON.stringify(next[k]):next[k])}
   }catch(e){
@@ -40,6 +41,6 @@ function prefsApply(next){
 async function prefsRestore(raw,at){
   const next=prefsClean(raw);
   if(!Object.keys(next).length||!prefsDiffer(next))return '';
-  if(Object.keys(prefsNow()).length&&!await askNext({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
+  if(Object.keys(prefsNow()).length&&!await askNext({title:'Ripristinare le impostazioni?',n:null,sub:'Aspetto, Home e preferenze del backup'+(at?' del '+new Date(at).toLocaleDateString(LC,{day:'numeric',month:'long',year:'numeric'}):'')+' sostituiscono quelle attuali',ok:'Ripristina'}))return '';
   return prefsApply(next)?'ok':'errore'
 }

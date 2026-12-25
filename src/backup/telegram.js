@@ -27,7 +27,7 @@ function tgBar(p){
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
   const c=tgCfg(),sm=$('#tgS');if(!sm)return;airOn($('#tgGrp'),!!TGRUN);
-  const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
+  const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString(LC,{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
@@ -137,7 +137,7 @@ async function tgRun(manual,full){
   try{
     const Z=await jszip(),key=await aesKey(b64d(LS.get('archivio.tgKey'))),salt=b64d(c.salt);
     const d=new Date(),stamp=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+'.'+pad2(d.getMinutes())+'.'+pad2(d.getSeconds());
-    const when=d.toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const when=d.toLocaleString(LC,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     const clean=zclean;let zip,uniq,meta,bytes,done;
     const fresh=()=>{zip=new Z();uniq=znamer();meta=[];bytes=0;done=[]};fresh();
     // le parti si chiudono quando la prossima cosa non ci sta più; ogni parte inviata è subito segnata, così un'interruzione riparte da lì

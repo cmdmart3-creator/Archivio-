@@ -28,6 +28,8 @@
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
   BOOTED=true;render();restorePreparedBackup();
+  // Dopo un cambio di lingua si torna dov'era la scelta.
+  try{if(sessionStorage.getItem('archivio.lang')){sessionStorage.removeItem('archivio.lang');$('#bSet').click()}}catch(e){}
   // Gli altri indirizzi a piccoli passi, così anche la prima apertura di Foto o Tutto non li aspetta.
   setTimeout(()=>{const ids=thumbs.keys(),warm=()=>{
     for(const end=performance.now()+8;performance.now()<end;){const k=ids.next();if(k.done)return;thumbs.get(k.value)}

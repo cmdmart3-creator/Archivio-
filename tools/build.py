@@ -1,8 +1,11 @@
 """Assembla la pagina per GitHub Pages senza dipendenze esterne."""
 import argparse
+import json
 from pathlib import Path
 import re
 import sys
+
+import i18n
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / 'src'
@@ -14,11 +17,18 @@ def assemble():
     sources = {p.relative_to(SRC).as_posix(): p for p in SRC.rglob('*')
                if p.suffix in {'.js', '.html', '.css'} and p != template}
 
+    words = i18n.load(SRC / 'i18n' / 'en.json')
+    pages = {t: words[0][t] for p in sorted(sources) if p.endswith('.html')
+             for t in i18n.page_texts(sources[p].read_text(encoding='utf-8')) if t in words[0]}
+
     def include(match):
         name = match[1]
         if name not in sources:
             raise ValueError(f'Sorgente mancante o ripetuto: {name}')
-        return sources.pop(name).read_text(encoding='utf-8').removesuffix('\n') + '\n'
+        text = sources.pop(name).read_text(encoding='utf-8').removesuffix('\n') + '\n'
+        if name == 'i18n/page.js':
+            return text.replace('/* testi */', json.dumps(pages, ensure_ascii=False, separators=(',', ':'))[1:-1])
+        return i18n.script(text, name.removesuffix('.js'), words) if name.endswith('.js') else text
 
     html = INCLUDE.sub(include, template.read_text(encoding='utf-8'))
     if sources or '<!-- include ' in html:

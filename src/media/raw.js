@@ -10,7 +10,7 @@ async function inWorker({js=[],wasm=[],job,data,move=[],alive=()=>true,tick,limi
   };
   const [code,bins]=await Promise.all([Promise.all(js.map(u=>load(u,'text'))),Promise.all(wasm.map(u=>load(u,'arrayBuffer')))]);
   if(!alive())return null;
-  const url=URL.createObjectURL(new Blob([...code.flatMap(c=>[c,'\n;\n']),'const job='+job+';onmessage=async e=>{try{const r=await job(e.data.data,e.data.bins,t=>postMessage({tick:t}));postMessage({done:r.out},r.move||[])}catch(err){postMessage({error:String(err&&err.message||err)})}}'],{type:'text/javascript'}));
+  const url=URL.createObjectURL(new Blob([...code.flatMap(c=>[c,'\n;\n']),'const EN='+EN+',LC="'+LC+'",job='+job+';onmessage=async e=>{try{const r=await job(e.data.data,e.data.bins,t=>postMessage({tick:t}));postMessage({done:r.out},r.move||[])}catch(err){postMessage({error:String(err&&err.message||err)})}}'],{type:'text/javascript'}));
   let worker,timer;
   try{
     worker=new Worker(url);

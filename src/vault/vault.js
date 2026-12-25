@@ -1,5 +1,6 @@
 (()=>{
 'use strict';
+pageLang(document.getElementById('vaultDlg'));
 const el=id=>document.getElementById(id);
 const dlg=el('vaultDlg'),body=el('vaultBody'),status=el('vaultStatus');
 const encoder=new TextEncoder(),decoder=new TextDecoder('utf-8',{fatal:true});

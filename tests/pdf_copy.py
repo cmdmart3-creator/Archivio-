@@ -293,7 +293,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw, TemporaryDirectory() as tmp:
         # In incognito IndexedDB conserva solo riferimenti ai file su disco: serve un profilo vero.
         context = pw.chromium.launch_persistent_context(
-            Path(tmp) / 'profilo', executable_path=os.getenv('CHROMIUM_PATH'), viewport={'width': 375, 'height': 667})
+            Path(tmp) / 'profilo', locale='it-IT', executable_path=os.getenv('CHROMIUM_PATH'), viewport={'width': 375, 'height': 667})
         context.route('**/*', serve)
         context.route('**/vendor/pdf-lib-1.17.1.min.js', lambda r: r.fulfill(
             path=HTML.parent / 'vendor/pdf-lib-1.17.1.min.js', content_type='application/javascript'))

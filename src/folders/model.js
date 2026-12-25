@@ -35,10 +35,10 @@ function inRange(i,r){
   }
   return true
 }
-const rangeMB=n=>String(n).replace('.',',')+' MB';
+const rangeMB=n=>dec(n)+' MB';
 function rangeCaption(r){
   if(!r)return '';
-  const date=d=>d.split('-').reverse().join('/');
+  const date=fmtDay;
   return [(r.from||r.to||r.days)?(r.basis==='taken'?'Scatto':'Aggiunta'):'',
     r.days?(r.days===1?'oggi':'ultimi '+r.days+' giorni'):'',r.from?'dal '+date(r.from):'',r.to?'al '+date(r.to):'',
     r.min!=null?'da '+rangeMB(r.min):'',r.max!=null?'fino a '+rangeMB(r.max):''].filter(Boolean).join(' ')
@@ -156,7 +156,7 @@ window.addEventListener('storage',e=>{
     try{if(refreshFolders()){backupChanged();if(BOOTED)render()}}catch(_){}
   }else if(e.key==='archivio.revision')backupChanged()
 });
-function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,'it',{numeric:true,sensitivity:'base'}))}
+function fList(){return [...FOLDERS.values()].filter(f=>!f.del).sort((a,b)=>a.name.localeCompare(b.name,LC,{numeric:true,sensitivity:'base'}))}
 function folderOf(i){const f=i&&i.folderId&&FOLDERS.get(i.folderId);return f&&!f.del&&!f.smart?f:null}
 function inFolder(i,id){if(i.note)return false;const f=FOLDERS.get(id);if(f?.smart&&!f.del)return linked(i,f);return i.folderId===id&&!!folderOf(i)}
 function fCount(id){let n=0;for(const i of items.values())if(i.folderId===id&&live(i)&&!i.archived&&!i.note)n++;return n}

@@ -65,7 +65,7 @@ def check_removed(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 375, 'height': 720}, has_touch=True, timezone_id='Europe/Rome')
+        context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 720}, has_touch=True, timezone_id='Europe/Rome')
         context.route('**/*', serve)
         tab = context.new_page()
         errors = []

@@ -107,6 +107,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setSeg .seg button{flex:none;padding:0 12px}
 .setText button{min-width:42px}
 .setText button:nth-child(1){font-size:13px}.setText button:nth-child(2){font-size:17px}.setText button:nth-child(3){font-size:21px}
+.setPick select{appearance:none;-webkit-appearance:none;flex:0 1 auto;min-width:0;max-width:58%;min-height:44px;margin:-10px 0 -10px auto;padding:0 20px 0 8px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%2399999f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3'/%3E%3C/svg%3E") right center no-repeat;color:var(--mute);font:16px -apple-system,system-ui,sans-serif;text-align:right;text-align-last:right;text-overflow:ellipsis}
+.setPick option{color:#000;background:#fff}
 .grp.setReset{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgb(var(--w)/.78)}
 .tgSteps b{color:var(--ink)}
@@ -177,3 +179,8 @@ html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:va
 }
 
 @media(max-height:740px) and (max-width:589px){.cPreviewDock .cprev{zoom:.57}}
+/* Con il testo grande vanno a capo le parole intere, non le lettere. */
+#settings .row:has(>.val,>select)>.rt{min-width:min-content}
+#settings .row:has(>.val,>select)>.rt b{overflow-wrap:break-word}
+#settings .row>.val{flex:0 1 auto;max-width:62%;flex-wrap:wrap;overflow-wrap:break-word}
+#settings .val .num{flex:none;white-space:nowrap}

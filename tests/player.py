@@ -163,7 +163,7 @@ def check_broken(page, db):
 
 def check_iphone(browser, clip):
     """Su iPhone play apre il lettore di sistema; qui la chiamata è simulata."""
-    page = browser.new_page(viewport={'width': 375, 'height': 667}, has_touch=True, device_scale_factor=2,
+    page = browser.new_page(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True, device_scale_factor=2,
                             user_agent='Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 Safari/604.1')
     page.route('**/*', serve)
     page.set_default_timeout(8000)
@@ -217,7 +217,7 @@ def check_iphone(browser, clip):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 375, 'height': 667}, has_touch=True, device_scale_factor=2)
+        page = browser.new_page(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True, device_scale_factor=2)
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         errors = []

@@ -49,7 +49,7 @@ function gridView(rows,note=''){
     let h='';
     for(const r of rows.slice(n,n+GRID)){n++;h+='<tr>'+'<th>'+n+'</th>'+Array.from({length:Math.min(cols,GRIDCOLS)},(_,i)=>{const v=String(r[i]??'');return '<td'+(v.length<40&&num.test(v)?' class="n"':'')+'>'+esc(v.length>2000?v.slice(0,2000)+'…':v)+'</td>'}).join('')+'</tr>'}
     body.insertAdjacentHTML('beforeend',h);
-    if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString('it')+')';else more.remove()
+    if(n<rows.length)more.textContent='Mostra altre righe ('+(rows.length-n).toLocaleString(LC)+')';else more.remove()
   };
   if(cols>GRIDCOLS)note=(note?note+' ':'')+'Le colonne sono '+cols+': qui vedi le prime '+GRIDCOLS+'.';
   if(!rows.length){scroll.innerHTML='<p>Foglio vuoto</p>';return box}

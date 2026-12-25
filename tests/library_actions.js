@@ -5,7 +5,7 @@ function $(id){
   if(!nodes.has(id))nodes.set(id,{addEventListener(key,fn){this[key]=fn},classList:{remove(){},add(){}}});
   return nodes.get(id)
 }
-const ctx=vm.createContext({$,Blob,File,DOMException,document:{body:$('body'),getElementById:$,addEventListener(){}},
+const ctx=vm.createContext({EN:false,LC:'it-IT',$,Blob,File,DOMException,document:{body:$('body'),getElementById:$,addEventListener(){}},
   localStorage:{getItem:k=>storage.get(k)??null},navigator:{canShare:()=>true,share:async({files})=>sent.push(files)},
   flowStill:()=>true,toast:m=>messages.push(m),render(){},setTimeout(){},fList:()=>[{id:'old'}],FKEY:'folders',FOLDERS:new Map()});
 const run=s=>vm.runInContext(s,ctx);

@@ -136,7 +136,7 @@ def check_browser():
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 390, 'height': 844},
+        context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844},
                                       reduced_motion='no-preference')
         context.route('**/*', serve)
         page = context.new_page()

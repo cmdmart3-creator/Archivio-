@@ -242,7 +242,7 @@ def main():
         for check in [check_voice, check_memo, check_unreadable, check_pdf_pages, check_dialogs, check_restored, check_folders_back, check_texts]:
             if os.getenv('ONLY') and 'check_' + os.environ['ONLY'] != check.__name__:
                 continue
-            context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)
             context.route('**/*', local)
             page = context.new_page()
             page.set_default_timeout(15000)

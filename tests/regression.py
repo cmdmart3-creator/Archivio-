@@ -332,7 +332,7 @@ def check_smart(page):
     backup = download.value.path().read_bytes()
     click(page, '#setDone')
     # Import the exported archive into a separate, empty browser profile.
-    fresh = page.context.browser.new_context()
+    fresh = page.context.browser.new_context(locale='it-IT')
     try:
         fresh.route('**/*', serve)
         other = fresh.new_page()
@@ -473,7 +473,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for check in [check_restore_children, check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search]:
-            context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
             context.route('**/*', serve)

@@ -220,7 +220,7 @@ async function addFiles(list,nid,into){
       // Spazio finito o nota non più disponibile valgono anche per i file dopo; altri errori riguardano solo questo.
       if(!['QuotaExceededError','ConflictError'].includes(e?.name)){lost.push(it.name);continue}
       const left=arr.length-n;
-      err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+(left?left===1?' e un altro file':' e altri '+left+' file':'')+'. Verifica lo spazio e la destinazione.';break
+      err=(ok?'Aggiunti '+ok+' file. ':'')+'Salvataggio interrotto per '+it.name+(left?left===1?' e un altro file':EN?andMore(left):' e altri '+left+' file':'')+'. Verifica lo spazio e la destinazione.';break
     }
     items.set(id,it);ok++;added.push(id);
     if(tb)thumbs.set(id,URL.createObjectURL(tb));

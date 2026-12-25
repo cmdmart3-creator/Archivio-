@@ -160,7 +160,7 @@ def check_gestures(page):
 
 def check_long_list(browser):
     # Le righe fuori schermo non si disegnano, ma occupano l'altezza vera: nessun salto, anche cambiando il testo.
-    page = browser.new_page(viewport={'width': 375, 'height': 667})
+    page = browser.new_page(locale='it-IT', viewport={'width': 375, 'height': 667})
     page.route('**/*', serve)
     page.goto(URL)
     ready(page)
@@ -189,7 +189,7 @@ def check_long_list(browser):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         errors = []

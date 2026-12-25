@@ -18,6 +18,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), + tenuto premuto (`addmenu.js`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`), stella dei preferiti e cifre della Home (`accents`) | regression, viewer, flow, motion |
 | backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, backup_roundtrip, offline, regression |
 | health | Duplicati, spazio e integrità | health |
+| i18n | Dizionario inglese (`en.json`) e traduzione delle pagine all'avvio (`page.js`) | english |
 | vault | Interfaccia e archivio separato della Cassaforte | vault |
 
 ## Aggiungere una funzione
@@ -27,6 +28,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 3. Il JavaScript principale condivide un unico blocco lessicale. Evita nomi globali duplicati e accessi immediati a variabili inizializzate più avanti. Per nuovi componenti preferisci una funzione con stato privato e un punto di ingresso esplicito. Le preferenze di prima visualizzazione e la Cassaforte hanno script separati.
 4. Per una funzione opzionale registra il controllo in `settings/features.js` e gestisci anche la disattivazione a finestra aperta. Per una sezione Home verifica ordine e visibilità con preferenze precedenti.
    Nei fogli di stile usa le variabili di `ui/base.css` e `ui/surface.css` (`--w`, `--ink`, `--btn`, `--s-*`), così il tema chiaro (`ui/light.css`) funziona senza altro.
+   I testi si scrivono in italiano nel codice e nelle pagine, e la traduzione va in `i18n/en.json`: `text` per le frasi, `exact` per i pezzi brevi con i loro spazi (o `file:testo` se vale solo lì), `same` per ciò che resta uguale nelle pagine. La build trasforma `'Salva'` in `(EN?'Save':'Salva')`; `tests/english.py` segnala i testi dimenticati. Per date e ordinamenti usa `LC`, per i decimali `dec`. Un testo salvato o confrontato con dati salvati non deve dipendere dalla lingua.
 5. Aggiungi un test che riproduca il caso utente. Per nuove risorse locali indispensabili offline aggiorna `CORE` in `../sw.js` e verifica il caricamento senza rete.
 
 6. Le librerie dei formati stanno in `../vendor/` e si rigenerano da `../tools/vendorfmt/` e `../tools/vendor3d/`, tranne occt-import-js, copiato da npm. Lavorano nei worker creati da `inWorker` (`media/raw.js`), tranne marked e three, che girano nella pagina. Per un nuovo formato aggiorna le estensioni in `folders/model.js`, `ON_DEMAND` in `../sw.js` e `../tests/formats.py`.

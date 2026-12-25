@@ -9,7 +9,7 @@ from regression import DB, URL, click, items, load, ready, serve, sync_playwrigh
 
 def check_broken_emoji(browser):
     # Mezza emoji in una nota o in un nome non deve rendere illeggibile l'intera copia.
-    page = browser.new_page()
+    page = browser.new_page(locale='it-IT')
     page.route('**/*', serve)
     page.goto(URL)
     ready(page)
@@ -31,7 +31,7 @@ def check_broken_emoji(browser):
         z.writestr('File/foto\ufffd.txt', 'test')
         z.writestr('_archivio/archivio.json', json.dumps(dict(v=2, at=10, items=[record], all=['d'])))
     for data, count in [(payload, 2), (old.getvalue(), 1)]:
-        page = browser.new_page()
+        page = browser.new_page(locale='it-IT')
         page.route('**/*', serve)
         page.goto(URL)
         ready(page)
@@ -45,7 +45,7 @@ def check_broken_emoji(browser):
 def check_preferences(browser):
     # Aspetto e preferenze viaggiano con la copia; Telegram e la sua password no.
     def fresh(prefs):
-        context = browser.new_context()
+        context = browser.new_context(locale='it-IT')
         page = context.new_page()
         page.route('**/*', serve)
         page.goto(URL)
@@ -167,7 +167,7 @@ def packed(records, **extra):
 
 
 def check_roundtrip(browser):
-    page = browser.new_page()
+    page = browser.new_page(locale='it-IT')
     page.route('**/*', serve)
     page.set_default_timeout(10000)
     page.goto(URL)
@@ -213,7 +213,7 @@ def check_roundtrip(browser):
     encrypted = bytes(page.evaluate('async()=>Array.from(new Uint8Array(await sentFile.arrayBuffer()))'))
     for backup in [dict(name='test.zip', mimeType='application/zip', buffer=payload),
                    dict(name='test.arcv', mimeType='application/octet-stream', buffer=encrypted)]:
-        other = browser.new_page()
+        other = browser.new_page(locale='it-IT')
         other.route('**/*', serve)
         other.goto(URL)
         ready(other)

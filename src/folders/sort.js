@@ -15,7 +15,6 @@ const sortFiles=(()=>{
     const when=f=>Math.max(at.get(f.id)||0,f.at||0);
     return fList().filter(f=>!f.smart).sort((a,b)=>when(b)-when(a))
   }
-  const counted=(n,one,many)=>n+' '+(n===1?one:many);
   const target=p=>p&&(p.make||FOLDERS.get(p.fid)&&!FOLDERS.get(p.fid).del)?p:null;
   const ready=()=>left.filter(id=>target(plan.get(id)));
   const makeColor=name=>FNEXT[(fList().length+[...new Set([...plan.values()].map(p=>p.make).filter(Boolean))].indexOf(name))%FNEXT.length];
@@ -29,7 +28,7 @@ const sortFiles=(()=>{
   function drawTips(){
     const n=ready().length,fresh=left.some(id=>target(plan.get(id))?.make);
     hint.textContent=(left.length===1?'Cartella suggerita.':n+' su '+left.length+' con una cartella.')+' Toccala per cambiarla.'+(fresh?' Con + viene creata.':'');
-    tips.innerHTML=left.map(tipRow).join('')+'<button type="button" id="sortGo"'+(n?'':' disabled')+'>'+(n?'Sposta '+counted(n,'file','file'):'Nessun file da spostare')+'</button><button type="button" id="sortHand">Scelgo a mano</button>'
+    tips.innerHTML=left.map(tipRow).join('')+'<button type="button" id="sortGo"'+(n?'':' disabled')+'>'+(n?'Sposta '+nFiles(n):'Nessun file da spostare')+'</button><button type="button" id="sortHand">Scelgo a mano</button>'
   }
   function draw(){
     left=left.filter(item);
@@ -110,7 +109,7 @@ const sortFiles=(()=>{
       const u=used();for(const f of to.values())u[f]=now;LS.set(KEY,JSON.stringify(u));
       dlg.close();render();syncItemBtns();fAuto();
       const n=prev.size,into=new Set([...prev.keys()].map(id=>to.get(id)));if(!n)return;
-      toast(into.size===1?counted(n,'file','file')+' in «'+FOLDERS.get([...into][0]).name+'»':n+' file in '+into.size+' cartelle',async()=>{
+      toast(into.size===1?nFiles(n)+' in «'+FOLDERS.get([...into][0]).name+'»':n+' file in '+into.size+' cartelle',async()=>{
         try{
           const valid=availableFolders();
           const undone=await changeFolders([...prev.keys()],(cur,id)=>cur!==to.get(id)?null:valid.has(prev.get(id))?prev.get(id):'');
