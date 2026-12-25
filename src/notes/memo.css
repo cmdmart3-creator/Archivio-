@@ -56,7 +56,7 @@ html:root body.t2 dialog#memoDlg::backdrop{background:rgba(0,0,0,.18)}
 .mtools{display:flex;flex:1;gap:6px;min-width:0;overflow-x:auto;border-radius:20px;scrollbar-width:none;visibility:hidden}
 .mtools::-webkit-scrollbar{display:none}
 #memoDlg.writing .mtools{visibility:visible}
-.mtools button{display:flex;align-items:center;gap:7px;flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
+.mtools button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
 .mtools button:active,#memoDrop:active{background:var(--s-press)}
 html:root body.t2 #memoDlg .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .vbot,#vMemo{transition:opacity .15s}

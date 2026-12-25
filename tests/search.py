@@ -105,8 +105,7 @@ def check_filters(page):
     click(page, '#applyFilters')
     assert page.locator('#sres .slabel').inner_text() == 'Nessun risultato'
     # Ogni filtro attivo è un chip che si toglie da solo.
-    assert page.locator('#quickFilters [data-drop]').all_inner_texts() == ['Il 30/03/2025', 'Fino a 0,5 MB']
-    assert page.locator('#quickFilters [data-drop]>svg').count() == 2   # la × è un'icona
+    assert page.locator('#quickFilters [data-drop]').all_inner_texts() == ['Il 30/03/2025\n×', 'Fino a 0,5 MB\n×']
     click(page, '#quickFilters [data-drop="range.size"]')
     assert page.locator('#sres .slabel').inner_text() == '1 risultato'
     click(page, '#toggleFilters')
@@ -134,7 +133,7 @@ def check_filters(page):
     click(page, '#toggleFilters')
     page.select_option('#searchRange [data-pick="when"]', '1')
     assert page.locator('#sres [data-note="a"]').count() == 1 and page.locator('#sres [data-id]').count() == 0
-    assert page.locator('#quickFilters [data-drop="range.date"]').inner_text().replace('\xa0', ' ') == 'Oggi'
+    assert page.locator('#quickFilters [data-drop="range.date"]').inner_text().replace('\xa0', ' ') == 'Oggi\n×'
     page.select_option('#searchRange [data-pick="when"]', '7')
     page.keyboard.press('Escape')
     assert page.locator('#filterForm').is_hidden() and page.locator('#search').is_visible()

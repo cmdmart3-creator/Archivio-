@@ -33,7 +33,7 @@ html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 .tgbar .pg{stroke:var(--ink);stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 3px rgb(var(--w)/.7))}.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
 .tgp .rmsg{background:rgb(var(--w)/.07)}
 #bExport.ready{background:rgb(var(--w)/.06);border-radius:26px 26px 0 0}
-#bExport.ready #bxT::after{content:"";display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-2px;background:var(--mute);-webkit-mask:var(--i-out) center/contain no-repeat;mask:var(--i-out) center/contain no-repeat}
+#bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
 .toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) calc(var(--tp,0) * 100%),rgb(var(--w)/.16) 0);transition:--tp .3s ease-out}
 
 

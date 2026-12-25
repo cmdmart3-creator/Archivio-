@@ -16,7 +16,7 @@ function sectionView(all){
   // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Media
   const split=v==='media'||by==='date'||by==='type';
   ORDER.list=[];SIZEB=by==='size'&&v==='media';
-  let h=head+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?ico((k==='name')!==rev?'asc':'desc',14):'')+'</button>').join('')+'</div>';
+  let h=head+'<div class="sortbar" role="group" aria-label="Ordina per">'+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
   for(const [k,g] of groups){const m=split?g.filter(isMedia):[],r=split?g.filter(i=>!isMedia(i)):g;ORDER.list.push(...uniqIds(m.concat(r)));
     h+='<section>'+(k?'<h2 class="mh">'+esc(k)+'</h2>':'<div style="height:10px"></div>')+grid(m)+group(r)+'</section>'}
   SIZEB=false;return h;

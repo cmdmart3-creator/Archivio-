@@ -60,9 +60,9 @@ function updateFilterBar(){
   const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    ...(TRASH?[]:[chip('data-flag="fav"',ico('star',14)+'Preferiti',!!filters.fav)])];
+    ...(TRASH?[]:[chip('data-flag="fav"','★ Preferiti',!!filters.fav)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
-  $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+''+ico('x',14)+'</button>').join('')
+  $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+'" aria-label="Rimuovi filtro '+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
     +quick.map(c=>c.html).join('')
     +(Object.keys(filters).length?'<button type="button" class="qf clear" data-clear aria-label="Azzera filtri">'+ico('x',18)+'</button>':'');
   $('#clearFilters').hidden=!adv.length;
