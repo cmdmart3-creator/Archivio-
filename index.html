@@ -8746,7 +8746,7 @@ async function tgRun(manual,full){
     // Tutto è già nella chat: la copia è aggiornata a questo momento, anche se non c'era nulla da mandare.
     if(live.length&&rev===bkRev){TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.lastBackup',Math.max(started,+LS.get('archivio.lastBackup')||0));lastLabel();if($('#list>.bkbar,.drawer>.bkbar'))render();else backupDot()}
     tgUI();return}
-  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
+  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:have[i.id]?0:(i.size||0)+3e4),0)||1;
   let k=0,doneB=0,delivered=0;
   TGRUN={msg:(EN?'Preparing the backup…':'Preparo il backup…'),p:0};tgUI();
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
@@ -8764,6 +8764,8 @@ async function tgRun(manual,full){
       TGRUN.msg=one?(EN?'Sending the backup…':'Invio il backup…'):(EN?'Sending part ':'Invio parte ')+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
+      // Telegram può ricevere la parte senza che la risposta arrivi: segnata senza firma si rimanda intera, ma se il file viene eliminato lo si dichiara.
+      same();for(const [id] of done)sent[id]??='';LS.set('archivio.tgSent',JSON.stringify(sent));
       await tgSend(c,enc,'Archivio '+stamp+(full?(EN?' full':' completo'):'')+(one?'':(EN?' part ':' parte ')+k)+'.arcv','🔒 '+(full?(EN?'Full backup':'Backup completo'):'Backup')+' Archivio · '+when+(one?'':(EN?' · part ':' · parte ')+k+(final?(EN?' (last)':' (ultima)'):'')),prog);
       delivered++;doneB+=bytes;bytesNow=0;
       same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig);LS.set('archivio.tgPref',psig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
@@ -8774,7 +8776,7 @@ async function tgRun(manual,full){
       const dir=zdir(it);
       if(it.kind==='note'){const body=String(it.body||''),n=body.length*3+mj;await room(n);
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||(EN?'Note':'Nota'))+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
-      if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
+      if(have[it.id]){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
       if(!fitsBlob(blob,it)||!await blobReadable(blob)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
@@ -8935,8 +8937,26 @@ async function importFiles(e){
         }
       }
       catch(err){bad.push(f.name);continue}
+      const at=Number(j.at)||0;
+      // Le cartelle prima dei file: pesano poco e devono restare anche se lo spazio finisce a metà.
+      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
+        lost.clear();lostAt=at;
+        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
+      }
+      if(Array.isArray(j.folders)){
+        const prev=new Map(FOLDERS);let changed=false;
+        for(const raw of j.folders){
+          const f=fClean(raw);if(!f)continue;
+          const cur=FOLDERS.get(f.id);
+          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
+        }
+        if(changed){
+          if(fSave()){wrote=true;foldersChanged=true}
+          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push((EN?'Folders':'Cartelle'))}
+        }
+      }
       // pezzi dei file grandi: messi da parte finché non arrivano tutti
-      const chunks=new Set(),at=Number(j.at)||0;
+      const chunks=new Set();
       for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){
         const [, ,id,q]=ze.name.split('/');
         await stageChunk(id+':'+q,new Blob([await ze.async('arraybuffer')]));
@@ -8973,22 +8993,6 @@ async function importFiles(e){
         if(!ps.every(Boolean)){missing.add(id);continue}
         await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
       }
-      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
-        lost.clear();lostAt=at;
-        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
-      }
-      if(Array.isArray(j.folders)){
-        const prev=new Map(FOLDERS);let changed=false;
-        for(const raw of j.folders){
-          const f=fClean(raw);if(!f)continue;
-          const cur=FOLDERS.get(f.id);
-          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
-        }
-        if(changed){
-          if(fSave()){wrote=true;foldersChanged=true}
-          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push((EN?'Folders':'Cartelle'))}
-        }
-      }
       if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
       if(j.final===false)half=Math.max(half,at);
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
@@ -9018,6 +9022,8 @@ async function importFiles(e){
         else if(it.kind!=='note')onRead(s.get(id),blob=>{if(!fitsBlob(blob,it))missing.add(id)})
       }
     });
+    // Un file iniziato a pezzi e poi eliminato non serve più: conta solo ciò che è nell'ultimo elenco completo.
+    if(man&&man.at>=half)for(const id of missing)if(!man.ids.has(id))missing.delete(id);
     miss=missing.size;
     T.classList.remove('prog');render();
     $('#tm').textContent=(EN?'Content imported':'Contenuti importati');
