@@ -1,7 +1,4 @@
-#healthDialog,#duplicatePrompt{margin:auto;padding:0;color:var(--ink);width:min(94vw,540px);max-width:100%}
-#healthDialog{max-height:88dvh}
-#healthDialog[open]{display:flex;flex-direction:column}
-#healthDialog .sh-b{overscroll-behavior:contain}
+#duplicatePrompt{margin:auto;padding:0;color:var(--ink);width:min(94vw,540px);max-width:100%}
 #healthDialog .cgt{margin:18px 12px 8px}
 #healthDialog .fn{margin:8px 10px 12px}
 #healthDialog .rt small,#healthDialog .rt b{white-space:normal;overflow-wrap:anywhere}

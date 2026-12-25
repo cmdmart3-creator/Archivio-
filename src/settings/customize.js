@@ -8,7 +8,7 @@ let cZone='top';
 let cEdit=null;   // combinazione in lavorazione: {i: posizione, o -1 se nuova; n: nome; was: tinte da rimettere annullando}
 let cOrdering=false;
 let cTab='colors';
-const CUSTOM_TABS={colors:'Colore',numbers:'Numeri',home:'Schermata Home'};
+const CUSTOM_TABS={colors:'Colore e numeri',home:'Schermata Home'};
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -53,8 +53,8 @@ function cRender(fresh=false){
           +'<button type="button" class="new" data-mix="new"><i>'+ico('plus',18)+'</i>Crea</button></div>'
           +(own>=0&&set<0?'<button type="button" class="cEditB" data-mix="edit">'+ico('pen',18)+'Modifica '+esc(mixName(own))+'</button>':''))
         +'<div class="cSet">'+swInl('bg.move','Sfondo animato')+'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>'
+        +cSet('Numeri','<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">'+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
-    numbers:()=>'<div class="cgrp"><div class="cr"><div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">'+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div></div></div>',
     home:()=>{
       const row=(group,k,label,n,order,on)=>'<div class="cr inl dord">'+(order?grip(group,k,label,n,order):'')+'<label class="dl" for="'+group+'-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="'+group+'.'+k+'" id="'+group+'-'+k+'"'+(on?' checked':'')+'></div>';
       return '<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'
@@ -91,7 +91,7 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);rowSize();sqRescan();if(!k||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=dash(true);render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
-// Colore, Numeri e Schermata Home usano lo stesso foglio, una pagina alla volta.
+// Colore e numeri e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;cRender(true);
   const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})

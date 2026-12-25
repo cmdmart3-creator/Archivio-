@@ -24,7 +24,7 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wCreate", "bCustom", "bNumbers", "motionT", "bHomeSet", "feature-notes", "ocrT", "vOcr", "openRecognition",
+        "settings": ["wBackup", "wCreate", "bCustom", "motionT", "bHomeSet", "feature-notes", "ocrT", "vOcr", "openRecognition",
                      "bTrash", "vTrash", "bArcSet", "openHealth", "vSpace", "feature-vault", "openVault", "cReset", "vVer"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
     }
@@ -55,7 +55,7 @@ def check_settings(page):
     assert page.locator('#wBackupT').inner_text() == 'Nessun backup'
     assert page.locator('#wBackupState').inner_text() == 'Archivio vuoto'
     assert page.locator('#wCreate').is_hidden()
-    assert page.locator('#vColor').inner_text() == 'Grafite' and page.locator('#vNum').inner_text().endswith('Outfit')
+    assert page.locator('#vColor').inner_text() == 'Grafite'
     assert page.locator('#vHome').inner_text() == '3 sezioni'
     assert page.locator('#vVer').inner_text().startswith('Archivio · versione')
     assert page.locator('#vLast').inner_text() == 'Mai'
@@ -72,19 +72,19 @@ def check_settings(page):
     assert page.evaluate("document.activeElement.id") == 'wBackup'
 
     # Ogni voce apre la sua pagina, senza schede, e tornando mostra il valore nuovo.
-    for opener, tab, title in [('#bCustom', 'colors', 'Colore'), ('#bNumbers', 'numbers', 'Numeri'), ('#bHomeSet', 'home', 'Schermata Home')]:
+    for opener, tab, title in [('#bCustom', 'colors', 'Colore e numeri'), ('#bHomeSet', 'home', 'Schermata Home')]:
         page.click(opener)
         page.wait_for_selector('#custom.on')
         assert page.locator('#cTitle').inner_text() == title and page.locator('[data-custom-page]').count() == 1
         assert page.locator(f'[data-custom-page="{tab}"]').is_visible()
-        if tab == 'numbers':
+        if tab == 'colors':
             page.click('[data-k="num"] [data-v="jer"]')
         if tab == 'home':
             page.click('#home-photos')
         click(page, '#cBack')
         page.wait_for_selector('#custom:not(.on)', state='attached')
         assert page.evaluate("'#'+document.activeElement.id") == opener
-    assert page.locator('#vNum').inner_text().endswith('Pixel') and page.locator('#vHome').inner_text() == '4 sezioni'
+    assert page.evaluate("JSON.parse(localStorage['archivio.ui']).num") == 'jer' and page.locator('#vHome').inner_text() == '4 sezioni'
 
     assert page.locator('#ocrT').is_visible()
     assert page.locator('[data-feature]').count() == 2
@@ -120,10 +120,28 @@ def check_settings(page):
                     const last=[...b.children].filter(x=>x.getClientRects().length).pop().getBoundingClientRect().bottom;
                     return [r.top,innerHeight-r.bottom,b.scrollHeight>b.clientHeight+1?0:r.bottom-last]
                 }""", sheet)
-                assert top >= 11 and abs(gap - 8) <= 1 and blank <= 32, (sheet, width, height, zoom, top, gap, blank)
+                # Se riempie lo schermo arriva ai bordi, senza strisce ai lati; se è basso resta staccato.
+                tall = page.evaluate("s=>{const b=document.querySelector(s+' .setBody');return b.scrollHeight>b.clientHeight+1}", sheet)
+                assert top >= 11 and abs(gap - (-1 if tall else 8)) <= 1 and blank <= 32, (sheet, width, height, zoom, top, gap, blank)
+                side = page.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,innerWidth-r.right]}", sheet)
+                assert side == ([-1, -1] if tall else [8, 8]), (sheet, width, height, zoom, side)
         if opener:
             click(page, sheet + ' .subBack')
             page.wait_for_selector(sheet + ':not(.on)')
+    # Colore e numeri ai bordi è più largo e può guadagnare una riga: non deve passare di continuo da una forma all'altra.
+    click(page, '#bCustom')
+    page.evaluate("document.documentElement.style.setProperty('--tz',1.1)")
+    for height in [*range(900, 700, -4), 900]:
+        page.set_viewport_size(dict(width=390, height=height))
+        flips = page.evaluate('''async()=>{
+            const frame=()=>new Promise(requestAnimationFrame),el=document.querySelector('#custom'),widths=new Set();
+            for(let i=0;i<4;i++)await frame();
+            for(let i=0;i<5;i++){await frame();widths.add(el.offsetWidth)}
+            return widths.size
+        }''')
+        assert flips == 1, height
+    assert not page.locator('#custom.edge').count()   # tornato lo spazio, si stacca di nuovo
+    click(page, '#cBack')
     page.set_viewport_size(dict(width=390, height=844))
     page.evaluate("document.documentElement.style.setProperty('--tz',1);document.querySelector('#settings .setBody').scrollTop=0")
     page.wait_for_timeout(450)
@@ -216,7 +234,26 @@ def check_archive_space(page):
     click(page, '#openHealth')
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')
-    click(page, '#healthClose')
+    # È una pagina come le altre: sotto non si vedono le Impostazioni e il fuoco non accende il pulsante.
+    page.wait_for_function("getComputedStyle(document.querySelector('#settings')).opacity==='0'")
+    assert page.evaluate("document.activeElement.id") == 'healthTitle'
+    page.wait_for_function("!document.querySelector('#healthDialog').getAnimations().length")
+    assert page.evaluate("(()=>{const r=document.querySelector('#healthDialog').getBoundingClientRect();return [r.left,innerWidth-r.right,innerHeight-r.bottom]})()") == [-1, -1, -1]
+    # Si chiude con gli stessi gesti: di lato e verso il basso, tornando alle Impostazioni.
+    touch = page.context.new_cdp_session(page)
+    for dx, dy in [(30, 0), (0, 30)]:
+        if not page.locator('#healthDialog[open]').count():
+            click(page, '#openHealth')
+        page.wait_for_timeout(500)
+        for step in range(9):
+            touch.send('Input.dispatchTouchEvent', dict(type='touchMove' if step else 'touchStart',
+                       touchPoints=[dict(x=120 + step * dx, y=60 + step * dy)]))
+        touch.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
+        page.wait_for_selector('#healthDialog', state='hidden')
+        page.wait_for_function("getComputedStyle(document.querySelector('#settings')).opacity==='1'")
+        page.wait_for_timeout(500)
+        assert page.locator('#settings.on').count() == 1
+        assert page.evaluate("(()=>{const s=document.querySelector('#healthDialog');return s.style.transform+s.style.opacity+s.style.transition+s.classList.contains('downout')})()") == 'false'
     click(page, '#setDone')
     # Una stima mancante o minore del peso dei file non deve diventare zero.
     # Il totale non è mai minore dei contenuti.

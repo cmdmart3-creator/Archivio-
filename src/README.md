@@ -15,7 +15,7 @@ Modifica i file di questa cartella e rigenera `index.html` dalla radice con `pyt
 | notes | Editor, salvataggio, allegati, checklist e cronologia; `memo.*` per le note di file e cartelle | notes, memo, regression |
 | media | Importazione, visore, precaricamento, posizione di lettura, gesti, PDF, lettore audio e video (`player.js`), modelli 3D ed estrazione degli archivi (`model3d.js`), RAW, TIFF e PSD (`raw.js`), lettura di documenti e fogli (`documents.js`), loro visore, CAD, archivi, firme e conversione video (`rich.js`), EXIF e OCR | formats, media, player, pdf, pdf_open, pdf_copy, viewer, model3d, clipboard |
 | settings | Preferenze iniziali, Impostazioni (`menu.js`), strumenti opzionali, personalizzazione e riordino | settings, features, appearance, customization, theme |
-| ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), + tenuto premuto (`addmenu.js`), materiale e movimento comuni (`surface`), continuità dei movimenti (`flow`), stella dei preferiti e cifre della Home (`accents`) | regression, viewer, flow, motion |
+| ui | Stili condivisi, animazioni, angoli, navigazione, tastiera, barre a capsula e menu «…» (`dock`), + tenuto premuto (`addmenu.js`), materiale e movimento comuni (`surface`), fogli sospesi o ai bordi (`sheets.js`), continuità dei movimenti (`flow`), stella dei preferiti e cifre della Home (`accents`) | regression, viewer, flow, motion |
 | backup | Esportazione ZIP, Telegram, preferenze incluse nelle copie (`prefs.js`) e ripristino | backup, backup_roundtrip, offline, regression |
 | health | Duplicati, spazio e integrità | health |
 | i18n | Dizionario inglese (`en.json`) e traduzione delle pagine all'avvio (`page.js`) | english |

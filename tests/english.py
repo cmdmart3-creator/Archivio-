@@ -79,7 +79,7 @@ def check_screens(page):
         click(page, '#bHome')
     click(page, '#bSet')
     look(page, 'Impostazioni')
-    for opener in ('#bCustom', '#bNumbers', '#bHomeSet'):
+    for opener in ('#bCustom', '#bHomeSet'):
         click(page, opener)
         look(page, opener)
         click(page, '#cBack')

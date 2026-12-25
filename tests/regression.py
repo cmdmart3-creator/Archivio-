@@ -70,13 +70,13 @@ def new_note(page):
 
 def open_custom_panel(page, panel):
     tab = {'cards': 'home', 'sections': 'home'}.get(panel, panel)
-    # Colore, Numeri e Schermata Home sono tre voci delle Impostazioni: se ne apre una alla volta.
+    # Colore e numeri e Schermata Home sono due voci delle Impostazioni: se ne apre una alla volta.
     if page.locator(f'[data-custom-page="{tab}"]').is_visible():
         return
     if page.locator('#custom.on').count():
         page.locator('#cBack').click()
         page.locator('#custom:not(.on)').wait_for(state='attached')
-    click(page, {'colors': '#bCustom', 'numbers': '#bNumbers', 'home': '#bHomeSet'}[tab])
+    click(page, {'colors': '#bCustom', 'home': '#bHomeSet'}[tab])
     page.locator('#custom.on').wait_for(state='attached')
     page.locator(f'[data-custom-page="{tab}"]').wait_for(state='visible')
 
@@ -266,7 +266,7 @@ def check_settings(page):
         for part in ['::before', '::after']:
             image = page.locator(glow).evaluate('(el,p)=>getComputedStyle(el,p).backgroundImage', part)
             assert image.startswith('radial-gradient(62% 30%') and '100%' not in image, (glow, part, image)
-    click(page, '#bNumbers')
+    click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
     for key in ['round', 'tiny', 'outfit']:
         assert page.locator(f'[data-k="num"] [data-v="{key}"]').count()
