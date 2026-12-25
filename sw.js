@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. La pagina si apre subito dalla copia locale e si aggiorna in background;
 // una versione nuova si installa mentre l'app è aperta, che poi si ricarica da sola (core/startup.js).
-const C = 'archivio-v211';
+const C = 'archivio-v212';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
@@ -32,7 +32,6 @@ async function dropOld(){
 // Il motore che legge il testo nelle foto si carica da sé, senza dichiarare l'impronta: la controlla il service worker.
 const SRI={
   'tesseract.js@7.0.0/dist/worker.min.js':'iUyp1FxLBc4DYaSwxT1/G6elMdSh3vvQffNSmMiySoXDpk2XfS9ZcM4RjPSiqiw3',
-  '@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz':'bYaS9eoIdyX0scqc490EOhyzgPEWB0SgGWEkCyROUZfVr+o0KhvOqTg7UUZfDEpr',
   'tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js':'ljppwjVnA7rpAU/v9enQiR6pXDStaEAYw9I+7ddiEynJcmDNnjHCmcvizBeO3cSA',
   'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js':'1PHRxr8cs/w6IDh6HZYHEHS+Li9cfjahWYKnioD1xvjs7wZD20qpwhD2+ZvhDmHU',
   'tesseract.js-core@7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js':'/8lT8Rpy0sk4iWEyUA0rKewXOiWu/nV0JjVCd2vMw2nlpqBsk1/6GttRwex7g/S8'
