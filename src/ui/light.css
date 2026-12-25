@@ -14,7 +14,7 @@ html[data-theme="light"] .fadeB{--veil:color-mix(in srgb,var(--s5,#f0f0f4) 60%,t
 html[data-theme="light"] body.t2 #bAdd{box-shadow:0 8px 22px rgba(40,40,70,.25)}
 
 /* visore: tutto come in scuro */
-html[data-theme="light"] body.t2 .viewer{color-scheme:dark;color:#fff;--w:255 255 255;--ink:#fff;--mute:#a9a9af;--btn:#fff;--btnk:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
+html[data-theme="light"] body.t2 .viewer,html[data-theme="light"] body.t2 #memoDlg.onview{color-scheme:dark;color:#fff;--w:255 255 255;--ink:#fff;--mute:#a9a9af;--btn:#fff;--btnk:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
  --media-c:var(--media-fill);--file-c:var(--file-fill);--folder-c:var(--folder-fill);--note-c:var(--note-fill);--rem-c:var(--rem-fill);--all-c:var(--all-fill);
  --l-top:initial;--l-in:initial;--l-press:initial;--l-mute:initial;--l-red:initial;--l-orange:initial;--l-green:initial;--l-star:initial;--l-sky:initial;--l-white:initial;--l-scrim:initial}
 

@@ -52,7 +52,7 @@ async function check(){
   ctx.filter='all';assert(!paste());assert(!paste({...photo,field:true}));
   ctx.busy=()=>true;assert(!paste(photo));ctx.busy=()=>false;
   await tick();assert.deepEqual([saved.length,notes.length],before);
-  // Dalla v206 anche in Cartelle si aggiungono file.
+  // Dalla v208 anche in Cartelle si aggiungono file.
   ctx.filter='folders';assert(paste(photo));assert.equal(saved.length,before[0]+1);
   console.log('check_clipboard OK')
 }

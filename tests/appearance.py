@@ -182,7 +182,7 @@ def check_browser():
         red = page.evaluate(backdrop)
         assert red != before and 'rgb(31, 32, 36)' not in red
         assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == red
-        # v206: con un tocco su un colore lo sfondo è fatto e resta, senza nome né conferma.
+        # v208: con un tocco su un colore lo sfondo è fatto e resta, senza nome né conferma.
         assert page.locator('#cMixAct button').count() == 0 and page.locator('#cBody .sws button').count() == 6
         on = '#cBody .sws button[aria-pressed="true"]'
         page.click('#cBody .sws [data-v="mint"]')

@@ -45,7 +45,7 @@ function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return ''
   return '<div class="folhead" style="--fc:'+folTint(f.c)+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
 function folderNote(f){
   const text=folderMemo(f),at=' data-fmemo="'+esc(f.id)+'"';
-  return text?'<button class="fmemo has"'+at+' aria-label="Modifica la nota della cartella: '+esc(text)+'"><small>'+ico('pen',14)+'Nota della cartella</small><span>'+esc(text)+'</span></button>'
+  return text?'<button class="fmemo has"'+at+' aria-label="Nota della cartella: '+esc(text)+'"><small>'+ico('pen',14)+'Nota della cartella</small><span>'+esc(text)+'</span></button>'
     :'<button class="fmemo"'+at+'>'+ico('pen',16)+'Aggiungi una nota alla cartella</button>'
 }
 function folderCounts(){

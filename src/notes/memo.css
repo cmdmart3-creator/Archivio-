@@ -4,12 +4,13 @@
 .viewer.memo:not(.mp) .vbot{width:min(430px,calc(100% - 28px))}
 .viewer.memo:not(.mp) .vbot .cb{flex:1}
 #vMemo{display:block;box-sizing:border-box;text-align:left;color:var(--ink);font-size:calc(16px*var(--tz));line-height:1.42}
-#vMemo span{display:block;max-height:min(24vh,190px);overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;overflow-wrap:anywhere}
+/* Poche righe intere: toccandole la nota si apre tutta. Nel cestino non si apre, quindi scorre. */
+#vMemo span{display:-webkit-box;-webkit-line-clamp:var(--ml,4);-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
+.viewer.trashed #vMemo span{display:block;max-height:calc(1.42em*var(--ml,4));overflow-y:auto;overscroll-behavior:contain}
 .vbot #vMemo{flex:0 0 100%;padding:10px 15px 12px;border-bottom:1px solid rgb(var(--w)/.1);border-radius:26px 26px 0 0}
 /* Con il lettore i pulsanti stanno in alto: la nota resta da sola sopra i comandi. */
 .viewer>#vMemo{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(var(--sab) + 112px);max-width:560px;margin:0 auto;padding:12px 18px;border-radius:24px;transition:opacity .25s}
 html:root body.t2 .viewer>#vMemo{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
-.viewer>#vMemo span{max-height:min(16vh,112px)}
 .viewer>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 24px)}
 .viewer.trashed>#vMemo{bottom:calc(var(--sab) + 182px)}
 .viewer.trashed>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 84px)}
@@ -36,20 +37,34 @@ html:root body.t2 .fmemo.has{background:var(--s-base);box-shadow:var(--s-edge)}
 .fmemo:not(.has){display:flex;align-items:center;gap:9px;min-height:48px;padding-block:0;color:var(--l-mute,#c4c4ca);box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.14)}
 #sres .row .fold{color:var(--l-fc,var(--fc,var(--ink)))}
 
-/* finestra: sta in alto, così la tastiera non la copre */
-dialog#memoDlg{margin:calc(var(--sat) + 10px) auto auto;max-height:calc(100dvh - var(--sat) - 20px)}
-#memoDlg h2 small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--l-mute,#b4b4ba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#memoDlg .toolbody{padding:4px 16px 14px}
-#memoText{display:block;box-sizing:border-box;width:100%;height:min(30vh,240px);padding:13px 16px;border:0;border-radius:18px;outline:none;resize:none;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;background:rgb(var(--w)/.07)}
-#memoText:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+/* Scrittura: la capsula sta appena sopra la tastiera (--kb, da memo.js), al posto di quella del visore. */
+dialog#memoDlg{--mb:max(calc(var(--kb,0px) + 8px),calc(var(--sab) + 12px));position:fixed;inset:auto 0 var(--mb);margin:0 auto;padding:0;width:min(560px,calc(100% - 16px));max-width:none;max-height:calc(100dvh - var(--sat) - 72px - var(--mb));overflow:hidden;color:var(--ink);transition:opacity .14s ease-in,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete,bottom .2s var(--ease),max-height .2s var(--ease)}
+#memoDlg[open]{display:flex;flex-direction:column}
+html:root body.t2 dialog#memoDlg::backdrop{background:rgba(0,0,0,.18)}
+/* Il nome del file si legge già dietro: qui serve solo a chi usa la voce. */
+#memoTitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);outline:none}
+.mbody{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#memoText{display:block;flex:0 1 auto;box-sizing:border-box;width:100%;min-height:calc(2.9em + 26px);padding:15px 20px 11px;border:0;outline:none;resize:none;field-sizing:content;background:none;color:inherit;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;caret-color:var(--l-orange,#ff8a70);overscroll-behavior:contain;scroll-padding:16px 0 12px;-webkit-mask:linear-gradient(transparent,#000 14px);mask:linear-gradient(transparent,#000 14px)}
 #memoText::placeholder{color:var(--l-mute,#a6a6ad)}
-#memoStatus{margin:10px 4px;font-size:14px;color:var(--l-red,#ff9f98)}
+/* Mentre si scrive basta il cursore; arrivando con Tab il campo si riconosce dal contorno. */
+#memoDlg.tabbed #memoText:focus{-webkit-mask:none;mask:none;border-radius:28px 28px 8px 8px;box-shadow:inset 0 0 0 2px rgb(var(--w)/.5)}
+#memoStatus{flex:none;margin:2px 20px 10px;font-size:14px;line-height:1.35;color:var(--l-red,#ff9f98)}
 #memoStatus:empty{display:none}
-html:root body.t2 #memoDlg .allbtn{justify-content:flex-start;gap:14px;margin:6px 0 0;min-height:50px;background:none;font-size:16px;font-weight:400;text-align:left}
-#memoDlg .danger,html:root body.t2 #memoDlg .danger span{color:var(--l-red,#ff8a83)}
+#memoDrop{display:flex;flex:none;align-items:center;gap:12px;min-height:48px;margin:0 8px 6px;padding:0 12px;border:0;border-radius:18px;background:none;color:var(--l-red,#ff8a83);font-size:16px;text-align:left}
+#memoDrop[hidden],#memoDlg .cb[hidden],.mtools [hidden]{display:none}
+.mbar{display:flex;flex:none;align-items:center;justify-content:flex-end;gap:8px;padding:8px;border-top:1px solid rgb(var(--w)/.1)}
+.mtools{display:flex;flex:1;gap:6px;min-width:0;overflow-x:auto;border-radius:20px;scrollbar-width:none;visibility:hidden}
+.mtools::-webkit-scrollbar{display:none}
+#memoDlg.writing .mtools{visibility:visible}
+.mtools button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
+.mtools button:active,#memoDrop:active{background:var(--s-press)}
+html:root body.t2 #memoDlg .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.vbot,#vMemo{transition:opacity .15s}
+body.memoing :is(.vbot,.viewer>#vMemo,#mainbar){opacity:0}
 @media (orientation:landscape) and (max-height:560px){
-  #vMemo span{max-height:46px}
-  .viewer>#vMemo span{max-height:1.42em}
+  dialog#memoDlg{max-height:calc(100dvh - var(--sat) - 8px - var(--mb))}
+  #vMemo{--ml:2}
+  .viewer>#vMemo{--ml:1}
   .viewer>#vMemo{bottom:calc(var(--sab) + 102px);padding-block:11px}
   .viewer>.vbody:is(.mp-a,.mp-sys)~#vMemo{bottom:calc(var(--sab) + 10px)}
   .viewer.memo:not(.mp) .vbody:not(.doc):not(.ifr):not(.vid){padding-bottom:0}

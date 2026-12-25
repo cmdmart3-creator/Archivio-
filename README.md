@@ -26,7 +26,7 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Personalizzazione dalla v206
+## Personalizzazione dalla v208
 
 - **Colore e numeri** ora si chiama **Personalizzazione**.
 - **Il tuo colore**: tocca uno dei sei cerchi, o l’ultimo per un colore qualsiasi, e lo sfondo è fatto; le due tinte vicine le sceglie l’app. Resta senza doverlo salvare. **Salva** lo tiene tra le combinazioni, e **Modifica** permette di rifinirlo con un nome e una tinta per zona. Prima servivano nome, tre zone e conferma.
@@ -44,6 +44,15 @@ Le prove sono in `tests/settings.py`, `tests/appearance.py` e `tests/customizati
 - Le regole di una cartella Smart sono righe come quelle delle Impostazioni.
 
 Le prove sono in `tests/folders.py` e `tests/sort.py`.
+
+## Note dei file scritte sul posto dalla v207
+
+- La nota di un file o di una cartella si scrive in una **capsula sopra la tastiera**, senza riquadri né contorni: il file resta visibile e la capsula cresce con il testo. Prima era una finestra in alto con un campo dentro.
+- Sopra la tastiera ci sono **Elenco**, che mette un punto alle righe (Invio continua, su un punto vuoto lo chiude), e **Testo del file**, se il file ne ha. Sono caratteri normali: la nota resta testo semplice.
+- Toccando una nota già scritta si apre intera, **in lettura** e senza tastiera; toccando il testo si modifica. La matita apre subito la scrittura.
+- Nel visore la nota mostra fino a quattro righe intere: prima l’ultima poteva essere tagliata a metà.
+
+Salvataggio, Annulla e dati non cambiano. Le prove sono in `tests/memo.py`.
 
 ## Fogli delle Impostazioni ai bordi dalla v205
 
@@ -149,7 +158,7 @@ Le prove sono in `tests/suggest.py`.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
 - **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Media recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
-- **+ tenuto premuto** (fino alla v205; dalla v206 c’è l’icona dedicata nella testata): Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
+- **+ tenuto premuto** (fino alla v207; dalla v208 c’è l’icona dedicata nella testata): Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
 - **Avviso backup** sotto i numeri: compare dopo 7 giorni senza copie, si toglie con la × e torna dopo 3 giorni se serve ancora. Con Telegram collegato non compare, tranne quando gli invii non riescono e l’ultima copia ha almeno 2 giorni. Un controllo che non trova niente da inviare ora aggiorna la data dell’ultimo backup.
 - **Note**: in lettura liste, grassetti e tabelle si vedono sempre; **Strumenti di scrittura** riguarda solo la barra per inserirli. Negli elenchi i simboli non compaiono.
