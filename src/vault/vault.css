@@ -4,7 +4,7 @@
 #vaultDlg p{color:var(--l-mute,#bbb);font-size:14px;line-height:1.45;margin:12px 0}
 #vaultDlg button:where(:not(.cb)){min-height:44px;background:rgb(var(--w)/.08);border:0;border-radius:22px;padding:8px 14px;color:var(--ink);font-size:15px}
 #vaultDlg button:disabled{opacity:.5}
-#vaultDlg .vmain{background:var(--folder-c,#75e5ce);color:var(--folder-ink,#070707);font-weight:600}
+#vaultDlg .vmain{background:var(--btn);color:var(--btnk);font-weight:600}
 #vaultDlg .vwide{display:block;width:100%;margin:10px 0}
 #vaultDlg .vline{border-top:1px solid rgb(var(--w)/.10);padding:6px 0}
 #vaultDlg .vname{flex:1;min-width:0;background:none;text-align:left;overflow-wrap:anywhere;padding-inline:0}

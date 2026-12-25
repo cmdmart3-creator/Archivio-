@@ -286,6 +286,7 @@ button.trashbar.tolink{width:100%;height:auto;border:0;color:var(--ink);padding:
 .viewer.trashed :is(#vFav,#vMore),#note.trashed :is(#nbFav,#nbFold,.nbedit,#nRelations,#nAtt,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
 /* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
+body.intrash #mainbar .pill{flex:1 1 0;padding:0 14px}
 html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--l-red,#ff6961)}
 .trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
 body.intrash #bAdd{display:none}
@@ -472,7 +473,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .fn{color:var(--mute);font-size:13px;line-height:1.4;margin:8px 18px 24px}
 .nss{gap:6px}
 .nhead{display:flex;align-items:center;gap:8px}
-.nhead .when{flex:1;text-align:center;color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nhead .when{flex:1;text-align:center;color:var(--mute);font-size:13px;line-height:1.25}
 /* In lettura la data parte sulla stessa linea del testo della nota. */
 .nss.ro .nhead .when{text-align:left;padding-left:calc(18px * var(--tz))}
 #nbody{display:block;width:100%;min-height:110px;max-height:calc(56vh - var(--sat) - 84px);overflow-y:auto;border:0;padding:14px 18px;line-height:1.45;resize:none;outline:0;-webkit-overflow-scrolling:touch;transition:max-height .3s ease}
@@ -551,7 +552,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgb(var(--w)/.09);color:var(--ink);font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
 .rmsg::placeholder{color:rgb(var(--w)/.45)}
 .rquick::-webkit-scrollbar{display:none}
-.rok{background:var(--rem-c)!important;color:var(--rem-ink,#0b0b0b)!important;box-shadow:0 10px 30px -10px color-mix(in srgb,var(--rem-c) 60%,transparent)!important}
+.rok{background:var(--btn)!important;color:var(--btnk)!important;box-shadow:none!important}
 .rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:var(--l-red,#ff6961);font:600 15px -apple-system,system-ui,sans-serif}
 
 /* ricerca */
@@ -1158,7 +1159,11 @@ body.t2.insec .top{justify-content:flex-start}
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
 /* Schermi stretti: del conteggio resta il numero, così i pulsanti non escono dalla capsula */
-@media(max-width:385px){#selbar.dock .cw{font-size:0}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
+@media(max-width:385px){#selbar.dock .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
+/* Sposta sta nella barra; sotto i 375 px non c'è posto e resta nel menu. Il conteggio diventa un numero solo dove serve. */
+@media(max-width:374px){#sMove{display:none}}
+@media(min-width:375px){#sMenu #sFold{display:none}}
+@media(min-width:375px) and (max-width:429px){#selbar.dock:has(#sMove:not([hidden])) .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock:has(#sMove:not([hidden])),#selbar.dock:has(#sMove:not([hidden])) .grp2{gap:2px}html #selbar.dock:has(#sMove:not([hidden])) #sAll.pill{padding:0 9px}}
 /* menu Altre azioni sopra la capsula */
 .dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px}
 .dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:var(--ink);font-size:16px}
@@ -1202,7 +1207,7 @@ html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#vaultDlg,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
@@ -1462,6 +1467,8 @@ html[data-theme="light"] .tile .mk:not(.on){border-color:rgba(255,255,255,.85)}
 html[data-theme="light"] .seg button:not(.on){color:rgb(var(--w)/.74)}
 html[data-theme="light"] .sortbar button:not(.on){color:rgb(var(--w)/.72)}
 html[data-theme="light"] body.t2 .dcard .sub.sub{color:rgb(var(--w)/.74)}
+/* pannelli aperti sopra il visore nero: fondo pieno, o diventano grigi */
+html:root[data-theme="light"] body.t2 :is(.toolpanel,#pdfTools){background:var(--l-top)}
 </style>
 <script>
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
@@ -1613,7 +1620,7 @@ try{uiApply(uiLoad())}catch(e){}
 <nav class="bar dock" id="selbar" hidden aria-label="Selezione">
   <button class="cb" id="sCancel" aria-label="Annulla selezione"><i data-i="x"></i></button>
   <span id="sCount" role="status">1 scelto</span><button class="pill" id="sAll" aria-label="Seleziona tutto">Tutti</button>
-  <div class="grp2"><button class="cb" id="sBack" aria-label="Ripristina selezionati" hidden><i data-i="restore"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
+  <div class="grp2"><button class="cb" id="sBack" aria-label="Ripristina selezionati" hidden><i data-i="restore"></i></button><button class="cb" id="sMove" aria-label="Sposta in cartella"><i data-i="folder"></i></button><button class="cb" id="sShare" aria-label="Condividi selezionati"><i data-i="share"></i></button><button class="cb" id="sDel" aria-label="Elimina selezionati"><i data-i="trash"></i></button><button class="cb" id="sMore" aria-label="Altre azioni" aria-haspopup="menu" aria-expanded="false" aria-controls="sMenu"><i data-i="more"></i></button></div>
 </nav>
 <div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
   <button role="menuitem" id="sFav"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
@@ -1755,7 +1762,7 @@ try{uiApply(uiLoad())}catch(e){}
             <li><b>Avvia il bot.</b> Tocca <b>Collega</b>, poi <b>Apri il bot</b> e <b>Avvia</b>. Torna qui e tocca di nuovo <b>Collega</b>.</li>
           </ol>
           <input class="rmsg" id="tgTok" placeholder="Codice del bot (123456789:AA…)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Codice del bot">
-          <input class="rmsg" id="tgP1" type="password" placeholder="Password dei backup (almeno 8 caratteri)" autocomplete="new-password" aria-label="Password dei backup">
+          <input class="rmsg" id="tgP1" type="password" placeholder="Almeno 8 caratteri" autocomplete="new-password" aria-label="Password dei backup">
           <input class="rmsg" id="tgP2" type="password" placeholder="Ripeti la password" autocomplete="new-password" aria-label="Ripeti la password">
           <p class="tgx warn">Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.</p>
           <div class="tgb"><a class="tgbtn sec" id="tgOpen" hidden target="_blank" rel="noopener">Apri il bot</a><button class="tgbtn" id="tgLink">Collega</button></div>
@@ -1770,6 +1777,7 @@ try{uiApply(uiLoad())}catch(e){}
       </div>
     </div>
     <p class="fn">Cifrate con la tua password, partono da sole.</p>
+    <p class="fn" id="bkVault" hidden>La Cassaforte non è inclusa: esporta la sua copia da lì.</p>
   </div>
 </section>
 
@@ -1862,7 +1870,7 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </dialog>
 <dialog id="linksDlg" aria-labelledby="linksTitle">
-  <h2 id="linksTitle">Elementi della scheda</h2>
+  <h2 id="linksTitle">Elementi della cartella</h2>
   <input class="rmsg" id="linkSearch" type="search" placeholder="Cerca in Archivio" aria-label="Cerca in Archivio">
   <div class="fpick" id="linkOptions"></div>
   <div class="dlg-b"><button class="dlg-no" id="linkCancel">Annulla</button><button class="dlg-ok rok" id="linkSave">Salva</button></div>
@@ -1972,7 +1980,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Testo nelle foto":"Text in photos","Lettura per la ricerca":"Reading for search","Si legge sul telefono. La prima volta scarica circa 6 MB.":"Read on your phone. The first time it downloads about 6 MB.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della cartella":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Testo nelle foto":"Text in photos","Lettura per la ricerca":"Reading for search","Si legge sul telefono. La prima volta scarica circa 6 MB.":"Read on your phone. The first time it downloads about 6 MB.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Sposta in cartella":"Move to folder","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Almeno 8 caratteri":"At least 8 characters","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","La Cassaforte non è inclusa: esporta la sua copia da lì.":"The Vault is not included: export its copy from there.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -2053,7 +2061,7 @@ function readFeatures(){
 let features=readFeatures();
 window.enabled=key=>features[key]===true;
 function featureButtons(){
-  $('#openVault').hidden=!enabled('vault');
+  $('#openVault').hidden=$('#bkVault').hidden=!enabled('vault');
   $('#settings').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
 }
 $('#settings').addEventListener('change',e=>{
@@ -2467,7 +2475,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=210;
+const VERSION=211;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2590,7 +2598,7 @@ function sectionNumber(v,n){
   const sub=v.startsWith('f:')?(n===1?(EN?'item':'elemento'):(EN?'items':'elementi')):v==='every'?(n===1?(EN?'item':'elemento'):(EN?'items':'elementi'))+' · '+fmtSize(bytes):info[key]?.[1]??(n===1?(EN?'item':'elemento'):(EN?'items':'elementi'));
   return '<div class="secn" data-n="'+pad2(n)+'" role="img" aria-label="'+n+' '+(v==='folders'?n===1?(EN?'folder':'cartella'):(EN?'folders':'cartelle'):n===1?(EN?'item':'elemento'):(EN?'items':'elementi'))+'"><span>'+sub+'</span></div>'
 }
-function archLink(){const n=liveItems().filter(i=>i.archived&&!i.note).length;return '<button class="trashbar tolink archlink" data-act="arch">'+ico('archive',20)+(EN?'<span>Archived</span><em>':'<span>Archiviati</span><em>')+(n||(EN?'None':'Nessuno'))+'</em>'+chev()+'</button>'}
+function archLink(){const n=liveItems().filter(i=>i.archived&&!i.note).length;return !n?'':'<button class="trashbar tolink archlink" data-act="arch">'+ico('archive',20)+(EN?'<span>Archived</span><em>':'<span>Archiviati</span><em>')+n+'</em>'+chev()+'</button>'}
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+(EN?'<span>Trash</span><em>':'<span>Cestino</span><em>')+(n||(EN?'Empty':'Vuoto'))+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?(EN?' item · ':' elemento · '):(EN?' items · ':' elementi · '))+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+(EN?' · removed after ':' · spariscono dopo ')+TRASH_DAYS+(EN?' days</p>':' giorni</p>')}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+(memoOf(i)?' hm':'')+'" data-sw="'+esc(i.id)+'">'+html+'</div>';
@@ -3201,7 +3209,7 @@ listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
 function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?(EN?'None':'Nessuna'):(EN?'None':'Nessuno')):fem?(EN?'All':'Tutte'):(EN?'All':'Tutti');$('#sAll').setAttribute('aria-label',full?(EN?'Deselect all':'Deseleziona tutto'):(EN?'Select all':'Seleziona tutto'));$('#sCount').innerHTML=n===0?(EN?'Select':'Seleziona'):n+'<span class="cw"> '+(fem?(n===1?(EN?'selected':'scelta'):(EN?'selected':'scelte')):n===1?(EN?'selected':'scelto'):(EN?'selected':'scelti'))+'</span>'}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?(EN?'Restore':'Ripristina'):(EN?'Archive':'Archivia'))+'</span>';$('#sDel').setAttribute('aria-label',TRASH?(EN?'Delete selected forever':'Elimina per sempre i selezionati'):selFold()?(EN?'Delete selected folders':'Elimina le cartelle selezionate'):(EN?'Delete selected':'Elimina selezionati'));SEL.on=true;SEL.ids=new Set(id?[id]:[]);SELOUT=null;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sMove').hidden=TRASH||selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?(EN?'Restore':'Ripristina'):(EN?'Archive':'Archivia'))+'</span>';$('#sDel').setAttribute('aria-label',TRASH?(EN?'Delete selected forever':'Elimina per sempre i selezionati'):selFold()?(EN?'Delete selected folders':'Elimina le cartelle selezionate'):(EN?'Delete selected':'Elimina selezionati'));SEL.on=true;SEL.ids=new Set(id?[id]:[]);SELOUT=null;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
@@ -9105,7 +9113,7 @@ function manageLinks(f){
     if(el.checked===linked(items.get(id),f))edits.delete(id);else edits.set(id,el.checked)};
   $('#linkCancel').onclick=()=>dlg.close();
   save.onclick=async()=>{
-    if(FOLDERS.get(f.id)!==f){dlg.close();toast((EN?'Smart folder changed, reopen it':'Scheda modificata, riaprila'));return}
+    if(FOLDERS.get(f.id)!==f){dlg.close();toast((EN?'Smart folder changed, reopen it':'Cartella modificata, riaprila'));return}
     save.disabled=true;$('#linkCancel').disabled=true;
     try{
       if(edits.size)await changeItems(edits.keys(),i=>{
@@ -9166,9 +9174,9 @@ function fDialog(o){
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
-      $('#fDel').textContent=on?(EN?'Delete Smart folder':'Elimina scheda'):(EN?'Delete folder':'Elimina cartella');
+      $('#fDel').textContent=(EN?'Delete folder':'Elimina cartella');
       $('#fHow').textContent=on?(EN?'Collects everything that matches all the rules.':'Raccoglie da sola ciò che rispetta tutte le regole.'):'';
-      inp.placeholder=on?(EN?'Smart folder name':'Nome della scheda'):(EN?'Folder name':'Nome della cartella');inp.setAttribute('aria-label',inp.placeholder);
+      inp.placeholder=(EN?'Folder name':'Nome della cartella');inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
     mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
@@ -9213,7 +9221,7 @@ $('#bFolder').addEventListener('click',async()=>{const home=filter==='all',f=awa
 $('#list').addEventListener('click',e=>{if(e.target.closest('[data-fnew]'))newFolder()});
 async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
-  const r=await fDialog({mode:'name',title:f.smart?(EN?'Smart folder':'Scheda Smart'):(EN?'Folder':'Cartella'),smart:f.smart,name:f.name,c:f.c,ok:(EN?'Save':'Salva'),del:true});
+  const r=await fDialog({mode:'name',title:f.smart?(EN?'Smart folder':'Cartella Smart'):(EN?'Folder':'Cartella'),smart:f.smart,name:f.name,c:f.c,ok:(EN?'Save':'Salva'),del:true});
   if(!r)return;
   if(r==='del'){await deleteFolders([id]);return}
   if(!fPut({...f,...r},f))return;
@@ -9226,8 +9234,8 @@ async function deleteFolders(ids){
   const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
   const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
   const kept=[...items.values()].some(i=>own.has(i.folderId)&&live(i)&&i.archived&&!i.note);
-  const title=(EN?'Delete ':'Elimina ')+(many?list.length+(only?(EN?' Smart folders':' schede'):(EN?' folders':' cartelle')):only?(EN?'Smart folder':'scheda'):(EN?'folder':'cartella'));
-  const keep=smart?(EN?'The items in ':'Gli elementi ')+(smart>1?(EN?'the Smart folders':'delle schede Smart'):(EN?'the Smart folder':'della scheda Smart'))+(EN?' stay in Archivio.':' restano in Archivio.'):'';
+  const title=(EN?'Delete ':'Elimina ')+(many?list.length+(EN?' folders':' cartelle'):(EN?'folder':'cartella'));
+  const keep=smart?(EN?'The items in ':'Gli elementi ')+(smart>1?(EN?'the Smart folders':'delle cartelle Smart'):(EN?'the Smart folder':'della cartella Smart'))+(EN?' stay in Archivio.':' restano in Archivio.'):'';
   const answer=await ask(n?{title,n,sub:(n===1?(EN?'item inside. If you delete the contents too, it stays':'elemento all’interno. Se elimini anche il contenuto, resta'):(EN?'items inside. If you delete the contents too, they stay':'elementi all’interno. Se elimini anche i contenuti, restano'))+(EN?' in the trash for ':' nel cestino per ')+TRASH_DAYS+(EN?' days.':' giorni.')+(keep?' '+keep:''),
     alt:many?(EN?'Folders only':'Solo le cartelle'):(EN?'Folder only':'Solo la cartella'),ok:many?(EN?'Folders and contents':'Cartelle e contenuti'):(EN?'Folder and contents':'Cartella e contenuti')}
     :{title,n:null,sub:[keep,kept?(EN?'Archived items stay in Archived.':'Gli elementi archiviati restano negli Archiviati.'):''].filter(Boolean).join(' ')||(many?(EN?'The folders are empty.':'Le cartelle sono vuote.'):(EN?'The folder is empty.':'La cartella è vuota.')),ok:(EN?'Delete':'Elimina')});
@@ -9248,7 +9256,7 @@ async function deleteFolders(ids){
   try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
   if(SEL.on)endSel();
   if(list.some(f=>filter==='f:'+f.id))goView('folders');else render();
-  const what=many?list.length+(only?(EN?' Smart folders deleted':' schede eliminate'):(EN?' folders deleted':' cartelle eliminate')):only?(EN?'Smart folder deleted':'Scheda eliminata'):(EN?'Folder deleted':'Cartella eliminata');
+  const what=many?list.length+(EN?' folders deleted':' cartelle eliminate'):(EN?'Folder deleted':'Cartella eliminata');
   toast(!ok?what+(EN?', some references weren’t updated':', alcuni riferimenti non sono stati aggiornati'):gone.length?what+(EN?', contents in the trash':', contenuti nel cestino'):what,async()=>{
     if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;
     try{
@@ -9316,7 +9324,7 @@ async function chooseFolder(ids){
   if(!r)return false;
   let fid=r.id;if(fid==='__new'){const f=await newFolder('move');if(!f)return false;fid=f.id}
   return moveItems(ids,fid)}
-$('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
+for(const b of [$('#sFold'),$('#sMove')])b.addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
 $('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
 $('#nbFold').addEventListener('click',()=>{if(nId)chooseFolder([nId])});
 /* ---------- cartella suggerita per un file ---------- */
@@ -10500,7 +10508,7 @@ async function healthStorage(run){
   const total=sizes.reduce((a,b)=>a+b,0);
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML=(EN?'<h3 class="cgt">Local content</h3><div class="grp"><div class="healthTotal">':'<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">')+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
-    +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
+    +sections.map(([label,c],k)=>sizes[k]?healthRow(label,healthSize(sizes[k]),'',c):'').join('')+'</div>'
     +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?(EN?'<h3 class="cgt">Largest files</h3><div class="grp">':'<h3 class="cgt">File più grandi</h3><div class="grp">')+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
@@ -10646,7 +10654,7 @@ document.addEventListener('keydown',e=>{
 #vaultDlg p{color:var(--l-mute,#bbb);font-size:14px;line-height:1.45;margin:12px 0}
 #vaultDlg button:where(:not(.cb)){min-height:44px;background:rgb(var(--w)/.08);border:0;border-radius:22px;padding:8px 14px;color:var(--ink);font-size:15px}
 #vaultDlg button:disabled{opacity:.5}
-#vaultDlg .vmain{background:var(--folder-c,#75e5ce);color:var(--folder-ink,#070707);font-weight:600}
+#vaultDlg .vmain{background:var(--btn);color:var(--btnk);font-weight:600}
 #vaultDlg .vwide{display:block;width:100%;margin:10px 0}
 #vaultDlg .vline{border-top:1px solid rgb(var(--w)/.10);padding:6px 0}
 #vaultDlg .vname{flex:1;min-width:0;background:none;text-align:left;overflow-wrap:anywhere;padding-inline:0}
@@ -10841,7 +10849,7 @@ function screen(html){
 function credentials(existing,backup){
   const create=!existing&&!backup;
   const label=create?(EN?'Create vault':'Crea cassaforte'):backup?(EN?'Restore copy':'Ripristina copia'):(EN?'Unlock':'Sblocca');
-  screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?(EN?'Password of at least 12 characters':'Password di almeno 12 caratteri'):'Password')+'">'+
+  screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?(EN?'At least 12 characters':'Almeno 12 caratteri'):'Password')+'">'+
     (create?(EN?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Repeat the password" aria-label="Repeat the password">':'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">'):'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?(EN?'<button class="vwide" id="vaultBack">Cancel</button>':'<button class="vwide" id="vaultBack">Annulla</button>'):(EN?'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Restore encrypted copy</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>'))+

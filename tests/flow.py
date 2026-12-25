@@ -47,9 +47,10 @@ def check_flow(page):
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     page.click('#bHome')
     assert page.locator('#list.back').count() == 1
-    # Archiviati è in fondo a Cartelle, anche senza cartelle; Indietro ripercorre la strada.
+    # Archiviati si apre da Cartelle; Indietro ripercorre la strada.
     click(page, '#list [data-f2="folders"]')
-    click(page, '#list [data-act="arch"]')
+    assert page.locator('#list [data-act="arch"]').count() == 0   # niente di archiviato: la riga non c'è
+    page.evaluate('openArch()')
     assert page.inner_text('.ttl2') == 'Archiviati' and page.locator('.hb').is_hidden()
     assert page.locator('#list.fwd').count() == 1
     page.click('#bHome')
@@ -66,7 +67,7 @@ def check_flow(page):
 
     page.locator('#list .tile').first.press('Space')
     page.click('#sAll')
-    assert page.inner_text('#sCount') == '3 scelti' and page.inner_text('#sAll') == 'Nessuno'
+    assert page.text_content('#sCount') == '3 scelti' and page.inner_text('#sAll') == 'Nessuno'
     page.click('#sAll')
     assert page.inner_text('#sAll') == 'Tutti'
     page.click('#sCancel')
@@ -140,11 +141,10 @@ def check_gestures(page):
     }""") == [True, '', False]
     # Annullare «Sposta in cartella» conserva la selezione.
     page.locator('#list .row').first.press('Space')
-    page.click('#sMore')
-    page.click('#sFold')
+    page.click('#sMove')
     page.click('#fNo')
     page.wait_for_selector('#fdlg', state='hidden')
-    assert page.locator('#selbar').is_visible() and page.inner_text('#sCount') == '1 scelto'
+    assert page.locator('#selbar').is_visible() and page.text_content('#sCount') == '1 scelto'
     page.click('#sCancel')
     click(page, '#bHome')
     # Il ritorno interrotto dalle Impostazioni non lascia attiva la vista sottostante.

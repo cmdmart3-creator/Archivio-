@@ -17,7 +17,7 @@ function manageLinks(f){
     if(el.checked===linked(items.get(id),f))edits.delete(id);else edits.set(id,el.checked)};
   $('#linkCancel').onclick=()=>dlg.close();
   save.onclick=async()=>{
-    if(FOLDERS.get(f.id)!==f){dlg.close();toast('Scheda modificata, riaprila');return}
+    if(FOLDERS.get(f.id)!==f){dlg.close();toast('Cartella modificata, riaprila');return}
     save.disabled=true;$('#linkCancel').disabled=true;
     try{
       if(edits.size)await changeItems(edits.keys(),i=>{
@@ -78,9 +78,9 @@ function fDialog(o){
     $('#smartType').value=o.smart?.type||'';$('#smartFav').checked=!!o.smart?.fav;
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
-      $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
+      $('#fDel').textContent='Elimina cartella';
       $('#fHow').textContent=on?'Raccoglie da sola ciò che rispetta tutte le regole.':'';
-      inp.placeholder=on?'Nome della scheda':'Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
+      inp.placeholder='Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
     mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
@@ -125,7 +125,7 @@ $('#bFolder').addEventListener('click',async()=>{const home=filter==='all',f=awa
 $('#list').addEventListener('click',e=>{if(e.target.closest('[data-fnew]'))newFolder()});
 async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
-  const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
+  const r=await fDialog({mode:'name',title:f.smart?'Cartella Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});
   if(!r)return;
   if(r==='del'){await deleteFolders([id]);return}
   if(!fPut({...f,...r},f))return;
@@ -138,8 +138,8 @@ async function deleteFolders(ids){
   const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
   const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
   const kept=[...items.values()].some(i=>own.has(i.folderId)&&live(i)&&i.archived&&!i.note);
-  const title='Elimina '+(many?list.length+(only?' schede':' cartelle'):only?'scheda':'cartella');
-  const keep=smart?'Gli elementi '+(smart>1?'delle schede Smart':'della scheda Smart')+' restano in Archivio.':'';
+  const title='Elimina '+(many?list.length+' cartelle':'cartella');
+  const keep=smart?'Gli elementi '+(smart>1?'delle cartelle Smart':'della cartella Smart')+' restano in Archivio.':'';
   const answer=await ask(n?{title,n,sub:(n===1?'elemento all’interno. Se elimini anche il contenuto, resta':'elementi all’interno. Se elimini anche i contenuti, restano')+' nel cestino per '+TRASH_DAYS+' giorni.'+(keep?' '+keep:''),
     alt:many?'Solo le cartelle':'Solo la cartella',ok:many?'Cartelle e contenuti':'Cartella e contenuti'}
     :{title,n:null,sub:[keep,kept?'Gli elementi archiviati restano negli Archiviati.':''].filter(Boolean).join(' ')||(many?'Le cartelle sono vuote.':'La cartella è vuota.'),ok:'Elimina'});
@@ -160,7 +160,7 @@ async function deleteFolders(ids){
   try{prev=await changeFolders([...items.values()].filter(i=>own.has(i.folderId)).map(i=>i.id),cur=>own.has(cur)?'':null)}catch(e){ok=false}
   if(SEL.on)endSel();
   if(list.some(f=>filter==='f:'+f.id))goView('folders');else render();
-  const what=many?list.length+(only?' schede eliminate':' cartelle eliminate'):only?'Scheda eliminata':'Cartella eliminata';
+  const what=many?list.length+' cartelle eliminate':'Cartella eliminata';
   toast(!ok?what+', alcuni riferimenti non sono stati aggiornati':gone.length?what+', contenuti nel cestino':what,async()=>{
     if(!fPutAll(list.map((f,k)=>[{...f},dead[k]])))return;
     try{
@@ -228,6 +228,6 @@ async function chooseFolder(ids){
   if(!r)return false;
   let fid=r.id;if(fid==='__new'){const f=await newFolder('move');if(!f)return false;fid=f.id}
   return moveItems(ids,fid)}
-$('#sFold').addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
+for(const b of [$('#sFold'),$('#sMove')])b.addEventListener('click',async()=>{const ids=[...SEL.ids];if(!ids.length)return;if(await chooseFolder(ids))endSel()});
 $('#vFold').addEventListener('click',()=>{if(vId)chooseFolder([vId])});
 $('#nbFold').addEventListener('click',()=>{if(nId)chooseFolder([nId])});

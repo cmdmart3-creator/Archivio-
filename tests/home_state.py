@@ -36,7 +36,7 @@ def check_home_state(page):
     page.wait_for_selector('#viewer', state='hidden')
     page.locator('#list .row[data-id="doc"]').press('Space')
     click(page, '#sAll')
-    assert page.inner_text('#sCount') == '2 scelti'
+    assert page.text_content('#sCount') == '2 scelti'
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
@@ -44,12 +44,12 @@ def check_home_state(page):
     assert page.locator('#custom select').count() == 0
     click(page, '#home-photos')
     # La foto rimane visibile in Riprendi finché non viene nascosta anche quella sezione.
-    assert page.inner_text('#sCount') == '2 scelti'
+    assert page.text_content('#sCount') == '2 scelti'
     click(page, '#home-resume')
     # Senza Media recenti le foto stanno in Aggiunti di recente.
-    assert page.inner_text('#sCount') == '2 scelti'
+    assert page.text_content('#sCount') == '2 scelti'
     click(page, '#home-recent')
-    assert page.inner_text('#sCount') == 'Seleziona'
+    assert page.text_content('#sCount') == 'Seleziona'
     check_shut(page)
     assert not errors, errors
 

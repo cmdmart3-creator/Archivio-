@@ -26,6 +26,16 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Selezione e schermate più coerenti dalla v211
+
+- **Sposta in cartella** è nella barra di selezione, dai 375 px in su; sugli schermi più stretti resta nel menu «…». Sotto i 430 px il conteggio mostra solo il numero, VoiceOver legge ancora il testo intero.
+- **Backup** avverte che la Cassaforte non è inclusa nella copia, quando è attiva. La sua copia si esporta dalla Cassaforte.
+- **Archiviati** compare in Cartelle solo se c'è qualcosa. In Spazio e controlli le righe a 0 B non si vedono.
+- I pulsanti principali hanno lo stesso colore ovunque. Le cartelle con regole si chiamano sempre **cartelle Smart**.
+- Con il tema Chiaro i pannelli aperti sopra il visore non sono più grigi. A 320 px non escono più testi dai pulsanti.
+
+Le prove sono in `tests/library_actions.py`, `tests/flow.py` e `tests/trash.py`.
+
 ## Interfaccia più semplice dalla v210
 
 - **Icone**: anche i simboli rimasti fuori (stella e × dei filtri, frecce dell’ordinamento, maniglie, strumenti delle note) sono di Hugeicons. Date e dimensioni, Estrai e Apri la Cassaforte hanno un’icona propria.
