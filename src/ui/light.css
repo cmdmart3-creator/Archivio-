@@ -38,3 +38,5 @@ html[data-theme="light"] .tile .mk:not(.on){border-color:rgba(255,255,255,.85)}
 html[data-theme="light"] .seg button:not(.on){color:rgb(var(--w)/.74)}
 html[data-theme="light"] .sortbar button:not(.on){color:rgb(var(--w)/.72)}
 html[data-theme="light"] body.t2 .dcard .sub.sub{color:rgb(var(--w)/.74)}
+/* pannelli aperti sopra il visore nero: fondo pieno, o diventano grigi */
+html:root[data-theme="light"] body.t2 :is(.toolpanel,#pdfTools){background:var(--l-top)}

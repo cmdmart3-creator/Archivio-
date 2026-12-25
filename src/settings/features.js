@@ -7,7 +7,7 @@ function readFeatures(){
 let features=readFeatures();
 window.enabled=key=>features[key]===true;
 function featureButtons(){
-  $('#openVault').hidden=!enabled('vault');
+  $('#openVault').hidden=$('#bkVault').hidden=!enabled('vault');
   $('#settings').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
 }
 $('#settings').addEventListener('change',e=>{

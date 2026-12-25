@@ -55,6 +55,7 @@ button.trashbar.tolink{width:100%;height:auto;border:0;color:var(--ink);padding:
 .viewer.trashed :is(#vFav,#vMore),#note.trashed :is(#nbFav,#nbFold,.nbedit,#nRelations,#nAtt,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
 /* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
+body.intrash #mainbar .pill{flex:1 1 0;padding:0 14px}
 html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--l-red,#ff6961)}
 .trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
 body.intrash #bAdd{display:none}
