@@ -26,6 +26,15 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Gesti e ricerca più precisi dalla v213
+
+- **Home**: un secondo dito mentre si trascinano i numeri non li lascia più a metà.
+- **Ricerca**: il filtro Cartella trova anche gli allegati delle note che stanno in quella cartella, cartelle Smart comprese.
+- **Impostazioni** e le loro pagine, riaperte subito dopo averle chiuse con lo swipe, compaiono con la loro animazione e non di scatto.
+- Nel menu della selezione le frecce della tastiera saltano le voci nascoste.
+
+Le prove sono in `tests/overlaps.py`.
+
 ## Copie più sicure ed elenchi più veloci dalla v212
 
 - **Ripristino**: se lo spazio finisce a metà di uno ZIP, cartelle, regole e note delle cartelle restano. Prima andavano perse.
