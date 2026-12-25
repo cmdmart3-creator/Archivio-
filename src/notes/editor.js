@@ -148,7 +148,7 @@ async function noteHistory(){
   if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
   const list=versions(items.get(nId));
   panel('Cronologia');
-  noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>'+
+  noteContent.innerHTML='<p>Ultime 20 versioni del testo. Gli allegati non cambiano.</p>'+
     (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString(LC))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;

@@ -178,7 +178,7 @@ function credentials(existing,backup){
     (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+
-    '<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>');
+    '<p>Si blocca da sola quando esci e dopo 2 minuti.</p>');
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){
     el('vaultImport').onclick=()=>el('vaultRestore').click();
@@ -244,7 +244,7 @@ function render(){
   const {rows,key,salt,blob}=session;
   screen('<div class="vgrid"><button id="vaultNote">Nuova nota</button><button id="vaultAdd">Aggiungi file</button></div>'+
     '<input id="vaultFiles" hidden type="file" multiple><div id="vaultList"></div>'+
-    '<p>Gli originali restano sul dispositivo. Limite totale di 32 MiB. Il ripristino è disponibile su un dispositivo senza cassaforte.</p>'+
+    '<p>Gli originali restano sul dispositivo. Massimo 32 MiB in tutto.</p>'+
     '<button id="vaultExport" class="vwide vmain">Esporta copia cifrata</button>');
   const list=el('vaultList');
   if(!rows.length)list.textContent='Cassaforte vuota';

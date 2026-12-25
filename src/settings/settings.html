@@ -17,7 +17,7 @@
     <div class="grp">
       <label class="row setPick" for="langS"><i data-i="globe"></i><span class="rt"><b>Lingua</b></span><select id="langS"><option value="auto">Auto</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option></select></label>
       <button class="row" id="bHomeSet"><i data-i="house"></i><span class="rt"><b>Schermata Home</b></span><span class="val" id="vHome"></span><i data-i="chev" class="chev"></i></button>
-      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
+      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Liste, tabelle, modelli e voce</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
     </div>
     <h3 class="cgt">Ricerca</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
@@ -33,7 +33,7 @@
     </div>
     <h3 class="cgt">Privacy</h3>
     <div class="grp">
-      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Archivio cifrato con password, separato dal resto</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
+      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Cifrata con una password</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
       <button class="row" id="openVault" hidden><i data-i="unlock"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
@@ -55,7 +55,7 @@
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
-    <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.</p>
+    <p class="fn">Lo ZIP non è cifrato.</p>
     <h3 class="cgt">Telegram</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
@@ -77,10 +77,10 @@
           <p class="tgx" id="tgInfo"></p>
           <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
           <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
-          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.</p>
+          <p class="tgx">Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.</p>
         </div>
       </div>
     </div>
-    <p class="fn">Le copie su Telegram sono cifrate con la tua password e partono da sole.</p>
+    <p class="fn">Cifrate con la tua password, partono da sole.</p>
   </div>
 </section>

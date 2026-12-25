@@ -354,7 +354,7 @@ def check_space_detail(page):
     page.wait_for_selector('#bSpaceClean')
     report = page.inner_text('#spaceReport')
     for text in ['Copia di backup pronta', '4 KB', 'Residui di backup', '2 KB', '1 file temporaneo', 'Versioni precedenti',
-                 'Cache «altra-app»', 'Database «altra-app-db»', 'Stima del browser', '11,40 GB', 'Non spiegato', 'non ha ancora liberato']:
+                 'Cache «altra-app»', 'Database «altra-app-db»', 'Stima del browser', '11,40 GB', 'Non spiegato', 'non aver ancora liberato']:
         assert text in report, (text, report)
     assert page.locator('#bSpaceClean').is_enabled()
     # La pagina resta dentro lo schermo anche con il dettaglio aperto.

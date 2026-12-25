@@ -8,19 +8,18 @@
       <div id="spaceReport"></div>
     </section>
     <section id="healthDuplicates">
-      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Anche con nomi diversi</small></span></button></div>
       <div id="duplicateReport" aria-live="polite"></div>
     </section>
     <h3 class="cgt">Controlli</h3>
     <section id="healthIntegrity">
-      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti o illeggibili</small></span></button></div>
       <p class="fn healthReport" id="quickHealth" aria-live="polite" hidden></p>
       <div id="integrityReport" aria-live="polite"></div>
-      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Solo copie complete, senza importarle</small></span></button></div>
       <input type="file" id="healthZip" accept=".zip,application/zip" hidden>
       <div id="backupReport" aria-live="polite"></div>
     </section>
-    <p class="fn">I controlli avvengono sul dispositivo e non eliminano nulla.</p>
     <div id="healthFiles"></div>
   </div>
 </dialog>

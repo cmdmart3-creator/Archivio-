@@ -141,6 +141,7 @@ html:root body.t2 #fOk{min-width:71px;min-height:46px;padding:0 18px;border-radi
 .fnew input{flex:1;min-width:0;height:76px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:600 20px -apple-system,system-ui,sans-serif}
 .fnew input::placeholder{color:rgb(var(--w)/.45);font-weight:400}
 #fHow{margin:10px 4px 0}
+:is(#fHow,#relationStatus):empty{display:none}
 #smartFields .row>input:not(.sw){flex:1;min-width:0;height:44px;margin:-10px 0;padding:0;border:0;outline:0;background:none;color:var(--ink);font:400 17px -apple-system,system-ui,sans-serif}
 #smartFields .row>input::placeholder{color:rgb(var(--w)/.45)}
 #smartFields details.row{display:block;padding:0}
@@ -1717,7 +1718,7 @@ try{uiApply(uiLoad())}catch(e){}
     <div class="grp">
       <label class="row setPick" for="langS"><i data-i="globe"></i><span class="rt"><b>Lingua</b></span><select id="langS"><option value="auto">Auto</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option></select></label>
       <button class="row" id="bHomeSet"><i data-i="house"></i><span class="rt"><b>Schermata Home</b></span><span class="val" id="vHome"></span><i data-i="chev" class="chev"></i></button>
-      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
+      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Liste, tabelle, modelli e voce</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
     </div>
     <h3 class="cgt">Ricerca</h3>
     <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
@@ -1733,7 +1734,7 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <h3 class="cgt">Privacy</h3>
     <div class="grp">
-      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Archivio cifrato con password, separato dal resto</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
+      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Cifrata con una password</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
       <button class="row" id="openVault" hidden><i data-i="unlock"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
@@ -1755,7 +1756,7 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
-    <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.</p>
+    <p class="fn">Lo ZIP non è cifrato.</p>
     <h3 class="cgt">Telegram</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
@@ -1777,11 +1778,11 @@ try{uiApply(uiLoad())}catch(e){}
           <p class="tgx" id="tgInfo"></p>
           <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
           <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
-          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.</p>
+          <p class="tgx">Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.</p>
         </div>
       </div>
     </div>
-    <p class="fn">Le copie su Telegram sono cifrate con la tua password e partono da sole.</p>
+    <p class="fn">Cifrate con la tua password, partono da sole.</p>
   </div>
 </section>
 
@@ -1797,7 +1798,7 @@ try{uiApply(uiLoad())}catch(e){}
 <dialog id="pdfTools" aria-labelledby="pdfHeading">
   <form id="pdfForm">
     <h2 id="pdfHeading">Strumenti PDF</h2>
-    <p>Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.</p>
+    <p>Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.</p>
     <fieldset id="pdfFields">
       <div id="pdfSources"></div>
       <label>Unisci un altro PDF<select id="pdfOther"></select></label>
@@ -1805,7 +1806,7 @@ try{uiApply(uiLoad())}catch(e){}
       <label class="split"><input id="pdfSplit" type="checkbox"> Un file per pagina</label>
       <details id="pdfSign">
         <summary>Firma grafica</summary>
-        <p>Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.</p>
+        <p>È un’immagine, non una firma digitale.</p>
         <canvas id="pdfPad" width="900" height="300" aria-label="Disegna qui la firma"></canvas>
         <button type="button" id="pdfClear">Cancella firma</button>
         <div class="pdfPair">
@@ -1816,7 +1817,7 @@ try{uiApply(uiLoad())}catch(e){}
           </select></label>
         </div>
       </details>
-      <p>Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.</p>
+      <p>L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.</p>
     </fieldset>
     <div id="pdfStatus" role="status"></div>
     <div class="dlg-b">
@@ -1833,10 +1834,10 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="dockmenu" id="vMenu" role="menu" aria-label="Altre azioni" hidden>
     <button role="menuitem" class="mpm" id="vFavM"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
     <button role="menuitem" class="mpm" id="vShareM"><i data-i="share"></i><span>Condividi</span></button>
-    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina<small>Oppure tocca il nome in alto</small></span></button>
+    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina</span></button>
     <button role="menuitem" id="vFold"><i data-i="folder"></i><span>Sposta in cartella<small id="vFoldNow"></small></span></button>
-    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti<small>Associa note, foto o altri file</small></span></button>
-    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
+    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti</span></button>
+    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Pagine, unione e firma</small></span></button>
     <button role="menuitem" id="vSaveIn" hidden><i data-i="plus"></i><span id="vSaveLabel"></span></button>
     <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
   </div>
@@ -1868,7 +1869,7 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="toolbody">
     <input class="rmsg" id="placeName" maxlength="120" placeholder="Nome del luogo" aria-label="Nome del luogo">
     <p id="placeStatus" role="status"></p>
-    <p>Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.</p>
+    <p>Aggiunge alla nota il nome e un link a Mappe.</p>
     <button class="allbtn" id="placeSave" disabled>Inserisci nella nota</button>
   </div>
 </dialog>
@@ -1957,19 +1958,18 @@ try{uiApply(uiLoad())}catch(e){}
       <div id="spaceReport"></div>
     </section>
     <section id="healthDuplicates">
-      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Anche con nomi diversi</small></span></button></div>
       <div id="duplicateReport" aria-live="polite"></div>
     </section>
     <h3 class="cgt">Controlli</h3>
     <section id="healthIntegrity">
-      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti o illeggibili</small></span></button></div>
       <p class="fn healthReport" id="quickHealth" aria-live="polite" hidden></p>
       <div id="integrityReport" aria-live="polite"></div>
-      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Solo copie complete, senza importarle</small></span></button></div>
       <input type="file" id="healthZip" accept=".zip,application/zip" hidden>
       <div id="backupReport" aria-live="polite"></div>
     </section>
-    <p class="fn">I controlli avvengono sul dispositivo e non eliminano nulla.</p>
     <div id="healthFiles"></div>
   </div>
 </dialog>
@@ -1987,7 +1987,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -7375,7 +7375,7 @@ async function noteHistory(){
   if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
   const list=versions(items.get(nId));
   panel((EN?'History':'Cronologia'));
-  noteContent.innerHTML=(EN?'<p>Up to 20 versions of the text, included in backups. Restoring keeps the attachments.</p>':'<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>')+
+  noteContent.innerHTML=(EN?'<p>Last 20 versions of the text. Attachments do not change.</p>':'<p>Ultime 20 versioni del testo. Gli allegati non cambiano.</p>')+
     (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString(LC))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+(EN?'">Restore text</button></details>':'">Ripristina testo</button></details>')).join(''):(EN?'<p>No previous versions.</p>':'<p>Nessuna versione precedente.</p>'));
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
@@ -8656,7 +8656,7 @@ function tgUI(){
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?(EN?'Not connected':'Non collegato'):TGERR?TGERR:(EN?'Encrypted · last upload ':'Cifrato · ultimo invio ')+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
-  if(c)$('#tgInfo').innerHTML=(EN?'Connected to <b>@':'Collegato a <b>@')+esc(c.bot)+(EN?'</b>. Each time you open the app, if anything is new, it sends a backup encrypted with your password. To restore it: save all the parts of the last full copy and the later uploads. Select them together in “Import backup”. Keep the previous copies until you’ve checked the restore.':'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva tutte le parti dell’ultima copia completa e gli invii successivi. Selezionale insieme in «Importa backup». Mantieni le copie precedenti fino alla verifica del ripristino.');
+  if(c)$('#tgInfo').innerHTML=(EN?'Connected to <b>@':'Collegato a <b>@')+esc(c.bot)+(EN?'</b>. Runs by itself when there is something new. To restore, select all the parts of the last full backup and the later ones together.':'</b>. Parte da solo quando c’è qualcosa di nuovo. Per ripristinare, seleziona insieme tutte le parti dell’ultima copia completa e gli invii successivi.');
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});
@@ -9074,7 +9074,7 @@ function manageRelations(id){
       const selected=(button===view)===only;
       button.setAttribute('aria-pressed',selected);button.classList.toggle('on',selected)
     }
-    status.textContent=msg||(matches.length?(EN?'Tap a title to open it. Unlinking keeps both items.':'Tocca un titolo per aprirlo. Scollegare conserva entrambi gli elementi.'):only&&!tokens.length?(EN?'No links. Choose All to add one.':'Nessun collegamento. Scegli Tutti per aggiungerne uno.'):(EN?'No items found.':'Nessun elemento trovato.'));
+    status.textContent=msg||(matches.length?'':only&&!tokens.length?(EN?'No links. Choose All to add one.':'Nessun collegamento. Scegli Tutti per aggiungerne uno.'):(EN?'No items found.':'Nessun elemento trovato.'));
     box.innerHTML=matches.slice(0,limit).map(i=>{
       const key=esc(i.id),name=esc(itemTitle(i)),on=areRelated(source,i),action=on?(EN?'Unlink':'Scollega'):(EN?'Link':'Collega');
       const sub=[i.kind==='note'?(EN?'Note':'Nota'):KN[i.kind]||(EN?'Files':'File'),i.archived?(EN?'Archived':'Archiviati'):folderOf(i)?.name,fmtDate(i.addedAt)].filter(Boolean).join(' · ');
@@ -9201,7 +9201,7 @@ function fDialog(o){
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?(EN?'Delete Smart folder':'Elimina scheda'):(EN?'Delete folder':'Elimina cartella');
-      $('#fHow').textContent=on?(EN?'Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.':'Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.'):(EN?'You choose which photos and files go in it.':'Ci metti tu foto e file.');
+      $('#fHow').textContent=on?(EN?'Collects everything that matches all the rules.':'Raccoglie da sola ciò che rispetta tutte le regole.'):'';
       inp.placeholder=on?(EN?'Smart folder name':'Nome della scheda'):(EN?'Folder name':'Nome della cartella');inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
@@ -9666,17 +9666,17 @@ function cRender(fresh=false){
         +cSet((EN?'Colors':'Colori'),(EN?'<div class="seg cColorSections" role="group" aria-label="Background area">':'<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">')+[['all',(EN?'All':'Tutto')],...ZONES].map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
           +(EN?'<div class="sws" role="group" aria-label="Available colors"></div>':'<div class="sws" role="group" aria-label="Tinte disponibili"></div>'))
         +'<div class="cActs">'+(cEdit.add?'':(EN?'<button type="button" class="del" data-mix="del">Delete</button>':'<button type="button" class="del" data-mix="del">Elimina</button>'))+(EN?'<button type="button" data-mix="cancel">Cancel</button><button type="button" class="main" data-mix="save">Save</button></div>':'<button type="button" data-mix="cancel">Annulla</button><button type="button" class="main" data-mix="save">Salva</button></div>');
-      return (EN?'<p class="fn" id="cDark">With the Dark theme the background is solid black. Colors show with Glass and Light.</p><div id="cTints">':'<p class="fn" id="cDark">Con il tema Scuro lo sfondo è nero pieno. I colori si vedono con Glass e Chiaro.</p><div id="cTints">')
+      return (EN?'<p class="fn" id="cDark">Colors show with Glass and Light.</p><div id="cTints">':'<p class="fn" id="cDark">I colori si vedono con Glass e Chiaro.</p><div id="cTints">')
         +(EN?'<section class="cSet cMixes"><div class="cHead"><h3>Combinations</h3>':'<section class="cSet cMixes"><div class="cHead"><h3>Combinazioni</h3>')+(own>=0&&set<0?(EN?'<button type="button" class="cEditB" data-mix="edit">Edit</button>':'<button type="button" class="cEditB" data-mix="edit">Modifica</button>'):'')+(EN?'</div><div class="cSets" role="group" aria-label="Color combinations">':'</div><div class="cSets" role="group" aria-label="Combinazioni di colori">')+BGSETS.map(([name,...z],i)=>pill('data-set="'+i+'"',i===set,z,name)).join('')
           +UI.mix.map((m,i)=>pill('data-own="'+i+'"',i===own&&set<0,m.z,mixName(i))).join('')
           +'<button type="button" class="add" data-mix="new">'+ico('plus',20)+(EN?'New</button></div></section>':'Nuova</button></div></section>')
-        +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>The background is still for now because Motion is off in Settings.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>')
+        +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>Still because Motion is off.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Fermo perché Movimenti è spento.</p></div></div>')
         +cSet((EN?'Numbers':'Numeri'),(EN?'<div class="seg" role="group" aria-label="Number style" data-k="num">':'<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">')+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
     home:()=>{
       const row=(group,k,label,n,order,on)=>'<div class="cr inl dord">'+(order?grip(group,k,label,n,order):'')+'<label class="dl" for="'+group+'-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="'+group+'.'+k+'" id="'+group+'-'+k+'"'+(on?' checked':'')+'></div>';
-      return '<div class="cOrderBar"><span>'+(cOrdering?(EN?'Drag the handles or use the arrow keys.':'Trascina le maniglie o usa le frecce della tastiera.'):(EN?'Tap Reorder to change the order.':'Per cambiare l’ordine tocca Riordina.'))+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?(EN?'Done':'Fine'):(EN?'Reorder':'Riordina'))+'</button></div>'
-        +cGroup((EN?'Sections':'Sezioni'),'<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?(EN?'Main tiles':'Riquadri principali'):HOME_LABELS[k],n,a,UI.home[k])).join('')+(EN?'</div><p class="fn">Hiding To sort doesn’t delete anything. Turning off Continue clears the history of recently opened items.</p>':'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>'))
+      return '<div class="cOrderBar"><span>'+(cOrdering?(EN?'Drag to move.':'Trascina per spostare.'):'')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?(EN?'Done':'Fine'):(EN?'Reorder':'Riordina'))+'</button></div>'
+        +cGroup((EN?'Sections':'Sezioni'),'<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?(EN?'Main tiles':'Riquadri principali'):HOME_LABELS[k],n,a,UI.home[k])).join('')+(EN?'</div><p class="fn">Turning off Continue clears the history of what you opened.</p>':'</div><p class="fn">Disattivando Riprendi si cancella la cronologia delle aperture.</p>'))
         +cGroup((EN?'Tiles':'Riquadri'),(EN?'<p class="fn cHint" id="cCardsOff" hidden>They’re hidden for now. Your choices will show when you turn “Main tiles” back on.</p><div class="cgrp">':'<p class="fn cHint" id="cCardsOff" hidden>Ora sono nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p><div class="cgrp">')+row('dash','all',(EN?'Whole archive':'Tutto l\'archivio'),0,null,UI.dash.all)+UI.dash.order.map((k,n,a)=>row('dash',k,L[k],n,a,UI.dash[k])).join('')+'</div>')
     }
   };
@@ -10102,13 +10102,13 @@ function spaceRender(r){
     +'<p class="fn">'+(r.usage===null?(EN?'The browser gives no estimate: go by what Archivio measured.':'Il browser non fornisce una stima: vale quanto misurato da Archivio.')
       :low?(EN?'The browser estimate is lower than what was measured, so it’s incomplete: go by the value measured by Archivio.':'La stima del browser è più bassa di quanto misurato, quindi è incompleta: vale il valore misurato da Archivio.')
       :gap>Math.max(50*1048576,measured)
-      ?(EN?'The app can’t read the difference. It may be space from deleted items the browser hasn’t freed yet, data from other pages at the same address, or browser rounding. If it stays, closing and reopening the app or restarting the phone may help the browser free it.':'La differenza non è leggibile dall’app. Può essere spazio di elementi eliminati che il browser non ha ancora liberato, dati di altre pagine allo stesso indirizzo o un’approssimazione del browser. Se resta, chiudere e riaprire l’app o riavviare il telefono può aiutare il browser a liberarlo.')
+      ?(EN?'The browser may not have freed the space of deleted items yet. Reopening the app can help.':'Il browser può non aver ancora liberato lo spazio degli elementi eliminati. Riaprire l’app può aiutare.')
       :(EN?'The browser estimate is close to what was measured.':'La stima del browser è vicina a quanto misurato.'))
     +(r.opaque?(EN?' Files downloaded from other sites (':' I file scaricati da altri siti (')+r.opaque+(EN?') are counted by the browser with a margin the app can’t read.':') sono conteggiati dal browser con un margine che l’app non può leggere.'):'')+'</p>';
   const free=spaceFree(r);
   h+='<div class="grp"><button class="row" id="bSpaceClean"'+(free?'':' disabled')+'>'+ico('trash',22)+(EN?'<span class="rt"><b>Free up Archivio leftovers</b><small>':'<span class="rt"><b>Libera i residui di Archivio</b><small>')
     +(free?(EN?'Backup leftovers, previous versions and libraries':'Residui di backup, versioni precedenti e librerie'):(EN?'No leftovers to free up':'Nessun residuo da liberare'))+'</small></span><span class="val">'+(free?size(free):'')+'</span></button></div>'
-    +(EN?'<p class="fn">Libraries download again when needed, with a connection. Content, vault, the ready backup copy and other pages’ data stay.</p>':'<p class="fn">Le librerie si riscaricano quando servono, con una connessione. Contenuti, cassaforte, copia di backup pronta e dati di altre pagine restano.</p>');
+    +(EN?'<p class="fn">Your content stays. Libraries download again when needed.</p>':'<p class="fn">I tuoi contenuti restano. Le librerie si riscaricano quando servono.</p>');
   $('#spaceReport').innerHTML=h
 }
 async function spaceAnalyze(){
@@ -10145,7 +10145,7 @@ async function spaceClean(){
   }catch(e){freed=(EN?'Cleanup not completed. Try again.':'Pulizia non completata. Riprova.')}
   await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }
-function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent=(EN?'Offline app, libraries, backup leftovers and other pages at the same address. You can free up the leftovers from here.':'App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.');$('#spaceReport').innerHTML=''}
+function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent=(EN?'App, libraries and backup leftovers':'App, librerie e residui di backup');$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});
 
@@ -10427,7 +10427,7 @@ function paintQuickHealth(){
   const total=r.missing+r.orphans+r.attachments;
   badge.textContent=total?(EN?'Issues to look at · ':'Anomalie da verificare · ')+total:r.skipped?(EN?'Partial check':'Controllo parziale'):(EN?'Checked · ':'Controllo · ')+time;
   const detail=total?(EN?'Missing files ':'File mancanti ')+r.missing+(EN?' · Files or previews without an entry ':' · File o anteprime senza voce ')+r.orphans+(EN?' · Attachments without a note ':' · Allegati senza nota ')+r.attachments+(EN?'. Run the full check for details.':'. Avvia il controllo completo per i dettagli.'):(EN?'No issues among the entries checked.':'Nessuna anomalia tra le voci controllate.');
-  target.textContent=(EN?'Automatic check on ':'Controllo automatico del ')+time+' · '+r.checked+(EN?' items. ':' elementi. ')+detail+(r.skipped?' '+r.skipped+(EN?' new entries in other windows. Reopen Archivio.':' voci nuove in altre finestre. Riapri Archivio.'):'')+(EN?' Links are checked daily, without reading the contents of the files.':' Verifica giornaliera dei collegamenti, senza leggere il contenuto dei file.')
+  target.textContent=(EN?'Automatic check on ':'Controllo automatico del ')+time+' · '+r.checked+(EN?' items. ':' elementi. ')+detail+(r.skipped?' '+r.skipped+(EN?' new entries in other windows. Reopen Archivio.':' voci nuove in altre finestre. Riapri Archivio.'):'')
 }
 function scheduleQuickHealth(){
   clearTimeout(quickHealthTimer);
@@ -10535,7 +10535,7 @@ async function healthStorage(run){
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML=(EN?'<h3 class="cgt">Local content</h3><div class="grp"><div class="healthTotal">':'<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">')+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
-    +(EN?'<p class="fn">Recorded size of files and note text, without previews, history or cache.</p><div id="healthQuota"></div>':'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>');
+    +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?(EN?'<h3 class="cgt">Largest files</h3><div class="grp">':'<h3 class="cgt">File più grandi</h3><div class="grp">')+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){
@@ -10696,7 +10696,7 @@ document.addEventListener('keydown',e=>{
   <header class="sh-h"><span class="side"></span><h2 id="vaultTitle">Cassaforte</h2><button class="cb sm" id="vaultClose" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 19L5 5.001M19 5L5 18.999"/></svg></button></header>
   <p id="vaultStatus" role="status"></p>
   <div id="vaultBody"></div>
-  <p>La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.</p>
+  <p>Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.</p>
 </dialog>
 <script>
 (()=>{
@@ -10879,7 +10879,7 @@ function credentials(existing,backup){
     (create?(EN?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Repeat the password" aria-label="Repeat the password">':'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">'):'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?(EN?'<button class="vwide" id="vaultBack">Cancel</button>':'<button class="vwide" id="vaultBack">Annulla</button>'):(EN?'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Restore encrypted copy</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>'))+
-    (EN?'<p>256-bit AES-GCM. Locks automatically in the background and after 2 minutes of inactivity. A note not saved yet stays encrypted and reopens when you unlock.</p>':'<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>'));
+    (EN?'<p>Locks itself when you leave and after 2 minutes.</p>':'<p>Si blocca da sola quando esci e dopo 2 minuti.</p>'));
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){
     el('vaultImport').onclick=()=>el('vaultRestore').click();
@@ -10945,7 +10945,7 @@ function render(){
   const {rows,key,salt,blob}=session;
   screen((EN?'<div class="vgrid"><button id="vaultNote">New note</button><button id="vaultAdd">Add file</button></div>':'<div class="vgrid"><button id="vaultNote">Nuova nota</button><button id="vaultAdd">Aggiungi file</button></div>')+
     '<input id="vaultFiles" hidden type="file" multiple><div id="vaultList"></div>'+
-    (EN?'<p>The originals stay on the device. Total limit of 32 MiB. Restoring is available on a device without a vault.</p>':'<p>Gli originali restano sul dispositivo. Limite totale di 32 MiB. Il ripristino è disponibile su un dispositivo senza cassaforte.</p>')+
+    (EN?'<p>The originals stay on the device. 32 MiB maximum in total.</p>':'<p>Gli originali restano sul dispositivo. Massimo 32 MiB in tutto.</p>')+
     (EN?'<button id="vaultExport" class="vwide vmain">Export encrypted copy</button>':'<button id="vaultExport" class="vwide vmain">Esporta copia cifrata</button>'));
   const list=el('vaultList');
   if(!rows.length)list.textContent=(EN?'Vault is empty':'Cassaforte vuota');

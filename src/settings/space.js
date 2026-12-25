@@ -140,13 +140,13 @@ function spaceRender(r){
     +'<p class="fn">'+(r.usage===null?'Il browser non fornisce una stima: vale quanto misurato da Archivio.'
       :low?'La stima del browser è più bassa di quanto misurato, quindi è incompleta: vale il valore misurato da Archivio.'
       :gap>Math.max(50*1048576,measured)
-      ?'La differenza non è leggibile dall’app. Può essere spazio di elementi eliminati che il browser non ha ancora liberato, dati di altre pagine allo stesso indirizzo o un’approssimazione del browser. Se resta, chiudere e riaprire l’app o riavviare il telefono può aiutare il browser a liberarlo.'
+      ?'Il browser può non aver ancora liberato lo spazio degli elementi eliminati. Riaprire l’app può aiutare.'
       :'La stima del browser è vicina a quanto misurato.')
     +(r.opaque?' I file scaricati da altri siti ('+r.opaque+') sono conteggiati dal browser con un margine che l’app non può leggere.':'')+'</p>';
   const free=spaceFree(r);
   h+='<div class="grp"><button class="row" id="bSpaceClean"'+(free?'':' disabled')+'>'+ico('trash',22)+'<span class="rt"><b>Libera i residui di Archivio</b><small>'
     +(free?'Residui di backup, versioni precedenti e librerie':'Nessun residuo da liberare')+'</small></span><span class="val">'+(free?size(free):'')+'</span></button></div>'
-    +'<p class="fn">Le librerie si riscaricano quando servono, con una connessione. Contenuti, cassaforte, copia di backup pronta e dati di altre pagine restano.</p>';
+    +'<p class="fn">I tuoi contenuti restano. Le librerie si riscaricano quando servono.</p>';
   $('#spaceReport').innerHTML=h
 }
 async function spaceAnalyze(){
@@ -183,6 +183,6 @@ async function spaceClean(){
   }catch(e){freed='Pulizia non completata. Riprova.'}
   await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }
-function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.';$('#spaceReport').innerHTML=''}
+function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent='App, librerie e residui di backup';$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});
