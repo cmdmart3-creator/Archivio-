@@ -10,6 +10,8 @@ function backTarget(){
   if(!$('#note').hidden)return{el:$('#note .nss'),go:closeNote,edge:!$('.nss').classList.contains('ro'),wait:300};
   if(!$('#search').hidden)return{el:$('#search .ss'),go:()=>{if($('#filterForm').hidden)closeSearch();else{closeFilters();sbClear($('#search .ss'))}},wait:300};
   {const sp=document.querySelector('.subp.on');if(sp)return{el:sp,go:()=>closeSub(sp),wait:420}}
+  // Dalla modifica di una combinazione si torna all'elenco nello stesso foglio: esce solo il contenuto, o dietro si vedrebbe la Home.
+  if(cEdit)return{el:$('#cBody'),go:closeCustom,wait:1};
   if($('#custom').classList.contains('on'))return{el:$('#custom'),go:closeCustom,wait:420};
   if($('#settings').classList.contains('on'))return{el:$('#settings'),go:()=>closeSheet($('#settings')),wait:420};
   if(SEL.on)return null;
