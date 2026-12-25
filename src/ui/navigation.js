@@ -19,6 +19,9 @@ function backTarget(){
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
+// Il foglio appena uscito resta spostato finché la chiusura non è finita. Se si riapre prima, sbReady lo rimette subito a posto.
+function sbLater(el,fn,ms){const t=setTimeout(()=>sbReady(el),ms);el._away=()=>{clearTimeout(t);fn()}}
+function sbReady(el){const f=el._away;el._away=null;f?.()}
 // Il visore esce come una pagina di iOS: segue il dito senza sfumare e al rilascio prosegue alla velocità del dito.
 // Niente opacità: su un documento intero costa molto e cambia la sfocatura delle barre a metà gesto.
 const vwAt=(x,ms)=>{vw.style.transition=ms?'transform '+ms+'ms cubic-bezier(.25,.6,.3,1)':'none';vw.style.transform=x?'translate3d('+x+'px,0,0)':'translate3d(0,0,0)'};
@@ -69,7 +72,7 @@ function sbEnd(e){
     void el.offsetWidth;el.style.transition='';el.style.transform='';
     if(ok){
       // Trascinata in basso esce dal basso, poi torna di nascosto al suo lato.
-      el.classList.add('downout');setTimeout(()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
+      el.classList.add('downout');sbLater(el,()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
       s.go()
     }
     return
@@ -80,6 +83,6 @@ function sbEnd(e){
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
   if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
   el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
-  setTimeout(async()=>{await s.go();setTimeout(()=>sbClear(el),s.wait)},200);
+  setTimeout(async()=>{await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);

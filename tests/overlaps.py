@@ -205,8 +205,80 @@ def check_closing(page):
     assert 'paused' in out[0] and 'running' in out[1], out
 
 
+def check_menu_keys(page):
+    # Con la tastiera le frecce passano da tutte le voci visibili del menu, anche con una voce nascosta dalla larghezza.
+    page.set_input_files('#zin', copy(['a', 'b']))
+    page.wait_for_function("run('!IMPORTING&&items.size===2')")
+    page.evaluate("()=>document.querySelector('#list [data-note]').focus()")
+    page.keyboard.press('Space')
+    page.wait_for_selector('#selbar', state='visible')
+    page.focus('#sMore')
+    page.keyboard.press('Enter')
+    want = page.evaluate("()=>[...document.querySelector('#sFav').closest('.dockmenu').querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>b.id)")
+    got = []
+    for _ in want:
+        got.append(page.evaluate('document.activeElement.id'))
+        page.keyboard.press('ArrowDown')
+    assert len(want) > 1 and got == want, (got, want)
+
+
+def fingers(page):
+    cdp = page.context.new_cdp_session(page)
+
+    def send(kind, *points):
+        cdp.send('Input.dispatchTouchEvent', dict(type=kind, touchPoints=[dict(x=x, y=y, id=n) for n, (x, y) in enumerate(points)]))
+        page.wait_for_timeout(20)
+    return send
+
+
+def check_second_finger(page):
+    # Un secondo dito mentre si aprono i numeri della Home non li lascia a metà.
+    page.set_input_files('#zin', copy(['n%d' % n for n in range(40)]))
+    page.wait_for_function("run('!IMPORTING&&items.size===40')")
+    page.wait_for_timeout(1200)
+    run(page, '(hideToast(),scrollTo(0,0),0)')
+    touch = fingers(page)
+    height = "()=>{const d=document.querySelector('#list>.dash');return Math.round(d.querySelector('.lip').getBoundingClientRect().top-d.getBoundingClientRect().top)}"
+    touch('touchStart', (100, 100))
+    for y in range(105, 161, 5):
+        touch('touchMove', (100, y))
+    half = page.evaluate(height)
+    touch('touchStart', (100, 160), (250, 500))
+    touch('touchMove', (100, 168), (250, 500))
+    assert abs(page.evaluate(height) - half - 8) <= 2, (half, page.evaluate(height))
+    touch('touchEnd')
+    page.wait_for_timeout(1200)
+    assert page.evaluate(height) > half + 60, (half, page.evaluate(height))
+
+
+def check_attachment_folder(page):
+    # Un allegato sta nella cartella della sua nota anche per il filtro della ricerca.
+    page.set_input_files('#zin', copy(['n'], [dict(id='casa', name='Casa', c='sky', at=1, modAt=1)]))
+    page.wait_for_function("run('!IMPORTING&&items.size===1')")
+    run(page, "addFiles([new File(['ciao'],'biglietto.txt')],'n')")
+    found = run(page, "(()=>{const r=[];openSearch();for(const f of [{},{folder:'*'},{folder:'casa'}]){setFilters(f);$('#sq').value='biglietto';runSearch();r.push(ORDER.search.length)}return r})()")
+    assert found == [1, 0, 1], found
+
+
+def check_reopen_sheet(page):
+    # Impostazioni chiuse con lo swipe e riaperte subito: si vedono, senza restare fuori schermo.
+    page.evaluate("()=>document.querySelector('#bSet').click()")
+    page.wait_for_timeout(500)
+    touch = fingers(page)
+    touch('touchStart', (5, 400))
+    for x in range(20, 260, 20):
+        touch('touchMove', (x, 400))
+    touch('touchEnd')
+    page.wait_for_function("!document.querySelector('#settings').classList.contains('on')")
+    state = page.evaluate("()=>{const s=document.querySelector('#settings');document.querySelector('#bSet').click();return [s.style.transform,s.style.opacity]}")
+    assert state == ['', ''], state
+    page.wait_for_timeout(700)
+    assert page.evaluate("()=>{const s=document.querySelector('#settings'),r=s.getBoundingClientRect();return [r.left<20,getComputedStyle(s).opacity,s.style.transition]}") == [True, '1', '']
+
+
 CHECKS = [check_closing, check_backup_stays_fresh, check_double_tap, check_import_after_void, check_note_and_star, check_bad_files, check_csv, check_viewer,
-          check_edge_twice, check_memo_kept, check_narrow_selection]
+          check_edge_twice, check_memo_kept, check_narrow_selection,
+          check_menu_keys, check_second_finger, check_attachment_folder, check_reopen_sheet]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

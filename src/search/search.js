@@ -13,7 +13,7 @@ function matchesFilters(i){
   if(f.scope&&!!(i.archived||home.archived)!==(f.scope==='archived'))return false;
   if(f.folder){
     const folder=FOLDERS.get(f.folder);
-    if(f.folder==='*' ? folderOf(home) : !folder||folder.del||!inFolder(i,f.folder))return false
+    if(f.folder==='*' ? folderOf(home) : !folder||folder.del||!inFolder(home,f.folder))return false
   }
   if(f.fav&&!i.fav)return false;
   return inRange(i,f.range)

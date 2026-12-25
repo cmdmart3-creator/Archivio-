@@ -2484,7 +2484,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=212;
+const VERSION=213;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2514,13 +2514,15 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 /* Menu «Altre azioni» delle barre a capsula. Si chiude toccando fuori, con Esc o dopo una scelta. */
 const DOCK_MENUS=new Set();
 function dockMenu(btn,menu,onOpen,tap=true){
+  // Una voce può essere nascosta anche dal foglio di stile, secondo la larghezza.
+  const seen=()=>[...menu.querySelectorAll('button:not([hidden])')].filter(b=>b.getClientRects().length);
   const m={at:0,
     get isOpen(){return menu.hidden===false},
     open(focus){
       if(onOpen?.()===false)return;
       for(const o of DOCK_MENUS)if(o!==m)o.close();
       menu.hidden=false;btn.setAttribute('aria-expanded','true');
-      if(focus)menu.querySelector('button:not([hidden])')?.focus({preventScroll:true})
+      if(focus)seen()[0]?.focus({preventScroll:true})
     },
     close(){if(menu.hidden!==false)return;menu.hidden=true;m.at=Date.now();btn.setAttribute('aria-expanded','false')}
   };
@@ -2530,7 +2532,7 @@ function dockMenu(btn,menu,onOpen,tap=true){
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();m.close();btn.focus()}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();e.stopPropagation();
-      const bs=[...menu.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
+      const bs=seen(),i=bs.indexOf(document.activeElement);
       bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus()
     }
   });
@@ -2844,7 +2846,9 @@ const sched=(()=>{
   // Il dito che apre o chiude i dettagli non deve anche scorrere la pagina.
   function hold(e){if(drag&&(moved||drag.free)&&e.cancelable)e.preventDefault()}
   list.addEventListener('pointerdown',e=>{
-    moved=false;if(!pile||!e.isPrimary||e.button||!pile.contains(e.target))return;
+    // Un secondo dito non interrompe il trascinamento in corso.
+    if(!e.isPrimary)return;
+    moved=false;if(!pile||e.button||!pile.contains(e.target))return;
     // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.
     const quiet=pose==='rest';if(quiet&&window.scrollY>0&&!e.target.closest('.lip'))return;
     homing=0;drag={id:e.pointerId,y:e.clientY,quiet,free:!quiet,top:window.scrollY,pose}
@@ -7237,7 +7241,7 @@ window.documentCategory=i=>{
 
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
-function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
+function openSheet(el){sbReady(el);document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom(true);closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 const PANELS=':is(dialog,.dlg)';
@@ -7937,7 +7941,7 @@ function matchesFilters(i){
   if(f.scope&&!!(i.archived||home.archived)!==(f.scope==='archived'))return false;
   if(f.folder){
     const folder=FOLDERS.get(f.folder);
-    if(f.folder==='*' ? folderOf(home) : !folder||folder.del||!inFolder(i,f.folder))return false
+    if(f.folder==='*' ? folderOf(home) : !folder||folder.del||!inFolder(home,f.folder))return false
   }
   if(f.fav&&!i.fav)return false;
   return inRange(i,f.range)
@@ -9726,7 +9730,7 @@ let customOpener=null;
 // Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;if(tab==='colors')mixKeep();cRender(true);
-  const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
+  const el=$('#custom');el.inert=false;sbReady(el);el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
 }
 function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
@@ -9870,7 +9874,7 @@ const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySel
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
-  $('#settings').inert=true;el.inert=false;el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
+  $('#settings').inert=true;el.inert=false;sbReady(el);el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
 }
 function closeSub(el,focus=true){
@@ -10236,6 +10240,9 @@ function backTarget(){
   return go?{el:$('#list'),go,wait:0}:null;
 }
 const sbClear=el=>{el.style.transition='none';el.style.transform=el.style.opacity='';void el.offsetWidth;el.style.transition=''};
+// Il foglio appena uscito resta spostato finché la chiusura non è finita. Se si riapre prima, sbReady lo rimette subito a posto.
+function sbLater(el,fn,ms){const t=setTimeout(()=>sbReady(el),ms);el._away=()=>{clearTimeout(t);fn()}}
+function sbReady(el){const f=el._away;el._away=null;f?.()}
 // Il visore esce come una pagina di iOS: segue il dito senza sfumare e al rilascio prosegue alla velocità del dito.
 // Niente opacità: su un documento intero costa molto e cambia la sfocatura delle barre a metà gesto.
 const vwAt=(x,ms)=>{vw.style.transition=ms?'transform '+ms+'ms cubic-bezier(.25,.6,.3,1)':'none';vw.style.transform=x?'translate3d('+x+'px,0,0)':'translate3d(0,0,0)'};
@@ -10286,7 +10293,7 @@ function sbEnd(e){
     void el.offsetWidth;el.style.transition='';el.style.transform='';
     if(ok){
       // Trascinata in basso esce dal basso, poi torna di nascosto al suo lato.
-      el.classList.add('downout');setTimeout(()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
+      el.classList.add('downout');sbLater(el,()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
       s.go()
     }
     return
@@ -10297,7 +10304,7 @@ function sbEnd(e){
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
   if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
   el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
-  setTimeout(async()=>{await s.go();setTimeout(()=>sbClear(el),s.wait)},200);
+  setTimeout(async()=>{await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
 

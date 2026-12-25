@@ -134,7 +134,9 @@ const sched=(()=>{
   // Il dito che apre o chiude i dettagli non deve anche scorrere la pagina.
   function hold(e){if(drag&&(moved||drag.free)&&e.cancelable)e.preventDefault()}
   list.addEventListener('pointerdown',e=>{
-    moved=false;if(!pile||!e.isPrimary||e.button||!pile.contains(e.target))return;
+    // Un secondo dito non interrompe il trascinamento in corso.
+    if(!e.isPrimary)return;
+    moved=false;if(!pile||e.button||!pile.contains(e.target))return;
     // A riposo si trascina solo verso il basso e solo dall'inizio della pagina: il resto è normale scorrimento.
     const quiet=pose==='rest';if(quiet&&window.scrollY>0&&!e.target.closest('.lip'))return;
     homing=0;drag={id:e.pointerId,y:e.clientY,quiet,free:!quiet,top:window.scrollY,pose}
