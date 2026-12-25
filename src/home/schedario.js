@@ -173,7 +173,7 @@ const sched=(()=>{
    Vive nella testata, così passa sopra ai contenuti: nell'elenco resta il suo posto, con il dettaglio accanto. */
 const secNumber=(()=>{
   const el=$('#secNum'),n=el.firstElementChild,name=$('.ttl2');
-  let place=null,dx=0,dy=0,k=.6,run=1,fits=true,frame=0;
+  let place=null,view='',dx=0,dy=0,k=.6,run=1,fits=true,frame=0;
   function draw(){
     frame=0;if(!place)return;
     const y=window.scrollY,p=Math.max(0,Math.min(1,y/run)),side=p*p;
@@ -183,8 +183,9 @@ const secNumber=(()=>{
   }
   function sync(){
     const was=place;place=$('#list>.secn');el.hidden=!place;if(!place)return;
-    const text=place.dataset.n,fresh=!was||n.textContent!==text;n.textContent=text;
-    el.style.transform='none';
+    // Nella stessa sezione girano le cifre cambiate (ui/accents.js); entrando in un'altra il numero compare intero.
+    const text=place.dataset.n,old=n.textContent,fresh=!was||view!==filter;view=filter;n.textContent=text;
+    el.style.transform='none';if(fresh)ROLLS.get('sec')?.end();rollDigits(n,'sec',fresh?text:old);
     const bar=$('.top').getBoundingClientRect(),a=n.getBoundingClientRect(),r=document.createRange();r.selectNodeContents(name);
     const t=r.getBoundingClientRect(),end=Math.min(t.right,name.getBoundingClientRect().right);
     place.style.setProperty('--nw',a.width+'px');

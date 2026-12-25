@@ -26,6 +26,12 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Numero delle sezioni animato dalla v203
+
+- Anche nel numero grande in cima a una sezione o a una cartella girano solo le cifre cambiate, come nella Home. Passando a un’altra sezione il numero compare intero.
+
+Le prove sono in `tests/motion.py`.
+
 ## Stella e numeri animati dalla v202
 
 - Toccando la **stella** nel visore o in una nota il giallo la riempie dal centro, con un anello e otto scintille. Togliendola il colore si svuota verso il centro. L’effetto parte solo dopo il salvataggio e non passando a un altro file.

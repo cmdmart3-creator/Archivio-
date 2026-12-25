@@ -363,7 +363,35 @@ def check_digits(page):
     page.evaluate("document.documentElement.classList.remove('rm')")
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select, check_star, check_digits]
+
+def check_section_digits(page):
+    """Nella sezione il numero grande gira quando cambia; passando a un'altra sezione no."""
+    page.evaluate("document.documentElement.classList.remove('rm')")
+    look = """async act=>{const n=document.querySelector('#secNum .num'),old=n.textContent;act();
+      const t=performance.now();while(n.textContent===old&&performance.now()-t<3000)await new Promise(r=>setTimeout(r,1));
+      const l=n.querySelector('.roll');render();   // un nuovo disegno non toglie il livello
+      return [+old,+n.textContent,n.innerText===n.textContent,!!l,n.querySelector('.roll')===l,
+        l?[...l.children].filter(e=>e.getAnimations().length).length:0]}"""
+    done = "!document.querySelector('.roll,.rolling')"
+    go(page, '#list [data-f2="fav"]')
+    assert page.locator('.roll').count() == 0
+    toggle = look.replace('act();', "startSel(document.querySelector('#list [data-id]').dataset.id);document.querySelector('#sFav').click();")
+    old, new, text, layer, kept, moving = page.evaluate(toggle)
+    assert new == old - 1 and text and layer and kept and moving, (old, new, text, layer, kept, moving)
+    page.wait_for_function(done)
+    # Da una sezione all'altra il numero è un altro: compare intero.
+    old, new, text, layer, _, _ = page.evaluate(look.replace('act();', "goView('every');"))
+    assert old != new and text and not layer, (old, new, layer)
+    # Durante il giro si cambia sezione: nessun resto.
+    page.evaluate("goView('fav')")
+    page.wait_for_timeout(300)
+    page.evaluate(toggle)
+    page.evaluate("goView('every')")
+    assert page.evaluate(done)
+    click(page, '#bHome')
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select, check_star, check_digits, check_section_digits]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
