@@ -20,7 +20,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #bSet.spun svg{transform:rotate(120deg)}
 #custom{z-index:41}
 #cBack svg{transform:scaleX(-1)}
-.cprev .dcard{width:100%;color:#fff;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cprev .dcard{width:100%;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cgt{margin:26px 18px 8px;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 .cgrp{border-radius:26px;overflow:hidden}
 .cr{position:relative;display:flex;flex-direction:column;gap:10px;padding:12px 16px;min-height:52px;justify-content:center}
@@ -30,29 +30,29 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr.inl>span,.cr.inl .dl{flex:1}
 .cr small{font-size:13px;color:var(--mute);font-weight:400;display:block}
 .seg{display:flex;border-radius:15px;padding:3px;gap:2px}
-.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:color .2s}
+.seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgb(var(--w)/.62);font:500 14px -apple-system,system-ui,sans-serif;transition:color .2s}
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sws{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 6px;margin:0 -16px;padding-inline:20px;scrollbar-width:none;scroll-snap-type:x proximity;scroll-padding-inline:20px}
 .sws::-webkit-scrollbar{display:none}
-.sws button{flex:none;width:68px;border:0;padding:0;background:none;color:rgba(255,255,255,.62);font:500 12px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;align-items:stretch;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
-.sws .swc{position:relative;display:block;height:52px;border-radius:16px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12)}
+.sws button{flex:none;width:68px;border:0;padding:0;background:none;color:rgb(var(--w)/.62);font:500 12px -apple-system,system-ui,sans-serif;display:flex;flex-direction:column;gap:7px;align-items:stretch;scroll-snap-align:start;-webkit-tap-highlight-color:transparent}
+.sws .swc{position:relative;display:block;height:52px;border-radius:16px;overflow:hidden;isolation:isolate;box-shadow:inset 0 0 0 1px rgb(var(--w)/.08),inset 0 1px 0 rgb(var(--w)/.12)}
 .sws .swc::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(110% 120% at 105% 110%,var(--g1),color-mix(in oklab,var(--g1) 60%,var(--g2)) 38%,var(--g2) 60%,transparent 95%)}
-.sws button.on .swc{outline:2px solid #fff;outline-offset:2px}
-.sws button.on{color:#fff}
+.sws button.on .swc{outline:2px solid var(--ink);outline-offset:2px}
+.sws button.on{color:var(--ink)}
 .sws button:active .swc{transform:scale(.95)}
-.grip{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -6px -6px -10px;touch-action:none;cursor:grab;color:#99999f;background:none;border:0;padding:0;user-select:none;-webkit-touch-callout:none}
+.grip{display:grid;place-items:center;flex:none;width:44px;height:44px;margin:-6px -6px -6px -10px;touch-action:none;cursor:grab;color:var(--l-mute,#99999f);background:none;border:0;padding:0;user-select:none;-webkit-touch-callout:none}
 .grip svg{pointer-events:none}
 .grip:focus-visible{outline:2px solid currentColor;border-radius:12px}
 .cgrp.reordering .dord{transition:transform .16s ease-out}
-.cgrp.reordering .lifted{z-index:2;background:#303034;box-shadow:0 6px 20px #0006;transition:none;border-radius:16px}
-.lifted .grip{color:white;cursor:grabbing}
+.cgrp.reordering .lifted{z-index:2;background:var(--l-top,#303034);box-shadow:0 6px 20px #0006;transition:none;border-radius:16px}
+.lifted .grip{color:var(--ink);cursor:grabbing}
 #cBody{overflow-anchor:none}
 .cr input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
 .cr.dord{padding-block:9px}
 .cr.dord .dl{min-width:0;overflow-wrap:anywhere}
 @media(max-width:360px){.cr.inl.dord{gap:6px;padding-inline:10px}}
-.cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:#ff6961;text-align:center;min-height:52px}
-.cdanger:active{background:rgba(255,255,255,.06)}
+.cdanger{width:100%;border:0;background:none;font:400 16px -apple-system,system-ui,sans-serif;color:var(--l-red,#ff6961);text-align:center;min-height:52px}
+.cdanger:active{background:rgb(var(--w)/.06)}
 
 /* Impostazioni: gruppi per argomento, valori compatti e testo leggibile anche su schermi stretti. */
 .setBody{min-height:0;overscroll-behavior:contain}
@@ -75,7 +75,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Dettaglio spazio: titoli, gruppi e righe seguono la finestra Spazio e controlli (health.css). */
 #spaceReport{display:contents}
 #spaceReport .row strong{flex:none;margin-left:auto;font-variant-numeric:tabular-nums}
-#spaceReport #bSpaceClean{color:#ff6a5a}
+#spaceReport #bSpaceClean{color:var(--l-red,#ff6a5a)}
 #spaceReport #bSpaceClean:disabled{color:var(--mute)}
 #spaceReport #bSpaceClean .val{color:inherit}
 @media (display-mode:standalone){.setInstall{display:none}}
@@ -91,13 +91,13 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 /* Il pulsante compare solo quando serve una copia e prende il posto della freccia. */
 .grp.bkState.bkState{display:flex;align-items:center;margin:4px 0 14px}
 .bkState .row{flex:1;width:auto;min-height:72px}
-#settings .bkState[data-state="warn"] .row>svg:first-of-type{color:#ff6a4d}
-#settings .bkState[data-state="ok"] .row>svg:first-of-type{color:#4fe0b0}
-.bkNow{flex:none;min-height:44px;margin-right:14px;padding:0 18px;border-radius:22px;background:#fff;color:#000;font:600 15px -apple-system,system-ui,sans-serif;transition:transform .15s}
+#settings .bkState[data-state="warn"] .row>svg:first-of-type{color:var(--l-orange,#ff6a4d)}
+#settings .bkState[data-state="ok"] .row>svg:first-of-type{color:var(--l-green,#4fe0b0)}
+.bkNow{flex:none;min-height:44px;margin-right:14px;padding:0 18px;border-radius:22px;background:var(--btn);color:var(--btnk);font:600 15px -apple-system,system-ui,sans-serif;transition:transform .15s}
 .bkNow:active{transform:scale(.96)}
 .bkState:has(.bkNow:not([hidden])) .chev{display:none}
 /* Voci con le scelte sulla stessa riga: se non ci stanno (testo grande, schermo stretto) vanno sotto. */
-#settings .row>svg:first-of-type{color:rgba(255,255,255,.82)}
+#settings .row>svg:first-of-type{color:rgb(var(--w)/.82)}
 #settings .val{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:16px}
 #settings .val .num{color:var(--ink);font-size:18px;line-height:1}
 .setDot{width:22px;height:22px;border-radius:50%;flex:none}
@@ -108,10 +108,10 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setText button{min-width:42px}
 .setText button:nth-child(1){font-size:13px}.setText button:nth-child(2){font-size:17px}.setText button:nth-child(3){font-size:21px}
 .grp.setReset{margin-top:24px}
-.tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.78)}
-.tgSteps b{color:#fff}
+.tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgb(var(--w)/.78)}
+.tgSteps b{color:var(--ink)}
 /* Temi, campioni dei numeri e modalità Riordina in Personalizzazione. */
-.nsam{display:block;font-size:22px;line-height:1.1;margin-bottom:2px;color:#fff}
+.nsam{display:block;font-size:22px;line-height:1.1;margin-bottom:2px;color:var(--ink)}
 .seg[data-k="num"] [data-v="dot"] .nsam{font-family:Doto,ui-monospace,monospace;font-weight:900}
 .seg[data-k="num"] [data-v="jer"] .nsam{font-family:Jersey,Doto,monospace;font-size:26px}
 .seg[data-k="num"] [data-v="sys"] .nsam{font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em}
@@ -119,8 +119,8 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .seg[data-k="num"] [data-v="tiny"] .nsam{font-family:"Tiny5 Mono",Doto,monospace;font-weight:700}
 .seg[data-k="num"] [data-v="outfit"] .nsam{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
 .cOrderBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 6px 10px;font-size:13px;color:var(--mute)}
-.cOrderBar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:#232327;color:#fff;font:600 14px -apple-system,system-ui,sans-serif}
-.cOrderBar button[aria-pressed="true"]{background:#fff;color:#000}
+.cOrderBar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--l-in,#232327);color:var(--ink);font:600 14px -apple-system,system-ui,sans-serif}
+.cOrderBar button[aria-pressed="true"]{background:var(--btn);color:var(--btnk)}
 #cBody:not(.cOrdering) .grip{display:none}
 @keyframes cjig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
 #cBody.cOrdering .cgrp:not(.reordering) .dord{animation:cjig .26s ease-in-out infinite alternate}
@@ -146,28 +146,28 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #c-colors .fn{margin:0}
 #c-colors .cr{padding:0}
 #c-colors .seg{padding:4px;gap:4px;border-radius:26px}
-#cBody #c-colors .seg button{min-height:44px;border-radius:22px;font-size:16px;color:#fff}
-html:root body.t2 #cBody #c-colors .seg button.on{background:#fff;color:#000}
-#c-colors .pickveil{background:#fff}
+#cBody #c-colors .seg button{min-height:44px;border-radius:22px;font-size:16px;color:var(--ink)}
+html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:var(--btnk)}
+#c-colors .pickveil{background:var(--btn)}
 .cSets{display:flex;flex-wrap:wrap;gap:8px}
-.cSets button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--s-in);color:#fff;font-size:16px;font-weight:500}
-.cSets button.on{box-shadow:inset 0 0 0 2px #fff}
+.cSets button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--s-in);color:var(--ink);font-size:16px;font-weight:500}
+.cSets button.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .cSets i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center}
-.cSets .new i{background:rgba(255,255,255,.14)}
+.cSets .new i{background:rgb(var(--w)/.14)}
 .cEditB{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 6px;font-size:15px;font-weight:500;color:var(--rem-c)}
 .cActs{display:flex;gap:8px}
 .cActs button{flex:1;min-height:48px;border-radius:24px;background:var(--s-in);font-size:16px;font-weight:600}
-.cActs .main{background:#fff;color:#000}
-.cActs .del{color:#ff6961}
+.cActs .main{background:var(--btn);color:var(--btnk)}
+.cActs .del{color:var(--l-red,#ff6961)}
 #c-colors .rmsg{margin:0}
 #cBody .sws{display:grid;grid-template-columns:repeat(7,44px);justify-content:space-between;gap:8px 0;overflow:visible;margin:14px 0 0;padding:0}
-#cBody .sws button{width:44px;height:44px;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px #ffffff40}
-#cBody .sws .any{position:relative;width:44px;height:44px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff5a5a,#ffd23c,#4fdc8c,#40bdf5,#8a6bff,#ff5ab4,#ff5a5a);box-shadow:inset 0 0 0 1px #ffffff40}
+#cBody .sws button{width:44px;height:44px;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
+#cBody .sws .any{position:relative;width:44px;height:44px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff5a5a,#ffd23c,#4fdc8c,#40bdf5,#8a6bff,#ff5ab4,#ff5a5a);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
 .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
 #cBody .sws .any:focus-within{outline:3px solid var(--rem-c);outline-offset:3px}
-#cBody .sws :is(button,.any).on{outline:3px solid #fff;outline-offset:3px}
+#cBody .sws :is(button,.any).on{outline:3px solid var(--ink);outline-offset:3px}
 :is(.cSets,#cBody .sws) button:active{transform:scale(.95)}
-:is(.cSets,.cColorSections) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+:is(.cSets,.cColorSections) button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media(min-width:650px){.cPreviewDock .cprev{max-width:530px;zoom:.75}}
 @media(max-height:550px) and (min-width:590px){
   #custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head" "preview body"}

@@ -2,7 +2,7 @@
 /* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
    come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra.
    Con una tinta anche la base la segue: --s1…--s5, dall'alto in basso, e --sb, la media, arrivano da prepaint.js; senza, valgono i grigi qui sotto. */
-body.t2{--bg:var(--sb,#1f1f23);--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
+body.t2{--bg:var(--sb,#1f1f23);--veil:rgba(29,29,33,.5);--shine:rgb(var(--w)/.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
 html[data-bg="glass"] body.t2 .top{--veil:color-mix(in srgb,var(--s1,#1d1d21) 50%,transparent)}
 html[data-bg="glass"] .fadeB{--veil:color-mix(in srgb,var(--s5,#1d1d21) 50%,transparent)}
 /* Zone Nero: anche il grigio di base e il velo della zona diventano neri, così sugli OLED i pixel restano spenti. */
@@ -34,12 +34,12 @@ body.t2 .top::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw
 body.t2 .ttl2{display:block;margin:0;font-size:32px;font-weight:600;letter-spacing:-.025em}
 body.t2 .cb,body.t2 .pill{transform:none;transition:transform .15s ease,background-color .15s}
 body.t2 #bSearch{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:500}
-body.t2 #bAdd{box-shadow:0 10px 26px rgba(255,255,255,.14)}
+body.t2 #bAdd{box-shadow:0 10px 26px rgb(var(--w)/.14)}
 body.t2 .media{border-radius:28px;gap:3px}
 body.t2 .mh{font-size:15px;font-weight:500;color:var(--mute);margin:26px 8px 10px}
 body.t2 .ic{border-radius:12px;color:var(--file-c)}
 /* Nella ricerca i menu dei filtri hanno lo stesso contorno sottile del campo. */
-body.t2 .ss .rmsg{background:#0b0b0d;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+body.t2 .ss .rmsg{background:var(--l-in,#0b0b0d);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
 body.t2 .empty{padding-top:6vh}
 body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .dcard{position:relative;overflow:hidden;isolation:isolate;border-radius:30px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
@@ -47,17 +47,17 @@ body.t2 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .dcard .top2{display:flex;justify-content:space-between;gap:8px}
 .dcard .lbl{font-size:15px;font-weight:500;line-height:1.2}
 .dcard .num{font-family:Doto,ui-monospace,monospace;font-weight:900;line-height:.9;letter-spacing:.02em}
-.dcard .sub{font-size:12px;color:rgba(255,255,255,.62);margin-top:4px}
+.dcard .sub{font-size:12px;color:rgb(var(--w)/.62);margin-top:4px}
 .dcard.wide .sub{font-size:14px}
 /* Dalla v136 due colonne: Media, File, Cartelle e Preferiti hanno la stessa forma e più aria.
    Con un numero dispari di riquadri l'ultimo occupa tutta la riga. */
 .dash:is([data-tiles="1"],[data-tiles="3"])>.d-cat:last-child{grid-column:1/-1}
 .dash .d-cat .num{display:block;font-size:38px}
-.dash .d-cat .sub{font-size:13px;line-height:1.2;color:rgba(255,255,255,.7)}
+.dash .d-cat .sub{font-size:13px;line-height:1.2;color:rgb(var(--w)/.7)}
 .dash .dcard.wide .num{font-size:46px}
 .dash .dcard.wide>.dstat{display:flex;align-items:flex-end;gap:12px}
 .dash .dcard.wide .sub{display:inline!important;margin:0 0 3px}
 .dash .d-all .top2{align-items:center}
 .dcard:active{transform:scale(.97)}
 
-#bSet.todo::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 2px #17171a}
+#bSet.todo::after{content:"";position:absolute;top:1px;right:1px;width:11px;height:11px;border-radius:50%;background:#ffd36b;box-shadow:0 0 0 2px var(--l-in,#17171a)}

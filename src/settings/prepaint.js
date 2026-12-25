@@ -86,7 +86,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style,light=u.b
   hex=p=>'#'+p.map(x=>Math.min(255,Math.round(x)).toString(16).padStart(2,'0')).join(''),
   pale=(p,y)=>{const l=lum(p),k=l<y?(y-l)/(255-l):0;return p.map(x=>x+(255-x)*k)};   // schiarisce fino alla luminosità y
  // Le tinte dell'app servono anche come colore di testi e simboli: sul chiaro si scuriscono quanto basta per leggerle.
- for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],p=rgb(v[4]),l=lum(p),q=light&&l>100?p.map(x=>x*100/l):p;st.setProperty('--'+k+'-ink',lum(q)>184?'#141414':'#fff');st.setProperty('--'+k+'-c',hex(q));st.setProperty('--'+k+'-fill',v[4])}
+ for(const k in u.c){const v=PAL[u.c[k]]||PAL[UI0.c[k]],p=rgb(v[4]),l=lum(p),q=light&&l>74?p.map(x=>x*74/l):p;st.setProperty('--'+k+'-ink',lum(q)>184?'#141414':'#fff');st.setProperty('--'+k+'-c',hex(q));st.setProperty('--'+k+'-fill',v[4])}
  // Ogni zona: nera, neutra o con una tinta. Un colore scelto a mano senza tinta vale come i neutri dell'app.
  const zone={};
  for(const k of zones){const id=u.bg[k],h=tintHex(id),p=h?rgb(h):null;
@@ -115,5 +115,7 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style,light=u.b
  r.dataset.bg=kind;r.dataset.bgMove=u.bg.move&&kind==='glass'&&!uiStill(u)?'on':'off';
  r.dataset.bgBlack=light?'':zones.filter(k=>zone[k].type==='nero').join(' ');
  document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',light?hex(top):kind==='black'||zone.top.type==='nero'?'#000000':T?hex(top):'#1f2024');
+ // Come app installata iOS scrive l'ora in bianco sopra la pagina: con il tema chiaro la barra di stato torna quella normale.
+ document.querySelector?.('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content',light?'default':'black-translucent');
  const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit')};
 try{uiApply(uiLoad())}catch(e){}

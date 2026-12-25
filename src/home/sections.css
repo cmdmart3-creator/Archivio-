@@ -15,9 +15,9 @@ body.t2.insec .top{justify-content:flex-start}
 .favs::-webkit-scrollbar{display:none}
 .fcard{position:relative;flex:none;width:104px;scroll-snap-align:start;text-align:left;-webkit-touch-callout:none;transition:transform .16s var(--ease)}
 .fcard:active{transform:scale(.96)}
-.fth{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);color:var(--file-c);font-size:14px;font-weight:700}
+.fth{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(var(--w)/.08);color:var(--file-c);font-size:14px;font-weight:700}
 .fth img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
-.fth.note{color:#fff}
+.fth.note{color:var(--ink)}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 /* abbastanza dentro da restare nell’angolo tondo anche quando la scheda scelta è più piccola */
 .fcard .mk{position:absolute;top:12px;right:12px;z-index:2}
@@ -26,14 +26,14 @@ body.t2.insec .top{justify-content:flex-start}
 .pstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
 .pstrip::-webkit-scrollbar{display:none}
 .pstrip .tile{flex:none;width:124px;height:124px;border-radius:24px;scroll-snap-align:start}
-.allbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;padding:0 18px;height:56px;border-radius:28px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);font-weight:500}
+.allbtn{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:18px;padding:0 18px;height:56px;border-radius:28px;box-shadow:inset 0 0 0 1px rgb(var(--w)/.07);font-weight:500}
 .allbtn span:last-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
-.sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
-.sortbar button{flex:1;height:38px;border-radius:16px;color:rgba(255,255,255,.6);font-size:14px;font-weight:500;transition:color .2s}
-.sz{position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgb(var(--w)/.06)}
+.sortbar button{flex:1;height:38px;border-radius:16px;color:rgb(var(--w)/.6);font-size:14px;font-weight:500;transition:color .2s}
+.sz{color:#fff;position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .fv{position:absolute;left:6px;top:5px;color:#ffd60a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
 .fv path{fill:currentColor}
-#vFav.faved,#nbFav.faved{color:#ffd60a}
+#vFav.faved,#nbFav.faved{color:var(--l-star,#ffd60a)}
 #vFav.faved path,#nbFav.faved path{fill:currentColor}
 @media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}
 @media(max-width:363px){.nbar .nbedit span{display:none}.nbar .nbedit svg{display:block}}
@@ -42,5 +42,5 @@ body.t2.insec .top{justify-content:flex-start}
 .bkbar{display:flex;align-items:center;gap:4px;margin:0 0 20px;padding:5px 5px 5px 18px;border-radius:26px;background:rgba(255,214,10,.13);box-shadow:inset 0 0 0 1px rgba(255,214,10,.16);font-size:15px;line-height:1.25}
 .bkbar>span{flex:1}
 .bkgo{flex:none;height:40px;padding:0 17px;border-radius:20px;background:#ffd84a;color:#141000;font-weight:600}
-.bkx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgba(255,255,255,.7)}
+.bkx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgb(var(--w)/.7)}
 .bkbar button:active{transform:scale(.95)}

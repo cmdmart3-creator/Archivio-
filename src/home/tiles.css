@@ -1,5 +1,5 @@
 /* Riquadri della Home: numeri, icone e testo liberi sulla pagina, senza schede né bordi e senza animazioni. */
 html:root:root body.t2 .dash .dcard{background:none!important;box-shadow:none;-webkit-clip-path:none!important;clip-path:none!important}
 html:root .dash .dcard>.sqr{display:none!important}
-html:root .dash .lbl{color:rgba(255,255,255,.66);transition:color .16s}
-html:root .dash .dcard:active .lbl{color:#fff}
+html:root .dash .lbl{color:rgb(var(--w)/.66);transition:color .16s}
+html:root .dash .dcard:active .lbl{color:var(--ink)}

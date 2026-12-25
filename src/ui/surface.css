@@ -5,9 +5,9 @@
    --s-base  ciò che poggia sulla pagina (riquadri; gli elenchi stanno direttamente sulla pagina): un velo chiaro che lascia vedere lo sfondo
    --s-float ciò che sta sopra (pulsanti, barre, menu, fogli, finestre, ricerca, avvisi): nero satinato: lascia intuire ciò che sta dietro, sfocato e un po' scurito
    --s-in    ciò che sta dentro un pannello (gruppi, campi, comandi): un velo chiaro */
-:root body.t2{--s-base:rgba(255,255,255,.065);--s-float:rgba(42,42,47,.72);--s-in:rgba(255,255,255,.07);--s-on:rgba(255,255,255,.17);--s-press:rgba(255,255,255,.13);
+:root body.t2,html:root body.t2 .viewer{--s-base:rgb(var(--w)/.065);--s-float:rgba(42,42,47,.72);--s-in:rgb(var(--w)/.07);--s-on:rgb(var(--w)/.17);--s-press:rgb(var(--w)/.13);
  --s-blur:blur(28px) saturate(160%) brightness(.85);
- --s-edge:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.07);
+ --s-edge:inset 0 1px 0 rgb(var(--w)/.1),inset 0 0 0 1px rgb(var(--w)/.07);
  --s-low:var(--s-edge),0 10px 30px rgba(0,0,0,.35);--s-high:var(--s-edge),0 18px 48px rgba(0,0,0,.5)}
 
 /* ---- sopra la pagina ---- */
@@ -17,38 +17,38 @@ html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-hig
 html:root body.t2 dialog{border:0;border-radius:28px}
 /* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
 html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#healthDialog,#duplicatePrompt,#recognitionDlg){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
-html:root body.t2 dialog::backdrop{background:rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 #bSearch{color:rgba(255,255,255,.75);background:var(--s-float);box-shadow:var(--s-low)}
-html:root body.t2 #bAdd{background:#fff;color:#000}
-html:root body.t2 #pdfTools .dlg-b{background:#2b2b30}
+html:root body.t2 dialog::backdrop{background:var(--l-scrim,rgba(0,0,0,.5));-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 #bSearch{color:rgb(var(--w)/.75);background:var(--s-float);box-shadow:var(--s-low)}
+html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
+html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 :is(.ss,.sheet) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
-html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:#2b2b30}
+html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:var(--l-top,#2b2b30)}
 html:root body.t2 :is(.dcard,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
-html:root body.t2 .ic{background:rgba(255,255,255,.09);box-shadow:none}
-html:root body.t2 .row+.row::before{background:rgba(255,255,255,.08)}
+html:root body.t2 .ic{background:rgb(var(--w)/.09);box-shadow:none}
+html:root body.t2 .row+.row::before{background:rgb(var(--w)/.08)}
 
 /* ---- dentro un pannello ---- */
 html:root body.t2 :is(.grp,.cgrp,.seg,#nbody,#nview,#recognized article,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
-html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-html:root body.t2 .toolpanel header button{color:rgba(255,255,255,.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
+html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
+html:root body.t2 .toolpanel header button{color:rgb(var(--w)/.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
 /* scelta attiva: sempre un velo più chiaro con testo bianco */
-html:root body.t2 :is(.seg button.on,.sortbar button.on button[aria-pressed="true"]){background:var(--s-on);color:#fff;box-shadow:none}
+html:root body.t2 :is(.seg button.on,.sortbar button.on){background:var(--s-on);color:var(--ink);box-shadow:none}
 /* scelte della nota: righe come nel menu «…» */
 html:root body.t2 #noteAttMenu .allbtn{background:none;border-radius:18px;margin:2px 0 0;font-size:16px;font-weight:400;gap:14px}
-html:root body.t2 #noteAttMenu .allbtn svg{color:rgba(255,255,255,.72)}
-html:root body.t2 #noteAttMenu .allbtn span:last-child{color:#fff}
+html:root body.t2 #noteAttMenu .allbtn svg{color:rgb(var(--w)/.72)}
+html:root body.t2 #noteAttMenu .allbtn span:last-child{color:var(--ink)}
 
 /* ---- tocco: si accende un velo, come nel menu «…» ---- */
 html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),.pill):active{background:var(--s-press)}
 /* nelle scelte si accende solo il testo: un fondo qui lampeggerebbe prima dell'arrivo del velo */
-html:root body.t2 :is(.sortbar,.seg) button:active{color:#fff}
+html:root body.t2 :is(.sortbar,.seg) button:active{color:var(--ink)}
 
 /* ---- fogli: pannelli staccati dai bordi, come il menu «…» ---- */
 html:root body.t2 .sheet{left:8px;right:8px;bottom:8px;border-radius:39px}

@@ -10,26 +10,26 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .media>.tile{content-visibility:auto}
 .tile img{width:100%;height:100%;object-fit:cover}
 .tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
-.dur{position:absolute;right:6px;bottom:5px;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.dur{color:#fff;position:absolute;right:6px;bottom:5px;font-size:12px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .group{overflow:hidden;margin-bottom:12px}
 .row{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 14px 10px 14px;text-align:left}
 .row+.row::before{content:"";position:absolute;top:0;left:64px;right:0;height:1px}
-.row:active{background:rgba(255,255,255,.06)}
+.row:active{background:rgb(var(--w)/.06)}
 .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:700;letter-spacing:.02em}
 .gl{width:36px;height:36px;flex:none}
 .gl svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
-.gl .pg{fill:rgba(255,255,255,.11);stroke:rgba(255,255,255,.2)}
-.gl .fo{fill:rgba(255,255,255,.34)}
-.gl .ln{stroke:rgba(255,255,255,.5);stroke-width:2}
+.gl .pg{fill:rgb(var(--w)/.11);stroke:rgb(var(--w)/.2)}
+.gl .fo{fill:rgb(var(--w)/.34)}
+.gl .ln{stroke:rgb(var(--w)/.5);stroke-width:2}
 .gl .ti{stroke:var(--note-c);stroke-width:2.6}
-.gl text{fill:#dcdce2;font:700 8.5px -apple-system,system-ui,sans-serif;letter-spacing:.02em}
+.gl text{fill:var(--l-mute,#dcdce2);font:700 8.5px -apple-system,system-ui,sans-serif;letter-spacing:.02em}
 .gl text.xs{font-size:7px}
 .gl.red text{fill:#ff8279}.gl.green text{fill:#7ed79a}.gl.blue text{fill:#86b9ff}.gl.gold text{fill:#f0c878}.gl.pink text{fill:#f39ac0}
 .ic img{width:100%;height:100%;object-fit:cover}
 .rt{flex:1}
 .rt b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rt small{display:block;color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
-.chev{color:rgba(235,235,245,.3);flex:none}
+.chev{color:rgb(var(--w)/.3);flex:none}
 .empty{text-align:center;color:var(--mute);padding:0 30px;font-size:16px;line-height:1.5}
 .empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
 

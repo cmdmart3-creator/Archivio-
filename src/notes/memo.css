@@ -1,11 +1,11 @@
 /* Note di file e cartelle: nel visore il testo sta nella stessa capsula dei pulsanti. */
-#vNote[data-on]{color:#ff8a70}
+#vNote[data-on]{color:var(--l-orange,#ff8a70)}
 .vbot{flex-wrap:wrap}
 .viewer.memo:not(.mp) .vbot{width:min(430px,calc(100% - 28px))}
 .viewer.memo:not(.mp) .vbot .cb{flex:1}
-#vMemo{display:block;box-sizing:border-box;text-align:left;color:#fff;font-size:calc(16px*var(--tz));line-height:1.42}
+#vMemo{display:block;box-sizing:border-box;text-align:left;color:var(--ink);font-size:calc(16px*var(--tz));line-height:1.42}
 #vMemo span{display:block;max-height:min(24vh,190px);overflow-y:auto;overscroll-behavior:contain;white-space:pre-line;overflow-wrap:anywhere}
-.vbot #vMemo{flex:0 0 100%;padding:10px 15px 12px;border-bottom:1px solid rgba(255,255,255,.1);border-radius:26px 26px 0 0}
+.vbot #vMemo{flex:0 0 100%;padding:10px 15px 12px;border-bottom:1px solid rgb(var(--w)/.1);border-radius:26px 26px 0 0}
 /* Con il lettore i pulsanti stanno in alto: la nota resta da sola sopra i comandi. */
 .viewer>#vMemo{position:absolute;z-index:2;left:14px;right:14px;bottom:calc(var(--sab) + 112px);max-width:560px;margin:0 auto;padding:12px 18px;border-radius:24px;transition:opacity .25s}
 html:root body.t2 .viewer>#vMemo{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-low)}
@@ -22,31 +22,31 @@ html:root body.t2 .viewer>#vMemo{background:var(--s-float);-webkit-backdrop-filt
 .viewer.memo:not(.mp) .vdoc{padding-bottom:calc(var(--sab) + 90px + var(--vm,0px))}
 
 /* elenco e cartella */
-.rmemo{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:14px;color:#dcdce0}
-.rmemo svg,.tmemo{flex:none;color:#ff8a70}
+.rmemo{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:14px;color:var(--l-mute,#dcdce0)}
+.rmemo svg,.tmemo{flex:none;color:var(--l-orange,#ff8a70)}
 .rmemo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rmemo mark{padding:0 2px;border-radius:4px;background:#ff8a70;color:#190804}
+.rmemo mark{padding:0 2px;border-radius:4px;background:var(--l-orange,#ff8a70);color:#190804}
 .group>.swr.hm{contain-intrinsic-height:var(--rowmh,85px)}
 .tmemo{position:absolute;left:10px;top:10px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
 .fv~.tmemo{left:24px;top:6px}
 .fmemo{display:block;width:100%;margin:12px 0;padding:14px 18px;border-radius:24px;text-align:left;font-size:16px;line-height:1.42}
 html:root body.t2 .fmemo.has{background:var(--s-base);box-shadow:var(--s-edge)}
-.fmemo small{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:13px;color:#ff8a70}
+.fmemo small{display:flex;align-items:center;gap:6px;margin-bottom:5px;font-size:13px;color:var(--l-orange,#ff8a70)}
 .fmemo span{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere}
-.fmemo:not(.has){display:flex;align-items:center;gap:9px;min-height:48px;padding-block:0;color:#c4c4ca;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.14)}
-#sres .row .fold{color:var(--fc,#fff)}
+.fmemo:not(.has){display:flex;align-items:center;gap:9px;min-height:48px;padding-block:0;color:var(--l-mute,#c4c4ca);box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.14)}
+#sres .row .fold{color:var(--l-fc,var(--fc,var(--ink)))}
 
 /* finestra: sta in alto, così la tastiera non la copre */
 dialog#memoDlg{margin:calc(var(--sat) + 10px) auto auto;max-height:calc(100dvh - var(--sat) - 20px)}
-#memoDlg h2 small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:#b4b4ba;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#memoDlg h2 small{display:block;margin-top:2px;font-size:13px;font-weight:400;color:var(--l-mute,#b4b4ba);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #memoDlg .toolbody{padding:4px 16px 14px}
-#memoText{display:block;box-sizing:border-box;width:100%;height:min(30vh,240px);padding:13px 16px;border:0;border-radius:18px;outline:none;resize:none;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;background:rgba(255,255,255,.07)}
+#memoText{display:block;box-sizing:border-box;width:100%;height:min(30vh,240px);padding:13px 16px;border:0;border-radius:18px;outline:none;resize:none;font-size:max(16px,calc(17px*var(--tz)));line-height:1.45;background:rgb(var(--w)/.07)}
 #memoText:focus-visible{box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
-#memoText::placeholder{color:#a6a6ad}
-#memoStatus{margin:10px 4px;font-size:14px;color:#ff9f98}
+#memoText::placeholder{color:var(--l-mute,#a6a6ad)}
+#memoStatus{margin:10px 4px;font-size:14px;color:var(--l-red,#ff9f98)}
 #memoStatus:empty{display:none}
 html:root body.t2 #memoDlg .allbtn{justify-content:flex-start;gap:14px;margin:6px 0 0;min-height:50px;background:none;font-size:16px;font-weight:400;text-align:left}
-#memoDlg .danger,html:root body.t2 #memoDlg .danger span{color:#ff8a83}
+#memoDlg .danger,html:root body.t2 #memoDlg .danger span{color:var(--l-red,#ff8a83)}
 @media (orientation:landscape) and (max-height:560px){
   #vMemo span{max-height:46px}
   .viewer>#vMemo span{max-height:1.42em}
