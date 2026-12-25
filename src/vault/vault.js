@@ -174,7 +174,7 @@ function screen(html){
 function credentials(existing,backup){
   const create=!existing&&!backup;
   const label=create?'Crea cassaforte':backup?'Ripristina copia':'Sblocca';
-  screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?'Password di almeno 12 caratteri':'Password')+'">'+
+  screen('<form id="vaultForm"><input class="rmsg" id="vaultPass" aria-label="Password" required type="password" autocomplete="'+(create?'new-password':'current-password')+'" placeholder="'+(create?'Almeno 12 caratteri':'Password')+'">'+
     (create?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">':'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?'<button class="vwide" id="vaultBack">Annulla</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>')+

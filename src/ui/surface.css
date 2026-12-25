@@ -23,7 +23,7 @@ html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#vaultDlg,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */

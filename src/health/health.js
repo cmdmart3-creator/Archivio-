@@ -159,7 +159,7 @@ async function healthStorage(run){
   const total=sizes.reduce((a,b)=>a+b,0);
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
-    +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
+    +sections.map(([label,c],k)=>sizes[k]?healthRow(label,healthSize(sizes[k]),'',c):'').join('')+'</div>'
     +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();

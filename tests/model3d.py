@@ -459,7 +459,7 @@ def check_unzip_many(page):
         page.click('#sMore')
     # Con altri file nella selezione la voce non c'è.
     select('uno.zip', 'sciolto.txt')
-    assert page.locator('#sFold').is_visible() and not page.locator('#sZip').is_visible()
+    assert page.locator('#sArc').is_visible() and not page.locator('#sZip').is_visible()
     app(page, '()=>endSel()')
     select('uno.zip', 'chiuso.zip', 'due.zip')
     page.click('#sZip')

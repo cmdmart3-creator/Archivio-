@@ -17,7 +17,11 @@
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
 /* Schermi stretti: del conteggio resta il numero, così i pulsanti non escono dalla capsula */
-@media(max-width:385px){#selbar.dock .cw{font-size:0}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
+@media(max-width:385px){#selbar.dock .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
+/* Sposta sta nella barra; sotto i 375 px non c'è posto e resta nel menu. Il conteggio diventa un numero solo dove serve. */
+@media(max-width:374px){#sMove{display:none}}
+@media(min-width:375px){#sMenu #sFold{display:none}}
+@media(min-width:375px) and (max-width:429px){#selbar.dock:has(#sMove:not([hidden])) .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock:has(#sMove:not([hidden])),#selbar.dock:has(#sMove:not([hidden])) .grp2{gap:2px}html #selbar.dock:has(#sMove:not([hidden])) #sAll.pill{padding:0 9px}}
 /* menu Altre azioni sopra la capsula */
 .dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px}
 .dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:var(--ink);font-size:16px}

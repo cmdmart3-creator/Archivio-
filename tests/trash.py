@@ -90,7 +90,8 @@ def check(page):
     assert page.locator('#bSet.todo').get_attribute('aria-label') == 'Impostazioni, backup da fare'
     # Dagli Archiviati al cestino e ritorno.
     click(page, '#list [data-f2="folders"]')
-    click(page, '#list [data-act="arch"]')
+    assert page.locator('#list [data-act="arch"]').count() == 0   # niente di archiviato: la riga non c'è
+    page.evaluate('openArch()')
     page.locator('.tolink').click()
     assert title(page) == 'Cestino'
     # Il velo della testata non copre ciò che sta appena sotto.
