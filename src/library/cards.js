@@ -8,8 +8,10 @@ let VIEWKEY='',DASHN={};
 const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
 const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):when(i);
 const favItems=()=>liveItems().filter(i=>i.fav&&!i.archived&&!(i.note&&(items.get(i.note)||{}).archived)).sort((a,b)=>b.fav-a.fav);
-const group=rows=>rows.length?'<div class="group">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
-const grid=m=>m.length?'<div class="media">'+m.map(tile).join('')+'</div>':'';
+// --n e --nm, --t: quante righe (e con nota) o foto contiene, per l'altezza finché è fuori schermo (list.css).
+const group=rows=>rows.length?'<div class="group" style="'+boxRows(rows)+'">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
+const boxRows=rows=>{const nm=rows.filter(memoOf).length;return '--n:'+(rows.length-nm)+';--nm:'+nm};
+const grid=m=>m.length?'<div class="media" style="--t:'+m.length+'">'+m.map(tile).join('')+'</div>':'';
 // Il titolo apre e chiude il suo elenco (homeShut).
 const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){

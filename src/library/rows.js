@@ -18,7 +18,20 @@ const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'gr
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
 const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
-function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?', con nota':'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
+// Creare insieme gli indirizzi di migliaia di anteprime blocca l'app per secondi: i primi subito, gli altri poco alla volta.
+let URLNOW=100,thumbTodo=[];
+const thumbPic=(id,now)=>!thumbs.has(id)?'':'<img '+(now||thumbs.made(id)||URLNOW-->0?'src="'+thumbs.get(id):'data-th="'+esc(id))+'" alt="" loading="lazy" decoding="async">';
+function thumbFill(){
+  const run=thumbTodo.length>0;thumbTodo=[...document.querySelectorAll('#list img[data-th]')].reverse();
+  if(!run&&thumbTodo.length)setTimeout(thumbStep,16)
+}
+function thumbStep(){
+  for(const end=performance.now()+8;thumbTodo.length&&performance.now()<end;){
+    const im=thumbTodo.pop(),u=im.isConnected&&thumbs.get(im.dataset.th);if(u){im.src=u;im.removeAttribute('data-th')}
+  }
+  if(thumbTodo.length)setTimeout(thumbStep,16)
+}
+function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbPic(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?', con nota':'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t||'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
 // Un taglio non deve lasciare mezza emoji.
 const whole=s=>s.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g,'');
 // Una riga di testo della nota; nella ricerca parte poco prima della parola trovata, evidenziata.
@@ -31,6 +44,6 @@ const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><spa
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
   if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
-  const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  const t=thumbPic(i.id,!!tokens);
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic">'+t+'</span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
