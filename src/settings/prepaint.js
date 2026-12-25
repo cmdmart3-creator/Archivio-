@@ -85,12 +85,21 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
    t='rgba('+p.map(x=>Math.round(flat?x:x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)*(flat?{nero:2,silver:1.6}[u.bg[k]]||1.5:1)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
+ // Dalla v200 anche la base sotto le macchie prende una versione scura delle tinte, sfumata da una zona all'altra: prima restava
+ // grigia e si vedeva dove le macchie non arrivano. La luminosità è fissa, per il testo. Zone neutre o vuote: i grigi di dashboard.css.
+ const glass=u.bg.kind==='glass',dark=(k,y,rest)=>{const v=PAL[u.bg[k]];if(u.bg[k]==='nero')return[0,0,0];if(!glass||!v||['grafite','grigio','silver'].includes(u.bg[k]))return rest;
+   const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),w={soft:.65,mid:.85,full:1}[u.bg.amount],t=y*{soft:1,mid:.96,full:.92}[u.bg.amount],q=t/(p[0]*.299+p[1]*.587+p[2]*.114);return p.map(x=>x*q*w+t*(1-w))},
+  tinted=k=>glass&&!!PAL[u.bg[k]]&&!['nero','grafite','grigio','silver'].includes(u.bg[k]),half=(a,b)=>a.map((x,i)=>(x+b[i])/2),
+  hex=p=>'#'+p.map(x=>Math.min(255,Math.round(x)).toString(16).padStart(2,'0')).join(''),
+  T=tinted('top'),M=tinted('mid'),B=tinted('low'),top=dark('top',36,[28,28,32]),mid=dark('mid',42,[50,50,55]),low=dark('low',38,[35,34,34]),
+  s2=half(top,mid),s4=half(mid,low),base={s1:T&&top,s2:(T||M)&&s2,s3:M&&mid,s4:(M||B)&&s4,s5:B&&low,sb:(T||M||B)&&half(s2,s4)};
+ for(const k in base)st.setProperty('--'+k,base[k]?hex(base[k]):'');
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  // Una zona Nero è nera piena anche sotto la tinta. Senza nessun colore (solo Nero o Nessuno) la pagina è come con Nero.
  const zones=['top','mid','low'],kind=zones.every(k=>!u.bg[k]||u.bg[k]==='nero')?'black':u.bg.kind;
  r.dataset.bg=kind;r.dataset.bgMove=u.bg.move&&kind==='glass'&&!uiStill(u)?'on':'off';
  r.dataset.bgBlack=zones.filter(k=>u.bg[k]==='nero').join(' ');
- document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',kind==='black'||u.bg.top==='nero'?'#000000':'#1f2024');
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',kind==='black'||u.bg.top==='nero'?'#000000':T?hex(top):'#1f2024');
  const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}

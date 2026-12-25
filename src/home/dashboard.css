@@ -1,8 +1,13 @@
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
 /* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
-   come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
-body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
+   come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra.
+   Con una tinta anche la base la segue: --s1…--s5, dall'alto in basso, e --sb, la media, arrivano da prepaint.js; senza, valgono i grigi qui sotto. */
+body.t2{--bg:var(--sb,#1f1f23);--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
 html.blur-off body.t2{--veil:#1f1f23}
+html[data-bg="glass"] body.t2 .top{--veil:color-mix(in srgb,var(--s1,#1d1d21) 50%,transparent)}
+html[data-bg="glass"] .fadeB{--veil:color-mix(in srgb,var(--s5,#1d1d21) 50%,transparent)}
+html[data-bg="glass"].blur-off body.t2 .top{--veil:var(--s1,#1f1f23)}
+html[data-bg="glass"].blur-off .fadeB{--veil:var(--s5,#1f1f23)}
 /* Zone Nero: anche il grigio di base e il velo della zona diventano neri, così sugli OLED i pixel restano spenti. */
 html[data-bg-black~="top"] body.t2{--s1:#000;--s2:#000;--shine:transparent}
 html[data-bg-black~="mid"] body.t2{--s3:#000}
