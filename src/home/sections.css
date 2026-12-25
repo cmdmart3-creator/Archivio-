@@ -5,6 +5,10 @@ body.t2.insec .top{justify-content:flex-start}
 .hsec{margin-bottom:6px}
 .hh{display:flex;align-items:center;justify-content:space-between;margin:20px 8px 10px}
 .hh h2{margin:0;font-size:17px;font-weight:600;zoom:var(--tz)}
+/* il titolo si tocca per chiudere o riaprire l'elenco: area comoda senza cambiare le distanze */
+.hfold{display:flex;align-items:center;gap:6px;min-height:44px;margin:-12px -8px;padding:0 8px;font:inherit;color:inherit;text-align:left}
+.hfold .chev{color:var(--mute)}
+.hfold[aria-expanded=true] .chev{rotate:90deg}
 .more{display:flex;align-items:center;gap:2px;height:32px;margin:-6px -4px;padding:0 4px;color:var(--mute);font-size:14px}
 .hsec .group{margin-bottom:0}
 .favs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}

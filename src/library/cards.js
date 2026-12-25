@@ -10,7 +10,8 @@ const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):whe
 const favItems=()=>liveItems().filter(i=>i.fav&&!i.archived&&!(i.note&&(items.get(i.note)||{}).archived)).sort((a,b)=>b.fav-a.fav);
 const group=rows=>rows.length?'<div class="group">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
 const grid=m=>m.length?'<div class="media">'+m.map(tile).join('')+'</div>':'';
-const hhead=(t,go,l)=>'<div class="hh"><h2>'+t+'</h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
+// Il titolo apre e chiude il suo elenco (homeShut).
+const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
   const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
   return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?' note':'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';

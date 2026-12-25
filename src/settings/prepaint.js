@@ -31,6 +31,8 @@ window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'graf
 const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Media recenti',recent:'Aggiunti di recente'};
 const HOME_LIMITS=['resume','photos','recent'];
 UI0.limits={};
+// Elenchi della Home chiusi toccandone il titolo (dalla v198).
+UI0.shut=[];
 UI0.home={order:Object.keys(HOME_LABELS),cards:true,photos:false,recent:true,loose:false,resume:true};
 UI0.homev=180;
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
@@ -58,6 +60,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
    const n=u.limits?.[k];
    if(Number.isInteger(n)&&n>=1&&n<=50)o.limits[k]=n
  }
+ o.shut=HOME_LIMITS.filter(k=>Array.isArray(u.shut)&&u.shut.includes(k));
  o.home={...d.home};
  // Dalla v180 la Home iniziale ha Riprendi e un solo elenco di recenti. Chi non aveva mai cambiato le sezioni passa a quella nuova.
  const first=u.homev!==180&&u.home&&['cards','favorites','photos','recent'].every(k=>u.home[k]!==false)&&!u.home.loose&&!u.home.resume&&!u.home.inbox;

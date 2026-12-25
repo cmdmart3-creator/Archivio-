@@ -26,6 +26,14 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Elenchi della Home che si chiudono dalla v198
+
+- Toccando il titolo di **Riprendi**, **Media recenti** o **Aggiunti di recente** l’elenco si chiude e resta solo il titolo, con la freccia di lato; un altro tocco lo riapre. **Tutto** continua ad aprire la sezione completa.
+- La scelta resta tra un’apertura e l’altra ed è compresa nelle preferenze dei backup.
+- Gli elementi di un elenco chiuso non entrano in **Tutti** durante la selezione.
+
+Le prove sono in `tests/home_state.py` e `tests/home_state.js`.
+
 ## Avvio più rapido dalla v197
 
 - L’app si apre **dalla copia sul dispositivo** e non aspetta più la rete: prima, con una connessione lenta, potevano passare fino a 4 secondi.
