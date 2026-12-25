@@ -15,7 +15,7 @@
 #relationsDlg #relationStatus{color:var(--l-mute,#bbb);font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
 #pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:var(--ink);overscroll-behavior:contain}
-#pdfTools h2{margin:0;font-size:21px}
+#pdfTools h2{margin:0;font-size:17px;font-weight:600;text-align:center}
 #pdfTools p,#pdfStatus{font-size:14px;color:var(--l-mute,#b9b9be);line-height:1.4;margin:10px 0}
 #pdfFields{min-width:0;padding:0;border:0;margin:0}
 #pdfFields label,#pdfFields b{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere}

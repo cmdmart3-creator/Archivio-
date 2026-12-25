@@ -59,16 +59,13 @@ html:root body.t2 #fOk{min-width:71px;min-height:46px;padding:0 18px;border-radi
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
 dialog.toolpanel{margin:auto;color:var(--ink);width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
-.toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
-.toolpanel h2{flex:1;font-size:19px;margin:0}
-.toolpanel header button{font-weight:600}
 .toolbody{overflow-y:auto;overscroll-behavior:contain}
 /* Strumenti: l'elenco sta nella pagina e scorre con lei. */
 
 #linksDlg{margin:auto;color:var(--ink);width:min(94vw,420px);padding:18px}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
-#linksDlg h2{margin:0 0 12px;font-size:20px}
+#linksDlg h2{margin:0 0 10px;font-size:17px;font-weight:600;text-align:center}
 #linksDlg .dlg-b button{min-height:44px}
 #nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
 

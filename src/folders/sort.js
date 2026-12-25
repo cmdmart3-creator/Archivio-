@@ -5,7 +5,7 @@ const sortFiles=(()=>{
   const dlg=$('#sortDlg'),strip=$('#sortFiles'),list=$('#sortFolders'),hint=$('#sortHint'),tips=$('#sortTips'),KEY='archivio.sortUsed';
   let left=[],picked=new Set(),done=[],into=new Set(),busy=false,leaving=false;
   // plan: cartella proposta o scelta per ogni file. choosing: il file di cui si sta cambiando la cartella.
-  let plan=null,choosing='';
+  let plan=null,choosing='',shown=false;
   const used=()=>{try{const o=JSON.parse(LS.get(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
   const item=id=>{const i=items.get(id);return i&&live(i)&&!i.archived?i:null};
   // In cima le cartelle usate da poco: per uno smistamento, per l'ultimo arrivo o perché appena create.
@@ -33,7 +33,7 @@ const sortFiles=(()=>{
   function draw(){
     left=left.filter(item);
     dlg.classList.toggle('tips',!!plan&&!choosing);tips.hidden=!plan||!!choosing;list.hidden=!tips.hidden;
-    $('#sortTitle').textContent=choosing?'Cartella':'Metti in cartella';$('#sortDone').textContent=choosing?'Indietro':'Fine';
+    $('#sortTitle').textContent=choosing?'Cartella':'Metti in cartella';if(shown!==!!choosing){shown=!!choosing;const b=$('#sortDone');b.innerHTML=ico(shown?'chev':'x');b.classList.toggle('subBack',shown);b.setAttribute('aria-label',shown?'Indietro':'Chiudi');$('#sortDlg .side'+(shown?'':'.r')).append(b)}   // Indietro a sinistra, Chiudi a destra
     if(!tips.hidden){strip.hidden=true;drawTips();return}for(const id of picked)if(!left.includes(id))picked.delete(id);
     const n=picked.size,all=left.length;
     if(choosing)hint.textContent=item(choosing)?.name||'';

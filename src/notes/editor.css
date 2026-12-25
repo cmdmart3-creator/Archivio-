@@ -22,11 +22,11 @@
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
 #noteTools{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
 .nss.ro #noteTools{display:none}
-#noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
+#noteTools button,#notePanel button:not(.cb){flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
 #noteTools button{display:flex;align-items:center;gap:7px}
 #noteTools button[hidden]{display:none}
 #noteTools svg,.mtools svg{width:18px;height:18px;flex:none}
-#noteTools button:active,#notePanel button:active{background:var(--l-press,#464649)}
+#noteTools button:active,#notePanel button:not(.cb):active{background:var(--l-press,#464649)}
 #nview .task{display:flex;align-items:flex-start;gap:10px;padding-block:6px;font-size:17px;font-weight:400}
 #nview .task input{width:23px;height:23px;flex:none;margin:0;accent-color:#34c759}
 #nview .task input:checked+span{color:var(--mute);text-decoration:line-through}
@@ -34,8 +34,7 @@
 #nview table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font:400 16px system-ui}
 #nview td{padding:7px;border:1px solid rgb(var(--w)/.2)}
 #notePanel{color:var(--ink);padding:18px;width:min(92vw,460px);max-height:80dvh;margin:auto}
-#notePanel h2{margin:0;font-size:20px}
-#notePanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#notePanel .sh-h{padding:0 0 10px}
 #notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:var(--l-in,#242426);border-radius:18px;text-align:left}
 #notePanel summary{cursor:pointer;overflow-wrap:anywhere}
 #notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
