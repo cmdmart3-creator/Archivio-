@@ -121,7 +121,7 @@ def check(page):
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-    context = browser.new_context(viewport={'width': 390, 'height': 760}, has_touch=True)
+    context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 760}, has_touch=True)
     errors = []
     context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
     context.route('**/*', serve)

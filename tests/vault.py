@@ -11,9 +11,7 @@ def open_vault(p):
     ready(p)
     click(p, '#bSet')
     if not p.evaluate("window.enabled('vault')"):
-        click(p, '#bFeatures')
         click(p, '#feature-vault')
-        click(p, '#featureDone')
     click(p, '#openVault')
     p.wait_for_selector('#vaultPass')
 
@@ -26,7 +24,7 @@ def unlock(p, password, create=False):
 
 
 def run(browser):
-    context = browser.new_context(viewport={'width': 375, 'height': 720})
+    context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 720})
     context.route('**/*', serve)
     errors = []
     context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
@@ -111,7 +109,7 @@ def run(browser):
     assert not errors, errors
     context.close()
 
-    fresh = browser.new_context()
+    fresh = browser.new_context(locale='it-IT')
     fresh.route('**/*', serve)
     other = fresh.new_page()
     other.on('pageerror', lambda e: errors.append(str(e)))

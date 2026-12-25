@@ -1,7 +1,7 @@
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
 function openSheet(el){document.body.classList.add('shopen');if(el.id==='settings')$('#bSet').classList.add('spun');$('#scrim').classList.add('on');el.inert=false;el.classList.add('on');document.documentElement.style.overflow='hidden'}
-function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom();closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
+function closeSheet(el){document.body.classList.remove('shopen');if(el.id==='settings'){$('#bSet').classList.remove('spun');closeCustom(true);closeSubs(false)}el.classList.remove('on');el.inert=true;$('#scrim').classList.remove('on');updOv()}
 function growNote(){const ta=$('#nbody');ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px'}
 const PANELS=':is(dialog,.dlg)';
 function updOv(){const on=!$('#note').hidden||!$('#search').hidden||!vw.hidden,panel=!!document.querySelector(PANELS+':is([open],.dlg:not([hidden]))'),c=document.body.classList;c.toggle('ovopen',on);c.toggle('dlopen',panel);document.documentElement.style.overflow=on||c.contains('shopen')||panel?'hidden':''}
@@ -149,7 +149,7 @@ async function noteHistory(){
   const list=versions(items.get(nId));
   panel('Cronologia');
   noteContent.innerHTML='<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>'+
-    (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString('it-IT'))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
+    (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString(LC))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+'">Ripristina testo</button></details>').join(''):'<p>Nessuna versione precedente.</p>');
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
     session.snapshotAt=0;notePanel.close();
@@ -248,7 +248,7 @@ function openNote(id){
   if(id&&!items.has(id))return;
   nId=id||null;const ta=$('#nbody');const n=id&&items.get(id);ta.value=n?n.body:'';
   noteFeatures();rememberOpen(n);nSession={fresh:!n,base:ta.value,closing:false,item:n};
-  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString('it-IT',{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);if(n.trashedAt)$('#nview').querySelectorAll('[data-task]').forEach(b=>b.disabled=true);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
+  $('#nwhen').textContent=n?new Date(n.updatedAt||n.addedAt).toLocaleDateString(LC,{day:'numeric',month:'short'})+', '+new Date(n.updatedAt||n.addedAt).toLocaleTimeString(LC,{hour:'2-digit',minute:'2-digit'}):'Nuova nota';showNotePage(true);renderAtt();growNote();$('.nss').classList.toggle('ro',!!n);$('#note').classList.toggle('trashed',!!n?.trashedAt);if(n?.trashedAt)$('#nwhen').textContent=leftText(n);syncItemBtns();if(n){$('#nview').innerHTML=noteHTML(n.body);if(n.trashedAt)$('#nview').querySelectorAll('[data-task]').forEach(b=>b.disabled=true);$('#nview').scrollTop=0}else ta.focus({preventScroll:true})}
 let SAVING=Promise.resolve();
 function saveNote(attach=false,retry){
   const session=nSession;

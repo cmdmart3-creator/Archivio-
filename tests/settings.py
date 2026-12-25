@@ -24,17 +24,15 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wCreate", "bCustom", "bHomeSet", "bArchiveSet", "bFeatures", "bInfoSet"],
+        "settings": ["wBackup", "wCreate", "bCustom", "bNumbers", "motionT", "bHomeSet", "feature-notes", "ocrT", "vOcr", "openRecognition",
+                     "bTrash", "vTrash", "bArcSet", "openHealth", "vSpace", "feature-vault", "openVault", "cReset", "vVer"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
-        "pArchive": ["vSpace", "vCount", "vContent", "vOther", "vStorageBar", "openHealth", "openRecognition", "openVault", "bTrash", "vTrash"],
-        "pTools": ["ocrT", "vOcr", "featuresList", "featureDone"],
-        "pInfo": ["infoControls", "vVer"],
     }
     for page, names in pages.items():
         for name in names:
             assert ids[name][1] == page, (name, page)
-    for sub in ["pBackup", "pArchive", "pTools", "pInfo"]:
-        assert "inert" in ids[sub][2] and "subp" in ids[sub][2]["class"]
+    assert "inert" in ids["pBackup"][2] and "subp" in ids["pBackup"][2]["class"]
+    assert not {"pArchive", "pTools", "pInfo"} & set(ids)   # v204: una pagina sola, senza categorie
     # Spazio e controlli, Documenti e scadenze sono sempre visibili; la Cassaforte dipende dall'interruttore.
     assert "hidden" in ids["openVault"][2]
     for button in ["openHealth", "openRecognition"]:
@@ -52,13 +50,14 @@ def check_settings(page):
     ready(page)
     click(page, '#bSet')
     page.wait_for_selector('#settings.on')
-    # Una riga per il backup al posto dei riquadri; con l'archivio vuoto non chiede niente.
-    assert page.locator('#settings .cgt, #settings .dcard').count() == 0
+    # Tutto in una pagina, divisa per argomento. Con l'archivio vuoto il backup non chiede niente.
+    assert [t.lower() for t in page.locator('#settings .cgt').all_inner_texts()] == ['aspetto', 'generali', 'ricerca', 'archivio', 'privacy']
     assert page.locator('#wBackupT').inner_text() == 'Nessun backup'
     assert page.locator('#wBackupState').inner_text() == 'Archivio vuoto'
     assert page.locator('#wCreate').is_hidden()
-    assert page.locator('#sTools').inner_text().endswith('su 2')
-    assert page.locator('#vCount').inner_text() == '0'
+    assert page.locator('#vColor').inner_text() == 'Grafite' and page.locator('#vNum').inner_text().endswith('Outfit')
+    assert page.locator('#vHome').inner_text() == '3 sezioni'
+    assert page.locator('#vVer').inner_text().startswith('Archivio · versione')
     assert page.locator('#vLast').inner_text() == 'Mai'
     assert page.locator('#bExport').inner_text() == 'Crea backup'
 
@@ -72,41 +71,31 @@ def check_settings(page):
     assert page.locator('#settings.on').count() == 1
     assert page.evaluate("document.activeElement.id") == 'wBackup'
 
-    page.click('#bCustom')
-    page.wait_for_selector('#custom.on')
-    assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
-    # Aspetto non ripete i contenuti della Home, già raggiungibili dalla voce Home.
-    assert page.locator('#cTabs button:visible').all_text_contents() == ['Sfondo', 'Numeri', 'Media']
-    assert page.locator('#cTitle').inner_text() == 'Aspetto'
-    click(page, '#cBack')
-    page.wait_for_selector('#custom:not(.on)', state='attached')
-    assert page.locator('#sAspetto').inner_text() == 'Sfondo satinato'
-    page.click('#bHomeSet')
-    page.wait_for_selector('#custom.on')
-    assert page.locator('#cTabs').is_hidden() and page.locator('#cTitle').inner_text() == 'Home'
-    assert page.locator('[data-custom-page="home"]').is_visible()
-    click(page, '#cBack')
-    page.wait_for_selector('#custom:not(.on)')
+    # Ogni voce apre la sua pagina, senza schede, e tornando mostra il valore nuovo.
+    for opener, tab, title in [('#bCustom', 'colors', 'Colore'), ('#bNumbers', 'numbers', 'Numeri'), ('#bHomeSet', 'home', 'Schermata Home')]:
+        page.click(opener)
+        page.wait_for_selector('#custom.on')
+        assert page.locator('#cTitle').inner_text() == title and page.locator('[data-custom-page]').count() == 1
+        assert page.locator(f'[data-custom-page="{tab}"]').is_visible()
+        if tab == 'numbers':
+            page.click('[data-k="num"] [data-v="jer"]')
+        if tab == 'home':
+            page.click('#home-photos')
+        click(page, '#cBack')
+        page.wait_for_selector('#custom:not(.on)', state='attached')
+        assert page.evaluate("'#'+document.activeElement.id") == opener
+    assert page.locator('#vNum').inner_text().endswith('Pixel') and page.locator('#vHome').inner_text() == '4 sezioni'
 
-    page.click('#bFeatures')
-    page.wait_for_selector('#pTools.on')
     assert page.locator('#ocrT').is_visible()
     assert page.locator('[data-feature]').count() == 2
     assert page.locator('#feature-notes').is_hidden()   # nessuna nota autonoma
+    assert page.locator('#openVault').is_hidden()
     page.locator('#feature-vault').check()
-    assert page.locator('#shareGuide').count() == 0
-    click(page, '#featureDone')
-    page.wait_for_selector('#pTools:not(.on)')
-    assert page.locator('#sTools').inner_text() == ('2 scelte attive' if page.locator('#ocrT').is_checked() else '1 scelta attiva') + ' su 2'
-    page.click('#bArchiveSet')
-    page.wait_for_selector('#pArchive.on')
     for selector in ['#openHealth', '#openRecognition', '#openVault']:
         assert page.locator(selector).is_visible()
-    click(page, '#pArchive .subBack')
 
     # Tutte le pagine restano dentro lo schermo, anche con il testo ingrandito.
-    for sheet, opener in [('#settings', None), ('#pBackup', '#wBackup'), ('#pArchive', '#bArchiveSet'),
-                          ('#pTools', '#bFeatures'), ('#pInfo', '#bInfoSet')]:
+    for sheet, opener in [('#settings', None), ('#pBackup', '#wBackup')]:
         if opener:
             page.set_viewport_size(dict(width=390, height=844))
             click(page, opener)
@@ -119,7 +108,7 @@ def check_settings(page):
                 assert page.evaluate("""s=>{
                     const body=document.querySelector(s+' .setBody');
                     const bounds=body.getBoundingClientRect();
-                    const visible=[...body.querySelectorAll('.grp,.row,.setStats,.setInfo,.bkNow')].filter(el=>el.getClientRects().length);
+                    const visible=[...body.querySelectorAll('.grp,.row,.seg,.setInfo,.bkNow')].filter(el=>el.getClientRects().length);
                     return body.scrollWidth<=body.clientWidth+1&&visible.every(el=>{
                         const r=el.getBoundingClientRect();
                         return r.left>=bounds.left-1&&r.right<=bounds.right+1&&el.scrollWidth<=el.clientWidth+1;
@@ -132,11 +121,6 @@ def check_settings(page):
                     return [r.top,innerHeight-r.bottom,b.scrollHeight>b.clientHeight+1?0:r.bottom-last]
                 }""", sheet)
                 assert top >= 11 and abs(gap - 8) <= 1 and blank <= 32, (sheet, width, height, zoom, top, gap, blank)
-        if sheet == '#pInfo':
-            page.evaluate("document.querySelector('#pInfo .setBody').scrollTop=1e6")
-            assert page.locator('#vVer').evaluate("""el=>el.getBoundingClientRect().bottom<=
-                document.querySelector('#pInfo .setBody').getBoundingClientRect().bottom+1""")
-            assert page.locator('#vVer').inner_text().startswith('Archivio · versione')
         if opener:
             click(page, sheet + ' .subBack')
             page.wait_for_selector(sheet + ':not(.on)')
@@ -146,12 +130,10 @@ def check_settings(page):
     if os.getenv('SETTINGS_SCREENSHOT'):
         page.screenshot(path=os.environ['SETTINGS_SCREENSHOT'])
 
-    # Info e accessibilità: il testo ingrandito vale per tutta l'app.
-    click(page, '#bInfoSet')
-    click(page, '#pInfo .seg[data-k="text"] [data-v="1.2"]')
+    # Le scelte brevi si fanno qui: il testo ingrandito vale per tutta l'app.
+    click(page, '#settings .seg[data-k="text"] [data-v="1.2"]')
     assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--tz').trim()") == '1.2'
-    click(page, '#pInfo .seg[data-k="text"] [data-v="1"]')
-    click(page, '#pInfo .subBack')
+    click(page, '#settings .seg[data-k="text"] [data-v="1"]')
 
     # La pagina Backup si apre dalla riga in cima, non da una categoria.
     assert page.locator('#bBackupSet').count() == 0
@@ -165,9 +147,9 @@ def check_settings(page):
     assert page.locator('#tgP').is_hidden()
     click(page, '#pBackup .subBack')
     # Chiudere le Impostazioni chiude anche una sottopagina aperta.
-    click(page, '#bArchiveSet')
+    click(page, '#wBackup')
     page.evaluate("closeSheet(document.querySelector('#settings'))")
-    page.wait_for_selector('#pArchive:not(.on)')
+    page.wait_for_selector('#pBackup:not(.on)')
     assert page.locator('#settings').evaluate('el=>!el.classList.contains("on")')
     assert not errors, errors
 
@@ -200,14 +182,9 @@ def check_archive_space(page):
     ready(page)
     snapshot=items(page)
     click(page, '#bSet')
-    page.wait_for_function("document.querySelector('#vOther').textContent==='72 KB'")
-    assert page.locator('#vContent').inner_text()=='55 KB'
-    assert page.locator('#vSpace').inner_text()=='127 KB'
-    assert page.locator('#vCount').inner_text()=='2'
-    assert page.locator('#vStorageBar').is_visible()
-    assert abs(page.locator('#vStorageFill').evaluate('el=>parseFloat(el.style.width)')-55/127*100)<0.01
-    # Archivio: il totale occupato dall'app e il cestino, nel sottotitolo.
-    page.wait_for_function("document.querySelector('#sArchive').textContent==='127 KB · cestino: 1 elemento'")
+    # Archivio: il totale occupato dall'app e il cestino, sulle rispettive voci.
+    page.wait_for_function("document.querySelector('#vSpace').textContent==='127 KB'")
+    assert page.locator('#vTrash').inner_text()=='1 · 1 KB', page.locator('#vTrash').inner_text()
     # La riga del backup: manca, vecchio, recente, poi pronto da salvare.
     def state():
         return page.evaluate("[bkState.dataset.state,wBackupT.textContent,wBackupState.textContent,wCreate.hidden?'':wCreate.textContent]")
@@ -240,23 +217,15 @@ def check_archive_space(page):
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')
     click(page, '#healthClose')
-    click(page, '#pArchive .subBack')
     click(page, '#setDone')
     # Una stima mancante o minore del peso dei file non deve diventare zero.
-    # Il totale non è mai minore dei contenuti: la stima incoerente si legge solo nella nota.
-    for usage, note in [(None, 'non fornisce una stima'), (100, 'La stima del browser (100 B) è più bassa')]:
+    # Il totale non è mai minore dei contenuti.
+    for usage in [None, 100]:
         page.evaluate('usage=>window.testUsage=usage', usage)
         click(page, '#bSet')
-        page.wait_for_function("(note)=>document.querySelector('#vSpaceNote').textContent.includes(note)", arg=note)
-        assert page.locator('#vSpace').inner_text()=='55 KB'
-        assert not page.locator('#vOtherRow').is_visible()
-        assert page.locator('#vContent').inner_text()=='55 KB'
-        assert page.locator('#vOther').inner_text()=='–'
-        assert page.locator('#vStorageBar').is_hidden()
-        assert page.locator('#sArchive').inner_text()=='55 KB · cestino: 1 elemento'
+        page.wait_for_function("document.querySelector('#vSpace').textContent==='55 KB'")
         click(page, '#setDone')
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     page.wait_for_selector('#healthQuota:has-text("non attendibile")')
     assert 'Spazio totale stimato' not in page.inner_text('#healthQuota')
@@ -290,10 +259,6 @@ def check_space_detail(page):
         await new Promise(r=>{const q=indexedDB.open('altra-app-db');q.onsuccess=()=>{q.result.close();r()}});
     }''', [keep, stale])
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
-    page.wait_for_selector('#pArchive.on')
-    assert page.locator('#vOther').evaluate("el=>el.closest('div').innerText").startswith('Altri dati del sito')
-    assert page.locator('#pArchive #bSpaceScan').count() == 0
     click(page, '#openHealth')
     click(page, '#bSpaceScan')
     page.wait_for_selector('#bSpaceClean')
@@ -351,17 +316,17 @@ if __name__ == '__main__':
     from regression import serve, sync_playwright
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_settings(page)
         page.close()
-        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_archive_space(page)
         page.close()
-        page = browser.new_page(viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_space_detail(page)

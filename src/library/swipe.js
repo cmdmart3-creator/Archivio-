@@ -27,7 +27,7 @@ async function toggleArchive(ids,to){
     })
   }catch(e){render();toast('Non riesco a salvare. Riapri Archivio e riprova.')}
 }
-// Gli Archiviati stanno in fondo a Cartelle e in Impostazioni → Archivio, come il Cestino. Si torna sempre da dove si era partiti.
+// Gli Archiviati stanno in fondo a Cartelle e nelle Impostazioni, come il Cestino. Si torna sempre da dove si era partiti.
 let ARCHFROM='';
 function openArch(from=''){ARCHFROM=from;ARCH=true;TRASH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
 function leaveArch(){
@@ -35,7 +35,7 @@ function leaveArch(){
   const set=(TRASH?TRASHFROM:ARCHFROM)==='set';
   if(TRASH||set)filter='all';else{filter='folders';PREVF='all'}
   TRASH=ARCH=false;if(SEL.on)endSel();render();window.scrollTo({top:0});sched.sync();
-  if(set){$('#bSet').click();openSub('pArchive',$('#bArchiveSet'))}
+  if(set)$('#bSet').click()
 }
 let SW=null,SWO=null;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1),background-color 0s .35s';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}

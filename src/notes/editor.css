@@ -1,5 +1,5 @@
 /* pannelli */
-.scrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim{position:fixed;inset:0;z-index:39;background:var(--l-scrim,rgba(0,0,0,.4));opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;top:calc(var(--sat) + 12px);z-index:40;overflow:hidden;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
 .sh-h{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:16px 16px 10px}
@@ -22,18 +22,18 @@
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
 #noteTools{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
 .nss.ro #noteTools{display:none}
-#noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:#303035;color:white;font:500 15px system-ui}
-#noteTools button:active,#notePanel button:active{background:#464649}
+#noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
+#noteTools button:active,#notePanel button:active{background:var(--l-press,#464649)}
 #nview .task{display:flex;align-items:flex-start;gap:10px;padding-block:6px;font-size:17px;font-weight:400}
 #nview .task input{width:23px;height:23px;flex:none;margin:0;accent-color:#34c759}
 #nview .task input:checked+span{color:var(--mute);text-decoration:line-through}
 #nview mark{background:#f8d96f;color:#151515;border-radius:4px;padding-inline:2px}
 #nview table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font:400 16px system-ui}
-#nview td{padding:7px;border:1px solid #444}
-#notePanel{color:white;padding:18px;width:min(92vw,460px);max-height:80dvh;margin:auto}
+#nview td{padding:7px;border:1px solid rgb(var(--w)/.2)}
+#notePanel{color:var(--ink);padding:18px;width:min(92vw,460px);max-height:80dvh;margin:auto}
 #notePanel h2{margin:0;font-size:20px}
 #notePanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-#notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:#242426;border-radius:18px;text-align:left}
+#notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:var(--l-in,#242426);border-radius:18px;text-align:left}
 #notePanel summary{cursor:pointer;overflow-wrap:anywhere}
 #notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
 /* nota: modalità lettura */
@@ -42,7 +42,7 @@
 .nss.ro .nhead{min-height:30px}
 .nbar{position:fixed;bottom:calc(var(--sab) + 12px);z-index:46}
 .nss.ro~.nbar{animation:nvin .25s ease-out}
-.nbar .nbedit{flex:1;border:0;background:#fff;color:#0b0b0b;display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px -apple-system,system-ui,sans-serif;transition:transform .15s}
+.nbar .nbedit{flex:1;border:0;background:var(--btn);color:var(--btnk);display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px -apple-system,system-ui,sans-serif;transition:transform .15s}
 .nbar .cb:active,.nbar .nbedit:active{transform:scale(.94)}
 .ss.full.nss.ro{max-height:calc(100vh - var(--sat) - var(--sab) - 100px)}
 .nss.ro #nview{max-height:calc(100vh - var(--sat) - var(--sab) - 190px)}
@@ -61,20 +61,20 @@
    Anche la striscia che scorre ha gli stessi angoli, così un allegato tagliato non tocca la curva. */
 .natt{display:flex;gap:8px;overflow-x:auto;padding:0;margin-top:2px;border-radius:26px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .natt:empty{display:none}.natt::-webkit-scrollbar{display:none}
-.ach{position:relative;flex:none;width:76px;height:76px;border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);color:#fff;cursor:pointer}
+.ach{position:relative;flex:none;width:76px;height:76px;border-radius:26px;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(var(--w)/.13);color:var(--ink);cursor:pointer}
 .ach img{width:100%;height:100%;object-fit:cover;display:block}
 .ach .ae{position:absolute;left:12px;font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:17px;letter-spacing:.03em}
-.ach .an{position:absolute;left:12px;right:12px;bottom:10px;font-size:10px;line-height:1.2;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ach .an{position:absolute;left:12px;right:12px;bottom:10px;font-size:10px;line-height:1.2;color:rgb(var(--w)/.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nss.ro .natt{gap:10px;padding-top:4px}
 .nss.ro .ach{width:auto;height:128px;min-width:96px;border-radius:26px}
 .nss.ro .ach img{width:auto;height:100%;max-width:260px;object-fit:cover}
 .nss.ro .ach:not(:has(img)){width:116px}
 .nss.ro .ach .ae{font-size:22px;left:14px;top:14px}.nss.ro .ach .an{left:14px;right:14px;bottom:12px;font-size:12px}
 #nview .nt{display:block;font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
-#nview .nt+.nb{display:block;margin-top:6px;color:rgba(255,255,255,.88)}
+#nview .nt+.nb{display:block;margin-top:6px;color:rgb(var(--w)/.88)}
 /* X concentrica con l'angolo dell'allegato: 12 + 14 = 26. In modifica l'estensione scende sopra il nome
    per lasciare libero l'angolo alla X. */
 .nss:not(.ro) .ach .ae{top:auto;bottom:26px}
 .ach .ax{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ach.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25)}
-#nbody::placeholder{color:rgba(235,235,245,.45)}
+#nbody::placeholder{color:rgb(var(--w)/.45)}

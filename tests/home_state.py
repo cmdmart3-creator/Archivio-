@@ -40,16 +40,16 @@ def check_home_state(page):
     click(page, '#bSet')
     click(page, '#bCustom')
     open_custom_panel(page, 'sections')
-    assert page.input_value('select[data-count="recent"]') == '7'
+    # v204: quanti elementi mostrare non si sceglie più, neanche con una scelta già salvata.
+    assert page.locator('#custom select').count() == 0
     click(page, '#home-photos')
     # La foto rimane visibile in Riprendi finché non viene nascosta anche quella sezione.
     assert page.inner_text('#sCount') == '2 scelti'
     click(page, '#home-resume')
     # Senza Media recenti le foto stanno in Aggiunti di recente.
     assert page.inner_text('#sCount') == '2 scelti'
-    page.select_option('select[data-count="recent"]', '1')
-    assert page.inner_text('#sCount') == '1 scelto'
-    assert page.locator('#list .row.sel[data-id="doc"]').count() == 1
+    click(page, '#home-recent')
+    assert page.inner_text('#sCount') == 'Seleziona'
     check_shut(page)
     assert not errors, errors
 
@@ -87,7 +87,7 @@ def check_shut(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 390, 'height': 844}, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)
         page.route('**/*', serve)
         page.set_default_timeout(7000)
         check_home_state(page)

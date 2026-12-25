@@ -1,9 +1,8 @@
 /* documenti riconosciuti */
-#recognitionDlg{margin:auto;padding:16px;color:#fff;width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
-#recognitionDlg header{display:flex;gap:8px;align-items:center;justify-content:space-between}
-#recognitionDlg h2{margin:0;font-size:20px}
-#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:#aaa;font-size:14px;display:block}
+#recognitionDlg{margin:auto;padding:16px;color:var(--ink);width:min(94vw,440px);max-height:85dvh;overscroll-behavior:contain}
+#recognitionDlg header{padding:0 0 10px}
+#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:var(--l-mute,#aaa);font-size:14px;display:block}
 #recognized article{border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
 #recognized article b{display:block;font-size:16px}
 #recognized .detect-action{margin:6px 6px 0 0}
-.detect-action{padding:10px 14px;min-height:44px;background:rgba(255,255,255,.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
+.detect-action{padding:10px 14px;min-height:44px;background:rgb(var(--w)/.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}

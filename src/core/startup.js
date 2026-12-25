@@ -28,6 +28,8 @@
   }).catch(()=>toast('Anteprime non disponibili. Riapri Archivio per riprovare.',null,5000));
   setTimeout(()=>{if(!IMPORTING)clearChunks().catch(()=>{})},6000);
   BOOTED=true;render();restorePreparedBackup();
+  // Dopo un cambio di lingua si torna dov'era la scelta.
+  try{if(sessionStorage.getItem('archivio.lang')){sessionStorage.removeItem('archivio.lang');$('#bSet').click()}}catch(e){}
   // Gli altri indirizzi a piccoli passi, così anche la prima apertura di Foto o Tutto non li aspetta.
   setTimeout(()=>{const ids=thumbs.keys(),warm=()=>{
     for(const end=performance.now()+8;performance.now()<end;){const k=ids.next();if(k.done)return;thumbs.get(k.value)}
@@ -39,7 +41,7 @@
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=203;
+const VERSION=204;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||

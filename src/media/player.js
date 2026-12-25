@@ -115,7 +115,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     else if(k==='full')full();
     else if(k==='rate'){
       const r=MP_RATES[(MP_RATES.indexOf(m.playbackRate)+1)%MP_RATES.length],b=q('[data-mp=rate]');
-      m.playbackRate=r;b.textContent=String(r).replace('.',',')+'×';b.setAttribute('aria-label','Velocità '+b.textContent)
+      m.playbackRate=r;b.textContent=dec(r)+'×';b.setAttribute('aria-label','Velocità '+b.textContent)
     }
   });
   const move=e=>{const r=slider.getBoundingClientRect();drag=Math.max(0,Math.min(1,(e.clientX-r.left)/Math.max(1,r.width)))*total();seek(drag)};

@@ -72,7 +72,7 @@ def check_open(page, asked):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 375, 'height': 667}, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
         asked = []
 
         def route(r):

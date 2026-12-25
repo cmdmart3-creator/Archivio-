@@ -12,10 +12,10 @@
 .viewer.morph.closing :is(.vtop,.vbot,.vexif){animation:fadeout .12s ease-in forwards}
 /* uscita con lo swipe: il visore ha il suo livello già pronto e un'ombra sul bordo che scopre l'elenco */
 .viewer.back{will-change:transform;box-shadow:-10px 0 36px rgba(0,0,0,.55)}
-/* le tinte dello sfondo non lavorano quando sono coperte; in Aspetto sì, per vedere l'effetto delle scelte */
+/* le tinte dello sfondo non lavorano quando sono coperte; in Colore sì, per vedere l'effetto delle scelte */
 html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::before,html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::after{animation-play-state:paused}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
-.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:#212125;color:rgba(255,255,255,.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:var(--l-top,#212125);color:rgb(var(--w)/.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
 @keyframes flyin{from{opacity:0}}
 .ov.fly:not([hidden]) .ss{animation:flyin .2s .12s ease-out backwards}
 .ov.fly.closing .ss{animation:fadeout .12s ease-in forwards}
@@ -28,11 +28,11 @@ html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .
 .swipeout>div{position:absolute}
 .swipeout .swr{content-visibility:visible}
 /* file appena aggiunti, aperti dall'avviso (flow.js): velo chiaro e leggero */
-.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgba(255,255,255,.12);animation:fresh 2.4s ease-in-out both}
+.fresh{position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;background:rgb(var(--w)/.12);animation:fresh 2.4s ease-in-out both}
 @keyframes fresh{0%,100%{opacity:0}16%,60%{opacity:1}}
 html.rm .fresh{animation:none!important}
 /* scelta attiva che scivola: durante il tragitto il fondo è del velo, non del pulsante */
-:is(.seg,.cTabs,.sortbar){position:relative;isolation:isolate}
+:is(.seg,.sortbar){position:relative;isolation:isolate}
 .pickveil{position:absolute;z-index:-1;pointer-events:none;background:var(--s-on)}
 html:root:root body.t2 .picking>button{background:none!important;transition:color .2s}
 /* contenuti che compaiono dentro un pannello */
@@ -42,25 +42,21 @@ html:root:root body.t2 .picking>button{background:none!important;transition:colo
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
 body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
 /* testo secondario leggibile sul grigio dei pannelli */
-body.t2 :is(.sheet,dialog){--mute:rgba(255,255,255,.7)}
-body.t2 .dockmenu small{color:rgba(255,255,255,.76)}
-body.t2 :is(.sheet,dialog) .cgt{color:rgba(255,255,255,.62)}
-/* la nota sulla Cassaforte serve solo finché è spenta */
-.grp:has(#openVault:not([hidden]))+.vaultHint{display:none}
-/* Home: la quantità compare solo per le sezioni attive */
-.cHomeRow:has(input.sw:not(:checked)) .cCount{display:none}
+body.t2 :is(.sheet,dialog){--mute:rgb(var(--w)/.7)}
+body.t2 .dockmenu small{color:rgb(var(--w)/.76)}
+body.t2 :is(.sheet,dialog) .cgt{color:rgb(var(--w)/.62)}
 /* selezione: conteggio e Tutti */
 #selbar.dock #sCount{flex:1 1 auto;min-width:0;padding-left:4px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#selbar.dock #sAll.pill{flex:none;padding:0 14px;background:rgba(255,255,255,.12)}
+#selbar.dock #sAll.pill{flex:none;padding:0 14px;background:rgb(var(--w)/.12)}
 /* primo avvio */
-.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgba(255,255,255,.68)}
-.hero b{display:block;margin:20px 0 6px;font-size:23px;line-height:1.15;letter-spacing:-.02em;color:#fff}
+.hero{margin-top:10px;padding:30px 20px 18px;border-radius:32px;text-align:center;font-size:15px;line-height:1.45;color:rgb(var(--w)/.68)}
+.hero b{display:block;margin:20px 0 6px;font-size:23px;line-height:1.15;letter-spacing:-.02em;color:var(--ink)}
 .heroFan{display:flex;justify-content:center;height:92px}
-.heroFan span{display:grid;place-items:center;width:74px;height:88px;margin:0 -7px;border-radius:18px;color:#fff;background:var(--c);box-shadow:0 0 0 3px #18181b}
+.heroFan span{display:grid;place-items:center;width:74px;height:88px;margin:0 -7px;border-radius:18px;color:#fff;background:var(--c);box-shadow:0 0 0 3px var(--l-top,#18181b)}
 .heroFan span:first-child{transform:rotate(-9deg) translateY(5px)}
-.heroFan span:nth-child(2){z-index:1;color:#241500}
+.heroFan span:nth-child(2){z-index:1;color:var(--l-white,#241500)}
 .heroFan span:last-child{transform:rotate(9deg) translateY(5px)}
 .hero button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:52px;border-radius:26px;font-size:16px;font-weight:600}
-.hero button.main{margin-top:20px;background:#fff;color:#000}
-.hero button.link{min-height:44px;margin-top:6px;background:none;font-size:15px;font-weight:500;color:rgba(255,255,255,.72)}
+.hero button.main{margin-top:20px;background:var(--btn);color:var(--btnk)}
+.hero button.link{min-height:44px;margin-top:6px;background:none;font-size:15px;font-weight:500;color:rgb(var(--w)/.72)}
 .hero button:active{transform:scale(.98)}

@@ -22,9 +22,9 @@ function load(s){stored=JSON.stringify(s);return ctx.uiLoad()}
 let ui=load({});
 assert(!('layout' in ui));assert.equal(ui.num,'outfit');
 // v151: lo sfondo ha tre zone; una tinta sconosciuta torna a quella iniziale, '' vuol dire nessuna.
-assert.deepEqual({...ui.bg},{top:'nero',mid:'grigio',low:'grafite',amount:'soft',kind:'glass',move:true});
-ui=load({bg:{top:'sky',mid:'constructor',low:'',amount:'x'}});ctx.uiApply(ui);
-assert.deepEqual({...ui.bg},{top:'sky',mid:'grigio',low:'',amount:'soft',kind:'glass',move:true});
+assert.deepEqual({...ui.bg},{top:'nero',mid:'grigio',low:'grafite',kind:'glass',move:true});
+ui=load({bg:{top:'sky',mid:'constructor',low:'',amount:'full'}});ctx.uiApply(ui);
+assert.deepEqual({...ui.bg},{top:'sky',mid:'grigio',low:'',kind:'glass',move:true});   // v204: l'intensità è una sola
 assert.equal(load({bg:{move:false}}).bg.move,false);
 // v154: chi non aveva toccato lo sfondo della v151 riceve quello nuovo; le scelte fatte restano.
 assert.deepEqual({...load({bg:{top:'',mid:'',low:'rame',amount:'soft',kind:'glass',move:false}}).bg},{...ctx.UI0.bg});
@@ -38,20 +38,32 @@ for(const [top,mid,low,kind,black] of [['','','','black',''],['nero','nero','ner
 // v200: con una tinta anche la base la segue; con i neutri, il nero o nessun colore restano i grigi del foglio di stile.
 const steps=['--s1','--s2','--s3','--s4','--s5','--sb'],spread=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return Math.max(...p)-Math.min(...p)};
 const hues=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink'];
-for(const amount of ['soft','mid','full'])for(const t of hues){
-  ctx.uiApply(load({bg:{top:t,mid:t,low:t,amount}}));for(const k of steps)assert(spread(props[k])>=6,[t,amount,k,props[k]].join());
+for(const t of hues)for(const kind of ['glass','light']){
+  ctx.uiApply(load({bg:{top:t,mid:t,low:t,kind}}));for(const k of steps)assert(spread(props[k])>=6,[t,kind,k,props[k]].join());
 }
 for(const bg of [{},{top:'silver',mid:'grigio',low:''},{top:'ruby',mid:'ruby',low:'ruby',kind:'black'},{top:'nero',mid:'',low:'nero'}]){
   ctx.uiApply(load({bg}));for(const k of steps)assert.equal(props[k],'',k);
 }
 ctx.uiApply(load({bg:{top:'ruby',mid:'',low:''}}));assert(props['--s1']&&props['--s2']);for(const k of ['--s3','--s4','--s5'])assert.equal(props[k],'',k);
+// v204: sei combinazioni pronte e quelle create dall'utente. Chi aveva scelto le tinte zona per zona le ritrova tra le proprie.
+assert.equal(ctx.BGSETS.length,6);assert.equal(load({}).mix.length,0);
+for(const [,top,mid,low] of ctx.BGSETS)assert.equal(load({bg:{top,mid,low}}).mix.length,0);
+assert.deepEqual([...load({bg:{top:'lime',mid:'',low:'pink'}}).mix[0].z],['lime','','pink']);
+assert.equal(load({bg:{top:'lime',mid:'',low:'pink'},mix:[]}).mix.length,0);   // eliminata: non ritorna
+ui=load({bg:{top:'#112233',mid:'#11223',low:'__proto__'},mix:[{n:' Mare ',z:['#112233','sky','']},{z:['x','',' ']},{z:['sky']},null,{n:5,z:['','','']}]});
+assert.deepEqual([ui.bg.top,ui.bg.mid,ui.bg.low],['#112233','grigio','grafite']);
+assert.deepEqual(JSON.parse(JSON.stringify(ui.mix)),[{n:'Mare',z:['#112233','sky','']},{n:'',z:['','','']}]);
+// Un colore a mano senza tinta vale come i neutri, uno quasi nero come Nero.
+ctx.uiApply(load({bg:{top:'#808284',mid:'#010101',low:'#2244aa'}}));
+assert.equal(props['--s1'],'');assert.equal(documentElement.dataset.bgBlack,'mid');assert(spread(props['--s5'])>=6);
+for(const k of ['sq','blur'])assert(!(k in load({sq:true,blur:'off'})),k);
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],note:false,folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
 assert.equal(ui.c.media,'pink');// v183: Preferiti è un riquadro al posto di Note; l'ordine scelto per gli altri resta.
 assert.equal(ui.dash.order.join(','),'file,media,folder,fav');assert(!('note' in ui.dash)&&ui.dash.fav===true);
 assert.equal(load({dash:{fav:false}}).dash.fav,false);
 assert.equal(ui.dash.folder,false);assert.equal(ui.home.loose,true);
 // v164: Accesso rapido non c'è più, le altre scelte restano.
-assert(!('quick' in ui.home)&&!ui.home.order.includes('quick')&&!('shortcuts' in ui));assert.deepEqual({...ui.limits},{recent:4});
+assert(!('quick' in ui.home)&&!ui.home.order.includes('quick')&&!('shortcuts' in ui));assert(!('limits' in ui));
 // v154: una sola disposizione. La vecchia scelta si scarta, le altre non cambiano.
 for(const layout of ['aurora','fasce','classic','schedario','invalid']){
   ui=load({layout,c:{media:'pink'},num:'tiny',dash:{folder:false}});
@@ -124,7 +136,7 @@ def check_browser():
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 390, 'height': 844},
+        context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844},
                                       reduced_motion='no-preference')
         context.route('**/*', serve)
         page = context.new_page()
@@ -144,85 +156,114 @@ def check_browser():
         # v150: chi usava Fasce e Neon ritrova lo Schedario con il solo stile rimasto.
         assert page.locator('[data-home-layout]').count() == 0
         assert page.locator('html').get_attribute('data-glow-style') is None
-        click(page, '#bSet')
-        click(page, '#bCustom')
-        assert page.locator('#custom details').count() == 0
-        assert page.locator('#cPrev').is_visible()
-        assert page.locator('#cTabs button[aria-pressed="true"]').inner_text() == 'Sfondo'
-        open_custom_panel(page, 'colors')
-        preview = page.locator('#cPrev .d-media')
-        open_custom_panel(page, 'colors')
-        assert page.locator('#cPrev [data-act]').count() == 0
-
         def choose(key, value):
             click(page, f'.seg[data-k="{key}"] [data-v="{value}"]')
 
-        assert page.locator('.seg[data-k="layout"]').count() == 0
-        open_custom_panel(page, 'colors')
-        # La scheda Sfondo: ogni zona ha la sua tinta e la pagina cambia subito.
+        # Il tema si sceglie nelle Impostazioni, le tinte nella voce Colore.
         backdrop = "getComputedStyle(document.querySelector('.bg')).backgroundImage"
+        flat = "(()=>{const c=getComputedStyle(document.querySelector('.bg'));return [c.backgroundImage,c.backgroundColor]})()"
+        saved = "(u=>[[u.bg.top,u.bg.mid,u.bg.low].join(),u.mix.length].join('|'))(JSON.parse(localStorage['archivio.ui']))"
+        click(page, '#bSet')
+        assert page.locator('#settings .seg[data-k="bg.kind"] .on').inner_text() == 'Glass'
+        assert page.locator('#vColor').inner_text() == 'Grafite'
+        page.click('#bCustom')
+        page.wait_for_selector('#custom.on')
+        preview = page.locator('#cPrev .d-media')
+        assert page.locator('#cPrev').is_visible() and page.locator('#cPrev [data-act]').count() == 0
+        assert page.locator('[data-set]').all_inner_texts() == ['Grafite', 'Rossi', 'Oceano', 'Tramonto', 'Bosco', 'Viola']
+        assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Grafite'
+        assert page.locator('#custom :is(.sws,.seg)').count() == 0
         page.click('.sw[data-k="bg.move"]')      # acceso all'inizio: fermo, le tinte si confrontano
         before = page.evaluate(backdrop)
-        for zone, tint in [('top', 'sky'), ('mid', 'violet'), ('low', '')]:
-            page.click(f'.cColorSections [data-zone="{zone}"]')
-            page.click(f'.sws [data-v="{tint}"]')
-            assert page.locator('.sws button[aria-pressed="true"]').get_attribute('data-v') == tint
-        soft = page.evaluate(backdrop)
-        choose('bg.amount', 'full')
-        assert len({before, soft, page.evaluate(backdrop)}) == 3
-        assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == page.evaluate(backdrop)
-        # Nero: pagina piena senza effetti, le tinte scelte tornano con Satinato.
-        tinted = page.evaluate(backdrop)
-        choose('bg.kind', 'black')
-        assert page.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.bg'));return [c.backgroundImage,c.backgroundColor]})()") == ['none, none', 'rgb(0, 0, 0)']
-        assert page.locator('#cTints').is_hidden()
-        choose('bg.kind', 'glass')
-        assert page.evaluate(backdrop) == tinted and page.locator('#cTints').is_visible()
-        # v167: tolti tutti i colori la pagina è nera piena, e le tinte restano a portata di mano.
-        for zone in ['top', 'mid', 'low']:
-            page.click(f'.cColorSections [data-zone="{zone}"]')
-            page.click('.sws [data-v=""]')
-        assert page.evaluate("(()=>{const c=getComputedStyle(document.querySelector('.bg'));return [c.backgroundImage,c.backgroundColor]})()") == ['none, none', 'rgb(0, 0, 0)']
-        assert page.locator('#cTints').is_visible()
-        for zone, tint in [('top', 'sky'), ('mid', 'violet')]:
-            page.click(f'.cColorSections [data-zone="{zone}"]')
-            page.click(f'.sws [data-v="{tint}"]')
-        assert page.evaluate(backdrop) == tinted
         # v200: una combinazione sceglie le tre tinte insieme e la base sotto le macchie non resta grigia.
-        kept = page.evaluate("localStorage['archivio.ui']")
-        page.click('.cSets button:has-text("Rossi")')
+        page.click('[data-set]:has-text("Rossi")')
         assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Rossi'
-        assert page.evaluate("(b=>[b.top,b.mid,b.low].join())(JSON.parse(localStorage['archivio.ui']).bg)") == 'ruby,fiamma,coral'
-        assert page.evaluate("getComputedStyle(document.querySelector('.bg')).backgroundImage.includes('rgb(31, 32, 36)')") is False
+        assert page.evaluate(saved) == 'ruby,fiamma,coral|0'
+        red = page.evaluate(backdrop)
+        assert red != before and 'rgb(31, 32, 36)' not in red
+        assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == red
+        # v204: crearne una. Finché non si salva cambia solo l'anteprima; Annulla e Indietro rimettono com'era.
+        for leave in ['[data-mix="cancel"]', '#cBack']:
+            page.click('[data-mix="new"]')
+            assert page.locator('#cTitle').inner_text() == 'Nuova combinazione'
+            page.click('.sws [data-v="mint"]')
+            assert page.evaluate(backdrop) != red and page.evaluate(saved) == 'ruby,fiamma,coral|0'
+            page.click(leave)
+            assert page.evaluate(backdrop) == red and page.locator('#cTitle').inner_text() == 'Colore'
+        page.click('[data-mix="new"]')
+        assert page.locator('.sws button').count() == 6
+        page.click('.sws [data-v="sky"]')
         page.click('.cColorSections [data-zone="mid"]')
-        assert page.locator('#cColorName').inner_text() == 'Al centro: Fiamma'
-        page.evaluate("u=>{localStorage['archivio.ui']=u;dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}", kept)
-        assert page.evaluate(backdrop) == tinted and page.locator('.cSets button[aria-pressed="true"]').count() == 0
-        # Sfondo animato: si spegne e si accende da qui, si ferma con Nero e con i movimenti ridotti.
+        page.fill('#cAny', '#2244aa')
+        assert page.locator('.sws .any.on').count() == 1 and page.locator('.sws button.on').count() == 0
+        page.click('.cColorSections [data-zone="low"]')
+        page.click('.sws [data-v="violet"]')
+        assert page.locator('.sws button[aria-pressed="true"]').get_attribute('data-v') == 'violet'
+        page.fill('#cName', 'Mare')
+        page.click('[data-mix="save"]')
+        assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Mare'
+        assert page.evaluate(saved) == 'sky,#2244aa,violet|1'
+        tinted = page.evaluate(backdrop)
+        page.click('[data-mix="edit"]')
+        assert page.input_value('#cName') == 'Mare'
+        page.fill('#cName', '')
+        page.click('[data-mix="save"]')
+        assert page.locator('[data-own]').inner_text() == 'La mia 1' and page.evaluate(saved) == 'sky,#2244aa,violet|1'
+        page.click('[data-set]:has-text("Bosco")')
+        page.click('[data-own="0"]')
+        assert page.evaluate(backdrop) == tinted
+        # Eliminandola si torna alla prima combinazione.
+        page.click('[data-mix="new"]')
+        page.click('.sws [data-v="orange"]')
+        page.click('[data-mix="save"]')
+        assert page.evaluate(saved).endswith('|2')
+        page.click('[data-mix="edit"]')
+        page.click('[data-mix="del"]')
+        assert page.evaluate(saved) == 'nero,grigio,grafite|1'
+        page.click('[data-own="0"]')
+        page.click('#cBack')
+        assert page.locator('#vColor').inner_text() == 'La mia 1'
+        # Scuro: pagina nera senza effetti, le tinte scelte tornano con Glass.
+        choose('bg.kind', 'black')
+        assert page.evaluate(flat) == ['none, none', 'rgb(0, 0, 0)'] and page.locator('#vColor').inner_text() == 'Nero'
+        page.click('#bCustom')
+        assert page.locator('#cTints').is_hidden() and page.locator('#cDark').is_visible()
+        page.click('#cBack')
+        choose('bg.kind', 'glass')
+        assert page.evaluate(backdrop) == tinted
+        # Sfondo animato: si spegne e si accende da Colore, si ferma con Scuro e con Movimenti spento.
         drift = "['::before','::after'].map(x=>getComputedStyle(document.querySelector('.bg'),x).animationName)"
         assert page.evaluate(drift) == ['none', 'none']
+        page.click('#bCustom')
+        assert page.locator('#cTints').is_visible() and page.locator('#cDark').is_hidden()
         page.click('.sw[data-k="bg.move"]')
+        page.wait_for_timeout(450)
         assert page.evaluate(drift) == ['bgDrift', 'bgDrift']
         place = "getComputedStyle(document.querySelector('.bg'),'::before').transform"
         start = page.evaluate(place)
         page.wait_for_function('s=>' + place + '!==s', arg=start)
+        page.click('#cBack')
         choose('bg.kind', 'black')
         assert page.evaluate(drift) == ['none', 'none']
         choose('bg.kind', 'glass')
-        reduce = "on=>{const u=JSON.parse(localStorage['archivio.ui']);u.rm=on;localStorage['archivio.ui']=JSON.stringify(u);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}"
-        page.evaluate(reduce, 'on')
-        assert page.evaluate(drift) == ['none', 'none'] and page.locator('#cMoveNote').is_visible()
-        page.evaluate(reduce, 'auto')
-        assert page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#cMoveNote').is_hidden()
-        # Sistema segue il dispositivo anche ad app aperta; Completi vince sul dispositivo.
+        # Movimenti è un interruttore: finché non si tocca segue il dispositivo, poi vale la scelta fatta.
+        motion, rm = page.locator('#motionT'), "JSON.parse(localStorage['archivio.ui']).rm"
+        assert motion.is_checked()
+        motion.uncheck()
+        assert page.evaluate(rm) == 'on' and page.evaluate(drift) == ['none', 'none']
+        page.click('#bCustom')
+        assert page.locator('#cMoveNote').is_visible()
+        page.click('#cBack')
+        motion.check()
+        assert page.evaluate(rm) == 'auto' and page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#vMotion').is_hidden()
         page.emulate_media(reduced_motion='reduce')
         page.wait_for_function("document.documentElement.classList.contains('rm')")
-        assert page.evaluate(drift) == ['none', 'none']
-        page.evaluate(reduce, 'off')
-        assert page.evaluate(drift) == ['bgDrift', 'bgDrift']
+        assert not motion.is_checked() and page.locator('#vMotion').is_visible() and page.evaluate(drift) == ['none', 'none']
+        motion.check()
+        assert page.evaluate(rm) == 'off' and page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#vMotion').is_hidden()
         assert page.locator('body>.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '13s'
         page.emulate_media(reduced_motion='no-preference')
-        page.evaluate(reduce, 'auto')
+        page.evaluate("()=>{UI1=JSON.parse(localStorage['archivio.ui']);UI1.rm='auto';localStorage['archivio.ui']=JSON.stringify(UI1);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}")
         # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
         assert page.locator('.cStyles, [data-style], #glowIntensity, [data-k="edgeWidth"], [data-k="numScan"], [data-k="glowMotion"], .dglow').count() == 0
         glass = page.locator('#list .dash .dcard').first.evaluate('''el=>{const c=getComputedStyle(el);return [c.backgroundColor,c.boxShadow,c.clipPath]}''')
@@ -283,11 +324,12 @@ def check_browser():
             page.set_viewport_size(dict(width=width, height=844))
             assert page.locator('#list .dash').evaluate('el=>el.scrollWidth<=el.clientWidth+1')
         click(page, '#bSet')
-        click(page, '#bCustom')
-        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='violet', low='', amount='full', kind='glass', move=True)
+        assert page.evaluate("JSON.parse(localStorage.getItem('archivio.ui')).bg") == dict(top='sky', mid='#2244aa', low='violet', kind='glass', move=True)
+        # Il ripristino non cancella le combinazioni create.
         click(page, '#cReset')
         click(page, '#dlgOk')
         page.wait_for_function("document.documentElement.dataset.bg==='glass'&&JSON.parse(localStorage.getItem('archivio.ui')).bg.top==='nero'")
+        assert page.evaluate(saved) == 'nero,grigio,grafite|1' and page.locator('#vColor').inner_text() == 'Grafite'
         assert not errors, errors
         context.close()
         browser.close()

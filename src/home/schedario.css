@@ -45,7 +45,7 @@ html:root body.t2 .top::before{transition:opacity .24s}
 html:root body.t2 .top.bare::before{opacity:0}
 html:root #list>.dash:has(>.d-cat):has(+.drawer)>.lip{display:block;position:absolute;left:50%;top:0;width:96px;height:24px;margin-left:-48px;transform:translateY(var(--open,86px));z-index:7}
 .dash>.lip>button{position:absolute;inset:0;width:100%;-webkit-tap-highlight-color:transparent}
-.dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.34)}
+.dash>.lip>button::before{content:"";position:absolute;left:30px;right:30px;top:10px;height:4px;border-radius:2px;background:rgb(var(--w)/.34)}
 html:root #list>.dash.shut{touch-action:none;-webkit-user-select:none;user-select:none}
 .drawer{padding-top:38px;min-height:calc(100vh - var(--th,64px) - var(--shut,92px) - 109px - var(--sab))}
 .drawer:has(+.empty){min-height:0}

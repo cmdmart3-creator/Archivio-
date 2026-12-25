@@ -69,19 +69,15 @@ def new_note(page):
 
 
 def open_custom_panel(page, panel):
-    tab = {'colors': 'colors', 'numbers': 'numbers', 'cards': 'home',
-           'sections': 'home', 'photos': 'app', 'reading': 'app'}.get(panel, panel)
-    # I contenuti della Home si aprono dalla voce Home; Aspetto ha Stile, Colori, Numeri e Foto.
-    button = page.locator(f'[data-custom-tab="{tab}"]')
+    tab = {'cards': 'home', 'sections': 'home'}.get(panel, panel)
+    # Colore, Numeri e Schermata Home sono tre voci delle Impostazioni: se ne apre una alla volta.
     if page.locator(f'[data-custom-page="{tab}"]').is_visible():
         return
-    if not button.is_visible():
+    if page.locator('#custom.on').count():
         page.locator('#cBack').click()
         page.locator('#custom:not(.on)').wait_for(state='attached')
-        page.locator('#bHomeSet' if tab == 'home' else '#bCustom').click()
-        page.locator('#custom.on').wait_for(state='attached')
-    if tab != 'home':
-        button.click()
+    click(page, {'colors': '#bCustom', 'numbers': '#bNumbers', 'home': '#bHomeSet'}[tab])
+    page.locator('#custom.on').wait_for(state='attached')
     page.locator(f'[data-custom-page="{tab}"]').wait_for(state='visible')
 
 
@@ -250,22 +246,19 @@ def check_settings(page):
     assert not page.locator('#list .allbtn[data-f2="every"]').count()
     assert 'Schede Smart' not in page.inner_text('#list')
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     click(page, '#bArcSet')
     assert page.locator('#bSet').is_hidden() and page.locator('.ttl2').inner_text() == 'Archiviati'
     click(page, '#bHome')
-    page.locator('#pArchive.on').wait_for()
-    click(page, '#pArchive .subBack')
+    page.locator('#settings.on').wait_for()
     page.evaluate("closeSheet(document.querySelector('#settings'))")
     assert page.locator('#bSet').is_visible()
     click(page, '#bSet')
     click(page, '#bTrash')
     assert page.locator('#bSet').is_hidden()
-    # Uscendo dal cestino si torna alla pagina Archivio delle Impostazioni.
+    # Uscendo dal cestino si torna alle Impostazioni.
     click(page, '#bHome')
-    page.locator('#pArchive.on').wait_for()
-    click(page, '#pArchive .subBack')
-    assert 'Rilevamento del testo' in page.inner_text('#ocrGrp')
+    page.locator('#settings.on').wait_for()
+    assert 'Testo nelle foto' in page.inner_text('#ocrGrp')
     # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
     for glow in ['#tgGrp > .air', '#search .ss > .air']:
         assert page.locator(glow).evaluate('el=>getComputedStyle(el).maskImage') == 'none', glow
@@ -273,7 +266,7 @@ def check_settings(page):
         for part in ['::before', '::after']:
             image = page.locator(glow).evaluate('(el,p)=>getComputedStyle(el,p).backgroundImage', part)
             assert image.startswith('radial-gradient(62% 30%') and '100%' not in image, (glow, part, image)
-    click(page, '#bCustom')
+    click(page, '#bNumbers')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
     for key in ['round', 'tiny', 'outfit']:
         assert page.locator(f'[data-k="num"] [data-v="{key}"]').count()
@@ -339,7 +332,7 @@ def check_smart(page):
     backup = download.value.path().read_bytes()
     click(page, '#setDone')
     # Import the exported archive into a separate, empty browser profile.
-    fresh = page.context.browser.new_context()
+    fresh = page.context.browser.new_context(locale='it-IT')
     try:
         fresh.route('**/*', serve)
         other = fresh.new_page()
@@ -409,7 +402,7 @@ def check_reorder(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bCustom')
+    click(page, '#bHomeSet')
     assert order('home') == moved
     assert order('dash') == ['file', 'media', 'folder', 'fav']
 
@@ -480,7 +473,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for check in [check_restore_children, check_settings, check_reorder, check_smart, check_collection, check_backup, check_notes, check_search]:
-            context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
             errors = []
             context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
             context.route('**/*', serve)

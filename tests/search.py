@@ -293,7 +293,7 @@ def check_words(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 320, 'height': 655},
+        context = browser.new_context(locale='it-IT', viewport={'width': 320, 'height': 655},
                                       timezone_id='Europe/Rome', has_touch=True)
         context.route('**/*', serve)
         tab = context.new_page()

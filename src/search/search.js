@@ -24,14 +24,14 @@ const QUICK_KINDS=[['image','Foto'],['video','Video'],['pdf','PDF'],['note','Not
 let searchCount=0;
 function rangeParts(r){
   if(!r)return [];
-  const date=d=>d.split('-').reverse().join('/'),parts=[];
+  const date=fmtDay,parts=[];
   if(r.days||r.from||r.to){
     const when=r.days?(r.days===1?'Oggi':'Ultimi '+r.days+' giorni'):r.from&&r.from===r.to?'Il '+date(r.from):r.from&&r.to?date(r.from)+' – '+date(r.to):r.from?'Dal '+date(r.from):'Fino al '+date(r.to);
     parts.push(['date',(r.basis==='taken'?'Scatto: ':'')+when])
   }
   if(r.min!=null||r.max!=null){
     const preset=RANGE_SIZES.find(([,,min,max])=>(r.min??null)===min&&(r.max??null)===max);
-    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?String(r.min).replace('.',',')+'–'+rangeMB(r.max):r.min!=null?'Da '+rangeMB(r.min):'Fino a '+rangeMB(r.max)])
+    parts.push(['size',preset?preset[1]:r.min!=null&&r.max!=null?dec(r.min)+'–'+rangeMB(r.max):r.min!=null?'Da '+rangeMB(r.min):'Fino a '+rangeMB(r.max)])
   }
   return parts
 }

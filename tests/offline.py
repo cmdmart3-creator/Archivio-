@@ -27,7 +27,7 @@ class LocalSite(SimpleHTTPRequestHandler):
 
 
 def check_offline(browser, url):
-    context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+    context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)
     page = context.new_page()
     page.set_default_timeout(12000)
     errors = []
@@ -86,7 +86,6 @@ def check_offline(browser, url):
         assert not z.testzip()
     backup = dict(name='offline.zip', mimeType='application/zip', buffer=path.read_bytes())
     page.click('#pBackup .subBack')
-    page.click('#bArchiveSet')
     page.click('#openHealth')
     page.set_input_files('#healthZip', backup)
     page.wait_for_selector('#backupReport:has-text("Backup verificato")')

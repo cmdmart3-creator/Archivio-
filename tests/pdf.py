@@ -82,7 +82,7 @@ def check_pdf(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+        context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
         context.route('**/*', serve)
         context.route('**/vendor/pdf-lib-1.17.1.min.js', lambda r: r.fulfill(
             path=HTML.parent / 'vendor/pdf-lib-1.17.1.min.js', content_type='application/javascript'))

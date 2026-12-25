@@ -43,13 +43,9 @@ def check_concurrent(page):
 def check_health(page):
     load(page, archive(3))
     click(page, '#bSet')
-    # Controlli e spazio è sempre in Archivio, senza interruttori dedicati.
-    click(page, '#bArchiveSet')
+    # Controlli e spazio è sempre nelle Impostazioni, senza interruttori dedicati.
     assert page.locator('#openHealth').is_visible()
-    click(page, '#pArchive .subBack')
-    click(page, '#bFeatures')
     assert page.locator('#feature-storage, #feature-integrity, #feature-duplicates, #feature-autoIntegrity').count() == 0
-    click(page, '#featureDone')
     click(page, '#setDone')
 
     def upload(txt):
@@ -86,7 +82,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     click(page, '#openHealth')
     assert '18 B' in page.inner_text('#healthStorage')
     click(page, '#findDuplicates')
@@ -159,7 +154,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     page.wait_for_function("document.querySelector('#quickHealthBadge').textContent.includes('Anomalie da verificare')", timeout=15000)
     click(page, '#openHealth')
     page.wait_for_selector('#quickHealth:has-text("File mancanti 1")')
@@ -168,7 +162,6 @@ def check_health(page):
     page.reload()
     ready(page)
     click(page, '#bSet')
-    click(page, '#bArchiveSet')
     assert 'Anomalie da verificare' in page.inner_text('#quickHealthBadge')
     assert page.locator('#openHealth').is_visible()
     assert items(page) == snapshot
@@ -177,7 +170,7 @@ def check_health(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 375, 'height': 667}, has_touch=True)
+        context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 667}, has_touch=True)
         context.route('**/*', serve)
         tab = context.new_page()
         tab.set_default_timeout(6000)
@@ -186,7 +179,7 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_health(tab)
-        fresh = browser.new_page()
+        fresh = browser.new_page(locale='it-IT')
         fresh.route('**/*', serve)
         fresh.set_default_timeout(10000)
         fresh.on('pageerror', lambda e: errors.append(str(e)))

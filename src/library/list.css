@@ -7,8 +7,8 @@
 /* il posto lo fanno le altre righe, che scivolano (flow.js) */
 .swr.rin{animation:rin .3s var(--ease) both}
 @keyframes rin{from{opacity:0;transform:scale(.96)}}
-.trashbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px;border-radius:24px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.vexif{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;text-align:center;font-size:13px;line-height:1.5;color:rgba(255,255,255,.72);padding:0 24px;text-shadow:0 1px 10px rgba(0,0,0,.9);transition:opacity .25s;pointer-events:none}
+.trashbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 18px;border-radius:24px;box-shadow:inset 0 0 0 1px rgb(var(--w)/.08)}
+.vexif{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;text-align:center;font-size:13px;line-height:1.5;color:rgb(var(--w)/.72);padding:0 24px;text-shadow:0 1px 10px rgba(0,0,0,.9);transition:opacity .25s;pointer-events:none}
 .vexif:empty{display:none}
 .viewer.bare .vexif{opacity:0}
 .grp .row input.sw{flex:none;width:51px;height:31px;margin:0;accent-color:#30d158}
@@ -19,7 +19,7 @@ body.t2 .group .row{padding-inline:8px}
 .swr .row{touch-action:pan-y}
 .swr .row[style*="translate3d"]{background:var(--rowbg)!important}
 .swr.drag .row{will-change:transform}
-.swr+.swr .row::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:rgba(255,255,255,.07)}
+.swr+.swr .row::before{content:"";position:absolute;top:0;left:58px;right:0;height:1px;background:rgb(var(--w)/.07)}
 .act{position:absolute;inset:0;display:flex;align-items:center;font-weight:600;font-size:12px;color:#fff;opacity:0;pointer-events:none;border:0;padding:0;font-family:inherit}
 .act .in{width:92px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
 .swr.open-l .act.l,.swr.open-r .act.r{pointer-events:auto}
@@ -30,13 +30,13 @@ body.t2 .group .row{padding-inline:8px}
 .act svg{transition:transform .15s}
 
 /* caricamento */
-.ph-load{position:relative;overflow:hidden;background:#17171a!important}
-.ph-load::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.09) 50%,transparent 75%);transform:translateX(-100%);animation:shim 1.25s ease-in-out infinite;pointer-events:none}
+.ph-load{position:relative;overflow:hidden;background:var(--l-in,#17171a)!important}
+.ph-load::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 25%,rgb(var(--w)/.09) 50%,transparent 75%);transform:translateX(-100%);animation:shim 1.25s ease-in-out infinite;pointer-events:none}
 @keyframes shim{to{transform:translateX(100%)}}
-.ring{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:conic-gradient(from 0deg,#fff calc(var(--p,.08) * 360deg),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);animation:spin 1.1s linear infinite;transition:--p .3s ease-out}
+.ring{position:absolute;left:50%;top:50%;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:conic-gradient(from 0deg,var(--ink) calc(var(--p,.08) * 360deg),rgb(var(--w)/.16) 0);-webkit-mask:radial-gradient(circle,transparent 13px,#000 14px);mask:radial-gradient(circle,transparent 13px,#000 14px);animation:spin 1.1s linear infinite;transition:--p .3s ease-out}
 .row .ring{position:static;margin:0;width:24px;height:24px;-webkit-mask:radial-gradient(circle,transparent 8px,#000 9px);mask:radial-gradient(circle,transparent 8px,#000 9px)}
 @keyframes spin{to{transform:rotate(360deg)}}
-.ph-load .pname{position:absolute;left:8px;right:8px;bottom:7px;font-size:11px;color:rgba(255,255,255,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.ph-load .pname{position:absolute;left:8px;right:8px;bottom:7px;font-size:11px;color:rgb(var(--w)/.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.25)}
 .toast.prog{padding-bottom:6px}
 
@@ -47,15 +47,15 @@ button.trashbar.tolink{width:100%;height:auto;border:0;color:var(--ink);padding:
 .archlink{margin-top:22px}
 .tolink span{flex:1;color:inherit;font-size:16px}
 .tolink em{font-style:normal;color:var(--mute)}
-.undel{display:none;flex:1;height:46px;padding:0 20px;border:0;border-radius:23px;background:#fff;color:#0b0b0b;align-items:center;justify-content:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap}
+.undel{display:none;flex:1;height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--btn);color:var(--btnk);align-items:center;justify-content:center;gap:8px;font:600 16px -apple-system,system-ui,sans-serif;white-space:nowrap}
 .undel:active{transform:scale(.96)}
 .kill{display:none!important}
 .trashed .undel{display:flex}
-.trashed .kill{display:grid!important;color:#ff6961}
+.trashed .kill{display:grid!important;color:var(--l-red,#ff6961)}
 .viewer.trashed :is(#vFav,#vMore),#note.trashed :is(#nbFav,#nbFold,.nbedit,#nRelations,#nAtt,#nDel),#note.trashed .nbar [data-nb=nShare]{display:none!important}
 /* Nel cestino la barra ha Cerca e Svuota */
 body.intrash #mainbar{justify-content:center}
-html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:#ff6961}
+html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px;font-weight:600;color:var(--l-red,#ff6961)}
 .trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
 body.intrash #bAdd{display:none}
-#selbar #sDel{color:#ff6961}
+#selbar #sDel{color:var(--l-red,#ff6961)}

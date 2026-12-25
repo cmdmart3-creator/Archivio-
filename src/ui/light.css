@@ -1,0 +1,41 @@
+/* Tema chiaro (v204). I fogli usano poche variabili: --w (velo e testo attenuato), --ink, --mute, --btn (pulsanti pieni) e --s-* (superfici).
+   Dove in scuro serve un colore fisso c'è «var(--l-nome,#colore)»: --l-* esiste solo qui, quindi lo scuro non cambia.
+   Il visore resta nero con tutti i temi, perché foto e video si guardano così: riprende le variabili scure. */
+html[data-theme="light"]{color-scheme:light;--bg:#f0f0f4;--w:22 22 34;--ink:#17171c;--mute:#55555e;--btn:#1c1c22;--btnk:#fff;--g1:#fff;--g2:#e5e5ea;--sep:rgba(60,60,67,.2);
+ --l-top:#fbfbfd;--l-in:#e7e7ed;--l-press:#d9d9e0;--l-mute:#55555e;--l-red:#ab1d14;--l-orange:#b0431c;--l-green:#0b6e50;--l-star:#b07d00;--l-sky:#0a5a85;--l-white:#fff;--l-scrim:rgba(40,40,56,.3)}
+html[data-theme="light"] body.t2{--s-base:rgba(255,255,255,.5);--s-float:rgba(250,250,252,.8);--s-in:rgb(var(--w)/.055);--s-on:rgba(255,255,255,.95);--s-press:rgb(var(--w)/.1);
+ --s-blur:blur(28px) saturate(170%) brightness(1.06);
+ --s-edge:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgb(var(--w)/.07);
+ --s-low:var(--s-edge),0 8px 24px rgba(40,40,70,.12);--s-high:var(--s-edge),0 18px 48px rgba(40,40,70,.2);
+ --bg:var(--sb,#eeeef2);--veil:rgba(246,246,249,.6);--shine:rgba(255,255,255,.5);
+ --satin:linear-gradient(180deg,var(--s1,#f6f6f9) 0%,var(--s2,#efeff4) 32%,var(--s3,#e8e8ee) 61%,var(--s4,#ececf1) 78%,var(--s5,#f0f0f4) 100%)}
+html[data-theme="light"] body.t2 .top{--veil:color-mix(in srgb,var(--s1,#f6f6f9) 60%,transparent)}
+html[data-theme="light"] .fadeB{--veil:color-mix(in srgb,var(--s5,#f0f0f4) 60%,transparent)}
+html[data-theme="light"] body.t2 #bAdd{box-shadow:0 8px 22px rgba(40,40,70,.25)}
+
+/* visore: tutto come in scuro */
+html[data-theme="light"] body.t2 .viewer{color-scheme:dark;color:#fff;--w:255 255 255;--ink:#fff;--mute:#a9a9af;--btn:#fff;--btnk:#000;--g1:#1c1c1e;--g2:#2c2c2e;--sep:rgba(84,84,88,.55);
+ --media-c:var(--media-fill);--file-c:var(--file-fill);--folder-c:var(--folder-fill);--note-c:var(--note-fill);--rem-c:var(--rem-fill);--all-c:var(--all-fill);
+ --l-top:initial;--l-in:initial;--l-press:initial;--l-mute:initial;--l-red:initial;--l-orange:initial;--l-green:initial;--l-star:initial;--l-sky:initial;--l-white:initial;--l-scrim:initial}
+
+/* i colori delle cartelle sono chiari: come testo e simbolo si scuriscono */
+html[data-theme="light"] body>:not(.viewer) [style*="--fc"]{--l-fc:color-mix(in srgb,var(--fc) 55%,#000)}
+/* simboli dei tipi di file */
+html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.red text{fill:#b3261e}
+html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.green text{fill:#17693a}
+html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.blue text{fill:#1d56a8}
+html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.gold text{fill:#7d5600}
+html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.pink text{fill:#9c2f62}
+/* il cerchio di selezione sulle foto resta bianco, sulle righe segue il testo */
+html[data-theme="light"] .row .mk:not(.on){border-color:rgb(var(--w)/.4);background:rgba(255,255,255,.4)}
+html[data-theme="light"] .bkbar{background:rgba(255,196,0,.2);box-shadow:inset 0 0 0 1px rgba(150,105,0,.2)}
+/* il bagliore si somma alla luce: sul chiaro deve toglierla */
+html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air{mix-blend-mode:multiply}
+html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::before,html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::after{--a1:hsl(var(--h) 95% 74% / .6);--a2:hsl(var(--h) 85% 84% / .5)}
+html[data-theme="light"] .tile .mk:not(.on){border-color:rgba(255,255,255,.85)}
+/* il pulsante della cartella ha il suo colore, sempre chiaro */
+html[data-theme="light"] #fOk{color:#0b0b0b!important}
+/* testi attenuati sopra un velo o una tinta: un po' più decisi */
+html[data-theme="light"] .seg button:not(.on){color:rgb(var(--w)/.74)}
+html[data-theme="light"] .sortbar button:not(.on){color:rgb(var(--w)/.72)}
+html[data-theme="light"] body.t2 .dcard .sub.sub{color:rgb(var(--w)/.74)}

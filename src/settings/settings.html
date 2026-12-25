@@ -1,22 +1,50 @@
-<!-- impostazioni: prima schermata con lo stato del backup e cinque categorie -->
+<!-- impostazioni: una sola pagina, divisa per argomento. Ogni voce mostra il valore attuale; le scelte brevi si cambiano qui. -->
 <section class="sheet" id="settings" aria-label="Impostazioni" inert>
   <div class="sh-h"><div class="side"></div><h2>Impostazioni</h2><div class="side r"><button class="cb sm" id="setDone" aria-label="Chiudi"><i data-i="check"></i></button></div></div>
   <div class="sh-b setBody">
     <div class="grp bkState" id="bkState">
-      <button type="button" class="row" id="wBackup"><span class="setIc"><i data-i="backup"></i></span><span class="rt"><b id="wBackupT">Backup</b><small id="wBackupState"></small></span><i data-i="chev" class="chev"></i></button>
+      <button type="button" class="row" id="wBackup"><i data-i="backup"></i><span class="rt"><b id="wBackupT">Backup</b><small id="wBackupState"></small></span><i data-i="chev" class="chev"></i></button>
       <button type="button" class="bkNow" id="wCreate" hidden>Crea</button>
     </div>
-    <div class="grp setMenu" role="group" aria-label="Categorie">
-      <button class="row" id="bCustom"><span class="setIc"><i data-i="palette"></i></span><span class="rt"><b>Aspetto</b><small id="sAspetto">Grafica, sfondo e numeri</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bHomeSet"><span class="setIc"><i data-i="house"></i></span><span class="rt"><b>Home</b><small id="sHome">Sezioni e riquadri</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bArchiveSet"><span class="setIc"><i data-i="cabinet"></i></span><span class="rt"><b>Archivio</b><small id="sArchive">Spazio, cestino e controlli</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bFeatures"><span class="setIc"><i data-i="wrench"></i></span><span class="rt"><b>Strumenti</b><small id="sTools">Testo, note e Cassaforte</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bInfoSet"><span class="setIc"><i data-i="access"></i></span><span class="rt"><b>Info e accessibilità</b><small id="sInfo">Movimenti, testo e versione</small></span><i data-i="chev" class="chev"></i></button>
+    <h3 class="cgt">Aspetto</h3>
+    <div class="grp">
+      <div class="row setSeg"><i data-i="contrast"></i><span class="rt"><b id="setting-theme">Tema</b></span><div class="seg" role="group" aria-labelledby="setting-theme" data-k="bg.kind"><button type="button" data-v="glass">Glass</button><button type="button" data-v="light">Chiaro</button><button type="button" data-v="black">Scuro</button></div></div>
+      <button class="row" id="bCustom"><i data-i="palette"></i><span class="rt"><b>Colore</b></span><span class="val" id="vColor"></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bNumbers"><i data-i="hash"></i><span class="rt"><b>Numeri</b></span><span class="val" id="vNum"></span><i data-i="chev" class="chev"></i></button>
+      <div class="row setSeg"><i data-i="letters"></i><span class="rt"><b id="setting-text">Testo</b></span><div class="seg setText" role="group" aria-labelledby="setting-text" data-k="text"><button type="button" data-v="1" aria-label="Normale">A</button><button type="button" data-v="1.1" aria-label="Grande">A</button><button type="button" data-v="1.2" aria-label="Molto grande">A</button></div></div>
+      <label class="row" for="motionT"><i data-i="waves"></i><span class="rt"><b>Movimenti</b><small id="vMotion" hidden></small></span><input type="checkbox" switch id="motionT" class="sw"></label>
     </div>
+    <h3 class="cgt">Generali</h3>
+    <div class="grp">
+      <label class="row setPick" for="langS"><i data-i="globe"></i><span class="rt"><b>Lingua</b></span><select id="langS"><option value="auto">Auto</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option></select></label>
+      <button class="row" id="bHomeSet"><i data-i="house"></i><span class="rt"><b>Schermata Home</b></span><span class="val" id="vHome"></span><i data-i="chev" class="chev"></i></button>
+      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
+    </div>
+    <h3 class="cgt">Ricerca</h3>
+    <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
+      <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Testo nelle foto</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
+      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti riconosciuti</b><small>Bollette, fatture, contratti e altre categorie</small></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <p class="fn">Il testo si legge sul telefono; la prima volta scarica circa 6 MB.</p>
+    <h3 class="cgt">Archivio</h3>
+    <div class="grp">
+      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bArcSet"><i data-i="archive"></i><span class="rt"><b>Archiviati</b></span><span class="val" id="vArc">–</span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Spazio e controlli</b><small id="quickHealthBadge" hidden></small></span><span class="val" id="vSpace">–</span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <h3 class="cgt">Privacy</h3>
+    <div class="grp">
+      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Archivio cifrato con password, separato dal resto</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
+      <button class="row" id="openVault" hidden><i data-i="chain"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
+    </div>
+    <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
+    <div class="grp setReset"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>
+    <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
+    <p class="fn" id="vVer"></p>
   </div>
 </section>
 
-<!-- sottopagine: si aprono sopra le Impostazioni con il tasto Indietro -->
+<!-- sottopagina: si apre sopra le Impostazioni con il tasto Indietro -->
 <section class="sheet subp" id="pBackup" aria-labelledby="pBackupT" inert>
   <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pBackupT">Backup</h2><div class="side r"></div></div>
   <div class="sh-b setBody">
@@ -28,7 +56,8 @@
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
-    <h3 class="cgt">Telegram · copie cifrate</h3>
+    <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.</p>
+    <h3 class="cgt">Telegram</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
       <div class="tgp" id="tgP" hidden>
@@ -53,58 +82,6 @@
         </div>
       </div>
     </div>
-    <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive. Su Telegram le copie sono cifrate.</p>
-  </div>
-</section>
-
-<section class="sheet subp" id="pArchive" aria-labelledby="pArchiveT" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pArchiveT">Archivio</h2><div class="side r"></div></div>
-  <div class="sh-b setBody">
-    <h3 class="cgt" id="setArchive">Spazio</h3>
-    <div class="grp" role="group" aria-labelledby="setArchive">
-      <dl class="setStats">
-        <div><dt>Totale stimato</dt><dd id="vSpace">–</dd></div>
-        <div><dt>Elementi</dt><dd id="vCount">–</dd></div>
-      </dl>
-      <div class="setStorage">
-        <div class="setStorageBar" id="vStorageBar" hidden aria-hidden="true"><span id="vStorageFill"></span></div>
-        <dl class="setStorageDetails">
-          <div><dt><i class="setStorageDot" aria-hidden="true"></i>Contenuti dell’archivio</dt><dd id="vContent">–</dd></div>
-          <div id="vOtherRow"><dt><i class="setStorageDot other" aria-hidden="true"></i>Altri dati del sito (stima)</dt><dd id="vOther">–</dd></div>
-        </dl>
-      </div>
-    </div>
-    <p class="fn" id="vSpaceNote">I contenuti comprendono anche il cestino. Gli altri dati sono una stima del browser.</p>
-    <h3 class="cgt" id="setArchiveTools">Gestione</h3>
-    <div class="grp" role="group" aria-labelledby="setArchiveTools">
-      <button class="row" id="bArcSet"><i data-i="archive"></i><span class="rt"><b>Archiviati</b></span><span class="val" id="vArc">–</span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openHealth"><i data-i="disk"></i><span class="rt"><b>Spazio e controlli</b><small id="quickHealthBadge" hidden></small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti riconosciuti</b><small>Bollette, fatture, contratti e altre categorie trovate nei file</small></span><i data-i="chev" class="chev"></i></button>
-      <button class="row" id="openVault" hidden><i data-i="lock"></i><span class="rt"><b>Cassaforte privata</b></span><i data-i="chev" class="chev"></i></button>
-    </div>
-    <p class="fn vaultHint">La Cassaforte compare quando la attivi in Strumenti.</p>
-  </div>
-</section>
-
-<section class="sheet subp" id="pTools" aria-labelledby="pToolsT" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm subBack" id="featureDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pToolsT">Strumenti</h2><div class="side r"></div></div>
-  <div class="sh-b setBody">
-    <h3 class="cgt">Ricerca nel testo</h3>
-    <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
-      <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Rilevamento del testo</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
-    </div>
-    <p class="fn">Il rilevamento del testo avviene sul telefono; la prima volta scarica circa 6 MB.</p>
-    <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
-    <div id="featuresList"></div>
-  </div>
-</section>
-
-<section class="sheet subp" id="pInfo" aria-labelledby="pInfoT" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pInfoT">Info e accessibilità</h2><div class="side r"></div></div>
-  <div class="sh-b setBody" id="pInfoBody">
-    <div id="infoControls"></div>
-    <p class="fn setInstall">Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.</p>
-    <p class="fn" id="vVer"></p>
+    <p class="fn">Le copie su Telegram sono cifrate con la tua password e partono da sole.</p>
   </div>
 </section>

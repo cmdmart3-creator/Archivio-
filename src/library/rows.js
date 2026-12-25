@@ -1,3 +1,5 @@
+// Il tipo di un elemento, al singolare.
+const KN={image:'Foto',video:'Video',pdf:'PDF',text:'Testo',doc:'File'};
 /* ---------- elenco ---------- */
 const SEL={on:false,ids:new Set()};const ORDER={list:[],search:[],fav:[]};
 const mk=i=>SEL.on?'<span class="mk'+(SEL.ids.has(i.id)?' on':'')+'">'+(SEL.ids.has(i.id)?ico('check',14):'')+'</span>':'';

@@ -4,26 +4,26 @@
 #noteAttMenu .allbtn svg{flex:none}
 /* visore */
 #nRelations{display:none}
-.nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
+.nss.ro #nRelations:not([hidden]){display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;background:rgb(var(--w)/.05);padding:0 12px;border-radius:22px;font-size:14px}
 #relationsDlg .toolbody{padding:0 16px 16px}
 #relationsDlg .seg{margin-bottom:10px}
 #relationsDlg .rentry{display:flex;gap:6px;margin-top:8px;align-items:center}
 #relationsDlg .rentry .fopt{flex:1}
 #relationsDlg .rentry small{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
-#relationsDlg .rentry button:last-child{min-height:44px;background:#ffffff0c;padding:0 12px;border-radius:22px;font-size:14px}
-#relationsDlg .rentry button[aria-pressed=true]{color:#ff8984}
-#relationsDlg #relationStatus{color:#bbb;font-size:14px;line-height:1.4;margin:12px 0}
+#relationsDlg .rentry button:last-child{min-height:44px;background:rgb(var(--w)/.05);padding:0 12px;border-radius:22px;font-size:14px}
+#relationsDlg .rentry button[aria-pressed=true]{color:var(--l-red,#ff8984)}
+#relationsDlg #relationStatus{color:var(--l-mute,#bbb);font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
-#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:white;overscroll-behavior:contain}
+#pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:var(--ink);overscroll-behavior:contain}
 #pdfTools h2{margin:0;font-size:21px}
-#pdfTools p,#pdfStatus{font-size:14px;color:#b9b9be;line-height:1.4;margin:10px 0}
+#pdfTools p,#pdfStatus{font-size:14px;color:var(--l-mute,#b9b9be);line-height:1.4;margin:10px 0}
 #pdfFields{min-width:0;padding:0;border:0;margin:0}
 #pdfFields label,#pdfFields b{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
 #pdfFields .split{display:flex;align-items:center;gap:10px;padding-block:6px}
-#pdfFields input:not([type=checkbox]),#pdfFields select,#pdfClear{display:block;width:100%;margin-top:5px;border-radius:15px;height:44px;background:#303035;color:white;font:16px system-ui;padding:0 10px;border:none}
+#pdfFields input:not([type=checkbox]),#pdfFields select,#pdfClear{display:block;width:100%;margin-top:5px;border-radius:15px;height:44px;background:var(--l-in,#303035);color:var(--ink);font:16px system-ui;padding:0 10px;border:none}
 #pdfFields input[type=checkbox]{width:22px;height:22px;accent-color:#30d158}
-#pdfSources section{border-bottom:1px solid #ffffff24}
-#pdfSources button{color:#ff8580;float:right;min-height:36px;font-size:14px}
+#pdfSources section{border-bottom:1px solid rgb(var(--w)/.14)}
+#pdfSources button{color:var(--l-red,#ff8580);float:right;min-height:36px;font-size:14px}
 #pdfSources .pdfPair{clear:both}
 #pdfFields .pdfPair{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
 #pdfSign .pdfPair{grid-template-columns:minmax(0,1fr) minmax(0,1.55fr)}
@@ -34,11 +34,11 @@
 .viewer{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 .vtop{position:absolute;top:0;left:0;right:0;z-index:2;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:calc(var(--sat) + 8px) 14px 10px 20px;background:linear-gradient(rgba(0,0,0,.6),transparent)}
 .vtitle{display:block;max-width:calc(100% + 8px);margin:0 0 0 -8px;padding:2px 8px;border-radius:10px;text-align:left;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit}
-.vtitle:active{background:rgba(255,255,255,.12)}
-.vrename{display:block;box-sizing:border-box;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgba(255,255,255,.16);color:#fff;font:600 16px system-ui;text-align:left;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
+.vtitle:active{background:rgb(var(--w)/.12)}
+.vrename{display:block;box-sizing:border-box;height:32px;padding:0 10px;border:0;border-radius:10px;background:rgb(var(--w)/.16);color:var(--ink);font:600 16px system-ui;text-align:left;outline:none;box-shadow:inset 0 0 0 1.5px rgba(100,210,255,.7)}
 .vtw{min-width:0}
 .vrename{margin-left:-10px;width:calc(100% + 10px)}
-.vinfo{text-align:left;font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vinfo{text-align:left;font-size:12px;color:rgb(var(--w)/.6);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vbody{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--sat) + 70px) 0 calc(var(--sab) + 90px);-webkit-overflow-scrolling:touch}
 .vbody img,.vbody video{max-width:100%;max-height:100%;object-fit:contain}
 .vbody.doc{justify-content:flex-start;padding:0}
@@ -53,15 +53,15 @@
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgba(255,255,255,.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
+.v3d.ai-on>.docph{color:rgb(var(--w)/.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}
 .docph span{white-space:pre-line}
 .docph .vunzip{margin:22px auto 0;max-width:300px}
-.vunzip{display:block;width:100%;min-height:50px;margin:6px 0 10px;border-radius:25px;background:#ffffff1f;color:#fff;font-size:16px;font-weight:600}
+.vunzip{display:block;width:100%;min-height:50px;margin:6px 0 10px;border-radius:25px;background:rgb(var(--w)/.12);color:var(--ink);font-size:16px;font-weight:600}
 .vunzip:disabled{opacity:.7}
-.vzip div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid #ffffff1a}
+.vzip div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgb(var(--w)/.10)}
 .vzip span{min-width:0;overflow-wrap:anywhere}
 .vzip small{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
 .docph{text-align:center;color:var(--mute);padding:0 30px}
@@ -79,7 +79,7 @@
 .viewer.bare .vtop{translate:0 -12px}.viewer.bare .vbot{translate:0 14px}
 .tile,.row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .tile img{-webkit-user-drag:none}
-.mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgba(255,255,255,.85);background:rgba(0,0,0,.25);color:#fff}
+.mk{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;border:1.6px solid rgb(var(--w)/.85);background:rgba(0,0,0,.25);color:#fff}
 /* stesso ingombro della freccia che sostituisce: il nome non si sposta */
 .row>.mk{margin:0 -4px}
 .mk.on{background:#0a84ff;border-color:#0a84ff}
@@ -88,7 +88,7 @@
 body.selecting #mainbar{display:none;opacity:0;pointer-events:none}
 .vbot{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 14px);z-index:3;width:max-content;margin:0 auto}
 /* numero di pagina durante lo scorrimento dei PDF */
-.vpage{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;width:max-content;margin:0 auto;padding:5px 12px;border-radius:14px;background:rgba(30,30,34,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgba(255,255,255,.85);font:600 13px system-ui;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s,bottom .25s var(--ease);pointer-events:none}
+.vpage{position:absolute;left:0;right:0;bottom:calc(var(--sab) + 80px);z-index:2;width:max-content;margin:0 auto;padding:5px 12px;border-radius:14px;background:rgba(30,30,34,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:rgb(var(--w)/.85);font:600 13px system-ui;font-variant-numeric:tabular-nums;opacity:0;transition:opacity .3s,bottom .25s var(--ease);pointer-events:none}
 .vpage.on{opacity:1;transition:opacity .12s,bottom .25s var(--ease)}
 .viewer.bare .vpage{bottom:calc(var(--sab) + 18px)}
 /* orizzontale: il visore usa tutto lo schermo, i comandi restano sopra e rispettano la tacca */

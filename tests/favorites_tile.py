@@ -25,7 +25,6 @@ def check_empty(page):
     click(page, '#bHome')
     # Senza note autonome le voci che le riguardano non compaiono.
     click(page, '#bSet')
-    click(page, '#bFeatures')
     assert page.locator('#feature-notes').is_hidden() and page.locator('#feature-vault').is_visible()
 
 
@@ -67,7 +66,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for check in (check_empty, check_old_archive):
-            context = browser.new_context(viewport={'width': 390, 'height': 844})
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844})
             context.route('**/*', serve)
             page = context.new_page()
             page.set_default_timeout(8000)

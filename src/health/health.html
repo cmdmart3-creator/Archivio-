@@ -1,33 +1,27 @@
 <dialog id="healthDialog" aria-labelledby="healthTitle">
   <header class="sh-h"><span class="side"></span><h2 id="healthTitle">Spazio e controlli</h2><button class="cb sm" id="healthClose" aria-label="Chiudi"><i data-i="x"></i></button></header>
   <div class="sh-b">
-    <section id="healthStorage">
-      <div id="healthContent"></div>
-      <h3 class="cgt">App e altri dati</h3>
-      <div class="grp"><button class="row healthAction" id="bSpaceScan">Analizza lo spazio</button></div>
-      <p class="fn" id="vSpaceScan" role="status"></p>
+    <section id="healthStorage"><div id="healthContent"></div></section>
+    <h3 class="cgt">Libera spazio</h3>
+    <section>
+      <div class="grp"><button class="row healthAction" id="bSpaceScan"><i data-i="disk"></i><span class="rt"><b>Analizza lo spazio</b><small id="vSpaceScan" role="status"></small></span></button></div>
       <div id="spaceReport"></div>
-      <div id="healthFiles"></div>
     </section>
     <section id="healthDuplicates">
-      <h3 class="cgt">Duplicati</h3>
-      <div class="grp"><button class="row healthAction" id="findDuplicates">Cerca file identici</button></div>
-      <p class="fn">Confronto dei contenuti, anche con nomi diversi. Include gli allegati ed esclude il cestino.</p>
+      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.</small></span></button></div>
       <div id="duplicateReport" aria-live="polite"></div>
     </section>
+    <h3 class="cgt">Controlli</h3>
     <section id="healthIntegrity">
-      <h3 class="cgt">Integrità</h3>
-      <p class="healthReport" id="quickHealth" aria-live="polite" hidden></p>
-      <div class="grp"><button class="row healthAction" id="checkIntegrity">Controlla archivio</button></div>
-      <p class="fn">Verifica file mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</p>
+      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</small></span></button></div>
+      <p class="fn healthReport" id="quickHealth" aria-live="polite" hidden></p>
       <div id="integrityReport" aria-live="polite"></div>
-      <h3 class="cgt">Backup completo</h3>
-      <div class="grp"><button class="row healthAction" id="chooseBackup">Verifica un backup ZIP</button></div>
+      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.</small></span></button></div>
       <input type="file" id="healthZip" accept=".zip,application/zip" hidden>
-      <p class="fn">Controlla indice, file e somme CRC senza importare dati. Sono esclusi i backup incrementali e la cassaforte.</p>
       <div id="backupReport" aria-live="polite"></div>
     </section>
-    <p class="fn">I controlli avvengono sul dispositivo. Nessun elemento viene eliminato.</p>
+    <p class="fn">I controlli avvengono sul dispositivo e non eliminano nulla.</p>
+    <div id="healthFiles"></div>
   </div>
 </dialog>
 <dialog id="duplicatePrompt" aria-labelledby="duplicateTitle">

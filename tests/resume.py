@@ -88,7 +88,7 @@ def check_photo(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+        page = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
                                    reduced_motion='no-preference').new_page()
         page.route('**/*', serve)
         page.set_default_timeout(8000)

@@ -1,4 +1,4 @@
-#healthDialog,#duplicatePrompt{margin:auto;padding:0;color:#fff;width:min(94vw,540px);max-width:100%}
+#healthDialog,#duplicatePrompt{margin:auto;padding:0;color:var(--ink);width:min(94vw,540px);max-width:100%}
 #healthDialog{max-height:88dvh}
 #healthDialog[open]{display:flex;flex-direction:column}
 #healthDialog .sh-b{overscroll-behavior:contain}
@@ -7,13 +7,15 @@
 #healthDialog .rt small,#healthDialog .rt b{white-space:normal;overflow-wrap:anywhere}
 #healthDialog .row{min-height:48px;gap:10px}
 #healthDialog .row+.row::before{left:16px}
-#healthDialog .row strong{font-size:14px;font-weight:500;white-space:nowrap;color:#c7c7ce}
+#healthDialog .row strong{font-size:14px;font-weight:500;white-space:nowrap;color:var(--l-mute,#c7c7ce)}
 #healthDialog .grp{margin-bottom:10px}
-#healthDialog .healthAction{color:var(--rem-c,#69cfff);font-weight:600;justify-content:center;text-align:center}
+#healthDialog .healthAction>svg{color:rgb(var(--w)/.82)}
+#healthDialog .healthAction{padding-block:11px}
 #healthDialog button:disabled{opacity:.55}
 #healthDialog .healthReport{font-size:15px;line-height:1.45;overflow-wrap:anywhere;margin:10px}
+#healthDialog .fn.healthReport{font-size:14px;margin:0 12px 14px}
 #healthDialog .healthTotal{padding:16px 16px 4px;font-size:30px;letter-spacing:-.03em;font-weight:600}
-#healthDialog .healthBar{display:flex;height:10px;overflow:hidden;border-radius:10px;background:#ffffff14;margin:12px 16px}
+#healthDialog .healthBar{display:flex;height:10px;overflow:hidden;border-radius:10px;background:rgb(var(--w)/.08);margin:12px 16px}
 #healthDialog .healthDot{width:10px;height:10px;border-radius:50%;flex:none}
 #duplicatePrompt{padding:20px}
 #duplicatePrompt h2{margin:0;font-size:20px}

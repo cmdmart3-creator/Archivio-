@@ -15,7 +15,7 @@ function pickPlace(isCurrent,done){
     save.disabled=false;
     save.onclick=()=>{
       if(!current())return;
-      const title=name.value.trim()||'Posizione del '+new Date().toLocaleDateString('it-IT');
+      const title=name.value.trim()||'Posizione del '+new Date().toLocaleDateString(LC);
       dialog.close();done(title,'https://maps.apple.com/?ll='+ll)
     }
   },error=>{

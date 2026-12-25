@@ -2,7 +2,7 @@
 /* Angoli concentrici: pannello 34px = campo e X (26px) + margine 8px; Filtri e Applica (20px)
    stanno a 14px dal bordo, così anche in basso la distanza è uguale lungo la curva. */
 .ov{position:fixed;inset:0;z-index:45}
-.ov-bg{position:absolute;inset:0;background:rgba(0,0,0,.35);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.ov-bg{position:absolute;inset:0;background:var(--l-scrim,rgba(0,0,0,.35));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
 .ss{position:absolute;left:8px;right:8px;top:calc(var(--sat) + 8px);max-height:calc(56vh - var(--sat));transition:max-height .3s ease;display:flex;flex-direction:column;border-radius:34px;overflow:hidden;padding:8px;max-width:704px;margin:0 auto}
 #search .ss:not(.full){max-height:min(56vh - var(--sat),var(--vvh,100vh) - var(--sat) - 16px)}
 .ss.full{max-height:calc(100vh - var(--sat) - var(--sab) - 24px)}
@@ -11,34 +11,34 @@
 .nhead .cb.sm{width:52px;height:52px}
 .nss #nbody{border-radius:26px}
 .sf input{flex:1;height:52px;border-radius:26px;border:0;outline:0;padding:0 20px;font-size:17px;-webkit-appearance:none;appearance:none}
-.sf input::placeholder{color:rgba(235,235,245,.45)}
+.sf input::placeholder{color:rgb(var(--w)/.45)}
 .sf input::-webkit-search-cancel-button{display:none}
 #search .sf input{min-width:0}
 /* Filtri sempre a sinistra, poi i chip che scorrono in orizzontale fino al bordo del pannello. */
 #searchTools{padding:6px 0 6px 6px;display:flex;align-items:center;gap:8px;min-width:0}
-#searchTools button,#applyFilters,#clearFilters{min-height:40px;padding:0 12px;border:0;border-radius:20px;font-size:15px;background:#ffffff14;color:white;white-space:nowrap;flex:none}
-#searchTools #toggleFilters[aria-expanded=true],#applyFilters{background:#fff;color:#070708}
+#searchTools button,#applyFilters,#clearFilters{min-height:40px;padding:0 12px;border:0;border-radius:20px;font-size:15px;background:rgb(var(--w)/.08);color:var(--ink);white-space:nowrap;flex:none}
+#searchTools #toggleFilters[aria-expanded=true],#applyFilters{background:var(--btn);color:var(--btnk)}
 #quickFilters{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;padding-right:6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
 #quickFilters::-webkit-scrollbar{display:none}
-#searchTools .qf{min-height:36px;padding:0 13px;font-size:14px;background:none;color:#d7d7dc;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
-#searchTools .qf.on{background:#65cef72e;color:#bfeaff;box-shadow:inset 0 0 0 1px #65cef799}
+#searchTools .qf{min-height:36px;padding:0 13px;font-size:14px;background:none;color:var(--l-mute,#d7d7dc);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
+#searchTools .qf.on{background:#65cef72e;color:var(--l-sky,#bfeaff);box-shadow:inset 0 0 0 1px #65cef799}
 #searchTools .qf.x{display:flex;align-items:center;gap:6px;padding-right:10px}
 #searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
-#searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:#111113;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.08)}
+#searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--l-in,#111113);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13),inset 0 1px 0 rgb(var(--w)/.08)}
 #filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}
 .rangeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:#ccc}
+.rangeGrid label{display:grid;gap:5px;min-width:0;font-size:13px;color:var(--l-mute,#ccc)}
 .rangeGrid .rmsg{box-sizing:border-box;min-width:0;max-width:100%;height:44px;font-size:16px;padding:0 8px;color-scheme:dark;appearance:none;-webkit-appearance:none;text-align:left}
 .rangeGrid select.rmsg{appearance:auto;-webkit-appearance:auto}
-.rangeGrid option{background:#242426;color:#fff}
+.rangeGrid option{background:var(--l-in,#242426);color:var(--ink)}
 .rangeGrid .both{grid-column:1/-1}
 @media(max-width:370px){.rangeGrid label:has(input[type=date]){grid-column:1/-1;align-items:center;grid-template-columns:52px minmax(0,1fr)}}
 .filterActions{display:flex;gap:8px;margin-top:12px}
 #applyFilters{flex:1;font-weight:600}
-#clearFilters{color:#d7d7dc}
+#clearFilters{color:var(--l-mute,#d7d7dc)}
 #smartAdvanced summary{padding:10px 0;cursor:pointer}
-.rangeAlert{color:#ffb6ae;margin:8px 0;font-size:14px}
+.rangeAlert{color:var(--l-red,#ffb6ae);margin:8px 0;font-size:14px}
 #sres{overflow:auto;min-height:0;overscroll-behavior:contain;margin-top:4px}
 #sres:empty{display:none}
 #sres .row::before{left:64px}

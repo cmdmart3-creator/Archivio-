@@ -178,7 +178,7 @@ function showAdded(ids,from){
 }
 
 /* Schede e scelte: il velo della voce attiva scivola su quella nuova. */
-const PICKS='.seg,.cTabs,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
+const PICKS='.seg,.sortbar',PICKED=':is(.on,[aria-checked=true],[aria-pressed=true])';
 document.addEventListener('click',e=>{
   const box=e.target.closest(PICKS),from=box?.querySelector(PICKED);if(!from||flowStill())return;
   const a=from.getBoundingClientRect(),value=from.textContent;

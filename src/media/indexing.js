@@ -15,14 +15,14 @@ async function readExif(blob){
   return{exif:Object.keys(o).length?o:null,takenAt:t instanceof Date&&!isNaN(t)?+t:null};
 }
 function exifLine(it){
-  const ex=it.exif,p=[],num=v=>String(+v.toFixed(1)).replace('.',',');
+  const ex=it.exif,p=[],num=v=>dec(+v.toFixed(1));
   if(ex){
     let cam=ex.model||'';if(cam&&ex.make&&ex.make!=='Apple'&&!cam.toLowerCase().includes(ex.make.toLowerCase().split(' ')[0]))cam=ex.make+' '+cam;if(cam)p.push(cam);
     if(ex.lens&&!/iphone|ipad/i.test(ex.lens)&&ex.lens.length<40)p.push(ex.lens);
     const fl=ex.fl35||ex.fl;if(fl)p.push(Math.round(fl)+' mm');if(ex.f)p.push('ƒ/'+num(ex.f));
     if(ex.t)p.push(ex.t>=1?num(ex.t)+' s':'1/'+Math.round(1/ex.t)+' s');if(ex.iso)p.push('ISO '+ex.iso);
   }
-  const d=it.takenAt?new Date(it.takenAt).toLocaleString('it-IT',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+  const d=it.takenAt?new Date(it.takenAt).toLocaleString(LC,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   return esc(p.join(' · '))+(d?(p.length?'<br>':'')+'Scattata il '+esc(d):'');
 }
 const ocrOn=()=>LS.get('archivio.ocr')!=='0';

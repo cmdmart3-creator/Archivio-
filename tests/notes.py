@@ -108,7 +108,7 @@ if __name__ == '__main__':
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'),
                                      args=['--use-fake-device-for-media-stream',
                                            '--use-fake-ui-for-media-stream'])
-        context = browser.new_context(viewport={'width': 375, 'height': 720},
+        context = browser.new_context(locale='it-IT', viewport={'width': 375, 'height': 720},
                                       has_touch=True, permissions=['microphone'])
         context.route('**/*', serve)
         tab = context.new_page()
@@ -118,7 +118,7 @@ if __name__ == '__main__':
         tab.goto(URL)
         ready(tab)
         check_rich(tab)
-        fresh = browser.new_page()
+        fresh = browser.new_page(locale='it-IT')
         fresh.route('**/*', serve)
         fresh.set_default_timeout(5000)
         fresh.goto(URL)

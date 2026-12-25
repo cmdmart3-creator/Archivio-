@@ -69,7 +69,7 @@ $('#memoExtract').onclick=()=>{
   const start=ta.value.trimEnd(),room=Math.max(0,Math.min(4000,ta.maxLength-start.length-1));
   ta.value=(start?start+'\n':'')+text.slice(0,room);
   $('#memoExtract').hidden=true;
-  $('#memoStatus').textContent=text.length>room?'Inseriti solo i primi '+room.toLocaleString('it-IT')+' caratteri.':''
+  $('#memoStatus').textContent=text.length>room?'Inseriti solo i primi '+room.toLocaleString(LC)+' caratteri.':''
 };
 $('#memoDlg').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();closeMemo()}});
 $('#memoDlg').addEventListener('cancel',e=>{e.preventDefault();closeMemo()});

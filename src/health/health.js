@@ -48,7 +48,7 @@ function paintQuickHealth(){
     target.textContent=badge.textContent='Controllo automatico in attesa';
     return
   }
-  const time=new Date(r.at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
+  const time=new Date(r.at).toLocaleString(LC,{dateStyle:'short',timeStyle:'short'});
   const total=r.missing+r.orphans+r.attachments;
   badge.textContent=total?'Anomalie da verificare · '+total:r.skipped?'Controllo parziale':'Controllo · '+time;
   const detail=total?'File mancanti '+r.missing+' · File o anteprime senza voce '+r.orphans+' · Allegati senza nota '+r.attachments+'. Avvia il controllo completo per i dettagli.':'Nessuna anomalia tra le voci controllate.';
@@ -122,7 +122,7 @@ async function healthAside(work){
   try{return await work()}
   finally{
     healthPreview=false;
-    if($('#pArchive').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
+    if($('#settings').classList.contains('on')){healthDialog.showModal();body.scrollTop=scroll}
   }
 }
 healthDialog.addEventListener('click',async e=>{

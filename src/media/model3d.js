@@ -281,8 +281,8 @@ async function showModel(it,blob,seq,anyway=false){
     // La memoria può mancare anche appena dopo il primo disegno.
     const steady=setTimeout(()=>m3dLearn(m3dKind(ext),blob.size,true),2500);
     m3dNow={stop(){clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
-    const n=v=>(+v.toPrecision(4)).toLocaleString('it');
-    $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString('it')+' triangoli':'');
+    const n=v=>(+v.toPrecision(4)).toLocaleString(LC);
+    $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString(LC)+' triangoli':'');
   }catch(e){
     const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
@@ -430,7 +430,7 @@ async function unzipMany(ids){
   if(bad)text.push(bad===1?'1 file danneggiato saltato.':bad+' file danneggiati saltati.');
   if(cut.length)text.push((cut.length===1?'«'+cut[0]+'» è incompleto o danneggiato':cut.length+' archivi sono incompleti o danneggiati')+': possono mancare dei file. Conserva l\'originale.');
   if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
-  else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?' e altri '+(failed.length-3):'')+'.');
+  else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?andMore(failed.length-3):'')+'.');
   if(stop)text.push(stop);
   toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,'Mostra',true)
 }
@@ -441,9 +441,9 @@ async function showZip(it,blob,seq){
   if(seq!==vSeq||!box.isConnected)return;
   if(!list){box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+'</b>'+(why0||'Contenuto non leggibile.')+'<br>Tocca Condividi per aprirlo con un\'altra app.</div>';return}
   const {wanted,total,why}=unzipPlan(list);
-  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString('it')+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+(list.partial?'<p role="status">'+PARTIAL+'</p>':'')+
+  box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString(LC)+' file · '+storageSize(total)+' una volta estratti'+(list.some(e=>e.locked)?' · Protetto da password':'')+'</p>'+(list.partial?'<p role="status">'+PARTIAL+'</p>':'')+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
-    (list.length>ZIP_ROWS?'<p>e altri '+(list.length-ZIP_ROWS).toLocaleString('it')+' file</p>':'')+'</div>';
+    (list.length>ZIP_ROWS?'<p>'+(EN?'and '+(list.length-ZIP_ROWS).toLocaleString(LC)+' more files':'e altri '+(list.length-ZIP_ROWS).toLocaleString(LC)+' file')+'</p>':'')+'</div>';
   if(!wanted.length||!canUnzip(it))return;
   const el=document.createElement(why?'p':'button');
   if(why)el.textContent=why;else{el.type='button';el.className='vunzip';el.textContent='Estrai in una cartella';el.addEventListener('click',()=>unzipAll(it,blob,wanted,seq,el))}

@@ -345,7 +345,7 @@ const DOCS=(()=>{
     if(!root.h.size)throw Error('eml');
     const used=unescaped(body);for(const [id,p] of shown)if(!used.includes('cid:'+id))save(p);
     const g=k=>words2047(root.h.get(k)),when=new Date(g('date'));
-    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
+    return {html:mailHead(g('subject'),[['Da',g('from')],['A',g('to')],['Cc',g('cc')],['Data',isNaN(when)?g('date'):when.toLocaleString(LC,{dateStyle:'long',timeStyle:'short'})]])+body,files,res:async k=>cid.get(k)}
   }
 
   /* --- vecchi file Office ed Outlook: contenitore a settori --- */
@@ -437,7 +437,7 @@ const DOCS=(()=>{
     const c=await compound(blob),text=(base,id)=>{const u=c.get(base+'__substg1.0_'+id+'001F'),a=u?null:c.get(base+'__substg1.0_'+id+'001E');return (u?wide.decode(u):a?ansi.decode(a):'').replace(/\0+$/,'')};
     if(!c.names.some(n=>n.startsWith('__substg1.0_')))throw Error('msg');
     const props=c.get('__properties_version1.0');let when='';
-    if(props){const d=new DataView(props.buffer,props.byteOffset,props.byteLength);for(const id of [0x0e060040,0x00390040])for(let p=32;p+16<=props.length;p+=16)if(!when&&d.getUint32(p,true)===id){const t=Number(d.getBigUint64(p+8,true)/10000n)-11644473600000;if(t>0)when=new Date(t).toLocaleString('it-IT',{dateStyle:'long',timeStyle:'short'})}}
+    if(props){const d=new DataView(props.buffer,props.byteOffset,props.byteLength);for(const id of [0x0e060040,0x00390040])for(let p=32;p+16<=props.length;p+=16)if(!when&&d.getUint32(p,true)===id){const t=Number(d.getBigUint64(p+8,true)/10000n)-11644473600000;if(t>0)when=new Date(t).toLocaleString(LC,{dateStyle:'long',timeStyle:'short'})}}
     const files=[],cid=new Map(),lost=[];
     for(const base of new Set(c.names.map(n=>/^__attach[^/]*\//.exec(n)?.[0]).filter(Boolean))){
       const data=c.get(base+'__substg1.0_37010102');if(!data){lost.push(text(base,'3001')||text(base,'3704')||'Messaggio');continue}
@@ -469,11 +469,11 @@ const DOCS=(()=>{
         // Le date nel formato breve di Excel seguono la lingua del computer; la libreria le scrive con il mese davanti.
         const days=c=>/^m\\/d\\/yy(yy)?(\\\\? h:mm)?$/.exec(c.z===14?'m/d/yy':c.z===22?'m/d/yy h:mm':c.z||'');
         const y1904=!!(wb.Workbook&&wb.Workbook.WBProps&&wb.Workbook.WBProps.date1904);
-        if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c))c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
+        if(!raw&&!ods)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&days(c)&&LC!=='en-US')c.w=XLSX.SSF.format('dd/mm/yyyy'+(days(c)[2]?' hh:mm':''),c.v,{date1904:y1904});else if(!EN&&c&&c.t==='n'&&/\\d[.,]\\d/.test(c.w)&&!/[:\\/]/.test(c.w)&&!/[ymdhs]/i.test(String(c.z||'').replace(/"[^"]*"|\\[[^\\]]*\\]|\\\\.|General/g,'')))c.w=c.w.replace(/[.,]/g,x=>x==='.'?',':'.');
         const IT={January:'gennaio',February:'febbraio',March:'marzo',April:'aprile',May:'maggio',June:'giugno',July:'luglio',August:'agosto',September:'settembre',October:'ottobre',November:'novembre',December:'dicembre',
           Monday:'lunedì',Tuesday:'martedì',Wednesday:'mercoledì',Thursday:'giovedì',Friday:'venerdì',Saturday:'sabato',Sunday:'domenica',
           Jan:'gen',Feb:'feb',Mar:'mar',Apr:'apr',Jun:'giu',Jul:'lug',Aug:'ago',Sep:'set',Oct:'ott',Nov:'nov',Dec:'dic',Mon:'lun',Tue:'mar',Wed:'mer',Thu:'gio',Fri:'ven',Sat:'sab',Sun:'dom'};
-        if(!raw)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&c.w&&/mmm|ddd/i.test(c.z||''))c.w=c.w.replace(/[A-Z][a-z]{2,8}/g,m=>c.z.toLowerCase().includes('mmm')&&m==='May'&&!/mmmm/i.test(c.z)?'mag':IT[m]||m);
+        if(!raw&&!EN)for(const row of ws['!data']||[])for(const c of row||[])if(c&&c.t==='n'&&c.w&&/mmm|ddd/i.test(c.z||''))c.w=c.w.replace(/[A-Z][a-z]{2,8}/g,m=>c.z.toLowerCase().includes('mmm')&&m==='May'&&!/mmmm/i.test(c.z)?'mag':IT[m]||m);
         const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:'',range:r});
         while(rows.length&&rows[rows.length-1].every(v=>v===''))rows.pop();
         return {name,rows,partial}

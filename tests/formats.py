@@ -574,7 +574,7 @@ def main():
         for check in [check_raw, check_pictures, check_documents, check_old, check_mail, check_structure, check_sheets, check_archives, check_damaged, check_drawings, check_signed, check_video]:
             if only and 'check_' + only != check.__name__:
                 continue
-            context = browser.new_context(viewport={'width': 390, 'height': 844}, has_touch=True)
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)
             context.route('**/*', local)
             page = context.new_page()
             page.set_default_timeout(20000)

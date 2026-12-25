@@ -105,7 +105,7 @@ def check_clipboard(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        page = browser.new_page(viewport={'width': 320, 'height': 655}, has_touch=True)
+        page = browser.new_page(locale='it-IT', viewport={'width': 320, 'height': 655}, has_touch=True)
         page.route('**/*', serve)
         errors=[]
         page.on('pageerror', lambda e: errors.append(str(e)))

@@ -7,7 +7,7 @@ for(const [now,yesterday] of [['2026-03-30T00:15','2026-03-29'],['2026-10-25T23:
     constructor(...args){super(...(args.length?args:[now]))}
     static now(){return +new Date(now)}
   }
-  const ctx=vm.createContext({Date:Clock,document:{addEventListener(){}}});
+  const ctx=vm.createContext({EN:false,LC:'it-IT',Date:Clock,document:{addEventListener(){}}});
   vm.runInContext(source('core/helpers'),ctx);
   assert.equal(ctx.dayLabel(yesterday+'T12:00'),'Ieri');
   assert.equal(ctx.dayLabel(now),'Oggi')

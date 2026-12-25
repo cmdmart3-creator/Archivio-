@@ -277,7 +277,7 @@ if __name__ == '__main__':
         for check in CHECKS:
             if sys.argv[1:] and check.__name__ not in sys.argv[1:]:
                 continue
-            context = browser.new_context(viewport={'width': 390, 'height': 800})
+            context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 800})
             page = context.new_page()
             page.route('**/*', route)
             page.set_default_timeout(6000)

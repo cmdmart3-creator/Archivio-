@@ -74,12 +74,6 @@ for(const event of ['pointerup','pointercancel','lostpointercapture']){
   })
 }
 window.addEventListener('blur',()=>finishOrder(false));
-orderBody.addEventListener('change',e=>{
-  const key=e.target.dataset.count;if(!HOME_LIMITS.includes(key))return;
-  if(e.target.value)UI.limits[key]=Number(e.target.value);else delete UI.limits[key];
-  if(key==='resume'&&UI.home.resume)try{localStorage.setItem(resumeKey,JSON.stringify(recentIds()))}catch{}
-  uiSave();render()
-});
 orderBody.addEventListener('keydown',e=>{
   const handle=e.target.closest('.grip');if(!handle||dragOrder)return;
   const order=UI[handle.dataset.order].order,i=order.indexOf(handle.dataset.key);

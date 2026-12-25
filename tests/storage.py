@@ -70,7 +70,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         for check in [check_purge, check_expiry, check_swipe]:
-            page = browser.new_page()
+            page = browser.new_page(locale='it-IT')
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.route('**/*', serve)

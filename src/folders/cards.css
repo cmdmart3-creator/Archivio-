@@ -1,42 +1,40 @@
 /* cartelle */
 .folhead{display:flex;align-items:center;gap:10px;margin:8px 2px 2px}
-.folhead b{flex:1;min-width:0;font-size:24px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fc,#fff)}
+.folhead b{flex:1;min-width:0;font-size:24px;font-weight:700;letter-spacing:-.015em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--l-fc,var(--fc,var(--ink)))}
 .folhead .cb{flex:none}
 .folgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
-.dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:#fff;border:0;font:inherit;cursor:pointer;touch-action:manipulation}
+.dcard.folcard{min-height:116px;border-radius:26px;padding:15px 16px 14px;width:100%;color:var(--ink);border:0;font:inherit;cursor:pointer;touch-action:manipulation}
 .folcard .mk{position:absolute;top:12px;right:12px}
-.folcard.sel{--rim:rgba(255,255,255,.92);--rimw:1.5px}
+.folcard.sel{--rim:rgb(var(--w)/.92);--rimw:1.5px}
 .folcard{-webkit-touch-callout:none}
-.folcard>svg{color:var(--fc,#fff);flex:none}
+.folcard>svg{color:var(--l-fc,var(--fc,var(--ink)));flex:none}
 .folcard .foln{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;font-weight:600;line-height:1.2;word-break:break-word}
 .fpick{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-.fopt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:rgba(255,255,255,.09);color:#fff;font:500 16px -apple-system,system-ui,sans-serif;text-align:left;touch-action:manipulation}
+.fopt{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:rgb(var(--w)/.09);color:var(--ink);font:500 16px -apple-system,system-ui,sans-serif;text-align:left;touch-action:manipulation}
 .fopt:active{transform:scale(.98)}
 .fopt i{width:14px;height:14px;border-radius:50%;background:var(--sw);flex:none}
-.fopt i.none{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.fopt i.none{background:none;box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.4)}
 .fopt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fopt small{color:rgba(255,255,255,.55);font-size:13px}
-.fopt.cur{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
-.fopt.add{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.16);color:rgba(255,255,255,.8)}
+.fopt small{color:rgb(var(--w)/.55);font-size:13px}
+.fopt.cur{box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.9)}
+.fopt.add{background:none;box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.16);color:rgb(var(--w)/.8)}
 .fform{display:flex;flex-direction:column;gap:12px;min-width:0}
 #fdlg .dlg-c{max-height:calc(95dvh - var(--sat));overflow-y:auto;border-radius:28px}
 #fdlg .dlg-c>*{flex:none}
 #smartFields{display:grid;gap:10px}
-#smartFields small,.smart-info{font-size:14px;line-height:1.4;color:#bbb;overflow-wrap:anywhere}
+#smartFields small,.smart-info{font-size:14px;line-height:1.4;color:var(--l-mute,#bbb);overflow-wrap:anywhere}
 .smart-info{margin:12px 4px}
 #smartFields select{color-scheme:dark}
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
-dialog.toolpanel{margin:auto;color:white;width:min(96vw,480px);padding:0;max-height:92dvh}
+dialog.toolpanel{margin:auto;color:var(--ink);width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
 .toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
 .toolpanel h2{flex:1;font-size:19px;margin:0}
 .toolpanel header button{font-weight:600}
 .toolbody{overflow-y:auto;overscroll-behavior:contain}
 /* Strumenti: l'elenco sta nella pagina e scorre con lei. */
-#featuresList .row{padding-block:14px}
-#featuresList .rt b,#featuresList .rt small{white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 
-#linksDlg{margin:auto;color:white;width:min(94vw,420px);padding:18px}
+#linksDlg{margin:auto;color:var(--ink);width:min(94vw,420px);padding:18px}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
 #linksDlg h2{margin:0 0 12px;font-size:20px}
@@ -51,30 +49,30 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 #sortFiles[hidden]{display:none}
 #sortFiles::-webkit-scrollbar{display:none}
 #sortFiles button{flex:none;width:76px;text-align:center}
-#sortFiles .sth{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:18px;overflow:hidden;background:rgba(255,255,255,.07);transition:transform .16s var(--ease),box-shadow .16s}
+#sortFiles .sth{position:relative;display:grid;place-items:center;width:76px;height:76px;border-radius:18px;overflow:hidden;background:rgb(var(--w)/.07);transition:transform .16s var(--ease),box-shadow .16s}
 #sortFiles .sth img{width:100%;height:100%;object-fit:cover}
-#sortFiles [aria-pressed=true] .sth{transform:scale(.93);box-shadow:0 0 0 2.5px #fff}
+#sortFiles [aria-pressed=true] .sth{transform:scale(.93);box-shadow:0 0 0 2.5px var(--ink)}
 #sortFiles .mk{position:absolute;right:6px;top:6px;margin:0}
 #sortFiles .fname{display:block;margin-top:6px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sortFolders{display:grid;gap:8px;padding:0 18px 18px}
 
 /* cartelle suggerite */
-#sortFolders .cur{--rim:rgba(255,255,255,.9);--rimw:1.5px}
+#sortFolders .cur{--rim:rgb(var(--w)/.9);--rimw:1.5px}
 #sortTips{display:grid;gap:8px;padding:0 12px 12px}
 #sortTips[hidden],#sortFolders[hidden]{display:none}
-.tip{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:64px;padding:8px 8px 8px 10px;border-radius:18px;background:rgba(255,255,255,.09)}
+.tip{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:64px;padding:8px 8px 8px 10px;border-radius:18px;background:rgb(var(--w)/.09)}
 .tip .sth{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;overflow:hidden}
 .tip .sth img{width:100%;height:100%;object-fit:cover}
 .tip .tx{min-width:0;line-height:1.3}
 .tip b{display:block;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tip small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;color:var(--mute);font-size:13px}
-.tip button{display:flex;align-items:center;gap:7px;max-width:132px;min-height:44px;padding:0 12px;border-radius:22px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;font-weight:600;transition:transform .16s var(--ease)}
+.tip button{display:flex;align-items:center;gap:7px;max-width:132px;min-height:44px;padding:0 12px;border-radius:22px;background:rgb(var(--w)/.12);color:var(--ink);font-size:14px;font-weight:600;transition:transform .16s var(--ease)}
 .tip button:active{transform:scale(.95)}
-.tip button.no{background:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.tip button.no{background:none;box-shadow:inset 0 0 0 1.5px rgb(var(--w)/.35)}
 .tip button i{flex:none;width:12px;height:12px;border-radius:50%;background:var(--sw)}
 .tip button svg{flex:none}
 .tip button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sortGo,#sortHand{min-height:50px;border-radius:25px;font-size:16px;font-weight:600;text-align:center}
-#sortGo{margin-top:4px;background:#fff;color:#111}
-#sortGo:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.55)}
-#sortHand{min-height:44px;color:rgba(255,255,255,.8);font-size:15px}
+#sortGo{margin-top:4px;background:var(--btn);color:var(--btnk)}
+#sortGo:disabled{background:rgb(var(--w)/.12);color:rgb(var(--w)/.55)}
+#sortHand{min-height:44px;color:rgb(var(--w)/.8);font-size:15px}

@@ -1,8 +1,8 @@
 /* ===== angoli a superellisse (come Apple): il contorno lo disegna lo script, il raggio resta quello del CSS ===== */
 .sqc{border-radius:0!important;box-shadow:none!important}
-.sqr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible;fill:none;stroke:var(--rim,rgba(255,255,255,.08));stroke-width:calc(var(--rimw,1px) * 2)}
-.dcard{--rim:rgba(255,255,255,.11)}
-.grp,.cgrp{--rim:rgba(255,255,255,.07)}
+.sqr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:6;overflow:visible;fill:none;stroke:var(--rim,rgb(var(--w)/.08));stroke-width:calc(var(--rimw,1px) * 2)}
+.dcard{--rim:rgb(var(--w)/.11)}
+.grp,.cgrp{--rim:rgb(var(--w)/.07)}
 .media,.fopt{--rim:transparent}
-.trashbar,.fth,.ic{--rim:rgba(255,255,255,.08)}
+.trashbar,.fth,.ic{--rim:rgb(var(--w)/.08)}
 .fcard.sel .fth{--rim:#0a84ff;--rimw:2.5px}

@@ -1,5 +1,5 @@
 /* ---------- stella dei preferiti e cifre della Home (accents.js) ---------- */
-.favfx{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:#ffd60a}
+.favfx{position:absolute;inset:0;z-index:2;display:grid;place-items:center;pointer-events:none;color:var(--l-star,#ffd60a)}
 .favfx>*{grid-area:1/1}
 .favfx .full path{fill:currentColor}
 /* il riempimento lo disegna il livello sopra: sotto resta il contorno */

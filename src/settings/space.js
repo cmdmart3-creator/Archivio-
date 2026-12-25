@@ -114,7 +114,7 @@ async function spaceScan(){
 }
 const spaceFree=r=>r.old+r.left+(r.lib?.bytes||0);
 function spaceRender(r){
-  const size=n=>storageSize(n).replace(/,0(?= )/,'');
+  const size=n=>roundSize(n);
   const row=(label,value,detail='')=>'<div class="row"><span class="rt"><b>'+esc(label)+'</b>'+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><strong>'+esc(value)+'</strong></div>';
   const measured=r.content+(r.app?.bytes||0)+(r.lib?.bytes||0)+r.old+r.ready+r.left+(r.vault||0)+r.prefs+r.foreign.reduce((n,x)=>n+x[1],0);
   const lib=r.lib?size(r.lib.bytes)+(r.lib.opaque?' + '+r.lib.opaque+' non misurabili':''):'–';
@@ -179,7 +179,7 @@ async function spaceClean(){
         else for await(const [token] of dir.entries())if(token!==pending.diskToken)await dir.removeEntry(token,{recursive:true})
       }
     }
-    freed='Liberati '+storageSize(spaceFree(r)).replace(/,0(?= )/,'')+'.'
+    freed='Liberati '+roundSize(spaceFree(r))+'.'
   }catch(e){freed='Pulizia non completata. Riprova.'}
   await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }

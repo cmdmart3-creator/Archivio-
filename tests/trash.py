@@ -216,7 +216,7 @@ def check(page):
     page.wait_for_timeout(500)
     assert not trashed(page)
     click(page, '#bHome')
-    page.locator('#pArchive.on').wait_for()
+    page.locator('#settings.on').wait_for()
     # Fatta una copia, il puntino sparisce.
     page.evaluate("localStorage.setItem('archivio.lastBackup',Date.now())")
     page.reload()
@@ -227,7 +227,7 @@ def check(page):
 def main():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        context = browser.new_context(viewport={'width': 390, 'height': 844}, reduced_motion='reduce', service_workers='block')
+        context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, reduced_motion='reduce', service_workers='block')
         page = context.new_page()
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
