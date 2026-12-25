@@ -52,7 +52,7 @@ function paintQuickHealth(){
   const total=r.missing+r.orphans+r.attachments;
   badge.textContent=total?'Anomalie da verificare · '+total:r.skipped?'Controllo parziale':'Controllo · '+time;
   const detail=total?'File mancanti '+r.missing+' · File o anteprime senza voce '+r.orphans+' · Allegati senza nota '+r.attachments+'. Avvia il controllo completo per i dettagli.':'Nessuna anomalia tra le voci controllate.';
-  target.textContent='Controllo automatico del '+time+' · '+r.checked+' elementi. '+detail+(r.skipped?' '+r.skipped+' voci nuove in altre finestre. Riapri Archivio.':'')+' Verifica giornaliera dei collegamenti, senza leggere il contenuto dei file.'
+  target.textContent='Controllo automatico del '+time+' · '+r.checked+' elementi. '+detail+(r.skipped?' '+r.skipped+' voci nuove in altre finestre. Riapri Archivio.':'')
 }
 function scheduleQuickHealth(){
   clearTimeout(quickHealthTimer);
@@ -101,10 +101,10 @@ function healthActive(run){return healthRun===run&&(healthDialog.open||healthPre
 function healthShow(){
   ++healthRun;
   for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
-  healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  healthDialog.querySelectorAll('button:not(#ocrRetry)').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
-  spaceReset();
+  spaceReset();ocrStatus();
   healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
@@ -160,7 +160,7 @@ async function healthStorage(run){
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML='<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">'+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
-    +'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>';
+    +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?'<h3 class="cgt">File più grandi</h3><div class="grp">'+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){

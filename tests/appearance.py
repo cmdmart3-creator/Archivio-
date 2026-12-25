@@ -182,18 +182,36 @@ def check_browser():
         red = page.evaluate(backdrop)
         assert red != before and 'rgb(31, 32, 36)' not in red
         assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == red
-        # v208: con un tocco su un colore lo sfondo è fatto e resta, senza nome né conferma.
-        assert page.locator('#cMixAct button').count() == 0 and page.locator('#cBody .sws button').count() == 6
+        # v209: i colori si scelgono solo nell'editor. Nuova è sempre in fondo, Modifica solo per una combinazione propria.
+        assert page.locator('#cBody .sws').count() == 0 and page.locator('[data-mix="edit"]').count() == 0
+        assert page.locator('.cSets button').last.inner_text() == 'Nuova'
+        page.click('[data-mix="new"]')
+        assert page.locator('#cTitle').inner_text() == 'Nuova combinazione' and page.locator('[data-mix="del"]').count() == 0
         on = '#cBody .sws button[aria-pressed="true"]'
+        # Propone già un colore, sull'anteprima; con un tocco solo cambia lo sfondo intero.
+        assert page.locator('[data-zone="all"].on').count() == 1 and page.locator(on).count() == 1
+        assert page.evaluate(backdrop) != red and page.evaluate(saved) == 'ruby,fiamma,coral|0'
         page.click('#cBody .sws [data-v="mint"]')
-        assert page.locator(on).get_attribute('data-v') == 'mint' and page.locator('.cSets [aria-pressed="true"]').count() == 0
-        assert page.evaluate(backdrop) != red and page.evaluate(saved).split(',')[1] == 'mint'
-        # Oppure un colore qualsiasi, dal vivo; si salva chiudendo il selettore.
+        assert page.locator(on).get_attribute('data-v') == 'mint' and page.evaluate(saved) == 'ruby,fiamma,coral|0'
+        # Annulla e Indietro non aggiungono niente.
+        page.click('[data-mix="cancel"]')
+        assert page.evaluate(backdrop) == red and page.locator('[data-own]').count() == 0
+        page.click('[data-mix="new"]')
+        page.click('#cBack')
+        assert page.evaluate(backdrop) == red and page.evaluate(saved) == 'ruby,fiamma,coral|0'
+        page.click('[data-mix="new"]')
         page.fill('#cAny', '#aa7722')
         assert page.locator('#cBody .sws .any.on').count() == 1 and page.locator(on).count() == 0
-        page.locator('#cAny').dispatch_event('change')
-        assert page.evaluate(saved).split(',')[1] == '#aa7722'
-        page.click('[data-mix="keep"]')
+        page.click('[data-mix="save"]')
+        assert page.evaluate(saved).split(',')[1] == '#aa7722' and page.evaluate(saved).endswith('|1')
+        assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'La mia 1'
+        # Anche con una propria scelta se ne può aggiungere un'altra; gli stessi colori due volte no.
+        assert page.locator('[data-mix="new"]').is_visible() and page.locator('[data-mix="edit"]').is_visible()
+        page.click('[data-mix="new"]')
+        page.fill('#cAny', '#aa7722')
+        page.click('[data-mix="save"]')
+        assert page.locator('#cTitle').inner_text() == 'Nuova combinazione' and page.evaluate(saved).endswith('|1')
+        page.click('[data-mix="cancel"]')
         assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'La mia 1'
         # Modificarla: finché non si salva cambia solo l'anteprima; Annulla e Indietro rimettono com'era.
         mine, stored = page.evaluate(backdrop), page.evaluate(saved)
@@ -205,6 +223,8 @@ def check_browser():
             page.click(leave)
             assert page.evaluate(backdrop) == mine and page.locator('#cTitle').inner_text() == 'Personalizzazione'
         page.click('[data-mix="edit"]')
+        assert page.locator('[data-zone="all"].on').count() == 1
+        page.click('.cColorSections [data-zone="top"]')
         assert page.locator('#cBody .sws button').count() == 6
         page.click('#cBody .sws [data-v="sky"]')
         page.click('.cColorSections [data-zone="mid"]')
@@ -227,8 +247,9 @@ def check_browser():
         page.click('[data-own="0"]')
         assert page.evaluate(backdrop) == tinted
         # Eliminandola si torna alla prima combinazione.
+        page.click('[data-mix="new"]')
         page.click('#cBody .sws [data-v="orange"]')
-        page.click('[data-mix="keep"]')
+        page.click('[data-mix="save"]')
         assert page.evaluate(saved).endswith('|2')
         page.click('[data-mix="edit"]')
         page.click('[data-mix="del"]')
@@ -236,6 +257,15 @@ def check_browser():
         page.click('[data-own="0"]')
         page.click('#cBack')
         assert page.locator('#vColor').inner_text() == 'La mia 1'
+        # Con la v208 un colore si usava senza salvarlo: aprendo la pagina entra tra le proprie, le altre restano.
+        page.evaluate('''()=>{const u=JSON.parse(localStorage['archivio.ui']);Object.assign(u.bg,{top:'#aa3311',mid:'#aa7711',low:'#77aa11'});
+            localStorage['archivio.ui']=JSON.stringify(u);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}''')
+        page.click('#bCustom')
+        assert page.locator('[data-own]').count() == 2 and page.locator('[data-own="1"].on').count() == 1
+        page.click('[data-mix="edit"]')
+        page.click('[data-mix="del"]')
+        page.click('[data-own="0"]')
+        page.click('#cBack')
         # Scuro: pagina nera senza effetti, le tinte scelte tornano con Glass.
         choose('bg.kind', 'black')
         assert page.evaluate(flat) == ['none, none', 'rgb(0, 0, 0)'] and page.locator('#vColor').inner_text() == 'Nero'
@@ -309,11 +339,19 @@ def check_browser():
         # Il bagliore si accende solo mentre l'app lavora: invio al bot, backup, testo nelle foto, ricerca.
         air = "s=>{const e=document.querySelector(s+'>.air'),c=getComputedStyle(e);return [c.visibility,getComputedStyle(e,'::before').animationPlayState]}"
         click(page, '#bSet')
-        for group in ['#tgGrp', '#bkGrp', '#ocrGrp']:
+        for group in ['#tgGrp', '#bkGrp']:
             assert page.evaluate(air, group)[0] == 'hidden', group
             page.evaluate("s=>{const g=document.querySelector(s);g.closest('.sheet').classList.add('on');g.classList.add('ai-on')}", group)
             assert page.evaluate(air, group) == ['visible', 'running'], group
             page.evaluate("s=>{const g=document.querySelector(s),p=g.closest('.sheet');if(p.id!=='settings')p.classList.remove('on');g.classList.remove('ai-on')}", group)
+        # La lettura delle foto sta in Spazio e controlli, che si mostra solo se ci sono foto.
+        click(page, '#openHealth')
+        page.evaluate("document.querySelector('#healthOcr').hidden=false")
+        assert page.evaluate(air, '#ocrGrp')[0] == 'hidden'
+        page.evaluate("document.querySelector('#ocrGrp').classList.add('ai-on')")
+        assert page.evaluate(air, '#ocrGrp') == ['visible', 'running']
+        page.evaluate("document.querySelector('#ocrGrp').classList.remove('ai-on')")
+        click(page, '#healthClose')
         click(page, '#setDone')
         page.wait_for_timeout(300)
         click(page, '#bSearch')

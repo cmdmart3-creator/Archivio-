@@ -11,7 +11,9 @@ const PEND=[],NEW=new Set();
 const pop=i=>NEW.has(i.id)?' pop':'';
 const left=i=>Math.max(1,Math.ceil((i.trashedAt+TRASH_DAYS*864e5-Date.now())/864e5));
 const leftText=i=>'Si elimina tra '+left(i)+(left(i)===1?' giorno':' giorni');
-const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):(i.fav?'★ ':'')+base;
+const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):base;
+// Negli elenchi la stella sta nella riga dei dettagli, con un nome per VoiceOver.
+const favIn=i=>i.fav&&!(TRASH&&i.trashedAt)?ico('star',14).replace('aria-hidden="true"','class="rfav" role="img" aria-label="Preferito"'):'';
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(memoOf(i)?ico('pen',14).replace('<svg','<svg class="tmemo"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
 // Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
 const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',DOC:'blue',DOCX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
@@ -43,7 +45,7 @@ function memoLine(i,tokens){
 const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+folTint(f.c)+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+'</b><small>Cartella</small>'+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
-  if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
+  if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
   const t=thumbPic(i.id,!!tokens);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic">'+t+'</span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic">'+t+'</span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?'Allegato a «'+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?'Archiviato · ':'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }

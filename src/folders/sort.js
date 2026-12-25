@@ -5,7 +5,7 @@ const sortFiles=(()=>{
   const dlg=$('#sortDlg'),strip=$('#sortFiles'),list=$('#sortFolders'),hint=$('#sortHint'),tips=$('#sortTips'),KEY='archivio.sortUsed';
   let left=[],picked=new Set(),done=[],into=new Set(),busy=false,leaving=false;
   // plan: cartella proposta o scelta per ogni file. choosing: il file di cui si sta cambiando la cartella.
-  let plan=null,choosing='';
+  let plan=null,choosing='',shown=false;
   const used=()=>{try{const o=JSON.parse(LS.get(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
   const item=id=>{const i=items.get(id);return i&&live(i)&&!i.archived?i:null};
   // In cima le cartelle usate da poco: per uno smistamento, per l'ultimo arrivo o perché appena create.
@@ -18,7 +18,7 @@ const sortFiles=(()=>{
   const target=p=>p&&(p.make||FOLDERS.get(p.fid)&&!FOLDERS.get(p.fid).del)?p:null;
   const ready=()=>left.filter(id=>target(plan.get(id)));
   const makeColor=name=>FNEXT[(fList().length+[...new Set([...plan.values()].map(p=>p.make).filter(Boolean))].indexOf(name))%FNEXT.length];
-  const blank=i=>i.kind==='image'&&!i.ocr&&ocrOn()?'Testo non ancora letto':'Nessun suggerimento';
+  const blank=i=>i.kind==='image'&&!i.ocr?'Testo non ancora letto':'Nessun suggerimento';
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
     return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?'Resta fuori dalle cartelle':blank(i))+'</small></span>'
@@ -33,7 +33,7 @@ const sortFiles=(()=>{
   function draw(){
     left=left.filter(item);
     dlg.classList.toggle('tips',!!plan&&!choosing);tips.hidden=!plan||!!choosing;list.hidden=!tips.hidden;
-    $('#sortTitle').textContent=choosing?'Cartella':'Metti in cartella';$('#sortDone').textContent=choosing?'Indietro':'Fine';
+    $('#sortTitle').textContent=choosing?'Cartella':'Metti in cartella';if(shown!==!!choosing){shown=!!choosing;const b=$('#sortDone');b.innerHTML=ico(shown?'chev':'x');b.classList.toggle('subBack',shown);b.setAttribute('aria-label',shown?'Indietro':'Chiudi');$('#sortDlg .side'+(shown?'':'.r')).append(b)}   // Indietro a sinistra, Chiudi a destra
     if(!tips.hidden){strip.hidden=true;drawTips();return}for(const id of picked)if(!left.includes(id))picked.delete(id);
     const n=picked.size,all=left.length;
     if(choosing)hint.textContent=item(choosing)?.name||'';

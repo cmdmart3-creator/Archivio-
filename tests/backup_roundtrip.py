@@ -62,7 +62,7 @@ def check_preferences(browser):
         'archivio.ui': json.dumps(dict(bg=dict(kind='black'), num='dot', text=1.1, c=dict(all='yellow'), home=dict(loose=True))),
         'archivio.features': json.dumps(dict(notes=True)),
         'archivio.sort': json.dumps(dict(file=['name', True])),
-        'archivio.ocr': '0',
+        'archivio.ocr': '0',   # scelta tolta con la v210: non deve viaggiare
         'archivio.tgKey': 'SEGRETO',
     }
     page = fresh(chosen)
@@ -81,15 +81,15 @@ def check_preferences(browser):
         index = z.read('_archivio/archivio.json').decode()
     assert 'SEGRETO' not in index
     prefs = json.loads(index)['prefs']
-    assert set(prefs) == {'ui', 'features', 'sort', 'ocr'}
+    assert set(prefs) == {'ui', 'features', 'sort'}
     # Una preferenza cambiata dopo la preparazione rende vecchio lo ZIP pronto.
-    page.evaluate("localStorage.setItem('archivio.ocr','1')")
+    page.evaluate('localStorage.setItem("archivio.sort",JSON.stringify({file:["size",true]}))')
     click(page, '#bExport')
     page.wait_for_function("document.querySelector('#bExport.ready')&&!document.querySelector('#bxS').textContent.includes('modificato')")
     with page.expect_download() as downloaded:
         click(page, '#bExport')
     with zipfile.ZipFile(downloaded.value.path()) as z:
-        assert json.loads(z.read('_archivio/archivio.json'))['prefs']['ocr'] == '1'
+        assert json.loads(z.read('_archivio/archivio.json'))['prefs']['sort'] == dict(file=['size', True])
 
     # Telegram simulato: le preferenze viaggiano cifrate con ogni invio; da sole partono solo con «Invia ora».
     page.evaluate("""()=>{
@@ -102,7 +102,7 @@ def check_preferences(browser):
       }
     }""")
     idle = "!document.querySelector('#tgNow').disabled"
-    for count, change in [(1, None), (1, None), (2, "localStorage.setItem('archivio.ocr','0')")]:
+    for count, change in [(1, None), (1, None), (2, 'localStorage.setItem("archivio.sort",JSON.stringify({file:["name",true]}))')]:
         if change:
             page.evaluate(change)
             page.evaluate("dispatchEvent(new Event('online'))")
@@ -117,7 +117,7 @@ def check_preferences(browser):
                   'archivio.tgKey': 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA='})
     load(page, dict(name='test.arcv', mimeType='application/octet-stream', buffer=encrypted))
     page.wait_for_selector('#toast:has-text("Impostazioni ripristinate")')
-    assert page.evaluate("document.documentElement.dataset.bg") == 'black' and stored(page, 'archivio.ocr') == '0'
+    assert page.evaluate("document.documentElement.dataset.bg") == 'black' and stored(page, 'archivio.ocr') is None
     page.context.close()
 
     backup = dict(name='copia.zip', mimeType='application/zip', buffer=payload)
@@ -129,7 +129,7 @@ def check_preferences(browser):
     ui = json.loads(stored(page, 'archivio.ui'))
     assert ui['text'] == 1.1 and ui['c']['all'] == 'yellow' and ui['home']['loose'] is True
     assert json.loads(stored(page, 'archivio.sort')) == dict(file=['name', True])
-    assert (stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == ('0', None)
+    assert (stored(page, 'archivio.ocr'), stored(page, 'archivio.tgKey')) == (None, None)
     assert page.evaluate("enabled('notes')") is True
     # La stessa copia non chiede e non cambia nulla.
     load(page, backup)

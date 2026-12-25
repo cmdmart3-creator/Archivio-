@@ -31,7 +31,7 @@ function tgUI(){
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
-  if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva tutte le parti dell’ultima copia completa e gli invii successivi. Selezionale insieme in «Importa backup». Mantieni le copie precedenti fino alla verifica del ripristino.';
+  if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. Parte da solo quando c’è qualcosa di nuovo. Per ripristinare, seleziona insieme tutte le parti dell’ultima copia completa e gli invii successivi.';
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});

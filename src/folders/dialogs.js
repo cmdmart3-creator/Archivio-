@@ -79,7 +79,7 @@ function fDialog(o){
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
-      $('#fHow').textContent=on?'Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.':'Ci metti tu foto e file.';
+      $('#fHow').textContent=on?'Raccoglie da sola ciò che rispetta tutte le regole.':'';
       inp.placeholder=on?'Nome della scheda':'Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
