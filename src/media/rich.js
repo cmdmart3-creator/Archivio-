@@ -377,7 +377,7 @@ async function showRich(it,blob,seq,name=it.name,depth=0){
     if(!alive())return;
     // Un'estensione può indicare tutt'altro: .key è anche una chiave di testo.
     if(!WHY[e?.message]||e.message==='anteprima'){
-      const head=new Uint8Array(await blob.slice(0,4096).arrayBuffer());
+      const head=new Uint8Array(await blob.slice(0,4096).arrayBuffer().catch(()=>new ArrayBuffer(0)));
       if(head.length&&!head.some(b=>b<9)&&!(head[0]===80&&head[1]===75)&&head[0]!==0xd0){const p=await textPreview(blob,300000).catch(()=>null);if(p&&alive()){const v=document.createElement('pre');v.textContent=p.text;fill(v);return}}
     }
     if(alive())richFail(box,name,e)

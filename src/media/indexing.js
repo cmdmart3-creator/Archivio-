@@ -128,9 +128,9 @@ async function bgPump(){
             try{OCR.w=await withTimeout(worker,120000)}catch(e){worker.then(w=>w.terminate()).catch(()=>{});throw e}}
           let v,c,fields;
           try{
-            const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
             // Il tentativo si annota prima di leggere: una foto che chiude l'app non deve farlo a ogni apertura.
             if(heavy)await updateIndex(it,{ocr:-2});else{OCR.now=it;await updateIndex(it,{ocrTry:(it.ocrTry||0)+1})}
+            const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
             // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
             const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
