@@ -1,4 +1,4 @@
-/* ---------- stella dei preferiti e cifre della Home ----------
+/* ---------- stella dei preferiti e cifre di Home e sezioni ----------
    Movimenti adattati da beUI (vendor/beui.LICENSE.txt), riscritti senza React. */
 
 /* Stella: il giallo riempie dal centro con un anello e 8 scintille; togliendola si svuota e basta.
@@ -46,14 +46,14 @@ function rollDigits(n,key,was){
   const a=R||same?null:digitSpots(n,was),b=same?null:digitSpots(n,now);
   if(!R){
     const layer=document.createElement('span');layer.className='roll';layer.setAttribute('aria-hidden','true');
-    R={layer,run:0,cells:new Map(),end(){layer.parentNode?.classList.remove('rolling');layer.remove();ROLLS.delete(key)}};
+    R={layer,run:0,cells:new Map(),end(){R.num?.classList.remove('rolling');layer.remove();ROLLS.delete(key)}};
     ROLLS.set(key,R)
   }
   const {layer,cells}=R,put=(c,x)=>{const e=document.createElement('i');e.dataset.c=c;e.x=x;e.style.left=x+'px';layer.append(e);return e};
   const go=(el,frames,o,then)=>{R.run++;el.animate(frames,{duration:300,easing:FLOW_EASE,fill:'both',...o}).finished.catch(()=>{}).then(()=>{then?.();if(!--R.run)R.end()})};
   // Il posto si conta da destra: le unità restano unità anche quando il numero si allunga.
   if(a)[...was].forEach((c,i)=>cells.set(was.length-1-i,put(c,a[i])));
-  n.append(layer);n.classList.add('rolling');
+  R.num=n;n.append(layer);n.classList.add('rolling');
   if(same)return;
   const y=+now>+was?60:-60;
   for(let r=0;r<Math.max(now.length,was.length);r++){
