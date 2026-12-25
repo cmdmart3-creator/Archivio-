@@ -23,6 +23,9 @@
 #noteTools{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
 .nss.ro #noteTools{display:none}
 #noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
+#noteTools button{display:flex;align-items:center;gap:7px}
+#noteTools button[hidden]{display:none}
+#noteTools svg,.mtools svg{width:18px;height:18px;flex:none}
 #noteTools button:active,#notePanel button:active{background:var(--l-press,#464649)}
 #nview .task{display:flex;align-items:flex-start;gap:10px;padding-block:6px;font-size:17px;font-weight:400}
 #nview .task input{width:23px;height:23px;flex:none;margin:0;accent-color:#34c759}

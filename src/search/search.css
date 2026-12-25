@@ -23,7 +23,9 @@
 #searchTools .qf{min-height:36px;padding:0 13px;font-size:14px;background:none;color:var(--l-mute,#d7d7dc);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
 #searchTools .qf.on{background:#65cef72e;color:var(--l-sky,#bfeaff);box-shadow:inset 0 0 0 1px #65cef799}
 #searchTools .qf.x{display:flex;align-items:center;gap:6px;padding-right:10px}
-#searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
+#searchTools .qf svg{flex:none}
+#searchTools .qf[data-flag]{display:flex;align-items:center;gap:5px}
+#searchTools .qf.x svg{opacity:.75}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
 #searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--l-in,#111113);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13),inset 0 1px 0 rgb(var(--w)/.08)}
 #filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}

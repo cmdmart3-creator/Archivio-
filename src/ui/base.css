@@ -10,6 +10,8 @@ body{margin:0;overflow-x:clip;color:var(--ink);font:17px/1.35 -apple-system,Blin
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
 svg{display:block}
+/* icone di Hugeicons usate dai fogli di stile: arrow-right-01 e arrow-up-right-01 */
+:root{--i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6C9 6 15 10.42 15 12C15 13.58 9 18 9 18'/%3E%3C/svg%3E");--i-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.65C9 6.65 15.94 6.11 16.92 7.08C17.89 8.06 17.35 15 17.35 15M16.5 7.5L6.5 17.5'/%3E%3C/svg%3E")}
 
 /* sfondo */
 .bg{position:fixed;inset:0;z-index:-1}
