@@ -1,6 +1,6 @@
-// Archivio: funziona anche offline. Le pagine dell'app arrivano sempre prima dalla rete,
-// saltando la cache del browser, così ogni aggiornamento si vede alla riapertura.
-const C = 'archivio-v196';
+// Archivio: funziona anche offline. La pagina si apre subito dalla copia locale e si aggiorna in background;
+// una versione nuova si installa mentre l'app è aperta, che poi si ricarica da sola (core/startup.js).
+const C = 'archivio-v197';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
@@ -50,7 +50,8 @@ async function localFirst(request,key,name,event){
 }
 // Se la cache è piena, restituisci comunque la risposta della rete.
 // Una pagina di errore del server non sostituisce la copia locale.
-// Se la rete è lenta o non risponde, dopo NET_WAIT usa la copia locale; la rete aggiorna la cache in seguito.
+// La pagina non aspetta la rete se ha una copia locale. Per il resto, se la rete è lenta o non risponde,
+// dopo NET_WAIT usa la copia locale; in entrambi i casi la rete aggiorna la cache in seguito.
 const NET_WAIT=4000;
 async function networkFirst(request,key,event){
   const cache=await caches.open(C).catch(()=>null);
@@ -71,6 +72,10 @@ async function networkFirst(request,key,event){
     if(request.mode==='navigate'&&cache)return await cache.match('./index.html')||null;
     return null
   };
+  if(request.mode==='navigate'){
+    const hit=await saved().catch(()=>null);
+    if(hit)return hit
+  }
   let timer;
   const slow=new Promise(ok=>{timer=setTimeout(ok,NET_WAIT)}).then(saved).then(hit=>hit||network);
   try{

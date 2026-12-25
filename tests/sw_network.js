@@ -15,6 +15,12 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
     const response=await sw.networkFirst(new Request(page),page,event);
     return {response,settle:()=>Promise.all(waits)}
   };
+  // Apertura dell'app: una navigazione non si può costruire con new Request.
+  const open=async()=>{
+    const waits=[];
+    const response=await sw.networkFirst({url:page,mode:'navigate'},page,{waitUntil:p=>waits.push(p)});
+    return {response,settle:()=>Promise.all(waits)}
+  };
   const text=async r=>r.type==='error'?null:await r.text();
 
   // Rete veloce: risponde la rete e la cache si aggiorna.
@@ -28,6 +34,22 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   assert.equal(await text(r.response),'rete');assert(Date.now()-started<1000);
   release(new Response('nuova'));await r.settle();
   assert.equal(await (await cache.match(page)).text(),'nuova');
+
+  // Apertura con copia locale: risponde subito anche se la rete non risponde mai, e in background la cache si aggiorna.
+  next=()=>new Promise(ok=>release=ok);
+  let waited=false;const timeout=sw.setTimeout;sw.setTimeout=(...a)=>{waited=true;return timeout(...a)};
+  r=await open();sw.setTimeout=timeout;
+  assert.equal(await text(r.response),'nuova');assert(!waited,'l’apertura non deve aspettare la rete');
+  release(new Response('nuova'));await r.settle();
+  next=async()=>new Response('seguente');
+  r=await open();assert.equal(await text(r.response),'nuova');await r.settle();
+  r=await open();assert.equal(await text(r.response),'seguente');await r.settle();
+  next=async()=>new Response('errore',{status:503});
+  r=await open();assert.equal(await text(r.response),'seguente');await r.settle();
+  assert.equal(await (await cache.match(page)).text(),'seguente');
+  next=async()=>{throw new TypeError('offline')};
+  r=await open();assert.equal(await text(r.response),'seguente');
+  await cache.put(page,new Response('nuova'));
 
   // Intestazioni arrivate e contenuto fermo a metà: il limite vale per tutto il file.
   next=async()=>new Response(new ReadableStream({start(c){c.enqueue(new TextEncoder().encode('metà'))}}));
@@ -49,6 +71,10 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   entries.clear();
   next=()=>new Promise(ok=>setTimeout(()=>ok(new Response('tardiva')),80));
   r=await run();assert.equal(await text(r.response),'tardiva');await r.settle();
+
+  // Primo avvio, ancora senza copia: l'apertura arriva dalla rete.
+  entries.clear();next=async()=>new Response('prima');
+  r=await open();assert.equal(await text(r.response),'prima');await r.settle();
 
   // Senza copia locale si vede la risposta del server.
   entries.clear();next=async()=>new Response('errore',{status:503});
