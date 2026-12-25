@@ -22,7 +22,7 @@ function manageRelations(id){
       const selected=(button===view)===only;
       button.setAttribute('aria-pressed',selected);button.classList.toggle('on',selected)
     }
-    status.textContent=msg||(matches.length?'Tocca un titolo per aprirlo. Scollegare conserva entrambi gli elementi.':only&&!tokens.length?'Nessun collegamento. Scegli Tutti per aggiungerne uno.':'Nessun elemento trovato.');
+    status.textContent=msg||(matches.length?'':only&&!tokens.length?'Nessun collegamento. Scegli Tutti per aggiungerne uno.':'Nessun elemento trovato.');
     box.innerHTML=matches.slice(0,limit).map(i=>{
       const key=esc(i.id),name=esc(itemTitle(i)),on=areRelated(source,i),action=on?'Scollega':'Collega';
       const sub=[i.kind==='note'?'Nota':KN[i.kind]||'File',i.archived?'Archiviati':folderOf(i)?.name,fmtDate(i.addedAt)].filter(Boolean).join(' · ');

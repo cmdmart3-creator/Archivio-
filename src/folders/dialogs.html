@@ -18,7 +18,7 @@
           <label class="row"><i data-i="search"></i><input id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave" autocomplete="off"></label>
           <label class="row setPick" for="smartType"><i data-i="doc"></i><span class="rt"><b>Tipo</b></span><select id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option></select></label>
           <label class="row"><i data-i="star"></i><span class="rt"><b>Solo preferiti</b></span><input type="checkbox" switch class="sw" id="smartFav"></label>
-          <details class="row" id="smartAdvanced"><summary><i data-i="backup"></i><span>Date e dimensioni</span><i data-i="chev" class="chev"></i></summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
+          <details class="row" id="smartAdvanced"><summary><i data-i="date"></i><span>Date e dimensioni</span><i data-i="chev" class="chev"></i></summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         </section></div>
         <button type="button" class="rdel" id="fDel" hidden>Elimina cartella</button>
       </div>
@@ -26,7 +26,7 @@
   </div>
 </div>
 <dialog id="sortDlg" class="toolpanel" aria-labelledby="sortTitle">
-  <header><h2 id="sortTitle">Metti in cartella</h2><button type="button" id="sortDone">Fine</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="sortTitle">Metti in cartella</h2><div class="side r"><button type="button" class="cb sm" id="sortDone" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <p class="fn" id="sortHint" role="status"></p>
   <div id="sortFiles" role="group" aria-label="File appena aggiunti"></div>
   <div class="toolbody" id="sortTips" hidden></div>

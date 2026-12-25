@@ -32,9 +32,11 @@ body.t2.insec .top{justify-content:flex-start}
 .allbtn span:last-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
 .sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgb(var(--w)/.06)}
 .sortbar button{flex:1;height:38px;border-radius:16px;color:rgb(var(--w)/.6);font-size:14px;font-weight:500;transition:color .2s}
+.sortbar svg{display:inline-block;margin-left:3px;vertical-align:-2px}
 .sz{color:#fff;position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .fv{position:absolute;left:6px;top:5px;color:#ffd60a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
-.fv path{fill:currentColor}
+.fv path,.rfav path{fill:currentColor}
+.rfav{display:inline-block;margin-right:5px;vertical-align:-1.5px;color:var(--l-star,#ffd60a)}
 #vFav.faved,#nbFav.faved{color:var(--l-star,#ffd60a)}
 #vFav.faved path,#nbFav.faved path{fill:currentColor}
 @media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}

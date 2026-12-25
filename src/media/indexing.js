@@ -25,16 +25,23 @@ function exifLine(it){
   const d=it.takenAt?new Date(it.takenAt).toLocaleString(LC,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   return esc(p.join(' · '))+(d?(p.length?'<br>':'')+'Scattata il '+esc(d):'');
 }
-const ocrOn=()=>LS.get('archivio.ocr')!=='0';
-let OCR={on:false,w:null};
+const OCR_TRIES=3;
+// Foto che la lettura non riprova più da sola: tre tentativi falliti, o interrotti dalla chiusura improvvisa dell'app.
+const ocrLost=i=>i.ocr!==1&&i.ocr!==true&&(i.ocr===-2||(i.ocrTry||0)>=OCR_TRIES);
+let OCR={on:false,w:null,now:null};
 function ocrStatus(msg){
-  const el=$('#vOcr');if(!el)return;airOn($('#ocrGrp'),!!OCR.on&&ocrOn());
-  if(!ocrOn()){el.textContent='Spento';return}
-  const im=liveItems().filter(i=>i.kind==='image');
-  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;
-  const found=im.filter(i=>i.text).length;
-  el.textContent=msg||(im.length?(done<im.length?(OCR.on?'Sto leggendo… ':'In attesa · ')+done+' di '+im.length+' foto'+(failed?' · '+failed+' non lette. Spegni e riattiva per riprovare.':''):'Tutte le foto lette · testo in '+found):'Legge le scritte per trovarle con la ricerca');
+  const im=liveItems().filter(i=>i.kind==='image'),lost=im.filter(ocrLost).length;
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,found=im.filter(i=>i.text).length;
+  airOn($('#ocrGrp'),OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
+  $('#vOcr').textContent=msg||(done===im.length?'Tutte lette · testo in '+found:(OCR.on?'Sto leggendo… ':'')+done+' di '+im.length+' lette'+(lost?' · '+lost+' non riuscite. Tocca per riprovare.':''))
 }
+async function ocrRetry(){
+  for(const it of [...items.values()].filter(i=>i.kind==='image'&&ocrLost(i)))await updateIndex(it,{ocr:0,ocrTry:0});
+  ocrStatus();bgPump()
+}
+$('#ocrRetry').addEventListener('click',()=>ocrRetry().catch(()=>toast('Non riesco a salvare: riprova')));
+// Uscire dall'app durante la lettura non conta come tentativo: una chiusura improvvisa non passa da qui.
+document.addEventListener('visibilitychange',()=>{const it=OCR.now;if(document.hidden&&it)updateIndex(it,{ocrTry:it.ocrTry||0}).catch(()=>{})});
 function fitCanvas(v,max){const w=v.width||v.naturalWidth,h=v.height||v.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
 function ocrWords(d){
   const out=[];
@@ -106,15 +113,15 @@ async function bgPump(){
         if(!thumbs.has(it.id)){const pic=await richWithin(alive=>richThumb(it.name,blob,alive));if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
       }catch(e){DOC_TRIED.add(it.id)}
     }
-    // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
-    if(ocrOn()){
+    // Testo nelle foto, sempre attivo. Dopo un errore si riprova ai passaggi successivi, fino a tre volte.
+    {
       OCR.on=true;ocrStatus();
       try{
         for(const it of items.values()){
-          if(!idle()||!ocrOn())break;
+          if(!idle())break;
           // RAW, TIFF e PSD vanno prima convertiti: una volta sola, e mai insieme al visore. -2: tentativo fatto.
           const heavy=needsPic(it);
-          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy)))continue;
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy))||ocrLost(it))continue;
           if(heavy&&!vw.hidden){BGWAIT=true;continue}
           if(!OCR.w){ocrStatus('Preparo la lettura…');const T=await tessLib(),worker=T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}});
             // Un motore pronto dopo il limite va chiuso, o resterebbe acceso.
@@ -122,15 +129,16 @@ async function bgPump(){
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error('Foto assente');
-            if(heavy)await updateIndex(it,{ocr:-2});
+            // Il tentativo si annota prima di leggere: una foto che chiude l'app non deve farlo a ogni apertura.
+            if(heavy)await updateIndex(it,{ocr:-2});else{OCR.now=it;await updateIndex(it,{ocrTry:(it.ocrTry||0)+1})}
             // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
             const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error('Foto assente');v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
-            fields={ocr:1,text:ocrWords(r.data||{})};
+            fields={ocr:1,ocrTry:0,text:ocrWords(r.data||{})};
           }catch(e){
             fields={ocr:heavy?-2:-1};
             if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
-          }finally{dropVis(v);dropVis(c)}
+          }finally{OCR.now=null;dropVis(v);dropVis(c)}
           try{await updateIndex(it,fields)}catch(e){break}ocrStatus();
           await new Promise(r=>setTimeout(r,120));
         }

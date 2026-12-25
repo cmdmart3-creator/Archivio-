@@ -26,6 +26,8 @@ body{margin:0;overflow-x:clip;color:var(--ink);font:17px/1.35 -apple-system,Blin
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;-webkit-user-select:none;user-select:none}
 svg{display:block}
+/* icone di Hugeicons usate dai fogli di stile: arrow-right-01 e arrow-up-right-01 */
+:root{--i-chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6C9 6 15 10.42 15 12C15 13.58 9 18 9 18'/%3E%3C/svg%3E");--i-out:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6.65C9 6.65 15.94 6.11 16.92 7.08C17.89 8.06 17.35 15 17.35 15M16.5 7.5L6.5 17.5'/%3E%3C/svg%3E")}
 
 /* sfondo */
 .bg{position:fixed;inset:0;z-index:-1}
@@ -139,6 +141,7 @@ html:root body.t2 #fOk{min-width:71px;min-height:46px;padding:0 18px;border-radi
 .fnew input{flex:1;min-width:0;height:76px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:600 20px -apple-system,system-ui,sans-serif}
 .fnew input::placeholder{color:rgb(var(--w)/.45);font-weight:400}
 #fHow{margin:10px 4px 0}
+:is(#fHow,#relationStatus):empty{display:none}
 #smartFields .row>input:not(.sw){flex:1;min-width:0;height:44px;margin:-10px 0;padding:0;border:0;outline:0;background:none;color:var(--ink);font:400 17px -apple-system,system-ui,sans-serif}
 #smartFields .row>input::placeholder{color:rgb(var(--w)/.45)}
 #smartFields details.row{display:block;padding:0}
@@ -164,16 +167,13 @@ html:root body.t2 #fOk{min-width:71px;min-height:46px;padding:0 18px;border-radi
 #placeDlg .toolbody{padding:0 20px 20px;font-size:15px;line-height:1.45}
 dialog.toolpanel{margin:auto;color:var(--ink);width:min(96vw,480px);padding:0;max-height:92dvh}
 dialog.toolpanel[open]{display:flex;flex-direction:column}
-.toolpanel header{display:flex;align-items:center;padding:10px 18px;gap:8px}
-.toolpanel h2{flex:1;font-size:19px;margin:0}
-.toolpanel header button{font-weight:600}
 .toolbody{overflow-y:auto;overscroll-behavior:contain}
 /* Strumenti: l'elenco sta nella pagina e scorre con lei. */
 
 #linksDlg{margin:auto;color:var(--ink);width:min(94vw,420px);padding:18px}
 #linksDlg .fpick{margin:12px 0}
 #linksDlg .fopt input{flex:none;width:22px;height:22px;accent-color:#30d158}
-#linksDlg h2{margin:0 0 12px;font-size:20px}
+#linksDlg h2{margin:0 0 10px;font-size:17px;font-weight:600;text-align:center}
 #linksDlg .dlg-b button{min-height:44px}
 #nbFold.on{background:var(--folder-c);color:var(--folder-ink,#0b0b0b)}
 
@@ -325,7 +325,7 @@ html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 .tgbar .pg{stroke:var(--ink);stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 3px rgb(var(--w)/.7))}.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
 .tgp .rmsg{background:rgb(var(--w)/.07)}
 #bExport.ready{background:rgb(var(--w)/.06);border-radius:26px 26px 0 0}
-#bExport.ready #bxT::after{content:" ↗";color:var(--mute)}
+#bExport.ready #bxT::after{content:"";display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-2px;background:var(--mute);-webkit-mask:var(--i-out) center/contain no-repeat;mask:var(--i-out) center/contain no-repeat}
 .toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) calc(var(--tp,0) * 100%),rgb(var(--w)/.16) 0);transition:--tp .3s ease-out}
 
 
@@ -372,6 +372,11 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .bar{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 12px);z-index:10;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px;max-width:560px;margin:0 auto}
 .bar .pill{flex:0 1 190px}
 #mainbar #bSearch{flex:1}
+/* controlli più bassi di 44 px: l'area toccabile arriva a 44 senza cambiare l'aspetto */
+:is(.seg,.sortbar,#noteTools,.mtools,#searchTools,.cOrderBar) button,.more{position:relative}
+:is(.seg,.sortbar,#noteTools,.mtools,#searchTools,.cOrderBar) button::after,.more::after{content:"";position:absolute;inset:-4px 0}
+.more::after{inset:-6px 0}
+:is(#noteTools,.mtools,#quickFilters){padding-block:4px;margin-block:-4px}
 
 /* ---------- movimento ---------- */
 /* numeri veri: senza registrazione il browser salta da un valore all'altro invece di sfumare */
@@ -441,7 +446,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #tm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.28}
 #tu{flex:none}
 #tm.go{color:var(--ink)}
-#tm.go::after{content:" ›";color:rgb(var(--w)/.55)}
+#tm.go::after{content:"";display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-2px;background:rgb(var(--w)/.55);-webkit-mask:var(--i-chev) center/contain no-repeat;mask:var(--i-chev) center/contain no-repeat}
 .toast:has(#tm.go){padding-right:7px;gap:14px}
 #tm.go+#tu{height:40px;padding:0 16px;border-radius:20px;background:rgb(var(--w)/.14)}
 #tm.go+#tu:active{transform:scale(.95)}
@@ -475,8 +480,11 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .nss.has-att #nbody{max-height:calc(56vh - var(--sat) - 168px)}
 #noteTools{display:flex;flex:none;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;touch-action:pan-x}
 .nss.ro #noteTools{display:none}
-#noteTools button,#notePanel button{flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
-#noteTools button:active,#notePanel button:active{background:var(--l-press,#464649)}
+#noteTools button,#notePanel button:not(.cb){flex:none;padding:0 14px;min-height:40px;border-radius:20px;border:0;background:var(--l-in,#303035);color:var(--ink);font:500 15px system-ui}
+#noteTools button{display:flex;align-items:center;gap:7px}
+#noteTools button[hidden]{display:none}
+#noteTools svg,.mtools svg{width:18px;height:18px;flex:none}
+#noteTools button:active,#notePanel button:not(.cb):active{background:var(--l-press,#464649)}
 #nview .task{display:flex;align-items:flex-start;gap:10px;padding-block:6px;font-size:17px;font-weight:400}
 #nview .task input{width:23px;height:23px;flex:none;margin:0;accent-color:#34c759}
 #nview .task input:checked+span{color:var(--mute);text-decoration:line-through}
@@ -484,8 +492,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #nview table{width:100%;border-collapse:collapse;table-layout:fixed;margin:8px 0;font:400 16px system-ui}
 #nview td{padding:7px;border:1px solid rgb(var(--w)/.2)}
 #notePanel{color:var(--ink);padding:18px;width:min(92vw,460px);max-height:80dvh;margin:auto}
-#notePanel h2{margin:0;font-size:20px}
-#notePanel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#notePanel .sh-h{padding:0 0 10px}
 #notePanel details,#notePanel .model{display:block;width:100%;padding:12px;margin:6px 0;background:var(--l-in,#242426);border-radius:18px;text-align:left}
 #notePanel summary{cursor:pointer;overflow-wrap:anywhere}
 #notePanel p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;font-size:15px}
@@ -572,7 +579,10 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #searchTools .qf{min-height:36px;padding:0 13px;font-size:14px;background:none;color:var(--l-mute,#d7d7dc);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
 #searchTools .qf.on{background:#65cef72e;color:var(--l-sky,#bfeaff);box-shadow:inset 0 0 0 1px #65cef799}
 #searchTools .qf.x{display:flex;align-items:center;gap:6px;padding-right:10px}
-#searchTools .qf.x i{font-style:normal;font-size:17px;line-height:1;opacity:.75}
+#searchTools .qf svg{flex:none}
+#searchTools .qf[data-flag]{display:flex;align-items:center;gap:5px}
+#searchTools .qf.x svg{opacity:.75}
+#searchTools .qf.on[data-flag] svg path{fill:currentColor}
 /* X in fondo alla riga, nel cerchio dei pulsanti tondi (come la X della ricerca): toglie tutti i filtri attivi. */
 #searchTools .qf.clear{width:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--l-in,#111113);color:var(--ink);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13),inset 0 1px 0 rgb(var(--w)/.08)}
 #filterForm{overflow:auto;overscroll-behavior:contain;padding:2px 6px 6px}
@@ -594,13 +604,6 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .shelp{color:var(--mute);font-size:15px;line-height:1.4;padding:2px 14px 12px}
 #searchFree{margin:6px 0 8px}
 .rfound{color:var(--mute)}
-/* documenti riconosciuti */
-#recognitionDlg p{padding-inline:8px}
-#recognitionDlg p,#recognitionDlg small{margin:6px 0;line-height:1.4;color:var(--l-mute,#aaa);font-size:14px;display:block}
-#recognized article{border-radius:24px;padding:16px;margin-top:12px;overflow-wrap:anywhere}
-#recognized article b{display:block;font-size:16px}
-#recognized .detect-action{margin:6px 6px 0 0}
-.detect-action{padding:10px 14px;min-height:44px;background:rgb(var(--w)/.09);color:var(--rem-c);border-radius:18px;font-size:14px;flex:none}
 
 /* Menu importazione: usa il pannello e le azioni già presenti nell'interfaccia. */
 #noteAttMenu .toolbody{padding:0 16px 18px}
@@ -619,7 +622,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #relationsDlg #relationStatus{color:var(--l-mute,#bbb);font-size:14px;line-height:1.4;margin:12px 0}
 #relationsDlg button:disabled{opacity:.6}
 #pdfTools{color-scheme:dark;margin:auto;max-height:88dvh;width:min(94vw,440px);padding:20px;color:var(--ink);overscroll-behavior:contain}
-#pdfTools h2{margin:0;font-size:21px}
+#pdfTools h2{margin:0;font-size:17px;font-weight:600;text-align:center}
 #pdfTools p,#pdfStatus{font-size:14px;color:var(--l-mute,#b9b9be);line-height:1.4;margin:10px 0}
 #pdfFields{min-width:0;padding:0;border:0;margin:0}
 #pdfFields label,#pdfFields b{display:block;font-size:14px;margin:10px 0;overflow-wrap:anywhere}
@@ -916,7 +919,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .setSeg .seg button{flex:none;padding:0 12px}
 .setText button{min-width:42px}
 .setText button:nth-child(1){font-size:13px}.setText button:nth-child(2){font-size:17px}.setText button:nth-child(3){font-size:21px}
-.setPick select{appearance:none;-webkit-appearance:none;flex:0 1 auto;min-width:0;max-width:58%;min-height:44px;margin:-10px 0 -10px auto;padding:0 20px 0 8px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='16' fill='none' stroke='%2399999f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6l3-3 3 3M2 10l3 3 3-3'/%3E%3C/svg%3E") right center no-repeat;color:var(--mute);font:16px -apple-system,system-ui,sans-serif;text-align:right;text-align-last:right;text-overflow:ellipsis}
+.setPick select{appearance:none;-webkit-appearance:none;flex:0 1 auto;min-width:0;max-width:58%;min-height:44px;margin:-10px 0 -10px auto;padding:0 20px 0 8px;border:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2399999f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 14C18 14 13.58 19 12 19C10.42 19 6 14 6 14'/%3E%3Cpath d='M18 10C18 10 13.58 5 12 5C10.42 5 6 10 6 10'/%3E%3C/svg%3E") right center/16px no-repeat;color:var(--mute);font:16px -apple-system,system-ui,sans-serif;text-align:right;text-align-last:right;text-overflow:ellipsis}
 .setPick option{color:#000;background:#fff}
 .grp.setReset{margin-top:24px}
 .tgSteps{margin:4px 0 12px;padding-left:22px;display:grid;gap:8px;font-size:14px;line-height:1.4;color:rgb(var(--w)/.78)}
@@ -1111,9 +1114,11 @@ body.t2.insec .top{justify-content:flex-start}
 .allbtn span:last-child{display:flex;align-items:center;gap:8px;color:var(--mute)}
 .sortbar{display:flex;gap:2px;margin:4px 0 2px;padding:3px;border-radius:19px;box-shadow:inset 0 0 0 1px rgb(var(--w)/.06)}
 .sortbar button{flex:1;height:38px;border-radius:16px;color:rgb(var(--w)/.6);font-size:14px;font-weight:500;transition:color .2s}
+.sortbar svg{display:inline-block;margin-left:3px;vertical-align:-2px}
 .sz{color:#fff;position:absolute;left:6px;bottom:5px;font-size:11px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .fv{position:absolute;left:6px;top:5px;color:#ffd60a;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))}
-.fv path{fill:currentColor}
+.fv path,.rfav path{fill:currentColor}
+.rfav{display:inline-block;margin-right:5px;vertical-align:-1.5px;color:var(--l-star,#ffd60a)}
 #vFav.faved,#nbFav.faved{color:var(--l-star,#ffd60a)}
 #vFav.faved path,#nbFav.faved path{fill:currentColor}
 @media(max-width:405px){.nbar .nbedit svg{display:none}.nbar .nbedit{font-size:15px}}
@@ -1197,7 +1202,7 @@ html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet,.dpage,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
@@ -1210,9 +1215,8 @@ html:root body.t2 .ic{background:rgb(var(--w)/.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgb(var(--w)/.08)}
 
 /* ---- dentro un pannello ---- */
-html:root body.t2 :is(.grp,.cgrp,.seg,#nbody,#nview,#recognized article,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
+html:root body.t2 :is(.grp,.cgrp,.seg,#nbody,#nview,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
 html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
-html:root body.t2 .toolpanel header button{color:rgb(var(--w)/.85);border-radius:20px;background:var(--s-in);padding:0 16px;min-height:40px}
 /* scelta attiva: sempre un velo più chiaro con testo bianco */
 html:root body.t2 :is(.seg button.on,.sortbar button.on){background:var(--s-on);color:var(--ink);box-shadow:none}
 /* scelte della nota: righe come nel menu «…» */
@@ -1226,7 +1230,7 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 html:root body.t2 :is(.sortbar,.seg) button:active{color:var(--ink)}
 
 /* ---- fogli: staccati dai bordi se sono bassi, come il menu «…»; quelli alti arrivano ai lati e al fondo (sheets.js) ---- */
-/* .dpage: le pagine che sono un <dialog> (Spazio e controlli, Documenti riconosciuti) hanno la stessa forma e lo stesso movimento */
+/* .dpage: le pagine che sono un <dialog> (Spazio e controlli) hanno la stessa forma e lo stesso movimento */
 dialog.dpage{position:fixed;top:auto;width:auto;height:auto;max-width:720px;margin:0 auto;padding:0;overflow:hidden;color:var(--ink)}
 dialog.dpage[open]{display:flex;flex-direction:column}
 .dpage .sh-b{overscroll-behavior:contain}
@@ -1405,7 +1409,7 @@ html:root body.t2 dialog#memoDlg::backdrop{background:rgba(0,0,0,.18)}
 .mtools{display:flex;flex:1;gap:6px;min-width:0;overflow-x:auto;border-radius:20px;scrollbar-width:none;visibility:hidden}
 .mtools::-webkit-scrollbar{display:none}
 #memoDlg.writing .mtools{visibility:visible}
-.mtools button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
+.mtools button{display:flex;align-items:center;gap:7px;flex:none;min-height:40px;padding:0 14px;border:0;border-radius:20px;background:var(--s-in);color:var(--ink);font:500 calc(15px*var(--tz)) -apple-system,system-ui,sans-serif;white-space:nowrap}
 .mtools button:active,#memoDrop:active{background:var(--s-press)}
 html:root body.t2 #memoDlg .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 .vbot,#vMemo{transition:opacity .15s}
@@ -1614,7 +1618,7 @@ try{uiApply(uiLoad())}catch(e){}
 <div class="dockmenu" id="sMenu" role="menu" aria-label="Altre azioni sulla selezione" hidden>
   <button role="menuitem" id="sFav"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
   <button role="menuitem" id="sFold"><i data-i="folder"></i><span>Sposta in cartella</span></button>
-  <button role="menuitem" id="sZip" hidden><i data-i="down"></i><span>Estrai</span></button>
+  <button role="menuitem" id="sZip" hidden><i data-i="unzip"></i><span>Estrai</span></button>
   <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
 </div>
 
@@ -1647,14 +1651,14 @@ try{uiApply(uiLoad())}catch(e){}
 
 <!-- nota -->
 <dialog id="noteAttMenu" class="toolpanel" aria-labelledby="noteAttTitle">
-  <header><h2 id="noteAttTitle">Allega</h2><button id="noteAttCancel">Annulla</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="noteAttTitle">Allega</h2><div class="side r"><button type="button" class="cb sm" id="noteAttCancel" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <div class="toolbody">
     <button class="allbtn" id="noteAttFiles"><i data-i="clip"></i><span>Foto e file</span></button>
     <button class="allbtn" id="noteAttPlace"><i data-i="pin"></i><span>Posizione attuale</span></button>
   </div>
 </dialog>
 <dialog id="notePanel" aria-labelledby="noteTitle">
-  <header><h2 id="noteTitle"></h2><button id="noteExit">Chiudi</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="noteTitle"></h2><div class="side r"><button type="button" class="cb sm" id="noteExit" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <div id="noteContent"></div>
 </dialog>
 <div class="ov" id="note" hidden role="dialog" aria-modal="true" aria-label="Nota">
@@ -1662,10 +1666,10 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="ss nss">
     <div class="nhead"><button class="cb sm" id="nClose" aria-label="Chiudi nota"><i data-i="x"></i></button><button class="cb sm" id="nDel" aria-label="Elimina nota"><i data-i="trash"></i></button><span class="when" id="nwhen"></span><button hidden id="nRelations" aria-label="Collegamenti"><i data-i="chain"></i>Collegamenti</button><button class="cb sm" id="nAtt" aria-label="Allega foto, file o posizione"><i data-i="clip"></i></button><button class="cb sm" id="nShare" aria-label="Condividi"><i data-i="share"></i></button><button class="cb sm" id="nDone" aria-label="Fatto"><i data-i="check"></i></button><button class="cb sm" id="nEdit" aria-label="Modifica nota"><i data-i="pen"></i></button></div>
     <div id="noteTools" class="rquick" role="group" aria-label="Strumenti della nota" hidden>
-      <button data-action="task">☑ Lista</button><button data-action="history">Cronologia</button>
-      <button data-action="bold">Grassetto</button><button data-action="mark">Evidenzia</button>
-      <button data-action="models">Modelli</button><button data-action="table">Tabella</button>
-      <button data-action="voice" id="nVoice">Registra voce</button>
+      <button data-action="task"><i data-i="tasks"></i><span>Lista</span></button><button data-action="history"><i data-i="backup"></i><span>Cronologia</span></button>
+      <button data-action="bold"><i data-i="bold"></i><span>Grassetto</span></button><button data-action="mark"><i data-i="mark"></i><span>Evidenzia</span></button>
+      <button data-action="models"><i data-i="pages"></i><span>Modelli</span></button><button data-action="table"><i data-i="table"></i><span>Tabella</span></button>
+      <button data-action="voice" id="nVoice"><i data-i="mic"></i><span>Registra voce</span></button>
     </div>
     <textarea id="nbody"  placeholder="Scrivi… usa #parola per ritrovarla" aria-label="Testo della nota"></textarea>
     <div id="nview" aria-label="Testo della nota"></div>
@@ -1682,7 +1686,7 @@ try{uiApply(uiLoad())}catch(e){}
     <button id="memoDrop" hidden><i data-i="x"></i><span>Chiudi senza salvare</span></button>
   </div>
   <div class="mbar">
-    <div class="mtools" role="group" aria-label="Strumenti della nota"><button id="memoList">• Elenco</button><button id="memoExtract" aria-label="Inserisci il testo del file" hidden>Testo del file</button></div>
+    <div class="mtools" role="group" aria-label="Strumenti della nota"><button id="memoList"><i data-i="list"></i><span>Elenco</span></button><button id="memoExtract" aria-label="Inserisci il testo del file" hidden><i data-i="doc"></i><span>Testo del file</span></button></div>
     <button class="cb sm" id="memoDel" aria-label="Elimina la nota" hidden><i data-i="trash"></i></button>
     <button class="cb sm" id="memoDone" aria-label="Fatto"><i data-i="check"></i></button>
   </div>
@@ -1707,14 +1711,8 @@ try{uiApply(uiLoad())}catch(e){}
     <div class="grp">
       <label class="row setPick" for="langS"><i data-i="globe"></i><span class="rt"><b>Lingua</b></span><select id="langS"><option value="auto">Auto</option><option value="it" lang="it">Italiano</option><option value="en" lang="en">English</option></select></label>
       <button class="row" id="bHomeSet"><i data-i="house"></i><span class="rt"><b>Schermata Home</b></span><span class="val" id="vHome"></span><i data-i="chev" class="chev"></i></button>
-      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
+      <label class="row" for="feature-notes" id="notesRow" hidden><i data-i="pen"></i><span class="rt"><b>Strumenti di scrittura</b><small>Liste, tabelle, modelli e voce</small></span><input type="checkbox" class="sw" switch data-feature="notes" id="feature-notes"></label>
     </div>
-    <h3 class="cgt">Ricerca</h3>
-    <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i>
-      <label class="row" for="ocrT"><i data-i="search"></i><span class="rt"><b>Testo nelle foto</b><small id="vOcr">Legge le scritte per trovarle con la ricerca</small></span><input type="checkbox" switch id="ocrT" class="sw"></label>
-      <button class="row" id="openRecognition"><i data-i="doc"></i><span class="rt"><b>Documenti riconosciuti</b><small>Bollette, fatture, contratti e altre categorie</small></span><i data-i="chev" class="chev"></i></button>
-    </div>
-    <p class="fn">Il testo si legge sul telefono; la prima volta scarica circa 6 MB.</p>
     <h3 class="cgt">Archivio</h3>
     <div class="grp">
       <button class="row" id="bTrash"><i data-i="trash"></i><span class="rt"><b>Cestino</b></span><span class="val" id="vTrash">–</span><i data-i="chev" class="chev"></i></button>
@@ -1723,8 +1721,8 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <h3 class="cgt">Privacy</h3>
     <div class="grp">
-      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Archivio cifrato con password, separato dal resto</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
-      <button class="row" id="openVault" hidden><i data-i="chain"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
+      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Cifrata con una password</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
+      <button class="row" id="openVault" hidden><i data-i="unlock"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
     <div class="grp setReset"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>
@@ -1745,7 +1743,7 @@ try{uiApply(uiLoad())}catch(e){}
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
       <div class="setInfo"><span>Ultimo backup</span><strong id="vLast">–</strong></div>
     </div>
-    <p class="fn">Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.</p>
+    <p class="fn">Lo ZIP non è cifrato.</p>
     <h3 class="cgt">Telegram</h3>
     <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
       <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
@@ -1767,11 +1765,11 @@ try{uiApply(uiLoad())}catch(e){}
           <p class="tgx" id="tgInfo"></p>
           <div class="tgb"><button class="tgbtn sec" id="tgOff2">Scollega</button><button class="tgbtn" id="tgNow">Invia ora</button></div>
           <button class="tgbtn sec" id="tgFull">Nuovo backup completo</button>
-          <p class="tgx">Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.</p>
+          <p class="tgx">Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.</p>
         </div>
       </div>
     </div>
-    <p class="fn">Le copie su Telegram sono cifrate con la tua password e partono da sole.</p>
+    <p class="fn">Cifrate con la tua password, partono da sole.</p>
   </div>
 </section>
 
@@ -1787,7 +1785,7 @@ try{uiApply(uiLoad())}catch(e){}
 <dialog id="pdfTools" aria-labelledby="pdfHeading">
   <form id="pdfForm">
     <h2 id="pdfHeading">Strumenti PDF</h2>
-    <p>Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.</p>
+    <p>Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.</p>
     <fieldset id="pdfFields">
       <div id="pdfSources"></div>
       <label>Unisci un altro PDF<select id="pdfOther"></select></label>
@@ -1795,7 +1793,7 @@ try{uiApply(uiLoad())}catch(e){}
       <label class="split"><input id="pdfSplit" type="checkbox"> Un file per pagina</label>
       <details id="pdfSign">
         <summary>Firma grafica</summary>
-        <p>Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.</p>
+        <p>È un’immagine, non una firma digitale.</p>
         <canvas id="pdfPad" width="900" height="300" aria-label="Disegna qui la firma"></canvas>
         <button type="button" id="pdfClear">Cancella firma</button>
         <div class="pdfPair">
@@ -1806,7 +1804,7 @@ try{uiApply(uiLoad())}catch(e){}
           </select></label>
         </div>
       </details>
-      <p>Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.</p>
+      <p>L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.</p>
     </fieldset>
     <div id="pdfStatus" role="status"></div>
     <div class="dlg-b">
@@ -1823,10 +1821,10 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="dockmenu" id="vMenu" role="menu" aria-label="Altre azioni" hidden>
     <button role="menuitem" class="mpm" id="vFavM"><i data-i="star"></i><span>Aggiungi ai preferiti</span></button>
     <button role="menuitem" class="mpm" id="vShareM"><i data-i="share"></i><span>Condividi</span></button>
-    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina<small>Oppure tocca il nome in alto</small></span></button>
+    <button role="menuitem" id="vRen"><i data-i="rename"></i><span>Rinomina</span></button>
     <button role="menuitem" id="vFold"><i data-i="folder"></i><span>Sposta in cartella<small id="vFoldNow"></small></span></button>
-    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti<small>Associa note, foto o altri file</small></span></button>
-    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Scegli, ruota, unisci pagine o aggiungi una firma</small></span></button>
+    <button role="menuitem" id="vRelations" hidden><i data-i="chain"></i><span>Collegamenti</span></button>
+    <button role="menuitem" id="vTools" hidden><i data-i="pages"></i><span>Crea copia PDF<small>Pagine, unione e firma</small></span></button>
     <button role="menuitem" id="vSaveIn" hidden><i data-i="plus"></i><span id="vSaveLabel"></span></button>
     <button role="menuitem" id="vDel" class="danger"><i data-i="trash"></i><span>Elimina</span></button>
   </div>
@@ -1837,14 +1835,6 @@ try{uiApply(uiLoad())}catch(e){}
 <input type="file" id="ain" multiple hidden>
 <input type="file" id="zin" multiple hidden>
 
-<dialog id="recognitionDlg" class="dpage" aria-labelledby="detectTitle">
-  <header class="sh-h"><div class="side"><button class="cb sm subBack" id="detectDone" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="detectTitle" tabindex="-1" autofocus>Documenti riconosciuti</h2><div class="side r"></div></header>
-  <div class="sh-b">
-  <p>Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.</p>
-  <div id="recognized"></div>
-  </div>
-</dialog>
-
 <div class="dlg attop" id="pdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="dlg-bg" id="pBg"></div>
   <div class="dlg-c">
@@ -1854,16 +1844,16 @@ try{uiApply(uiLoad())}catch(e){}
 </div>
 
 <dialog id="placeDlg" class="toolpanel" aria-labelledby="placeHeading">
-  <header><h2 id="placeHeading">Posizione attuale</h2><button id="placeCancel">Annulla</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="placeHeading">Posizione attuale</h2><div class="side r"><button type="button" class="cb sm" id="placeCancel" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <div class="toolbody">
     <input class="rmsg" id="placeName" maxlength="120" placeholder="Nome del luogo" aria-label="Nome del luogo">
     <p id="placeStatus" role="status"></p>
-    <p>Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.</p>
+    <p>Aggiunge alla nota il nome e un link a Mappe.</p>
     <button class="allbtn" id="placeSave" disabled>Inserisci nella nota</button>
   </div>
 </dialog>
 <dialog id="relationsDlg" class="toolpanel" aria-labelledby="relationTitle">
-  <header><h2 id="relationTitle">Collegamenti</h2><button id="relationClose">Fine</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="relationTitle">Collegamenti</h2><div class="side r"><button type="button" class="cb sm" id="relationClose" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <div class="toolbody">
     <div class="seg" role="group" aria-label="Mostra elementi"><button id="relationView">Collegati</button><button id="relationAll">Tutti</button></div>
     <input id="relationSearch" class="rmsg" type="search" placeholder="Cerca per nome o testo" aria-label="Cerca per nome o testo">
@@ -1891,7 +1881,7 @@ try{uiApply(uiLoad())}catch(e){}
           <label class="row"><i data-i="search"></i><input id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave" autocomplete="off"></label>
           <label class="row setPick" for="smartType"><i data-i="doc"></i><span class="rt"><b>Tipo</b></span><select id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option></select></label>
           <label class="row"><i data-i="star"></i><span class="rt"><b>Solo preferiti</b></span><input type="checkbox" switch class="sw" id="smartFav"></label>
-          <details class="row" id="smartAdvanced"><summary><i data-i="backup"></i><span>Date e dimensioni</span><i data-i="chev" class="chev"></i></summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
+          <details class="row" id="smartAdvanced"><summary><i data-i="date"></i><span>Date e dimensioni</span><i data-i="chev" class="chev"></i></summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
         </section></div>
         <button type="button" class="rdel" id="fDel" hidden>Elimina cartella</button>
       </div>
@@ -1899,7 +1889,7 @@ try{uiApply(uiLoad())}catch(e){}
   </div>
 </div>
 <dialog id="sortDlg" class="toolpanel" aria-labelledby="sortTitle">
-  <header><h2 id="sortTitle">Metti in cartella</h2><button type="button" id="sortDone">Fine</button></header>
+  <header class="sh-h"><div class="side"></div><h2 id="sortTitle">Metti in cartella</h2><div class="side r"><button type="button" class="cb sm" id="sortDone" aria-label="Chiudi"><i data-i="x"></i></button></div></header>
   <p class="fn" id="sortHint" role="status"></p>
   <div id="sortFiles" role="group" aria-label="File appena aggiunti"></div>
   <div class="toolbody" id="sortTips" hidden></div>
@@ -1933,9 +1923,10 @@ try{uiApply(uiLoad())}catch(e){}
 #healthDialog .healthBar{display:flex;height:10px;overflow:hidden;border-radius:10px;background:rgb(var(--w)/.08);margin:12px 16px}
 #healthDialog .healthDot{width:10px;height:10px;border-radius:50%;flex:none}
 #duplicatePrompt{padding:20px}
-#duplicatePrompt h2{margin:0;font-size:20px}
+#duplicatePrompt h2{margin:0 0 10px;font-size:17px;font-weight:600;text-align:center}
 #duplicatePrompt p{line-height:1.5;overflow-wrap:anywhere}
 #duplicatePrompt button{font-size:15px}
+#healthDialog #ocrRetry:disabled{opacity:1}   /* senza foto da riprovare è solo una riga da leggere */
 </style>
 <dialog id="healthDialog" class="dpage" aria-labelledby="healthTitle">
   <header class="sh-h"><div class="side"><button class="cb sm subBack" id="healthClose" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="healthTitle" tabindex="-1" autofocus>Spazio e controlli</h2><div class="side r"></div></header>
@@ -1947,19 +1938,23 @@ try{uiApply(uiLoad())}catch(e){}
       <div id="spaceReport"></div>
     </section>
     <section id="healthDuplicates">
-      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="findDuplicates"><i data-i="pages"></i><span class="rt"><b>Cerca file identici</b><small>Anche con nomi diversi</small></span></button></div>
       <div id="duplicateReport" aria-live="polite"></div>
+    </section>
+    <section id="healthOcr" hidden>
+      <h3 class="cgt">Testo nelle foto</h3>
+      <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i><button class="row healthAction" id="ocrRetry" disabled><i data-i="search"></i><span class="rt"><b>Lettura per la ricerca</b><small id="vOcr" role="status"></small></span></button></div>
+      <p class="fn">Si legge sul telefono. La prima volta scarica circa 6 MB.</p>
     </section>
     <h3 class="cgt">Controlli</h3>
     <section id="healthIntegrity">
-      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="checkIntegrity"><i data-i="check"></i><span class="rt"><b>Controlla archivio</b><small>File mancanti o illeggibili</small></span></button></div>
       <p class="fn healthReport" id="quickHealth" aria-live="polite" hidden></p>
       <div id="integrityReport" aria-live="polite"></div>
-      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.</small></span></button></div>
+      <div class="grp"><button class="row healthAction" id="chooseBackup"><i data-i="backup"></i><span class="rt"><b>Verifica un backup ZIP</b><small>Solo copie complete, senza importarle</small></span></button></div>
       <input type="file" id="healthZip" accept=".zip,application/zip" hidden>
       <div id="backupReport" aria-live="polite"></div>
     </section>
-    <p class="fn">I controlli avvengono sul dispositivo e non eliminano nulla.</p>
     <div id="healthFiles"></div>
   </div>
 </dialog>
@@ -1977,7 +1972,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","• Elenco":"• List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Testo nelle foto":"Text in photos","Lettura per la ricerca":"Reading for search","Si legge sul telefono. La prima volta scarica circa 6 MB.":"Read on your phone. The first time it downloads about 6 MB.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -2030,7 +2025,19 @@ const P={
   muted:'<path d="M14 14.814V9.186c0-3.145 0-4.717-.925-5.109c-.926-.391-2.015.72-4.193 2.945c-1.128 1.152-1.771 1.407-3.376 1.407c-1.403 0-2.105 0-2.61.344C1.85 9.487 2.01 10.882 2.01 12s-.159 2.513.888 3.227c.504.344 1.206.344 2.609.344c1.605 0 2.248.255 3.376 1.407c2.178 2.224 3.267 3.336 4.193 2.945c.925-.392.925-1.964.925-5.11"/><path d="m18 10l4 4m-4 0l4-4"/>',   // volume-mute-02
   full:'<path d="M15.5 21c1.396 0 2.093 0 2.661-.172a4 4 0 0 0 2.667-2.667C21 17.593 21 16.896 21 15.5m0-7c0-1.396 0-2.093-.172-2.661a4 4 0 0 0-2.667-2.667C17.593 3 16.896 3 15.5 3m-7 18c-1.396 0-2.093 0-2.661-.172a4 4 0 0 1-2.667-2.667C3 17.593 3 16.896 3 15.5m0-7c0-1.396 0-2.093.172-2.661A4 4 0 0 1 5.84 3.172C6.407 3 7.104 3 8.5 3"/>',   // full-screen
   back10:'<path d="m12 5l-1.104-1.545c-.41-.576-.617-.864-.487-1.13c.13-.268.46-.283 1.12-.314Q11.763 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12a9.99 9.99 0 0 1 4-8"/><path d="M7.992 11.004C8.52 10.584 9 9.891 9.3 10.02s.204.552.204 1.212v4.776m6.498-3.408c0-1.38.066-1.752-.198-2.196s-.924-.406-1.584-.406s-1.14-.038-1.458.322c-.39.42-.222 1.2-.27 2.28c.108 1.44-.186 2.58.264 3.06c.324.396.9.336 1.584.348c.68-.008 1.092.024 1.428-.36c.372-.336.192-1.668.234-3.048Z"/>',   // go-backward-10-sec
-  fwd10:'<path d="m12 5l1.104-1.545c.41-.576.617-.864.487-1.13c-.13-.268-.46-.283-1.12-.314Q12.237 2 12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10a9.99 9.99 0 0 0-4-8"/><path d="M7.992 11.004C8.52 10.584 9 9.891 9.3 10.02s.204.552.204 1.212v4.776m6.498-3.408c0-1.38.066-1.752-.198-2.196s-.924-.406-1.584-.406s-1.14-.038-1.458.322c-.39.42-.222 1.2-.27 2.28c.108 1.44-.186 2.58.264 3.06c.324.396.9.336 1.584.348c.68-.008 1.092.024 1.428-.36c.372-.336.192-1.668.234-3.048Z"/>'   // go-forward-10-sec
+  fwd10:'<path d="m12 5l1.104-1.545c.41-.576.617-.864.487-1.13c-.13-.268-.46-.283-1.12-.314Q12.237 2 12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10a9.99 9.99 0 0 0-4-8"/><path d="M7.992 11.004C8.52 10.584 9 9.891 9.3 10.02s.204.552.204 1.212v4.776m6.498-3.408c0-1.38.066-1.752-.198-2.196s-.924-.406-1.584-.406s-1.14-.038-1.458.322c-.39.42-.222 1.2-.27 2.28c.108 1.44-.186 2.58.264 3.06c.324.396.9.336 1.584.348c.68-.008 1.092.024 1.428-.36c.372-.336.192-1.668.234-3.048Z"/>',   // go-forward-10-sec
+  asc:'<path d="M12 5.5V19"/><path d="M18 11C18 11 13.58 5 12 5C10.42 5 6 11 6 11"/>',   // arrow-up-02
+  desc:'<path d="M12 18.5V5"/><path d="M18 13C18 13 13.58 19 12 19C10.42 19 6 13 6 13"/>',   // arrow-down-02
+  grip:'<path d="M4 5L20 5"/><path d="M4 12L20 12"/><path d="M4 19L20 19"/>',   // menu-01
+  list:'<path d="M8 5.5L20 5.5"/><path d="M8 12.5L20 12.5"/><path d="M8 19.5L20 19.5"/><path d="M4.38 5.5H4.25M4.5 5.5C4.5 5.64 4.39 5.75 4.25 5.75C4.11 5.75 4 5.64 4 5.5C4 5.36 4.11 5.25 4.25 5.25C4.39 5.25 4.5 5.36 4.5 5.5Z"/><path d="M4.38 12.5H4.25M4.5 12.5C4.5 12.64 4.39 12.75 4.25 12.75C4.11 12.75 4 12.64 4 12.5C4 12.36 4.11 12.25 4.25 12.25C4.39 12.25 4.5 12.36 4.5 12.5Z"/><path d="M4.38 19.5H4.25M4.5 19.5C4.5 19.64 4.39 19.75 4.25 19.75C4.11 19.75 4 19.64 4 19.5C4 19.36 4.11 19.25 4.25 19.25C4.39 19.25 4.5 19.36 4.5 19.5Z"/>',   // left-to-right-list-bullet
+  tasks:'<path d="M11 6L21 6"/><path d="M11 12L21 12"/><path d="M11 18L21 18"/><path d="M3 7.39C3 7.39 4 8.04 4.5 9C4.5 9 6 5.25 8 4"/><path d="M3 18.39C3 18.39 4 19.04 4.5 20C4.5 20 6 16.25 8 15"/>',   // check-list
+  bold:'<path d="M5 6C5 4.59 5 3.88 5.44 3.44C5.88 3 6.59 3 8 3H12.58C15.02 3 17 5.01 17 7.5C17 9.99 15.02 12 12.58 12H5V6Z"/><path d="M12.43 12H13.67C16.06 12 18 14.01 18 16.5C18 18.99 16.06 21 13.67 21H8C6.59 21 5.88 21 5.44 20.56C5 20.12 5 19.41 5 18V12"/>',   // text-bold
+  mark:'<path d="M6.68 16.21L8.79 18.32M6.68 16.21L2.5 20.5H6.5L8.79 18.32M6.68 16.21C6.29 15.82 6.3 15.19 6.64 14.75C7.43 13.74 7.72 12.82 7.8 12.14C7.89 11.39 8.07 10.57 8.61 10.04L9.5 9.15M8.79 18.32C9.18 18.71 9.81 18.7 10.25 18.36C11.26 17.57 12.18 17.28 12.86 17.2C13.61 17.11 14.43 16.93 14.96 16.39L15.85 15.5M15.85 15.5L9.5 9.15M15.85 15.5C16.24 15.89 16.88 15.89 17.27 15.5L21.5 11.26M9.5 9.15C9.11 8.76 9.11 8.12 9.5 7.73L13.74 3.5"/>',   // highlighter
+  table:'<path d="M3.89 20.11C2.5 18.72 2.5 16.48 2.5 12C2.5 7.52 2.5 5.28 3.89 3.89C5.28 2.5 7.52 2.5 12 2.5C16.48 2.5 18.72 2.5 20.11 3.89C21.5 5.28 21.5 7.52 21.5 12C21.5 16.48 21.5 18.72 20.11 20.11C18.72 21.5 16.48 21.5 12 21.5C7.52 21.5 5.28 21.5 3.89 20.11Z"/><path d="M2.5 9L21.5 9"/><path d="M2.5 13L21.5 13"/><path d="M2.5 17L21.5 17"/><path d="M12 21.5L12 9"/>',   // table
+  mic:'<path d="M7 6.5C7 4.01 9.01 2 11.5 2C13.99 2 16 4.01 16 6.5V11.5C16 13.99 13.99 16 11.5 16C9.01 16 7 13.99 7 11.5V6.5Z"/><path d="M11.5 19H11.08C7.57 19 4.58 16.46 4 13M11.5 19H11.92C15.43 19 18.42 16.46 19 13M11.5 19V22"/>',   // mic-01
+  date:'<path d="M16 2V6M8 2V6"/><path d="M13 4H11C7.23 4 5.34 4 4.17 5.17C3 6.34 3 8.23 3 12V14C3 17.77 3 19.66 4.17 20.83C5.34 22 7.23 22 11 22H13C16.77 22 18.66 22 19.83 20.83C21 19.66 21 17.77 21 14V12C21 8.23 21 6.34 19.83 5.17C18.66 4 16.77 4 13 4Z"/><path d="M3 10H21"/><path d="M12.13 14H12M12.13 18H12M7.62 14H7.5M7.62 18H7.5M16.62 14H16.5M12.25 14C12.25 14.14 12.14 14.25 12 14.25C11.86 14.25 11.75 14.14 11.75 14C11.75 13.86 11.86 13.75 12 13.75C12.14 13.75 12.25 13.86 12.25 14ZM12.25 18C12.25 18.14 12.14 18.25 12 18.25C11.86 18.25 11.75 18.14 11.75 18C11.75 17.86 11.86 17.75 12 17.75C12.14 17.75 12.25 17.86 12.25 18ZM7.75 14C7.75 14.14 7.64 14.25 7.5 14.25C7.36 14.25 7.25 14.14 7.25 14C7.25 13.86 7.36 13.75 7.5 13.75C7.64 13.75 7.75 13.86 7.75 14ZM7.75 18C7.75 18.14 7.64 18.25 7.5 18.25C7.36 18.25 7.25 18.14 7.25 18C7.25 17.86 7.36 17.75 7.5 17.75C7.64 17.75 7.75 17.86 7.75 18ZM16.75 14C16.75 14.14 16.64 14.25 16.5 14.25C16.36 14.25 16.25 14.14 16.25 14C16.25 13.86 16.36 13.75 16.5 13.75C16.64 13.75 16.75 13.86 16.75 14Z"/>',   // calendar-03
+  unlock:'<path d="M12 14.5V17.5M13 14.5C13 15.05 12.55 15.5 12 15.5C11.45 15.5 11 15.05 11 14.5C11 13.95 11.45 13.5 12 13.5C12.55 13.5 13 13.95 13 14.5Z"/><path d="M7.5 9V6.5C7.5 4.01 9.51 2 12 2C13.96 2 15.87 3.25 16.5 5"/><path d="M4.27 18.84C4.49 20.52 5.88 21.82 7.56 21.9C8.98 21.97 10.42 22 12 22C13.58 22 15.02 21.97 16.44 21.9C18.12 21.82 19.51 20.52 19.73 18.84C19.88 17.75 20 16.64 20 15.5C20 14.36 19.88 13.25 19.73 12.16C19.51 10.48 18.12 9.18 16.44 9.1C15.02 9.03 13.58 9 12 9C10.42 9 8.98 9.03 7.56 9.1C5.88 9.18 4.49 10.48 4.27 12.16C4.12 13.25 4 14.36 4 15.5C4 16.64 4.12 17.75 4.27 18.84Z"/>',   // square-unlock-02
+  unzip:'<path d="M12 22C11.18 22 10.4 21.66 8.84 20.99C4.95 19.32 3 18.49 3 17.09L3 7.75M12 22C12.82 22 13.6 21.66 15.16 20.99C19.05 19.32 21 18.49 21 17.09V7.75M12 22L12 12.17M21 7.75C21 8.35 20.2 8.73 18.6 9.49L15.67 10.88C13.87 11.74 12.97 12.17 12 12.17M21 7.75C21 7.14 20.2 6.76 18.6 6M3 7.75C3 8.35 3.8 8.73 5.4 9.49L5.4 9.49L8.33 10.88L8.33 10.88C10.13 11.74 11.03 12.17 12 12.17M3 7.75C3 7.14 3.8 6.76 5.4 6M6.33 13.31L8.33 14.26"/><path d="M12 2V4M16 3L14.5 5M8 3L9.5 5"/>',   // package-open
 };
 // Sotto i 17 px il tratto è più spesso, altrimenti sparisce.
 const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(s<17?2:1.5)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
@@ -2402,7 +2409,7 @@ async function put(st,v,k){
       checkVersion(cur,prev);
       v.modAt=nextStamp(cur);
       // Conserva l'indicizzazione completata mentre era aperto l'editor.
-      if(cur)for(const field of ['text','ocr','exif','exv','takenAt','pdfIndex','docIndex','textPartial']){
+      if(cur)for(const field of ['text','ocr','ocrTry','exif','exv','takenAt','pdfIndex','docIndex','textPartial']){
         if(cur[field]!==undefined&&v[field]===prev[field])v[field]=cur[field]
       }
       s.put(v)
@@ -2460,7 +2467,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=209;
+const VERSION=210;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2527,7 +2534,9 @@ const PEND=[],NEW=new Set();
 const pop=i=>NEW.has(i.id)?' pop':'';
 const left=i=>Math.max(1,Math.ceil((i.trashedAt+TRASH_DAYS*864e5-Date.now())/864e5));
 const leftText=i=>(EN?'Deleted in ':'Si elimina tra ')+left(i)+(left(i)===1?(EN?' day':' giorno'):(EN?' days':' giorni'));
-const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):(i.fav?'★ ':'')+base;
+const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):base;
+// Negli elenchi la stella sta nella riga dei dettagli, con un nome per VoiceOver.
+const favIn=i=>i.fav&&!(TRASH&&i.trashedAt)?ico('star',14).replace('aria-hidden="true"',(EN?'class="rfav" role="img" aria-label="Favorite"':'class="rfav" role="img" aria-label="Preferito"')):'';
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(memoOf(i)?ico('pen',14).replace('<svg','<svg class="tmemo"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
 // Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
 const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',DOC:'blue',DOCX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
@@ -2546,9 +2555,9 @@ function memoLine(i,tokens){
 const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+folTint(f.c)+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+(EN?'</b><small>Folder</small>':'</b><small>Cartella</small>')+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+(EN?'</b><small class="pst">Loading…</small></span></div>':'</b><small class="pst">Caricamento…</small></span></div>');
-  if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||(EN?'Empty note':'Nota vuota'))+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?(EN?'Archived · ':'Archiviata · '):'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?(EN?' attachment · ':' allegato · '):(EN?' attachments · ':' allegati · ')):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
+  if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||(EN?'Empty note':'Nota vuota'))+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.archived?(EN?'Archived · ':'Archiviata · '):'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?(EN?' attachment · ':' allegato · '):(EN?' attachments · ':' allegati · ')):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
   const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function homeInfo(){
@@ -2899,7 +2908,7 @@ function sectionView(all){
   const list=v==='fav'?favItems():all.filter(i=>(v==='loose'&&isLoose(i))||(fid?inFolder(i,fid):v==='every')||(v==='media'&&isMedia(i))||(v==='file'&&isFile(i)));
   const smart=fid&&FOLDERS.get(fid)?.smart;
   const open=fid&&FOLDERS.get(fid),head=(list.length?sectionNumber(v,list.length):'')+(smart?smartHeader(open,list):folhead(fid))+(open&&!open.del?folderNote(open):'');
-  if(!list.length){ORDER.list=[];if(fid)return head+(EN?'<p class="empty"><b>No items</b>':'<p class="empty"><b>Nessun elemento</b>')+(smart?(EN?'Link existing items or add new ones.':'Collega elementi esistenti o aggiungine di nuovi.'):(EN?'Select an item and move it here.':'Seleziona un elemento e spostalo qui.'))+'</p>';if(v==='loose')return (EN?'<p class="empty"><b>All tidy</b>Every item is in a folder.</p>':'<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>');return '<p class="empty">'+(v==='fav'?(EN?'<b>No favorites</b>Touch and hold an item<br>and tap the star.':'<b>Nessun preferito</b>Tieni premuto un elemento<br>e tocca la stella.'):(EN?'<b>Nothing here</b>Tap the white button to add.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.'))+'</p>'}
+  if(!list.length){ORDER.list=[];if(fid)return head+(EN?'<p class="empty"><b>No items</b>':'<p class="empty"><b>Nessun elemento</b>')+(smart?(EN?'Link existing items or add new ones.':'Collega elementi esistenti o aggiungine di nuovi.'):(EN?'Select an item and move it here.':'Seleziona un elemento e spostalo qui.'))+'</p>';if(v==='loose')return (EN?'<p class="empty"><b>All tidy</b>Every item is in a folder.</p>':'<p class="empty"><b>Tutto in ordine</b>Ogni elemento è in una cartella.</p>');return '<p class="empty">'+(v==='fav'?(EN?'<b>No favorites</b>Open a file and tap the star.':'<b>Nessun preferito</b>Apri un file e tocca la stella.'):(EN?'<b>Nothing here</b>Tap the white button to add.':'<b>Niente qui</b>Tocca il pulsante bianco per aggiungere.'))+'</p>'}
   const names=by==='name'&&new Map(list.map(i=>[i,itemTitle(i)]));
   const coll=(a,b)=>byTitle.compare(names.get(a),names.get(b)),byDate=(a,b)=>dateOf(b)-dateOf(a);
   const TYPES=[(EN?'Photos':'Foto'),'Video','PDF',(EN?'Text':'Testo'),(EN?'Files':'File'),(EN?'Notes':'Note')],typ=i=>i.kind==='note'?(EN?'Notes':'Note'):KN[i.kind]||(EN?'Files':'File');
@@ -2910,7 +2919,7 @@ function sectionView(all){
   // con nome o peso l'ordine deve restare unico: foto in griglia solo nella sezione Media
   const split=v==='media'||by==='date'||by==='type';
   ORDER.list=[];SIZEB=by==='size'&&v==='media';
-  let h=head+(EN?'<div class="sortbar" role="group" aria-label="Sort by">':'<div class="sortbar" role="group" aria-label="Ordina per">')+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?((k==='name')!==rev?' ↑':' ↓'):'')+'</button>').join('')+'</div>';
+  let h=head+(EN?'<div class="sortbar" role="group" aria-label="Sort by">':'<div class="sortbar" role="group" aria-label="Ordina per">')+SORTS[sv].map(k=>'<button data-sort="'+k+'" aria-pressed="'+(k===by)+'"'+(k===by?' class="on"':'')+'>'+SLAB[k]+(k===by&&k!=='type'?ico((k==='name')!==rev?'asc':'desc',14):'')+'</button>').join('')+'</div>';
   for(const [k,g] of groups){const m=split?g.filter(isMedia):[],r=split?g.filter(i=>!isMedia(i)):g;ORDER.list.push(...uniqIds(m.concat(r)));
     h+='<section>'+(k?'<h2 class="mh">'+esc(k)+'</h2>':'<div style="height:10px"></div>')+grid(m)+group(r)+'</section>'}
   SIZEB=false;return h;
@@ -7037,16 +7046,23 @@ function exifLine(it){
   const d=it.takenAt?new Date(it.takenAt).toLocaleString(LC,{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}):'';
   return esc(p.join(' · '))+(d?(p.length?'<br>':'')+(EN?'Taken on ':'Scattata il ')+esc(d):'');
 }
-const ocrOn=()=>LS.get('archivio.ocr')!=='0';
-let OCR={on:false,w:null};
+const OCR_TRIES=3;
+// Foto che la lettura non riprova più da sola: tre tentativi falliti, o interrotti dalla chiusura improvvisa dell'app.
+const ocrLost=i=>i.ocr!==1&&i.ocr!==true&&(i.ocr===-2||(i.ocrTry||0)>=OCR_TRIES);
+let OCR={on:false,w:null,now:null};
 function ocrStatus(msg){
-  const el=$('#vOcr');if(!el)return;airOn($('#ocrGrp'),!!OCR.on&&ocrOn());
-  if(!ocrOn()){el.textContent=(EN?'Off':'Spento');return}
-  const im=liveItems().filter(i=>i.kind==='image');
-  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,failed=im.filter(i=>i.ocr<0).length;
-  const found=im.filter(i=>i.text).length;
-  el.textContent=msg||(im.length?(done<im.length?(OCR.on?(EN?'Reading… ':'Sto leggendo… '):(EN?'Waiting · ':'In attesa · '))+done+(EN?' of ':' di ')+im.length+(EN?' photos':' foto')+(failed?' · '+failed+(EN?' not read. Turn it off and on to try again.':' non lette. Spegni e riattiva per riprovare.'):''):(EN?'All photos read · text in ':'Tutte le foto lette · testo in ')+found):(EN?'Reads the text in photos so you can search for it':'Legge le scritte per trovarle con la ricerca'));
+  const im=liveItems().filter(i=>i.kind==='image'),lost=im.filter(ocrLost).length;
+  const done=im.filter(i=>i.ocr===1||i.ocr===true).length,found=im.filter(i=>i.text).length;
+  airOn($('#ocrGrp'),OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
+  $('#vOcr').textContent=msg||(done===im.length?(EN?'All read · text in ':'Tutte lette · testo in ')+found:(OCR.on?(EN?'Reading… ':'Sto leggendo… '):'')+done+(EN?' of ':' di ')+im.length+(EN?' read':' lette')+(lost?' · '+lost+(EN?' failed. Tap to retry.':' non riuscite. Tocca per riprovare.'):''))
 }
+async function ocrRetry(){
+  for(const it of [...items.values()].filter(i=>i.kind==='image'&&ocrLost(i)))await updateIndex(it,{ocr:0,ocrTry:0});
+  ocrStatus();bgPump()
+}
+$('#ocrRetry').addEventListener('click',()=>ocrRetry().catch(()=>toast((EN?'Couldn’t save: try again':'Non riesco a salvare: riprova'))));
+// Uscire dall'app durante la lettura non conta come tentativo: una chiusura improvvisa non passa da qui.
+document.addEventListener('visibilitychange',()=>{const it=OCR.now;if(document.hidden&&it)updateIndex(it,{ocrTry:it.ocrTry||0}).catch(()=>{})});
 function fitCanvas(v,max){const w=v.width||v.naturalWidth,h=v.height||v.naturalHeight,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c}
 function ocrWords(d){
   const out=[];
@@ -7118,15 +7134,15 @@ async function bgPump(){
         if(!thumbs.has(it.id)){const pic=await richWithin(alive=>richThumb(it.name,blob,alive));if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
       }catch(e){DOC_TRIED.add(it.id)}
     }
-    // Testo nelle foto. Un errore non impedisce un nuovo tentativo al passaggio successivo.
-    if(ocrOn()){
+    // Testo nelle foto, sempre attivo. Dopo un errore si riprova ai passaggi successivi, fino a tre volte.
+    {
       OCR.on=true;ocrStatus();
       try{
         for(const it of items.values()){
-          if(!idle()||!ocrOn())break;
+          if(!idle())break;
           // RAW, TIFF e PSD vanno prima convertiti: una volta sola, e mai insieme al visore. -2: tentativo fatto.
           const heavy=needsPic(it);
-          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy)))continue;
+          if(it.kind!=='image'||it.trashedAt||(it.ocr&&(it.ocr!==-1||heavy))||ocrLost(it))continue;
           if(heavy&&!vw.hidden){BGWAIT=true;continue}
           if(!OCR.w){ocrStatus((EN?'Getting ready to read…':'Preparo la lettura…'));const T=await tessLib(),worker=T.createWorker('ita',1,{workerPath:TESS+'worker.min.js',corePath:TCORE,langPath:TLANG,errorHandler:()=>{}});
             // Un motore pronto dopo il limite va chiuso, o resterebbe acceso.
@@ -7134,15 +7150,16 @@ async function bgPump(){
           let v,c,fields;
           try{
             const b=await get('blobs',it.id);if(!b)throw new Error((EN?'Photo missing':'Foto assente'));
-            if(heavy)await updateIndex(it,{ocr:-2});
+            // Il tentativo si annota prima di leggere: una foto che chiude l'app non deve farlo a ogni apertura.
+            if(heavy)await updateIndex(it,{ocr:-2});else{OCR.now=it;await updateIndex(it,{ocrTry:(it.ocrTry||0)+1})}
             // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
             const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error((EN?'Photo missing':'Foto assente'));v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
-            fields={ocr:1,text:ocrWords(r.data||{})};
+            fields={ocr:1,ocrTry:0,text:ocrWords(r.data||{})};
           }catch(e){
             fields={ocr:heavy?-2:-1};
             if(c){try{await OCR.w.terminate()}catch(_){}OCR.w=null}
-          }finally{dropVis(v);dropVis(c)}
+          }finally{OCR.now=null;dropVis(v);dropVis(c)}
           try{await updateIndex(it,fields)}catch(e){break}ocrStatus();
           await new Promise(r=>setTimeout(r,120));
         }
@@ -7175,31 +7192,6 @@ window.documentCategory=i=>{
   }
   return categoryCache.get(i)
 };
-function showRecognition(){
-  const dlg=$('#recognitionDlg'),list=$('#recognized'),found=[];
-  for(const i of liveItems()){
-    if(i.archived||i.note)continue;
-    const category=window.documentCategory(i);
-    if(category)found.push({i,category})
-  }
-  found.sort((a,b)=>b.i.addedAt-a.i.addedAt);
-  let limit=30;
-  function paint(){
-    list.innerHTML=found.slice(0,limit).map(({i,category})=>'<article><b>'+esc(itemTitle(i))+'</b><small>'+esc(category)+'</small><button class="detect-action" data-doc="'+esc(i.id)+(EN?'">Open</button></article>':'">Apri</button></article>')).join('')||(EN?'<p>No documents recognized.</p>':'<p>Nessun documento riconosciuto.</p>');
-    if(found.length>limit)list.insertAdjacentHTML('beforeend',(EN?'<button class="detect-action" id="detectMore">Show more</button>':'<button class="detect-action" id="detectMore">Mostra altri</button>'))
-  }
-  paint();dlg.showModal();dlg.querySelector('.sh-b').scrollTop=0;
-  list.onclick=e=>{
-    if(e.target.closest('#detectMore')){limit+=30;paint();return}
-    const b=e.target.closest('[data-doc]');if(!b)return;
-    const i=items.get(b.dataset.doc);
-    if(!i||!live(i)||i.archived){showRecognition();return}
-    dlg.close();closeSheet($('#settings'));openItem(i.id)
-  };
-}
-$('#detectDone').onclick=()=>$('#recognitionDlg').close();
-$('#recognitionDlg').onclose=()=>{if($('#recognitionDlg').open)return;$('#recognized').onclick=null;$('#recognized').replaceChildren()};
-document.addEventListener('click',e=>{if(e.target.closest('#openRecognition'))showRecognition()});
 
 /* ---------- note ---------- */
 let nId=null,nT=null,nSession=null;
@@ -7351,7 +7343,7 @@ async function noteHistory(){
   if(!await saveNote()||session!==nSession||session.closing||notePanel.open)return;
   const list=versions(items.get(nId));
   panel((EN?'History':'Cronologia'));
-  noteContent.innerHTML=(EN?'<p>Up to 20 versions of the text, included in backups. Restoring keeps the attachments.</p>':'<p>Fino a 20 versioni del testo, incluse nei backup. Il ripristino mantiene gli allegati.</p>')+
+  noteContent.innerHTML=(EN?'<p>Last 20 versions of the text. Attachments do not change.</p>':'<p>Ultime 20 versioni del testo. Gli allegati non cambiano.</p>')+
     (list.length?list.map((v,i)=>'<details><summary>'+esc(new Date(v.at).toLocaleString(LC))+' · '+esc(v.body.slice(0,44))+'</summary><p>'+esc(v.body)+'</p><button data-restore="'+i+(EN?'">Restore text</button></details>':'">Ripristina testo</button></details>')).join(''):(EN?'<p>No previous versions.</p>':'<p>Nessuna versione precedente.</p>'));
   noteContent.onclick=async e=>{
     const v=list[e.target.dataset.restore];if(!v||session!==nSession)return;
@@ -7404,7 +7396,7 @@ async function recordNote(){
 }
 noteTools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 noteTools.addEventListener('click',e=>{
-  const action=e.target.dataset.action,ta=$('#nbody');
+  const action=e.target.closest('[data-action]')?.dataset.action,ta=$('#nbody');
   if(!action||!nSession||nSession.closing)return;
   const start=ta.selectionStart,end=ta.selectionEnd,text=ta.value.slice(start,end);
   if(action==='history'){noteHistory();return}
@@ -7950,9 +7942,9 @@ function updateFilterBar(){
   const kinds=new Set(searchItems().map(i=>i.kind));
   const chip=(attr,label,on)=>({on,html:'<button type="button" class="qf'+(on?' on':'')+'" '+attr+' aria-pressed="'+on+'">'+label+'</button>'});
   const quick=[...QUICK_KINDS.filter(([k])=>kinds.has(k)||filters.kind===k).map(([k,label])=>chip('data-kind="'+k+'"',label,filters.kind===k)),
-    ...(TRASH?[]:[chip('data-flag="fav"',(EN?'★ Favorites':'★ Preferiti'),!!filters.fav)])];
+    ...(TRASH?[]:[chip('data-flag="fav"',ico('star',14)+(EN?'Favorites':'Preferiti'),!!filters.fav)])];
   // I filtri rapidi restano al loro posto: quelli attivi cambiano solo colore.
-  $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+(EN?'" aria-label="Remove filter ':'" aria-label="Rimuovi filtro ')+esc(label)+'">'+esc(label)+'<i aria-hidden="true">×</i></button>').join('')
+  $('#quickFilters').innerHTML=adv.map(([k,label])=>'<button type="button" class="qf on x" data-drop="'+k+(EN?'" aria-label="Remove filter ':'" aria-label="Rimuovi filtro ')+esc(label)+'">'+esc(label)+''+ico('x',14)+'</button>').join('')
     +quick.map(c=>c.html).join('')
     +(Object.keys(filters).length?(EN?'<button type="button" class="qf clear" data-clear aria-label="Reset filters">':'<button type="button" class="qf clear" data-clear aria-label="Azzera filtri">')+ico('x',18)+'</button>':'');
   $('#clearFilters').hidden=!adv.length;
@@ -8318,15 +8310,15 @@ async function bkMakeWriter(name){
     zip.file(path,value,{date,binary:typeof value!=='string'})
   },finish:()=>zip.generateAsync({type:'blob',compression:'STORE',streamFiles:true,mimeType:'application/zip'}),abort:async()=>{}}
 }
-/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti e lettura del testo.
+/* Preferenze nei backup: Aspetto e Home, funzioni facoltative e ordinamenti.
+   La lettura del testo nelle foto è sempre attiva: la vecchia scelta (ocr) si ignora, anche nelle copie di prima.
    Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
 const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
 const PREFS={
   // La lingua resta quella di questo dispositivo.
   ui:['archivio.ui',v=>{if(!prefObj(v))return null;const {lang,...rest}=v;return Object.keys(rest).length?rest:null},true],
   features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
-  sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
-  ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
+  sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true]
 };
 // Legge o ripulisce: solo le voci note e valide, le altre si ignorano.
 function prefsClean(raw){
@@ -8353,7 +8345,6 @@ function prefsApply(next){
   if(next.sort)SORT=next.sort;
   if(next.features)featuresReload();
   if(next.ui)uiReload();
-  if(next.ocr){$('#ocrT').checked=ocrOn();ocrStatus();if(ocrOn())setTimeout(bgPump,1500)}
   setSummary();render();
   return true
 }
@@ -8371,8 +8362,7 @@ let TRASHFROM='';
 function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
 $('#bArcSet').addEventListener('click',()=>{closeSheet($('#settings'));openArch('set')});
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
-$('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
-$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();lastLabel();setSummary()});
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();trashLabel();lastLabel();setSummary()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;
@@ -8632,7 +8622,7 @@ function tgUI(){
   sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?(EN?'Not connected':'Non collegato'):TGERR?TGERR:(EN?'Encrypted · last upload ':'Cifrato · ultimo invio ')+when;
   tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
-  if(c)$('#tgInfo').innerHTML=(EN?'Connected to <b>@':'Collegato a <b>@')+esc(c.bot)+(EN?'</b>. Each time you open the app, if anything is new, it sends a backup encrypted with your password. To restore it: save all the parts of the last full copy and the later uploads. Select them together in “Import backup”. Keep the previous copies until you’ve checked the restore.':'</b>. A ogni apertura, se ci sono novità, l\'app invia un backup cifrato con la tua password. Per ripristinarlo: salva tutte le parti dell’ultima copia completa e gli invii successivi. Selezionale insieme in «Importa backup». Mantieni le copie precedenti fino alla verifica del ripristino.');
+  if(c)$('#tgInfo').innerHTML=(EN?'Connected to <b>@':'Collegato a <b>@')+esc(c.bot)+(EN?'</b>. Runs by itself when there is something new. To restore, select all the parts of the last full backup and the later ones together.':'</b>. Parte da solo quando c’è qualcosa di nuovo. Per ripristinare, seleziona insieme tutte le parti dell’ultima copia completa e gli invii successivi.');
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
 }
 $('#bTg').addEventListener('click',()=>{const p=$('#tgP');p.hidden=!p.hidden;tgUI()});
@@ -9050,7 +9040,7 @@ function manageRelations(id){
       const selected=(button===view)===only;
       button.setAttribute('aria-pressed',selected);button.classList.toggle('on',selected)
     }
-    status.textContent=msg||(matches.length?(EN?'Tap a title to open it. Unlinking keeps both items.':'Tocca un titolo per aprirlo. Scollegare conserva entrambi gli elementi.'):only&&!tokens.length?(EN?'No links. Choose All to add one.':'Nessun collegamento. Scegli Tutti per aggiungerne uno.'):(EN?'No items found.':'Nessun elemento trovato.'));
+    status.textContent=msg||(matches.length?'':only&&!tokens.length?(EN?'No links. Choose All to add one.':'Nessun collegamento. Scegli Tutti per aggiungerne uno.'):(EN?'No items found.':'Nessun elemento trovato.'));
     box.innerHTML=matches.slice(0,limit).map(i=>{
       const key=esc(i.id),name=esc(itemTitle(i)),on=areRelated(source,i),action=on?(EN?'Unlink':'Scollega'):(EN?'Link':'Collega');
       const sub=[i.kind==='note'?(EN?'Note':'Nota'):KN[i.kind]||(EN?'Files':'File'),i.archived?(EN?'Archived':'Archiviati'):folderOf(i)?.name,fmtDate(i.addedAt)].filter(Boolean).join(' · ');
@@ -9177,7 +9167,7 @@ function fDialog(o){
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?(EN?'Delete Smart folder':'Elimina scheda'):(EN?'Delete folder':'Elimina cartella');
-      $('#fHow').textContent=on?(EN?'Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.':'Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.'):(EN?'You choose which photos and files go in it.':'Ci metti tu foto e file.');
+      $('#fHow').textContent=on?(EN?'Collects everything that matches all the rules.':'Raccoglie da sola ciò che rispetta tutte le regole.'):'';
       inp.placeholder=on?(EN?'Smart folder name':'Nome della scheda'):(EN?'Folder name':'Nome della cartella');inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
@@ -9425,7 +9415,7 @@ const sortFiles=(()=>{
   const dlg=$('#sortDlg'),strip=$('#sortFiles'),list=$('#sortFolders'),hint=$('#sortHint'),tips=$('#sortTips'),KEY='archivio.sortUsed';
   let left=[],picked=new Set(),done=[],into=new Set(),busy=false,leaving=false;
   // plan: cartella proposta o scelta per ogni file. choosing: il file di cui si sta cambiando la cartella.
-  let plan=null,choosing='';
+  let plan=null,choosing='',shown=false;
   const used=()=>{try{const o=JSON.parse(LS.get(KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
   const item=id=>{const i=items.get(id);return i&&live(i)&&!i.archived?i:null};
   // In cima le cartelle usate da poco: per uno smistamento, per l'ultimo arrivo o perché appena create.
@@ -9438,7 +9428,7 @@ const sortFiles=(()=>{
   const target=p=>p&&(p.make||FOLDERS.get(p.fid)&&!FOLDERS.get(p.fid).del)?p:null;
   const ready=()=>left.filter(id=>target(plan.get(id)));
   const makeColor=name=>FNEXT[(fList().length+[...new Set([...plan.values()].map(p=>p.make).filter(Boolean))].indexOf(name))%FNEXT.length];
-  const blank=i=>i.kind==='image'&&!i.ocr&&ocrOn()?(EN?'Text not read yet':'Testo non ancora letto'):(EN?'No suggestion':'Nessun suggerimento');
+  const blank=i=>i.kind==='image'&&!i.ocr?(EN?'Text not read yet':'Testo non ancora letto'):(EN?'No suggestion':'Nessun suggerimento');
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
     return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?(EN?'Stays outside folders':'Resta fuori dalle cartelle'):blank(i))+'</small></span>'
@@ -9453,7 +9443,7 @@ const sortFiles=(()=>{
   function draw(){
     left=left.filter(item);
     dlg.classList.toggle('tips',!!plan&&!choosing);tips.hidden=!plan||!!choosing;list.hidden=!tips.hidden;
-    $('#sortTitle').textContent=choosing?(EN?'Folder':'Cartella'):(EN?'Put in a folder':'Metti in cartella');$('#sortDone').textContent=choosing?(EN?'Back':'Indietro'):(EN?'Done':'Fine');
+    $('#sortTitle').textContent=choosing?(EN?'Folder':'Cartella'):(EN?'Put in a folder':'Metti in cartella');if(shown!==!!choosing){shown=!!choosing;const b=$('#sortDone');b.innerHTML=ico(shown?'chev':'x');b.classList.toggle('subBack',shown);b.setAttribute('aria-label',shown?(EN?'Back':'Indietro'):(EN?'Close':'Chiudi'));$('#sortDlg .side'+(shown?'':'.r')).append(b)}   // Indietro a sinistra, Chiudi a destra
     if(!tips.hidden){strip.hidden=true;drawTips();return}for(const id of picked)if(!left.includes(id))picked.delete(id);
     const n=picked.size,all=left.length;
     if(choosing)hint.textContent=item(choosing)?.name||'';
@@ -9621,7 +9611,7 @@ function cZoneSync(){   // zona scelta e tinte, senza ridisegnare: il selettore 
 function cPaint(v){if(cZone==='all')bgSet(shades(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
 const gripLabel=(label,index,order)=>(EN?'Move ':'Sposta ')+label+(EN?', position ':', posizione ')+(index+1)+(EN?' of ':' di ')+order.length;
 function grip(group,key,label,index,order){
-  return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
+  return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End">'+ico('grip')+'</button>'
 }
 const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
 const cSet=(title,body,id='')=>'<section class="cSet"><h3'+(id?' id="setting-'+id+'"':'')+'>'+title+'</h3>'+body+'</section>';   // gruppo della scheda Sfondo
@@ -9642,17 +9632,17 @@ function cRender(fresh=false){
         +cSet((EN?'Colors':'Colori'),(EN?'<div class="seg cColorSections" role="group" aria-label="Background area">':'<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">')+[['all',(EN?'All':'Tutto')],...ZONES].map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
           +(EN?'<div class="sws" role="group" aria-label="Available colors"></div>':'<div class="sws" role="group" aria-label="Tinte disponibili"></div>'))
         +'<div class="cActs">'+(cEdit.add?'':(EN?'<button type="button" class="del" data-mix="del">Delete</button>':'<button type="button" class="del" data-mix="del">Elimina</button>'))+(EN?'<button type="button" data-mix="cancel">Cancel</button><button type="button" class="main" data-mix="save">Save</button></div>':'<button type="button" data-mix="cancel">Annulla</button><button type="button" class="main" data-mix="save">Salva</button></div>');
-      return (EN?'<p class="fn" id="cDark">With the Dark theme the background is solid black. Colors show with Glass and Light.</p><div id="cTints">':'<p class="fn" id="cDark">Con il tema Scuro lo sfondo è nero pieno. I colori si vedono con Glass e Chiaro.</p><div id="cTints">')
+      return (EN?'<p class="fn" id="cDark">Colors show with Glass and Light.</p><div id="cTints">':'<p class="fn" id="cDark">I colori si vedono con Glass e Chiaro.</p><div id="cTints">')
         +(EN?'<section class="cSet cMixes"><div class="cHead"><h3>Combinations</h3>':'<section class="cSet cMixes"><div class="cHead"><h3>Combinazioni</h3>')+(own>=0&&set<0?(EN?'<button type="button" class="cEditB" data-mix="edit">Edit</button>':'<button type="button" class="cEditB" data-mix="edit">Modifica</button>'):'')+(EN?'</div><div class="cSets" role="group" aria-label="Color combinations">':'</div><div class="cSets" role="group" aria-label="Combinazioni di colori">')+BGSETS.map(([name,...z],i)=>pill('data-set="'+i+'"',i===set,z,name)).join('')
           +UI.mix.map((m,i)=>pill('data-own="'+i+'"',i===own&&set<0,m.z,mixName(i))).join('')
           +'<button type="button" class="add" data-mix="new">'+ico('plus',20)+(EN?'New</button></div></section>':'Nuova</button></div></section>')
-        +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>The background is still for now because Motion is off in Settings.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>')
+        +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>Still because Motion is off.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Fermo perché Movimenti è spento.</p></div></div>')
         +cSet((EN?'Numbers':'Numeri'),(EN?'<div class="seg" role="group" aria-label="Number style" data-k="num">':'<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">')+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
     home:()=>{
       const row=(group,k,label,n,order,on)=>'<div class="cr inl dord">'+(order?grip(group,k,label,n,order):'')+'<label class="dl" for="'+group+'-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="'+group+'.'+k+'" id="'+group+'-'+k+'"'+(on?' checked':'')+'></div>';
-      return '<div class="cOrderBar"><span>'+(cOrdering?(EN?'Drag the handles or use the arrow keys.':'Trascina le maniglie o usa le frecce della tastiera.'):(EN?'Tap Reorder to change the order.':'Per cambiare l’ordine tocca Riordina.'))+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?(EN?'Done':'Fine'):(EN?'Reorder':'Riordina'))+'</button></div>'
-        +cGroup((EN?'Sections':'Sezioni'),'<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?(EN?'Main tiles':'Riquadri principali'):HOME_LABELS[k],n,a,UI.home[k])).join('')+(EN?'</div><p class="fn">Hiding To sort doesn’t delete anything. Turning off Continue clears the history of recently opened items.</p>':'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>'))
+      return '<div class="cOrderBar"><span>'+(cOrdering?(EN?'Drag to move.':'Trascina per spostare.'):'')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?(EN?'Done':'Fine'):(EN?'Reorder':'Riordina'))+'</button></div>'
+        +cGroup((EN?'Sections':'Sezioni'),'<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?(EN?'Main tiles':'Riquadri principali'):HOME_LABELS[k],n,a,UI.home[k])).join('')+(EN?'</div><p class="fn">Turning off Continue clears the history of what you opened.</p>':'</div><p class="fn">Disattivando Riprendi si cancella la cronologia delle aperture.</p>'))
         +cGroup((EN?'Tiles':'Riquadri'),(EN?'<p class="fn cHint" id="cCardsOff" hidden>They’re hidden for now. Your choices will show when you turn “Main tiles” back on.</p><div class="cgrp">':'<p class="fn cHint" id="cCardsOff" hidden>Ora sono nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p><div class="cgrp">')+row('dash','all',(EN?'Whole archive':'Tutto l\'archivio'),0,null,UI.dash.all)+UI.dash.order.map((k,n,a)=>row('dash',k,L[k],n,a,UI.dash[k])).join('')+'</div>')
     }
   };
@@ -10078,13 +10068,13 @@ function spaceRender(r){
     +'<p class="fn">'+(r.usage===null?(EN?'The browser gives no estimate: go by what Archivio measured.':'Il browser non fornisce una stima: vale quanto misurato da Archivio.')
       :low?(EN?'The browser estimate is lower than what was measured, so it’s incomplete: go by the value measured by Archivio.':'La stima del browser è più bassa di quanto misurato, quindi è incompleta: vale il valore misurato da Archivio.')
       :gap>Math.max(50*1048576,measured)
-      ?(EN?'The app can’t read the difference. It may be space from deleted items the browser hasn’t freed yet, data from other pages at the same address, or browser rounding. If it stays, closing and reopening the app or restarting the phone may help the browser free it.':'La differenza non è leggibile dall’app. Può essere spazio di elementi eliminati che il browser non ha ancora liberato, dati di altre pagine allo stesso indirizzo o un’approssimazione del browser. Se resta, chiudere e riaprire l’app o riavviare il telefono può aiutare il browser a liberarlo.')
+      ?(EN?'The browser may not have freed the space of deleted items yet. Reopening the app can help.':'Il browser può non aver ancora liberato lo spazio degli elementi eliminati. Riaprire l’app può aiutare.')
       :(EN?'The browser estimate is close to what was measured.':'La stima del browser è vicina a quanto misurato.'))
     +(r.opaque?(EN?' Files downloaded from other sites (':' I file scaricati da altri siti (')+r.opaque+(EN?') are counted by the browser with a margin the app can’t read.':') sono conteggiati dal browser con un margine che l’app non può leggere.'):'')+'</p>';
   const free=spaceFree(r);
   h+='<div class="grp"><button class="row" id="bSpaceClean"'+(free?'':' disabled')+'>'+ico('trash',22)+(EN?'<span class="rt"><b>Free up Archivio leftovers</b><small>':'<span class="rt"><b>Libera i residui di Archivio</b><small>')
     +(free?(EN?'Backup leftovers, previous versions and libraries':'Residui di backup, versioni precedenti e librerie'):(EN?'No leftovers to free up':'Nessun residuo da liberare'))+'</small></span><span class="val">'+(free?size(free):'')+'</span></button></div>'
-    +(EN?'<p class="fn">Libraries download again when needed, with a connection. Content, vault, the ready backup copy and other pages’ data stay.</p>':'<p class="fn">Le librerie si riscaricano quando servono, con una connessione. Contenuti, cassaforte, copia di backup pronta e dati di altre pagine restano.</p>');
+    +(EN?'<p class="fn">Your content stays. Libraries download again when needed.</p>':'<p class="fn">I tuoi contenuti restano. Le librerie si riscaricano quando servono.</p>');
   $('#spaceReport').innerHTML=h
 }
 async function spaceAnalyze(){
@@ -10121,7 +10111,7 @@ async function spaceClean(){
   }catch(e){freed=(EN?'Cleanup not completed. Try again.':'Pulizia non completata. Riprova.')}
   await spaceAnalyze();if(healthDialog.open)$('#vSpaceScan').textContent=freed;if(typeof setSummary==='function')setSummary()
 }
-function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent=(EN?'Offline app, libraries, backup leftovers and other pages at the same address. You can free up the leftovers from here.':'App offline, librerie, residui di backup e altre pagine allo stesso indirizzo. Da qui puoi liberare i residui.');$('#spaceReport').innerHTML=''}
+function spaceReset(){spaceRun++;spaceLast=null;const b=$('#bSpaceScan');if(!b)return;b.disabled=false;$('#vSpaceScan').textContent=(EN?'App, libraries and backup leftovers':'App, librerie e residui di backup');$('#spaceReport').innerHTML=''}
 $('#bSpaceScan').addEventListener('click',spaceAnalyze);
 $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean'))spaceClean()});
 
@@ -10403,7 +10393,7 @@ function paintQuickHealth(){
   const total=r.missing+r.orphans+r.attachments;
   badge.textContent=total?(EN?'Issues to look at · ':'Anomalie da verificare · ')+total:r.skipped?(EN?'Partial check':'Controllo parziale'):(EN?'Checked · ':'Controllo · ')+time;
   const detail=total?(EN?'Missing files ':'File mancanti ')+r.missing+(EN?' · Files or previews without an entry ':' · File o anteprime senza voce ')+r.orphans+(EN?' · Attachments without a note ':' · Allegati senza nota ')+r.attachments+(EN?'. Run the full check for details.':'. Avvia il controllo completo per i dettagli.'):(EN?'No issues among the entries checked.':'Nessuna anomalia tra le voci controllate.');
-  target.textContent=(EN?'Automatic check on ':'Controllo automatico del ')+time+' · '+r.checked+(EN?' items. ':' elementi. ')+detail+(r.skipped?' '+r.skipped+(EN?' new entries in other windows. Reopen Archivio.':' voci nuove in altre finestre. Riapri Archivio.'):'')+(EN?' Links are checked daily, without reading the contents of the files.':' Verifica giornaliera dei collegamenti, senza leggere il contenuto dei file.')
+  target.textContent=(EN?'Automatic check on ':'Controllo automatico del ')+time+' · '+r.checked+(EN?' items. ':' elementi. ')+detail+(r.skipped?' '+r.skipped+(EN?' new entries in other windows. Reopen Archivio.':' voci nuove in altre finestre. Riapri Archivio.'):'')
 }
 function scheduleQuickHealth(){
   clearTimeout(quickHealthTimer);
@@ -10452,10 +10442,10 @@ function healthActive(run){return healthRun===run&&(healthDialog.open||healthPre
 function healthShow(){
   ++healthRun;
   for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
-  healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  healthDialog.querySelectorAll('button:not(#ocrRetry)').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
-  spaceReset();
+  spaceReset();ocrStatus();
   healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);
@@ -10511,7 +10501,7 @@ async function healthStorage(run){
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML=(EN?'<h3 class="cgt">Local content</h3><div class="grp"><div class="healthTotal">':'<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">')+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
     +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
-    +(EN?'<p class="fn">Recorded size of files and note text, without previews, history or cache.</p><div id="healthQuota"></div>':'<p class="fn">Dimensioni registrate di file e testo delle note, senza anteprime, cronologia o cache.</p><div id="healthQuota"></div>');
+    +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?(EN?'<h3 class="cgt">Largest files</h3><div class="grp">':'<h3 class="cgt">File più grandi</h3><div class="grp">')+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){
@@ -10672,7 +10662,7 @@ document.addEventListener('keydown',e=>{
   <header class="sh-h"><span class="side"></span><h2 id="vaultTitle">Cassaforte</h2><button class="cb sm" id="vaultClose" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 19L5 5.001M19 5L5 18.999"/></svg></button></header>
   <p id="vaultStatus" role="status"></p>
   <div id="vaultBody"></div>
-  <p>La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.</p>
+  <p>Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.</p>
 </dialog>
 <script>
 (()=>{
@@ -10855,7 +10845,7 @@ function credentials(existing,backup){
     (create?(EN?'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Repeat the password" aria-label="Repeat the password">':'<input class="rmsg" id="vaultConfirm" required type="password" autocomplete="new-password" placeholder="Ripeti la password" aria-label="Ripeti la password">'):'')+
     '<button class="vwide vmain" id="vaultUnlock">'+label+'</button></form>'+
     (existing?'':backup?(EN?'<button class="vwide" id="vaultBack">Cancel</button>':'<button class="vwide" id="vaultBack">Annulla</button>'):(EN?'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Restore encrypted copy</button>':'<input id="vaultRestore" hidden type="file"><button class="vwide" id="vaultImport">Ripristina copia cifrata</button>'))+
-    (EN?'<p>256-bit AES-GCM. Locks automatically in the background and after 2 minutes of inactivity. A note not saved yet stays encrypted and reopens when you unlock.</p>':'<p>AES-GCM a 256 bit. Blocco automatico in background e dopo 2 minuti di inattività. Una nota non ancora salvata resta cifrata e si riapre allo sblocco.</p>'));
+    (EN?'<p>Locks itself when you leave and after 2 minutes.</p>':'<p>Si blocca da sola quando esci e dopo 2 minuti.</p>'));
   if(backup)el('vaultBack').onclick=()=>credentials(null);
   if(create){
     el('vaultImport').onclick=()=>el('vaultRestore').click();
@@ -10921,7 +10911,7 @@ function render(){
   const {rows,key,salt,blob}=session;
   screen((EN?'<div class="vgrid"><button id="vaultNote">New note</button><button id="vaultAdd">Add file</button></div>':'<div class="vgrid"><button id="vaultNote">Nuova nota</button><button id="vaultAdd">Aggiungi file</button></div>')+
     '<input id="vaultFiles" hidden type="file" multiple><div id="vaultList"></div>'+
-    (EN?'<p>The originals stay on the device. Total limit of 32 MiB. Restoring is available on a device without a vault.</p>':'<p>Gli originali restano sul dispositivo. Limite totale di 32 MiB. Il ripristino è disponibile su un dispositivo senza cassaforte.</p>')+
+    (EN?'<p>The originals stay on the device. 32 MiB maximum in total.</p>':'<p>Gli originali restano sul dispositivo. Massimo 32 MiB in tutto.</p>')+
     (EN?'<button id="vaultExport" class="vwide vmain">Export encrypted copy</button>':'<button id="vaultExport" class="vwide vmain">Esporta copia cifrata</button>'));
   const list=el('vaultList');
   if(!rows.length)list.textContent=(EN?'Vault is empty':'Cassaforte vuota');

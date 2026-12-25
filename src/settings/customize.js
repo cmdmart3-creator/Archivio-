@@ -46,7 +46,7 @@ function cZoneSync(){   // zona scelta e tinte, senza ridisegnare: il selettore 
 function cPaint(v){if(cZone==='all')bgSet(shades(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
-  return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
+  return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End">'+ico('grip')+'</button>'
 }
 const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
 const cSet=(title,body,id='')=>'<section class="cSet"><h3'+(id?' id="setting-'+id+'"':'')+'>'+title+'</h3>'+body+'</section>';   // gruppo della scheda Sfondo
@@ -67,17 +67,17 @@ function cRender(fresh=false){
         +cSet('Colori','<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">'+[['all','Tutto'],...ZONES].map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
           +'<div class="sws" role="group" aria-label="Tinte disponibili"></div>')
         +'<div class="cActs">'+(cEdit.add?'':'<button type="button" class="del" data-mix="del">Elimina</button>')+'<button type="button" data-mix="cancel">Annulla</button><button type="button" class="main" data-mix="save">Salva</button></div>';
-      return '<p class="fn" id="cDark">Con il tema Scuro lo sfondo è nero pieno. I colori si vedono con Glass e Chiaro.</p><div id="cTints">'
+      return '<p class="fn" id="cDark">I colori si vedono con Glass e Chiaro.</p><div id="cTints">'
         +'<section class="cSet cMixes"><div class="cHead"><h3>Combinazioni</h3>'+(own>=0&&set<0?'<button type="button" class="cEditB" data-mix="edit">Modifica</button>':'')+'</div><div class="cSets" role="group" aria-label="Combinazioni di colori">'+BGSETS.map(([name,...z],i)=>pill('data-set="'+i+'"',i===set,z,name)).join('')
           +UI.mix.map((m,i)=>pill('data-own="'+i+'"',i===own&&set<0,m.z,mixName(i))).join('')
           +'<button type="button" class="add" data-mix="new">'+ico('plus',20)+'Nuova</button></div></section>'
-        +'<div class="cSet">'+swInl('bg.move','Sfondo animato')+'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>'
+        +'<div class="cSet">'+swInl('bg.move','Sfondo animato')+'<p class="fn" id="cMoveNote" hidden>Fermo perché Movimenti è spento.</p></div></div>'
         +cSet('Numeri','<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">'+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
     home:()=>{
       const row=(group,k,label,n,order,on)=>'<div class="cr inl dord">'+(order?grip(group,k,label,n,order):'')+'<label class="dl" for="'+group+'-'+k+'">'+label+'</label><input type="checkbox" switch class="sw" data-k="'+group+'.'+k+'" id="'+group+'-'+k+'"'+(on?' checked':'')+'></div>';
-      return '<div class="cOrderBar"><span>'+(cOrdering?'Trascina le maniglie o usa le frecce della tastiera.':'Per cambiare l’ordine tocca Riordina.')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'
-        +cGroup('Sezioni','<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?'Riquadri principali':HOME_LABELS[k],n,a,UI.home[k])).join('')+'</div><p class="fn">Nascondere Da smistare non elimina i contenuti. Disattivare Riprendi cancella la cronologia delle ultime aperture.</p>')
+      return '<div class="cOrderBar"><span>'+(cOrdering?'Trascina per spostare.':'')+'</span><button type="button" id="cOrder" aria-pressed="'+cOrdering+'">'+(cOrdering?'Fine':'Riordina')+'</button></div>'
+        +cGroup('Sezioni','<div class="cgrp">'+UI.home.order.map((k,n,a)=>row('home',k,k==='cards'?'Riquadri principali':HOME_LABELS[k],n,a,UI.home[k])).join('')+'</div><p class="fn">Disattivando Riprendi si cancella la cronologia delle aperture.</p>')
         +cGroup('Riquadri','<p class="fn cHint" id="cCardsOff" hidden>Ora sono nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p><div class="cgrp">'+row('dash','all','Tutto l\'archivio',0,null,UI.dash.all)+UI.dash.order.map((k,n,a)=>row('dash',k,L[k],n,a,UI.dash[k])).join('')+'</div>')
     }
   };
