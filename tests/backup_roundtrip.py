@@ -152,7 +152,7 @@ def check_preferences(browser):
     # Valori non validi o sconosciuti si ignorano.
     page = fresh({})
     load(page, packed([dict(id='n', kind='note', body='Prova', addedAt=1, modAt=1)],
-                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(file=['<b>'], altro=1), remOut='cal', ocr=1, tg='x')))
+                      prefs=dict(ui=[1], features=dict(notes='si'), sort=dict(file=['<b>'], altro=1), remOut='cal', ocr='0', tg='x')))
     page.wait_for_selector('#toast:has-text("Importato 1 elemento")')
     assert [stored(page, 'archivio.' + k) for k in ('ui', 'remOut', 'ocr', 'tg')] == [None] * 4
     page.context.close()

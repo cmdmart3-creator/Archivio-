@@ -2514,13 +2514,15 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
 /* Menu «Altre azioni» delle barre a capsula. Si chiude toccando fuori, con Esc o dopo una scelta. */
 const DOCK_MENUS=new Set();
 function dockMenu(btn,menu,onOpen,tap=true){
+  // Una voce può essere nascosta anche dal foglio di stile, secondo la larghezza.
+  const seen=()=>[...menu.querySelectorAll('button:not([hidden])')].filter(b=>b.getClientRects().length);
   const m={at:0,
     get isOpen(){return menu.hidden===false},
     open(focus){
       if(onOpen?.()===false)return;
       for(const o of DOCK_MENUS)if(o!==m)o.close();
       menu.hidden=false;btn.setAttribute('aria-expanded','true');
-      if(focus)menu.querySelector('button:not([hidden])')?.focus({preventScroll:true})
+      if(focus)seen()[0]?.focus({preventScroll:true})
     },
     close(){if(menu.hidden!==false)return;menu.hidden=true;m.at=Date.now();btn.setAttribute('aria-expanded','false')}
   };
@@ -2530,7 +2532,7 @@ function dockMenu(btn,menu,onOpen,tap=true){
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();m.close();btn.focus()}
     else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
       e.preventDefault();e.stopPropagation();
-      const bs=[...menu.querySelectorAll('button:not([hidden])')],i=bs.indexOf(document.activeElement);
+      const bs=seen(),i=bs.indexOf(document.activeElement);
       bs[(i+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length]?.focus()
     }
   });

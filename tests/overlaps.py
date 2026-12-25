@@ -205,8 +205,26 @@ def check_closing(page):
     assert 'paused' in out[0] and 'running' in out[1], out
 
 
+def check_menu_keys(page):
+    # Con la tastiera le frecce passano da tutte le voci visibili del menu, anche con una voce nascosta dalla larghezza.
+    page.set_input_files('#zin', copy(['a', 'b']))
+    page.wait_for_function("run('!IMPORTING&&items.size===2')")
+    page.evaluate("()=>document.querySelector('#list [data-note]').focus()")
+    page.keyboard.press('Space')
+    page.wait_for_selector('#selbar', state='visible')
+    page.focus('#sMore')
+    page.keyboard.press('Enter')
+    want = page.evaluate("()=>[...document.querySelector('#sFav').closest('.dockmenu').querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>b.id)")
+    got = []
+    for _ in want:
+        got.append(page.evaluate('document.activeElement.id'))
+        page.keyboard.press('ArrowDown')
+    assert len(want) > 1 and got == want, (got, want)
+
+
 CHECKS = [check_closing, check_backup_stays_fresh, check_double_tap, check_import_after_void, check_note_and_star, check_bad_files, check_csv, check_viewer,
-          check_edge_twice, check_memo_kept, check_narrow_selection]
+          check_edge_twice, check_memo_kept, check_narrow_selection,
+          check_menu_keys]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
