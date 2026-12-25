@@ -1,6 +1,7 @@
 const ZONES=[['top','In alto'],['mid','Al centro'],['low','In basso']];
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
-const BGWORD=['nero','grafite','grigio','silver','sand',...SWORD.filter(id=>id!=='silver'&&id!=='sand')];   // prima i neutri
+const BGWORD=[...SWORD.filter(id=>id!=='silver'),'silver','grigio','grafite','nero'];   // i neutri in fondo, accanto a Nessuno
+const BGSETS=[['Rossi','ruby','fiamma','coral'],['Oceano','sky','cobalto','teal'],['Tramonto','fucsia','coral','orange'],['Bosco','mint','sage','teal'],['Viola','violet','fucsia','indigo']];
 let cZone='top';
 const CUSTOM_OPTIONS={
   'bg.kind':[['glass','Satinato'],['black','Nero']],
@@ -20,23 +21,22 @@ const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbo
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
 function cSwatches(){
-  const one=(id,name,style)=>'<button type="button" data-v="'+id+'" aria-label="'+esc(name)+'" aria-pressed="false"><i class="swc'+(id?'':' none')+'"'+style+'></i>'+esc(name)+'</button>';
-  return one('','Nessuno','')+BGWORD.map(id=>one(id,PAL[id][0],' style="--tint:'+PAL[id][4]+'"')).join('')
+  const one=(id,name,style)=>'<button type="button" data-v="'+id+'" aria-label="'+esc(name)+'" aria-pressed="false"'+(id?'':' class="none"')+style+'></button>';
+  return BGWORD.map(id=>one(id,PAL[id][0],' style="--tint:'+PAL[id][4]+'"')).join('')+one('','Nessuno','')
 }
 function cZoneSync(){   // zona scelta e tinte, senza ridisegnare
   const b=$('#cBody'),press=(x,on)=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)};
-  b.querySelectorAll('[data-zone]').forEach(x=>{
-    press(x,x.dataset.zone===cZone);
-    x.querySelector('.cColorDot').style.background=PAL[UI.bg[x.dataset.zone]]?.[4]||'';
-  });
+  b.querySelectorAll('[data-zone]').forEach(x=>press(x,x.dataset.zone===cZone));
+  b.querySelectorAll('[data-set]').forEach(x=>press(x,ZONES.every(([k],i)=>UI.bg[k]===BGSETS[x.dataset.set][i+1])));
   b.querySelectorAll('.sws button').forEach(x=>press(x,x.dataset.v===UI.bg[cZone]));
-  const name=$('#cColorName');if(name)name.textContent=PAL[UI.bg[cZone]]?.[0]||'Nessuno';
+  const name=$('#cColorName');if(name)name.textContent=ZONES.find(([k])=>k===cZone)[1]+': '+(PAL[UI.bg[cZone]]?.[0]||'Nessuno');
 }
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
 }
 const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
+const cSet=(title,body,id='')=>'<section class="cSet"><h3'+(id?' id="setting-'+id+'"':'')+'>'+title+'</h3>'+body+'</section>';   // gruppo della scheda Sfondo
 function cTabSync(){
   $('#cTabs').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.customTab===cTab)));
   $('#cBody').querySelectorAll('[data-custom-page]').forEach(el=>el.hidden=el.dataset.customPage!==cTab);
@@ -56,8 +56,13 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
-  const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
+  const pick=(k,label)=>cSet(label,segH(k,CUSTOM_OPTIONS[k]),k);
+  const sets='<div class="cSets" role="group" aria-label="Combinazioni di tinte">'+BGSETS.map(([name,...ids],i)=>'<button type="button" data-set="'+i+'" aria-pressed="false"><i style="background:linear-gradient('+ids.map(id=>PAL[id][4]).join()+')"></i>'+name+'</button>').join('')+'</div>';
+  const zones='<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>';
+  const colors=pick('bg.kind','Sfondo della pagina')+'<div id="cTints">'+cSet('Combinazioni',sets)
+    +cSet('Tinta di ogni zona',zones+'<div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div><small id="cColorName" aria-live="polite"></small>')
+    +pick('bg.amount','Intensità')+'<div class="cSet">'+swInl('bg.move','Sfondo animato')+'</div>'
+    +'<p class="fn">Le tinte colorano tutto lo sfondo, sfumando da una zona all’altra. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p></div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi cambiarne l’ordine.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp">'
     +'<div class="cr inl dord"><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -109,6 +114,8 @@ $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
   const zone=e.target.closest('[data-zone]');
   if(zone){cZone=zone.dataset.zone;cZoneSync();return}
+  const set=e.target.closest('[data-set]');
+  if(set){ZONES.forEach(([k],i)=>UI.bg[k]=BGSETS[set.dataset.set][i+1]);cZoneSync();cApply('bg');return}
   const sw=e.target.closest('.sws button');
   if(sw){UI.bg[cZone]=sw.dataset.v;cZoneSync();cApply('bg');return}
   const bt=e.target.closest('.seg button');

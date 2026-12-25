@@ -42,9 +42,14 @@ svg{display:block}
 
 /* ===== stile nuovo: cruscotto nero con bagliori ===== */
 /* Sfondo della pagina: vetro satinato. Grigi larghissimi e sfocati, con le tinte scelte in Aspetto → Sfondo (--bg-top, --bg-mid, --bg-low, da prepaint.js),
-   come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra. */
-body.t2{--bg:#1f1f23;--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
+   come il menu «…» del visore sopra una foto. --veil è il velo dietro testata e barra.
+   Con una tinta anche la base la segue: --s1…--s5, dall'alto in basso, e --sb, la media, arrivano da prepaint.js; senza, valgono i grigi qui sotto. */
+body.t2{--bg:var(--sb,#1f1f23);--veil:rgba(29,29,33,.5);--shine:rgba(255,255,255,.055);--page:radial-gradient(75% 26% at 88% 13%,var(--shine),transparent),radial-gradient(120% 44% at 12% 0%,var(--bg-top,transparent),transparent),radial-gradient(115% 40% at 100% 52%,var(--bg-mid,transparent),transparent),radial-gradient(120% 40% at 70% 100%,var(--bg-low,transparent),transparent),var(--satin);--satin:linear-gradient(180deg,var(--s1,#1f2024) 0%,var(--s2,#1c1c20) 32%,var(--s3,#323237) 61%,var(--s4,#2d2d30) 78%,var(--s5,#232222) 100%)}
 html.blur-off body.t2{--veil:#1f1f23}
+html[data-bg="glass"] body.t2 .top{--veil:color-mix(in srgb,var(--s1,#1d1d21) 50%,transparent)}
+html[data-bg="glass"] .fadeB{--veil:color-mix(in srgb,var(--s5,#1d1d21) 50%,transparent)}
+html[data-bg="glass"].blur-off body.t2 .top{--veil:var(--s1,#1f1f23)}
+html[data-bg="glass"].blur-off .fadeB{--veil:var(--s5,#1f1f23)}
 /* Zone Nero: anche il grigio di base e il velo della zona diventano neri, così sugli OLED i pixel restano spenti. */
 html[data-bg-black~="top"] body.t2{--s1:#000;--s2:#000;--shine:transparent}
 html[data-bg-black~="mid"] body.t2{--s3:#000}
@@ -810,7 +815,7 @@ html.num-sys .num{font-family:-apple-system,system-ui,sans-serif!important;font-
 html.rm *,html.rm *::before,html.rm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important}
 html.rm dialog::backdrop{animation:none!important}
 html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infinite!important}
-#list .rt,#list .mh,#sres .rt,#nview,.sh-b .cgrp,.sh-b .cgt,.sh-b .grp,.sh-b .fn{zoom:var(--tz)}
+#list .rt,#list .mh,#sres .rt,#nview,.sh-b .cgrp,.sh-b .cgt,.sh-b .grp,.sh-b .fn,.sh-b .cSet{zoom:var(--tz)}
 #nbody{font-size:calc(17px * var(--tz))!important}
 /* rotella e archivio: si animano quando cambiano */
 #bSet svg{transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
@@ -826,7 +831,6 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .cr.inl{flex-direction:row;align-items:center;gap:12px}
 .cr.inl>span,.cr.inl .dl{flex:1}
 .cr small{font-size:13px;color:var(--mute);font-weight:400;display:block}
-.cr.sw2{padding-bottom:14px}
 .seg{display:flex;border-radius:15px;padding:3px;gap:2px}
 .seg button{flex:1;min-width:0;height:36px;border:0;border-radius:12px;background:none;color:rgba(255,255,255,.62);font:500 14px -apple-system,system-ui,sans-serif;transition:color .2s}
 .seg[data-k="num"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -937,25 +941,37 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 #cBody{min-height:0;overscroll-behavior:contain}
 .cTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin:0 16px 10px;border-radius:20px;flex-shrink:0}
 .cTabs button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-height:44px;padding:6px 2px;border-radius:16px;font-size:14px;font-weight:600;line-height:1.15;color:var(--mute);text-align:center}
-.cTabs button:focus-visible,.cColorSections button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
+.cTabs button:focus-visible{outline:2px solid var(--all-c);outline-offset:2px}
 .cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cPreviewDock .cprev{zoom:.58;margin:0 auto;max-width:530px}
-.cBlock+#cTints,.cBlock+.cBlock{margin-top:24px}
+.cBlock+.cBlock{margin-top:24px}
 .cBlock>.cgt{margin:9px 14px 8px}
 .cBlock .cHint{margin:0 14px 10px}
 .cBlock>.fn:not(.cHint){margin:8px 14px 0}
 #cBody .seg button{min-height:42px;height:auto;padding:7px 4px;white-space:normal;overflow-wrap:anywhere;line-height:1.2}
-.cColorSections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.cColorSections button{display:flex;align-items:center;gap:5px;padding:8px 6px;min-height:42px;overflow-wrap:anywhere;font-size:12.5px;font-weight:500;line-height:1.2;text-align:left;background:#ffffff06;color:var(--mute);border:1px solid #ffffff0d;border-radius:12px}
-.cColorSections button[aria-pressed="true"]{border-color:#ffffff60;background:#ffffff12;color:white}
-.cColorDot{width:11px;height:11px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px #ffffff40}
-#cBody .sws .swc:not(.none)::before{background:linear-gradient(160deg,color-mix(in srgb,var(--tint) 88%,#fff),var(--tint) 45%,color-mix(in srgb,var(--tint) 84%,#000))}
-.sws .swc.none::before{background:linear-gradient(135deg,transparent calc(50% - 1px),#ffffff70 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
-.cPaletteHead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600;margin:6px 0 0}
-#cBody .sws{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px;overflow:visible;margin:0;padding:4px 2px}
-#cBody .sws button{width:auto;min-width:0;font-size:11px;line-height:1.2;overflow-wrap:anywhere}
-#cBody .sws .swc{height:36px;border-radius:12px}
-#cBody .sws button.on .swc{outline:0;--rim:#fff;--rimw:2.5px}
+/* Scheda Sfondo (dalla v200): comandi liberi sulla pagina, scelta attiva bianca, tinte in cerchi. */
+#c-colors,#cTints{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+#cTints[hidden]{display:none}
+#c-colors[hidden]{display:none}
+.cSet h3{margin:0 0 9px;font-size:17px;font-weight:600}
+.cSet>small{display:block;margin-top:10px;font-size:14px;color:var(--mute)}
+#c-colors{padding:4px 4px 0}
+#c-colors .fn{margin:0}
+#c-colors .cr{padding:0}
+#c-colors .seg{padding:4px;gap:4px;border-radius:26px}
+#cBody #c-colors .seg button{min-height:44px;border-radius:22px;font-size:16px;color:#fff}
+html:root body.t2 #cBody #c-colors .seg button.on{background:#fff;color:#000}
+#c-colors .pickveil{background:#fff}
+.cSets{display:flex;flex-wrap:wrap;gap:8px}
+.cSets button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--s-in);color:#fff;font-size:16px;font-weight:500}
+.cSets button.on{box-shadow:inset 0 0 0 2px #fff}
+.cSets i{width:26px;height:26px;border-radius:50%;flex:none}
+#cBody .sws{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;overflow:visible;margin:14px 0 0;padding:0}
+#cBody .sws button{width:44px;height:44px;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px #ffffff40}
+#cBody .sws button.none{background:linear-gradient(135deg,transparent calc(50% - 1px),#ffffff90 calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px))}
+#cBody .sws button.on{outline:3px solid #fff;outline-offset:3px}
+:is(.cSets,#cBody .sws) button:active{transform:scale(.95)}
+:is(.cSets,.cColorSections) button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .cHomeText{flex:1;min-width:0;display:grid;gap:5px}
 .cCount{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
 .cCount select{min-height:32px;max-width:100%;padding:4px 6px;font:inherit;color:white;border:1px solid #ffffff12;background:#252528;border-radius:9px}
@@ -1288,7 +1304,6 @@ html:root:root body.t2 .picking>button{background:none!important;transition:colo
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
 :is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
-.cColorDot{transition:background-color .2s}
 /* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
 body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
 /* testo secondario leggibile sul grigio dei pannelli */
@@ -1459,13 +1474,22 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style;
   if(v){const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),L=(p[0]*.299+p[1]*.587+p[2]*.114)/255;
    t='rgba('+p.map(x=>Math.round(flat?x:x*.72+128*.28)).join()+','+({soft:.13,mid:.22,full:.32}[u.bg.amount]*(u.bg.move?{soft:1.6,mid:1.35,full:1.1}[u.bg.amount]:1)*(1.25-.6*L)*(flat?{nero:2,silver:1.6}[u.bg[k]]||1.5:1)).toFixed(3)+')'}
   st.setProperty('--bg-'+k,t)}
+ // Dalla v200 anche la base sotto le macchie prende una versione scura delle tinte, sfumata da una zona all'altra: prima restava
+ // grigia e si vedeva dove le macchie non arrivano. La luminosità è fissa, per il testo. Zone neutre o vuote: i grigi di dashboard.css.
+ const glass=u.bg.kind==='glass',dark=(k,y,rest)=>{const v=PAL[u.bg[k]];if(u.bg[k]==='nero')return[0,0,0];if(!glass||!v||['grafite','grigio','silver'].includes(u.bg[k]))return rest;
+   const p=[1,3,5].map(i=>parseInt(v[4].slice(i,i+2),16)),w={soft:.65,mid:.85,full:1}[u.bg.amount],t=y*{soft:1,mid:.96,full:.92}[u.bg.amount],q=t/(p[0]*.299+p[1]*.587+p[2]*.114);return p.map(x=>x*q*w+t*(1-w))},
+  tinted=k=>glass&&!!PAL[u.bg[k]]&&!['nero','grafite','grigio','silver'].includes(u.bg[k]),half=(a,b)=>a.map((x,i)=>(x+b[i])/2),
+  hex=p=>'#'+p.map(x=>Math.min(255,Math.round(x)).toString(16).padStart(2,'0')).join(''),
+  T=tinted('top'),M=tinted('mid'),B=tinted('low'),top=dark('top',36,[28,28,32]),mid=dark('mid',42,[50,50,55]),low=dark('low',38,[35,34,34]),
+  s2=half(top,mid),s4=half(mid,low),base={s1:T&&top,s2:(T||M)&&s2,s3:M&&mid,s4:(M||B)&&s4,s5:B&&low,sb:(T||M||B)&&half(s2,s4)};
+ for(const k in base)st.setProperty('--'+k,base[k]?hex(base[k]):'');
  st.setProperty('--cols',u.cols);st.setProperty('--colsw',Math.max(5,u.cols+2));st.setProperty('--tz',u.text);
  st.setProperty('--eb',{lo:'9px',n:'20px',hi:'26px'}[u.blur]||'20px');
  // Una zona Nero è nera piena anche sotto la tinta. Senza nessun colore (solo Nero o Nessuno) la pagina è come con Nero.
  const zones=['top','mid','low'],kind=zones.every(k=>!u.bg[k]||u.bg[k]==='nero')?'black':u.bg.kind;
  r.dataset.bg=kind;r.dataset.bgMove=u.bg.move&&kind==='glass'&&!uiStill(u)?'on':'off';
  r.dataset.bgBlack=zones.filter(k=>u.bg[k]==='nero').join(' ');
- document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',kind==='black'||u.bg.top==='nero'?'#000000':'#1f2024');
+ document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',kind==='black'||u.bg.top==='nero'?'#000000':T?hex(top):'#1f2024');
  const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('sq',!!u.sq);c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('blur-off',u.blur==='off')};
 try{uiApply(uiLoad())}catch(e){}
 </script>
@@ -2334,7 +2358,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=199;
+const VERSION=200;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9363,7 +9387,8 @@ const sortFiles=(()=>{
 })();
 const ZONES=[['top','In alto'],['mid','Al centro'],['low','In basso']];
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];   // per tonalità
-const BGWORD=['nero','grafite','grigio','silver','sand',...SWORD.filter(id=>id!=='silver'&&id!=='sand')];   // prima i neutri
+const BGWORD=[...SWORD.filter(id=>id!=='silver'),'silver','grigio','grafite','nero'];   // i neutri in fondo, accanto a Nessuno
+const BGSETS=[['Rossi','ruby','fiamma','coral'],['Oceano','sky','cobalto','teal'],['Tramonto','fucsia','coral','orange'],['Bosco','mint','sage','teal'],['Viola','violet','fucsia','indigo']];
 let cZone='top';
 const CUSTOM_OPTIONS={
   'bg.kind':[['glass','Satinato'],['black','Nero']],
@@ -9383,23 +9408,22 @@ const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbo
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
 function cSwatches(){
-  const one=(id,name,style)=>'<button type="button" data-v="'+id+'" aria-label="'+esc(name)+'" aria-pressed="false"><i class="swc'+(id?'':' none')+'"'+style+'></i>'+esc(name)+'</button>';
-  return one('','Nessuno','')+BGWORD.map(id=>one(id,PAL[id][0],' style="--tint:'+PAL[id][4]+'"')).join('')
+  const one=(id,name,style)=>'<button type="button" data-v="'+id+'" aria-label="'+esc(name)+'" aria-pressed="false"'+(id?'':' class="none"')+style+'></button>';
+  return BGWORD.map(id=>one(id,PAL[id][0],' style="--tint:'+PAL[id][4]+'"')).join('')+one('','Nessuno','')
 }
 function cZoneSync(){   // zona scelta e tinte, senza ridisegnare
   const b=$('#cBody'),press=(x,on)=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)};
-  b.querySelectorAll('[data-zone]').forEach(x=>{
-    press(x,x.dataset.zone===cZone);
-    x.querySelector('.cColorDot').style.background=PAL[UI.bg[x.dataset.zone]]?.[4]||'';
-  });
+  b.querySelectorAll('[data-zone]').forEach(x=>press(x,x.dataset.zone===cZone));
+  b.querySelectorAll('[data-set]').forEach(x=>press(x,ZONES.every(([k],i)=>UI.bg[k]===BGSETS[x.dataset.set][i+1])));
   b.querySelectorAll('.sws button').forEach(x=>press(x,x.dataset.v===UI.bg[cZone]));
-  const name=$('#cColorName');if(name)name.textContent=PAL[UI.bg[cZone]]?.[0]||'Nessuno';
+  const name=$('#cColorName');if(name)name.textContent=ZONES.find(([k])=>k===cZone)[1]+': '+(PAL[UI.bg[cZone]]?.[0]||'Nessuno');
 }
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End"><svg width="22" height="20" viewBox="0 0 22 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 10h18M2 15h18"/></svg></button>'
 }
 const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
+const cSet=(title,body,id='')=>'<section class="cSet"><h3'+(id?' id="setting-'+id+'"':'')+'>'+title+'</h3>'+body+'</section>';   // gruppo della scheda Sfondo
 function cTabSync(){
   $('#cTabs').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.customTab===cTab)));
   $('#cBody').querySelectorAll('[data-custom-page]').forEach(el=>el.hidden=el.dataset.customPage!==cTab);
@@ -9419,8 +9443,13 @@ function cRender(fresh=false){
   const control=(k,label)=>swRow(k,label,segH(k,CUSTOM_OPTIONS[k]));
   const page=(key,body)=>'<div id="c-'+key+'" data-custom-page="'+key+'"'+(key===cTab?'':' hidden')+'>'+body+'</div>';
   const numbers=cGroup('Stile dei numeri','<div class="cgrp"><span id="setting-num" hidden>Stile dei numeri</span><div class="cr">'+segH('num',CUSTOM_OPTIONS.num)+'</div>'+'</div>');
-  const zones='<div class="cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false"><i class="cColorDot"></i>'+label+'</button>').join('')+'</div>';
-  const colors=cGroup('Sfondo','<div class="cgrp">'+control('bg.kind','Sfondo della pagina')+'</div>')+'<div id="cTints">'+cGroup('Colori dello sfondo','<div class="cgrp">'+control('bg.amount','Intensità')+swInl('bg.move','Sfondo animato')+'<div class="cr sw2">'+zones+'<div class="cPaletteHead"><span>Tinta</span><small id="cColorName"></small></div><div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div></div></div><p class="fn">Scegli una zona e la sua tinta: puoi combinarne fino a tre. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p>','cColors')+'</div>';
+  const pick=(k,label)=>cSet(label,segH(k,CUSTOM_OPTIONS[k]),k);
+  const sets='<div class="cSets" role="group" aria-label="Combinazioni di tinte">'+BGSETS.map(([name,...ids],i)=>'<button type="button" data-set="'+i+'" aria-pressed="false"><i style="background:linear-gradient('+ids.map(id=>PAL[id][4]).join()+')"></i>'+name+'</button>').join('')+'</div>';
+  const zones='<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">'+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>';
+  const colors=pick('bg.kind','Sfondo della pagina')+'<div id="cTints">'+cSet('Combinazioni',sets)
+    +cSet('Tinta di ogni zona',zones+'<div class="sws" role="group" aria-label="Tinte disponibili">'+cSwatches()+'</div><small id="cColorName" aria-live="polite"></small>')
+    +pick('bg.amount','Intensità')+'<div class="cSet">'+swInl('bg.move','Sfondo animato')+'</div>'
+    +'<p class="fn">Le tinte colorano tutto lo sfondo, sfumando da una zona all’altra. Con Nero la zona è nera piena, con Nessuno resta grigia. Senza nessun colore lo sfondo diventa tutto nero.</p><p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché i movimenti sono ridotti: puoi cambiarlo in Info e accessibilità, alla voce Movimenti.</p></div>';
   const cards=cGroup('Singoli riquadri','<p class="fn cHint">Scegli quali riquadri mostrare. Con Riordina puoi cambiarne l’ordine.</p><p class="fn cHint" id="cCardsOff" hidden>Riquadri nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p>'
     +'<div class="cgrp">'
     +'<div class="cr inl dord"><label class="dl" for="dash-all">Tutto l\'archivio</label><input type="checkbox" switch class="sw" data-k="dash.all" id="dash-all"'+(UI.dash.all?' checked':'')+'></div>'
@@ -9472,6 +9501,8 @@ $('#cBack').addEventListener('click',closeCustom);
 $('#cBody').addEventListener('click',e=>{
   const zone=e.target.closest('[data-zone]');
   if(zone){cZone=zone.dataset.zone;cZoneSync();return}
+  const set=e.target.closest('[data-set]');
+  if(set){ZONES.forEach(([k],i)=>UI.bg[k]=BGSETS[set.dataset.set][i+1]);cZoneSync();cApply('bg');return}
   const sw=e.target.closest('.sws button');
   if(sw){UI.bg[cZone]=sw.dataset.v;cZoneSync();cApply('bg');return}
   const bt=e.target.closest('.seg button');

@@ -35,6 +35,16 @@ for(const [top,mid,low,kind,black] of [['','','','black',''],['nero','nero','ner
   ctx.uiApply(load({bg:{top,mid,low}}));assert.equal(documentElement.dataset.bg,kind);assert.equal(documentElement.dataset.bgBlack,black);
   assert.equal(documentElement.dataset.bgMove,kind==='glass'?'on':'off');
 }
+// v200: con una tinta anche la base la segue; con i neutri, il nero o nessun colore restano i grigi del foglio di stile.
+const steps=['--s1','--s2','--s3','--s4','--s5','--sb'],spread=h=>{const p=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return Math.max(...p)-Math.min(...p)};
+const hues=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink'];
+for(const amount of ['soft','mid','full'])for(const t of hues){
+  ctx.uiApply(load({bg:{top:t,mid:t,low:t,amount}}));for(const k of steps)assert(spread(props[k])>=6,[t,amount,k,props[k]].join());
+}
+for(const bg of [{},{top:'silver',mid:'grigio',low:''},{top:'ruby',mid:'ruby',low:'ruby',kind:'black'},{top:'nero',mid:'',low:'nero'}]){
+  ctx.uiApply(load({bg}));for(const k of steps)assert.equal(props[k],'',k);
+}
+ctx.uiApply(load({bg:{top:'ruby',mid:'',low:''}}));assert(props['--s1']&&props['--s2']);for(const k of ['--s3','--s4','--s5'])assert.equal(props[k],'',k);
 ui=load({glow:'soft',c:{media:'pink'},dash:{order:['note','file','media'],note:false,folder:false},home:{loose:true,quick:true},shortcuts:['note'],limits:{quick:2,recent:4}});
 assert.equal(ui.c.media,'pink');// v183: Preferiti è un riquadro al posto di Note; l'ordine scelto per gli altri resta.
 assert.equal(ui.dash.order.join(','),'file,media,folder,fav');assert(!('note' in ui.dash)&&ui.dash.fav===true);
@@ -178,6 +188,16 @@ def check_browser():
             page.click(f'.cColorSections [data-zone="{zone}"]')
             page.click(f'.sws [data-v="{tint}"]')
         assert page.evaluate(backdrop) == tinted
+        # v200: una combinazione sceglie le tre tinte insieme e la base sotto le macchie non resta grigia.
+        kept = page.evaluate("localStorage['archivio.ui']")
+        page.click('.cSets button:has-text("Rossi")')
+        assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Rossi'
+        assert page.evaluate("(b=>[b.top,b.mid,b.low].join())(JSON.parse(localStorage['archivio.ui']).bg)") == 'ruby,fiamma,coral'
+        assert page.evaluate("getComputedStyle(document.querySelector('.bg')).backgroundImage.includes('rgb(31, 32, 36)')") is False
+        page.click('.cColorSections [data-zone="mid"]')
+        assert page.locator('#cColorName').inner_text() == 'Al centro: Fiamma'
+        page.evaluate("u=>{localStorage['archivio.ui']=u;dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}", kept)
+        assert page.evaluate(backdrop) == tinted and page.locator('.cSets button[aria-pressed="true"]').count() == 0
         # Sfondo animato: si spegne e si accende da qui, si ferma con Nero e con i movimenti ridotti.
         drift = "['::before','::after'].map(x=>getComputedStyle(document.querySelector('.bg'),x).animationName)"
         assert page.evaluate(drift) == ['none', 'none']
