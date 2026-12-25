@@ -201,7 +201,7 @@ async function recordNote(){
 }
 noteTools.addEventListener('pointerdown',e=>{if(e.target.closest('button'))e.preventDefault()});
 noteTools.addEventListener('click',e=>{
-  const action=e.target.dataset.action,ta=$('#nbody');
+  const action=e.target.closest('[data-action]')?.dataset.action,ta=$('#nbody');
   if(!action||!nSession||nSession.closing)return;
   const start=ta.selectionStart,end=ta.selectionEnd,text=ta.value.slice(start,end);
   if(action==='history'){noteHistory();return}
