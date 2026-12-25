@@ -32,6 +32,10 @@ const src=name=>fs.readFileSync(path.join(__dirname,'..','src',name),'utf8');
     await vm.runInContext('settingsStorage()',ctx);
     assert.equal(element('#vContent').textContent,'55,0 MB');
     assert.equal(element('#vOther').textContent,'–');
+    // Il totale non è mai minore dei contenuti che comprende.
+    assert.equal(element('#vSpace').textContent,'55,0 MB');
+    assert.equal(element('#vOtherRow').hidden,true);
+    assert.match(element('#vSpaceNote').textContent,/il totale non comprende/);
     assert.equal(element('#vStorageBar').hidden,true);
   }
   // Nessun dato e nessun utilizzo: differenza nota, ma nessuna barra.
@@ -40,6 +44,7 @@ const src=name=>fs.readFileSync(path.join(__dirname,'..','src',name),'utf8');
   assert.equal(element('#vContent').textContent,'0 B');
   assert.equal(element('#vSpace').textContent,'0 B');
   assert.equal(element('#vOther').textContent,'0 B');
+  assert.equal(element('#vOtherRow').hidden,false);
   assert.equal(element('#vStorageBar').hidden,true);
   items.set('f',{kind:'doc',size:55*MB});
   // Una richiesta lenta non deve sovrascrivere una riapertura più recente.

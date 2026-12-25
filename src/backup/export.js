@@ -14,9 +14,12 @@ async function settingsStorage(){
   $('#vStorageBar').hidden=true;
   const {usage}=await archiveStorageEstimate();
   if(run!==settingsStorageRun)return;
-  if(usage===null)return;
-  $('#vSpace').textContent=storageSize(usage);
   const other=archiveOtherBytes(total,usage);
+  // Il totale non può essere minore dei contenuti: senza una stima coerente vale il loro peso.
+  $('#vSpace').textContent=storageSize(other===null?total:usage);
+  $('#vOtherRow').hidden=other===null;
+  $('#vSpaceNote').textContent='I contenuti comprendono anche il cestino. '+(other!==null?'Gli altri dati sono una stima del browser.'
+    :(usage===null?'Il browser non fornisce una stima':'La stima del browser ('+storageSize(usage)+') è più bassa dei contenuti e non viene usata')+': il totale non comprende l’app e gli altri dati del sito.');
   if(other===null)return;
   $('#vOther').textContent=storageSize(other);
   if(usage>0){

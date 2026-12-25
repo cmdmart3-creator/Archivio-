@@ -26,6 +26,13 @@ I sorgenti sono divisi in [14 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Totale dello spazio coerente dalla v199
+
+- In **Impostazioni → Archivio** il **Totale stimato** non è più minore dei contenuti. Se il browser dà una stima più bassa, o non la dà, il totale vale quanto i contenuti e una nota lo spiega; la riga degli altri dati compare solo quando si può calcolare.
+- **Spazio e controlli** segnala la stima troppo bassa come non attendibile, invece di dirla vicina a quanto misurato.
+
+Le prove sono in `tests/archive-space.js` e `tests/settings.py`.
+
 ## Elenchi della Home che si chiudono dalla v198
 
 - Toccando il titolo di **Riprendi**, **Media recenti** o **Aggiunti di recente** l’elenco si chiude e resta solo il titolo, con la freccia di lato; un altro tocco lo riapre. **Tutto** continua ad aprire la sezione completa.

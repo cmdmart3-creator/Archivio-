@@ -165,9 +165,9 @@ async function healthStorage(run){
   const {usage,quota}=await archiveStorageEstimate();
   if(healthActive(run)&&usage!==null){
     const other=archiveOtherBytes(total,usage);
-    $('#healthQuota').innerHTML='<div class="grp">'+healthRow('Spazio totale stimato',healthSize(usage))
-      +healthRow('Altri dati del sito (stima)',other===null?'–':healthSize(other),'Stima del browser meno i contenuti locali')
-      +(quota===null?'':healthRow('Quota residua stimata',healthSize(Math.max(0,quota-usage))))+'</div>'
+    $('#healthQuota').innerHTML='<div class="grp">'+(other===null?healthRow('Stima del browser',healthSize(usage),'Più bassa dei contenuti locali: non attendibile')
+      :healthRow('Spazio totale stimato',healthSize(usage))+healthRow('Altri dati del sito (stima)',healthSize(other),'Stima del browser meno i contenuti locali'))
+      +(quota===null?'':healthRow('Quota residua stimata',healthSize(Math.max(0,quota-Math.max(usage,total)))))+'</div>'
   }
 }
 async function healthTask(button,report,work){
