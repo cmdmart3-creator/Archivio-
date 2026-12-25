@@ -48,6 +48,24 @@ def check_attachment(page):
     assert {i['id'] for i in items(page) if i.get('trashedAt')} == {'n', 'extra'}
 
 
+def check_archived_row(page):
+    """In fondo a Cartelle la riga Archiviati compare solo se c'è qualcosa di archiviato."""
+    rows = "id=>new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>{const db=q.result,t=db.transaction('items','readwrite'),s=t.objectStore('items');if(id)s.put({id,kind:'note',body:'Archiviata',addedAt:1,archived:true});else s.delete('arc');t.oncomplete=()=>{db.close();r()}}})"
+    for one in ('arc', None):
+        page.evaluate(rows, one)
+        page.reload()
+        ready(page)
+        page.evaluate("goView('folders')")
+        page.wait_for_timeout(300)
+        row = page.locator('#list [data-act="arch"]')
+        assert row.count() == (1 if one else 0)
+        if one:
+            assert row.locator('em').inner_text() == '1'
+            row.click()
+            assert page.inner_text('.ttl2') == 'Archiviati' and page.locator('#list [data-note="arc"]').count() == 1
+    page.evaluate("goView('all')")
+
+
 def check_folder(page):
     page.evaluate("""localStorage.setItem('archivio.folders', JSON.stringify([{id:'lost',name:'Prova'}]))""")
     page.reload()
@@ -78,7 +96,7 @@ def check_folder(page):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
-        for check in [check_share, check_attachment, check_folder]:
+        for check in [check_share, check_attachment, check_archived_row, check_folder]:
             page = browser.new_page(locale='it-IT')
             errors = []
             page.on('pageerror', lambda e: errors.append(str(e)))

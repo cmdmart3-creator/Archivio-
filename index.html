@@ -1159,11 +1159,11 @@ body.t2.insec .top{justify-content:flex-start}
 .nbar.dock .nbedit{height:46px;border-radius:23px;margin-left:4px;box-shadow:none}
 @media(max-width:363px){.nbar.dock .cb.cb,#selbar.dock .cb.cb{width:42px}}
 /* Schermi stretti: del conteggio resta il numero, così i pulsanti non escono dalla capsula */
-@media(max-width:385px){#selbar.dock .cw{font-size:0}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
+@media(max-width:385px){#selbar.dock .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock,#selbar.dock .grp2{gap:2px}#selbar.dock .cb.cb{width:42px}html #selbar.dock #sAll.pill{padding:0 9px}}
 /* Sposta sta nella barra; sotto i 375 px non c'è posto e resta nel menu. Il conteggio diventa un numero solo dove serve. */
 @media(max-width:374px){#sMove{display:none}}
 @media(min-width:375px){#sMenu #sFold{display:none}}
-@media(min-width:375px) and (max-width:429px){#selbar.dock:has(#sMove:not([hidden])) .cw{font-size:0}#selbar.dock:has(#sMove:not([hidden])),#selbar.dock:has(#sMove:not([hidden])) .grp2{gap:2px}html #selbar.dock:has(#sMove:not([hidden])) #sAll.pill{padding:0 9px}}
+@media(min-width:375px) and (max-width:429px){#selbar.dock:has(#sMove:not([hidden])) .cw{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#selbar.dock:has(#sMove:not([hidden])),#selbar.dock:has(#sMove:not([hidden])) .grp2{gap:2px}html #selbar.dock:has(#sMove:not([hidden])) #sAll.pill{padding:0 9px}}
 /* menu Altre azioni sopra la capsula */
 .dockmenu{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 76px);z-index:11;box-sizing:border-box;width:min(340px,calc(100% - 28px));max-height:calc(100dvh - var(--sat) - var(--sab) - 96px);overflow:auto;margin:0 auto;padding:6px;border-radius:24px}
 .dockmenu button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:8px 14px;border-radius:18px;text-align:left;color:var(--ink);font-size:16px}
@@ -2598,7 +2598,7 @@ function sectionNumber(v,n){
   const sub=v.startsWith('f:')?(n===1?(EN?'item':'elemento'):(EN?'items':'elementi')):v==='every'?(n===1?(EN?'item':'elemento'):(EN?'items':'elementi'))+' · '+fmtSize(bytes):info[key]?.[1]??(n===1?(EN?'item':'elemento'):(EN?'items':'elementi'));
   return '<div class="secn" data-n="'+pad2(n)+'" role="img" aria-label="'+n+' '+(v==='folders'?n===1?(EN?'folder':'cartella'):(EN?'folders':'cartelle'):n===1?(EN?'item':'elemento'):(EN?'items':'elementi'))+'"><span>'+sub+'</span></div>'
 }
-function archLink(){const n=liveItems().filter(i=>i.archived&&!i.note).length;return '<button class="trashbar tolink archlink" data-act="arch">'+ico('archive',20)+(EN?'<span>Archived</span><em>':'<span>Archiviati</span><em>')+(n||(EN?'None':'Nessuno'))+'</em>'+chev()+'</button>'}
+function archLink(){const n=liveItems().filter(i=>i.archived&&!i.note).length;return !n?'':'<button class="trashbar tolink archlink" data-act="arch">'+ico('archive',20)+(EN?'<span>Archived</span><em>':'<span>Archiviati</span><em>')+n+'</em>'+chev()+'</button>'}
 function trashLink(){const n=[...items.values()].filter(inTrash).length;return '<button class="trashbar tolink" data-act="trash">'+ico('trash',20)+(EN?'<span>Trash</span><em>':'<span>Cestino</span><em>')+(n||(EN?'Empty':'Vuoto'))+'</em>'+chev()+'</button>'}
 function trashBar(){const t=[...items.values()].filter(inTrash),all=[...items.values()].filter(i=>i.trashedAt&&!VOID.has(i.id));return '<p class="trashinfo">'+t.length+(t.length===1?(EN?' item · ':' elemento · '):(EN?' items · ':' elementi · '))+fmtSize(all.reduce((a,i)=>a+(i.size||0),0))+(EN?' · removed after ':' · spariscono dopo ')+TRASH_DAYS+(EN?' days</p>':' giorni</p>')}
 const swr=(html,i)=>'<div class="swr'+(NEW.has(i.id)?' rin':'')+(memoOf(i)?' hm':'')+'" data-sw="'+esc(i.id)+'">'+html+'</div>';
@@ -10508,7 +10508,7 @@ async function healthStorage(run){
   const total=sizes.reduce((a,b)=>a+b,0);
   files.sort((a,b)=>archiveItemBytes(b)-archiveItemBytes(a));
   $('#healthContent').innerHTML=(EN?'<h3 class="cgt">Local content</h3><div class="grp"><div class="healthTotal">':'<h3 class="cgt">Contenuti locali</h3><div class="grp"><div class="healthTotal">')+healthSize(total)+'</div><div class="healthBar">'+sections.map((s,k)=>'<span style="background:'+s[1]+';width:'+100*sizes[k]/(total||1)+'%"></span>').join('')+'</div>'
-    +sections.map(([label,c],k)=>healthRow(label,healthSize(sizes[k]),'',c)).join('')+'</div>'
+    +sections.map(([label,c],k)=>sizes[k]?healthRow(label,healthSize(sizes[k]),'',c):'').join('')+'</div>'
     +'<div id="healthQuota"></div>';
   $('#healthFiles').innerHTML=(files.length?(EN?'<h3 class="cgt">Largest files</h3><div class="grp">':'<h3 class="cgt">File più grandi</h3><div class="grp">')+files.slice(0,10).map(healthFile).join('')+'</div>':'');
   const {usage,quota}=await archiveStorageEstimate();
