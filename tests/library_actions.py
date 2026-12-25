@@ -53,7 +53,21 @@ def check_folder(page):
     page.reload()
     ready(page)
     page.locator('#list [data-note="n"]').press('Space')
-    click(page, '#sFold')
+    # A ogni larghezza c'è una sola via per spostare e niente esce dalla barra.
+    size = page.viewport_size
+    for width in (320, 374, 375, 390, 430, 820):
+        page.set_viewport_size(dict(width=width, height=700))
+        click(page, '#sMore')
+        page.wait_for_timeout(250)
+        assert [page.locator(s).is_visible() for s in ('#sMove', '#sFold')] == ([False, True] if width < 375 else [True, False]), width
+        click(page, '#sMore')
+        room = page.evaluate('''()=>{const b=document.querySelector('#selbar').getBoundingClientRect(),n=document.querySelector('#sCount');
+          n.innerHTML='88<span class="cw"> scelti</span>';const r=[...document.querySelectorAll('#selbar .cb')].filter(x=>x.offsetWidth).map(x=>x.getBoundingClientRect());
+          return [r.every(x=>x.left>=b.left&&x.right<=b.right&&x.width>=42),n.scrollWidth<=n.clientWidth]}''')
+        assert room == [True, True], (width, room)
+    page.set_viewport_size(size)
+    # Sposta è nella barra; sugli schermi più stretti di 375 px resta nel menu.
+    click(page, '#sMove')
     page.wait_for_selector('[data-fid="lost"]')
     page.evaluate("localStorage.removeItem('archivio.folders')")
     click(page, '[data-fid="lost"]')

@@ -140,8 +140,7 @@ def check_gestures(page):
     }""") == [True, '', False]
     # Annullare «Sposta in cartella» conserva la selezione.
     page.locator('#list .row').first.press('Space')
-    page.click('#sMore')
-    page.click('#sFold')
+    page.click('#sMove')
     page.click('#fNo')
     page.wait_for_selector('#fdlg', state='hidden')
     assert page.locator('#selbar').is_visible() and page.inner_text('#sCount') == '1 scelto'
