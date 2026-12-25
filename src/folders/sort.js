@@ -23,7 +23,7 @@ const sortFiles=(()=>{
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
     return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?'Resta fuori dalle cartelle':blank(i))+'</small></span>'
       +'<button type="button" data-tip="'+esc(id)+'"'+(t?'':' class="no"')+' aria-label="'+esc((t?'Cartella '+(t.make?'nuova '+t.make:f.name)+', cambia':'Scegli la cartella')+': '+i.name)+'">'
-      +(t?t.make?ico('plus',14)+'<span>'+esc(t.make)+'</span>':'<i style="--sw:'+(PAL[f.c]||PAL.teal)[4]+'"></i><span>'+esc(f.name)+'</span>':'<span>Scegli</span>')+'</button></div>'
+      +(t?t.make?ico('plus',14)+'<span>'+esc(t.make)+'</span>':'<i style="--sw:'+folTint(f.c)+'"></i><span>'+esc(f.name)+'</span>':'<span>Scegli</span>')+'</button></div>'
   }
   function drawTips(){
     const n=ready().length,fresh=left.some(id=>target(plan.get(id))?.make);
@@ -45,7 +45,7 @@ const sortFiles=(()=>{
     strip.scrollLeft=x;
     const counts=folderCounts();
     const cur=choosing&&plan.get(choosing)?.fid;
-    list.innerHTML=order().map(f=>'<button type="button" class="fopt'+(f.id===cur?' cur':'')+'" data-into="'+esc(f.id)+'"><i style="--sw:'+(PAL[f.c]||PAL.teal)[4]+'"></i><span>'+esc(f.name)+'</span><small>'+(counts.get(f.id)||0)+'</small></button>').join('')
+    list.innerHTML=order().map(f=>'<button type="button" class="fopt'+(f.id===cur?' cur':'')+'" data-into="'+esc(f.id)+'"><i style="--sw:'+folTint(f.c)+'"></i><span>'+esc(f.name)+'</span><small>'+(counts.get(f.id)||0)+'</small></button>').join('')
       +(choosing?'<button type="button" class="fopt" data-into=""><i class="none"></i><span>Nessuna cartella</span></button>':'')
       +'<button type="button" class="fopt add" data-into="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>'
   }

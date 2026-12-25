@@ -23,12 +23,13 @@ html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
 html:root body.t2 #pdfTools .dlg-b{background:var(--l-top,#2b2b30)}
 /* pulsanti già dentro una superficie: senza un secondo fondo */
 html:root body.t2 .dock :is(.cb,.pill){background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-html:root body.t2 :is(.ss,.sheet,.dpage) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html:root body.t2 :is(.ss,.sheet,.dpage,#fCard) .cb{background:var(--s-in);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
 html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:var(--l-top,#2b2b30)}
-html:root body.t2 :is(.dcard,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no,.sws .swc){background:var(--s-base)}
+html:root body.t2 #fCard{background:var(--l-top,#222226);box-shadow:var(--s-high)}
+html:root body.t2 :is(.dcard,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
 html:root body.t2 .ic{background:rgb(var(--w)/.09);box-shadow:none}

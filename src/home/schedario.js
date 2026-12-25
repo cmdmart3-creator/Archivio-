@@ -190,7 +190,7 @@ const secNumber=(()=>{
     const t=r.getBoundingClientRect(),end=Math.min(t.right,name.getBoundingClientRect().right);
     place.style.setProperty('--nw',a.width+'px');
     k=Math.min(1,24/a.height);dx=end+12-a.left;dy=t.top+t.height/2-a.top-a.height*k/2+1;run=Math.max(1,-dy);
-    fits=end+12+a.width*k<bar.right-12;
+    fits=end+12+a.width*k<($('#bFolder').offsetWidth?$('#bFolder').getBoundingClientRect().left:bar.right)-12;
     if(!fits)dx=0;
     draw();if(fresh&&!flowStill())n.animate([{opacity:0,transform:'translateY(8px)'},{}],{duration:260,easing:FLOW_EASE})
   }

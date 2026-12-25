@@ -80,34 +80,61 @@ def check_sort(page):
     click(page, '#bHome')
 
 
-def check_hold(page):
+def check_add(page):
+    """Il + aggiunge soltanto; la cartella si crea dall'icona nella testata, che c'è solo dove si vedono le cartelle."""
     page.evaluate("()=>{window.picks=0;document.querySelector('#fin').click=()=>{picks++}}")
-    page.wait_for_timeout(300)
-    # Il colore cresce dal centro mentre si tiene premuto; lasciando prima rientra e il menu non si apre.
-    fill = "new DOMMatrix(getComputedStyle(document.querySelector('#bAdd'),'::before').transform).a"
-    b = page.locator('#bAdd').bounding_box()
-    page.mouse.move(b['x'] + 20, b['y'] + 20)
-    page.mouse.down()
-    page.wait_for_function('0<' + fill + '&&' + fill + '<1')
-    page.mouse.move(b['x'] - 60, b['y'] + 20)
-    page.wait_for_function(fill + '===0')
-    page.mouse.up()
-    assert page.locator('#addMenu').is_hidden() and page.evaluate('picks') == 0
-    # Tenendo premuto si apre il menu e il selettore dei file non parte.
+    icon = page.locator('#bFolder')
+    # Tenere premuto il + non apre più nulla: alzando il dito vale come un tocco.
     hold(page)
-    assert page.locator('#addMenu').is_visible() and page.evaluate('picks') == 0 and page.evaluate(fill) == 1
-    assert page.locator('#addMenu button').all_inner_texts() == ['Nuova cartella']
-    page.click('#bAdd')
-    page.wait_for_selector('#addMenu', state='hidden')
-    assert page.evaluate('picks') == 0
-    page.click('#bAdd')
-    assert page.evaluate('picks') == 1 and page.locator('#addMenu').is_hidden()
-    hold(page)
-    page.click('#addFolder')
+    assert page.evaluate('picks') == 1 and page.locator('.dockmenu:visible').count() == 0
+    gear, new = page.locator('#bSet').bounding_box(), icon.bounding_box()
+    assert new['x'] + new['width'] < gear['x'] and new['y'] == gear['y']
+    # Dalla Home si apre la cartella appena creata, e lì l'icona non serve.
+    icon.click()
+    page.fill('#fIn', '  ')
+    page.click('#fOk')
+    assert page.locator('#fdlg').is_visible()      # senza un nome non si crea
     page.fill('#fIn', 'Viaggi')
     page.click('#fOk')
     page.wait_for_function("document.querySelector('.ttl2').textContent==='Viaggi'")
+    page.wait_for_selector('#fdlg', state='hidden')   # la chiusura dura un quinto di secondo
+    assert icon.is_hidden() and page.locator('#bSet').is_hidden()
     click(page, '#bHome')
+    click(page, '[data-f2="folders"]')
+    page.wait_for_function("document.querySelector('.ttl2').textContent==='Cartelle'")
+    # In Cartelle l'icona prende il posto dell'ingranaggio, si resta nell'elenco e il + aggiunge file.
+    assert abs(icon.bounding_box()['x'] - gear['x']) < 1 and page.locator('#bSet').is_hidden()
+    page.click('#bAdd')
+    assert page.evaluate('picks') == 2 and page.locator('#fdlg').is_hidden()
+    icon.click()
+    page.fill('#fIn', 'Ricette')
+    page.fill('#fAny', '#c08a3a')
+    assert page.locator('#fSws .any.on').count() == 1 and page.locator('#fSws [aria-pressed="true"]').count() == 0
+    page.keyboard.press('Enter') if page.evaluate("document.activeElement.id") == 'fIn' else page.click('#fOk')
+    page.wait_for_selector('#fdlg', state='hidden')
+    assert page.inner_text('.ttl2') == 'Cartelle' and 'Ricette' in page.locator('#list .foln').all_inner_texts()
+    # Il colore qualsiasi resta anche riaprendo l'app, e nella modifica è quello scelto.
+    page.reload()
+    ready(page)
+    click(page, '[data-f2="folders"]')
+    card = page.locator('#list .folcard', has_text='Ricette')
+    assert '#c08a3a' in card.get_attribute('style')
+    card.click()
+    click(page, '[data-fedit]')
+    assert page.input_value('#fAny') == '#c08a3a' and page.locator('#fSws .any.on').count() == 1
+    page.click('#fSws [data-v="mint"]')
+    page.click('#fOk')
+    page.wait_for_selector('#fdlg', state='hidden')
+    assert page.evaluate("JSON.parse(localStorage['archivio.folders']).find(f=>f.name==='Ricette').c") == 'mint'
+    for where in ('media', 'file', 'fav'):
+        page.evaluate("v=>goView(v)", where)
+        assert icon.is_hidden(), where
+    page.evaluate("goView('all')")
+    page.locator('#list .row[data-id]').first.press('Space')
+    page.wait_for_selector('#selbar', state='visible')
+    assert icon.is_hidden()
+    page.click('#sCancel')
+    icon.wait_for(state='visible')
 
 
 def check_banner(page):
@@ -207,7 +234,7 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         page.evaluate(SEED, 10)
-        for check in (check_sort, check_hold, check_banner, check_number, check_task, check_home):
+        for check in (check_sort, check_add, check_banner, check_number, check_task, check_home):
             check(page)
             print(check.__name__, 'OK')
         assert not errors, errors

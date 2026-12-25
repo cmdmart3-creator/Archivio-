@@ -141,7 +141,7 @@ def check_filters(page):
     click(page, '#sx')
     page.wait_for_selector('#search', state='hidden')
     click(page, '[data-f2="folders"]')
-    click(page, '#bAdd')
+    click(page, '#bFolder')
     click(page, '[data-kind="smart"]')
     page.fill('#fIn', 'File grandi')
     page.click('#smartAdvanced summary')

@@ -1,6 +1,4 @@
 const ZONES=[['top','In alto'],['mid','Al centro'],['low','In basso']];
-// Colori delle cartelle, per tonalità.
-const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];
 // Colori di base per rifinire una zona; accanto c'è il selettore per sceglierne uno qualsiasi.
 const BASEWORD=['ruby','orange','mint','sky','violet','grigio'];
 // Quelli da cui nasce uno sfondo intero con un tocco: il grigio c'è già, è Grafite.
@@ -42,9 +40,9 @@ function mixSync(){   // senza ridisegnare: il selettore dei colori resta aperto
   $('#cMixAct').innerHTML=mixAct()
 }
 // Un colore scelto a mano sta sull'ultimo cerchio, che altrimenti mostra tutti i colori.
-function cSwatches(list=BASEWORD){
+function cSwatches(list=BASEWORD,any='cAny'){
   return list.map(id=>'<button type="button" data-v="'+id+'" aria-label="'+esc(PAL[id][0])+'" aria-pressed="false" style="--tint:'+PAL[id][4]+'"></button>').join('')
-    +'<label class="any"><input type="color" id="cAny" aria-label="Un altro colore"></label>'
+    +'<label class="any"><input type="color" id="'+any+'" aria-label="Un altro colore"></label>'
 }
 function cZoneSync(){   // zona scelta e tinte, senza ridisegnare
   if(!cEdit){if(cTab==='colors')mixSync();return}

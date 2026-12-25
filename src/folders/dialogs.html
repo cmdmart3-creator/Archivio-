@@ -4,23 +4,25 @@
   <div class="fpick" id="linkOptions"></div>
   <div class="dlg-b"><button class="dlg-no" id="linkCancel">Annulla</button><button class="dlg-ok rok" id="linkSave">Salva</button></div>
 </dialog>
-<div class="dlg attop" id="fdlg"  hidden role="dialog" aria-modal="true" aria-labelledby="fT">
+<div class="dlg attop" id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fT">
   <div class="dlg-bg" id="fBg"></div>
-  <div class="dlg-c">
-    <div class="dcard wide d-folder rcard" id="fCard">
-      <span class="lbl" id="fT">Cartella</span>
+  <div class="dlg-c" id="fCard">
+    <div class="sh-h"><div class="side"><button type="button" class="cb sm" id="fNo" aria-label="Annulla"><i data-i="x"></i></button></div><h2 id="fT">Cartella</h2><div class="side r"><button type="button" id="fOk">Salva</button></div></div>
+    <div class="fbody">
       <div class="fpick" id="fMove" hidden></div>
-      <div id="fForm" class="fform"><div class="seg" id="folderKind" role="group" aria-label="Tipo di cartella"><button type="button" data-kind="classic">Classica</button><button type="button" data-kind="smart">Smart</button></div>
-      <input class="rmsg" id="fIn"  maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"><div id="smartFields" hidden>
-        <input class="rmsg" id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave">
-        <select class="rmsg" id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option></select>
-        <details id="smartAdvanced"><summary>Date e dimensioni</summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
-        <label><input id="smartFav" type="checkbox"> Solo preferiti</label>
-        <small>Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.</small>
-      </div><div class="sws" id="fSws"></div></div>
+      <div id="fForm" class="fform">
+        <label class="fnew" id="fNew"><i data-i="folder"></i><input id="fIn" maxlength="40" placeholder="Nome della cartella" autocomplete="off" enterkeyhint="done" aria-label="Nome della cartella"></label>
+        <div class="sws" id="fSws" role="group" aria-label="Colore della cartella"></div>
+        <div id="fKinds"><div class="seg" id="folderKind" role="group" aria-label="Tipo di cartella"><button type="button" data-kind="classic">Classica</button><button type="button" data-kind="smart">Smart</button></div><p class="fn" id="fHow"></p></div>
+        <div id="smartFields" class="setBody" hidden><section class="grp">
+          <label class="row"><i data-i="search"></i><input id="smartQuery" maxlength="100" placeholder="Parole chiave facoltative" aria-label="Parole chiave" autocomplete="off"></label>
+          <label class="row setPick" for="smartType"><i data-i="doc"></i><span class="rt"><b>Tipo</b></span><select id="smartType" aria-label="Tipo di contenuto"><option value="">Tutti i tipi</option><option value="media">Foto e video</option><option value="file">File</option><option value="pdf">PDF</option></select></label>
+          <label class="row"><i data-i="star"></i><span class="rt"><b>Solo preferiti</b></span><input type="checkbox" switch class="sw" id="smartFav"></label>
+          <details class="row" id="smartAdvanced"><summary><i data-i="backup"></i><span>Date e dimensioni</span><i data-i="chev" class="chev"></i></summary><div class="rangeGrid" id="smartRange"></div><p class="rangeAlert" id="smartError" role="alert" hidden></p></details>
+        </section></div>
+        <button type="button" class="rdel" id="fDel" hidden>Elimina cartella</button>
+      </div>
     </div>
-    <div class="dlg-b"><button class="dlg-no" id="fNo">Annulla</button><button class="dlg-ok rok" id="fOk">Salva</button></div>
-    <button class="rdel" id="fDel" hidden>Elimina cartella</button>
   </div>
 </div>
 <dialog id="sortDlg" class="toolpanel" aria-labelledby="sortTitle">

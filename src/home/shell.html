@@ -2,7 +2,7 @@
 
 <header class="top">
   <button class="cb sm" id="bHome" aria-label="Torna alla home" hidden><i data-i="chev"></i></button><h1 class="ttl2">Archivio</h1>
-  <div class="hb"><button class="cb sm" id="bSet" aria-label="Impostazioni"><i data-i="gear"></i></button></div>
+  <div class="hb"><button class="cb sm" id="bFolder" aria-label="Nuova cartella" hidden><i data-i="folderAdd"></i></button><button class="cb sm" id="bSet" aria-label="Impostazioni"><i data-i="gear"></i></button></div>
   <div id="secNum" aria-hidden="true" hidden><span class="num"></span></div>
 </header>
 
@@ -12,13 +12,8 @@
 <nav class="bar" id="mainbar">
   <button class="pill" id="bSearch" aria-label="Cerca"><i data-i="search"></i><span>Cerca</span></button>
   <button class="pill" id="bEmpty" data-act="empty" aria-label="Svuota il cestino"><i data-i="trash"></i><span>Svuota</span></button>
-  <button class="cb" id="bAdd" aria-label="Aggiungi" aria-haspopup="menu" aria-expanded="false" aria-describedby="addHow"><i data-i="plus"></i></button>
+  <button class="cb" id="bAdd" aria-label="Aggiungi"><i data-i="plus"></i></button>
 </nav>
-
-<span id="addHow" hidden>Tieni premuto per una nuova cartella</span>
-<div class="dockmenu addmenu" id="addMenu" role="menu" aria-label="Crea" hidden>
-  <button role="menuitem" id="addFolder"><i data-i="folder"></i><span>Nuova cartella</span></button>
-</div>
 
 <nav class="bar dock" id="selbar" hidden aria-label="Selezione">
   <button class="cb" id="sCancel" aria-label="Annulla selezione"><i data-i="x"></i></button>

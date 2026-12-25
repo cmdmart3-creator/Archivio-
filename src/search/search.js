@@ -177,7 +177,8 @@ $('#search').addEventListener('touchend',e=>{
 $('#search').addEventListener('touchcancel',()=>{searchDrag=null});
 $('#sq').addEventListener('input',stopGlide);
 // Il pannello resta sopra la tastiera, così anche l'ultima riga è raggiungibile.
-window.visualViewport?.addEventListener('resize',()=>$('#search .ss').style.setProperty('--vvh',visualViewport.height+'px'));
+// Con la tastiera aperta la ricerca e il pannello delle cartelle finiscono sopra.
+window.visualViewport?.addEventListener('resize',()=>{for(const el of [$('#search .ss'),$('#fdlg')])el.style.setProperty('--vvh',visualViewport.height+'px')});
 function openSearch(){
   const el=$('#search'),ss=$('#search .ss'),q=$('#sq'),r=$('#sres');
   // Testo e filtri non passano dall'archivio al cestino, né viceversa.

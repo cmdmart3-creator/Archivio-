@@ -35,22 +35,4 @@
 .dockmenu[hidden]{opacity:0;transform:translateY(8px) scale(.97);pointer-events:none}
 #selbar.dock[hidden]{opacity:0;transform:translateY(14px);pointer-events:none}
 
-/* Aggiungi, tenuto premuto: il colore si allarga dal centro finché riempie il pulsante, poi esce dal bordo come un'onda
-   (il dito copre il resto), il + diventa una × e si apre il menu. Con un tocco breve il colore spunta appena e rientra. */
-.addmenu{left:auto;right:max(22px,calc(50% - 200px));width:230px;margin:0;bottom:calc(var(--sab) + 84px)}
-html:root .addmenu{transform-origin:calc(100% - 28px) 100%}
 #bAdd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#bAdd{position:relative;isolation:isolate}
-#bAdd::before,#bAdd::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:#0a84ff;pointer-events:none}
-#bAdd::before{transform:scale(0);transition:transform .24s var(--ease)}
-#bAdd.hold::before{transform:none;transition:transform .38s cubic-bezier(.35,.1,.6,1)}
-#bAdd[aria-expanded=true]::before{transform:none;transition:none}
-#bAdd::after{opacity:0;z-index:-2}
-#bAdd[aria-expanded=true]::after{animation:addwave .6s var(--ease)}
-@keyframes addwave{from{opacity:.75}to{opacity:0;transform:scale(1.9)}}
-#bAdd svg{transition:rotate .26s var(--ease),color .2s}
-#bAdd.hold svg{color:#fff;transition:color .16s .1s}
-#bAdd[aria-expanded=true] svg{rotate:45deg;color:#fff}
-/* con i movimenti ridotti il colore arriva solo a menu aperto: un tocco non deve lampeggiare */
-html.rm #bAdd.hold:not([aria-expanded=true])::before{transform:scale(0)}
-html.rm #bAdd.hold:not([aria-expanded=true]) svg{color:inherit}

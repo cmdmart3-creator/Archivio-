@@ -27,7 +27,7 @@ function memoLine(i,tokens){
   const html=tokens?.length?markLine(text,tokens):'';
   return '<span class="rmemo">'+ico('pen',13)+'<span>'+(html||esc(whole(text.slice(0,140))))+'</span></span>'
 }
-const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+(PAL[f.c]||PAL.teal)[4]+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+'</b><small>Cartella</small>'+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
+const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><span class="ic fold" style="--fc:'+folTint(f.c)+'">'+ico('folder',24)+'</span><span class="rt"><b>'+esc(f.name)+'</b><small>Cartella</small>'+memoLine({memo:folderMemo(f)},tokens)+'</span>'+chev()+'</button>';
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+'</b><small class="pst">Caricamento…</small></span></div>';
   if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||'Nota vuota')+'</b><small>'+esc(tsub(i,fTag(i,tokens)+(i.archived?'Archiviata · ':'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?' allegato · ':' allegati · '):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}

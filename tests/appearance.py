@@ -183,14 +183,14 @@ def check_browser():
         assert red != before and 'rgb(31, 32, 36)' not in red
         assert page.locator('#cPreviewDock').evaluate('el=>getComputedStyle(el).backgroundImage') == red
         # v206: con un tocco su un colore lo sfondo è fatto e resta, senza nome né conferma.
-        assert page.locator('#cMixAct button').count() == 0 and page.locator('.sws button').count() == 6
-        on = '.sws button[aria-pressed="true"]'
-        page.click('.sws [data-v="mint"]')
+        assert page.locator('#cMixAct button').count() == 0 and page.locator('#cBody .sws button').count() == 6
+        on = '#cBody .sws button[aria-pressed="true"]'
+        page.click('#cBody .sws [data-v="mint"]')
         assert page.locator(on).get_attribute('data-v') == 'mint' and page.locator('.cSets [aria-pressed="true"]').count() == 0
         assert page.evaluate(backdrop) != red and page.evaluate(saved).split(',')[1] == 'mint'
         # Oppure un colore qualsiasi, dal vivo; si salva chiudendo il selettore.
         page.fill('#cAny', '#aa7722')
-        assert page.locator('.sws .any.on').count() == 1 and page.locator(on).count() == 0
+        assert page.locator('#cBody .sws .any.on').count() == 1 and page.locator(on).count() == 0
         page.locator('#cAny').dispatch_event('change')
         assert page.evaluate(saved).split(',')[1] == '#aa7722'
         page.click('[data-mix="keep"]')
@@ -200,19 +200,19 @@ def check_browser():
         for leave in ['[data-mix="cancel"]', '#cBack']:
             page.click('[data-mix="edit"]')
             assert page.locator('#cTitle').inner_text() == 'Modifica'
-            page.click('.sws [data-v="mint"]')
+            page.click('#cBody .sws [data-v="mint"]')
             assert page.evaluate(backdrop) != mine and page.evaluate(saved) == stored
             page.click(leave)
             assert page.evaluate(backdrop) == mine and page.locator('#cTitle').inner_text() == 'Personalizzazione'
         page.click('[data-mix="edit"]')
-        assert page.locator('.sws button').count() == 6
-        page.click('.sws [data-v="sky"]')
+        assert page.locator('#cBody .sws button').count() == 6
+        page.click('#cBody .sws [data-v="sky"]')
         page.click('.cColorSections [data-zone="mid"]')
         page.fill('#cAny', '#2244aa')
-        assert page.locator('.sws .any.on').count() == 1 and page.locator('.sws button.on').count() == 0
+        assert page.locator('#cBody .sws .any.on').count() == 1 and page.locator('#cBody .sws button.on').count() == 0
         page.click('.cColorSections [data-zone="low"]')
-        page.click('.sws [data-v="violet"]')
-        assert page.locator('.sws button[aria-pressed="true"]').get_attribute('data-v') == 'violet'
+        page.click('#cBody .sws [data-v="violet"]')
+        assert page.locator('#cBody .sws button[aria-pressed="true"]').get_attribute('data-v') == 'violet'
         page.fill('#cName', 'Mare')
         page.click('[data-mix="save"]')
         assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'Mare'
@@ -227,7 +227,7 @@ def check_browser():
         page.click('[data-own="0"]')
         assert page.evaluate(backdrop) == tinted
         # Eliminandola si torna alla prima combinazione.
-        page.click('.sws [data-v="orange"]')
+        page.click('#cBody .sws [data-v="orange"]')
         page.click('[data-mix="keep"]')
         assert page.evaluate(saved).endswith('|2')
         page.click('[data-mix="edit"]')

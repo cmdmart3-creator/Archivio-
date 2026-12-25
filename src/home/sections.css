@@ -1,6 +1,8 @@
 /* ===== home ordinata, sezioni e Riprendi ===== */
 #bHome svg{transform:scaleX(-1)}
-body.insec .hb{display:none}
+/* L'icona Nuova cartella sta dove si vedono le cartelle: in Home accanto all'ingranaggio, in Cartelle al suo posto. */
+body.insec #bSet,body.selecting #bFolder{display:none}
+body.insec .hb{margin-left:auto}
 body.t2.insec .top{justify-content:flex-start}
 .hsec{margin-bottom:6px}
 .hh{display:flex;align-items:center;justify-content:space-between;margin:20px 8px 10px}

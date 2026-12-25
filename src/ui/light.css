@@ -34,7 +34,6 @@ html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air{mix-blend-mode:multi
 html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::before,html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::after{--a1:hsl(var(--h) 95% 74% / .6);--a2:hsl(var(--h) 85% 84% / .5)}
 html[data-theme="light"] .tile .mk:not(.on){border-color:rgba(255,255,255,.85)}
 /* il pulsante della cartella ha il suo colore, sempre chiaro */
-html[data-theme="light"] #fOk{color:#0b0b0b!important}
 /* testi attenuati sopra un velo o una tinta: un po' più decisi */
 html[data-theme="light"] .seg button:not(.on){color:rgb(var(--w)/.74)}
 html[data-theme="light"] .sortbar button:not(.on){color:rgb(var(--w)/.72)}

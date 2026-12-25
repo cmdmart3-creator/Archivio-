@@ -135,7 +135,7 @@ def check_settings(page):
         click(page, '#bCustom')
         page.wait_for_timeout(450)
         if page.locator('[data-mix="keep"],[data-mix="edit"]').count() == 0:
-            click(page, '.sws [data-v="orange"]')
+            click(page, '#cBody .sws [data-v="orange"]')
             click(page, '[data-mix="keep"]')
             page.wait_for_timeout(100)
         before = page.evaluate(size)
