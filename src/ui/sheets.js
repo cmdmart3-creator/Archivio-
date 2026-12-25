@@ -5,7 +5,7 @@
   const fit=el=>{
     const body=el.querySelector('.sh-b'),y=body.scrollTop;
     el.classList.remove('edge');
-    if(body.scrollHeight>body.clientHeight+1){el.classList.add('edge');body.scrollTop=y}
+    if(body.scrollHeight>body.clientHeight+1||el.classList.contains('wide')){el.classList.add('edge');body.scrollTop=y}
   };
   const watch=new ResizeObserver(list=>{for(const {target} of list)fit(target)});
   const all=document.querySelectorAll('.sheet,.dpage');

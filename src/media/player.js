@@ -1,12 +1,6 @@
 /* ---------- lettore audio e video ----------
    Comandi dell'app al posto di quelli del browser. L'elemento <audio> o <video> resta quello nativo:
    mediaPlayer(m) crea solo i comandi, che si fermano da soli quando l'elemento lascia la pagina. */
-P.pause='<path d="M8.5 6.5v11M15.5 6.5v11" stroke-width="4"/>';
-P.back10='<path d="M5.2 7.6A8.6 8.6 0 1 1 3.4 13"/><path d="M4.6 3.4V8h4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
-P.fwd10='<path d="M18.8 7.6A8.6 8.6 0 1 0 20.6 13"/><path d="M19.4 3.4V8h-4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
-P.sound='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>';
-P.muted='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5m0-5-5 5"/>';
-P.full='<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
 const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
 // La decodifica tiene in memoria tutto l'audio: oltre questi limiti resta la barra semplice.
 const WAVE_MAX=12e6,WAVE_SECONDS=360;

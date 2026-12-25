@@ -26,6 +26,25 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Personalizzazione dalla v208
+
+- **Colore e numeri** ora si chiama **Personalizzazione**.
+- **Il tuo colore**: tocca uno dei sei cerchi, o l’ultimo per un colore qualsiasi, e lo sfondo è fatto; le due tinte vicine le sceglie l’app. Resta senza doverlo salvare. **Salva** lo tiene tra le combinazioni, e **Modifica** permette di rifinirlo con un nome e una tinta per zona. Prima servivano nome, tre zone e conferma.
+- Le icone sono quelle di [Hugeicons](https://hugeicons.com), serie gratuita con licenza MIT, comprese quelle del lettore e della Cassaforte. Le etichette dei tipi di file restano quelle di prima.
+- Modificando una combinazione il foglio resta alto com’era: lo spazio in più va all’anteprima, con Annulla e Salva in fondo.
+
+Le prove sono in `tests/settings.py`, `tests/appearance.py` e `tests/customization.js`.
+
+### Creare una cartella
+
+- C’è un’icona dedicata: in Home accanto all’ingranaggio, nella pagina Cartelle in alto a destra. Dalla Home la cartella appena creata si apre, in Cartelle si resta nell’elenco. Non compare dentro una cartella, nelle altre pagine, durante una selezione e in Home al primo avvio.
+- Il **+** aggiunge sempre e solo foto e file, anche in Cartelle, e lì si può anche incollare. Tenerlo premuto non fa più nulla.
+- **Nuova cartella**, **Modifica** e **Sposta in cartella** hanno l’aspetto dei fogli delle Impostazioni: × a sinistra, **Crea** o **Salva** a destra. Il pannello resta in alto, dove la tastiera non lo copre. Il colore scelto si vede sull’icona accanto al nome.
+- I colori sono sei, più uno qualsiasi. Le cartelle esistenti tengono il loro. Una versione precedente dell’app mostra verde acqua una cartella con un colore fuori dalla tavolozza.
+- Le regole di una cartella Smart sono righe come quelle delle Impostazioni.
+
+Le prove sono in `tests/folders.py` e `tests/sort.py`.
+
 ## Note dei file scritte sul posto dalla v207
 
 - La nota di un file o di una cartella si scrive in una **capsula sopra la tastiera**, senza riquadri né contorni: il file resta visibile e la capsula cresce con il testo. Prima era una finestra in alto con un campo dentro.
@@ -139,7 +158,7 @@ Le prove sono in `tests/suggest.py`.
 - **Numero grande nelle sezioni**: sta sotto il titolo e, scorrendo, si rimpicciolisce fino ad affiancarlo.
 - **Riprendi** è attivo dall’inizio. Foto, file e note nuove stanno in un solo elenco, **Aggiunti di recente**; riattivando **Media recenti** le foto tornano nella loro fila. Chi aveva già cambiato le sezioni tiene le proprie; chi aveva quelle iniziali passa alle nuove.
 - **Smistamento**: dopo un caricamento l’avviso offre **Metti in cartella**. Toccando subito una cartella vanno lì tutti i file; scegliendone prima alcuni si spostano solo quelli e gli altri aspettano la cartella successiva. In cima ci sono le cartelle usate da poco. Toccando il testo dell’avviso si vedono i file evidenziati, come prima.
-- **+ tenuto premuto**: Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
+- **+ tenuto premuto** (fino alla v207; dalla v208 c’è l’icona dedicata nella testata): Nuova cartella (fino alla v182 anche Nuova nota), da qualsiasi schermata. Il tocco semplice resta quello di prima. Dalla v181, mentre tieni premuto, un colore si allarga dal centro e, quando riempie il pulsante, si apre il menu.
 - **Archiviati** è in fondo a **Cartelle** e in **Impostazioni → Archivio**, non più nella testata.
 - **Avviso backup** sotto i numeri: compare dopo 7 giorni senza copie, si toglie con la × e torna dopo 3 giorni se serve ancora. Con Telegram collegato non compare, tranne quando gli invii non riescono e l’ultima copia ha almeno 2 giorni. Un controllo che non trova niente da inviare ora aggiorna la data dell’ultimo backup.
 - **Note**: in lettura liste, grassetti e tabelle si vedono sempre; **Strumenti di scrittura** riguarda solo la barra per inserirli. Negli elenchi i simboli non compaiono.
@@ -244,7 +263,7 @@ In **Impostazioni → Spazio e controlli** il pulsante **Analizza lo spazio** mo
 
 ### Stile dei riquadri e indicatori
 
-Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati. Dalla v154 le tinte iniziali sono nero in alto, grigio al centro e grigio scuro in basso, e la tavolozza comincia dai neutri (fino alla v199). In **Impostazioni → Colore e numeri** scegli una combinazione o ne crei una, con una tinta per ciascuna di tre zone, in alto, al centro e in basso; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, acceso all’inizio dalla v154, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con il tema Scuro e con Movimenti spento. Dalla v167 una zona Nero è nera piena, senza il grigio di base sotto, e se nessuna zona ha un colore (solo Nero o Nessuno) tutto lo sfondo diventa nero; Nessuno accanto a un colore resta grigio. Il tema **Scuro** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
+Dalla v151 lo sfondo dell’app non è più nero: è un vetro satinato, grigi molto sfumati. Dalla v154 le tinte iniziali sono nero in alto, grigio al centro e grigio scuro in basso, e la tavolozza comincia dai neutri (fino alla v199). In **Impostazioni → Personalizzazione** scegli una combinazione o un colore tuo, che puoi rifinire con una tinta per ciascuna di tre zone, in alto, al centro e in basso; le tinte sono smorzate perché il testo resti leggibile. Dalla v152 **Sfondo animato**, acceso all’inizio dalla v154, fa scivolare le tinte (dalla v153 in modo più evidente); resta fermo con il tema Scuro e con Movimenti spento. Dalla v167 una zona Nero è nera piena, senza il grigio di base sotto, e se nessuna zona ha un colore (solo Nero o Nessuno) tutto lo sfondo diventa nero; Nessuno accanto a un colore resta grigio. Il tema **Scuro** toglie tinte e sfumature e lascia la pagina nera piena. I colori delle singole sezioni non si scelgono più da lì: quelli già scelti restano, il ripristino riporta quelli iniziali. Nella Home numeri, icone e testo stanno liberi sulla pagina, senza schede, bianchi e fermi. Gli elenchi di file e note non hanno più un riquadro dietro: le righe stanno direttamente sullo sfondo. La scansione dei numeri e il suo Movimento non ci sono più. Il bagliore colorato si accende solo mentre l’app lavora: ricerca, backup, invio completo al bot, importazioni e testo nelle foto. Dalla v150 non ci sono più gli stili **Minimal**, **Neon** e **Bordi neon** (con Intensità, Spessore del contorno e Scansione morbida) né la disposizione **Fasce**: colori e numeri scelti restano, anche da una vecchia copia. Le note più vecchie qui sotto possono ancora nominarli.
 
 Dalla v112 l’opzione **Percentuali nei riquadri** è stata tolta e i riquadri mostrano sempre la descrizione sotto il numero. Dalla v104 Tutto l’archivio non mostra più la percentuale «del limite»: l’unico limite reale è lo spazio libero del dispositivo. Dalla v102 non ci sono più righelli a linee né nei riquadri della Home né nel riquadro Backup delle Impostazioni, che mostra titolo e icona in alto, i giorni (o «Oggi») e lo stato sotto; dalla v103 i due riquadri sono più bassi.
 

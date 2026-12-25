@@ -68,8 +68,8 @@ rowSize();sched.sync();secNumber.sync();freshMark();
 }
 function render0(){
   // Foto, file e Archivio aprono il selettore di sistema; Cartelle ne crea subito una.
-  $('#bAdd').setAttribute('aria-label',{folder:'Nuova cartella',media:'Aggiungi foto o video',file:'Aggiungi documenti'}[addMode()]||'Aggiungi');
-  const insec=TRASH||ARCH||filter!=='all';document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';
+  $('#bAdd').setAttribute('aria-label',{media:'Aggiungi foto o video',file:'Aggiungi documenti'}[addMode()]||'Aggiungi');
+  const insec=TRASH||ARCH||filter!=='all';$('#bFolder').hidden=TRASH||ARCH||!(filter==='folders'||filter==='all'&&!firstRun());document.body.classList.toggle('insec',insec);document.body.classList.toggle('intrash',TRASH);$('#bEmpty').hidden=!TRASH||![...items.values()].some(inTrash);$('#bHome').hidden=!insec;$('.ttl2').textContent=TRASH?'Cestino':ARCH?'Archiviati':filter!=='all'?secTitle():'Archivio';
   const top=()=>TRASH?trashBar():ARCH?trashLink():'';
   ATTC=new Map();for(const i of items.values())if(i.note&&live(i))ATTC.set(i.note,(ATTC.get(i.note)||0)+1);
   renderAtt();

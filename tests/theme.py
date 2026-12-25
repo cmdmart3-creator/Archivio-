@@ -57,8 +57,11 @@ def visit(page, name, bad):
     page.evaluate("document.querySelector('#settings .sh-b').scrollTop=0")
     click(page, '#bCustom')
     look('Colore')
-    click(page, '[data-mix="new"]')
-    look('Nuova combinazione')
+    click(page, '#cBody .sws [data-v="orange"]')
+    look('Il tuo colore')
+    click(page, '[data-mix="keep"]')
+    click(page, '[data-mix="edit"]')
+    look('Modifica')
     click(page, '#cBack')
     click(page, '#cBack')
     click(page, '#bHomeSet')
@@ -85,8 +88,10 @@ def visit(page, name, bad):
     page.wait_for_timeout(300)
     click(page, '#list [data-f2="folders"]')
     look('Cartelle')
-    click(page, '#bAdd')
+    click(page, '#bFolder')
     look('Nuova cartella')
+    click(page, '[data-kind="smart"]')
+    look('Nuova cartella Smart')
     click(page, '#fNo')
     click(page, '#bHome')
     click(page, '#bSearch')
@@ -136,7 +141,11 @@ def check_switch(browser):
     assert page.evaluate(meta)[0] == 'black-translucent'
     click(page, '#bSet')
     click(page, '.seg[data-k="bg.kind"] [data-v="light"]')
-    page.wait_for_timeout(400)
+    # Con la macchina carica il colore del + arriva qualche fotogramma dopo.
+    try:
+        page.wait_for_function("getComputedStyle(document.querySelector('#bAdd')).backgroundColor==='rgb(28, 28, 34)'", timeout=5000)
+    except Exception:
+        pass   # lo dice il controllo qui sotto, con i valori trovati
     light = page.evaluate(look)
     assert light[0] == 'light' and light[1] == 'rgb(23, 23, 28)' and light[2] == 'rgb(28, 28, 34)', light
     assert page.evaluate(meta) == ['default', '#f6f6f9']

@@ -40,8 +40,9 @@ $('#list').addEventListener('click',e=>{
   const btn=e.target.closest('[data-links]');if(!btn)return;
   const f=FOLDERS.get(btn.dataset.links);if(f?.smart&&!f.del)manageLinks(f)
 });
-function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const v=PAL[f.c]||PAL.teal,n=count??fCount(fid);
-  return '<div class="folhead" style="--fc:'+v[4]+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
+const folTint=c=>tintHex(c)||PAL.teal[4];   // un colore dell'app o uno qualsiasi, #rrggbb
+function folhead(fid,count){const f=fid&&FOLDERS.get(fid);if(!f||f.del)return '';const n=count??fCount(fid);
+  return '<div class="folhead" style="--fc:'+folTint(f.c)+'"><i></i><b>'+n+(n===1?' elemento':' elementi')+'</b><button class="cb sm" data-fedit="'+esc(f.id)+'" aria-label="Modifica cartella">'+ico('pen',18)+'</button></div>'}
 function folderNote(f){
   const text=folderMemo(f),at=' data-fmemo="'+esc(f.id)+'"';
   return text?'<button class="fmemo has"'+at+' aria-label="Nota della cartella: '+esc(text)+'"><small>'+ico('pen',14)+'Nota della cartella</small><span>'+esc(text)+'</span></button>'
@@ -56,19 +57,19 @@ function folderCounts(){
 function foldersView(){const L=fList(),counts=folderCounts(),free=liveItems().filter(i=>!i.archived&&!i.note);
   // Una cartella eliminata altrove esce anche dalla selezione.
   if(SEL.on){for(const id of SEL.ids)if(!L.some(f=>f.id===id))SEL.ids.delete(id);selCount()}
-  return '<div class="folgrid">'+L.map(f=>{const v=PAL[f.c]||PAL.teal,n=f.smart?free.filter(i=>linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard'+selc(f)+'"'+press(f)+' data-fopen="'+esc(f.id)+'" style="--g1:'+v[1]+';--g2:'+v[2]+';--fc:'+v[4]+'">'+mk(f)+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
+  return '<div class="folgrid">'+L.map(f=>{const n=f.smart?free.filter(i=>linked(i,f)).length:counts.get(f.id)||0;return '<button type="button" class="dcard folcard'+selc(f)+'"'+press(f)+' data-fopen="'+esc(f.id)+'" style="--fc:'+folTint(f.c)+'">'+mk(f)+(f.smart?'<b>Smart</b>':ico('folder',24))+'<span><span class="foln">'+esc(f.name)+'</span><span class="sub" style="display:block">'+n+(n===1?' elemento':' elementi')+'</span></span></button>'}).join('')
    +'</div>'
-   +(L.length?'':'<p class="empty" style="padding-top:2vh">Nessuna cartella. Tocca + per crearne una.</p>')+archLink()}
-const FNEXT=['sky','violet','coral','orange','yellow','sage','teal','pink','indigo','mint'];
+   +(L.length?'':'<div class="nofold">'+ico('folder',44)+'<b>Ancora nessuna cartella</b><span>Tieni insieme foto, file e documenti.</span><br><button type="button" data-fnew>'+ico('folderAdd',20)+'Crea la prima cartella</button></div>')+archLink()}
+const FNEXT=['sky','violet','orange','mint','ruby','yellow'];   // gli stessi sei di ONEWORD, uno diverso a ogni cartella
 const fAuto=()=>setTimeout(()=>{try{tgAuto()}catch(e){}},4000);
 function fDialog(o){
   if(fDialog.cur)fDialog.cur(null);
   return new Promise(res=>{
-    const d=$('#fdlg'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=PAL[o.c]?o.c:'teal';
+    const d=$('#fdlg'),inp=$('#fIn'),mv=$('#fMove'),sws=$('#fSws'),move=o.mode==='move';let col=tintHex(o.c)?o.c:'teal';
     let smart=!!o.smart;
     const mode=$('#folderKind');
-    $('#fdlg .dlg-c').scrollTop=0;
-    mode.hidden=move||!!o.del||!!o.classicOnly;
+    $('#fdlg .fbody').scrollTop=0;
+    $('#fKinds').hidden=move||!!o.del||!!o.classicOnly;
     $('#smartQuery').value=o.smart?.query||'';
     $('#smartAdvanced').open=!!o.smart?.range;
     setRange('smart',o.smart?.range);
@@ -78,29 +79,32 @@ function fDialog(o){
     function setKind(on){
       smart=on;$('#smartFields').hidden=!on;
       $('#fDel').textContent=on?'Elimina scheda':'Elimina cartella';
+      $('#fHow').textContent=on?'Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.':'Ci metti tu foto e file.';
       inp.placeholder=on?'Nome della scheda':'Nome della cartella';inp.setAttribute('aria-label',inp.placeholder);
       for(const b of mode.children){const active=(b.dataset.kind==='smart')===on;b.classList.toggle('on',active);b.setAttribute('aria-pressed',active)}
     }
     mode.onclick=e=>{if(e.target.dataset.kind)setKind(e.target.dataset.kind==='smart')};setKind(smart);
     clearTimeout(d._t);
-    const tint=id=>{const v=PAL[id]||PAL.teal;$('#fOk').style.setProperty('background',v[4],'important')};
+    // Il colore si vede sull'icona accanto al nome; l'ultimo cerchio mostra quello scelto fuori dai sei.
+    const tint=id=>{
+      col=id;$('#fNew').style.setProperty('--fc',folTint(id));
+      const own=!ONEWORD.includes(id),any=sws.querySelector('.any');
+      sws.querySelectorAll('button').forEach(x=>{const on=x.dataset.v===id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+      any.classList.toggle('on',own);any.style.background=own?folTint(id):'';$('#fAny').value=folTint(id)
+    };
     $('#fT').textContent=o.title;$('#fForm').hidden=move;mv.hidden=!move;$('#fOk').hidden=move;$('#fDel').hidden=!o.del;$('#fOk').textContent=o.ok||'Salva';
-    $('#fdlg .dlg-b').style.gridTemplateColumns=move?'1fr':'1fr 1fr';
-    $('#fOk').style.removeProperty('background');
     if(move){
-      const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'" data-fid="'+esc(id)+'"><i class="'+(c?'':'none')+'" style="--sw:'+(c||'transparent')+'"></i><span>'+esc(name)+'</span>'+(n==null?'':'<small>'+n+'</small>')+'</button>';
+      const row=(id,name,n,c)=>'<button type="button" class="fopt'+(o.cur===id?' cur':'')+'"'+(c?' style="--fc:'+c+'"':'')+(o.cur===id?' aria-current="true"':'')+' data-fid="'+esc(id)+'">'+ico(id?'folder':'x',22)+'<span>'+esc(name)+'</span>'+(o.cur===id?ico('check',18):n==null?'':'<small>'+n+'</small>')+'</button>';
       const counts=folderCounts();
-      mv.innerHTML=fList().filter(f=>!f.smart).map(f=>row(f.id,f.name,counts.get(f.id)||0,PAL[f.c][4])).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('plus',18)+'<span>Nuova cartella…</span></button>';
+      mv.innerHTML=fList().filter(f=>!f.smart).map(f=>row(f.id,f.name,counts.get(f.id)||0,folTint(f.c))).join('')+row('','Nessuna cartella',null,'')+'<button type="button" class="fopt add" data-fid="__new">'+ico('folderAdd',22)+'<span>Nuova cartella…</span></button>';
     }else{
-      inp.value=o.name||'';tint(col);
-      sws.innerHTML=SWORD.filter(id=>PAL[id]).map(id=>{const v=PAL[id];return '<button type="button" data-v="'+id+'" aria-label="'+esc(v[0])+'" aria-pressed="'+(id===col)+'"'+(id===col?' class="on"':'')+'><i class="swc" style="--g1:'+v[1]+';--g2:'+v[2]+'"></i>'+esc(v[0])+'</button>'}).join('');
+      inp.value=o.name||'';sws.innerHTML=cSwatches(ONEWORD,'fAny');tint(col)
     }
     d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');
-    if(!move){const on=sws.querySelector('button.on');if(on)sws.scrollLeft=on.offsetLeft-(sws.clientWidth-on.offsetWidth)/2}
     const origin=document.activeElement;
     if(move)mv.querySelector('button').focus({preventScroll:true});
     else setTimeout(()=>{const now=document.activeElement;if(fDialog.cur===done&&(now===origin||!now?.matches('#fCard input,#fCard select'))){inp.focus();if(!o.name)inp.select()}},70);
-    const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
+    const done=v=>{if(fDialog.cur!==done)return;fDialog.cur=null;$('#fOk').onclick=$('#fNo').onclick=$('#fBg').onclick=$('#fDel').onclick=inp.onkeydown=mv.onclick=sws.onclick=sws.oninput=null;inp.blur();if(origin&&origin.isConnected)origin.focus({preventScroll:true});d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
     fDialog.cur=done;
     const save=()=>{const n=inp.value.replace(/\s+/g,' ').trim();if(!n){inp.focus();return}
       const range=smart?readRange('smart'):o.smart?.range;
@@ -109,13 +113,16 @@ function fDialog(o){
     $('#fOk').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
     $('#fNo').onclick=$('#fBg').onclick=()=>done(null);$('#fDel').onclick=()=>done('del');
     mv.onclick=e=>{const b=e.target.closest('[data-fid]');if(b)done({id:b.dataset.fid})};
-    sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(!b)return;col=b.dataset.v;tint(col);sws.querySelectorAll('button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
+    sws.onclick=e=>{const b=e.target.closest('button[data-v]');if(b)tint(b.dataset.v)};sws.oninput=e=>tint(e.target.value);
   })}
 async function newFolder(kind='classic'){
   const r=await fDialog({mode:'name',title:'Nuova cartella',classicOnly:kind==='move',ok:'Crea',c:FNEXT[fList().length%FNEXT.length]});
   if(!r||r==='del')return null;
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),...r,at:Date.now()};
   if(!fPut(f))return null;if(f.smart)goView('f:'+f.id);else render();fAuto();return f}
+// L'icona nella testata: dalla Home apre la cartella appena creata, in Cartelle resta nell'elenco.
+$('#bFolder').addEventListener('click',async()=>{const home=filter==='all',f=await newFolder();if(home&&f&&!f.smart)goView('f:'+f.id)});
+$('#list').addEventListener('click',e=>{if(e.target.closest('[data-fnew]'))newFolder()});
 async function editFolder(id){
   const f=FOLDERS.get(id);if(!f||f.del)return;
   const r=await fDialog({mode:'name',title:f.smart?'Scheda Smart':'Cartella',smart:f.smart,name:f.name,c:f.c,ok:'Salva',del:true});

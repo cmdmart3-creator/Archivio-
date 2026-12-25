@@ -15,7 +15,7 @@ const ctx=vm.createContext({$,document:$('document'),File,Blob,Date,setTimeout,
   items:new Map(),NEW:new Set(),PEND:[],NP:[],BOOTED:true,busy:()=>false,uid:()=>'id'+(++n),render(){},
   fNew:()=>ctx.filter.startsWith('f:')?{folderId:ctx.filter.slice(2)}:{},
   put:async(store,v)=>notes.push({...v,view:ctx.filter}),
-  goView(f){ctx.filter=f},newFolder(){ctx.folderCreated=true},
+  goView(f){ctx.filter=f},
   toast(m){messages.push(m)}
 });
 vm.runInContext(fs.readFileSync('src/media/import.js','utf8'),ctx);
@@ -34,7 +34,7 @@ async function check(){
   ctx.filter='media';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,'image/*,video/*');
   ctx.filter='file';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   ctx.filter='f:folder';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
-  ctx.filter='folders';clickAdd();assert(ctx.folderCreated);assert(!$('#fin').clicked);
+  ctx.filter='folders';clickAdd();assert($('#fin').clicked);assert.equal($('#fin').accept,undefined);
   // Le foto senza un nome proprio ne ricevono uno; i file mantengono il loro.
   ctx.filter='all';assert(paste({files:[new File([png],'image.png',{type:'image/png'})]}));
   assert.equal(saved.length,1);assert.match(saved[0].files[0].name,/^Foto-incollata.*\.png$/);assert.equal(await saved[0].files[0].text(),'img');
@@ -47,12 +47,13 @@ async function check(){
   ctx.filter='file';paste({files:[new File([png],'a.png',{type:'image/png'})]});assert.equal(saved.at(-1).view,'media');
   ctx.filter='media';paste({files:[new File([pdf],'b.pdf',{type:'application/pdf'})]});assert.equal(saved.at(-1).view,'file');
   ctx.filter='media';paste({text:'testo'});await tick();assert.equal(saved.at(-1).view,'file');assert.equal(notes.length,0);
-  // Appunti vuoti, campi di testo, finestre aperte e sezioni senza importazione: nessuna azione.
+  // Appunti vuoti, campi di testo, finestre aperte: nessuna azione.
   const before=[saved.length,notes.length],photo={files:[new File([png],'x.png',{type:'image/png'})]};
   ctx.filter='all';assert(!paste());assert(!paste({...photo,field:true}));
   ctx.busy=()=>true;assert(!paste(photo));ctx.busy=()=>false;
-  ctx.filter='folders';assert(!paste(photo));
   await tick();assert.deepEqual([saved.length,notes.length],before);
+  // Dalla v208 anche in Cartelle si aggiungono file.
+  ctx.filter='folders';assert(paste(photo));assert.equal(saved.length,before[0]+1);
   console.log('check_clipboard OK')
 }
 check().catch(e=>{console.error(e);process.exitCode=1});

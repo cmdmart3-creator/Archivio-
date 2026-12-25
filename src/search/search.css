@@ -37,7 +37,6 @@
 .filterActions{display:flex;gap:8px;margin-top:12px}
 #applyFilters{flex:1;font-weight:600}
 #clearFilters{color:var(--l-mute,#d7d7dc)}
-#smartAdvanced summary{padding:10px 0;cursor:pointer}
 .rangeAlert{color:var(--l-red,#ffb6ae);margin:8px 0;font-size:14px}
 #sres{overflow:auto;min-height:0;overscroll-behavior:contain;margin-top:4px}
 #sres:empty{display:none}

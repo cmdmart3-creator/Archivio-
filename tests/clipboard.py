@@ -81,7 +81,7 @@ def check_clipboard(page):
     # In una cartella aperta gli elementi incollati restano nella cartella.
     page.click('#bHome')
     page.locator('[data-f2="folders"]').first.click()
-    page.click('#bAdd')
+    page.click('#bFolder')
     page.fill('#fIn', 'Foto di prova')
     # Con un campo attivo l'incolla resta al campo.
     paste(page, photos=1, target='#fIn')
