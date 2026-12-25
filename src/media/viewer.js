@@ -162,6 +162,7 @@ async function loadViewer(id,order=vList){
   // Una lettura anticipata non riuscita si ripete, senza conservarne l'errore.
   try{blob=pre&&await pre.blobP||await get('blobs',id)}
   catch{if(request===viewerRequest)toast('Impossibile leggere il file');return false}
+  const list=blob&&['video','doc'].includes(items.get(id)?.kind)&&await playlist(blob);
   if(request!==viewerRequest||vw._ct)return false;
   const it=items.get(id);
   if(!it||!blob){toast('File non trovato');return false}
@@ -183,15 +184,15 @@ async function loadViewer(id,order=vList){
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
   // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
   const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
-  vw.classList.toggle('mp',audio||video);syncMemo();
+  vw.classList.toggle('mp',(audio||video)&&!list);syncMemo();
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);
   else if(rich)showRich(it,blob,vSeq);
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
   else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>picFail(im,it.name);if(!pre?.img)im.src=vURL;vb.append(im);if(im._bad)picFail(im,it.name)}
-  else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
-  else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
+  else if(audio&&!list)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
+  else if(video&&!list){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.

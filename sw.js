@@ -32,6 +32,7 @@ async function dropOld(){
 // Il motore che legge il testo nelle foto si carica da sé, senza dichiarare l'impronta: la controlla il service worker.
 const SRI={
   'tesseract.js@7.0.0/dist/worker.min.js':'iUyp1FxLBc4DYaSwxT1/G6elMdSh3vvQffNSmMiySoXDpk2XfS9ZcM4RjPSiqiw3',
+  '@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz':'bYaS9eoIdyX0scqc490EOhyzgPEWB0SgGWEkCyROUZfVr+o0KhvOqTg7UUZfDEpr',
   'tesseract.js-core@7.0.0/tesseract-core-lstm.wasm.js':'ljppwjVnA7rpAU/v9enQiR6pXDStaEAYw9I+7ddiEynJcmDNnjHCmcvizBeO3cSA',
   'tesseract.js-core@7.0.0/tesseract-core-simd-lstm.wasm.js':'1PHRxr8cs/w6IDh6HZYHEHS+Li9cfjahWYKnioD1xvjs7wZD20qpwhD2+ZvhDmHU',
   'tesseract.js-core@7.0.0/tesseract-core-relaxedsimd-lstm.wasm.js':'/8lT8Rpy0sk4iWEyUA0rKewXOiWu/nV0JjVCd2vMw2nlpqBsk1/6GttRwex7g/S8'

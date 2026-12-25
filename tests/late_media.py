@@ -91,11 +91,31 @@ def check_missing_photo(page):
     assert items(page)[0]['ocrTry'] == 3 and page.evaluate('engines') == 3
 
 
+def check_playlist(page):
+    # Una playlist travestita da video non deve far partire richieste, né aggiungendola né aprendola.
+    asked = []
+    page.context.on('request', lambda r: asked.append(r.url) if 'evil.test' in r.url else None)
+    text = b'#EXTM3U\n#EXT-X-TARGETDURATION:9\n#EXTINF:9,\nhttp://evil.test/seg.ts\n#EXT-X-ENDLIST\n'
+    add(page, ('vacanza.mp4', text), ('musica.mp3', text + b'\n'))
+    page.wait_for_timeout(1500)
+    for name in ('vacanza.mp4', 'musica.mp3'):
+        run(page, f'openViewer({named(name)})')
+        page.wait_for_function("run('vb.innerText').includes('Anteprima non disponibile')")
+        page.wait_for_timeout(500)
+        run(page, 'teardownViewer()')
+    assert not asked, asked
+    # La regola della pagina vale anche per ciò che non si riconosce dal contenuto.
+    page.evaluate("()=>{const v=document.createElement('video');v.src='http://evil.test/v.mp4';v.load()}")
+    page.wait_for_timeout(300)
+    assert not asked, asked
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         failed = []
-        for check in (check_full_warning, check_late_model, check_rename_and_slide, check_unreadable, check_missing_photo):
+        for check in (check_full_warning, check_late_model, check_rename_and_slide, check_unreadable, check_missing_photo,
+                      check_playlist):
             context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 800}, has_touch=True)
             context.route('**/*', route)
             context.route('**/vendor/**', vendor)

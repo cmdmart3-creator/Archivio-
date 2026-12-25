@@ -93,6 +93,7 @@ const assert=require('assert'),fs=require('fs'),vm=require('vm');
   // Il motore che legge il testo nelle foto passa solo con la sua impronta; gli altri file della CDN restano leggibili.
   const cdn='https://cdn.jsdelivr.net/npm/',lib=sw.cdnRequest(new Request(cdn+'tesseract.js@7.0.0/dist/worker.min.js',{mode:'no-cors'}));
   assert.equal(lib.mode,'cors');assert(lib.integrity.startsWith('sha384-'));
+  assert(sw.cdnRequest(new Request(cdn+'@tesseract.js-data/ita@1.0.0/4.0.0_best_int/ita.traineddata.gz')).integrity.startsWith('sha384-'));
   const other=sw.cdnRequest(new Request(cdn+'altro@1.0.0/x.js',{mode:'no-cors'}));
   assert.equal(other.mode,'cors');assert.equal(other.integrity,'');
   console.log('check_sw_network OK');

@@ -17,7 +17,7 @@ const ctx=vm.createContext({
   SEL:{on:false},tKeep:false,thumbs:new Map(),rpGet:()=>null,
   exp:[],rememberOpen:it=>ctx.exp.push(it.id),KN:{},kindOf:i=>i.kind,fmtSize:()=>'',esc:s=>s,extOf:()=>'',exifLine:()=>'',
   RAW_EXT:new Set(),AUDIO_EXT:new Set(),richOf:()=>'',extLow:()=>'',needsPic:()=>false,setOut(){},BGWAIT:false,vOut:null,canSaveAll:()=>false,
-  blobReadable:async()=>true,lostNames:a=>a.join(', '),
+  blobReadable:async()=>true,playlist:async()=>false,lostNames:a=>a.join(', '),
   syncItemBtns(){},syncMemo(){},updOv(){},resumeFresh(){},airOn(){},get:async()=>new Blob(['file']),addFiles(){throw Error('Importazione inattesa')}
 });
 ctx.document.documentElement=$('html');

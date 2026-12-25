@@ -3,6 +3,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<!-- Audio e video vengono solo dal dispositivo: un file ricevuto non deve contattare nessuno. -->
+<meta http-equiv="Content-Security-Policy" content="media-src blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3381,7 +3383,9 @@ document.addEventListener('drop',e=>{if(dragText(e))return;e.preventDefault();if
 async function decode(blob){try{return await createImageBitmap(blob)}catch(e){}return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=e=>{URL.revokeObjectURL(u);rej(e)};im.src=u})}
 // Il JPEG non ha trasparenza: senza fondo un disegno nero su PNG trasparente diventerebbe tutto nero.
 function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#98989d';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('canvas')),'image/jpeg',.78))}
-function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
+// Una playlist con il nome di un video farebbe scaricare i suoi pezzi dalla rete, e chi l'ha scritta saprebbe che è stata aperta.
+const playlist=async blob=>(await blob.slice(0,64).text().catch(()=>'')).trimStart().startsWith('#EXTM3U');
+async function videoFrame(blob){if(await playlist(blob))throw new Error('playlist');return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
 function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'){const u=v.src;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}if(v.tagName==='CANVAS'){v.width=v.height=0}}catch(e){}}
 let pdfP=null;
 function pdfjs(){
@@ -5533,6 +5537,7 @@ async function loadViewer(id,order=vList){
   // Una lettura anticipata non riuscita si ripete, senza conservarne l'errore.
   try{blob=pre&&await pre.blobP||await get('blobs',id)}
   catch{if(request===viewerRequest)toast((EN?'Couldn’t read the file':'Impossibile leggere il file'));return false}
+  const list=blob&&['video','doc'].includes(items.get(id)?.kind)&&await playlist(blob);
   if(request!==viewerRequest||vw._ct)return false;
   const it=items.get(id);
   if(!it||!blob){toast((EN?'File not found':'File non trovato'));return false}
@@ -5554,15 +5559,15 @@ async function loadViewer(id,order=vList){
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
   // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
   const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
-  vw.classList.toggle('mp',audio||video);syncMemo();
+  vw.classList.toggle('mp',(audio||video)&&!list);syncMemo();
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);
   else if(rich)showRich(it,blob,vSeq);
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
   else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>picFail(im,it.name);if(!pre?.img)im.src=vURL;vb.append(im);if(im._bad)picFail(im,it.name)}
-  else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
-  else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
+  else if(audio&&!list)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
+  else if(video&&!list){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
