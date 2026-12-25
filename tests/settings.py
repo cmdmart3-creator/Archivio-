@@ -134,9 +134,10 @@ def check_settings(page):
         page.evaluate("z=>document.documentElement.style.setProperty('--tz',z)", zoom)
         click(page, '#bCustom')
         page.wait_for_timeout(450)
-        if page.locator('[data-mix="keep"],[data-mix="edit"]').count() == 0:
+        if page.locator('[data-mix="edit"]').count() == 0:
+            click(page, '[data-mix="new"]')
             click(page, '#cBody .sws [data-v="orange"]')
-            click(page, '[data-mix="keep"]')
+            click(page, '[data-mix="save"]')
             page.wait_for_timeout(100)
         before = page.evaluate(size)
         click(page, '[data-mix="edit"]')
@@ -195,6 +196,33 @@ def check_settings(page):
     page.wait_for_selector('#pBackup:not(.on)')
     assert page.locator('#settings').evaluate('el=>!el.classList.contains("on")')
     assert not errors, errors
+
+
+def check_swipe_back(page):
+    """Con lo swipe da Modifica il foglio resta al suo posto: prima usciva e per un attimo si vedeva la Home."""
+    from regression import URL, ready, click
+    page.goto(URL)
+    ready(page)
+    click(page, '#bSet')
+    click(page, '#bCustom')
+    page.wait_for_timeout(450)
+    click(page, '[data-mix="new"]')
+    click(page, '[data-mix="save"]')
+    click(page, '[data-mix="edit"]')
+    click(page, '#cBody .sws [data-v="mint"]')
+    page.wait_for_timeout(100)
+    seen = page.evaluate("""async()=>{
+      const el=document.querySelector('#custom'),from=document.querySelector('#cTitle'),seen=new Set();let run=true;
+      const touch=(type,x)=>from.dispatchEvent(new TouchEvent(type,{touches:x==null?[]:[new Touch({identifier:1,target:from,clientX:x,clientY:300})],bubbles:true,cancelable:true}));
+      const look=()=>{const r=el.getBoundingClientRect();seen.add([Math.round(r.left),getComputedStyle(el).opacity].join());if(run)requestAnimationFrame(look)};look();
+      touch('touchstart',10);for(let i=1;i<=10;i++){touch('touchmove',10+i*20);await new Promise(requestAnimationFrame)}
+      touch('touchend');await new Promise(r=>setTimeout(r,900));run=false;return [...seen]
+    }""")
+    assert len(seen) == 1 and seen[0].endswith(',1'), seen
+    assert page.locator('#cTitle').inner_text() == 'Personalizzazione' and page.locator('#custom.on').count() == 1
+    body = page.locator('#cBody').evaluate("el=>[el.style.transform,getComputedStyle(el).opacity]")
+    assert body == ['', '1'], body
+    print('check_swipe_back OK')
 
 
 def check_archive_space(page):
@@ -392,5 +420,10 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_space_detail(page)
+        page.close()
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        check_swipe_back(page)
         browser.close()
         print('check_settings OK')

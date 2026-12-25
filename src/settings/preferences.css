@@ -151,11 +151,11 @@ html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:va
 .cSets button.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .cSets i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center}
 /* spazi stretti: su un iPhone tutta la pagina sta sullo schermo */
-#c-colors .cSet.cMine{margin:-8px 0}
-#c-colors .cMine+.cSet .cr{min-height:44px}
 #cTints+.cSet{margin-top:-6px}
-.cMine>div{display:flex;align-items:center;justify-content:space-between;min-height:44px}
-.cMine h3{margin:0}
+.cHead{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin:-8px 0 1px}
+.cHead h3{margin:0}
+.cSets .add{box-shadow:inset 0 0 0 1px rgb(var(--w)/.25);background:none}
+.cSets .add svg{margin-inline:3px}
 .cEditB{min-height:44px;padding:0 4px 0 16px;font-size:16px;font-weight:600;color:var(--rem-c)}
 .cActs{display:flex;gap:8px}
 .cActs button{flex:1;min-height:48px;border-radius:24px;background:var(--s-in);font-size:16px;font-weight:600}
@@ -163,7 +163,6 @@ html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:va
 .cActs .del{color:var(--l-red,#ff6961)}
 #c-colors .rmsg{margin:0}
 .sws{display:grid;grid-template-columns:repeat(7,minmax(0,44px));justify-content:space-between;gap:8px 4px;overflow:visible;margin:14px 0 0;padding:0}
-#cBody .cMine .sws{margin-top:0}
 .sws button{width:100%;aspect-ratio:1;padding:0;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
 .sws .any{position:relative;width:100%;aspect-ratio:1;border-radius:50%;cursor:pointer;background:conic-gradient(#ff5a5a,#ffd23c,#4fdc8c,#40bdf5,#8a6bff,#ff5ab4,#ff5a5a);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
 .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
