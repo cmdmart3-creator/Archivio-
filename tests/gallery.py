@@ -3,6 +3,7 @@ import base64
 import os
 
 from playwright.sync_api import sync_playwright
+from overlaps import route, run
 from regression import URL, click, ready, serve
 
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
@@ -72,6 +73,28 @@ def check_pinch(browser):
     context.close()
 
 
+def check_steady(browser):
+    # Due cambi di seguito, anche con il primo ancora in movimento o in un gesto lento: la foto guardata non si sposta.
+    page = browser.new_page(viewport=dict(width=390, height=844), locale='it-IT')
+    page.route('**/*', route)
+    page.goto(URL)
+    ready(page)
+    page.set_input_files('#fin', [dict(name=f'foto {i}.png', mimeType='image/png', buffer=PNG + bytes([i])) for i in range(120)])
+    page.wait_for_function("run('items.size===120&&!IMPORTING')")
+    run(page, "goView('media')")
+    page.wait_for_timeout(500)
+    for gap in (0, 50, 120, 200, 450):
+        run(page, '(UI.cols=3,uiApply(UI),colsAt=null,0)')
+        page.evaluate('scrollTo(0,1730)')
+        page.wait_for_timeout(300)
+        tile, y = page.evaluate(NEAR, [195, 420, None])
+        page.evaluate("async gap=>{run('setCols(4,195,420,true)');await new Promise(r=>setTimeout(r,gap));run('setCols(5,195,420,true)')}", gap)
+        page.wait_for_timeout(330)
+        moved = page.evaluate(NEAR, [195, 420, tile])[1] - y
+        assert abs(moved) < 2, (gap, moved)
+    page.close()
+
+
 def check_desktop(browser):
     page = browser.new_page(viewport=dict(width=1200, height=800), locale='it-IT')
     page.route('**/*', serve)
@@ -102,6 +125,7 @@ def check_desktop(browser):
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+        check_steady(browser)
         check_pinch(browser)
         check_desktop(browser)
         browser.close()
