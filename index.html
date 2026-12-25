@@ -1054,6 +1054,10 @@ body.t2.insec .top{justify-content:flex-start}
 .hsec{margin-bottom:6px}
 .hh{display:flex;align-items:center;justify-content:space-between;margin:20px 8px 10px}
 .hh h2{margin:0;font-size:17px;font-weight:600;zoom:var(--tz)}
+/* il titolo si tocca per chiudere o riaprire l'elenco: area comoda senza cambiare le distanze */
+.hfold{display:flex;align-items:center;gap:6px;min-height:44px;margin:-12px -8px;padding:0 8px;font:inherit;color:inherit;text-align:left}
+.hfold .chev{color:var(--mute)}
+.hfold[aria-expanded=true] .chev{rotate:90deg}
 .more{display:flex;align-items:center;gap:2px;height:32px;margin:-6px -4px;padding:0 4px;color:var(--mute);font-size:14px}
 .hsec .group{margin-bottom:0}
 .favs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;margin:0 -16px;padding:0 16px;scroll-padding:0 16px}
@@ -1401,6 +1405,8 @@ window.UI0={bgv:167,bg:{move:true,kind:'glass',top:'nero',mid:'grigio',low:'graf
 const HOME_LABELS={cards:'Riquadri',loose:'Da smistare',resume:'Riprendi',photos:'Media recenti',recent:'Aggiunti di recente'};
 const HOME_LIMITS=['resume','photos','recent'];
 UI0.limits={};
+// Elenchi della Home chiusi toccandone il titolo (dalla v198).
+UI0.shut=[];
 UI0.home={order:Object.keys(HOME_LABELS),cards:true,photos:false,recent:true,loose:false,resume:true};
 UI0.homev=180;
 // Movimenti: 'auto' segue il dispositivo, 'off' li tiene completi, 'on' li riduce. Vale solo questa scelta (classe rm).
@@ -1428,6 +1434,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
    const n=u.limits?.[k];
    if(Number.isInteger(n)&&n>=1&&n<=50)o.limits[k]=n
  }
+ o.shut=HOME_LIMITS.filter(k=>Array.isArray(u.shut)&&u.shut.includes(k));
  o.home={...d.home};
  // Dalla v180 la Home iniziale ha Riprendi e un solo elenco di recenti. Chi non aveva mai cambiato le sezioni passa a quella nuova.
  const first=u.homev!==180&&u.home&&['cards','favorites','photos','recent'].every(k=>u.home[k]!==false)&&!u.home.loose&&!u.home.resume&&!u.home.inbox;
@@ -2327,7 +2334,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=197;
+const VERSION=198;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2458,7 +2465,8 @@ const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):whe
 const favItems=()=>liveItems().filter(i=>i.fav&&!i.archived&&!(i.note&&(items.get(i.note)||{}).archived)).sort((a,b)=>b.fav-a.fav);
 const group=rows=>rows.length?'<div class="group">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
 const grid=m=>m.length?'<div class="media">'+m.map(tile).join('')+'</div>':'';
-const hhead=(t,go,l)=>'<div class="hh"><h2>'+t+'</h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
+// Il titolo apre e chiude il suo elenco (homeShut).
+const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
   const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
   return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?' note':'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
@@ -2497,23 +2505,34 @@ function resumeFresh(){
 }
 // Da Media recenti il visore scorre tutte le foto e i video, non solo le anteprime mostrate.
 const homeMediaIds=()=>[...items.values()].filter(i=>live(i)&&!i.archived&&!i.pending&&!i.note&&isMedia(i)).sort((a,b)=>recAt(b)-recAt(a)).map(i=>i.id);
+// Un elenco chiuso lascia solo il titolo; la scelta resta tra un'apertura e l'altra.
+function homeShut(k){
+  const shut=!UI.shut.includes(k),focus=document.activeElement?.dataset.shut===k;
+  UI.shut=shut?[...UI.shut,k]:UI.shut.filter(x=>x!==k);uiSave();render();
+  // Il disegno ricrea il titolo: tastiera e VoiceOver restano lì, e la freccia gira dal verso che aveva.
+  const b=$('#list [data-shut="'+k+'"]');if(!b)return;
+  if(focus)b.focus({preventScroll:true});   // dopo un tocco Safari non lo dà al titolo: darglielo qui mostrerebbe il contorno
+  if(!flowStill())b.querySelector('.chev').animate([{rotate:shut?'90deg':'0deg'},{}],{duration:280,easing:FLOW_EASE})
+}
 function homeView(all,warn=''){
-  const H=UI.home,rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
+  const H=UI.home,open=k=>!UI.shut.includes(k),rec=[...all].sort((a,b)=>recAt(b)-recAt(a));
   const media=H.photos?rec.filter(isMedia).slice(0,homeLimit('photos')):[],other=H.recent?rec.filter(i=>!H.photos||!isMedia(i)).slice(0,homeLimit('recent')):[];
   ORDER.fav=[];
   // Lo scorrimento del visore segue l’ordine scelto per le sezioni della Home.
-  ORDER.list=uniqIds(H.order.indexOf('photos')<H.order.indexOf('recent')?media.concat(other):other.concat(media));
+  // Un elenco chiuso non entra né lì né nella selezione.
+  const seen={photos:open('photos')?media:[],recent:open('recent')?other:[]};
+  ORDER.list=uniqIds(H.order.filter(k=>seen[k]).flatMap(k=>seen[k]));
   const link=(key,label,count)=>'<button class="allbtn" data-f2="'+key+'"><span>'+label+'</span><span>'+count+chev()+'</span></button>';
   const blocks={
     cards:dash,
     loose:()=>link('loose','Da smistare',all.filter(isLoose).length),
     resume:()=>{
       const list=recentIds().map(id=>items.get(id)).filter(i=>i&&live(i)&&!i.archived&&!i.note);
-      ORDER.fav=uniqIds(list);
-      return list.length?'<section class="hsec">'+hhead('Riprendi')+'<div class="favs">'+list.map(favCard).join('')+'</div></section>':''
+      if(open('resume'))ORDER.fav=uniqIds(list);
+      return list.length?'<section class="hsec">'+hhead('resume','Riprendi')+(open('resume')?'<div class="favs">'+list.map(favCard).join('')+'</div>':'')+'</section>':''
     },
-    photos:()=>media.length?'<section class="hsec">'+hhead('Media recenti','media','Tutti')+'<div class="pstrip">'+media.map(tile).join('')+'</div>'+'</section>':'',
-    recent:()=>other.length?'<section class="hsec">'+hhead(H.photos?'File recenti':'Aggiunti di recente','every','Tutto')+group(other)+'</section>':''
+    photos:()=>media.length?'<section class="hsec">'+hhead('photos','Media recenti','media','Tutti')+(open('photos')?'<div class="pstrip">'+media.map(tile).join('')+'</div>':'')+'</section>':'',
+    recent:()=>other.length?'<section class="hsec">'+hhead('recent',H.photos?'File recenti':'Aggiunti di recente','every','Tutto')+group(seen.recent)+'</section>':''
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
@@ -2843,6 +2862,8 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 document.addEventListener('click',e=>{
   const f2=e.target.closest('[data-f2]');
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
+  const hs=e.target.closest('[data-shut]');
+  if(hs){homeShut(hs.dataset.shut);return}
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort,[by,rev]=sortOf(skey());SORT[skey()]=[k,k===by&&k!=='type'?!rev:false];try{localStorage.setItem('archivio.sort',JSON.stringify(SORT))}catch(_){}render();return}
   const fc=e.target.closest('.folcard');

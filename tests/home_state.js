@@ -31,4 +31,13 @@ ctx.UI.home.photos=false;render();assert.equal(count,2); // Foto ancora in Ripre
 ctx.UI.home.resume=false;render();assert.equal(count,2); // e in Aggiunti di recente, che senza Media recenti mostra tutto
 ctx.UI.limits.recent=1;render();assert.equal(count,1);
 assert.deepEqual([...ctx.SEL.ids],['doc']);
+// v198: un elenco chiuso tiene il titolo ma non i suoi elementi, né nel visore né nella selezione.
+assert.deepEqual([...ctx.UI.shut],[]);
+ctx.UI.shut=['recent'];const closed=render();
+assert(closed.includes('data-shut="recent" aria-expanded="false"')&&closed.includes('Aggiunti di recente')&&!closed.includes('class="group"'));
+assert.deepEqual([...ctx.ORDER.list],[]);assert.equal(count,0);
+ctx.UI.shut=[];assert(render().includes('aria-expanded="true"'));assert.deepEqual([...ctx.ORDER.list],['doc']);
+for(const [saved,want] of [[['recent','cards','x'],['recent']],['recent',[]],[null,[]]]){
+  store['archivio.ui']=JSON.stringify({shut:saved});assert.deepEqual([...ctx.uiLoad().shut],want)
+}
 console.log('check_home_state_logic OK');

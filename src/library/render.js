@@ -93,6 +93,8 @@ document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.close
 document.addEventListener('click',e=>{
   const f2=e.target.closest('[data-f2]');
   if(f2&&!e.target.closest('[data-act]')){const f=f2.dataset.f2;goView(f==='all'?'every':f);return}
+  const hs=e.target.closest('[data-shut]');
+  if(hs){homeShut(hs.dataset.shut);return}
   const so=e.target.closest('[data-sort]');
   if(so){const k=so.dataset.sort,[by,rev]=sortOf(skey());SORT[skey()]=[k,k===by&&k!=='type'?!rev:false];try{localStorage.setItem('archivio.sort',JSON.stringify(SORT))}catch(_){}render();return}
   const fc=e.target.closest('.folcard');

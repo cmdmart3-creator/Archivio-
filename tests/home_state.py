@@ -50,7 +50,38 @@ def check_home_state(page):
     page.select_option('select[data-count="recent"]', '1')
     assert page.inner_text('#sCount') == '1 scelto'
     assert page.locator('#list .row.sel[data-id="doc"]').count() == 1
+    check_shut(page)
     assert not errors, errors
+
+
+def check_shut(page):
+    """v198: il titolo chiude e riapre il suo elenco, anche da tastiera e dopo una nuova apertura."""
+    page.evaluate("""()=>{
+      localStorage.setItem('archivio.ui',JSON.stringify({homev:180,home:{resume:true,photos:true}}));
+      localStorage.setItem('archivio.resume','["foto"]')
+    }""")
+    page.reload()
+    ready(page)
+    page.wait_for_function("!document.querySelector('#list').matches('.enter')")   # posizioni ferme
+    for key, inside in (('resume', '.favs'), ('photos', '.pstrip'), ('recent', '.group')):
+        head, body = page.locator(f'#list [data-shut="{key}"]'), page.locator(f'#list>.drawer>.hsec>{inside}')
+        assert head.get_attribute('aria-expanded') == 'true' and body.count() == 1, key
+        y = head.bounding_box()['y']
+        head.click()
+        assert head.get_attribute('aria-expanded') == 'false' and body.count() == 0, key
+        assert page.evaluate('document.activeElement.dataset.shut') == key
+        page.wait_for_timeout(350)
+        assert abs(head.bounding_box()['y'] - y) < 1, key
+    page.reload()
+    ready(page)
+    assert page.locator('#list .hh').count() == 3
+    assert page.locator('#list :is(.favs,.pstrip,.group)').count() == 0
+    for key in ('resume', 'photos', 'recent'):
+        page.locator(f'#list [data-shut="{key}"]').press('Enter')
+    assert page.locator('#list :is(.favs,.pstrip,.group)').count() == 3
+    # Tutto resta un collegamento a sé.
+    page.click('#list .more[data-f2="every"]')
+    assert page.locator('.ttl2').inner_text() == 'Tutto'
 
 
 if __name__ == '__main__':
