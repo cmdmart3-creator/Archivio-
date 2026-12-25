@@ -55,7 +55,8 @@ async function slideTo1(n,dir){
   preWarm(id);vMenuClose();
   setT(vb,'translate3d('+(-dir*w)+'px,0,0)',170);
   await new Promise(r=>setTimeout(r,150));
-  if(seq!==vSeq||vw.hidden||vw._ct)return;
+  // Il file si è ricaricato durante l'uscita (rinominato con un'altra estensione): deve tornare al suo posto.
+  if(seq!==vSeq||vw.hidden||vw._ct){if(!vw.hidden&&!vw._ct)setT(vb,'',0);return}
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
   vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }

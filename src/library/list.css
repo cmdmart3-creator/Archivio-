@@ -1,6 +1,13 @@
 /* archivio e swipe */
 .hb{display:flex;gap:8px;flex:none}
 .swr{position:relative;overflow:hidden}
+/* Fuori schermo si salta il blocco intero, non solo ogni sua riga: il browser controlla poche decine di elementi invece di migliaia. */
+@supports (height:round(up,1px,1px)){
+#list>section>:is(.media,.group){content-visibility:auto}
+#list>section>.group{contain-intrinsic-height:auto calc(var(--n)*var(--rowh,63px) + var(--nm)*var(--rowmh,85px))}
+#list>section>.media{--c:var(--cols);--h:round(up,var(--t)/var(--c),1);contain-intrinsic-height:calc((min(100vw,720px) - 2*max(16px,env(safe-area-inset-left)) + 3px)/var(--c)*var(--h) - 3px)}
+@media(min-width:560px){#list>section>.media{--c:var(--colsw)}}
+}
 .group>.swr{content-visibility:auto;contain-intrinsic-height:auto var(--rowh,63px)}
 /* i nomi lunghi vanno su due righe: spesso si distinguono solo in fondo */
 #list .group .rt>b,#sres .rt>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25}

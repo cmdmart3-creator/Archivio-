@@ -122,8 +122,26 @@ async function importFiles(e){
         }
       }
       catch(err){bad.push(f.name);continue}
+      const at=Number(j.at)||0;
+      // Le cartelle prima dei file: pesano poco e devono restare anche se lo spazio finisce a metà.
+      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
+        lost.clear();lostAt=at;
+        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
+      }
+      if(Array.isArray(j.folders)){
+        const prev=new Map(FOLDERS);let changed=false;
+        for(const raw of j.folders){
+          const f=fClean(raw);if(!f)continue;
+          const cur=FOLDERS.get(f.id);
+          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
+        }
+        if(changed){
+          if(fSave()){wrote=true;foldersChanged=true}
+          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push('Cartelle')}
+        }
+      }
       // pezzi dei file grandi: messi da parte finché non arrivano tutti
-      const chunks=new Set(),at=Number(j.at)||0;
+      const chunks=new Set();
       for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){
         const [, ,id,q]=ze.name.split('/');
         await stageChunk(id+':'+q,new Blob([await ze.async('arraybuffer')]));
@@ -160,22 +178,6 @@ async function importFiles(e){
         if(!ps.every(Boolean)){missing.add(id);continue}
         await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
       }
-      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
-        lost.clear();lostAt=at;
-        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
-      }
-      if(Array.isArray(j.folders)){
-        const prev=new Map(FOLDERS);let changed=false;
-        for(const raw of j.folders){
-          const f=fClean(raw);if(!f)continue;
-          const cur=FOLDERS.get(f.id);
-          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
-        }
-        if(changed){
-          if(fSave()){wrote=true;foldersChanged=true}
-          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push('Cartelle')}
-        }
-      }
       if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
       if(j.final===false)half=Math.max(half,at);
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
@@ -205,6 +207,8 @@ async function importFiles(e){
         else if(it.kind!=='note')onRead(s.get(id),blob=>{if(!fitsBlob(blob,it))missing.add(id)})
       }
     });
+    // Un file iniziato a pezzi e poi eliminato non serve più: conta solo ciò che è nell'ultimo elenco completo.
+    if(man&&man.at>=half)for(const id of missing)if(!man.ids.has(id))missing.delete(id);
     miss=missing.size;
     T.classList.remove('prog');render();
     $('#tm').textContent='Contenuti importati';

@@ -286,7 +286,8 @@ async function showModel(it,blob,seq,anyway=false){
   }catch(e){
     const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
-    if(m3dNow)m3dFree();else view?.free();
+    // Fallito in ritardo: il modello attivo può essere già quello aperto dopo.
+    if(seq===vSeq&&m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
     vw.classList.remove('bare');box.replaceChildren(note);
     say(full?'La memoria disponibile non basta per questo modello. Chiudi le altre app e riprova, oppure tocca Condividi per aprirlo con un\'altra app.':
@@ -386,8 +387,10 @@ async function unzipAll(it,blob,list,seq,button){
   const f=unzipFolder(it);if(!f)return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
-  await addFiles(out.files);
-  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');if(warn)toast(warn,null,8000)
+  const r=await addFiles(out.files);
+  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');
+  // Un salvataggio interrotto conta di più: l'avviso sui file danneggiati si aggiunge, non lo copre.
+  if(warn)toast((r?.err?r.err.replace(/\.?$/,'. '):'')+warn,null,8000)
 }
 /* Dalla selezione: uno ZIP alla volta, ognuno nella sua cartella, così in memoria c'è un solo ZIP.
    Uno ZIP che non si può estrarre non ferma gli altri; lo spazio esaurito sì. */

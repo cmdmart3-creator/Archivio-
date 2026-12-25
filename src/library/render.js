@@ -32,7 +32,7 @@ function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
   // Le file orizzontali restano dove si erano fatte scorrere; Riprendi torna all'inizio solo quando ha un file nuovo in testa.
   const strips=['.pstrip','.favs'].map(q=>[q,q==='.favs'&&RESNEW?0:l.querySelector(q)?.scrollLeft]).filter(([,x])=>x);
-  render0();afterRender();const same=viewPart(VIEWKEY)===view;
+  URLNOW=100;render0();thumbFill();afterRender();const same=viewPart(VIEWKEY)===view;
   if(same)for(const [q,x] of strips){const s=l.querySelector(q);if(s)s.scrollLeft=x}
   glideFrom(l,old,same&&!QUIET);if(same)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
@@ -86,7 +86,7 @@ function render0(){
   for(const i of list){const d=TRASH?i.trashedAt:i.pending?i.addedAt:when(i),k=monthKey(d);if(!groups.has(k))groups.set(k,{t:d,m:[],r:[]});const g=groups.get(k);(isMedia(i)?g.m:g.r).push(i)}
   let h=top();ORDER.list=[];
   for(const g of groups.values()){g.m.forEach(i=>{if(!i.pending)ORDER.list.push(i.id)});g.r.forEach(i=>{if(!i.pending)ORDER.list.push(i.id)})}
-  for(const g of groups.values())h+='<section><h2 class="mh">'+esc(monthLabel(g.t))+'</h2>'+(g.m.length?'<div class="media">'+g.m.map(tile).join('')+'</div>':'')+(g.r.length?'<div class="group">'+g.r.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'')+'</section>';
+  for(const g of groups.values())h+='<section><h2 class="mh">'+esc(monthLabel(g.t))+'</h2>'+grid(g.m)+group(g.r)+'</section>';
   $('#list').innerHTML=h;
 }
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.d-all[data-f2]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});

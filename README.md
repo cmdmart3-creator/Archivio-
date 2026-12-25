@@ -26,6 +26,17 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Copie più sicure ed elenchi più veloci dalla v212
+
+- **Ripristino**: se lo spazio finisce a metà di uno ZIP, cartelle, regole e note delle cartelle restano. Prima andavano perse.
+- **Telegram**: un file eliminato dopo un invio interrotto non ricompare più dal ripristino, e non dà più un falso avviso di file mancante. Il formato delle copie non cambia.
+- **Sicurezza**: audio e video si leggono solo dal dispositivo. Una playlist con il nome di un video non può più contattare un server.
+- **Galleria**: cambiando le colonne con due dita la foto guardata resta ferma; prima poteva spostarsi fino a una riga.
+- **Elenchi grandi**: con migliaia di elementi Tutto e Media si aprono e scorrono molto meglio, con lo stesso aspetto.
+- Corretti anche l'avviso di spazio finito durante l'estrazione di uno ZIP, un modello 3D che falliva in ritardo e la rinomina durante lo scorrimento nel visore.
+
+Le prove sono in `tests/interrupted.py`, `tests/late_media.py`, `tests/biglist.py` e `tests/gallery.py`.
+
 ## Selezione e schermate più coerenti dalla v211
 
 - **Sposta in cartella** è nella barra di selezione, dai 375 px in su; sugli schermi più stretti resta nel menu «…». Sotto i 430 px il conteggio mostra solo il numero, VoiceOver legge ancora il testo intero.

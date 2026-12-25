@@ -22,8 +22,11 @@ let lp=null,suppressClick=false;
 function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
 // Elementi in vista con il loro riquadro. Si misura il contenitore: leggere una riga saltata da content-visibility obbligherebbe a impaginarla.
 function selNear(){
-  const near=[];
+  const near=[],away=new Map();
   for(const e of listEl.querySelectorAll(SELQ)){
+    // Un blocco intero sopra lo schermo si salta senza misurarne gli elementi.
+    const box=e.closest('.media,.group');
+    if(box){if(!away.has(box))away.set(box,box.getBoundingClientRect().bottom<=0);if(away.get(box))continue}
     const r=(e.closest('.swr')||e).getBoundingClientRect();
     if(r.bottom>0&&r.top<innerHeight)near.push([e,r]);
     else if(r.top>innerHeight&&!e.closest('.favs,.pstrip'))break

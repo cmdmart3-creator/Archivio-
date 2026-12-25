@@ -130,7 +130,7 @@ async function tgRun(manual,full){
     // Tutto è già nella chat: la copia è aggiornata a questo momento, anche se non c'era nulla da mandare.
     if(live.length&&rev===bkRev){TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.lastBackup',Math.max(started,+LS.get('archivio.lastBackup')||0));lastLabel();if($('#list>.bkbar,.drawer>.bkbar'))render();else backupDot()}
     tgUI();return}
-  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
+  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:have[i.id]?0:(i.size||0)+3e4),0)||1;
   let k=0,doneB=0,delivered=0;
   TGRUN={msg:'Preparo il backup…',p:0};tgUI();
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
@@ -148,6 +148,8 @@ async function tgRun(manual,full){
       TGRUN.msg=one?'Invio il backup…':'Invio parte '+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
+      // Telegram può ricevere la parte senza che la risposta arrivi: segnata senza firma si rimanda intera, ma se il file viene eliminato lo si dichiara.
+      same();for(const [id] of done)sent[id]??='';LS.set('archivio.tgSent',JSON.stringify(sent));
       await tgSend(c,enc,'Archivio '+stamp+(full?' completo':'')+(one?'':' parte '+k)+'.arcv','🔒 '+(full?'Backup completo':'Backup')+' Archivio · '+when+(one?'':' · parte '+k+(final?' (ultima)':'')),prog);
       delivered++;doneB+=bytes;bytesNow=0;
       same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig);LS.set('archivio.tgPref',psig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
@@ -158,7 +160,7 @@ async function tgRun(manual,full){
       const dir=zdir(it);
       if(it.kind==='note'){const body=String(it.body||''),n=body.length*3+mj;await room(n);
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||'Nota')+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
-      if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
+      if(have[it.id]){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
       if(!fitsBlob(blob,it)||!await blobReadable(blob)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}

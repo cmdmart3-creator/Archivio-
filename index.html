@@ -3,6 +3,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
+<!-- Audio e video vengono solo dal dispositivo: un file ricevuto non deve contattare nessuno. -->
+<meta http-equiv="Content-Security-Policy" content="media-src blob: data:">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -232,6 +234,13 @@ dialog.toolpanel[open]{display:flex;flex-direction:column}
 /* archivio e swipe */
 .hb{display:flex;gap:8px;flex:none}
 .swr{position:relative;overflow:hidden}
+/* Fuori schermo si salta il blocco intero, non solo ogni sua riga: il browser controlla poche decine di elementi invece di migliaia. */
+@supports (height:round(up,1px,1px)){
+#list>section>:is(.media,.group){content-visibility:auto}
+#list>section>.group{contain-intrinsic-height:auto calc(var(--n)*var(--rowh,63px) + var(--nm)*var(--rowmh,85px))}
+#list>section>.media{--c:var(--cols);--h:round(up,var(--t)/var(--c),1);contain-intrinsic-height:calc((min(100vw,720px) - 2*max(16px,env(safe-area-inset-left)) + 3px)/var(--c)*var(--h) - 3px)}
+@media(min-width:560px){#list>section>.media{--c:var(--colsw)}}
+}
 .group>.swr{content-visibility:auto;contain-intrinsic-height:auto var(--rowh,63px)}
 /* i nomi lunghi vanno su due righe: spesso si distinguono solo in fondo */
 #list .group .rt>b,#sres .rt>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
@@ -2429,7 +2438,7 @@ const get=(st,k)=>tx(st,'readonly',s=>s.get(k));
 
 const items=new Map();
 // All'avvio contiene i Blob: l'indirizzo si crea la prima volta che l'anteprima si mostra.
-const thumbs=new class extends Map{get(id){let u=super.get(id);if(u instanceof Blob)this.set(id,u=URL.createObjectURL(u));return u}};
+const thumbs=new class extends Map{get(id){let u=super.get(id);if(u instanceof Blob)this.set(id,u=URL.createObjectURL(u));return u}made(id){return !(super.get(id) instanceof Blob)}};
 let filter='all',PREVF='all';
 
 (async()=>{
@@ -2475,7 +2484,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=211;
+const VERSION=212;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2551,7 +2560,20 @@ const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'gr
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
 const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
-function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+(EN?'" aria-label="Loading ':'" aria-label="Caricamento ')+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbs.get(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?(EN?', with a note':', con nota'):'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t?'<img src="'+t+'" alt="" loading="lazy" decoding="async">':'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
+// Creare insieme gli indirizzi di migliaia di anteprime blocca l'app per secondi: i primi subito, gli altri poco alla volta.
+let URLNOW=100,thumbTodo=[];
+const thumbPic=(id,now)=>!thumbs.has(id)?'':'<img '+(now||thumbs.made(id)||URLNOW-->0?'src="'+thumbs.get(id):'data-th="'+esc(id))+'" alt="" loading="lazy" decoding="async">';
+function thumbFill(){
+  const run=thumbTodo.length>0;thumbTodo=[...document.querySelectorAll('#list img[data-th]')].reverse();
+  if(!run&&thumbTodo.length)setTimeout(thumbStep,16)
+}
+function thumbStep(){
+  for(const end=performance.now()+8;thumbTodo.length&&performance.now()<end;){
+    const im=thumbTodo.pop(),u=im.isConnected&&thumbs.get(im.dataset.th);if(u){im.src=u;im.removeAttribute('data-th')}
+  }
+  if(thumbTodo.length)setTimeout(thumbStep,16)
+}
+function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+(EN?'" aria-label="Loading ':'" aria-label="Caricamento ')+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbPic(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?(EN?', with a note':', con nota'):'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t||'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
 // Un taglio non deve lasciare mezza emoji.
 const whole=s=>s.replace(/^[\uDC00-\uDFFF]|[\uD800-\uDBFF]$/g,'');
 // Una riga di testo della nota; nella ricerca parte poco prima della parola trovata, evidenziata.
@@ -2564,8 +2586,8 @@ const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><spa
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+(EN?'</b><small class="pst">Loading…</small></span></div>':'</b><small class="pst">Caricamento…</small></span></div>');
   if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||(EN?'Empty note':'Nota vuota'))+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.archived?(EN?'Archived · ':'Archiviata · '):'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?(EN?' attachment · ':' allegato · '):(EN?' attachments · ':' allegati · ')):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
-  const t=thumbs.get(i.id);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic"><img src="'+t+'" alt="" loading="lazy" decoding="async"></span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  const t=thumbPic(i.id,!!tokens);
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic">'+t+'</span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function homeInfo(){
@@ -2608,8 +2630,10 @@ let VIEWKEY='',DASHN={};
 const recAt=i=>i.pending?i.addedAt:Math.max(i.addedAt||0,i.updatedAt||0);
 const dateOf=i=>i.pending?i.addedAt:i.kind==='note'?(i.updatedAt||i.addedAt):when(i);
 const favItems=()=>liveItems().filter(i=>i.fav&&!i.archived&&!(i.note&&(items.get(i.note)||{}).archived)).sort((a,b)=>b.fav-a.fav);
-const group=rows=>rows.length?'<div class="group">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
-const grid=m=>m.length?'<div class="media">'+m.map(tile).join('')+'</div>':'';
+// --n e --nm, --t: quante righe (e con nota) o foto contiene, per l'altezza finché è fuori schermo (list.css).
+const group=rows=>rows.length?'<div class="group" style="'+boxRows(rows)+'">'+rows.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'';
+const boxRows=rows=>{const nm=rows.filter(memoOf).length;return '--n:'+(rows.length-nm)+';--nm:'+nm};
+const grid=m=>m.length?'<div class="media" style="--t:'+m.length+'">'+m.map(tile).join('')+'</div>':'';
 // Il titolo apre e chiude il suo elenco (homeShut).
 const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
@@ -2943,7 +2967,7 @@ function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
   // Le file orizzontali restano dove si erano fatte scorrere; Riprendi torna all'inizio solo quando ha un file nuovo in testa.
   const strips=['.pstrip','.favs'].map(q=>[q,q==='.favs'&&RESNEW?0:l.querySelector(q)?.scrollLeft]).filter(([,x])=>x);
-  render0();afterRender();const same=viewPart(VIEWKEY)===view;
+  URLNOW=100;render0();thumbFill();afterRender();const same=viewPart(VIEWKEY)===view;
   if(same)for(const [q,x] of strips){const s=l.querySelector(q);if(s)s.scrollLeft=x}
   glideFrom(l,old,same&&!QUIET);if(same)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});
@@ -2997,7 +3021,7 @@ function render0(){
   for(const i of list){const d=TRASH?i.trashedAt:i.pending?i.addedAt:when(i),k=monthKey(d);if(!groups.has(k))groups.set(k,{t:d,m:[],r:[]});const g=groups.get(k);(isMedia(i)?g.m:g.r).push(i)}
   let h=top();ORDER.list=[];
   for(const g of groups.values()){g.m.forEach(i=>{if(!i.pending)ORDER.list.push(i.id)});g.r.forEach(i=>{if(!i.pending)ORDER.list.push(i.id)})}
-  for(const g of groups.values())h+='<section><h2 class="mh">'+esc(monthLabel(g.t))+'</h2>'+(g.m.length?'<div class="media">'+g.m.map(tile).join('')+'</div>':'')+(g.r.length?'<div class="group">'+g.r.map(i=>i.pending?row(i):swr(row(i),i)).join('')+'</div>':'')+'</section>';
+  for(const g of groups.values())h+='<section><h2 class="mh">'+esc(monthLabel(g.t))+'</h2>'+grid(g.m)+group(g.r)+'</section>';
   $('#list').innerHTML=h;
 }
 document.addEventListener('keydown',e=>{const d=e.target.closest&&e.target.closest('.d-all[data-f2]');if(d&&e.target===d&&(e.key==='Enter'||e.key===' ')){e.preventDefault();d.click()}});
@@ -3147,8 +3171,11 @@ let lp=null,suppressClick=false;
 function lpEnd(){if(!lp)return;clearTimeout(lp.t);lp.el.classList.remove('hold');lp=null}
 // Elementi in vista con il loro riquadro. Si misura il contenitore: leggere una riga saltata da content-visibility obbligherebbe a impaginarla.
 function selNear(){
-  const near=[];
+  const near=[],away=new Map();
   for(const e of listEl.querySelectorAll(SELQ)){
+    // Un blocco intero sopra lo schermo si salta senza misurarne gli elementi.
+    const box=e.closest('.media,.group');
+    if(box){if(!away.has(box))away.set(box,box.getBoundingClientRect().bottom<=0);if(away.get(box))continue}
     const r=(e.closest('.swr')||e).getBoundingClientRect();
     if(r.bottom>0&&r.top<innerHeight)near.push([e,r]);
     else if(r.top>innerHeight&&!e.closest('.favs,.pstrip'))break
@@ -3364,7 +3391,9 @@ document.addEventListener('drop',e=>{if(dragText(e))return;e.preventDefault();if
 async function decode(blob){try{return await createImageBitmap(blob)}catch(e){}return await new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=e=>{URL.revokeObjectURL(u);rej(e)};im.src=u})}
 // Il JPEG non ha trasparenza: senza fondo un disegno nero su PNG trasparente diventerebbe tutto nero.
 function toJpeg(src,max){const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height;const k=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const x=c.getContext('2d');x.fillStyle='#98989d';x.fillRect(0,0,c.width,c.height);x.drawImage(src,0,0,c.width,c.height);return new Promise((r,j)=>c.toBlob(b=>b?r(b):j(new Error('canvas')),'image/jpeg',.78))}
-function videoFrame(blob){return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
+// Una playlist con il nome di un video farebbe scaricare i suoi pezzi dalla rete, e chi l'ha scritta saprebbe che è stata aperta.
+const playlist=async blob=>(await blob.slice(0,64).text().catch(()=>'')).trimStart().startsWith('#EXTM3U');
+async function videoFrame(blob){if(await playlist(blob))throw new Error('playlist');return new Promise((res,rej)=>{const v=document.createElement('video'),u=URL.createObjectURL(blob);v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);if(!ok)dropVis(v);ok?res(v):rej(new Error('video'))};const t=setTimeout(()=>fin(false),10000);v.onloadedmetadata=()=>{try{v.currentTime=Math.min(.5,(v.duration||1)/3)}catch(e){fin(false)}};v.onseeked=()=>fin(true);v.onerror=()=>fin(false);v.src=u;v.load()})}
 function dropVis(v){try{if(!v)return;if(v.close)v.close();if(v.tagName==='VIDEO'){const u=v.src;v.removeAttribute('src');v.load();URL.revokeObjectURL(u)}if(v.tagName==='CANVAS'){v.width=v.height=0}}catch(e){}}
 let pdfP=null;
 function pdfjs(){
@@ -4858,7 +4887,7 @@ async function showRich(it,blob,seq,name=it.name,depth=0){
     if(!alive())return;
     // Un'estensione può indicare tutt'altro: .key è anche una chiave di testo.
     if(!WHY[e?.message]||e.message==='anteprima'){
-      const head=new Uint8Array(await blob.slice(0,4096).arrayBuffer());
+      const head=new Uint8Array(await blob.slice(0,4096).arrayBuffer().catch(()=>new ArrayBuffer(0)));
       if(head.length&&!head.some(b=>b<9)&&!(head[0]===80&&head[1]===75)&&head[0]!==0xd0){const p=await textPreview(blob,300000).catch(()=>null);if(p&&alive()){const v=document.createElement('pre');v.textContent=p.text;fill(v);return}}
     }
     if(alive())richFail(box,name,e)
@@ -5186,7 +5215,8 @@ async function showModel(it,blob,seq,anyway=false){
   }catch(e){
     const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
-    if(m3dNow)m3dFree();else view?.free();
+    // Fallito in ritardo: il modello attivo può essere già quello aperto dopo.
+    if(seq===vSeq&&m3dNow)m3dFree();else view?.free();
     if(seq!==vSeq||!box.isConnected)return;
     vw.classList.remove('bare');box.replaceChildren(note);
     say(full?(EN?'There isn’t enough memory for this model. Close other apps and try again, or tap Share to open it in another app.':'La memoria disponibile non basta per questo modello. Chiudi le altre app e riprova, oppure tocca Condividi per aprirlo con un\'altra app.'):
@@ -5286,8 +5316,10 @@ async function unzipAll(it,blob,list,seq,button){
   const f=unzipFolder(it);if(!f)return;
   viewerReturn=null;teardownViewer();if(!$('#search').hidden)closeSearch(true);
   ARCH=TRASH=false;goView('f:'+f.id);fAuto();
-  await addFiles(out.files);
-  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');if(warn)toast(warn,null,8000)
+  const r=await addFiles(out.files);
+  const warn=[out.bad&&badFiles(out.bad),out.partial&&PARTIAL].filter(Boolean).join('. ');
+  // Un salvataggio interrotto conta di più: l'avviso sui file danneggiati si aggiunge, non lo copre.
+  if(warn)toast((r?.err?r.err.replace(/\.?$/,'. '):'')+warn,null,8000)
 }
 /* Dalla selezione: uno ZIP alla volta, ognuno nella sua cartella, così in memoria c'è un solo ZIP.
    Uno ZIP che non si può estrarre non ferma gli altri; lo spazio esaurito sì. */
@@ -5513,6 +5545,7 @@ async function loadViewer(id,order=vList){
   // Una lettura anticipata non riuscita si ripete, senza conservarne l'errore.
   try{blob=pre&&await pre.blobP||await get('blobs',id)}
   catch{if(request===viewerRequest)toast((EN?'Couldn’t read the file':'Impossibile leggere il file'));return false}
+  const list=blob&&['video','doc'].includes(items.get(id)?.kind)&&await playlist(blob);
   if(request!==viewerRequest||vw._ct)return false;
   const it=items.get(id);
   if(!it||!blob){toast((EN?'File not found':'File non trovato'));return false}
@@ -5534,15 +5567,15 @@ async function loadViewer(id,order=vList){
   const audio=!rich&&it.kind!=='image'&&(String(it.type||blob.type).startsWith('audio/')||it.kind==='doc'&&AUDIO_EXT.has(extLow(it.name))),run=vSeq;
   // Un AVI o un MKV salvato come generico dalle versioni precedenti è comunque un video.
   const video=it.kind==='video'||it.kind==='doc'&&!audio&&!rich&&kindOf(it)==='video';
-  vw.classList.toggle('mp',audio||video);syncMemo();
+  vw.classList.toggle('mp',(audio||video)&&!list);syncMemo();
   // Un'immagine già pronta accanto a questa si mostra subito, anche se ricavata da un RAW o da un disegno.
   if(pre?.img&&(rich||needsPic(it))){vb.classList.add('pic');vb.append(pre.img)}
   else if(rich==='arc')showZip(it,blob,vSeq);
   else if(rich)showRich(it,blob,vSeq);
   else if(needsPic(it)){vb.classList.add('pic');showPicture(it,blob,vSeq)}
   else if(it.kind==='image'){vb.classList.add('pic');const im=pre?.img||new Image();im.alt=it.name;im.draggable=false;im.onerror=()=>picFail(im,it.name);if(!pre?.img)im.src=vURL;vb.append(im);if(im._bad)picFail(im,it.name)}
-  else if(audio)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
-  else if(video){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
+  else if(audio&&!list)viewerMedia(document.createElement('audio'),blob,()=>mediaRescue(it,blob,run,true));
+  else if(video&&!list){const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');if(thumbs.has(id))v.poster=thumbs.get(id);viewerMedia(v,blob,()=>mediaRescue(it,blob,run,false))}
   else if(it.kind==='pdf'){
     vb.classList.add('doc');const d=document.createElement('div');d.className='vdoc';vb.append(d);
     // La miniatura della prima pagina si vede subito, finché PDF.js non disegna quella nitida.
@@ -6270,7 +6303,8 @@ async function slideTo1(n,dir){
   preWarm(id);vMenuClose();
   setT(vb,'translate3d('+(-dir*w)+'px,0,0)',170);
   await new Promise(r=>setTimeout(r,150));
-  if(seq!==vSeq||vw.hidden||vw._ct)return;
+  // Il file si è ricaricato durante l'uscita (rinominato con un'altra estensione): deve tornare al suo posto.
+  if(seq!==vSeq||vw.hidden||vw._ct){if(!vw.hidden&&!vw._ct)setT(vb,'',0);return}
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
   vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
 }
@@ -7157,9 +7191,9 @@ async function bgPump(){
             try{OCR.w=await withTimeout(worker,120000)}catch(e){worker.then(w=>w.terminate()).catch(()=>{});throw e}}
           let v,c,fields;
           try{
-            const b=await get('blobs',it.id);if(!b)throw new Error((EN?'Photo missing':'Foto assente'));
             // Il tentativo si annota prima di leggere: una foto che chiude l'app non deve farlo a ogni apertura.
             if(heavy)await updateIndex(it,{ocr:-2});else{OCR.now=it;await updateIndex(it,{ocrTry:(it.ocrTry||0)+1})}
+            const b=await get('blobs',it.id);if(!b)throw new Error((EN?'Photo missing':'Foto assente'));
             // Di un RAW si legge solo il JPEG già pronto; gli altri si convertono fino a 60 MB.
             const pic=RAW_EXT.has(extLow(it.name))?await picture(it,b,{quick:true}):heavy&&b.size>60*1048576?null:await pictureIn(it,b,90000);if(!pic)throw new Error((EN?'Photo missing':'Foto assente'));v=await decode(pic);c=fitCanvas(v,1800);
             const r=await withTimeout(OCR.w.recognize(c,{},{blocks:true}),60000);
@@ -8729,7 +8763,7 @@ async function tgRun(manual,full){
     // Tutto è già nella chat: la copia è aggiornata a questo momento, anche se non c'era nulla da mandare.
     if(live.length&&rev===bkRev){TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.lastBackup',Math.max(started,+LS.get('archivio.lastBackup')||0));lastLabel();if($('#list>.bkbar,.drawer>.bkbar'))render();else backupDot()}
     tgUI();return}
-  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:(i.id in have)?0:(i.size||0)+3e4),0)||1;
+  const total=ch.reduce((t,i)=>t+JSON.stringify(i).length+256+(i.kind==='note'?String(i.body||'').length*3:have[i.id]?0:(i.size||0)+3e4),0)||1;
   let k=0,doneB=0,delivered=0;
   TGRUN={msg:(EN?'Preparing the backup…':'Preparo il backup…'),p:0};tgUI();
   const prog=f=>{if(!TGRUN)return;TGRUN.p=Math.min(.99,(doneB+bytesNow*f)/total);tgUIq()};let bytesNow=0;
@@ -8747,6 +8781,8 @@ async function tgRun(manual,full){
       TGRUN.msg=one?(EN?'Sending the backup…':'Invio il backup…'):(EN?'Sending part ':'Invio parte ')+k+'…';tgUI();
       const enc=await encBuf(await zip.generateAsync({type:'arraybuffer',compression:'STORE'}),key,salt);
       bytesNow=bytes;prog(0);
+      // Telegram può ricevere la parte senza che la risposta arrivi: segnata senza firma si rimanda intera, ma se il file viene eliminato lo si dichiara.
+      same();for(const [id] of done)sent[id]??='';LS.set('archivio.tgSent',JSON.stringify(sent));
       await tgSend(c,enc,'Archivio '+stamp+(full?(EN?' full':' completo'):'')+(one?'':(EN?' part ':' parte ')+k)+'.arcv','🔒 '+(full?(EN?'Full backup':'Backup completo'):'Backup')+' Archivio · '+when+(one?'':(EN?' · part ':' · parte ')+k+(final?(EN?' (last)':' (ultima)'):'')),prog);
       delivered++;doneB+=bytes;bytesNow=0;
       same();for(const [id,sg] of done)sent[id]=sg;if(final){del.forEach(id=>delete sent[id]);LS.set('archivio.tgFold',fsig);LS.set('archivio.tgPref',psig)}LS.set('archivio.tgSent',JSON.stringify(sent));fresh();
@@ -8757,7 +8793,7 @@ async function tgRun(manual,full){
       const dir=zdir(it);
       if(it.kind==='note'){const body=String(it.body||''),n=body.length*3+mj;await room(n);
         const path=uniq(dir,(zcut(clean(itemTitle(it)),50)||(EN?'Note':'Nota'))+'.txt');zip.file(path,body,{date});meta.push({...it,zipPath:path});done.push([it.id,sg]);bytes+=n;continue}
-      if(it.id in have){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
+      if(have[it.id]){await room(mj);meta.push({...it,metaOnly:true});done.push([it.id,sg]);bytes+=mj;continue}   // il file è già nella chat: solo i dati
       let blob=null,th=null;try{blob=await get('blobs',it.id)}catch(e){}
       if(!fitsBlob(blob,it)||!await blobReadable(blob)){lost.push(it.name||it.id);delete sent[it.id];continue}   // non segnato: si riprova al prossimo invio
       try{const t=await get('thumbs',it.id);if(t)th=await t.arrayBuffer()}catch(e){}
@@ -8918,8 +8954,26 @@ async function importFiles(e){
         }
       }
       catch(err){bad.push(f.name);continue}
+      const at=Number(j.at)||0;
+      // Le cartelle prima dei file: pesano poco e devono restare anche se lo spazio finisce a metà.
+      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
+        lost.clear();lostAt=at;
+        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
+      }
+      if(Array.isArray(j.folders)){
+        const prev=new Map(FOLDERS);let changed=false;
+        for(const raw of j.folders){
+          const f=fClean(raw);if(!f)continue;
+          const cur=FOLDERS.get(f.id);
+          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
+        }
+        if(changed){
+          if(fSave()){wrote=true;foldersChanged=true}
+          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push((EN?'Folders':'Cartelle'))}
+        }
+      }
       // pezzi dei file grandi: messi da parte finché non arrivano tutti
-      const chunks=new Set(),at=Number(j.at)||0;
+      const chunks=new Set();
       for(const ze of zip.file(/^_archivio\/pezzi\/[\w-]+\/\d+$/)){
         const [, ,id,q]=ze.name.split('/');
         await stageChunk(id+':'+q,new Blob([await ze.async('arraybuffer')]));
@@ -8956,22 +9010,6 @@ async function importFiles(e){
         if(!ps.every(Boolean)){missing.add(id);continue}
         await restore(it,at,new Blob(ps,{type:it.type||''}),t,[...keys,id+':meta']);
       }
-      if(!j.delta&&at>=lostAt&&Array.isArray(j.folders)){
-        lost.clear();lostAt=at;
-        for(const raw of j.folders){const f=fClean(raw);if(f&&!f.del&&FOLDERS.get(f.id)?.del)lost.set(f.id,{f,ids:f.smart?[]:j.items.filter(it=>it.folderId===f.id).map(it=>it.id)})}
-      }
-      if(Array.isArray(j.folders)){
-        const prev=new Map(FOLDERS);let changed=false;
-        for(const raw of j.folders){
-          const f=fClean(raw);if(!f)continue;
-          const cur=FOLDERS.get(f.id);
-          if(!cur||f.modAt>cur.modAt){FOLDERS.set(f.id,f);changed=true}
-        }
-        if(changed){
-          if(fSave()){wrote=true;foldersChanged=true}
-          else{FOLDERS.clear();for(const [id,f] of prev)FOLDERS.set(id,f);bad.push((EN?'Folders':'Cartelle'))}
-        }
-      }
       if(j.prefs&&(!prefs||at>=prefs.at))prefs={at,raw:j.prefs};
       if(j.final===false)half=Math.max(half,at);
       if(Array.isArray(j.all)&&(!man||at>=man.at))man={at,ids:new Set(j.all)};
@@ -9001,6 +9039,8 @@ async function importFiles(e){
         else if(it.kind!=='note')onRead(s.get(id),blob=>{if(!fitsBlob(blob,it))missing.add(id)})
       }
     });
+    // Un file iniziato a pezzi e poi eliminato non serve più: conta solo ciò che è nell'ultimo elenco completo.
+    if(man&&man.at>=half)for(const id of missing)if(!man.ids.has(id))missing.delete(id);
     miss=missing.size;
     T.classList.remove('prog');render();
     $('#tm').textContent=(EN?'Content imported':'Contenuti importati');
@@ -10127,20 +10167,26 @@ $('#spaceReport').addEventListener('click',e=>{if(e.target.closest('#bSpaceClean
    Allontanando le dita le foto crescono e le colonne diminuiscono, avvicinandole il contrario: da 2 a 6 sul telefono.
    La foto sotto le dita resta al suo posto. Al computer: pinch sul trackpad, Ctrl con la rotella, oppure i tasti + e −. */
 const COLS_MIN=2,COLS_MAX=6;
-function setCols(n,x,y){
+let colsAt=null;   // foto di riferimento dell'ultimo cambio: più cambi di seguito tengono ferma sempre la stessa
+function setCols(n,x,y,same){
   n=Math.max(COLS_MIN,Math.min(COLS_MAX,n));
   const tiles=[...document.querySelectorAll('#list .media>.tile')];
   if(n===UI.cols||!tiles.length)return;
   const seen=r=>r.bottom>-80&&r.top<innerHeight+80,old=tiles.map(t=>t.getBoundingClientRect()),far=r=>Math.hypot((r.left+r.right)/2-x,(r.top+r.bottom)/2-y);
   // Riferimento: la foto più vicina alle dita tra quelle in vista.
-  let k=-1;old.forEach((r,i)=>{if(seen(r)&&(k<0||far(r)<far(old[k])))k=i});
+  const t0=performance.now(),last=colsAt&&(same||t0-colsAt.t<400)&&Math.abs(colsAt.y-scrollY)<2?colsAt:null;
+  let k=last?tiles.indexOf(last.el):-1;
+  if(k<0)old.forEach((r,i)=>{if(seen(r)&&(k<0||far(r)<far(old[k])))k=i});
+  const mid=last&&last.el===tiles[k]?last.mid:k>=0&&(old[k].top+old[k].bottom)/2;
+  // Finché il cambio prima è in corso le foto sono a metà strada: si misura il posto vero.
+  for(const t of tiles){t._cols?.cancel();t._cols=null}
   UI.cols=n;uiApply(UI);
-  if(k>=0){const r=tiles[k].getBoundingClientRect();window.scrollBy({top:(r.top+r.bottom-old[k].top-old[k].bottom)/2,behavior:'instant'})}
+  if(k>=0){const r=tiles[k].getBoundingClientRect();window.scrollBy({top:(r.top+r.bottom)/2-mid,behavior:'instant'});colsAt={el:tiles[k],mid,t:t0,y:scrollY}}
   if(flowStill())return;
   const now=tiles.map(t=>t.getBoundingClientRect());
   tiles.forEach((t,i)=>{
     const a=old[i],b=now[i];if(!b.width||!seen(a)&&!seen(b))return;
-    t.animate([{transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+')'},{transformOrigin:'0 0',transform:'none'}],{duration:260,easing:FLOW_EASE})
+    t._cols=t.animate([{transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+a.width/b.width+')'},{transformOrigin:'0 0',transform:'none'}],{duration:260,easing:FLOW_EASE})
   })
 }
 {
@@ -10149,12 +10195,12 @@ function setCols(n,x,y){
   const end=()=>{if(!P)return;if(P.from!==UI.cols)uiSave();P=null};
   list.addEventListener('touchstart',e=>{
     if(e.touches.length!==2||!on()){end();return}
-    e.preventDefault();lpEnd();P={...at(e),from:UI.cols};
+    e.preventDefault();lpEnd();colsAt=null;P={...at(e),from:UI.cols};
   },{passive:false});
   // Mezza colonna di scarto prima di tornare indietro: al confine non balla.
   list.addEventListener('touchmove',e=>{
     if(!P||e.touches.length!==2)return;e.preventDefault();
-    const m=at(e),want=P.from*P.d/m.d;if(Math.abs(want-UI.cols)>.6)setCols(Math.round(want),m.x,m.y)
+    const m=at(e),want=P.from*P.d/m.d;if(Math.abs(want-UI.cols)>.6)setCols(Math.round(want),m.x,m.y,true)
   },{passive:false});
   for(const type of ['touchend','touchcancel'])list.addEventListener(type,e=>{if(P){if(e.cancelable)e.preventDefault();end()}},{passive:false});
   // Safari non deve ingrandire anche la pagina.
