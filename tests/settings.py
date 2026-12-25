@@ -72,7 +72,7 @@ def check_settings(page):
     assert page.evaluate("document.activeElement.id") == 'wBackup'
 
     # Ogni voce apre la sua pagina, senza schede, e tornando mostra il valore nuovo.
-    for opener, tab, title in [('#bCustom', 'colors', 'Colore e numeri'), ('#bHomeSet', 'home', 'Schermata Home')]:
+    for opener, tab, title in [('#bCustom', 'colors', 'Personalizzazione'), ('#bHomeSet', 'home', 'Schermata Home')]:
         page.click(opener)
         page.wait_for_selector('#custom.on')
         assert page.locator('#cTitle').inner_text() == title and page.locator('[data-custom-page]').count() == 1
@@ -128,10 +128,35 @@ def check_settings(page):
         if opener:
             click(page, sheet + ' .subBack')
             page.wait_for_selector(sheet + ':not(.on)')
-    # Colore e numeri ai bordi è più largo e può guadagnare una riga: non deve passare di continuo da una forma all'altra.
+    # Modificando una combinazione il foglio non cambia altezza, e tornando nemmeno.
+    size = "(()=>{const r=document.querySelector('#custom').getBoundingClientRect();return [r.top,r.width,r.bottom].map(Math.round)})()"
+    for zoom in ['1', '1.2']:
+        page.evaluate("z=>document.documentElement.style.setProperty('--tz',z)", zoom)
+        click(page, '#bCustom')
+        page.wait_for_timeout(450)
+        if page.locator('[data-mix="keep"],[data-mix="edit"]').count() == 0:
+            click(page, '.sws [data-v="orange"]')
+            click(page, '[data-mix="keep"]')
+            page.wait_for_timeout(100)
+        before = page.evaluate(size)
+        click(page, '[data-mix="edit"]')
+        page.wait_for_timeout(100)
+        assert page.evaluate(size) == before, zoom
+        low = page.evaluate("innerHeight-document.querySelector('[data-mix=save]').getBoundingClientRect().bottom")
+        assert zoom == '1.2' or low <= 40, low   # niente vuoto sotto i pulsanti
+        click(page, '#cBack')
+        page.wait_for_timeout(100)
+        assert page.evaluate(size) == before and page.locator('#custom.making').count() == 0, zoom
+        click(page, '#cBack')
+        page.wait_for_timeout(450)
+    click(page, '#bCustom')
+    click(page, '[data-mix="edit"]')
+    click(page, '[data-mix="del"]')
+    click(page, '#cBack')
+    # Personalizzazione ai bordi è più largo e può guadagnare una riga: non deve passare di continuo da una forma all'altra.
     click(page, '#bCustom')
     page.evaluate("document.documentElement.style.setProperty('--tz',1.1)")
-    for height in [*range(900, 700, -4), 900]:
+    for height in [*range(1000, 740, -5), 1100]:
         page.set_viewport_size(dict(width=390, height=height))
         flips = page.evaluate('''async()=>{
             const frame=()=>new Promise(requestAnimationFrame),el=document.querySelector('#custom'),widths=new Set();

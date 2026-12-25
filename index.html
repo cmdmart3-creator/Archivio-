@@ -919,6 +919,9 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 
 /* In Colore l'anteprima mostra lo sfondo vero. */
 #custom[data-tab="colors"] .cPreviewDock{background:var(--page),var(--bg);border:0;border-radius:24px;padding:12px 10px}
+#custom.making .cPreviewDock{flex:1 0 auto;max-height:none;display:grid;align-items:center}
+#custom.making .cprev{width:100%}
+#custom.making #cBody{flex:0 1 auto}
 #cBody{min-height:0;overscroll-behavior:contain}
 .cPreviewDock{max-height:39vh;margin:0 16px 6px;padding:8px 8px 9px;border-bottom:1px solid var(--sep);flex-shrink:0;max-height:39dvh;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .cPreviewDock .cprev{zoom:.58;margin:0 auto;max-width:530px}
@@ -944,14 +947,20 @@ html:root body.t2 #cBody #c-colors .seg button.on{background:var(--btn);color:va
 .cSets button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 10px;border-radius:22px;background:var(--s-in);color:var(--ink);font-size:16px;font-weight:500}
 .cSets button.on{box-shadow:inset 0 0 0 2px var(--ink)}
 .cSets i{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center}
-.cSets .new i{background:rgb(var(--w)/.14)}
-.cEditB{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:6px;padding:0 6px;font-size:15px;font-weight:500;color:var(--rem-c)}
+/* spazi stretti: su un iPhone tutta la pagina sta sullo schermo */
+#c-colors .cSet.cMine{margin:-8px 0}
+#c-colors .cMine+.cSet .cr{min-height:44px}
+#cTints+.cSet{margin-top:-6px}
+.cMine>div{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.cMine h3{margin:0}
+.cEditB{min-height:44px;padding:0 4px 0 16px;font-size:16px;font-weight:600;color:var(--rem-c)}
 .cActs{display:flex;gap:8px}
 .cActs button{flex:1;min-height:48px;border-radius:24px;background:var(--s-in);font-size:16px;font-weight:600}
 .cActs .main{background:var(--btn);color:var(--btnk)}
 .cActs .del{color:var(--l-red,#ff6961)}
 #c-colors .rmsg{margin:0}
 #cBody .sws{display:grid;grid-template-columns:repeat(7,44px);justify-content:space-between;gap:8px 0;overflow:visible;margin:14px 0 0;padding:0}
+#cBody .cMine .sws{margin-top:0}
 #cBody .sws button{width:44px;height:44px;border-radius:50%;background:var(--tint);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
 #cBody .sws .any{position:relative;width:44px;height:44px;border-radius:50%;cursor:pointer;background:conic-gradient(#ff5a5a,#ffd23c,#4fdc8c,#40bdf5,#8a6bff,#ff5ab4,#ff5a5a);box-shadow:inset 0 0 0 1px rgb(var(--w)/.25)}
 .any input{position:absolute;inset:0;width:100%;height:100%;opacity:0;padding:0;border:0;cursor:pointer}
@@ -1673,7 +1682,7 @@ try{uiApply(uiLoad())}catch(e){}
     <h3 class="cgt">Aspetto</h3>
     <div class="grp">
       <div class="row setSeg"><i data-i="contrast"></i><span class="rt"><b id="setting-theme">Tema</b></span><div class="seg" role="group" aria-labelledby="setting-theme" data-k="bg.kind"><button type="button" data-v="glass">Glass</button><button type="button" data-v="light">Chiaro</button><button type="button" data-v="black">Scuro</button></div></div>
-      <button class="row" id="bCustom"><i data-i="palette"></i><span class="rt"><b>Colore e numeri</b></span><span class="val" id="vColor"></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="bCustom"><i data-i="palette"></i><span class="rt"><b>Personalizzazione</b></span><span class="val" id="vColor"></span><i data-i="chev" class="chev"></i></button>
       <div class="row setSeg"><i data-i="letters"></i><span class="rt"><b id="setting-text">Testo</b></span><div class="seg setText" role="group" aria-labelledby="setting-text" data-k="text"><button type="button" data-v="1" aria-label="Normale">A</button><button type="button" data-v="1.1" aria-label="Grande">A</button><button type="button" data-v="1.2" aria-label="Molto grande">A</button></div></div>
       <label class="row" for="motionT"><i data-i="waves"></i><span class="rt"><b>Movimenti</b><small id="vMotion" hidden></small></span><input type="checkbox" switch id="motionT" class="sw"></label>
     </div>
@@ -1750,7 +1759,7 @@ try{uiApply(uiLoad())}catch(e){}
 </section>
 
 <section class="sheet" id="custom" aria-labelledby="cTitle" inert>
-  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Colore e numeri</h2><div class="side r"></div></div>
+  <div class="sh-h"><div class="side"><button class="cb sm" id="cBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="cTitle">Personalizzazione</h2><div class="side r"></div></div>
   <div id="cPreviewDock" class="cPreviewDock">
     <div class="cprev" id="cPrev" inert></div>
   </div>
@@ -1949,7 +1958,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Inserisci il testo del file":"Insert the file’s text","Elimina la nota":"Delete the note","Chiudi senza salvare":"Close without saving","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Colore e numeri":"Color and numbers","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Nome del luogo":"Place name","Nella nota vengono inseriti il nome e un link a Mappe con le coordinate. Il link si apre solo se lo tocchi.":"The note gets the name and a Maps link with the coordinates. The link opens only if you tap it.","Inserisci nella nota":"Insert in the note","Elementi della scheda":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Tipo di cartella":"Folder type","Classica":"Classic","Nome della cartella":"Folder name","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Date e dimensioni":"Dates and sizes","Solo preferiti":"Favorites only","Le regole collegano gli elementi che le rispettano tutte. Senza regole scegli tu cosa collegare. Gli originali restano al loro posto.":"Rules link the items that match all of them. Without rules, you choose what to link. The originals stay where they are.","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","Fine":"Done","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Confronta i contenuti, anche con nomi diversi. Include gli allegati, esclude il cestino.":"Compares contents, even with different names. Includes attachments, not the trash.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti, leggibilità, dimensioni e collegamenti agli allegati. Non certifica il contenuto.":"Missing files, readability, sizes and attachment links. It doesn’t certify the contents.","Verifica un backup ZIP":"Check a ZIP backup","Indice, file e somme CRC, senza importare dati. Esclusi i backup incrementali e la cassaforte.":"Index, files and CRC sums, without importing data. Incremental backups and the vault are not covered.","I controlli avvengono sul dispositivo e non eliminano nulla.":"Checks run on the device and delete nothing.","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Tieni premuto per una nuova cartella":"Touch and hold for a new folder","Crea":"Create","Nuova cartella":"New folder","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Sposta in cartella":"Move to folder","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Indica le pagine nell’ordine desiderato, ad esempio 3, 1-2. Lascia vuoto per tutte.":"Enter the pages in the order you want, for example 3, 1-2. Leave empty for all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","Disegna la firma. Verrà inserita come immagine, senza valore di firma digitale.":"Draw your signature. It’s added as an image and isn’t a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","Le copie si trovano in File. Gli originali rimangono intatti. Moduli, segnalibri e firme digitali potrebbero non essere conservati nelle copie.":"Copies are in Files. The originals stay intact. Forms, bookmarks and digital signatures may not be kept in the copies.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Chiudi":"Close","Condividi":"Share","Rinomina":"Rename","Oppure tocca il nome in alto":"Or tap the name at the top","Associa note, foto o altri file":"Link notes, photos or other files","Crea copia PDF":"Create PDF copy","Scegli, ruota, unisci pagine o aggiungi una firma":"Choose, rotate, merge pages or add a signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","☑ Lista":"☑ List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Inserisci il testo del file":"Insert the file’s text","Elimina la nota":"Delete the note","Chiudi senza salvare":"Close without saving","Documenti riconosciuti":"Recognized documents","Analisi locale di nomi e testo già indicizzato. Per le foto attiva la lettura del testo. Le categorie sono indicative.":"Local analysis of names and text already indexed. For photos, turn on text reading. Categories are a guide only.","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Nelle note: liste di controllo, grassetto, tabelle, modelli e registrazione vocale":"In notes: checklists, bold, tables, templates and voice recording","Ricerca":"Search","Testo nelle foto":"Text in photos","Legge le scritte per trovarle con la ricerca":"Reads the text in photos so you can search for it","Bollette, fatture, contratti e altre categorie":"Bills, invoices, contracts and other categories","Il testo si legge sul telefono; la prima volta scarica circa 6 MB.":"Text is read on the phone; the first time downloads about 6 MB.","Cestino":"Trash","Cassaforte":"Vault","Archivio cifrato con password, separato dal resto":"Password-encrypted archive, separate from everything else","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato: salvalo in File o su iCloud Drive.":"The ZIP isn’t encrypted: save it in Files or on iCloud Drive.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Password dei backup (almeno 8 caratteri)":"Backup password (at least 8 characters)","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Manda tutto quello che hai adesso in un backup nuovo. Conserva i backup precedenti finché non hai verificato il ripristino.":"Sends everything you have now in a new backup. Keep the previous backups until you’ve checked the restore.","Le copie su Telegram sono cifrate con la tua password e partono da sole.":"Copies on Telegram are encrypted with your password and are sent automatically.","La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.":"The vault is local and separate from Archivio backups. Export an encrypted copy before clearing the browser data. If you lose the password, the contents can’t be recovered."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -1959,19 +1968,52 @@ try{pageLang(document.body)}finally{document.documentElement.style.visibility=''
 <script>
 {
 let UI=uiLoad();
-const P={pin:'<path d="M12 21s-6.5-5.9-6.5-11a6.5 6.5 0 0 1 13 0c0 5.1-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',chain:'<path d="M9 15l6-6M6.5 11.5l-2 2a4.25 4.25 0 0 0 6 6l3-3M17.5 12.5l2-2a4.25 4.25 0 0 0-6-6l-3 3"/>',folder:'<path d="M3.5 8a2.5 2.5 0 0 1 2.5-2.5h3.1l2 2.3H18A2.5 2.5 0 0 1 20.5 10.3v7.2A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z"/>',star:'<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/>',send:'<path d="M21 3 3.6 10.2l7.1 3 3 7.2z"/><path d="m10.7 13.2 4.7-4.7"/>',lock:'<rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',clip:'<path d="M20.5 11.2l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.6-8.6a3.5 3.5 0 0 1 4.9 4.9l-8.6 8.6a1.7 1.7 0 0 1-2.5-2.5l7.9-7.9"/>',archive:'<rect x="3.5" y="4" width="17" height="5" rx="1.5"/><path d="M5 9v10.5h14V9M10 13h4"/>',restore:'<path d="M9 14l-4-4 4-4"/><path d="M5 10h9.5a5 5 0 0 1 0 10H11"/>',plus:'<path d="M12 5v14M5 12h14"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.5l4.5 4.5L19 7"/>',trash:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>',share:'<path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/>',down:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',up:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M5 19h14"/>',chev:'<path d="M9 5l7 7-7 7"/>',disk:'<rect x="3.5" y="7" width="17" height="10" rx="3"/><path d="M7 14h.01M10 14h7"/>',doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',img:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M5 17l5-5 4 4 2-2 3 3"/>'};
-P.more='<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>';
-P.rename='<rect x="3" y="7.5" width="18" height="9" rx="2.5"/><path d="M7 12h4M15 5v14M13.2 5h3.6M13.2 19h3.6"/>';
-P.pages='<path d="M8 7V4.5h9.5L20 7v10.5h-3"/><path d="M4 7.5h10.5V20H4z"/><path d="M7 12h4.5M7 15.5h4.5"/>';
-// Voci delle Impostazioni.
-P.backup='<path d="M3.6 12.9A8.5 8.5 0 1 0 6.3 5.7L3.5 8.3"/><path d="M3.5 3.8v4.5H8"/><path d="M12 7.8V12l2.9 1.8"/>';
-P.palette='<path d="M12 20.5a8.5 8.5 0 1 1 8.5-8.5c0 2.5-1.9 3.9-4 3.9h-1.9a1.6 1.6 0 0 0-1.2 2.6c.7.9.1 2-1.4 2z"/><path d="M7.8 12.6h.01M9.7 8.5h.01M14.2 8.2h.01" stroke-width="2.4"/>';
-P.house='<path d="M4 10.8a2 2 0 0 1 .7-1.5l6-5.1a2 2 0 0 1 2.6 0l6 5.1a2 2 0 0 1 .7 1.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9.8 20v-5.6h4.4V20"/>';
-P.contrast='<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>';
-P.globe='<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.200 5 11.800 0 17M12 3.5c-5 5.200-5 11.800 0 17"/>';
-P.letters='<path d="M3.5 18 8 6l4.5 12M5 14h6M15 18l2.8-7.500L20.6 18M16 15.500h3.6"/>';
-P.waves='<path d="M3.5 8.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0M3.5 15.500c2.8-3 5.7 3 8.5 0s5.7 3 8.5 0"/>';
-const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
+// Icone di Hugeicons, serie gratuita «Stroke Rounded» (MIT, vendor/hugeicons.LICENSE.md). A destra il nome nella libreria.
+// Per aggiungerne una: hugeicons.com → SVG 24×24, senza gli attributi già messi da ico().
+const P={
+  pin:'<path d="M13.618 21.367A2.37 2.37 0 0 1 12 22a2.37 2.37 0 0 1-1.617-.633C6.412 17.626 1.09 13.447 3.685 7.38C5.09 4.1 8.458 2 12.001 2s6.912 2.1 8.315 5.38c2.592 6.06-2.717 10.259-6.698 13.987Z"/><path d="M15.5 11a3.5 3.5 0 1 1-7 0a3.5 3.5 0 0 1 7 0Z"/>',   // location-01
+  chain:'<path d="M10 13.229q.213.349.504.654a3.56 3.56 0 0 0 4.454.59q.391-.24.73-.59l3.239-3.372c1.43-1.49 1.43-3.904 0-5.394a3.564 3.564 0 0 0-5.183 0l-.714.743"/><path d="m10.97 18.14l-.713.743a3.564 3.564 0 0 1-5.184 0c-1.43-1.49-1.43-3.905 0-5.394l3.24-3.372a3.564 3.564 0 0 1 5.183 0q.291.305.504.654"/>',   // link-04
+  folder:'<path d="M13.666 6.494H16c2.828 0 4.243 0 5.121.88c.879.878.879 2.292.879 5.12V14.5c0 2.828 0 4.243-.879 5.121c-.878.879-2.293.879-5.121.879H8c-2.828 0-4.243 0-5.121-.879C2 18.743 2 17.328 2 14.5V8.992c0-2.338 0-3.507.616-4.313a3 3 0 0 1 .563-.563C3.985 3.5 5.154 3.5 7.492 3.5c.674 0 1.012 0 1.322.104q.125.043.245.101c.293.145.533.382 1.012.857l.777.772c.577.573.866.859 1.232 1.01c.366.15.772.15 1.586.15"/>',   // folder-01
+  star:'<path d="M12.797 2.905c.458.665 1.15 1.803 1.854 3.14c.543 1.032.815 1.548 1.204 1.825c.39.276.957.361 2.092.531c1.573.236 2.734.491 3.4.654a.86.86 0 0 1 .65.845a.9.9 0 0 1-.236.611c-.697.767-1.412 1.573-2.29 2.45c-.866.864-1.299 1.296-1.446 1.765c-.147.47-.042 1.053.169 2.22a48 48 0 0 1 .498 3.476a.98.98 0 0 1-1.15 1.06c-.492-.124-1.623-.697-3.417-1.758c-1.053-.622-1.579-.932-2.126-.932s-1.072.31-2.125.932c-1.794 1.06-2.924 1.634-3.416 1.758a.98.98 0 0 1-1.15-1.06a48 48 0 0 1 .498-3.475c.21-1.168.316-1.752.169-2.22c-.147-.47-.58-.902-1.445-1.766c-.879-.877-1.594-1.683-2.29-2.45a.9.9 0 0 1-.238-.61c0-.4.263-.75.651-.846a39 39 0 0 1 3.4-.654c1.135-.17 1.703-.255 2.092-.531c.39-.277.66-.793 1.204-1.825c.703-1.337 1.396-2.475 1.854-3.14A.96.96 0 0 1 12 2.5a.96.96 0 0 1 .797.405"/>',   // star
+  send:'<path d="M21.048 3.053C18.87.707 2.486 6.453 2.5 8.55c.015 2.379 6.398 3.11 8.167 3.607c1.064.299 1.349.604 1.594 1.72c1.111 5.052 1.67 7.566 2.94 7.622c2.027.09 7.972-16.158 5.847-18.447Z"/><path d="M11.5 12.5L15 9"/>',   // sent
+  lock:'<path d="M12 14.5v3m1-3a1 1 0 1 1-2 0a1 1 0 0 1 2 0M16.5 9V6.5a4.5 4.5 0 1 0-9 0V9"/><path d="M4.268 18.845c.225 1.67 1.608 2.979 3.292 3.056c1.416.065 2.855.099 4.44.099s3.024-.034 4.44-.1c1.684-.076 3.067-1.385 3.292-3.055c.147-1.09.268-2.207.268-3.345s-.121-2.255-.268-3.345c-.225-1.67-1.608-2.979-3.292-3.056A95 95 0 0 0 12 9c-1.585 0-3.024.034-4.44.1c-1.684.076-3.067 1.385-3.292 3.055C4.12 13.245 4 14.362 4 15.5s.121 2.255.268 3.345"/>',   // square-lock-02
+  clip:'<path d="M9.5 8v6.5a2.5 2.5 0 0 0 5 0v-8a4.5 4.5 0 1 0-9 0v9a6.5 6.5 0 1 0 13 0V6"/>',   // attachment-01
+  archive:'<path d="M4.5 8h15c.465 0 .697 0 .89-.038a2 2 0 0 0 1.572-1.572C22 6.197 22 5.965 22 5.5s0-.697-.038-.89a2 2 0 0 0-1.572-1.572C20.197 3 19.965 3 19.5 3h-15c-.465 0-.697 0-.89.038A2 2 0 0 0 2.038 4.61C2 4.803 2 5.035 2 5.5s0 .697.038.89A2 2 0 0 0 3.61 7.962C3.803 8 4.035 8 4.5 8m9.5 4h-4"/><path d="M3.5 8h17l-.574 7.46c-.202 2.628-.303 3.942-1.166 4.741c-.862.799-2.18.799-4.816.799h-3.888c-2.636 0-3.954 0-4.816-.799c-.863-.799-.964-2.113-1.166-4.74z"/>',   // archive
+  restore:'<path d="M3 8h12a6 6 0 0 1 0 12h-4"/><path d="m7 4l-1.154.877C3.95 6.318 3 7.039 3 8s.949 1.682 2.846 3.124L7 12"/>',   // undo-03
+  plus:'<path d="M12.001 4.001v16m8-8h-16"/>',   // add-01
+  search:'<path d="m17 17l4 4m-2-10a8 8 0 1 0-16 0a8 8 0 0 0 16 0"/>',   // search-01
+  pen:'<path d="M3.5 18.985V20.5h1.514c1.227 0 1.84 0 2.391-.228c.551-.229.985-.662 1.852-1.53l9.864-9.863c.883-.883 1.324-1.324 1.373-1.866q.012-.135 0-.269c-.05-.541-.49-.983-1.373-1.865c-.883-.883-1.324-1.324-1.865-1.373a1.5 1.5 0 0 0-.27 0c-.541.049-.982.49-1.865 1.373l-9.864 9.864c-.867.867-1.3 1.3-1.529 1.852c-.228.55-.228 1.164-.228 2.39M13.5 6.5l4 4"/>',   // pen-01
+  gear:'<path d="M3.956 10.583L3.033 9.07a1.5 1.5 0 0 1-.016-1.538l.618-1.062a1.5 1.5 0 0 1 1.327-.744l1.73.035a1.07 1.07 0 0 0 .651-.214Q8.023 5.05 8.8 4.7c.212-.094.392-.25.505-.452l.815-1.47a1.5 1.5 0 0 1 1.311-.771h1.263a1.5 1.5 0 0 1 1.31.772l.816 1.469c.113.203.293.358.505.452a8 8 0 0 1 1.457.847c.19.14.417.22.652.214l1.73-.035a1.5 1.5 0 0 1 1.326.744l.619 1.062a1.5 1.5 0 0 1-.017 1.538l-.923 1.512c-.12.197-.167.43-.146.66a8.3 8.3 0 0 1 0 1.529c-.021.23.025.463.146.66l.923 1.513a1.5 1.5 0 0 1 .016 1.537l-.618 1.062a1.5 1.5 0 0 1-1.327.745l-1.73-.036a1.07 1.07 0 0 0-.651.214a8 8 0 0 1-1.457.847c-.212.095-.392.25-.505.453l-.815 1.469a1.5 1.5 0 0 1-1.311.772H11.43a1.5 1.5 0 0 1-1.31-.772l-.816-1.47a1.07 1.07 0 0 0-.505-.452a8 8 0 0 1-1.457-.847a1.07 1.07 0 0 0-.652-.214l-1.73.036a1.5 1.5 0 0 1-1.326-.745l-.618-1.062a1.5 1.5 0 0 1 .016-1.537l.923-1.512c.121-.198.167-.431.146-.662a8.3 8.3 0 0 1 0-1.527a1.07 1.07 0 0 0-.146-.661Z"/><circle cx="12.063" cy="12.008" r="3.5"/>',   // settings-01
+  x:'<path d="M19 19L5 5.001M19 5L5 18.999"/>',   // cancel-01
+  check:'<path d="m5 14l3.5 3.5L19 6.5"/>',   // tick-02
+  trash:'<path d="M18.852 16.374L19.5 6h-15l.648 10.374c.167 2.666.25 3.999 1.116 4.813S8.466 22 11.137 22h1.726c2.671 0 4.007 0 4.873-.814c.866-.813.949-2.146 1.116-4.812M16 6h5m-5 0l-.622-1.66c-.377-1.005-.566-1.508-.938-1.837a2 2 0 0 0-.39-.27C13.61 2 13.074 2 12 2s-1.61 0-2.05.233a2 2 0 0 0-.39.27c-.372.33-.56.832-.938 1.838L8 6m8 0H8M3 6h5m1.5 5v6m5-6v6"/>',   // delete-02
+  share:'<path d="M8 7s2.196-2.716 3.404-3.761a.9.9 0 0 1 .63-.238a.92.92 0 0 1 .562.238C13.804 4.284 16 7 16 7m-3.966-3v11M8 11c-1.4 0-2.1 0-2.635.273a2.5 2.5 0 0 0-1.093 1.092C4 12.9 4 13.6 4 15v1c0 2.357 0 3.535.732 4.268S6.643 21 9 21h6c2.357 0 3.535 0 4.268-.732C20 19.535 20 18.357 20 16v-1c0-1.4 0-2.1-.273-2.635a2.5 2.5 0 0 0-1.092-1.092C18.1 11 17.4 11 16 11"/>',   // share-03
+  down:'<path d="M3 17c0 .93 0 1.395.102 1.777a3 3 0 0 0 2.121 2.121C5.605 21 6.07 21 7 21h10c.93 0 1.395 0 1.776-.102a3 3 0 0 0 2.122-2.121C21 18.395 21 17.93 21 17m-4.5-5.5S13.186 16 12 16s-4.5-4.5-4.5-4.5M12 15V3"/>',   // download-01
+  up:'<path d="M3 17c0 .93 0 1.395.102 1.776a3 3 0 0 0 2.121 2.122C5.605 21 6.07 21 7 21h10c.93 0 1.395 0 1.776-.102a3 3 0 0 0 2.122-2.122C21 18.396 21 17.93 21 17m-4.5-9.5S13.186 3 12 3S7.5 7.5 7.5 7.5M12 4v12"/>',   // upload-01
+  chev:'<path d="M9 6s6 4.419 6 6s-6 6-6 6"/>',   // arrow-right-01
+  disk:'<path d="m20.71 8.701l1.209 4.028c.039.13.058.195.069.262l.003.02c.009.068.009.136.009.272c0 3.497 0 5.245-1.019 6.384q-.149.165-.314.314C19.528 21 17.78 21 14.283 21H9.717c-3.497 0-5.245 0-6.384-1.019a4 4 0 0 1-.314-.314C2 18.528 2 16.78 2 13.283c0-.136 0-.204.01-.271l.002-.02c.01-.068.03-.133.07-.263L3.29 8.7c.824-2.746 1.236-4.12 2.298-4.91S8.085 3 10.952 3h2.096c2.867 0 4.3 0 5.364.79c1.063.792 1.475 2.165 2.298 4.911M2 13h20"/><path d="M18.125 17H18m-3.875 0H14m4.25 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0m-4 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0"/>',   // hard-drive
+  doc:'<path d="M8 17h8m-8-4h4m1-10.5V3c0 2.828 0 4.243.879 5.121C14.757 9 16.172 9 19 9h.5m.5 1.657V14c0 3.771 0 5.657-1.172 6.828S15.771 22 12 22s-5.657 0-6.828-1.172S4 17.771 4 14V9.456c0-3.245 0-4.868.886-5.967a4 4 0 0 1 .603-.603C6.59 2 8.211 2 11.456 2c.705 0 1.058 0 1.381.114q.1.036.197.082c.31.148.559.397 1.058.896l4.736 4.736c.579.578.867.868 1.02 1.235c.152.368.152.776.152 1.594"/>',   // file-02
+  play:'<path fill="currentColor" d="M18.89 12.846c-.353 1.343-2.023 2.292-5.364 4.19c-3.23 1.835-4.845 2.752-6.146 2.384a3.25 3.25 0 0 1-1.424-.841C5 17.614 5 15.743 5 12s0-5.614.956-6.579a3.25 3.25 0 0 1 1.424-.84c1.301-.37 2.916.548 6.146 2.383c3.34 1.898 5.011 2.847 5.365 4.19a3.3 3.3 0 0 1 0 1.692Z"/>',   // play
+  img:'<circle cx="7.5" cy="7.5" r="1.5"/><path d="M2.5 12c0-4.478 0-6.718 1.391-8.109S7.521 2.5 12 2.5c4.478 0 6.718 0 8.109 1.391S21.5 7.521 21.5 12c0 4.478 0 6.718-1.391 8.109S16.479 21.5 12 21.5c-4.478 0-6.718 0-8.109-1.391S2.5 16.479 2.5 12Z"/><path d="M5 21c4.372-5.225 9.274-12.116 16.498-7.458"/>',   // image-01
+  more:'<path d="M6.004 12.5V12m12 .5V12m-6 .5V12m-5 .5a1 1 0 1 0-2 0a1 1 0 0 0 2 0m12 0a1 1 0 1 0-2 0a1 1 0 0 0 2 0m-6 0a1 1 0 1 0-2 0a1 1 0 0 0 2 0"/>',   // more-horizontal
+  rename:'<path d="M9 6v12M9 6a2 2 0 0 1 2-2M9 6a2 2 0 0 0-2-2m2 14a2 2 0 0 0 2 2m-2-2a2 2 0 0 1-2 2m5-12h6c1.886 0 2.828 0 3.414.586S22 10.114 22 12s0 2.828-.586 3.414S19.886 16 18 16h-6m-6 0c-1.886 0-2.828 0-3.414-.586S2 13.886 2 12s0-2.828.586-3.414S4.114 8 6 8"/>',   // input-cursor-text
+  pages:'<path d="M14.5 19h-2c-2.829 0-4.243 0-5.121-.879c-.88-.878-.88-2.293-.88-5.121V8c0-2.828 0-4.243.88-5.121C8.256 2 9.67 2 12.499 2h1.344c.818 0 1.226 0 1.594.152c.367.152.656.442 1.234 1.02l2.657 2.656c.578.578.867.868 1.02 1.235c.152.368.152.776.152 1.594V13c0 2.828 0 4.243-.879 5.121C18.743 19 17.328 19 14.5 19"/><path d="M15 2.5v1c0 1.886 0 2.828.586 3.414c.585.586 1.528.586 3.414.586h1M6.5 5a3 3 0 0 0-3 3v8c0 2.828 0 4.243.878 5.121C5.257 22 6.671 22 9.5 22h5a3 3 0 0 0 3-3M10 11h4m-4 4h7"/>',   // files-01
+  backup:'<path d="M3.499 14.966a9 9 0 0 0 8.5 6.034a9 9 0 1 0 0-18c-3.7 0-7.1 2.676-8.31 5.5"/><path d="M11.999 7v5l3 2M7.498 8.744s-3.684.559-4.243 0c-.56-.56 0-4.243 0-4.243"/>',   // history
+  palette:'<path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12s4.477 10 10 10c.842 0 2 .116 2-1c0-.609-.317-1.079-.631-1.546c-.46-.683-.917-1.359-.369-2.454c.667-1.333 1.778-1.333 3.482-1.333c.851 0 1.851 0 3.018-.167c2.101-.3 2.5-1.592 2.5-3.5Z"/><circle cx="9.5" cy="8.5" r="1.5"/><circle cx="16.5" cy="9.5" r="1.5"/><path d="M7.125 15H7m.25 0a.25.25 0 1 1-.5 0a.25.25 0 0 1 .5 0"/>',   // paint-board
+  house:'<path d="M3 11.99v2.51c0 3.3 0 4.95 1.025 5.975S6.7 21.5 10 21.5h4c3.3 0 4.95 0 5.975-1.025S21 17.8 21 14.5v-2.51c0-1.682 0-2.522-.356-3.25s-1.02-1.244-2.346-2.276l-2-1.555C14.233 3.303 13.2 2.5 12 2.5s-2.233.803-4.298 2.409l-2 1.555C4.375 7.496 3.712 8.012 3.356 8.74S3 10.308 3 11.99"/><path d="M15 21.5v-5c0-1.414 0-2.121-.44-2.56c-.439-.44-1.146-.44-2.56-.44s-2.121 0-2.56.44C9 14.378 9 15.085 9 16.5v5"/>',   // home-03
+  contrast:'<circle cx="12" cy="12" r="10"/><path d="M12 22V2"/><path d="M12 7h8.5M12 17h8.5M12 12h10"/>',   // contrast
+  globe:'<circle cx="12" cy="12" r="10"/><path d="M8 12c0 6 4 10 4 10s4-4 4-10s-4-10-4-10s-4 4-4 10Z"/><path d="M21 15H3m18-6H3"/>',   // globe-02
+  letters:'<path d="m14 19l-2.893-8.252C9.763 6.916 9.092 5 8 5s-1.763 1.916-3.107 5.748L2 19m2.5-7h7m10.47 1.94v4.5m0-4.5c.046-.824.048-1.45-.05-1.963c-.234-1.206-1.494-1.933-2.714-2.081c-1.168-.142-2.104.159-3.052 1.54m5.815 2.503h-2.843c-.437 0-.878.021-1.299.138c-2.573.716-2.384 4.323.196 4.768c.287.05.58.07.87.058c.677-.03 1.302-.358 1.84-.773c.627-.486 1.236-1.165 1.236-2.19z"/>',   // text-font
+  waves:'<path d="M2 12.193c.685 1.051 1.571 1.051 2.273 0c2.257-3.452 4.407 2.483 6 .04c2.43-3.664 4.178 2.689 6-.04c2.376-3.635 3.857 2.385 5.727.391M2 6.193c.685 1.051 1.571 1.051 2.273 0c2.257-3.452 4.407 2.483 6 .04c2.43-3.664 4.178 2.689 6-.04c2.376-3.635 3.857 2.385 5.727.391M2 18.193c.685 1.051 1.571 1.051 2.273 0c2.257-3.452 4.407 2.483 6 .04c2.43-3.664 4.178 2.689 6-.04c2.376-3.635 3.857 2.385 5.727.391"/>',   // waves
+  pause:'<path fill="currentColor" d="M4 7c0-1.414 0-2.121.44-2.56C4.878 4 5.585 4 7 4s2.121 0 2.56.44C10 4.878 10 5.585 10 7v10c0 1.414 0 2.121-.44 2.56C9.122 20 8.415 20 7 20s-2.121 0-2.56-.44C4 19.122 4 18.415 4 17zm10 0c0-1.414 0-2.121.44-2.56C14.878 4 15.585 4 17 4s2.121 0 2.56.44C20 4.878 20 5.585 20 7v10c0 1.414 0 2.121-.44 2.56c-.439.44-1.146.44-2.56.44s-2.121 0-2.56-.44C14 19.122 14 18.415 14 17z"/>',   // pause
+  sound:'<path d="M14 14.814V9.186c0-3.145 0-4.717-.925-5.109c-.926-.391-2.015.72-4.193 2.945c-1.128 1.152-1.771 1.407-3.376 1.407c-1.403 0-2.105 0-2.61.344C1.85 9.487 2.01 10.882 2.01 12s-.159 2.513.888 3.227c.504.344 1.206.344 2.609.344c1.605 0 2.248.255 3.376 1.407c2.178 2.224 3.267 3.336 4.193 2.945c.925-.392.925-1.964.925-5.11M17 9c.625.82 1 1.863 1 3s-.375 2.18-1 3m3-8c1.25 1.366 2 3.106 2 5s-.75 3.634-2 5"/>',   // volume-high
+  muted:'<path d="M14 14.814V9.186c0-3.145 0-4.717-.925-5.109c-.926-.391-2.015.72-4.193 2.945c-1.128 1.152-1.771 1.407-3.376 1.407c-1.403 0-2.105 0-2.61.344C1.85 9.487 2.01 10.882 2.01 12s-.159 2.513.888 3.227c.504.344 1.206.344 2.609.344c1.605 0 2.248.255 3.376 1.407c2.178 2.224 3.267 3.336 4.193 2.945c.925-.392.925-1.964.925-5.11"/><path d="m18 10l4 4m-4 0l4-4"/>',   // volume-mute-02
+  full:'<path d="M15.5 21c1.396 0 2.093 0 2.661-.172a4 4 0 0 0 2.667-2.667C21 17.593 21 16.896 21 15.5m0-7c0-1.396 0-2.093-.172-2.661a4 4 0 0 0-2.667-2.667C17.593 3 16.896 3 15.5 3m-7 18c-1.396 0-2.093 0-2.661-.172a4 4 0 0 1-2.667-2.667C3 17.593 3 16.896 3 15.5m0-7c0-1.396 0-2.093.172-2.661A4 4 0 0 1 5.84 3.172C6.407 3 7.104 3 8.5 3"/>',   // full-screen
+  back10:'<path d="m12 5l-1.104-1.545c-.41-.576-.617-.864-.487-1.13c.13-.268.46-.283 1.12-.314Q11.763 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12a9.99 9.99 0 0 1 4-8"/><path d="M7.992 11.004C8.52 10.584 9 9.891 9.3 10.02s.204.552.204 1.212v4.776m6.498-3.408c0-1.38.066-1.752-.198-2.196s-.924-.406-1.584-.406s-1.14-.038-1.458.322c-.39.42-.222 1.2-.27 2.28c.108 1.44-.186 2.58.264 3.06c.324.396.9.336 1.584.348c.68-.008 1.092.024 1.428-.36c.372-.336.192-1.668.234-3.048Z"/>',   // go-backward-10-sec
+  fwd10:'<path d="m12 5l1.104-1.545c.41-.576.617-.864.487-1.13c-.13-.268-.46-.283-1.12-.314Q12.237 2 12 2C6.477 2 2 6.477 2 12s4.477 10 10 10s10-4.477 10-10a9.99 9.99 0 0 0-4-8"/><path d="M7.992 11.004C8.52 10.584 9 9.891 9.3 10.02s.204.552.204 1.212v4.776m6.498-3.408c0-1.38.066-1.752-.198-2.196s-.924-.406-1.584-.406s-1.14-.038-1.458.322c-.39.42-.222 1.2-.27 2.28c.108 1.44-.186 2.58.264 3.06c.324.396.9.336 1.584.348c.68-.008 1.092.024 1.428-.36c.372-.336.192-1.668.234-3.048Z"/>'   // go-forward-10-sec
+};
+// Sotto i 17 px il tratto è più spesso, altrimenti sparisce.
+const ico=(n,s)=>'<svg width="'+(s||22)+'" height="'+(s||22)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(s<17?2:1.5)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(P[n]||'')+'</svg>';
 document.querySelectorAll('i[data-i]').forEach(e=>{const t=document.createElement('template');t.innerHTML=ico(e.dataset.i,e.classList.contains('chev')?16:22);const s=t.content.firstChild;if(e.className)s.setAttribute('class',e.className);e.replaceWith(s)});
 
 const $=s=>document.querySelector(s);
@@ -2398,7 +2440,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=205;
+const VERSION=206;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -5720,12 +5762,6 @@ function vTurn(){
 /* ---------- lettore audio e video ----------
    Comandi dell'app al posto di quelli del browser. L'elemento <audio> o <video> resta quello nativo:
    mediaPlayer(m) crea solo i comandi, che si fermano da soli quando l'elemento lascia la pagina. */
-P.pause='<path d="M8.5 6.5v11M15.5 6.5v11" stroke-width="4"/>';
-P.back10='<path d="M5.2 7.6A8.6 8.6 0 1 1 3.4 13"/><path d="M4.6 3.4V8h4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
-P.fwd10='<path d="M18.8 7.6A8.6 8.6 0 1 0 20.6 13"/><path d="M19.4 3.4V8h-4.6"/><text x="12" y="15.8" font-size="8" font-weight="700" fill="currentColor" stroke="none" text-anchor="middle">10</text>';
-P.sound='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>';
-P.muted='<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="m16 9.5 5 5m0-5-5 5"/>';
-P.full='<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>';
 const MP_RATES=[1,1.25,1.5,2],MP_IDLE=2800;
 // La decodifica tiene in memoria tutto l'audio: oltre questi limiti resta la barra semplice.
 const WAVE_MAX=12e6,WAVE_SECONDS=360;
@@ -9480,14 +9516,16 @@ const sortFiles=(()=>{
 const ZONES=[['top',(EN?'Top':'In alto')],['mid',(EN?'Middle':'Al centro')],['low',(EN?'Bottom':'In basso')]];
 // Colori delle cartelle, per tonalità.
 const SWORD=['ruby','fiamma','coral','rame','orange','yellow','lime','sand','sage','mint','teal','sky','blue','cobalto','indigo','violet','lavender','fucsia','pink','silver'];
-// Colori di base per creare una combinazione; accanto c'è il selettore per sceglierne uno qualsiasi.
+// Colori di base per rifinire una zona; accanto c'è il selettore per sceglierne uno qualsiasi.
 const BASEWORD=['ruby','orange','mint','sky','violet','grigio'];
+// Quelli da cui nasce uno sfondo intero con un tocco: il grigio c'è già, è Grafite.
+const ONEWORD=['ruby','orange','yellow','mint','sky','violet'];
 const NUM_STYLES=[['outfit','Outfit'],['sys',(EN?'Classic':'Classici')],['dot',(EN?'Dotted':'A puntini')],['jer','Pixel'],['round','Round Pegs'],['tiny','Tiny5 Mono']];
 let cZone='top';
-let cEdit=null;   // combinazione in lavorazione: {i: posizione, o -1 se nuova; n: nome; was: tinte da rimettere annullando}
+let cEdit=null;   // combinazione in lavorazione: {i: posizione; n: nome; was: tinte da rimettere annullando}
 let cOrdering=false;
 let cTab='colors';
-const CUSTOM_TABS={colors:(EN?'Color and numbers':'Colore e numeri'),home:(EN?'Home screen':'Schermata Home')};
+const CUSTOM_TABS={colors:(EN?'Personalization':'Personalizzazione'),home:(EN?'Home screen':'Schermata Home')};
 const swInl=(k,l)=>'<label class="cr inl"><span>'+l+'</span><input type="checkbox" switch class="sw" data-k="'+k+'"'+(uiGet(k)?' checked':'')+'></label>';
 function uiGet(k){return k.split('.').reduce((o,x)=>o&&o[x],UI)}
 function uiSet(k,v){const ks=k.split('.'),last=ks.pop();let o=UI;ks.forEach(x=>o=o[x]);o[last]=v}
@@ -9498,12 +9536,33 @@ function mixLabel(){
   const set=BGSETS.find(([,...z])=>bgIs(z)),i=UI.mix.findIndex(m=>bgIs(m.z));
   return set?set[0]:i>=0?mixName(i):(EN?'Custom':'Personale')
 }
+// Da un solo colore: al centro quello scelto, sopra e sotto la stessa tinta ruotata di poco, con la stessa forza.
+function shades(id){
+  const [r,g,b]=[1,3,5].map(i=>parseInt(tintHex(id).slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2,a=d/2;
+  const h=!d?0:60*(hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d);
+  const turn=t=>'#'+[0,8,4].map(n=>{const k=(n+(h+t+360)/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
+  return [turn(-22),id,turn(22)]
+}
+// Accanto al titolo c'è ciò che si può fare con i colori di adesso: tenerli tra le combinazioni o rifinire quella scelta.
+function mixAct(){
+  if(BGSETS.some(([,...z])=>bgIs(z)))return '';
+  return UI.mix.some(m=>bgIs(m.z))?(EN?'<button type="button" class="cEditB" data-mix="edit">Edit</button>':'<button type="button" class="cEditB" data-mix="edit">Modifica</button>'):(EN?'<button type="button" class="cEditB" data-mix="keep">Save</button>':'<button type="button" class="cEditB" data-mix="keep">Salva</button>')
+}
+function mixSync(){   // senza ridisegnare: il selettore dei colori resta aperto mentre si prova
+  $('#cBody').querySelectorAll('[data-set],[data-own]').forEach(x=>{
+    const on=bgIs(x.dataset.set?BGSETS[x.dataset.set].slice(1):UI.mix[x.dataset.own].z);x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  const id=UI.bg.mid,one=!!tintHex(id)&&bgIs(shades(id)),own=one&&!ONEWORD.includes(id),any=$('#cBody').querySelector('.any');
+  $('#cBody').querySelectorAll('.sws button').forEach(x=>{const on=one&&x.dataset.v===id;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  if(any){any.classList.toggle('on',own);any.style.background=own?tintHex(id):'';$('#cAny').value=tintHex(id)||'#8c8c94'}
+  $('#cMixAct').innerHTML=mixAct()
+}
 // Un colore scelto a mano sta sull'ultimo cerchio, che altrimenti mostra tutti i colori.
-function cSwatches(){
-  return BASEWORD.map(id=>'<button type="button" data-v="'+id+'" aria-label="'+esc(PAL[id][0])+'" aria-pressed="false" style="--tint:'+PAL[id][4]+'"></button>').join('')
+function cSwatches(list=BASEWORD){
+  return list.map(id=>'<button type="button" data-v="'+id+'" aria-label="'+esc(PAL[id][0])+'" aria-pressed="false" style="--tint:'+PAL[id][4]+'"></button>').join('')
     +(EN?'<label class="any"><input type="color" id="cAny" aria-label="Another color"></label>':'<label class="any"><input type="color" id="cAny" aria-label="Un altro colore"></label>')
 }
 function cZoneSync(){   // zona scelta e tinte, senza ridisegnare
+  if(!cEdit){if(cTab==='colors')mixSync();return}
   const b=$('#cBody'),press=(x,on)=>{x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)};
   b.querySelectorAll('[data-zone]').forEach(x=>press(x,x.dataset.zone===cZone));
   const id=UI.bg[cZone],own=!!id&&!BASEWORD.includes(id),any=b.querySelector('.any');
@@ -9517,20 +9576,27 @@ function grip(group,key,label,index,order){
 const cGroup=(title,body,id='')=>'<section class="cBlock"'+(id?' id="'+id+'"':'')+'><h3 class="cgt">'+title+'</h3>'+body+'</section>';
 const cSet=(title,body,id='')=>'<section class="cSet"><h3'+(id?' id="setting-'+id+'"':'')+'>'+title+'</h3>'+body+'</section>';   // gruppo della scheda Sfondo
 function cRender(fresh=false){
+  // Modificando una combinazione il foglio resta alto com'era: lo spazio in più va all'anteprima.
+  const sheet=$('#custom'),h=sheet.offsetHeight;
+  if(!cEdit){sheet.style.minHeight='';sheet.classList.remove('making','wide')}
+  else if(!sheet.classList.contains('making')){
+    sheet.style.minHeight='min('+h+'px,calc(100% - var(--sat) - 20px))';
+    sheet.classList.toggle('wide',sheet.classList.contains('edge'));sheet.classList.add('making')
+  }
   const b=$('#cBody'),y=fresh?0:b.scrollTop,L={media:'Media',file:(EN?'Files':'File'),folder:(EN?'Folders':'Cartelle'),fav:(EN?'Favorites':'Preferiti')};
   const pages={
     colors:()=>{
       const pill=(attr,on,z,name)=>'<button type="button" '+attr+' aria-pressed="'+on+'"'+(on?' class="on"':'')+'><i style="background:'+tintBg(z)+'"></i>'+esc(name)+'</button>';
       const own=UI.mix.findIndex(m=>bgIs(m.z)),set=BGSETS.findIndex(([,...z])=>bgIs(z));
-      if(cEdit)return cSet((EN?'Name':'Nome'),'<input class="rmsg" id="cName" maxlength="18" autocomplete="off" aria-labelledby="setting-name" placeholder="'+esc((EN?'My mix ':'La mia ')+((cEdit.i<0?UI.mix.length:cEdit.i)+1))+'" value="'+esc(cEdit.n)+'">','name')
+      if(cEdit)return cSet((EN?'Name':'Nome'),'<input class="rmsg" id="cName" maxlength="18" autocomplete="off" aria-labelledby="setting-name" placeholder="'+esc((EN?'My mix ':'La mia ')+(cEdit.i+1))+'" value="'+esc(cEdit.n)+'">','name')
         +cSet((EN?'Color of each area':'Tinta di ogni zona'),(EN?'<div class="seg cColorSections" role="group" aria-label="Background area">':'<div class="seg cColorSections" role="group" aria-label="Zona dello sfondo">')+ZONES.map(([key,label])=>'<button type="button" data-zone="'+key+'" aria-pressed="false">'+label+'</button>').join('')+'</div>'
           +(EN?'<div class="sws" role="group" aria-label="Available colors">':'<div class="sws" role="group" aria-label="Tinte disponibili">')+cSwatches()+'</div>')
-        +'<div class="cActs">'+(cEdit.i<0?'':(EN?'<button type="button" class="del" data-mix="del">Delete</button>':'<button type="button" class="del" data-mix="del">Elimina</button>'))+(EN?'<button type="button" data-mix="cancel">Cancel</button><button type="button" class="main" data-mix="save">Save</button></div>':'<button type="button" data-mix="cancel">Annulla</button><button type="button" class="main" data-mix="save">Salva</button></div>');
+        +(EN?'<div class="cActs"><button type="button" class="del" data-mix="del">Delete</button><button type="button" data-mix="cancel">Cancel</button><button type="button" class="main" data-mix="save">Save</button></div>':'<div class="cActs"><button type="button" class="del" data-mix="del">Elimina</button><button type="button" data-mix="cancel">Annulla</button><button type="button" class="main" data-mix="save">Salva</button></div>');
       return (EN?'<p class="fn" id="cDark">With the Dark theme the background is solid black. Colors show with Glass and Light.</p><div id="cTints">':'<p class="fn" id="cDark">Con il tema Scuro lo sfondo è nero pieno. I colori si vedono con Glass e Chiaro.</p><div id="cTints">')
         +cSet((EN?'Combinations':'Combinazioni'),(EN?'<div class="cSets" role="group" aria-label="Color combinations">':'<div class="cSets" role="group" aria-label="Combinazioni di colori">')+BGSETS.map(([name,...z],i)=>pill('data-set="'+i+'"',i===set,z,name)).join('')
           +UI.mix.map((m,i)=>pill('data-own="'+i+'"',i===own&&set<0,m.z,mixName(i))).join('')
-          +'<button type="button" class="new" data-mix="new"><i>'+ico('plus',18)+(EN?'</i>Create</button></div>':'</i>Crea</button></div>')
-          +(own>=0&&set<0?'<button type="button" class="cEditB" data-mix="edit">'+ico('pen',18)+(EN?'Edit ':'Modifica ')+esc(mixName(own))+'</button>':''))
+          +'</div>')
+        +(EN?'<section class="cSet cMine"><div><h3 id="setting-mine">Your color</h3><span id="cMixAct"></span></div><div class="sws" role="group" aria-labelledby="setting-mine">':'<section class="cSet cMine"><div><h3 id="setting-mine">Il tuo colore</h3><span id="cMixAct"></span></div><div class="sws" role="group" aria-labelledby="setting-mine">')+cSwatches(ONEWORD)+'</div></section>'
         +'<div class="cSet">'+swInl('bg.move',(EN?'Animated background':'Sfondo animato'))+(EN?'<p class="fn" id="cMoveNote" hidden>The background is still for now because Motion is off in Settings.</p></div></div>':'<p class="fn" id="cMoveNote" hidden>Ora lo sfondo resta fermo perché Movimenti è spento nelle Impostazioni.</p></div></div>')
         +cSet((EN?'Numbers':'Numeri'),(EN?'<div class="seg" role="group" aria-label="Number style" data-k="num">':'<div class="seg" role="group" aria-label="Stile dei numeri" data-k="num">')+NUM_STYLES.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(UI.num===v)+'"'+(UI.num===v?' class="on"':'')+'><span class="nsam" aria-hidden="true">24</span>'+l+'</button>').join('')+'</div>')
     },
@@ -9541,7 +9607,7 @@ function cRender(fresh=false){
         +cGroup((EN?'Tiles':'Riquadri'),(EN?'<p class="fn cHint" id="cCardsOff" hidden>They’re hidden for now. Your choices will show when you turn “Main tiles” back on.</p><div class="cgrp">':'<p class="fn cHint" id="cCardsOff" hidden>Ora sono nascosti. Le scelte si vedranno quando riattivi “Riquadri principali”.</p><div class="cgrp">')+row('dash','all',(EN?'Whole archive':'Tutto l\'archivio'),0,null,UI.dash.all)+UI.dash.order.map((k,n,a)=>row('dash',k,L[k],n,a,UI.dash[k])).join('')+'</div>')
     }
   };
-  $('#cTitle').textContent=cTab==='colors'&&cEdit?(cEdit.i<0?(EN?'New combination':'Nuova combinazione'):(EN?'Edit':'Modifica')):CUSTOM_TABS[cTab];
+  $('#cTitle').textContent=cTab==='colors'&&cEdit?(EN?'Edit':'Modifica'):CUSTOM_TABS[cTab];
   $('#custom').dataset.tab=cTab;$('#cPreviewDock').hidden=cTab==='home';
   b.innerHTML='<div id="c-'+cTab+'" data-custom-page="'+cTab+'">'+pages[cTab]()+'</div>';
   b.classList.toggle('cOrdering',cOrdering);$('#cPrev').innerHTML=dash(true);cHomeSync();cBgSync();cZoneSync();b.scrollTop=y;
@@ -9570,7 +9636,7 @@ function cApply(k,save=true){
   if(save)uiSave();
   uiApply(UI);rowSize();sqRescan();if(!k||k.startsWith('home')||k.startsWith('dash')){const p=$('#cPrev');if(p)p.innerHTML=dash(true);render()}else sched.sync()}   // il resto sono solo variabili CSS
 let customOpener=null;
-// Colore e numeri e Schermata Home usano lo stesso foglio, una pagina alla volta.
+// Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;cRender(true);
   const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
@@ -9586,13 +9652,14 @@ function closeCustom(all=false){
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 function mixDo(act){
   const own=UI.mix.findIndex(m=>bgIs(m.z));
-  if(act==='new'||act==='edit'){cEdit={i:act==='new'?-1:own,n:act==='new'?'':UI.mix[own].n,was:bgNow()};cZone='top';cRender(true);return}
+  if(act==='edit'){cEdit={i:own,n:UI.mix[own].n,was:bgNow()};cZone='top';cRender(true);return}
+  if(act==='keep'){
+    if(UI.mix.length>=24){toast((EN?'You can save up to 24 combinations':'Puoi salvare fino a 24 combinazioni'));return}
+    UI.mix.push({n:'',z:bgNow()});cApply('bg');cRender();return
+  }
   if(act==='cancel'){mixCancel();return}
   if(act==='del'){UI.mix.splice(cEdit.i,1);bgSet(BGSETS[0].slice(1))}
-  else{
-    const m={n:$('#cName').value.trim(),z:bgNow()};
-    if(cEdit.i<0){if(UI.mix.length>=24){toast((EN?'You can save up to 24 combinations':'Puoi salvare fino a 24 combinazioni'));return}UI.mix.push(m)}else UI.mix[cEdit.i]=m
-  }
+  else UI.mix[cEdit.i]={n:$('#cName').value.trim(),z:bgNow()};
   cEdit=null;cApply('bg');cRender(true)
 }
 $('#cBack').addEventListener('click',()=>closeCustom());
@@ -9602,17 +9669,20 @@ $('#cBody').addEventListener('click',e=>{
   const set=e.target.closest('[data-set],[data-own]');
   if(set){bgSet(set.dataset.set?BGSETS[set.dataset.set].slice(1):UI.mix[set.dataset.own].z);cApply('bg');cRender();return}
   const mix=e.target.closest('[data-mix]');if(mix){mixDo(mix.dataset.mix);return}
-  // Finché la combinazione non si salva cambia solo l'anteprima.
   const sw=e.target.closest('.sws button');
+  if(sw&&!cEdit){bgSet(shades(sw.dataset.v));cApply('bg');mixSync();return}
+  // Finché la combinazione non si salva cambia solo l'anteprima.
   if(sw){UI.bg[cZone]=sw.dataset.v;cZoneSync();cApply('bg',false);return}
   const bt=e.target.closest('.seg button');
   if(bt){segPick(bt);return}
   if(e.target.closest('#cOrder')){finishOrder(false);cOrdering=!cOrdering;cRender();$('#cOrder').focus({preventScroll:true})}
 });
 $('#cBody').addEventListener('input',e=>{
-  if(e.target.id==='cAny'){UI.bg[cZone]=e.target.value;cZoneSync();cApply('bg',false)}
+  if(e.target.id==='cAny'&&!cEdit){bgSet(shades(e.target.value));cApply('bg',false);mixSync()}
+  else if(e.target.id==='cAny'){UI.bg[cZone]=e.target.value;cZoneSync();cApply('bg',false)}
   else if(e.target.id==='cName')cEdit.n=e.target.value
 });
+$('#cBody').addEventListener('change',e=>{if(e.target.id==='cAny'&&!cEdit)uiSave()});   // un colore qualsiasi si salva quando il selettore si chiude
 function segPick(bt){
   const k=bt.parentElement.dataset.k,v=bt.dataset.v;uiSet(k,k==='text'?+v:v);
   bt.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===bt);x.setAttribute('aria-pressed',String(x===bt))});
@@ -10218,7 +10288,7 @@ sqInit(sqFind(document.body));
   const fit=el=>{
     const body=el.querySelector('.sh-b'),y=body.scrollTop;
     el.classList.remove('edge');
-    if(body.scrollHeight>body.clientHeight+1){el.classList.add('edge');body.scrollTop=y}
+    if(body.scrollHeight>body.clientHeight+1||el.classList.contains('wide')){el.classList.add('edge');body.scrollTop=y}
   };
   const watch=new ResizeObserver(list=>{for(const {target} of list)fit(target)});
   const all=document.querySelectorAll('.sheet,.dpage');
@@ -10546,7 +10616,7 @@ document.addEventListener('keydown',e=>{
 #vaultDlg #vaultStatus{color:var(--l-green,#b4eddf);overflow-wrap:anywhere}
 </style>
 <dialog id="vaultDlg" aria-labelledby="vaultTitle">
-  <header class="sh-h"><span class="side"></span><h2 id="vaultTitle">Cassaforte</h2><button class="cb sm" id="vaultClose" aria-label="Chiudi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+  <header class="sh-h"><span class="side"></span><h2 id="vaultTitle">Cassaforte</h2><button class="cb sm" id="vaultClose" aria-label="Chiudi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 19L5 5.001M19 5L5 18.999"/></svg></button></header>
   <p id="vaultStatus" role="status"></p>
   <div id="vaultBody"></div>
   <p>La cassaforte è locale e separata dai backup di Archivio. Esporta una copia cifrata prima di cancellare i dati del browser. Se perdi la password, i contenuti non sono recuperabili.</p>

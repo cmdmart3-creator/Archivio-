@@ -70,7 +70,7 @@ def new_note(page):
 
 def open_custom_panel(page, panel):
     tab = {'cards': 'home', 'sections': 'home'}.get(panel, panel)
-    # Colore e numeri e Schermata Home sono due voci delle Impostazioni: se ne apre una alla volta.
+    # Personalizzazione e Schermata Home sono due voci delle Impostazioni: se ne apre una alla volta.
     if page.locator(f'[data-custom-page="{tab}"]').is_visible():
         return
     if page.locator('#custom.on').count():
