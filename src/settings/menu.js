@@ -7,7 +7,7 @@ const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySel
 function openSub(id,opener){
   closeSubs(false);
   const el=$('#'+id);subOpener=opener||null;
-  $('#settings').inert=true;el.inert=false;el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
+  $('#settings').inert=true;el.inert=false;sbReady(el);el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
 }
 function closeSub(el,focus=true){

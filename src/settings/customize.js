@@ -113,7 +113,7 @@ let customOpener=null;
 // Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;if(tab==='colors')mixKeep();cRender(true);
-  const el=$('#custom');el.inert=false;el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
+  const el=$('#custom');el.inert=false;sbReady(el);el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
 }
 function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
