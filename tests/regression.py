@@ -258,7 +258,7 @@ def check_settings(page):
     # Uscendo dal cestino si torna alle Impostazioni.
     click(page, '#bHome')
     page.locator('#settings.on').wait_for()
-    assert 'Testo nelle foto' in page.inner_text('#ocrGrp')
+    assert page.locator('#settings #ocrGrp').count() == 0 and page.locator('#healthDialog #ocrGrp').count() == 1
     # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
     for glow in ['#tgGrp > .air', '#search .ss > .air']:
         assert page.locator(glow).evaluate('el=>getComputedStyle(el).maskImage') == 'none', glow

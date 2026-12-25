@@ -339,11 +339,19 @@ def check_browser():
         # Il bagliore si accende solo mentre l'app lavora: invio al bot, backup, testo nelle foto, ricerca.
         air = "s=>{const e=document.querySelector(s+'>.air'),c=getComputedStyle(e);return [c.visibility,getComputedStyle(e,'::before').animationPlayState]}"
         click(page, '#bSet')
-        for group in ['#tgGrp', '#bkGrp', '#ocrGrp']:
+        for group in ['#tgGrp', '#bkGrp']:
             assert page.evaluate(air, group)[0] == 'hidden', group
             page.evaluate("s=>{const g=document.querySelector(s);g.closest('.sheet').classList.add('on');g.classList.add('ai-on')}", group)
             assert page.evaluate(air, group) == ['visible', 'running'], group
             page.evaluate("s=>{const g=document.querySelector(s),p=g.closest('.sheet');if(p.id!=='settings')p.classList.remove('on');g.classList.remove('ai-on')}", group)
+        # La lettura delle foto sta in Spazio e controlli, che si mostra solo se ci sono foto.
+        click(page, '#openHealth')
+        page.evaluate("document.querySelector('#healthOcr').hidden=false")
+        assert page.evaluate(air, '#ocrGrp')[0] == 'hidden'
+        page.evaluate("document.querySelector('#ocrGrp').classList.add('ai-on')")
+        assert page.evaluate(air, '#ocrGrp') == ['visible', 'running']
+        page.evaluate("document.querySelector('#ocrGrp').classList.remove('ai-on')")
+        click(page, '#healthClose')
         click(page, '#setDone')
         page.wait_for_timeout(300)
         click(page, '#bSearch')
