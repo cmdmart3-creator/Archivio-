@@ -36,7 +36,7 @@ html:root body.t2 .ic{background:rgb(var(--w)/.09);box-shadow:none}
 html:root body.t2 .row+.row::before{background:rgb(var(--w)/.08)}
 
 /* ---- dentro un pannello ---- */
-html:root body.t2 :is(.grp,.cgrp,.seg,#nbody,#nview,#recognized article,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
+html:root body.t2 :is(.grp,.cgrp,.seg,#nbody,#nview,.sheet .dcard,.sheet .allbtn,dialog .allbtn){background:var(--s-in);box-shadow:none}
 html:root body.t2 :is(.sf input,.ss .cb,#toggleFilters:not([aria-expanded=true])){background:var(--s-in);box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
 /* scelta attiva: sempre un velo più chiaro con testo bianco */
 html:root body.t2 :is(.seg button.on,.sortbar button.on){background:var(--s-on);color:var(--ink);box-shadow:none}
@@ -51,7 +51,7 @@ html:root body.t2 :is(.grp .row,.group .row,#noteAttMenu .allbtn,.cb:not(#bAdd),
 html:root body.t2 :is(.sortbar,.seg) button:active{color:var(--ink)}
 
 /* ---- fogli: staccati dai bordi se sono bassi, come il menu «…»; quelli alti arrivano ai lati e al fondo (sheets.js) ---- */
-/* .dpage: le pagine che sono un <dialog> (Spazio e controlli, Documenti riconosciuti) hanno la stessa forma e lo stesso movimento */
+/* .dpage: le pagine che sono un <dialog> (Spazio e controlli) hanno la stessa forma e lo stesso movimento */
 dialog.dpage{position:fixed;top:auto;width:auto;height:auto;max-width:720px;margin:0 auto;padding:0;overflow:hidden;color:var(--ink)}
 dialog.dpage[open]{display:flex;flex-direction:column}
 .dpage .sh-b{overscroll-behavior:contain}

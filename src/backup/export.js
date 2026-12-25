@@ -5,8 +5,7 @@ let TRASHFROM='';
 function openTrash(from){TRASHFROM=from;TRASH=true;ARCH=false;filter='all';if(SEL.on)endSel();render();window.scrollTo({top:0})}
 $('#bArcSet').addEventListener('click',()=>{closeSheet($('#settings'));openArch('set')});
 $('#bTrash').addEventListener('click',()=>{closeSheet($('#settings'));openTrash('set')});
-$('#ocrT').addEventListener('change',e=>{LS.set('archivio.ocr',e.target.checked?'1':'0');ocrStatus();if(e.target.checked)setTimeout(bgPump,300)});
-$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();trashLabel();$('#ocrT').checked=ocrOn();ocrStatus();lastLabel();setSummary()});
+$('#bSet').addEventListener('click',()=>{openSheet($('#settings'));bkUI();bkRefreshRoute();tgUI();trashLabel();lastLabel();setSummary()});
 $('#setDone').addEventListener('click',()=>closeSheet($('#settings')));
 $('#scrim').addEventListener('click',()=>closeSheet($('#settings')));
 let zipP=null;

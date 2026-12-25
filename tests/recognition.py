@@ -12,16 +12,17 @@ def check_recognition(page):
     page.wait_for_selector('#list [data-id]')
     page.reload()
     ready(page)
-    click(page, '#bSet')
-    click(page, '#openRecognition')
-    page.wait_for_selector('#recognitionDlg[open]')
-    assert 'Fattura' in page.inner_text('#recognized')
-    # Nessuna data proposta: resta soltanto Apri.
-    assert page.locator('#recognized button').all_inner_texts() == ['Apri']
-    click(page, '#recognized [data-doc]')
-    page.wait_for_selector('#viewer')
-    click(page, '#vClose')
-    page.wait_for_selector('#viewer', state='hidden')
+    # v210: la pagina non c'è più, la categoria resta nei filtri della ricerca.
+    assert page.locator('#recognitionDlg').count() == 0
+    click(page, '#bSearch')
+    page.fill('#sq', 'prova')
+    click(page, '#toggleFilters')
+    page.wait_for_selector('#categoryField', state='visible')
+    page.select_option('#searchCategory', 'Fattura')
+    click(page, '#applyFilters')
+    page.wait_for_selector('#sres [data-id]')
+    click(page, '#sx')
+    page.wait_for_selector('#search', state='hidden')
 
 
 def check_old_data(page):

@@ -26,6 +26,16 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Interfaccia più semplice dalla v210
+
+- **Icone**: anche i simboli rimasti fuori (stella e × dei filtri, frecce dell’ordinamento, maniglie, strumenti delle note) sono di Hugeicons. Date e dimensioni, Estrai e Apri la Cassaforte hanno un’icona propria.
+- **Pannelli**: Collegamenti, Allega, Posizione, Metti in cartella e quelli delle note hanno il titolo al centro e la × a destra, come le altre pagine. I controlli bassi si toccano su un’area più alta, senza cambiare aspetto.
+- **Testi**: tolte le spiegazioni ovvie e accorciate le altre. Restano gli avvisi su password, copie e dati che si possono perdere.
+- **Testo nelle foto** si legge sempre, senza interruttore: la vecchia scelta si ignora, anche nei backup. Avanzamento e nuovo tentativo sono in **Spazio e controlli**. Una foto che non si legge, o che chiude l’app durante la lettura, si prova tre volte (`ocrTry`); poi solo toccando la riga.
+- La pagina **Documenti riconosciuti** non c’è più. Le categorie restano nei filtri della ricerca e nelle cartelle suggerite.
+
+Le prove sono in `tests/media.py`, `tests/recognition.py`, `tests/settings.py` e `tests/backup_roundtrip.py`.
+
 ## Nuove combinazioni dalla v209
 
 - In **Personalizzazione** l’elenco delle combinazioni finisce sempre con **Nuova**, anche quando ne usi una tua. **Modifica** compare accanto al titolo solo per le tue.
@@ -437,7 +447,7 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 
 ## Funzionalità facoltative dalla v78
 
-Nelle **Impostazioni** restano tre scelte personali: **Testo nelle foto**, **Strumenti di scrittura** e **Cassaforte**. Le preferenze si applicano a questo browser.
+Nelle **Impostazioni** restano due scelte personali: **Strumenti di scrittura** e **Cassaforte** (dalla v210 il testo nelle foto si legge sempre). Le preferenze si applicano a questo browser.
 
 Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 

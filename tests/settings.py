@@ -24,7 +24,7 @@ def check_markup():
     parser.feed((root / "src/settings/settings.html").read_text())
     ids = parser.ids
     pages = {
-        "settings": ["wBackup", "wCreate", "bCustom", "motionT", "bHomeSet", "feature-notes", "ocrT", "vOcr", "openRecognition",
+        "settings": ["wBackup", "wCreate", "bCustom", "motionT", "bHomeSet", "feature-notes",
                      "bTrash", "vTrash", "bArcSet", "openHealth", "vSpace", "feature-vault", "openVault", "cReset", "vVer"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
     }
@@ -33,11 +33,10 @@ def check_markup():
             assert ids[name][1] == page, (name, page)
     assert "inert" in ids["pBackup"][2] and "subp" in ids["pBackup"][2]["class"]
     assert not {"pArchive", "pTools", "pInfo"} & set(ids)   # v204: una pagina sola, senza categorie
-    # Spazio e controlli, Documenti e scadenze sono sempre visibili; la Cassaforte dipende dall'interruttore.
+    # Spazio e controlli è sempre visibile; la Cassaforte dipende dall'interruttore.
     assert "hidden" in ids["openVault"][2]
-    for button in ["openHealth", "openRecognition"]:
-        assert "hidden" not in ids[button][2]
-    assert ids["ocrT"][2]["type"] == "checkbox"
+    assert "hidden" not in ids["openHealth"][2]
+    assert not {"ocrT", "openRecognition"} & set(ids)   # v210: il testo nelle foto si legge sempre, le categorie restano nei filtri
     assert ids["bkStatus"][2]["role"] == "status"
     print("check_settings_markup OK")
 
@@ -51,7 +50,7 @@ def check_settings(page):
     click(page, '#bSet')
     page.wait_for_selector('#settings.on')
     # Tutto in una pagina, divisa per argomento. Con l'archivio vuoto il backup non chiede niente.
-    assert [t.lower() for t in page.locator('#settings .cgt').all_inner_texts()] == ['aspetto', 'generali', 'ricerca', 'archivio', 'privacy']
+    assert [t.lower() for t in page.locator('#settings .cgt').all_inner_texts()] == ['aspetto', 'generali', 'archivio', 'privacy']
     assert page.locator('#wBackupT').inner_text() == 'Nessun backup'
     assert page.locator('#wBackupState').inner_text() == 'Archivio vuoto'
     assert page.locator('#wCreate').is_hidden()
@@ -86,12 +85,11 @@ def check_settings(page):
         assert page.evaluate("'#'+document.activeElement.id") == opener
     assert page.evaluate("JSON.parse(localStorage['archivio.ui']).num") == 'jer' and page.locator('#vHome').inner_text() == '4 sezioni'
 
-    assert page.locator('#ocrT').is_visible()
     assert page.locator('[data-feature]').count() == 2
     assert page.locator('#feature-notes').is_hidden()   # nessuna nota autonoma
     assert page.locator('#openVault').is_hidden()
     page.locator('#feature-vault').check()
-    for selector in ['#openHealth', '#openRecognition', '#openVault']:
+    for selector in ['#openHealth', '#openVault']:
         assert page.locator(selector).is_visible()
 
     # Tutte le pagine restano dentro lo schermo, anche con il testo ingrandito.

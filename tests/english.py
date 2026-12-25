@@ -95,9 +95,6 @@ def check_screens(page):
         page.wait_for_timeout(500)
         look(page, action)
     click(page, '#healthClose')
-    click(page, '#openRecognition')
-    look(page, 'Documenti riconosciuti')
-    page.keyboard.press('Escape')
     # Numeri e date con le abitudini della lingua.
     page.locator('#fin').set_input_files([dict(name='big.bin', mimeType='application/octet-stream', buffer=bytes(1572864))])
     page.locator('#list', has_text='File · 1.5 MB · Today').wait_for()

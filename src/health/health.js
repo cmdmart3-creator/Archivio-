@@ -101,10 +101,10 @@ function healthActive(run){return healthRun===run&&(healthDialog.open||healthPre
 function healthShow(){
   ++healthRun;
   for(const id of ['duplicateReport','integrityReport','backupReport'])$('#'+id).replaceChildren();
-  healthDialog.querySelectorAll('button').forEach(b=>b.disabled=false);
+  healthDialog.querySelectorAll('button:not(#ocrRetry)').forEach(b=>b.disabled=false);
   if(!healthDialog.open)healthDialog.showModal();
   healthDialog.querySelector('.sh-b').scrollTop=0;
-  spaceReset();
+  spaceReset();ocrStatus();
   healthStorage(healthRun);
 }
 $('#openHealth').addEventListener('click',healthShow);

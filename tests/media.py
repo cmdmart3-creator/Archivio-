@@ -2,7 +2,7 @@
 import io
 import os
 import wave
-from regression import URL, items, ready, serve, sync_playwright
+from regression import URL, click, items, ready, serve, sync_playwright
 
 
 
@@ -90,6 +90,41 @@ def check_background(page):
     assert 'attesa.pdf' in done
 
 
+def check_ocr_tries(page):
+    """Una foto che chiude l'app durante la lettura si prova tre volte, poi solo a mano; la vecchia scelta «spento» non conta."""
+    page.evaluate("localStorage.setItem('archivio.ocr','0')")
+    page.add_init_script("Object.defineProperty(HTMLScriptElement.prototype,'integrity',{set(){}})")
+    page.set_input_files('#fin', dict(name='blocca.svg', mimeType='image/svg+xml',
+                                      buffer=b'<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>'))
+    photo = lambda: next(i for i in items(page) if i['name'] == 'blocca.svg')
+    page.wait_for_function("document.querySelector('#list').innerText.includes('blocca')||!document.querySelector('#toast.prog')&&document.querySelector('#toast.on')")
+    page.wait_for_timeout(500)
+    for n in (1, 2, 3):
+        page.reload()   # la lettura precedente non è mai finita
+        ready(page)
+        page.wait_for_function('window.reading')
+        assert photo()['ocrTry'] == n and not photo().get('ocr')
+    # Uscire dall'app mentre legge non è un tentativo.
+    page.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(200)
+    assert photo()['ocrTry'] == 2
+    page.reload()
+    ready(page)
+    page.wait_for_function('window.reading')
+    page.reload()
+    ready(page)
+    page.wait_for_timeout(5500)
+    assert page.evaluate('!window.reading') and photo()['ocrTry'] == 3
+    click(page, '#bSet')
+    click(page, '#openHealth')
+    assert '1 non riuscite' in page.inner_text('#vOcr'), page.inner_text('#vOcr')
+    click(page, '#ocrRetry')
+    page.wait_for_function('window.reading')
+    page.evaluate('window.finish()')
+    page.wait_for_function("document.querySelector('#vOcr').textContent.startsWith('Tutte lette')")
+    assert photo()['ocr'] == 1 and photo()['ocrTry'] == 0
+
+
 if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
@@ -102,6 +137,7 @@ if __name__ == '__main__':
             page.goto(URL)
             ready(page)
             check_background(page)
+            check_ocr_tries(page)
             page.unroute('**/vendor/pdfjs-3.11.174.min.js')
             page.reload()
             ready(page)

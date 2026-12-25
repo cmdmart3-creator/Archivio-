@@ -18,7 +18,7 @@ const sortFiles=(()=>{
   const target=p=>p&&(p.make||FOLDERS.get(p.fid)&&!FOLDERS.get(p.fid).del)?p:null;
   const ready=()=>left.filter(id=>target(plan.get(id)));
   const makeColor=name=>FNEXT[(fList().length+[...new Set([...plan.values()].map(p=>p.make).filter(Boolean))].indexOf(name))%FNEXT.length];
-  const blank=i=>i.kind==='image'&&!i.ocr&&ocrOn()?'Testo non ancora letto':'Nessun suggerimento';
+  const blank=i=>i.kind==='image'&&!i.ocr?'Testo non ancora letto':'Nessun suggerimento';
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
     return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?'Resta fuori dalle cartelle':blank(i))+'</small></span>'

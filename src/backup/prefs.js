@@ -1,12 +1,12 @@
-/* Preferenze nei backup: Aspetto e Home, funzioni facoltative, ordinamenti e lettura del testo.
+/* Preferenze nei backup: Aspetto e Home, funzioni facoltative e ordinamenti.
+   La lettura del testo nelle foto è sempre attiva: la vecchia scelta (ocr) si ignora, anche nelle copie di prima.
    Restano fuori il collegamento Telegram con la sua password (lo ZIP non è cifrato) e ciò che riguarda solo questo dispositivo. */
 const prefObj=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:null;
 const PREFS={
   // La lingua resta quella di questo dispositivo.
   ui:['archivio.ui',v=>{if(!prefObj(v))return null;const {lang,...rest}=v;return Object.keys(rest).length?rest:null},true],
   features:['archivio.features',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([,on])=>typeof on==='boolean')),true],
-  sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true],
-  ocr:['archivio.ocr',v=>['0','1'].includes(v)?v:null]
+  sort:['archivio.sort',v=>prefObj(v)&&Object.fromEntries(Object.entries(v).filter(([k,x])=>Object.hasOwn(SORTS,k)&&Array.isArray(x)&&SORTS[k].includes(x[0])).map(([k,x])=>[k,[x[0],x[1]===true]])),true]
 };
 // Legge o ripulisce: solo le voci note e valide, le altre si ignorano.
 function prefsClean(raw){
@@ -33,7 +33,6 @@ function prefsApply(next){
   if(next.sort)SORT=next.sort;
   if(next.features)featuresReload();
   if(next.ui)uiReload();
-  if(next.ocr){$('#ocrT').checked=ocrOn();ocrStatus();if(ocrOn())setTimeout(bgPump,1500)}
   setSummary();render();
   return true
 }

@@ -18,7 +18,7 @@ def check_features(page):
     # Gli strumenti di scrittura si vedono solo se c'è ancora una nota autonoma: qui l'archivio è vuoto.
     assert page.locator('#feature-notes').is_hidden()
     page.locator('#feature-vault').check()
-    for button in ['#openHealth', '#openRecognition', '#openVault']:
+    for button in ['#openHealth', '#openVault']:
         assert page.locator(button).is_visible()
     # Condividi con Archivio è stato tolto: la guida non c'è e l'indirizzo #raccolta non apre nulla.
     assert page.locator('#shareGuide, #shareHelp, #sharePaste').count() == 0
