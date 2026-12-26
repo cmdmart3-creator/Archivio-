@@ -50,13 +50,13 @@ def pictures(page):
     return {n: Image.open(io.BytesIO(bytes(b))).convert('RGB') for n, b in raw.items()}
 
 
-def settled(page, names, seconds=40):
+def settled(page, names, seconds=40, read=pictures):
     """Aspetta che ogni file abbia una miniatura o un tentativo fallito, e restituisce le miniature."""
     for _ in range(seconds * 4):
         marks, ids = page.evaluate(MARKS), {i['name']: i['id'] for i in items(page)}
         got = page.evaluate(DB, ['thumbs', 'getAllKeys', None])
         if all(ids[n] in got or marks.get(ids[n]) == 2 for n in names):
-            return pictures(page)
+            return read(page)
         page.wait_for_timeout(250)
     raise AssertionError((marks, [n for n in names if ids[n] not in got]))
 
@@ -213,8 +213,10 @@ def check_many(page, asked):
     heap = lambda: (cdp.send('HeapProfiler.collectGarbage'), cdp.send('Runtime.getHeapUsage')['usedSize'])[1] / 1048576
     before, start = heap(), time.time()
     page.evaluate('window.__long.length=0')
-    pics = settled(page, files, 240)
-    took, longest = time.time() - start, max(page.evaluate('window.__long') or [0])
+    # I blocchi si leggono prima delle miniature: anche estrarle tutte per la prova ferma la pagina.
+    blocks = settled(page, files, 240, lambda p: p.evaluate('window.__long'))
+    took, longest = time.time() - start, max(blocks or [0])
+    pics = pictures(page)
     assert len(pics) == len(files)
     weight = page.evaluate(DB, ['items', 'getAll', None]) and sum(len(p.tobytes()) for p in pics.values())
     grown = heap() - before
