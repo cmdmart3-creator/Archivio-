@@ -53,7 +53,6 @@
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgb(var(--w)/.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}

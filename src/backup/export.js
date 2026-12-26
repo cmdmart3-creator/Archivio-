@@ -105,7 +105,7 @@ async function restorePreparedBackup(){
 }
 function bkUI(){
   const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),status=$('#bkStatus');
-  airOn(g,!!BKRUN);
+  dotRun(g,!!BKRUN);
   b.classList.toggle('ready',!!BK&&!BKRUN);
   b.disabled=!!BKRUN||!!BK?.saving;
   status.hidden=!BK?.status||!!BKRUN;
@@ -225,7 +225,7 @@ async function doBackup(){
     const prepared={rev,at,bad,url,file,stamp,name,diskToken:writer.token,desc:(bad.length?'Esclusi '+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size),
       status:bad.length?'Copia incompleta: conserva il backup precedente.':''};
     BKRUN.msg='Conservo lo ZIP sul dispositivo…';bkUI();await bkStage(prepared,out);
-    BK=prepared;BKRUN=null;bkUI();render();
+    BK=prepared;BKRUN=null;bkUI();if(!bad.length)dotOk($('#bkGrp'));render();
     if(!bad.length&&$('#settings').classList.contains('on'))saveBackup(true);
   }catch(e){
     if(writer)try{await writer.abort()}catch(_){}

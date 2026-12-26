@@ -1,6 +1,5 @@
 /* ---------- movimento ---------- */
 /* numeri veri: senza registrazione il browser salta da un valore all'altro invece di sfumare */
-@property --tp{syntax:"<number>";inherits:true;initial-value:0}
 @property --p{syntax:"<number>";inherits:true;initial-value:.08}
 :root{--spring:cubic-bezier(.2,.9,.3,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
 @keyframes fadein{from{opacity:0}}

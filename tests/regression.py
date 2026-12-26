@@ -259,13 +259,8 @@ def check_settings(page):
     click(page, '#bHome')
     page.locator('#settings.on').wait_for()
     assert page.locator('#settings #ocrGrp').count() == 0 and page.locator('#healthDialog #ocrGrp').count() == 1
-    # Il bagliore di Telegram è lo stesso della ricerca: nessuna maschera che lo spenga in basso.
-    for glow in ['#tgGrp > .air', '#search .ss > .air']:
-        assert page.locator(glow).evaluate('el=>getComputedStyle(el).maskImage') == 'none', glow
-        # Il bagliore prosegue oltre il suo centro: se il riquadro si accorcia non resta un taglio netto.
-        for part in ['::before', '::after']:
-            image = page.locator(glow).evaluate('(el,p)=>getComputedStyle(el,p).backgroundImage', part)
-            assert image.startswith('radial-gradient(62% 30%') and '100%' not in image, (glow, part, image)
+    # Il bagliore resta soltanto nel lettore audio.
+    assert page.locator('.air').count() == 0
     click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
     for key in ['round', 'tiny', 'outfit']:

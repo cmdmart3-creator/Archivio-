@@ -10,8 +10,26 @@ let tT;
 let tShown=0,tSticky=false,tKeep=false;
 function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform='';t.inert=true}
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
+let tDone=null;
+function tprog(x){const t=$('#toast');t.classList.add('prog');setPct(t.querySelector('.pct'),x)}
+/* Avviso di fine lavoro: la pillola dell'avanzamento si chiude in un cerchio con la spunta e si riapre con il risultato. */
+function toastDone(...args){
+  const t=$('#toast'),live=t.classList.contains('on')&&tSticky,w=t.offsetWidth,h=t.offsetHeight;
+  toast(...args);
+  if(!live||flowStill()||!t.animate)return;
+  const tm=$('#tm'),W=t.offsetWidth,H=t.offsetHeight,ms=1500,fade=[{opacity:0},{opacity:0,offset:.7},{opacity:1}];
+  // Larghezza ferma: il testo non va a capo mentre la pillola si riapre.
+  tm.style.flex='none';tm.style.width=tm.offsetWidth+'px';t.classList.add('morph');
+  const run=[t.animate([{width:w+'px',height:h+'px',minHeight:0,easing:'cubic-bezier(.4,0,.2,1)'},{width:'56px',height:'56px',minHeight:0,offset:.24},{width:'56px',height:'56px',minHeight:0,offset:.64,easing:'cubic-bezier(.3,1.3,.5,1)'},{width:W+'px',height:H+'px',minHeight:0}],ms),
+    t.querySelector('.tok').animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.64},{opacity:0,offset:.78},{opacity:0}],ms),
+    t.querySelector('.tok path').animate([{strokeDashoffset:24},{strokeDashoffset:24,offset:.2},{strokeDashoffset:0,offset:.44},{strokeDashoffset:0}],ms),
+    tm.animate(fade,ms),$('#tu').animate(fade,ms)];
+  const end=tDone=()=>{if(tDone!==end)return;tDone=null;run.forEach(a=>a.cancel());t.classList.remove('morph');tm.style.flex=tm.style.width=''};
+  run[0].onfinish=end;
+  t._d+=ms-300;clearTimeout(tT);tT=setTimeout(hideToast,t._d)
+}
 function toast(msg,undo,ms,label,whole,keep){
-  const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
+  const t=$('#toast');tDone?.();$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||'Annulla';
   u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=undo&&whole;
   // Con una funzione l'avviso ha due azioni: il pulsante e il testo, che porta altrove.
   const two=typeof t._whole==='function',tm=$('#tm');tm.classList.toggle('go',two);two?(tm.setAttribute('role','button'),tm.tabIndex=0):(tm.removeAttribute('role'),tm.removeAttribute('tabindex'));

@@ -300,26 +300,19 @@ html:root body.t2 #bEmpty{display:flex;align-items:center;justify-content:center
 .trashinfo{margin:16px 8px 18px;color:var(--mute);font-size:14px;line-height:1.4}
 body.intrash #bAdd{display:none}
 #selbar #sDel{color:var(--l-red,#ff6961)}
-/* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
+/* bagliore del lettore audio, a tutto schermo durante l'ascolto */
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
-.sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
-.ai-on>.air,.toast.prog>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
+.ai-on>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after{animation-play-state:running}
 /* Colori, centro (x, y), direzione del percorso, grandezza e tempi li sceglie a caso air.js; qui i valori di partenza.
-   Il centro del bagliore sta a metà dell'elemento, che prosegue ben oltre il riquadro. Se il riquadro si accorcia ad
-   animazione in corso, iOS può usare per un po' le misure precedenti e alzarlo: con il centro sul bordo si vedrebbe un taglio. */
-.air::before,.air::after{content:"";position:absolute;--a1:hsl(var(--h) 90% 56% / .6);--a2:hsl(var(--h) 75% 36% / .4);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - var(--half,135%));bottom:calc(100% - var(--half,135%) - var(--y));rotate:var(--r);scale:var(--z);transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow var(--t) ease-in-out var(--d) infinite alternate;animation-play-state:paused;will-change:transform}
+   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
+.air::before,.air::after{content:"";position:absolute;--a1:hsl(var(--h) 95% 60% / .8);--a2:hsl(var(--h) 75% 36% / .45);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - 70%);bottom:calc(30% - var(--y));rotate:var(--r);scale:var(--z);transform-origin:50% 50%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%);animation:air-glow var(--t) ease-in-out var(--d) infinite alternate;animation-play-state:paused;will-change:transform}
 .air::before{--h:var(--h1,158);--x:var(--x1,50%);--y:var(--y1,125%);--r:var(--r1,0deg);--z:var(--z1,1);--t:var(--t1,6.5s);--d:var(--d1,0s)}
 .air::after{--h:var(--h2,250);--x:var(--x2,50%);--y:var(--y2,125%);--r:var(--r2,0deg);--z:var(--z2,1);--t:var(--t2,8.5s);--d:var(--d2,-4s);animation-direction:alternate-reverse}
-/* A tutto schermo (modelli 3D e audio) il livello è più piccolo di quello dei riquadri, per usare meno memoria.
-   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
-:is(.v3d,.mp-a)>.air::before,:is(.v3d,.mp-a)>.air::after{--half:70%;--a1:hsl(var(--h) 95% 60% / .8);--a2:hsl(var(--h) 75% 36% / .45);background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 /* Con i movimenti ridotti il bagliore non parte proprio: un'animazione solo accorciata (preferences.css) disegnerebbe
    un fotogramma nella posizione iniziale, spostata e più tenue, prima di fermarsi. */
 html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 @keyframes air-glow{0%{transform:translate3d(-22%,4.5%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-4%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,1.5%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-2.5%,0) scale(1.22,1.12);opacity:1}}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
-.toast.prog{min-height:58px;}
-.grp.aig{position:relative}
 #bExport.ready #bxT{color:var(--ink)}
 .tgp{display:flex;flex-direction:column;gap:10px;padding:2px 16px 16px}
 #tgOff,#tgOn{display:flex;flex-direction:column;gap:10px}
@@ -328,20 +321,57 @@ html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 .tgb{display:flex;gap:8px}
 .tgbtn{flex:1;height:46px;border:0;border-radius:23px;background:var(--btn);color:var(--btnk);font:600 16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;transition:transform .15s}
 .tgbtn:active{transform:scale(.96)}#tgFull{flex:none}
-.tgbar{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4;opacity:0;transition:opacity .45s ease}
-.tgbar.on{opacity:1}
-.tgbar path{fill:none;stroke-width:2.5;stroke-linecap:round}
-.tgbar .tr{stroke:rgb(var(--w)/.1)}
-.tgbar .pg{stroke:var(--ink);stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 3px rgb(var(--w)/.7))}.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
+.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
 .tgp .rmsg{background:rgb(var(--w)/.07)}
 #bExport.ready{background:rgb(var(--w)/.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:"";display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-2px;background:var(--mute);-webkit-mask:var(--i-out) center/contain no-repeat;mask:var(--i-out) center/contain no-repeat}
-.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) calc(var(--tp,0) * 100%),rgb(var(--w)/.16) 0);transition:--tp .3s ease-out}
 
 
 /* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */
 #bkGrp .row:active{transform:none}
 .bk-status{font-size:13px;line-height:1.4;color:var(--mute);padding:4px 16px 14px;margin:0;overflow-wrap:anywhere}
+/* pallini «al lavoro» (dots.js) */
+/* percentuale: una colonna di cifre per posizione */
+.pct{display:none;flex:none;height:24px;line-height:24px;overflow:hidden;font-style:normal;font-weight:600;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pct>i{display:block;width:.64em;text-align:center;font-style:normal;overflow:hidden;transition:width .3s}
+.pct>i.z{width:0}
+.pct b{display:block;font-weight:inherit;transition:transform .45s var(--ease)}
+.pct b::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre}
+.pct u{text-decoration:none}.pct u::before{content:"%"}
+.toast.prog.sticky{min-height:56px;border-radius:28px;gap:16px}
+.toast.prog.sticky .pct,.work .pct.on{display:flex}
+.work .pct.on+.chev{display:none}
+/* fine dell'importazione: la pillola si chiude nella spunta e si riapre con il risultato (feedback.js) */
+.tok{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:var(--btn);color:var(--btnk);opacity:0;pointer-events:none}
+.toast.morph{overflow:hidden}
+.tok svg,.dok svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tok path,.dok path{stroke-dasharray:24;stroke-dashoffset:24}
+/* icone delle righe */
+.dico{position:relative;display:grid;place-items:center;flex:none}
+.dico>svg{transition:opacity .25s}
+.dico>canvas,.dok{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;transition:opacity .3s,scale .4s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.dico>canvas{color:var(--ink);scale:.7}
+.dok{display:grid;place-items:center;border-radius:50%;background:var(--btn);color:var(--btnk);scale:.4}
+.work .dico>svg,.okd .dico>svg{opacity:0}
+.work .dico>canvas,.okd .dok{opacity:1;scale:1}
+.okd .dok path{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s}
+/* lente della ricerca */
+#search .sf{position:relative}
+#sqDots{position:absolute;left:18px;top:14px;width:24px;height:24px;z-index:1;pointer-events:none;color:rgb(var(--w)/.8)}
+#search .sf input{padding-left:52px}
+/* sfera dei modelli 3D: solo trasformazioni, che continuano anche con il processore occupato */
+.v3d.busy{align-content:center;gap:30px}
+.v3d.busy>.docph{color:rgb(var(--w)/.7)}
+.v3d.busy>.docph b{font-size:22px;margin-bottom:2px}
+.ball{width:220px;height:220px;perspective:700px}
+.ball>i,.ball s{position:absolute;inset:0;transform-style:preserve-3d;text-decoration:none}
+.ball>i{animation:ballwave 5.2s ease-in-out infinite alternate}
+.ball s{animation:ballspin 13s linear infinite}
+.ball b{position:absolute;left:70px;top:70px;width:80px;height:80px;background:center/100% 100% no-repeat}
+html.rm .ball>i,html.rm .ball s{animation:none!important}
+@keyframes ballspin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes ballwave{0%{transform:rotateX(-16deg) scale3d(1,1,1)}35%{transform:rotateX(-10deg) rotateZ(7deg) scale3d(1.1,.9,1.02)}70%{transform:rotateX(-20deg) rotateZ(-5deg) scale3d(.92,1.09,1)}100%{transform:rotateX(-13deg) rotateZ(4deg) scale3d(1.05,.95,1.05)}}
+.vbody .v3d canvas.mdots{color:var(--ink);pointer-events:none;z-index:2}
 
 /* testata */
 .top{position:sticky;top:0;z-index:8;padding:calc(var(--sat) + 10px) 16px 10px;display:flex;gap:10px;align-items:center;max-width:720px;margin:0 auto}
@@ -392,7 +422,6 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 
 /* ---------- movimento ---------- */
 /* numeri veri: senza registrazione il browser salta da un valore all'altro invece di sfumare */
-@property --tp{syntax:"<number>";inherits:true;initial-value:0}
 @property --p{syntax:"<number>";inherits:true;initial-value:.08}
 :root{--spring:cubic-bezier(.2,.9,.3,1.15);--ease:cubic-bezier(.2,.8,.2,1)}
 @keyframes fadein{from{opacity:0}}
@@ -673,7 +702,6 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 /* A tutto schermo, sotto le barre, come i PDF. */
 .vbody .v3d{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden}
 .v3d>.docph{position:relative;z-index:4;font-variant-numeric:tabular-nums}
-.v3d.ai-on>.docph{color:rgb(var(--w)/.92);text-shadow:0 0 14px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.5)}
 .vbody .v3d canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;border-radius:0;background:none;cursor:grab}
 .vzip{align-self:center;box-sizing:border-box;width:100%;max-width:680px;padding:0 12px;font-size:15px}
 .vzip p{margin:8px 0;color:var(--mute);font-size:14px}
@@ -1484,9 +1512,6 @@ html[data-theme="light"] :is(#list,.sheet,.ss,dialog) .gl.pink text{fill:#9c2f62
 /* il cerchio di selezione sulle foto resta bianco, sulle righe segue il testo */
 html[data-theme="light"] .row .mk:not(.on){border-color:rgb(var(--w)/.4);background:rgba(255,255,255,.4)}
 html[data-theme="light"] .bkbar{background:rgba(255,196,0,.2);box-shadow:inset 0 0 0 1px rgba(150,105,0,.2)}
-/* il bagliore si somma alla luce: sul chiaro deve toglierla */
-html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air{mix-blend-mode:multiply}
-html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::before,html[data-theme="light"] body.t2 :not(.v3d):not(.mp-a)>.air::after{--a1:hsl(var(--h) 95% 74% / .6);--a2:hsl(var(--h) 85% 84% / .5)}
 html[data-theme="light"] .tile .mk:not(.on){border-color:rgba(255,255,255,.85)}
 /* il pulsante della cartella ha il suo colore, sempre chiaro */
 /* testi attenuati sopra un velo o una tinta: un po' più decisi */
@@ -1657,13 +1682,13 @@ try{uiApply(uiLoad())}catch(e){}
   <button role="menuitem" id="sArc"><i data-i="archive"></i><span>Archivia</span></button>
 </div>
 
-<div class="toast" id="toast" role="status"><i class="air" aria-hidden="true"></i><span id="tm"></span><button id="tu" hidden>Annulla</button></div>
+<div class="toast" id="toast" role="status"><span id="tm"></span><i class="pct" aria-hidden="true"></i><button id="tu" hidden>Annulla</button><b class="tok" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></div>
 
 <!-- ricerca -->
 <div class="ov" id="search" hidden role="dialog" aria-modal="true" aria-label="Cerca">
   <div class="ov-bg" id="sbg"></div>
-  <div class="ss"><i class="air" aria-hidden="true"></i>
-    <div class="sf"><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
+  <div class="ss">
+    <div class="sf"><canvas id="sqDots" aria-hidden="true"></canvas><input id="sq" type="search" placeholder="Cerca file e note" autocomplete="off" autocorrect="off" enterkeyhint="search" aria-label="Cerca"><button class="cb sm" id="sx" aria-label="Chiudi"><i data-i="x"></i></button></div>
     <div id="searchTools">
       <button id="toggleFilters" aria-controls="filterForm" aria-expanded="false">Filtri</button>
       <div id="quickFilters" role="group" aria-label="Filtri rapidi"></div>
@@ -1770,8 +1795,8 @@ try{uiApply(uiLoad())}catch(e){}
   <div class="sh-h"><div class="side"><button class="cb sm subBack" aria-label="Indietro"><i data-i="chev"></i></button></div><h2 id="pBackupT">Backup</h2><div class="side r"></div></div>
   <div class="sh-b setBody">
     <h3 class="cgt" id="setBackup">Sul dispositivo</h3>
-    <div class="grp aig" id="bkGrp"><i class="air" aria-hidden="true"></i>
-      <button class="row" id="bExport"><i data-i="down"></i><span class="rt"><b id="bxT">Crea backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
+    <div class="grp" id="bkGrp">
+      <button class="row" id="bExport"><span class="dico" aria-hidden="true"><i data-i="down"></i><canvas data-dots="down"></canvas><b class="dok"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></span><span class="rt"><b id="bxT">Crea backup</b><small id="bxS" hidden></small></span><i data-i="chev" class="chev"></i></button>
       <a id="bkFileDownload" download hidden aria-hidden="true" tabindex="-1"></a>
       <p class="bk-status" id="bkStatus" role="status" hidden></p>
       <button class="row" id="bImport"><i data-i="up"></i><span class="rt"><b>Importa backup</b></span><i data-i="chev" class="chev"></i></button>
@@ -1779,8 +1804,8 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <p class="fn">Lo ZIP non è cifrato.</p>
     <h3 class="cgt">Telegram</h3>
-    <div class="grp aig" id="tgGrp"><i class="air" aria-hidden="true"></i><svg class="tgbar" aria-hidden="true"><path class="tr"/><path class="pg" pathLength="100"/></svg>
-      <button class="row" id="bTg"><i data-i="send"></i><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i data-i="chev" class="chev"></i></button>
+    <div class="grp" id="tgGrp">
+      <button class="row" id="bTg"><span class="dico" aria-hidden="true"><i data-i="send"></i><canvas data-dots="send"></canvas><b class="dok"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></span><span class="rt"><b>Backup su Telegram</b><small id="tgS">Non collegato</small></span><i class="pct" aria-hidden="true"></i><i data-i="chev" class="chev"></i></button>
       <div class="tgp" id="tgP" hidden>
         <div id="tgOff">
           <ol class="tgSteps">
@@ -1978,7 +2003,7 @@ try{uiApply(uiLoad())}catch(e){}
     </section>
     <section id="healthOcr" hidden>
       <h3 class="cgt">Testo nelle foto</h3>
-      <div class="grp aig" id="ocrGrp"><i class="air" aria-hidden="true"></i><button class="row healthAction" id="ocrRetry" disabled><i data-i="search"></i><span class="rt"><b>Lettura per la ricerca</b><small id="vOcr" role="status"></small></span></button></div>
+      <div class="grp" id="ocrGrp"><button class="row healthAction" id="ocrRetry" disabled><span class="dico" aria-hidden="true"><i data-i="search"></i><canvas data-dots="search"></canvas><b class="dok"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></b></span><span class="rt"><b>Lettura per la ricerca</b><small id="vOcr" role="status"></small></span></button></div>
       <p class="fn">Si legge sul telefono. La prima volta scarica circa 6 MB.</p>
     </section>
     <h3 class="cgt">Controlli</h3>
@@ -2501,7 +2526,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=222;
+const VERSION=223;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3331,8 +3356,26 @@ let tT;
 let tShown=0,tSticky=false,tKeep=false;
 function hideToast(){clearTimeout(tT);const t=$('#toast');t.classList.remove('on','drag');t.style.transform='';t.inert=true}
 // Con «whole» l'azione parte toccando qualsiasi punto dell'avviso, non solo il pulsante.
+let tDone=null;
+function tprog(x){const t=$('#toast');t.classList.add('prog');setPct(t.querySelector('.pct'),x)}
+/* Avviso di fine lavoro: la pillola dell'avanzamento si chiude in un cerchio con la spunta e si riapre con il risultato. */
+function toastDone(...args){
+  const t=$('#toast'),live=t.classList.contains('on')&&tSticky,w=t.offsetWidth,h=t.offsetHeight;
+  toast(...args);
+  if(!live||flowStill()||!t.animate)return;
+  const tm=$('#tm'),W=t.offsetWidth,H=t.offsetHeight,ms=1500,fade=[{opacity:0},{opacity:0,offset:.7},{opacity:1}];
+  // Larghezza ferma: il testo non va a capo mentre la pillola si riapre.
+  tm.style.flex='none';tm.style.width=tm.offsetWidth+'px';t.classList.add('morph');
+  const run=[t.animate([{width:w+'px',height:h+'px',minHeight:0,easing:'cubic-bezier(.4,0,.2,1)'},{width:'56px',height:'56px',minHeight:0,offset:.24},{width:'56px',height:'56px',minHeight:0,offset:.64,easing:'cubic-bezier(.3,1.3,.5,1)'},{width:W+'px',height:H+'px',minHeight:0}],ms),
+    t.querySelector('.tok').animate([{opacity:0},{opacity:1,offset:.16},{opacity:1,offset:.64},{opacity:0,offset:.78},{opacity:0}],ms),
+    t.querySelector('.tok path').animate([{strokeDashoffset:24},{strokeDashoffset:24,offset:.2},{strokeDashoffset:0,offset:.44},{strokeDashoffset:0}],ms),
+    tm.animate(fade,ms),$('#tu').animate(fade,ms)];
+  const end=tDone=()=>{if(tDone!==end)return;tDone=null;run.forEach(a=>a.cancel());t.classList.remove('morph');tm.style.flex=tm.style.width=''};
+  run[0].onfinish=end;
+  t._d+=ms-300;clearTimeout(tT);tT=setTimeout(hideToast,t._d)
+}
 function toast(msg,undo,ms,label,whole,keep){
-  const t=$('#toast');$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||(EN?'Undo':'Annulla');
+  const t=$('#toast');tDone?.();$('#tm').textContent=msg;const u=$('#tu');u.hidden=!undo;u.textContent=label||(EN?'Undo':'Annulla');
   u.onclick=undo?()=>{hideToast();u.onclick=null;undo()}:null;t._whole=undo&&whole;
   // Con una funzione l'avviso ha due azioni: il pulsante e il testo, che porta altrove.
   const two=typeof t._whole==='function',tm=$('#tm');tm.classList.toggle('go',two);two?(tm.setAttribute('role','button'),tm.tabIndex=0):(tm.removeAttribute('role'),tm.removeAttribute('tabindex'));
@@ -3348,31 +3391,144 @@ window.addEventListener('scroll',()=>{const t=$('#toast');if(t.classList.contain
   t.addEventListener('click',e=>{if(t._whole&&!tSticky&&Math.abs(dy)<=10&&!e.target.closest('#tu')){if(typeof t._whole==='function'){const go=t._whole;t._whole=false;hideToast();go()}else $('#tu').onclick?.()}});
   $('#tm').addEventListener('keydown',e=>{if(e.key==='Enter'&&typeof t._whole==='function'){dy=0;e.target.click()}});
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up)}
-/* ---------- bagliore «al lavoro» (progress.css) ---------- */
+/* ---------- bagliore del lettore audio (progress.css) ---------- */
 /* A ogni accensione cambia: colori, lato da cui arriva, direzione, velocità e grandezza dei due bagliori sono scelti a caso.
    Rispetto all'accensione precedente dello stesso riquadro colore e lato cambiano sempre in modo evidente.
    I centri stanno lungo il bordo o poco fuori: anche muovendosi restano lontani dal testo al centro. */
 const AIRS=new Map();
-function airMix(el,key,full){
+function airMix(el,key){
   const rnd=(a,b)=>a+Math.random()*(b-a),old=AIRS.get(key),set=(k,v)=>el.style.setProperty(k,v);
   const hue=old?old.hue+rnd(60,300):rnd(0,360),turn=old?old.turn+rnd(50,310):rnd(0,360);
   AIRS.set(key,{hue,turn});
   [[hue,turn],[hue+rnd(50,310),turn+rnd(80,280)]].forEach(([h,t],i)=>{
     const n=i+1,a=t*Math.PI/180,time=rnd(5,10);
     set('--h'+n,(h%360).toFixed());
-    set('--x'+n,(50+Math.cos(a)*rnd(80,92)).toFixed(1)+'%');set('--y'+n,(50+Math.sin(a)*(full?rnd(48,60):rnd(76,90))).toFixed(1)+'%');
+    set('--x'+n,(50+Math.cos(a)*rnd(80,92)).toFixed(1)+'%');set('--y'+n,(50+Math.sin(a)*rnd(48,60)).toFixed(1)+'%');
     // Il percorso corre lungo il bordo, in un verso o nell'altro: verso il centro coprirebbe il testo, verso fuori lascerebbe lo schermo buio.
-    // Nei riquadri, bassi e larghi, resta orizzontale.
-    set('--r'+n,((full?t+90+rnd(-25,25):0)%360+180*Math.round(Math.random())).toFixed()+'deg');
+    set('--r'+n,((t+90+rnd(-25,25))%360+180*Math.round(Math.random())).toFixed()+'deg');
     set('--z'+n,rnd(.75,1.1).toFixed(2));set('--t'+n,time.toFixed(1)+'s');set('--d'+n,(-rnd(0,time*2)).toFixed(1)+'s')
   })
 }
-function airOn(box,on,cls='ai-on'){
+function airOn(box,on){
   const el=box.querySelector(':scope>.air');
   // Se si riaccende mentre sta ancora sfumando prosegue com'era: i colori non cambiano mai sotto gli occhi.
-  // Un bagliore appena creato (altro audio, altro modello) riceve sempre i suoi colori.
-  if(on&&el&&(!el.style.length||!box.classList.contains(cls)&&+getComputedStyle(el).opacity<.05))airMix(el,box.id||box.classList[0],box.matches('.v3d,.mp-a'));
-  box.classList.toggle(cls,on)
+  // Un bagliore appena creato (altro audio) riceve sempre i suoi colori.
+  if(on&&el&&(!el.style.length||!box.classList.contains('ai-on')&&+getComputedStyle(el).opacity<.05))airMix(el,box.id||box.classList[0]);
+  box.classList.toggle('ai-on',on)
+}
+/* ---------- pallini «al lavoro» (dots.css) ---------- */
+/* Lente della ricerca, icone delle righe, sfera dei modelli 3D e percentuale che scorre.
+   I disegni si fermano da soli appena non servono: un'app ferma non consuma batteria. */
+const dotEase=x=>1-Math.pow(1-x,3),dotCl=x=>Math.max(0,Math.min(1,x));
+function dotCanvas(c,w,h){
+  const k=Math.min(3,window.devicePixelRatio||1),x=c.getContext('2d');
+  if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k)}
+  x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,w,h);x.fillStyle=getComputedStyle(c).color;return x
+}
+const dotAt=(x,a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+
+/* Percentuale: ogni cifra scorre nella sua colonna. Le cifre sono nel foglio di stile, così il testo dell'avviso resta pulito. */
+function setPct(el,p){
+  if(!el.firstChild)el.innerHTML='<i><b></b></i><i><b></b></i><i><b></b></i><u></u>';
+  const n=Math.round(dotCl(p)*100),s=String(n).padStart(3,'0');
+  [...el.querySelectorAll('i')].forEach((i,k)=>{i.firstChild.style.transform='translateY(-'+s[k]*10+'%)';i.classList.toggle('z',k===0&&n<100||k===1&&n<10)})
+}
+
+/* Lente: si scompone mentre scrivi e si ricompone quando ti fermi. */
+const LENS=[];
+for(let i=0;i<20;i++)LENS.push([9+7.2*Math.cos(i*Math.PI/10),9+7.2*Math.sin(i*Math.PI/10)]);
+for(let i=0;i<5;i++)LENS.push([15.2+i*1.75,15.2+i*1.75]);
+const LENSGO=LENS.map(()=>({a:Math.random()*6.28,r:4+Math.random()*7,s:(.6+Math.random())*(Math.random()<.5?-1:1)}));
+let lensAt=-1e9,lensRaf=0;
+function lensDraw(now=performance.now()){
+  lensRaf=0;const c=$('#sqDots'),t=(now-lensAt)/1000,x=dotCanvas(c,24,24);
+  const k=flowStill()?0:t<.16?dotEase(dotCl(t/.16)):t<.62?1:1-dotEase(dotCl((t-.62)/.45));
+  LENS.forEach(([a,b],i)=>{const g=LENSGO[i],w=g.a+now/260*g.s;dotAt(x,a*(1-k)+(12+Math.cos(w)*g.r)*k,b*(1-k)+(12+Math.sin(w)*g.r)*k,1.15)});
+  if(k>0&&!$('#search').hidden)lensRaf=requestAnimationFrame(lensDraw)
+}
+function lensStir(){
+  // Scrivendo di seguito resta scomposta: riparte dall'inizio solo se si era già ricomposta.
+  const now=performance.now();lensAt=now-lensAt<620?now-160:now;lensRaf||=requestAnimationFrame(lensDraw)
+}
+
+/* Icone delle righe: mentre l'app lavora un'onda attraversa i pallini, alla fine resta per poco la spunta. */
+const DOTICON={
+  send:x=>{x.moveTo(31,3);x.lineTo(3,14);x.lineTo(14,19.5);x.lineTo(20,31);x.closePath();x.fill();x.globalCompositeOperation='destination-out';x.beginPath();x.moveTo(14,19.5);x.lineTo(25,9);x.stroke()},
+  down:x=>{x.rect(14,3,6,13);x.moveTo(7,14);x.lineTo(27,14);x.lineTo(17,24);x.closePath();x.rect(5,27,24,3.4);x.fill()},
+  search:x=>{x.lineWidth=4;x.arc(14.5,14.5,9.5,0,7);x.moveTo(21.5,21.5);x.lineTo(30,30);x.stroke()}
+},dotShapes={};
+function dotShape(name){
+  if(dotShapes[name])return dotShapes[name];
+  const c=document.createElement('canvas');c.width=c.height=136;const x=c.getContext('2d');x.scale(4,4);x.lineWidth=2;x.beginPath();DOTICON[name](x);
+  const d=x.getImageData(0,0,136,136).data,out=[];
+  for(let b=1.5;b<34;b+=2.3)for(let a=1.5;a<34;a+=2.3)if(d[(Math.round(b*4)*136+Math.round(a*4))*4+3]>120)out.push([a,b]);
+  return dotShapes[name]=out
+}
+function dotRun(box,on){
+  if(box.classList.contains('work')===on)return;
+  box.classList.toggle('work',on);if(!on)return;
+  box.classList.remove('okd');
+  const c=box.querySelector('.dico>canvas'),pts=dotShape(c.dataset.dots);
+  const draw=now=>{
+    if(!box.classList.contains('work'))return;
+    // Con il pannello chiuso l'invio continua, ma non c'è niente da disegnare.
+    if(c.offsetWidth&&!c.closest('.sheet:not(.on)')){
+      const x=dotCanvas(c,34,34),still=flowStill(),f=still?0:Math.sin(now/420)*.8;
+      for(const [a,b] of pts){const w=.5+.5*Math.sin((a-b)*.17-now/210);x.globalAlpha=still?1:.3+.7*w*w;dotAt(x,a+f,b-f,.92)}
+      if(still)return
+    }
+    requestAnimationFrame(draw)
+  };
+  requestAnimationFrame(draw)
+}
+function dotOk(box){box.classList.add('okd');clearTimeout(box._ok);box._ok=setTimeout(()=>box.classList.remove('okd'),2600)}
+
+/* Sfera dei modelli 3D. La lettura di un modello tiene occupato il processore, quindi durante l'attesa si muove solo con
+   trasformazioni CSS, che il browser anima a parte. I pallini stanno su piccole tessere rivolte verso l'esterno: viste di
+   fronte restano tonde, e verso i bordi si stringono come su una sfera vera. */
+const BALLR=104;
+let BALL=null;
+function ballParts(){
+  if(BALL)return BALL;
+  const pts=Array.from({length:760},(_,i)=>{const y=1-2*(i+.5)/760,r=Math.sqrt(1-y*y),a=i*Math.PI*(3-Math.sqrt(5));return new DOMPoint(BALLR*r*Math.cos(a),BALLR*y,BALLR*r*Math.sin(a))});
+  const tiles=[[0,12],[30,10],[-30,10],[60,6],[-60,6],[90,1],[-90,1]].flatMap(([lat,n])=>Array.from({length:n},(_,k)=>{
+    const m=new DOMMatrix().rotateAxisAngle(0,1,0,k*360/n).rotateAxisAngle(1,0,0,lat);
+    return {m,back:m.inverse(),out:m.transformPoint(new DOMPoint(0,0,1)),dots:[]}
+  }));
+  for(const p of pts){
+    const near=t=>t.out.x*p.x+t.out.y*p.y+t.out.z*p.z,t=tiles.reduce((a,b)=>near(b)>near(a)?b:a),q=t.back.transformPoint(p);
+    t.dots.push('<circle cx="'+q.x.toFixed(1)+'" cy="'+q.y.toFixed(1)+'" r="1.3"/>')
+  }
+  const html=tiles.map(t=>'<b style=\'transform:'+t.m.translate(0,0,BALLR*.97)+';background-image:url("data:image/svg+xml,'+
+    encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 80 80" fill="#fff">'+t.dots.join('')+'</svg>')+'")\'></b>').join('');
+  return BALL={pts,html}
+}
+function dotBall(){
+  const ball=document.createElement('div');ball.className='ball';ball.setAttribute('aria-hidden','true');
+  ball.innerHTML='<i><s>'+ballParts().html+'</s></i>';return ball
+}
+/* Posizione dei pallini della sfera in questo istante, rispetto al riquadro. */
+function ballNow(ball,box){
+  const m=e=>new DOMMatrix(getComputedStyle(e).transform),M=m(ball.firstChild).multiply(m(ball.querySelector('s')));
+  const r=ball.getBoundingClientRect(),o=box.getBoundingClientRect(),cx=r.left-o.left+r.width/2,cy=r.top-o.top+r.height/2;
+  return ballParts().pts.map(v=>{const p=M.transformPoint(v),q=700/(700-p.z);return [cx+p.x*q,cy+p.y*q]})
+}
+/* I pallini volano sulla superficie del modello, poi il modello compare. Un tocco salta alla fine. */
+function dotMorph(box,canvas,from,to){
+  if(!from.length||!to.length||flowStill())return ()=>{};
+  const c=document.createElement('canvas'),w=box.clientWidth,h=box.clientHeight;
+  c.className='mdots';c.setAttribute('aria-hidden','true');box.append(c);canvas.style.opacity='0';
+  const dots=to.map((b,i)=>({a:from[i%from.length],b,d:Math.random()*.32,c:(Math.random()-.5)*70}));
+  let raf=0,t0=0;
+  const end=()=>{cancelAnimationFrame(raf);canvas.removeEventListener('pointerdown',end);canvas.style.transition=canvas.style.opacity='';c.remove()};
+  const draw=now=>{
+    t0||=now;const t=(now-t0)/1000,x=dotCanvas(c,w,h);if(t>1.25||!box.isConnected)return end();
+    if(t>.7&&canvas.style.opacity==='0'){canvas.style.transition='opacity .45s ease';canvas.style.opacity='1'}
+    x.globalAlpha=1-dotCl((t-.85)/.35);
+    for(const d of dots){const k=dotEase(dotCl((t-d.d)/.6)),m=Math.sin(k*Math.PI)*d.c,X=d.b[0]-d.a[0],Y=d.b[1]-d.a[1],l=Math.hypot(X,Y)||1;dotAt(x,d.a[0]+X*k-Y/l*m,d.a[1]+Y*k+X/l*m,1.1)}
+    raf=requestAnimationFrame(draw)
+  };
+  canvas.addEventListener('pointerdown',end);raf=requestAnimationFrame(draw);return end
 }
 
 /* ---------- aggiunta file ---------- */
@@ -3546,7 +3702,6 @@ async function publishFile(it,f,thumb){
   });
 }
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent=(EN?'Loading… ':'Caricamento… ')+Math.round(p*100)+'%'})}
-function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const RICH_NOW=10*1048576;
 const NP=[];   // allegati in caricamento
 const panelOpen=()=>!!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]');
@@ -3557,7 +3712,7 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  airOn($('#toast'),true,'prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
+  tprog(0);let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
   try{for(const f of arr){
     const pe=pend[n];n++;
     if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?(EN?'Adding ':'Aggiungo ')+n+(EN?' of ':' di ')+arr.length+'…':(EN?'Adding…':'Aggiungo…')),null,0);tprog((n-1)/arr.length);
@@ -3623,8 +3778,8 @@ async function addFiles(list,nid,into){
   // Fuori da una cartella il pulsante smista i file appena entrati; toccare il testo li mostra evidenziati.
   const sort=open&&!from.startsWith('f:'),act=sort?()=>sortFiles(added):open,label=sort?(EN?'Put in a folder':'Metti in cartella'):(EN?'Show':'Mostra'),ms=sort?6500:4000,whole=sort?open:true;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,(EN?'Show':'Mostra'),true)}
-  else if(skipped||unchecked)toast((EN?'Added ':'Aggiunti ')+ok+(skipped?(EN?' · Duplicates skipped: ':' · Duplicati saltati ')+skipped:'')+(unchecked?(EN?' · Not checked: ':' · Non verificati ')+unchecked:''),act,ms,label,whole);
-  else toast(nid?(ok>1?ok+(EN?' attachments added':' allegati aggiunti'):(EN?'Attachment added':'Allegato aggiunto')):(ok>1?ok+(EN?' files added':' file aggiunti'):(EN?'Added':'Aggiunto')),act,open?ms:undefined,label,whole);
+  else if(skipped||unchecked)toastDone((EN?'Added ':'Aggiunti ')+ok+(skipped?(EN?' · Duplicates skipped: ':' · Duplicati saltati ')+skipped:'')+(unchecked?(EN?' · Not checked: ':' · Non verificati ')+unchecked:''),act,ms,label,whole);
+  else toastDone(nid?(ok>1?ok+(EN?' attachments added':' allegati aggiunti'):(EN?'Attachment added':'Allegato aggiunto')):(ok>1?ok+(EN?' files added':' file aggiunti'):(EN?'Added':'Aggiunto')),act,open?ms:undefined,label,whole);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }
@@ -5579,8 +5734,33 @@ async function m3dScene(blob,ext,canvas,alive,say=()=>{},find=null){
     const resize=(w,h,ratio)=>{renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
     return Object.assign(view,{missing:root.userData.missing||[],extra:root.userData.extra||0,renderer,camera,fit,resize,light,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
       render:()=>renderer.render(scene,camera),
+      dots:(n,w,h)=>m3dDots(L,root,n).map(p=>{p.project(camera);return [(p.x+1)/2*w,(1-p.y)/2*h]}),
       free(){view.draw=()=>{};m3dDispose(root);env.dispose();renderer.dispose();renderer.forceContextLoss()}})
   }catch(e){m3dDispose(root);env?.dispose();if(renderer){renderer.dispose();renderer.forceContextLoss()}throw e}
+}
+/* Punti sparsi sulla superficie: i triangoli si scelgono a caso e pesano quanto la loro area. */
+function m3dDots(L,root,n){
+  const parts=[],clouds=[];let total=0;root.updateWorldMatrix(true,true);
+  root.traverse(o=>{
+    const p=o.visible&&o.geometry?.attributes.position;if(!p)return;
+    if(o.isPoints)clouds.push(o);
+    else if(o.isMesh){const k=Math.floor((o.geometry.index||p).count/3);if(k){total+=k;parts.push({o,p,ix:o.geometry.index,end:total,from:total-k})}}
+  });
+  const at=(o,p,i)=>(o.isMesh&&o.getVertexPosition?o.getVertexPosition(i,new L.Vector3()):new L.Vector3().fromBufferAttribute(p,i)).applyMatrix4(o.matrixWorld);
+  const good=v=>Number.isFinite(v.x+v.y+v.z);
+  if(!parts.length)return clouds.length?Array.from({length:n},(_,i)=>{const o=clouds[i%clouds.length],p=o.geometry.attributes.position;return at(o,p,Math.floor(Math.random()*p.count))}).filter(good):[];
+  const picks=[];let sum=0;
+  for(let i=0;i<n*3;i++){
+    const t=Math.floor(Math.random()*total),{o,p,ix,from}=parts.find(x=>t<x.end),v=[0,1,2].map(k=>{const j=(t-from)*3+k;return at(o,p,ix?ix.getX(j):j)});
+    const area=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length();
+    if(area>0&&Number.isFinite(area)){sum+=area;picks.push({v,sum})}
+  }
+  if(!picks.length)return [];
+  return Array.from({length:n},()=>{
+    const r=Math.random()*sum;let a=0,b=picks.length-1;while(a<b){const m=a+b>>1;if(picks[m].sum<r)a=m+1;else b=m}
+    let x=Math.random(),y=Math.random();if(x+y>1){x=1-x;y=1-y}
+    const [p,q,s]=picks[a].v;return p.clone().multiplyScalar(1-x-y).addScaledVector(q,x).addScaledVector(s,y)
+  })
 }
 function m3dShot(view){
   // Il contenuto WebGL va copiato subito dopo il disegno. Il fondo evita il nero del JPEG.
@@ -5621,10 +5801,8 @@ const m3dOver=ext=>(EN?'The model is over ':'Il modello supera ')+M3D_MAX[ext]+(
 async function showModel(it,blob,seq,anyway=false,find=null){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
-  // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
-  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
-  const say=(text,busy=true)=>{airOn(box,busy);note.querySelector('span').textContent=text};
+  const say=(text,busy=true)=>{box.classList.toggle('busy',busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say(m3dOver(ext),false);vb.append(note);return}
   const risk=anyway?'':m3dRisk(ext,blob.size);
   if(risk){
@@ -5634,7 +5812,9 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     go.addEventListener('click',()=>{if(seq===vSeq&&note.isConnected){note.remove();showModel(it,blob,seq,true,find)}});
     note.append(go);vb.append(note);return
   }
-  say((EN?'Opening the model…':'Apro il modello…'));box.append(note);vb.append(box);
+  say((EN?'Opening the model…':'Apro il modello…'));
+  // Durante l'apertura gira una sfera di pallini (dots.js), che alla fine diventa il modello.
+  const ball=dotBall();box.append(ball,note);vb.append(box);
   let view=null;const run=uid();
   try{
     // Lascia comparire il messaggio: la lettura del modello occupa il processore.
@@ -5649,7 +5829,8 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     // Materiali e immagini possono essere arrivati dopo il modello: la miniatura si aggiorna.
     const again=thumbs.has(it.id),shot=!find&&!it.trashedAt&&(!again||view.extra>0);
     if(shot){view.resize(360,360,1);view.fit(1,1);keepThumb(it.id,m3dShot(view),again)}
-    note.remove();box.append(canvas);box.classList.remove('ai-on');setTimeout(()=>glow.remove(),500);
+    const from=flowStill()?[]:ballNow(ball,box);let endDots=()=>{};
+    ball.remove();note.remove();box.append(canvas);box.classList.remove('busy');
     const controls=new view.L.OrbitControls(view.camera,canvas);
     controls.enableDamping=!flowStill();controls.dampingFactor=.12;controls.minDistance=.15;controls.maxDistance=14;
     let raf=0;
@@ -5658,7 +5839,10 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     controls.addEventListener('change',draw);
     const home=()=>{controls.target.set(0,0,0);view.fit(box.clientWidth||1,box.clientHeight||1);draw()};
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){view.resize(w,h,Math.min(2,window.devicePixelRatio||1));draw()}};
-    let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){first=false;home()}});watch.observe(box);
+    let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){
+      first=false;home();
+      if(from.length){controls.update();view.render();endDots=dotMorph(box,canvas,from,view.dots(1400,box.clientWidth,box.clientHeight))}
+    }});watch.observe(box);
     canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(!canvas.isConnected)return;view.light();draw()}));
     // Come nei PDF: muovendo il modello le barre si nascondono, un tocco le mostra o le nasconde.
     // Doppio tocco: torna alla vista iniziale.
@@ -5676,7 +5860,7 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     canvas.addEventListener('pointercancel',()=>{down=null});
     // La memoria può mancare anche appena dopo il primo disegno.
     const steady=setTimeout(()=>m3dLearn(m3dKind(ext),blob.size,true),2500);
-    m3dNow={stop(){clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
+    m3dNow={stop(){endDots();clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
     const n=v=>(+v.toPrecision(4)).toLocaleString(LC);
     $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString(LC)+(EN?' triangles':' triangoli'):'')+
       (view.missing.length?' · '+(view.missing.length===1?(EN?'missing ':'manca ')+view.missing[0]:(EN?'missing ':'mancano ')+view.missing.length+(EN?' material files':' file di materiali')):'');
@@ -5797,7 +5981,7 @@ async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
   const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
-  const tell=text=>{airOn($('#toast'),true,'prog');toast(text,null,0)};
+  const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
       const it=items.get(id),label=ids.length>1?'Archivio '+(n+1)+(EN?' of ':' di ')+ids.length+' · ':'';
@@ -5833,7 +6017,7 @@ async function unzipMany(ids){
   if(failed.length===1)text.push('«'+failed[0].name+(EN?'” not extracted: ':'» non estratto: ')+failed[0].why);
   else if(failed.length)text.push(failed.length+(EN?' archives not extracted: ':' archivi non estratti: ')+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?andMore(failed.length-3):'')+'.');
   if(stop)text.push(stop);
-  toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,(EN?'Show':'Mostra'),true)
+  (failed.length||bad||cut.length||stop?toast:toastDone)(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,(EN?'Show':'Mostra'),true)
 }
 /* Apre un modello dallo ZIP senza estrarlo in archivio; materiali e immagini si leggono dallo stesso ZIP. */
 async function zipModel(it,blob,list,e,seq,button){
@@ -7614,7 +7798,7 @@ let OCR={on:false,w:null,now:null};
 function ocrStatus(msg){
   const im=liveItems().filter(i=>i.kind==='image'),lost=im.filter(ocrLost).length;
   const done=im.filter(i=>i.ocr===1||i.ocr===true).length,found=im.filter(i=>i.text).length;
-  airOn($('#ocrGrp'),OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
+  const g=$('#ocrGrp');if(g.classList.contains('work')&&!OCR.on&&done===im.length)dotOk(g);dotRun(g,OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
   $('#vOcr').textContent=msg||(done===im.length?(EN?'All read · text in ':'Tutte lette · testo in ')+found:(OCR.on?(EN?'Reading… ':'Sto leggendo… '):'')+done+(EN?' of ':' di ')+im.length+(EN?' read':' lette')+(lost?' · '+lost+(EN?' failed. Tap to retry.':' non riuscite. Tocca per riprovare.'):''))
 }
 async function ocrRetry(){
@@ -8631,7 +8815,7 @@ function openSearch(){
   prepareFilters();
   const resume=!!q.value.trim()||!!Object.keys(filters).length;
   ss.classList.toggle('full',resume);
-  showOv(el);
+  showOv(el);lensDraw();
   pillFly(true);
   runSearch();
   clearTimeout(r._t);r.classList.remove('enter');
@@ -8651,12 +8835,12 @@ function closeSearch(still){
   if(el.hidden||el.classList.contains('closing'))return;
   stopGlide();
   if(!$('#sres').hidden)searchScroll=$('#sres').scrollTop;
-  $('#sq').blur();$('#search .ss').classList.remove('ai-on');if(still===true)el.classList.remove('fly');else pillFly(false);hideOv(el);
+  $('#sq').blur();if(still===true)el.classList.remove('fly');else pillFly(false);hideOv(el);
 }
 $('#bSearch').addEventListener('click',openSearch);
 $('#sx').addEventListener('click',closeSearch);
 $('#sbg').addEventListener('click',closeSearch);
-$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;const ss=$('#search .ss');airOn(ss,!!$('#sq').value.trim());clearTimeout(ss._ai);ss._ai=setTimeout(()=>ss.classList.remove('ai-on'),1300)});
+$('#sq').addEventListener('input',()=>{searchLimit=40;searchScroll=0;runSearch();$('#sres').scrollTop=0;lensStir()});
 $('#sq').addEventListener('focus',()=>$('.ss').classList.remove('full'));
 $('#sq').addEventListener('blur',()=>{$('.ss').classList.add('full');window.scrollTo(window.scrollX,window.scrollY)});
 $('#sq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#sq').blur()}});
@@ -9024,7 +9208,7 @@ async function restorePreparedBackup(){
 }
 function bkUI(){
   const t=$('#bxT'),sm=$('#bxS'),g=$('#bkGrp'),b=$('#bExport'),status=$('#bkStatus');
-  airOn(g,!!BKRUN);
+  dotRun(g,!!BKRUN);
   b.classList.toggle('ready',!!BK&&!BKRUN);
   b.disabled=!!BKRUN||!!BK?.saving;
   status.hidden=!BK?.status||!!BKRUN;
@@ -9144,7 +9328,7 @@ async function doBackup(){
     const prepared={rev,at,bad,url,file,stamp,name,diskToken:writer.token,desc:(bad.length?(EN?'Left out ':'Esclusi ')+lostNames(bad)+' · ':'')+what+' · '+fmtSize(out.size),
       status:bad.length?(EN?'Incomplete copy: keep the previous backup.':'Copia incompleta: conserva il backup precedente.'):''};
     BKRUN.msg=(EN?'Keeping the ZIP on the device…':'Conservo lo ZIP sul dispositivo…');bkUI();await bkStage(prepared,out);
-    BK=prepared;BKRUN=null;bkUI();render();
+    BK=prepared;BKRUN=null;bkUI();if(!bad.length)dotOk($('#bkGrp'));render();
     if(!bad.length&&$('#settings').classList.contains('on'))saveBackup(true);
   }catch(e){
     if(writer)try{await writer.abort()}catch(_){}
@@ -9170,19 +9354,12 @@ async function decBuf(buf,pass){ // errore 'danneggiato' se la stessa password h
   catch(e){throw new Error(known?'danneggiato':'password')}
 }
 let TGRUN=null,TGERR='',tgPair=null,tgTimer=0;
-function tgBar(p){
-  const g=$('#tgGrp'),sv=g&&g.querySelector('.tgbar');if(!sv)return;
-  if(p==null){sv.classList.remove('on');return}
-  const W=g.offsetWidth,r=parseFloat(getComputedStyle(g).borderTopLeftRadius)||26,i=1.25,q=r-i;
-  if(sv._w!==W||sv._r!==r){const d='M'+i+','+r+' A'+q+','+q+' 0 0 1 '+r+','+i+' H'+(W-r)+' A'+q+','+q+' 0 0 1 '+(W-i)+','+r;sv.querySelectorAll('path').forEach(x=>x.setAttribute('d',d));sv._w=W;sv._r=r}
-  sv.classList.add('on');sv.querySelector('.pg').style.strokeDashoffset=String(100-Math.max(0,Math.min(1,p))*100);
-}
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
-  const c=tgCfg(),sm=$('#tgS');if(!sm)return;airOn($('#tgGrp'),!!TGRUN);
+  const c=tgCfg(),sm=$('#tgS');if(!sm)return;dotRun($('#tgGrp'),!!TGRUN);
   const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?(EN?'never':'mai'):ago===0?(EN?'today, ':'oggi, ')+new Date(last).toLocaleTimeString(LC,{hour:'2-digit',minute:'2-digit'}):ago===1?(EN?'yesterday':'ieri'):ago+(EN?' days ago':' giorni fa');
-  sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?(EN?'Not connected':'Non collegato'):TGERR?TGERR:(EN?'Encrypted · last upload ':'Cifrato · ultimo invio ')+when;
-  tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
+  sm.textContent=TGRUN?TGRUN.msg:!c?(EN?'Not connected':'Non collegato'):TGERR?TGERR:(EN?'Encrypted · last upload ':'Cifrato · ultimo invio ')+when;
+  const pc=$('#bTg .pct');pc.classList.toggle('on',TGRUN?.p!=null);if(TGRUN?.p!=null)setPct(pc,TGRUN.p);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
   if(c)$('#tgInfo').innerHTML=(EN?'Connected to <b>@':'Collegato a <b>@')+esc(c.bot)+(EN?'</b>. Runs by itself when there is something new. To restore, select all the parts of the last full backup and the later ones together.':'</b>. Parte da solo quando c’è qualcosa di nuovo. Per ripristinare, seleziona insieme tutte le parti dell’ultima copia completa e gli invii successivi.');
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
@@ -9338,7 +9515,7 @@ async function tgRun(manual,full){
       TGERR=(k?(EN?'Partial copy':'Copia parziale'):(EN?'Upload skipped':'Invio saltato'))+(EN?' · left out: ':' · esclusi ')+lostNames(lost);LS.set('archivio.tgFail',Date.now());tgUI();render();
       toast(TGERR,()=>tgRun(true,full),9000,(EN?'Try again':'Riprova'));return
     }
-    TGRUN=null;TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.tgLast',Date.now());
+    TGRUN=null;TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.tgLast',Date.now());dotOk($('#tgGrp'));
     if(rev!==bkRev){
       tgUI();toast((EN?'Upload finished · some changes still to send':'Invio terminato · restano modifiche da inviare'));tgTimer=setTimeout(tgAuto,4000);return
     }
@@ -9434,7 +9611,7 @@ async function importFiles(e){
     if(keys.length)await tx('blobs','readwrite',s=>{for(const k of keys)s.delete('__c:'+k)});
   }
   try{
-    toast((EN?'Importing…':'Importo…'),null,0);airOn(T,true,'prog');tprog(0);const Z=await jszip();
+    toast((EN?'Importing…':'Importo…'),null,0);tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
       const f=fs[fi];$('#tm').textContent=fs.length>1?(EN?'Importing ':'Importo ')+(fi+1)+(EN?' of ':' di ')+fs.length+'…':(EN?'Importing…':'Importo…');tprog(fi/fs.length);
       let buf;try{buf=await f.slice(0,34).arrayBuffer();if(isEnc(buf))buf=await f.arrayBuffer();else buf=null}catch(err){bad.push(f.name);continue}
@@ -9567,7 +9744,8 @@ async function importFiles(e){
     const revived=await reviveFolders(lost);if(revived>0){wrote=true;render()}else if(revived<0)bad.push((EN?'Folders':'Cartelle'));
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push((EN?'Settings':'Impostazioni'));
     const s=[pr==='ok'?(EN?'Settings restored':'Impostazioni ripristinate'):'',revived>0?(revived===1?(EN?'Folder restored':'Cartella ripristinata'):revived+(EN?' folders restored':' cartelle ripristinate')):foldersChanged?(EN?'Folders updated':'Cartelle aggiornate'):'',fixed?fixed+(fixed===1?(EN?' file repaired':' file riparato'):(EN?' files repaired':' file riparati')):'',n?(n===1?(EN?'Imported 1 item':'Importato 1 elemento'):(EN?'Imported ':'Importati ')+n+(EN?' items':' elementi')):'',upd?upd+(upd===1?(EN?' updated':' aggiornato'):(EN?' updated':' aggiornati')):'',gone?gone+(EN?' in the trash':' nel cestino'):'',miss?miss+(miss===1?(EN?' file missing':' file mancante'):(EN?' files missing':' file mancanti'))+(EN?' · select all the parts and the previous backups (fragments are kept for 24 hours)':' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)'):'',half&&!(man&&man.at>=half)?(EN?'The last part of the copy is missing':'Manca l’ultima parte della copia'):'',bad.length?bad.length+(bad.length===1?(EN?' damaged or invalid file':' file danneggiato o non valido'):(EN?' damaged or invalid files':' file danneggiati o non validi'))+' · '+lostNames(bad):''].filter(Boolean);
-    toast(s.length?s.join(' · '):(EN?'Nothing new to import':'Niente di nuovo da importare'),null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
+    const part=miss||bad.length||half&&!(man&&man.at>=half);
+    (s.length&&!part?toastDone:toast)(s.length?s.join(' · '):(EN?'Nothing new to import':'Niente di nuovo da importare'),null,part?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();
     const m=err&&err.message;toast(m==='annullato'?(EN?'Import cancelled':'Importazione annullata')+(n?(EN?' · imported ':' · importati ')+n+(EN?' items':' elementi'):''):m==='password'?(EN?'Wrong password: import stopped':'Password sbagliata: importazione interrotta'):m==='zip'?(EN?'ZIP library not available. Reopen Archivio while online.':'Libreria ZIP non disponibile. Riapri Archivio online.'):(EN?'Import stopped':'Importazione interrotta')+(n?(EN?': imported ':': importati ')+n+(EN?' items':' elementi'):'')+(EN?'. Not enough space or memory?':'. Spazio o memoria insufficienti?'),null,5000)}
 }

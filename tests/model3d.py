@@ -207,6 +207,8 @@ def check_gestures(page):
     db = {i['name']: i for i in items(page)}
     app(page, '([a,b])=>openViewer(a,[a,b])', [db['pezzo.stl']['id'], db['pezzo.obj']['id']])
     app_wait(page, '()=>!!m3dNow')
+    # I pallini hanno finito di formare il modello.
+    page.wait_for_function("!document.querySelector('.mdots')")
     page.wait_for_timeout(400)
     before = page.screenshot()
     # Il trascinamento ruota il modello, senza cambiare file né chiudere il visore.
@@ -303,54 +305,43 @@ def check_heavy(page):
     ready(page)
 
 
-def check_glow(page):
-    # Durante l'apertura c'è il bagliore della ricerca; con i movimenti ridotti resta fermo dal primo istante.
-    # Si legge appena il riquadro diventa visibile, prima di ogni fotogramma: più tardi un'animazione brevissima
-    # può essere già finita oppure no, secondo il carico del dispositivo.
+def check_ball(page):
+    # Durante l'apertura gira la sfera di pallini, che poi si raccoglie sul modello; con i movimenti ridotti resta ferma e il modello compare subito.
     item = next(i for i in items(page) if i['name'] == 'pezzo.stl')
     app(page, "()=>{window.go=null;const old=m3dParse;m3dParse=async(...a)=>{await new Promise(r=>window.go=r);return old(...a)}}")
-    page.evaluate("""()=>{window.glow=null;new MutationObserver(()=>{
-        const e=document.querySelector('.v3d.ai-on>.air');if(!e?.offsetWidth||window.glow)return;
-        window.glow={states:e.getAnimations({subtree:true}).map(a=>a.playState),
-          rest:['::before','::after'].every(p=>{const s=getComputedStyle(e,p);return s.transform==='none'&&s.opacity==='1'})}
-      }).observe(document.querySelector('#viewer'),{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}""")
+    page.evaluate("()=>{window.morphs=0;new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>{if(n.className==='mdots')morphs++}))).observe(document.querySelector('#viewer'),{childList:true,subtree:true})}")
     for still in [False, True]:
-        page.evaluate("()=>{window.glow=null}")
-        page.evaluate("on=>document.documentElement.classList.toggle('rm',on)", still)
+        page.evaluate("on=>{morphs=0;document.documentElement.classList.toggle('rm',on)}", still)
         show(page, item)
         page.wait_for_function("!!window.go")
-        moving = page.evaluate("document.querySelector('.v3d.ai-on>.air').getAnimations({subtree:true}).filter(a=>a.playState==='running').length")
-        first = page.evaluate("window.glow")
-        assert first == dict(states=[], rest=True) if still else first['states'].count('running') >= 3, (still, first)
-        glow = page.evaluate("(e=>[e.offsetWidth,e.offsetHeight])(document.querySelector('.v3d.ai-on>.air'))")
-        assert glow == [390, 844] and (moving == 0 if still else moving >= 3), (still, moving, glow)
-        # La sfumatura finisce prima del bordo del livello, che durante il movimento entra nello schermo.
-        for part in ['::before', '::after']:
-            image = page.evaluate("p=>getComputedStyle(document.querySelector('.v3d.ai-on>.air'),p).backgroundImage", part)
-            radii = re.search(r'radial-gradient\(([\d.]+)% ([\d.]+)%', image)
-            end = float(re.search(r'([\d.]+)%\)$', image)[1])
-            assert all(float(r) * end / 100 < 50 for r in radii.groups()), (part, image)
+        ball = page.locator('.v3d.busy>.ball')
+        # Solo trasformazioni: continuano anche mentre la lettura del modello occupa il processore.
+        moves = ball.evaluate("e=>e.getAnimations({subtree:true}).map(a=>[a.playState,...new Set(a.effect.getKeyframes().flatMap(k=>Object.keys(k)))].filter(k=>!['offset','easing','composite','computedOffset'].includes(k)))")
+        assert moves == ([] if still else [['running', 'transform']] * 2), (still, moves)
+        box = ball.bounding_box()
+        assert abs(box['x'] + box['width'] / 2 - 195) < 1 and page.locator('.v3d>.docph').bounding_box()['y'] >= box['y'] + box['height'], box
         page.evaluate("()=>{const f=window.go;window.go=null;f()}")
         app_wait(page, '()=>!!m3dNow')
-        page.wait_for_selector('.v3d .air', state='detached')
+        page.wait_for_function("morphs===%d&&!document.querySelector('.v3d .ball,.v3d .mdots')" % (not still))
+        page.wait_for_function("getComputedStyle(document.querySelector('.v3d canvas')).opacity==='1'")
         close(page)
     page.evaluate("document.documentElement.classList.remove('rm')")
-    # Ogni apertura ha colori, lato e movimento suoi: sempre diversi dalla precedente, sparsi su tutti i lati, mai dietro la scritta.
+    # I pallini arrivano sul modello: stanno tutti dentro la sua sagoma, sparsi su tutta la larghezza.
     show(page, item)
     page.wait_for_function("!!window.go")
-    looks = app(page, """()=>Array.from({length:60},()=>{const e=document.querySelector('.v3d>.air');airMix(e,'v3d',true);
-      return ['::before','::after'].map(p=>{const s=getComputedStyle(e,p),n=k=>parseFloat(s.getPropertyValue(k));
-        return {hue:n('--h'),x:n('--x'),y:n('--y'),left:parseFloat(s.left),top:parseFloat(s.top),image:s.backgroundImage,move:[s.rotate,s.scale,s.animationDuration,s.animationDelay].join()}})})""")
-    apart = lambda a, b: min((a - b) % 360, (b - a) % 360)
-    for old, new in zip(looks, looks[1:]):
-        assert apart(old[0]['hue'], new[0]['hue']) >= 58 and abs(old[0]['left'] - new[0]['left']) + abs(old[0]['top'] - new[0]['top']) > 40, (old, new)
-    for a, b in looks:
-        assert apart(a['hue'], b['hue']) >= 48 and a['image'] != b['image'] and a['move'] != b['move'], (a, b)
-        assert all(((g['x'] - 50) / 68) ** 2 + ((g['y'] - 50) / 45) ** 2 > .98 for g in (a, b)), (a, b)
-    first = [a for a, _ in looks]
-    assert len({int(g['hue'] % 360 // 60) for g in first}) == 6 and len({(g['x'] > 50, g['y'] > 50) for g in first}) == 4, first
+    app(page, "()=>{const old=dotMorph;dotMorph=(box,c,from,to)=>{window.landed=[from.length,to.length,...[0,1].flatMap(k=>[Math.min(...to.map(p=>p[k])),Math.max(...to.map(p=>p[k]))])];return old(box,c,from,to)}}")
     page.evaluate("()=>{const f=window.go;window.go=null;f()}")
-    app_wait(page, '()=>!!m3dNow')
+    page.wait_for_selector('.mdots', state='attached')
+    # Un tocco salta l'animazione e lascia subito muovere il modello.
+    page.mouse.move(195, 420)
+    page.mouse.down()
+    assert page.locator('.mdots').count() == 0
+    page.mouse.up()
+    start, end, left, right, top, bottom = page.evaluate('landed')
+    assert start == 760 and end == 1400 and 0 <= left < 100 and 290 < right <= 390 and 200 < top < bottom < 644, page.evaluate('landed')
+    # Come sempre il tocco nasconde le barre: un altro le riporta.
+    page.wait_for_timeout(400)
+    page.mouse.click(195, 420)
     close(page)
     page.reload()
     ready(page)
@@ -512,6 +503,7 @@ def is_red(rgb):
 
 
 def centre(page):
+    page.wait_for_function("!document.querySelector('.mdots')")
     page.wait_for_timeout(350)
     return Image.open(io.BytesIO(page.screenshot())).convert('RGB').getpixel((195, 422))
 
@@ -695,7 +687,7 @@ if __name__ == '__main__':
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto(URL)
         ready(page)
-        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_heavy, check_glow,
+        for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_heavy, check_ball,
                       lambda p: check_step(p, context, requests), check_zip_text, check_unzip, check_unzip_many,
                       lambda p: check_materials(p, context)):
             check(page)

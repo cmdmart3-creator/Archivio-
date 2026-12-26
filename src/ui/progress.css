@@ -1,23 +1,16 @@
-/* bordo iridescente "al lavoro" (come le schede di Apple Intelligence) */
+/* bagliore del lettore audio, a tutto schermo durante l'ascolto */
 .air{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:3;opacity:0;visibility:hidden;mix-blend-mode:screen;transition:opacity .45s ease,visibility 0s .45s;animation:aihue 14s linear infinite;animation-play-state:paused}
-.sheet:not(.on) .air,.sheet:not(.on) .air::before,.sheet:not(.on) .air::after{animation-play-state:paused!important}
-.ai-on>.air,.toast.prog>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after,.toast.prog>.air::before,.toast.prog>.air::after{animation-play-state:running}
+.ai-on>.air{opacity:1;visibility:visible;transition:opacity .45s ease;animation-play-state:running}.ai-on>.air::before,.ai-on>.air::after{animation-play-state:running}
 /* Colori, centro (x, y), direzione del percorso, grandezza e tempi li sceglie a caso air.js; qui i valori di partenza.
-   Il centro del bagliore sta a metà dell'elemento, che prosegue ben oltre il riquadro. Se il riquadro si accorcia ad
-   animazione in corso, iOS può usare per un po' le misure precedenti e alzarlo: con il centro sul bordo si vedrebbe un taglio. */
-.air::before,.air::after{content:"";position:absolute;--a1:hsl(var(--h) 90% 56% / .6);--a2:hsl(var(--h) 75% 36% / .4);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - var(--half,135%));bottom:calc(100% - var(--half,135%) - var(--y));rotate:var(--r);scale:var(--z);transform-origin:50% 50%;background:radial-gradient(62% 30% at 50% 50%,var(--a1) 0%,var(--a2) 40%,transparent 76%);animation:air-glow var(--t) ease-in-out var(--d) infinite alternate;animation-play-state:paused;will-change:transform}
+   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
+.air::before,.air::after{content:"";position:absolute;--a1:hsl(var(--h) 95% 60% / .8);--a2:hsl(var(--h) 75% 36% / .45);left:calc(var(--x) - 80%);right:calc(20% - var(--x));top:calc(var(--y) - 70%);bottom:calc(30% - var(--y));rotate:var(--r);scale:var(--z);transform-origin:50% 50%;background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%);animation:air-glow var(--t) ease-in-out var(--d) infinite alternate;animation-play-state:paused;will-change:transform}
 .air::before{--h:var(--h1,158);--x:var(--x1,50%);--y:var(--y1,125%);--r:var(--r1,0deg);--z:var(--z1,1);--t:var(--t1,6.5s);--d:var(--d1,0s)}
 .air::after{--h:var(--h2,250);--x:var(--x2,50%);--y:var(--y2,125%);--r:var(--r2,0deg);--z:var(--z2,1);--t:var(--t2,8.5s);--d:var(--d2,-4s);animation-direction:alternate-reverse}
-/* A tutto schermo (modelli 3D e audio) il livello è più piccolo di quello dei riquadri, per usare meno memoria.
-   La sfumatura deve finire dentro il livello (raggio × ultima tappa sotto il 50%): muovendosi, il suo bordo entra nello schermo. */
-:is(.v3d,.mp-a)>.air::before,:is(.v3d,.mp-a)>.air::after{--half:70%;--a1:hsl(var(--h) 95% 60% / .8);--a2:hsl(var(--h) 75% 36% / .45);background:radial-gradient(62% 50% at 50% 50%,var(--a1) 0%,var(--a2) 42%,transparent 78%)}
 /* Con i movimenti ridotti il bagliore non parte proprio: un'animazione solo accorciata (preferences.css) disegnerebbe
    un fotogramma nella posizione iniziale, spostata e più tenue, prima di fermarsi. */
 html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 @keyframes air-glow{0%{transform:translate3d(-22%,4.5%,0) scale(.92,.82);opacity:.7}30%{transform:translate3d(-5%,-4%,0) scale(1.18,1.25);opacity:1}62%{transform:translate3d(13%,1.5%,0) scale(1.02,.92);opacity:.82}100%{transform:translate3d(24%,-2.5%,0) scale(1.22,1.12);opacity:1}}
 @keyframes aihue{to{filter:hue-rotate(360deg)}}
-.toast.prog{min-height:58px;}
-.grp.aig{position:relative}
 #bExport.ready #bxT{color:var(--ink)}
 .tgp{display:flex;flex-direction:column;gap:10px;padding:2px 16px 16px}
 #tgOff,#tgOn{display:flex;flex-direction:column;gap:10px}
@@ -26,15 +19,10 @@ html.rm .air,html.rm .air::before,html.rm .air::after{animation:none!important}
 .tgb{display:flex;gap:8px}
 .tgbtn{flex:1;height:46px;border:0;border-radius:23px;background:var(--btn);color:var(--btnk);font:600 16px -apple-system,system-ui,sans-serif;display:grid;place-items:center;text-decoration:none;transition:transform .15s}
 .tgbtn:active{transform:scale(.96)}#tgFull{flex:none}
-.tgbar{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:4;opacity:0;transition:opacity .45s ease}
-.tgbar.on{opacity:1}
-.tgbar path{fill:none;stroke-width:2.5;stroke-linecap:round}
-.tgbar .tr{stroke:rgb(var(--w)/.1)}
-.tgbar .pg{stroke:var(--ink);stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .4s ease;filter:drop-shadow(0 0 3px rgb(var(--w)/.7))}.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
+.tgbtn.sec{background:rgb(var(--w)/.1);color:var(--ink)}
 .tgp .rmsg{background:rgb(var(--w)/.07)}
 #bExport.ready{background:rgb(var(--w)/.06);border-radius:26px 26px 0 0}
 #bExport.ready #bxT::after{content:"";display:inline-block;width:16px;height:16px;margin-left:4px;vertical-align:-2px;background:var(--mute);-webkit-mask:var(--i-out) center/contain no-repeat;mask:var(--i-out) center/contain no-repeat}
-.toast.prog::after{content:"";position:absolute;left:22px;right:22px;bottom:7px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--ink) calc(var(--tp,0) * 100%),rgb(var(--w)/.16) 0);transition:--tp .3s ease-out}
 
 
 /* Non ricomporre i riquadri o animare il tocco mentre iOS apre il file. */
