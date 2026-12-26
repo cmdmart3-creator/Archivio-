@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Stile dei numeri nel lettore audio e negli allegati dalla v226
+
+Lo stile scelto in **Impostazioni → Aspetto → Numeri** vale anche per il tempo grande del lettore audio e per le sigle degli allegati nelle note (PDF, ZIP…). Prima restavano a puntini, tranne le sigle con Pixel. Con **Punctum** i due punti del tempo sono tondi e le sigle restano a puntini, più leggibili in piccolo.
+
 ## Numeri Punctum dalla v225
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sette: si aggiunge **Punctum**, cifre fini a punti tondi con lo zero squadrato e barrato. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.

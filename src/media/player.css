@@ -32,6 +32,7 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .mp-audio{position:relative;z-index:4;width:min(100% - 52px,440px);text-align:center}
 .mp-audio .mp-t{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:76px;line-height:1;white-space:nowrap}
 .mp-audio .mp-t i{font-style:normal;display:inline-block;width:.12em;height:.46em;margin:0 .12em .09em;color:transparent;overflow:hidden;background:linear-gradient(var(--ink) .12em,transparent 0 .34em,#fff 0)}
+.mp-big b{font-weight:inherit}
 .mp-of{margin:8px 0 34px;font-size:14px;color:rgb(var(--w)/.66)}
 .mp-audio .mp-s{height:84px}
 .mp-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:34px}
