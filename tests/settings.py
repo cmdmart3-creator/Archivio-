@@ -221,6 +221,54 @@ def check_swipe_back(page):
     print('check_swipe_back OK')
 
 
+def check_still_panel(page):
+    """v218: le pagine delle Impostazioni si aprono nello stesso pannello, che non si muove e non cambia altezza."""
+    from regression import URL, ready, click
+    page.goto(URL)
+    ready(page)
+    pages = [('#bCustom', '#custom', '#cBack'), ('#bHomeSet', '#custom', '#cBack'), ('#wBackup', '#pBackup', '#pBackup .subBack'),
+             ('#openHealth', '#healthDialog', '#healthClose')]
+    watch = """()=>{window.panel=new Set();window.look=true;const s=document.querySelector('#settings');
+      const f=()=>{const r=s.getBoundingClientRect();panel.add([r.left,r.top,r.width,r.height,getComputedStyle(s).opacity].join());if(look)requestAnimationFrame(f)};f()}"""
+    stop = '()=>{look=false;return panel.size}'
+    box = "s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.width,r.height].join()}"
+    drag = """async([sel,dx,dy])=>{const el=document.querySelector(sel+' h2'),x=dx?10:200,y=dx?300:el.getBoundingClientRect().top+5;
+      const t=(type,k)=>el.dispatchEvent(new TouchEvent(type,{touches:k==null?[]:[new Touch({identifier:1,target:el,clientX:x+dx*k,clientY:y+dy*k})],bubbles:true,cancelable:true}));
+      t('touchstart',0);for(let i=1;i<=10;i++){t('touchmove',i/10);await new Promise(requestAnimationFrame)}t('touchend')}"""
+    text = "getComputedStyle(document.querySelector('#settings .sh-b')).opacity"
+    clean = "s=>['#settings',s].every(q=>{const e=document.querySelector(q);return !e.style.transform&&!e.style.opacity&&!e.style.transition&&!e.classList.contains('downout')})"
+    size = page.viewport_size
+    for view in [size, dict(width=820, height=1180)]:
+        page.set_viewport_size(view)
+        click(page, '#bSet')
+        page.wait_for_timeout(600)
+        for row, sheet, back in pages:
+            for leave in [lambda: click(page, back), lambda: page.evaluate(drag, [sheet, 240, 0])]:
+                page.evaluate(watch)
+                click(page, row)
+                page.wait_for_timeout(450)
+                assert page.evaluate(box, sheet) == page.evaluate(box, '#settings') and page.evaluate(text) == '0', (view, sheet)
+                leave()
+                page.wait_for_timeout(750)
+                assert page.evaluate(stop) == 1 and page.evaluate(text) == '1', (view, sheet)
+                assert page.evaluate(clean, sheet) and page.evaluate("settings.classList.contains('on')&&!settings.inert"), (view, sheet)
+        # Trascinando in basso, o toccando fuori, si chiude il pannello intero; riaprendolo c'è l'elenco.
+        for row, sheet, _ in pages:
+            for leave in [lambda: page.evaluate(drag, [sheet, 0, 240]), lambda: click(page, '#scrim')][:1 if sheet == '#healthDialog' else 2]:
+                click(page, row)
+                page.wait_for_timeout(450)
+                leave()
+                page.wait_for_timeout(600)
+                assert page.locator('#settings.on,.subp.on,#custom.on,.dpage[open]').count() == 0 and page.evaluate(clean, sheet), (view, sheet)
+                click(page, '#bSet')
+                page.wait_for_timeout(450)
+                assert page.evaluate(text) == '1' and page.evaluate("getComputedStyle(settings).opacity") == '1', (view, sheet)
+        click(page, '#setDone')
+        page.wait_for_timeout(300)
+    page.set_viewport_size(size)
+    print('check_still_panel OK')
+
+
 def check_home_edit(page):
     """Modifica Home apre Schermata Home senza le Impostazioni; chiudendo in ogni modo si resta nello stesso punto."""
     from regression import URL, ready, click, load, archive
@@ -358,25 +406,28 @@ def check_archive_space(page):
     page.wait_for_selector('#healthQuota:has-text("72 KB")')
     assert '55 KB' in page.inner_text('#healthStorage')
     # È una pagina come le altre: sotto non si vedono le Impostazioni e il fuoco non accende il pulsante.
-    page.wait_for_function("getComputedStyle(document.querySelector('#settings')).opacity==='0'")
+    page.wait_for_function("getComputedStyle(document.querySelector('#settings .sh-b')).opacity==='0'")
     assert page.evaluate("document.activeElement.id") == 'healthTitle'
     page.wait_for_function("!document.querySelector('#healthDialog').getAnimations().length")
     assert page.evaluate("(()=>{const r=document.querySelector('#healthDialog').getBoundingClientRect();return [r.left,innerWidth-r.right,innerHeight-r.bottom]})()") == [-1, -1, -1]
-    # Si chiude con gli stessi gesti: di lato e verso il basso, tornando alle Impostazioni.
+    # Si chiude con gli stessi gesti: di lato torna alle Impostazioni, verso il basso chiude il pannello intero (v218).
     touch = page.context.new_cdp_session(page)
     for dx, dy in [(30, 0), (0, 30)]:
         if not page.locator('#healthDialog[open]').count():
             click(page, '#openHealth')
+        page.wait_for_selector('#healthDialog[open]')
         page.wait_for_timeout(500)
         for step in range(9):
             touch.send('Input.dispatchTouchEvent', dict(type='touchMove' if step else 'touchStart',
                        touchPoints=[dict(x=120 + step * dx, y=60 + step * dy)]))
         touch.send('Input.dispatchTouchEvent', dict(type='touchEnd', touchPoints=[]))
         page.wait_for_selector('#healthDialog', state='hidden')
-        page.wait_for_function("getComputedStyle(document.querySelector('#settings')).opacity==='1'")
+        page.wait_for_function("o=>getComputedStyle(document.querySelector('#settings')).opacity===o", arg='1' if dx else '0')
         page.wait_for_timeout(500)
-        assert page.locator('#settings.on').count() == 1
+        assert page.locator('#settings.on').count() == (1 if dx else 0)
         assert page.evaluate("(()=>{const s=document.querySelector('#healthDialog');return s.style.transform+s.style.opacity+s.style.transition+s.classList.contains('downout')})()") == 'false'
+    click(page, '#bSet')
+    page.wait_for_selector('#settings.on')
     click(page, '#setDone')
     # Una stima mancante o minore del peso dei file non deve diventare zero.
     # Il totale non è mai minore dei contenuti.
@@ -500,5 +551,10 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_home_edit(page)
+        page.close()
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        check_still_panel(page)
         browser.close()
         print('check_settings OK')

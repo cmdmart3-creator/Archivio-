@@ -119,7 +119,7 @@ function closeCustom(all=false){
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
   if(!$('#settings').classList.contains('on')){closeSheet(el);coverSet();document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
   $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
-  setSummary();customOpener?.focus({preventScroll:true})
+  setSummary();if(!all)customOpener?.focus({preventScroll:true})
 }
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 // Colori in uso che non sono tra le combinazioni: con la v208 si potevano scegliere senza salvarli. Entrano tra le proprie.

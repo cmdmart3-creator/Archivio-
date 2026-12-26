@@ -39,8 +39,11 @@ html:root:root body.t2 .picking>button{background:none!important;transition:colo
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
 :is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
-/* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
-body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
+/* Le pagine delle Impostazioni si aprono nello stesso pannello: il pannello è quello di #settings e resta fermo,
+   la pagina sopra è trasparente e grande uguale (--set-h, sheets.js). Si muove solo il contenuto, nel verso della freccia Indietro. */
+body.t2 #settings>*{transition:opacity .2s ease-out .06s,transform .3s var(--ease)}
+body.t2 #settings.covered>*{opacity:0;transform:translateX(-28px);transition:opacity .12s ease-in,transform .16s ease-in}
+html:root body.t2 :is(.sheet,.dpage).nest{height:var(--set-h);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* testo secondario leggibile sul grigio dei pannelli */
 body.t2 :is(.sheet,dialog){--mute:rgb(var(--w)/.7)}
 body.t2 .dockmenu small{color:rgb(var(--w)/.76)}
