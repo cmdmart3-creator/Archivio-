@@ -1341,8 +1341,16 @@ html:root:root body.t2 .picking>button{background:none!important;transition:colo
 @keyframes reveal{from{opacity:0;transform:translateY(-6px)}}
 :is(#filterForm,#sres,#cTints,#cMoveNote,#cCardsOff,#tgP,#tgOff,#tgOn,#smartFields):not([hidden]),details[open]>:not(summary){animation:reveal .22s var(--ease)}
 #bHome:not([hidden]){animation:fadein .2s ease-out}
-/* sotto una sottopagina la prima schermata sparisce: si vede sempre un pannello solo */
-body.t2:not(.peek) #settings.covered{opacity:0;transition:opacity .14s ease-in}
+/* Le pagine delle Impostazioni si aprono nello stesso pannello: il pannello è quello di #settings e resta fermo,
+   la pagina sopra è trasparente e grande uguale (--set-h, sheets.js). Si muove solo il contenuto, nel verso della freccia Indietro. */
+body.t2 #settings>*{transition:opacity .18s ease-out .08s,transform .3s var(--ease)}
+body.t2 #settings.covered>*{opacity:0;transform:translateX(-28px);transition:opacity .08s,transform .16s ease-in}
+html:root body.t2 :is(.sheet,.dpage).nest{height:var(--set-h);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* prima esce un contenuto, poi entra l'altro: sul vetro i due testi si leggerebbero insieme */
+body.t2 .sheet.nest.on{transition:transform .3s var(--ease),opacity .18s ease-out .08s}
+body.t2 .sheet.nest:not(.on,.downout){transition:transform .16s ease-in,opacity .08s}
+dialog.dpage.nest[open]{animation:pageIn .24s var(--ease) .08s backwards}
+dialog.dpage.nest:not([open],.downout){transition:opacity .08s,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete}
 /* testo secondario leggibile sul grigio dei pannelli */
 body.t2 :is(.sheet,dialog){--mute:rgb(var(--w)/.7)}
 body.t2 .dockmenu small{color:rgb(var(--w)/.76)}
@@ -2493,7 +2501,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=217;
+const VERSION=218;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9962,7 +9970,7 @@ function closeCustom(all=false){
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
   if(!$('#settings').classList.contains('on')){closeSheet(el);coverSet();document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
   $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
-  setSummary();customOpener?.focus({preventScroll:true})
+  setSummary();if(!all)customOpener?.focus({preventScroll:true})
 }
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 // Colori in uso che non sono tra le combinazioni: con la v208 si potevano scegliere senza salvarli. Entrano tra le proprie.
@@ -10094,7 +10102,13 @@ $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.ta
 // Una sottopagina si apre sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 // Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
-const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
+// Con le Impostazioni aperte la pagina sta nello stesso pannello, che resta fermo: cambia solo il contenuto (classe nest).
+const SETPAGES=document.querySelectorAll('.subp,#custom,.dpage');
+function coverSet(){
+  const set=$('#settings'),inside=set.classList.contains('on');let open=false;
+  for(const el of SETPAGES)if(el.matches('.on,[open]')){open=true;el.classList.toggle('nest',inside);if(inside)el.classList.toggle('edge',set.classList.contains('edge'))}
+  set.classList.toggle('covered',open)
+}
 {const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
   closeSubs(false);if(id==='pBackup')vaultNote();
@@ -10486,7 +10500,9 @@ function vwRelease(s,ended){
   vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
 }
 function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
-const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else{if(SB?.on)sbClear(SB.el);if(SB)document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+// Una pagina delle Impostazioni sta nel loro pannello: verso il basso si trascinano insieme.
+const sbPanel=el=>el.classList.contains('nest')?[el,$('#settings')]:[el];
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on)sbPanel(SB.el).forEach(sbClear);SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -10507,9 +10523,9 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.matches('.sheet,.dpage'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of down?sbPanel(SB.el):[SB.el])el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
-  if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
+  if(SB.axis==='y'){SB.dy=Math.max(0,dy);for(const el of sbPanel(SB.el))el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){
     const now=performance.now(),p=SB.path;SB.dx=Math.max(0,t.clientX-SB.x);p.push({x:t.clientX,t:now});while(p.length>2&&now-p[0].t>50)p.shift();
     vwAt(SB.dx,0);return
@@ -10517,15 +10533,16 @@ document.addEventListener('touchmove',e=>{
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();else document.body.classList.remove('peek');return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.
-    void el.offsetWidth;el.style.transition='';el.style.transform='';
+    const panel=sbPanel(el);
+    for(const p of panel){void p.offsetWidth;p.style.transition='';p.style.transform=''}
     if(ok){
       // Trascinata in basso esce dal basso, poi torna di nascosto al suo lato.
-      el.classList.add('downout');sbLater(el,()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
-      s.go()
+      for(const p of panel){p.classList.add('downout');sbLater(p,()=>{p.style.transition='none';p.classList.remove('downout');void p.offsetWidth;p.style.transition=''},420)}
+      if(panel[1]){if(el.open)el.close();closeSheet(panel[1])}else s.go()
     }
     return
   }
@@ -10534,7 +10551,9 @@ function sbEnd(e){
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
   if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
-  el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
+  const nest=el.classList.contains('nest');
+  if(nest)$('#settings').classList.remove('covered');   // il contenuto delle Impostazioni rientra mentre l'altro esce
+  el.style.transform='translate3d('+(nest?s.dx+el.offsetWidth*.3:innerWidth)+'px,0,0)';el.style.opacity=0;
   setTimeout(async()=>{await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
@@ -10620,10 +10639,15 @@ sqInit(sqFind(document.body));
 // Un foglio che riempie lo schermo lascerebbe ai lati solo una striscia: arriva ai bordi. La larghezza la decide surface.css.
 // Si misura sempre da staccato: ai bordi è più largo, può guadagnare una riga e tornare basso, e oscillerebbe tra i due stati.
 {
+  const set=$('#settings'),pages=document.querySelectorAll('.subp,#custom,.dpage');
+  // Le pagine aperte dalle Impostazioni hanno la stessa misura del loro pannello.
+  const size=()=>{const h=getComputedStyle(set).height,edge=set.classList.contains('edge');for(const el of pages){el.style.setProperty('--set-h',h);if(el.classList.contains('nest'))el.classList.toggle('edge',edge)}};
   const fit=el=>{
+    if(el.classList.contains('nest')){size();return}
     const body=el.querySelector('.sh-b'),y=body.scrollTop;
     el.classList.remove('edge');
     if(body.scrollHeight>body.clientHeight+1||el.classList.contains('wide')){el.classList.add('edge');body.scrollTop=y}
+    if(el===set)size()
   };
   const watch=new ResizeObserver(list=>{for(const {target} of list)fit(target)});
   const all=document.querySelectorAll('.sheet,.dpage');

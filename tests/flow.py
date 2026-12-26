@@ -81,8 +81,8 @@ def check_flow(page):
     solid = page.evaluate("[...document.querySelectorAll('.dlg-no')].map(x=>getComputedStyle(x).backgroundColor)")
     assert solid and 'rgba(0, 0, 0, 0)' not in solid, solid
 
-    # Sotto una sottopagina la prima schermata sparisce; chiudendo torna.
-    opacity = "getComputedStyle(document.querySelector('#settings')).opacity"
+    # Sotto una sottopagina il contenuto delle Impostazioni sparisce; chiudendo torna.
+    opacity = "getComputedStyle(document.querySelector('#settings .sh-b')).opacity"
     page.click('#bSet')
     page.wait_for_selector('#settings.on')
     for opener in ['#wBackup', '#bCustom']:
@@ -147,14 +147,14 @@ def check_gestures(page):
     assert page.locator('#selbar').is_visible() and page.text_content('#sCount') == '1 scelto'
     page.click('#sCancel')
     click(page, '#bHome')
-    # Il ritorno interrotto dalle Impostazioni non lascia attiva la vista sottostante.
+    # Il ritorno interrotto dalle Impostazioni non lascia il pannello spostato.
     page.click('#bSet')
     page.wait_for_selector('#settings.on')
     assert page.evaluate("""()=>{
-      const el=document.querySelector('#settings'),peek=()=>document.body.classList.contains('peek');
-      touch(el,'touchstart',[[10,300]]);touch(el,'touchmove',[[60,300]]);const on=peek();
-      touch(el,'touchmove',[[60,300],[200,300]]);touch(el,'touchend',[]);return [on,peek(),el.style.transform]
-    }""") == [True, False, '']
+      const el=document.querySelector('#settings');
+      touch(el,'touchstart',[[10,300]]);touch(el,'touchmove',[[60,300]]);const on=!!el.style.transform;
+      touch(el,'touchmove',[[60,300],[200,300]]);touch(el,'touchend',[]);return [on,el.style.transform]
+    }""") == [True, '']
     click(page, '#setDone')
 
 

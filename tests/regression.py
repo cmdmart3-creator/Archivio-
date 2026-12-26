@@ -280,8 +280,10 @@ def check_settings(page):
                 'touchPoints': [dict(x=180, y=rect['y']+10+step*20)]})
         touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
         page.wait_for_selector(sheet+'.on', state='detached')
+        # v218: la pagina sta nel pannello delle Impostazioni, che trascinato in basso si chiude intero.
+        assert page.locator('#settings.on').count() == 0
         if sheet == '#custom':
-            assert page.locator('#settings.on').count() == 1
+            click(page, '#bSet')
 
 
 def check_smart(page):

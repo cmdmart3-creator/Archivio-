@@ -2,7 +2,13 @@
 // Una sottopagina si apre sopra le Impostazioni, con lo stesso tasto Indietro.
 let subOpener=null;
 // Una classe, non «body:has(…)»: con quella ogni elemento inserito nella pagina faceva ricalcolare tutti gli stili.
-const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
+// Con le Impostazioni aperte la pagina sta nello stesso pannello, che resta fermo: cambia solo il contenuto (classe nest).
+const SETPAGES=document.querySelectorAll('.subp,#custom,.dpage');
+function coverSet(){
+  const set=$('#settings'),inside=set.classList.contains('on');let open=false;
+  for(const el of SETPAGES)if(el.matches('.on,[open]')){open=true;el.classList.toggle('nest',inside);if(inside)el.classList.toggle('edge',set.classList.contains('edge'))}
+  set.classList.toggle('covered',open)
+}
 {const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
   closeSubs(false);if(id==='pBackup')vaultNote();

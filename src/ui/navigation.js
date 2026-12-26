@@ -34,7 +34,9 @@ function vwRelease(s,ended){
   vwAt(0,ms);vw._bk=setTimeout(viewerBackEnd,ms)
 }
 function viewerBackEnd(){clearTimeout(vw._bk);if(!vw.classList.contains('back'))return;vw.classList.remove('back');sbClear(vw)}
-const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else{if(SB?.on)sbClear(SB.el);if(SB)document.body.classList.remove('peek')}SB=null};   // gesto interrotto da un secondo dito
+// Una pagina delle Impostazioni sta nel loro pannello: verso il basso si trascinano insieme.
+const sbPanel=el=>el.classList.contains('nest')?[el,$('#settings')]:[el];
+const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on)sbPanel(SB.el).forEach(sbClear);SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
   if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
@@ -55,9 +57,9 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;document.body.classList.toggle('peek',SB.el.matches('.sheet,.dpage'));SW=null;if(lp){clearTimeout(lp.t);lp=null}SB.el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of down?sbPanel(SB.el):[SB.el])el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
-  if(SB.axis==='y'){SB.dy=Math.max(0,dy);SB.el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
+  if(SB.axis==='y'){SB.dy=Math.max(0,dy);for(const el of sbPanel(SB.el))el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){
     const now=performance.now(),p=SB.path;SB.dx=Math.max(0,t.clientX-SB.x);p.push({x:t.clientX,t:now});while(p.length>2&&now-p[0].t>50)p.shift();
     vwAt(SB.dx,0);return
@@ -65,15 +67,16 @@ document.addEventListener('touchmove',e=>{
   SB.dx=Math.max(0,dx);SB.el.style.transform='translate3d('+SB.dx+'px,0,0)';SB.el.style.opacity=1-Math.min(.5,SB.dx/innerWidth*.6);
 },{capture:true,passive:false});
 function sbEnd(e){
-  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();else document.body.classList.remove('peek');return}e.stopPropagation();setTimeout(()=>{if(!SB)document.body.classList.remove('peek')},240);
+  if(!SB)return;const s=SB,el=s.el;SB=null;if(!s.on){if(el===vw)viewerBackEnd();return}e.stopPropagation();
   if(s.axis==='y'){
     const ok=e.type==='touchend'&&(s.dy>=100||(s.dy>=42&&s.dy/Math.max(1,performance.now()-s.t0)>.55));
     // Rimetti la transizione nativa: al rilascio chiude verso il basso o torna in posizione.
-    void el.offsetWidth;el.style.transition='';el.style.transform='';
+    const panel=sbPanel(el);
+    for(const p of panel){void p.offsetWidth;p.style.transition='';p.style.transform=''}
     if(ok){
       // Trascinata in basso esce dal basso, poi torna di nascosto al suo lato.
-      el.classList.add('downout');sbLater(el,()=>{el.style.transition='none';el.classList.remove('downout');void el.offsetWidth;el.style.transition=''},420);
-      s.go()
+      for(const p of panel){p.classList.add('downout');sbLater(p,()=>{p.style.transition='none';p.classList.remove('downout');void p.offsetWidth;p.style.transition=''},420)}
+      if(panel[1]){if(el.open)el.close();closeSheet(panel[1])}else s.go()
     }
     return
   }
@@ -82,7 +85,9 @@ function sbEnd(e){
   el.style.transition='transform .2s ease-out,opacity .2s';
   if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
   if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
-  el.style.transform='translate3d('+innerWidth+'px,0,0)';el.style.opacity=0;
+  const nest=el.classList.contains('nest');
+  if(nest)$('#settings').classList.remove('covered');   // il contenuto delle Impostazioni rientra mentre l'altro esce
+  el.style.transform='translate3d('+(nest?s.dx+el.offsetWidth*.3:innerWidth)+'px,0,0)';el.style.opacity=0;
   setTimeout(async()=>{await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);
