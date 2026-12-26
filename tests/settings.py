@@ -260,6 +260,12 @@ def check_home_edit(page):
         assert not seen['settings'] and not seen['back'] and seen['gone'], (name, seen)
         assert abs(page.evaluate('scrollY') - at) <= 1 and page.locator('#scrim.on').count() == 0, name
         assert page.evaluate("[document.body.classList.contains('shopen'),document.documentElement.style.overflow]") == [False, ''], name
+        # v217: le Impostazioni aperte subito dopo si devono vedere.
+        click(page, '#bSet')
+        page.wait_for_timeout(400)
+        assert page.evaluate("getComputedStyle(document.querySelector('#settings')).opacity") == '1', name
+        click(page, '#setDone')
+        page.wait_for_timeout(300)
     # La scelta vale subito e il pulsante resta.
     edit.click()
     page.wait_for_selector('#custom.on')

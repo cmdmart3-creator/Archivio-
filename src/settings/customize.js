@@ -117,7 +117,7 @@ function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
   if(cEdit){mixCancel();if(!all)return}
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
-  if(!$('#settings').classList.contains('on')){closeSheet(el);document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
+  if(!$('#settings').classList.contains('on')){closeSheet(el);coverSet();document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
   $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
   setSummary();customOpener?.focus({preventScroll:true})
 }

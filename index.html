@@ -2493,7 +2493,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=216;
+const VERSION=217;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9960,7 +9960,7 @@ function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
   if(cEdit){mixCancel();if(!all)return}
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
-  if(!$('#settings').classList.contains('on')){closeSheet(el);document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
+  if(!$('#settings').classList.contains('on')){closeSheet(el);coverSet();document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
   $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
   setSummary();customOpener?.focus({preventScroll:true})
 }

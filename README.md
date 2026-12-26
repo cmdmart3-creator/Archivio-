@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Impostazioni dopo Modifica Home dalla v217
+
+- Dopo aver chiuso **Modifica Home** dalla Home, le **Impostazioni** si aprivano ma restavano invisibili fino al riavvio dell’app (dalla v214). Ora si vedono sempre. La prova è in `tests/settings.py`.
+
 ## Miniature dei documenti dalla v216
 
 - **Word, OpenDocument, RTF, Excel, CSV e testi** hanno una miniatura con l’inizio del file: titoli, testo, tabelle e immagini, oppure le prime righe e colonne. È un’anteprima semplificata, non la pagina esatta.
