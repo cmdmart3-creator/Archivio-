@@ -52,11 +52,24 @@ def check_top_menu(page):
     assert page.locator('#vShareM').is_visible() and page.locator('#vRen').is_visible()
 
 
+def check_number_style(page):
+    """Tempo grande e sigle degli allegati seguono lo stile dei numeri; con Punctum le sigle restano a puntini."""
+    fonts = page.evaluate('''()=>{const c=document.documentElement.classList,old=[...c].filter(x=>x.startsWith('num-')),out={};
+      const box=document.createElement('div');box.className='ach';box.innerHTML='<span class="ae">ZIP</span>';document.body.append(box);
+      const first=el=>getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"','');c.remove(...old);
+      for(const k of ['sys','dot','jer','round','tiny','punctum','outfit']){
+        c.add('num-'+k);out[k]=[first(document.querySelector('.mp-big')),first(box.firstChild)];c.remove('num-'+k)}
+      box.remove();c.add(...old);return out}''')
+    assert fonts == {'sys': ['-apple-system'] * 2, 'dot': ['Doto'] * 2, 'jer': ['Jersey'] * 2, 'round': ['Round Pegs'] * 2,
+                     'tiny': ['Tiny5 Mono'] * 2, 'punctum': ['Punctum', 'Doto'], 'outfit': ['Outfit'] * 2}, fonts
+
+
 def check_audio(page, db):
     page.locator(f'#list [data-id="{db["tono.wav"]}"]').first.click()
     page.wait_for_selector('#vBody .mp-s.wave')
     page.wait_for_timeout(500)
     assert page.inner_text('.mp-d') == '0:30'
+    check_number_style(page)
     check_top_menu(page)
     shot(page, 'audio-menu')
     page.click('#vFavM')

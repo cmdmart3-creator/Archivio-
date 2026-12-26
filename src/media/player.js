@@ -27,8 +27,8 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     const all=total(),now=at(),text=mpTime(now);
     slider.style.setProperty('--mp',(all?Math.min(100,now/all*100):0)+'%');
     if(shown===text+all)return;shown=text+all;
-    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male.
-    if(t.classList.contains('mp-big'))t.innerHTML=text.replaceAll(':','<i>:</i>');else t.textContent=text;
+    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male. Ogni cifra ha la sua cella: in Pixel hanno larghezze diverse.
+    if(t.classList.contains('mp-big'))t.innerHTML=text.replace(/\d/g,'<b>$&</b>').replaceAll(':','<i>:</i>');else t.textContent=text;
     if(d)d.textContent=mpTime(all);
     slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+' di '+mpTime(all))
   }
