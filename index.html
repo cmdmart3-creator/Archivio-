@@ -370,7 +370,7 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .gl .ln{stroke:rgb(var(--w)/.5);stroke-width:2}
 .gl .ti{stroke:var(--note-c);stroke-width:2.6}
 .gl text{fill:var(--l-mute,#dcdce2);font:700 8.5px -apple-system,system-ui,sans-serif;letter-spacing:.02em}
-.gl text.xs{font-size:7px}.gl text.xxs{font-size:5px;letter-spacing:0}
+.gl text.xs{font-size:7px}.gl text.xxs{font-size:4.6px;letter-spacing:0}
 .gl.red text{fill:#ff8279}.gl.green text{fill:#7ed79a}.gl.blue text{fill:#86b9ff}.gl.gold text{fill:#f0c878}.gl.pink text{fill:#f39ac0}
 .ic img{width:100%;height:100%;object-fit:cover}
 .rt{flex:1}
@@ -546,8 +546,11 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 #nview .nt+.nb{display:block;margin-top:6px;color:rgb(var(--w)/.88)}
 /* X concentrica con l'angolo dell'allegato: 12 + 14 = 26. In modifica l'estensione scende sopra il nome
    per lasciare libero l'angolo alla X. */
-.nss:not(.ro) .ach .ae{top:auto;bottom:26px}
-.nss:not(.ro) .ach .ae.xs{font-size:13px}
+/* sotto la × di Rimuovi, che finisce a 38px */
+.nss:not(.ro) .ach .ae{top:auto;bottom:23px;font-size:14px!important;line-height:1}
+.nss:not(.ro) .ach .ae.xs{font-size:12px!important}
+.nss:not(.ro) .ach .ty{padding:0 6px;font-size:10px;line-height:18px}
+.nss.ro .ach .ae.xs{font-size:19px}
 .ach .ax{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ach.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25)}
 #nbody::placeholder{color:rgb(var(--w)/.45)}
@@ -2501,7 +2504,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=222;
+const VERSION=223;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||

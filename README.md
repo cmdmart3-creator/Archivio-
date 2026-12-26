@@ -32,6 +32,7 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - I programmi più comuni hanno il loro nome (Word, Excel, PowerPoint, Pages, Numbers, Keynote, Blender, SolidWorks, Fusion); per gli altri si legge l’estensione.
 - Solo gli allegati delle note, dove il nome non si vede, tengono l’estensione in una piccola capsula scura.
 - Le estensioni non sono più tagliate a quattro lettere (BLEN, SLDP).
+- Dalla v223, modificando una nota, la × degli allegati non copre più l’estensione.
 
 Il codice è in `src/library/rows.js`, le prove in `tests/paper.py`.
 

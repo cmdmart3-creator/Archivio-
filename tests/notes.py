@@ -67,6 +67,11 @@ def check_rich(page):
     assert abs(att['tile'] + att['left'] - att['panel']) <= .5, att
     assert abs(att['xtop'] - att['xright']) <= .5 and abs(att['x'] + att['xtop'] - att['tile']) <= .5, att
     assert att['ring'].startswith('rgba(255, 255, 255, 0.13) 0px 0px 0px 1px inset'), att
+    # Anche l'estensione più lunga resta dentro l'allegato e sotto la X, sia scritta sia sopra la miniatura.
+    clash = page.evaluate("""()=>{const a=document.querySelector('#natt .ach'),b=a.querySelector('[data-aid]'),was=b.innerHTML,r=a.getBoundingClientRect(),x=a.querySelector('.ax').getBoundingClientRect(),bad=[];
+      for(const h of ['<span class="ae">BLEND</span>','<span class="ae xs">NUMBERS</span>','<span class="ty">NUMBERS</span>']){b.innerHTML=h;const q=b.firstChild.getBoundingClientRect();if(q.top<x.bottom-.5||q.left<r.left+4||q.right>r.right-4)bad.push([h,q.top-x.bottom,q.left-r.left,r.right-q.right])}
+      b.innerHTML=was;return bad}""")
+    assert not clash, clash
     voice = next(i for i in items(page) if i.get('note'))
     assert voice['type'].startswith('audio/') and voice['size'] > 0
     page.evaluate("localStorage.setItem('archivio.features','{}')")
