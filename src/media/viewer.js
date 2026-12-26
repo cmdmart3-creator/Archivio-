@@ -393,7 +393,7 @@ async function renameItem(id,name){
     // Con un'altra estensione cambia il lettore: il testo si rilegge e il file aperto si riapre.
     if(other&&up.docIndex)delete up.docIndex;
     await put('items',up);items.set(up.id,up);
-    if(other){DOC_TRIED.delete(id);const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
+    if(other){DOC_TRIED.delete(id);await PAPER.renamed(it,up).catch(()=>{});const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
     if(vId===up.id){if(other&&!vw.hidden&&!vw._ct)loadViewer(id,vList);else $('#vTitle').textContent=up.name}
     render()
   }

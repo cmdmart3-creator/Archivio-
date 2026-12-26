@@ -16,7 +16,7 @@ const grid=m=>m.length?'<div class="media" style="--t:'+m.length+'">'+m.map(tile
 const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
   const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
-  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?' note':'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
+  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?' note':'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">'+typeTag(i):n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
 }
 const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);

@@ -361,6 +361,12 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .row+.row::before{content:"";position:absolute;top:0;left:64px;right:0;height:1px}
 .row:active{background:rgb(var(--w)/.06)}
 .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:700;letter-spacing:.02em}
+/* Il tipo sopra la miniatura di un file (rows.js). Fuori da .ic, che è ritagliata. */
+.icw{position:relative;flex:none;width:36px;height:36px}
+.ty{position:absolute;right:-5px;bottom:-3px;z-index:1;padding:0 2.5px;border-radius:3.5px;background:#5c5f6b;box-shadow:0 0 0 1.5px var(--ty-rim,#1b1b20);color:#fff;font:800 7px/10px -apple-system,system-ui,sans-serif;letter-spacing:.01em;pointer-events:none}
+.ty.red{background:#c9342b}.ty.green{background:#1a7f45}.ty.blue{background:#2b67c9}.ty.gold{background:#8f6400}.ty.pink{background:#b03a72}
+:is(.fth,.ach,.sth) .ty{right:9px;bottom:9px;padding:0 5px;border-radius:5px;font-size:10px;line-height:15px;box-shadow:0 0 0 1px rgb(255 255 255/.7)}
+.tip .sth .ty{right:3px;bottom:3px;padding:0 2.5px;border-radius:3.5px;font-size:7px;line-height:10px}
 .gl{width:36px;height:36px;flex:none}
 .gl svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
 .gl .pg{fill:rgb(var(--w)/.11);stroke:rgb(var(--w)/.2)}
@@ -1481,6 +1487,9 @@ html[data-theme="light"] .sortbar button:not(.on){color:rgb(var(--w)/.72)}
 html[data-theme="light"] body.t2 .dcard .sub.sub{color:rgb(var(--w)/.74)}
 /* pannelli aperti sopra il visore nero: fondo pieno, o diventano grigi */
 html:root[data-theme="light"] body.t2 :is(.toolpanel,#pdfTools){background:var(--l-top)}
+/* una pagina bianca su fondo chiaro ha bisogno di un bordo */
+html[data-theme="light"] .icw{--ty-rim:#fff}
+html[data-theme="light"] .ic.page{--rim:rgb(var(--w)/.26)}
 </style>
 <script>
 /* personalizzazione: applicata qui, prima che la pagina si disegni, così non lampeggia */
@@ -2558,10 +2567,13 @@ const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):base;
 const favIn=i=>i.fav&&!(TRASH&&i.trashedAt)?ico('star',14).replace('aria-hidden="true"',(EN?'class="rfav" role="img" aria-label="Favorite"':'class="rfav" role="img" aria-label="Preferito"')):'';
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(memoOf(i)?ico('pen',14).replace('<svg','<svg class="tmemo"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
 // Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
-const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',DOC:'blue',DOCX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
+const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',TSV:'green',XLTX:'green',XLSB:'green',DOC:'blue',DOCX:'blue',DOCM:'blue',DOTX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
 const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
+// Il tipo sopra la miniatura di un file: in piccolo un Word e un PDF si somigliano. Foto e video non ne hanno bisogno.
+const typeTag=i=>{const x=isFile(i)&&extOf(i.name);return x?'<span class="ty '+(EXTC[x]||'')+'" aria-hidden="true">'+esc(x)+'</span>':''};
+const rowPic=(i,now)=>{const t=thumbPic(i.id,now),g=t&&typeTag(i);return !t?fileGlyph(i):(g?'<span class="icw">':'')+'<span class="ic'+(g?' page':'')+'">'+t+'</span>'+(g?g+'</span>':'')};
 // Creare insieme gli indirizzi di migliaia di anteprime blocca l'app per secondi: i primi subito, gli altri poco alla volta.
 let URLNOW=100,thumbTodo=[];
 const thumbPic=(id,now)=>!thumbs.has(id)?'':'<img '+(now||thumbs.made(id)||URLNOW-->0?'src="'+thumbs.get(id):'data-th="'+esc(id))+'" alt="" loading="lazy" decoding="async">';
@@ -2588,8 +2600,7 @@ const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><spa
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+(EN?'</b><small class="pst">Loading…</small></span></div>':'</b><small class="pst">Caricamento…</small></span></div>');
   if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||(EN?'Empty note':'Nota vuota'))+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.archived?(EN?'Archived · ':'Archiviata · '):'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?(EN?' attachment · ':' allegato · '):(EN?' attachments · ':' allegati · ')):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
-  const t=thumbPic(i.id,!!tokens);
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+(t?'<span class="ic">'+t+'</span>':fileGlyph(i))+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+rowPic(i,!!tokens)+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function homeInfo(){
@@ -2640,7 +2651,7 @@ const grid=m=>m.length?'<div class="media" style="--t:'+m.length+'">'+m.map(tile
 const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
   const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
-  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?(EN?' notes':' note'):'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
+  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?(EN?' notes':' note'):'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">'+typeTag(i):n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
 }
 const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
@@ -3902,6 +3913,14 @@ const DOCS=(()=>{
   const all=(n,name)=>[...n?.getElementsByTagNameNS('*',name)||[]];
   const at=(n,name)=>{for(const a of n?.attributes||[])if(a.localName===name)return a.value;return null};
   const xml=text=>{const d=new DOMParser().parseFromString(text,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('xml');return d};
+  // L'inizio di un XML lungo, con gli elementi ancora aperti richiusi: per una miniatura basta.
+  const START=400000;
+  const start=text=>{
+    if(text.length<=START)return text;
+    const cut=text.slice(0,text.lastIndexOf('<',START)),open=[];
+    for(const m of cut.matchAll(/<(\/?)([A-Za-z_][\w:.-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/g))if(m[1])open.pop();else if(!m[0].endsWith('/>'))open.push(m[2]);
+    return cut+open.reverse().map(n=>'</'+n+'>').join('')
+  };
   const path=(base,rel)=>{
     let r=String(rel||'').split(/[?#]/)[0];try{r=decodeURIComponent(r)}catch(e){}
     if(r[0]==='/')return r.slice(1);
@@ -3929,7 +3948,7 @@ const DOCS=(()=>{
     };
     return {list,has:n=>!!find(n),file,
       text:async n=>{const f=await file(n);return f?charset(await f.arrayBuffer()).replace(/^\uFEFF/,''):null},
-      xml:async n=>{const f=await file(n);return f?xml(charset(await f.arrayBuffer()).replace(/^\uFEFF/,'')):null},
+      xml:async(n,quick)=>{const f=await file(n);if(!f)return null;const t=charset(await f.arrayBuffer()).replace(/^\uFEFF/,'');return xml(quick?start(t):t)},
       res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n,200*MB);return f&&new Blob([f],{type})}}
   }
   async function rels(z,part){
@@ -3941,9 +3960,9 @@ const DOCS=(()=>{
   const wrap=(tag,on,h)=>on&&h?'<'+tag+'>'+h+'</'+tag+'>':h;
 
   /* --- Word --- */
-  async function docx(blob){
+  async function docx(blob,quick){
     const z=await unzip(blob),root=await rels(z,'');
-    const main=[...root.values()].find(r=>r.type==='officeDocument')?.to||'word/document.xml',d=await z.xml(main);if(!d)throw Error('docx');
+    const main=[...root.values()].find(r=>r.type==='officeDocument')?.to||'word/document.xml',d=await z.xml(main,quick);if(!d)throw Error('docx');
     const link=await rels(z,main),near=n=>path(main,n),styles=new Map(),nums=new Map(),count=new Map();
     for(const s of all(await z.xml(near('styles.xml')).catch(()=>null),'style')){
       const name=String(at(kid(s,'name'),'val')).toLowerCase(),level=/^(?:heading|titolo) (\d)/.exec(name)?.[1]||(name==='title'?1:name==='subtitle'?2:0);
@@ -4065,9 +4084,9 @@ const DOCS=(()=>{
   const sealed=async z=>!!(await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data');
   // Solo le righe della tabella stessa, non quelle delle tabelle dentro le celle.
   const tableRows=n=>[...n.children].flatMap(c=>c.localName==='table-row'?[c]:/^table-(header-rows|rows|row-group)$/.test(c.localName)?tableRows(c):[]);
-  async function odf(blob){
+  async function odf(blob,quick){
     const z=await unzip(blob);if(await sealed(z))throw Error('password');
-    const d=await z.xml('content.xml');if(!d)throw Error('odf');
+    const d=await z.xml('content.xml',quick);if(!d)throw Error('odf');
     const look=new Map();
     for(const s of [...all(d,'style'),...all(await z.xml('styles.xml').catch(()=>null),'style')]){
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
@@ -4346,14 +4365,14 @@ const DOCS=(()=>{
 
   /* --- fogli di calcolo --- */
   const ROWS=20000,COLS=200;
-  async function sheets(blob,alive){
+  async function sheets(blob,alive,max=ROWS){
     const head=new Uint8Array(await blob.slice(0,1024).arrayBuffer()),start=ansi.decode(head),zip=start.startsWith('PK');
     // ODS, e pagine o testi salvati come .xls, contengono già i numeri scritti come si vedono.
     const ods=zip&&start.slice(30,120).includes('opendocument'),raw=!zip&&!head.some(b=>b<9)&&!start.startsWith('ID;')&&!start.includes('schemas-microsoft-com:office:spreadsheet');
     if(zip&&await unzip(blob).then(sealed,()=>false))throw Error('password');
     const file=await blob.arrayBuffer();
     return inWorker({js:[XLSX_LIB],data:{file,raw,ods},move:[file],alive,limit:90,job:`async({file,raw,ods})=>{
-      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${ROWS+1}})}
+      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${max+1}})}
       catch(e){throw Error(/password|encrypt/i.test(e&&e.message)?'password':'xlsx')}
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
@@ -4483,11 +4502,11 @@ const DOCS=(()=>{
   }
   const READ={docx,docm:docx,dotx:docx,pptx,pptm:pptx,ppsx:pptx,odt:odf,ott:odf,odp:odf,epub,eml,msg,doc,dot:doc,ppt,pps:ppt,rtf:async b=>{const pics=[],html=rtfHtml(await latin(b),pics);return {html,res:n=>pics[n]}}};
   const MAX=150*MB;
-  async function read(name,blob){
+  async function read(name,blob,quick){
     const f=READ[extLow(name)];if(!f)throw Error('formato');if(blob.size>MAX&&extLow(name)!=='epub')throw Error('grande');
     // Molti programmi salvano come .doc un RTF o una pagina HTML.
-    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
-    return f(blob)
+    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob,quick);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
+    return f===docx||f===odf?f(blob,quick):f(blob)
   }
   /* Testo per la ricerca. */
   async function index(name,blob,limit=60000,depth=0,alive){
@@ -4931,6 +4950,211 @@ const richIndex=async(it,blob)=>{
     return {text:'',docIndex:'none'}
   }
 };
+/* ---------- miniature di documenti, fogli e testi ---------- */
+/* Un'anteprima semplificata dell'inizio del file, ingrandita quanto basta per riconoscerla negli elenchi: non è la pagina
+   di Word né quella di Excel. Si disegna solo su canvas: niente finisce nella pagina e niente si scarica dalla rete.
+   Lavora in bgPump, un file alla volta, e si ferma quando l'utente scorre, scrive o ha qualcosa di aperto. */
+const PAPER=(()=>{
+  const MB=1048576,S=360,PAD=34,INK='#15151a',BODY='#3a3a42',KEY='archivio.paper';
+  const SANS='-apple-system,system-ui,"Segoe UI",Roboto,sans-serif',MONO='ui-monospace,Menlo,Consolas,monospace';
+  const WORD=new Set('docx docm dotx doc dot odt ott rtf'.split(' '));
+  // Word e OpenDocument si leggono a pezzi; gli altri formati stanno interi in memoria.
+  const kind=it=>{
+    const e=extLow(it.name);
+    if(it.kind==='doc'&&WORD.has(e))return it.size<=(/^(doc|dot|rtf)$/.test(e)?10:60)*MB?'word':'';
+    if(it.kind==='doc'&&richOf(it.name)==='sheet')return it.size<=8*MB?'sheet':'';
+    return it.kind==='text'?/^[ct]sv$/.test(e)?'csv':'text':''
+  };
+
+  /* --- tentativi --- */
+  // Restano su questo dispositivo, fuori dai dati e dalle copie. 1: iniziato e mai finito, si riprova una volta. 2: non riesce.
+  const tries=()=>{try{const v=JSON.parse(LS.get(KEY)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}catch(e){return {}}};
+  function mark(id,n){
+    const all=tries();if(n)all[id]=n;else if(id in all)delete all[id];else return;
+    for(const k in all)if(!items.has(k))delete all[k];
+    LS.set(KEY,JSON.stringify(all))
+  }
+
+  /* --- disegno --- */
+  function lines(g,text,x,y,w,size,lh,max){
+    let line='',n=0;
+    const put=()=>{y+=size*lh;if(++n<=max&&y<S+size)g.fillText(line,x,y);line=''};
+    for(let word of text.slice(0,900).split(/\s+/)){
+      const next=line?line+' '+word:word;
+      if(g.measureText(next).width<=w){line=next;continue}
+      if(line)put();
+      // Un indirizzo lungo, o una lingua senza spazi, va a capo dove finisce la riga.
+      while(word&&n<max&&y<S&&g.measureText(word).width>w){
+        let k=word.length;while(k>1&&g.measureText(word.slice(0,k)).width>w)k=Math.min(k-1,Math.ceil(k*w/g.measureText(word.slice(0,k)).width));
+        line=word.slice(0,k);word=word.slice(k);put()
+      }
+      line=word;if(n>=max||y>S)return y
+    }
+    if(line)put();return y
+  }
+  const font=(g,weight,size,family=SANS)=>{g.font=weight+' '+size+'px '+family};
+  const NUM=/^[-+(]?\s*(?:[€$£]\s*)?\d[\d.,' ]*\s*(?:%|€|\$|£)?\)?$/;
+  function table(g,rows,x,y,w,size){
+    rows=rows.map(r=>Array.from(r,v=>String(v??'').replace(/\s+/g,' ').trim().slice(0,60)));
+    const h=size*1.7,gap=size*.32,cols=Math.min(12,rows.reduce((a,r)=>Math.max(a,r.length),0)),wide=[];
+    // Una colonna è larga quanto il suo contenuto; quelle che non ci stanno restano fuori.
+    for(let k=0,sum=0;k<cols&&sum<w;k++){
+      let m=size*1.6;rows.forEach((r,n)=>{font(g,n?400:700,size);m=Math.max(m,g.measureText(r[k]||'').width+gap*2+2)});
+      sum+=wide[k]=Math.min(m,w*.55)
+    }
+    const sum=wide.reduce((a,b)=>a+b,0);if(sum<w&&wide.length)wide.forEach((v,k)=>wide[k]=v*w/sum);
+    g.save();g.beginPath();g.rect(x-1,0,w+2,S);g.clip();g.lineWidth=1.6;
+    rows.forEach((r,n)=>{
+      if(y>S)return;let cx=x;
+      if(!n){g.fillStyle='#dde5ee';g.fillRect(x,y,w,h)}
+      wide.forEach((cw,k)=>{
+        const v=r[k]||'',right=NUM.test(v);
+        g.save();g.beginPath();g.rect(cx,y,cw,h);g.clip();font(g,n?400:700,size);g.fillStyle=n?BODY:INK;
+        g.textAlign=right?'right':'left';g.fillText(v,right?cx+cw-gap:cx+gap,y+h*.69);g.restore();
+        g.strokeStyle='#b4bcc7';g.strokeRect(cx,y,cw,h);cx+=cw
+      });
+      y+=h
+    });
+    g.restore();return y
+  }
+  const BLOCKS='p,h1,h2,h3,h4,h5,h6,li,div,section,blockquote,table,pre';
+  async function word(g,name,blob){
+    const d=await DOCS.read(name,blob,true),root=DOCS.clean(d.html),w=S-PAD*2;let y=22,ink=0,pics=0;
+    async function picture(im){
+      const n=im.dataset.r;if(!n||pics>=3||extLow(n)==='svg')return;pics++;
+      let v;
+      try{
+        const b=await d.res?.(n);if(!b||b.size>12*MB)return;
+        v=await decode(b);const vw=v.width,vh=v.height;if(vw<24||vh<12)return;
+        const k=Math.min(w/vw,S*.42/vh);g.drawImage(v,PAD,y+8,vw*k,vh*k);y+=vh*k+14;ink++
+      }catch(e){}finally{dropVis(v)}
+    }
+    async function walk(n){
+      for(const b of n.childNodes){
+        if(y>S)return;
+        if(b.nodeType===3||b.nodeType===1&&!b.matches(BLOCKS)&&!b.querySelector(BLOCKS)){
+          if(b.localName==='img')await picture(b);else if(b.nodeType===1)for(const im of b.querySelectorAll('img'))await picture(im);
+          const t=b.textContent.trim();if(t){font(g,400,22);g.fillStyle=BODY;y=lines(g,t,PAD,y,w,22,1.36,9)+7;ink++}
+          continue
+        }
+        if(b.nodeType!==1)continue;
+        const tab=b.localName==='table'?b:b.classList.contains('rtab')?b.firstElementChild:null;
+        if(tab){
+          for(const im of tab.querySelectorAll('img'))await picture(im);
+          const rows=[...tab.rows].slice(0,14).map(r=>[...r.cells].map(c=>c.textContent)),full=rows.filter(r=>r.some(v=>v.trim()));
+          if(full.length&&y<S){y=table(g,full,PAD,y+10,w,20)+10;ink++}continue
+        }
+        if(b.querySelector(BLOCKS)){await walk(b);continue}
+        for(const im of b.querySelectorAll('img'))await picture(im);
+        const t=b.textContent.trim(),l=+/^h(\d)$/.exec(b.localName)?.[1]||0;if(!t||y>S)continue;ink++;
+        if(l){const size=l===1?40:l===2?31:27;font(g,700,size);g.fillStyle=INK;y=lines(g,t,PAD,y+(ink>1?6:0),w,size,1.16,3)+7}
+        else{const dot=b.localName==='li'||b.dataset.l?14:0;font(g,400,22);g.fillStyle=BODY;y=lines(g,(b.localName==='li'?'• ':'')+t,PAD+dot,y,w-dot,22,1.36,9)+8}
+      }
+    }
+    await walk(root);return ink>0
+  }
+  function grid(g,rows){
+    rows=rows.filter(r=>r.some(v=>String(v??'').trim())).slice(0,12);if(!rows.length)return false;
+    // Molti fogli lasciano vuote le prime colonne.
+    const from=Math.min(...rows.map(r=>r.findIndex(v=>String(v??'').trim())));
+    table(g,rows.map(r=>r.slice(from,from+12)),16,24,S-16,28);return true
+  }
+  function plain(g,name,text){
+    // Un file binario con il nome di un testo non ha righe da mostrare.
+    if(/\0/.test(text)||(text.match(/[\x01-\x08\x0e-\x1f\uFFFD]/g)||[]).length>text.length*.02)return false;
+    const e=extLow(name),prose=['txt','md','markdown','srt','vtt',''].includes(e)||e===name.toLowerCase(),md=/^(md|markdown)$/.test(e);let y=24,ink=0;
+    for(const l of text.replace(/^\s*\n/,'').split(/\r\n?|\n/)){
+      if(y>S)break;
+      if(!l.trim()){if(ink)y+=prose?14:22;continue}
+      ink++;
+      if(!prose){font(g,400,22,MONO);g.fillStyle=BODY;y+=29;g.fillText(l.slice(0,80).replace(/\t/g,'  '),PAD-6,y);continue}
+      const big=md&&/^#{1,3}\s/.test(l);
+      font(g,big?700:400,big?34:24);g.fillStyle=big?INK:BODY;
+      y=lines(g,md?l.replace(/^#+\s*/,'').replace(/\*\*|__|`/g,''):l,PAD,y,S-PAD*2,big?34:24,big?1.18:1.36,8)+4
+    }
+    return ink>0
+  }
+  // Restituisce un canvas, o null se non c'è niente da mostrare. Gli errori dicono perché.
+  async function draw(it,blob,alive){
+    const how=kind(it);if(!how||!blob.size)return null;
+    const c=document.createElement('canvas');c.width=c.height=S;
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);
+    let ok=false;
+    try{
+      if(how==='word')ok=await word(g,it.name,blob);
+      else if(how==='sheet')ok=(await DOCS.sheets(blob,alive,40)||[]).slice(0,3).some(s=>grid(g,s.rows));
+      else{const p=await textPreview(blob,8000);ok=how==='csv'?grid(g,DOCS.csv(p.text,p.partial)):plain(g,it.name,p.text)}
+      return ok?c:null
+    }finally{if(!ok)dropVis(c)}
+  }
+
+  /* --- in background --- */
+  let last=0,again=0;
+  for(const type of ['scroll','touchstart','touchmove','pointerdown','wheel','keydown'])window.addEventListener(type,()=>{last=performance.now()},{capture:true,passive:true});
+  const calm=()=>!panelOpen()&&performance.now()-last>1200;
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  const wants=it=>it.kind!=='note'&&!it.trashedAt&&!thumbs.has(it.id)&&!!kind(it);
+  // Cambia solo l'icona già sullo schermo: ridisegnare l'elenco per ogni file si vedrebbe.
+  function show(it){
+    for(const el of document.querySelectorAll('[data-id="'+CSS.escape(it.id)+'"]')){
+      const old=el.querySelector('.gl');if(old){old.outerHTML=rowPic(it,true);continue}
+      const box=el.querySelector('.fth');if(box&&!box.querySelector('img'))box.innerHTML='<img src="'+thumbs.get(it.id)+'" alt="">'+typeTag(it)
+    }
+  }
+  async function one(it){
+    const n=(tries()[it.id]||0)+1;let left=2,c;
+    // Il tentativo si annota prima: un file che blocca l'app non deve bloccarla a ogni apertura.
+    mark(it.id,n);
+    try{
+      const blob=await get('blobs',it.id);
+      if(blob){
+        let live=true;
+        try{
+          const ready=await withTimeout(DOCS.thumb(it.name,blob).catch(()=>null),10000);
+          if(ready)c=ready instanceof Blob?fitCanvas(await decode(ready),S):ready
+        }catch(e){}
+        if(!c)try{c=await withTimeout(draw(it,blob,()=>live),20000)}finally{live=false}
+      }
+      if(c){
+        const pic=await toJpeg(c,S);let saved=false;
+        await tx(['items','thumbs'],'readwrite',t=>onRead(t.objectStore('items').get(it.id),now=>{
+          if(now&&!now.trashedAt&&now.name===it.name&&now.size===it.size){t.objectStore('thumbs').put(pic,it.id);saved=true}
+        }));
+        left=0;
+        if(saved&&items.has(it.id)&&!thumbs.has(it.id)){thumbs.set(it.id,URL.createObjectURL(pic));show(items.get(it.id))}
+      }
+    }catch(e){
+      const why=String(e?.name==='QuotaExceededError'?'spazio':e?.message||e);
+      // Il lettore dei fogli non ancora scaricato e lo spazio finito non dipendono dal file.
+      if(/^(rete|spazio)$/.test(why)){mark(it.id,n-1);return false}
+      if(/^(timeout|tempo|worker)$|memory|allocat/i.test(why))left=n
+    }finally{dropVis(c)}
+    mark(it.id,left);return true
+  }
+  async function pump(){
+    const seen=tries(),tried=new Set();let waited=0;
+    const list=[...items.values()].filter(it=>wants(it)&&!(seen[it.id]>1)).sort((a,b)=>b.addedAt-a.addedAt);
+    for(const {id} of list){
+      while(idle()&&!calm()){
+        // Il testo delle foto non resta in attesa di chi sta usando l'app: qui si torna dopo.
+        if(waited>15000){clearTimeout(again);again=setTimeout(bgPump,8000);return}
+        await pause(400);waited+=400
+      }
+      if(!idle())return;
+      const it=items.get(id);if(!it||tried.has(id)||!wants(it))continue;
+      tried.add(id);waited=0;
+      if(!await one(it)&&richOf(it.name)!=='sheet')return;
+      await pause(150)
+    }
+  }
+  // Nuova estensione: la miniatura disegnata per il vecchio tipo non vale più.
+  async function renamed(was,it){
+    mark(it.id,0);if(!kind(was)||!thumbs.has(it.id))return;
+    await tx('thumbs','readwrite',s=>s.delete(it.id));
+    const u=thumbs.get(it.id);thumbs.delete(it.id);URL.revokeObjectURL(u)
+  }
+  return {pump,draw,renamed,forget:id=>mark(id,0),tries}
+})();
 
 /* ---------- modelli 3D ---------- */
 // I modelli restano di tipo 'doc': le versioni precedenti dell'app possono così ripristinarne le copie.
@@ -5781,7 +6005,7 @@ async function renameItem(id,name){
     // Con un'altra estensione cambia il lettore: il testo si rilegge e il file aperto si riapre.
     if(other&&up.docIndex)delete up.docIndex;
     await put('items',up);items.set(up.id,up);
-    if(other){DOC_TRIED.delete(id);const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
+    if(other){DOC_TRIED.delete(id);await PAPER.renamed(it,up).catch(()=>{});const e=VPRE.get(id);if(e){VPRE.delete(id);preFree(e)}setTimeout(bgPump,1500)}
     if(vId===up.id){if(other&&!vw.hidden&&!vw._ct)loadViewer(id,vList);else $('#vTitle').textContent=up.name}
     render()
   }
@@ -7181,6 +7405,7 @@ async function bgPump(){
         if(!thumbs.has(it.id)){const pic=await richWithin(alive=>richThumb(it.name,blob,alive));if(pic)await keepThumb(it.id,pic instanceof Blob?fitCanvas(await decode(pic),360):pic)}
       }catch(e){DOC_TRIED.add(it.id)}
     }
+    await PAPER.pump();
     // Testo nelle foto, sempre attivo. Dopo un errore si riprova ai passaggi successivi, fino a tre volte.
     {
       OCR.on=true;ocrStatus();
@@ -7260,7 +7485,7 @@ function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
   const old=spots(box);
-  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+(EN?'" aria-label="Open ':'" aria-label="Apri ')+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">':'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+(EN?'" aria-label="Remove ':'" aria-label="Rimuovi ')+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
+  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+(EN?'" aria-label="Open ':'" aria-label="Apri ')+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">'+typeTag(a):'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+(EN?'" aria-label="Remove ':'" aria-label="Rimuovi ')+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
     +pend.map(x=>'<div class="ach ph-load" data-pid="'+esc(x.id)+'"><span class="ring" style="--p:'+(+x.p||0)+'"></span></div>').join('');
   $('.nss').classList.toggle('has-att',!!(list.length||pend.length));
   glideFrom(box,old);
@@ -8912,7 +9137,7 @@ async function importFiles(e){
       });
       if(!changed){bad.push(it.name||id);return}
       if(update){seen.set(id,at);if(cur)upd++;else n++}
-      if(repair&&cur)fixed++;
+      if(repair&&cur){fixed++;PAPER.forget(id)}
       if(repair&&thumb){if(thumbs.has(id))URL.revokeObjectURL(thumbs.get(id));thumbs.set(id,URL.createObjectURL(thumb))}
       items.set(id,use);wrote=true;
     }
@@ -9484,7 +9709,7 @@ const sortFiles=(()=>{
   const blank=i=>i.kind==='image'&&!i.ocr?(EN?'Text not read yet':'Testo non ancora letto'):(EN?'No suggestion':'Nessun suggerimento');
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
-    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?(EN?'Stays outside folders':'Resta fuori dalle cartelle'):blank(i))+'</small></span>'
+    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">'+typeTag(i):fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?(EN?'Stays outside folders':'Resta fuori dalle cartelle'):blank(i))+'</small></span>'
       +'<button type="button" data-tip="'+esc(id)+'"'+(t?'':' class="no"')+' aria-label="'+esc((t?(EN?'Folder ':'Cartella ')+(t.make?(EN?'new ':'nuova ')+t.make:f.name)+(EN?', change':', cambia'):(EN?'Choose the folder':'Scegli la cartella'))+': '+i.name)+'">'
       +(t?t.make?ico('plus',14)+'<span>'+esc(t.make)+'</span>':'<i style="--sw:'+folTint(f.c)+'"></i><span>'+esc(f.name)+'</span>':(EN?'<span>Choose</span>':'<span>Scegli</span>'))+'</button></div>'
   }
@@ -9504,7 +9729,7 @@ const sortFiles=(()=>{
     strip.hidden=all<2||!!choosing;
     const x=strip.scrollLeft;
     strip.innerHTML=left.map(id=>{const i=item(id),t=thumbs.get(id),on=picked.has(id);
-      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">':fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
+      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">'+typeTag(i):fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
     strip.scrollLeft=x;
     const counts=folderCounts();
     const cur=choosing&&plan.get(choosing)?.fid;

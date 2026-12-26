@@ -8,6 +8,14 @@ const DOCS=(()=>{
   const all=(n,name)=>[...n?.getElementsByTagNameNS('*',name)||[]];
   const at=(n,name)=>{for(const a of n?.attributes||[])if(a.localName===name)return a.value;return null};
   const xml=text=>{const d=new DOMParser().parseFromString(text,'application/xml');if(d.getElementsByTagName('parsererror').length)throw Error('xml');return d};
+  // L'inizio di un XML lungo, con gli elementi ancora aperti richiusi: per una miniatura basta.
+  const START=400000;
+  const start=text=>{
+    if(text.length<=START)return text;
+    const cut=text.slice(0,text.lastIndexOf('<',START)),open=[];
+    for(const m of cut.matchAll(/<(\/?)([A-Za-z_][\w:.-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/g))if(m[1])open.pop();else if(!m[0].endsWith('/>'))open.push(m[2]);
+    return cut+open.reverse().map(n=>'</'+n+'>').join('')
+  };
   const path=(base,rel)=>{
     let r=String(rel||'').split(/[?#]/)[0];try{r=decodeURIComponent(r)}catch(e){}
     if(r[0]==='/')return r.slice(1);
@@ -35,7 +43,7 @@ const DOCS=(()=>{
     };
     return {list,has:n=>!!find(n),file,
       text:async n=>{const f=await file(n);return f?charset(await f.arrayBuffer()).replace(/^\uFEFF/,''):null},
-      xml:async n=>{const f=await file(n);return f?xml(charset(await f.arrayBuffer()).replace(/^\uFEFF/,'')):null},
+      xml:async(n,quick)=>{const f=await file(n);if(!f)return null;const t=charset(await f.arrayBuffer()).replace(/^\uFEFF/,'');return xml(quick?start(t):t)},
       res:async n=>{const type=IMG[extLow(n)],f=type&&await file(n,200*MB);return f&&new Blob([f],{type})}}
   }
   async function rels(z,part){
@@ -47,9 +55,9 @@ const DOCS=(()=>{
   const wrap=(tag,on,h)=>on&&h?'<'+tag+'>'+h+'</'+tag+'>':h;
 
   /* --- Word --- */
-  async function docx(blob){
+  async function docx(blob,quick){
     const z=await unzip(blob),root=await rels(z,'');
-    const main=[...root.values()].find(r=>r.type==='officeDocument')?.to||'word/document.xml',d=await z.xml(main);if(!d)throw Error('docx');
+    const main=[...root.values()].find(r=>r.type==='officeDocument')?.to||'word/document.xml',d=await z.xml(main,quick);if(!d)throw Error('docx');
     const link=await rels(z,main),near=n=>path(main,n),styles=new Map(),nums=new Map(),count=new Map();
     for(const s of all(await z.xml(near('styles.xml')).catch(()=>null),'style')){
       const name=String(at(kid(s,'name'),'val')).toLowerCase(),level=/^(?:heading|titolo) (\d)/.exec(name)?.[1]||(name==='title'?1:name==='subtitle'?2:0);
@@ -171,9 +179,9 @@ const DOCS=(()=>{
   const sealed=async z=>!!(await z.text('META-INF/manifest.xml').catch(()=>''))?.includes('encryption-data');
   // Solo le righe della tabella stessa, non quelle delle tabelle dentro le celle.
   const tableRows=n=>[...n.children].flatMap(c=>c.localName==='table-row'?[c]:/^table-(header-rows|rows|row-group)$/.test(c.localName)?tableRows(c):[]);
-  async function odf(blob){
+  async function odf(blob,quick){
     const z=await unzip(blob);if(await sealed(z))throw Error('password');
-    const d=await z.xml('content.xml');if(!d)throw Error('odf');
+    const d=await z.xml('content.xml',quick);if(!d)throw Error('odf');
     const look=new Map();
     for(const s of [...all(d,'style'),...all(await z.xml('styles.xml').catch(()=>null),'style')]){
       const p=kid(s,'text-properties');look.set(at(s,'name'),{b:at(p,'font-weight')==='bold',i:at(p,'font-style')==='italic'})
@@ -452,14 +460,14 @@ const DOCS=(()=>{
 
   /* --- fogli di calcolo --- */
   const ROWS=20000,COLS=200;
-  async function sheets(blob,alive){
+  async function sheets(blob,alive,max=ROWS){
     const head=new Uint8Array(await blob.slice(0,1024).arrayBuffer()),start=ansi.decode(head),zip=start.startsWith('PK');
     // ODS, e pagine o testi salvati come .xls, contengono già i numeri scritti come si vedono.
     const ods=zip&&start.slice(30,120).includes('opendocument'),raw=!zip&&!head.some(b=>b<9)&&!start.startsWith('ID;')&&!start.includes('schemas-microsoft-com:office:spreadsheet');
     if(zip&&await unzip(blob).then(sealed,()=>false))throw Error('password');
     const file=await blob.arrayBuffer();
     return inWorker({js:[XLSX_LIB],data:{file,raw,ods},move:[file],alive,limit:90,job:`async({file,raw,ods})=>{
-      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${ROWS+1}})}
+      let wb;try{wb=XLSX.read(new Uint8Array(file),{dense:true,cellFormula:false,cellHTML:false,cellNF:true,...(raw?{raw}:{}),sheetRows:${max+1}})}
       catch(e){throw Error(/password|encrypt/i.test(e&&e.message)?'password':'xlsx')}
       const info=wb.Workbook&&wb.Workbook.Sheets||[];
       return {out:wb.SheetNames.filter((n,i)=>!(info[i]&&info[i].Hidden)).map(name=>{
@@ -589,11 +597,11 @@ const DOCS=(()=>{
   }
   const READ={docx,docm:docx,dotx:docx,pptx,pptm:pptx,ppsx:pptx,odt:odf,ott:odf,odp:odf,epub,eml,msg,doc,dot:doc,ppt,pps:ppt,rtf:async b=>{const pics=[],html=rtfHtml(await latin(b),pics);return {html,res:n=>pics[n]}}};
   const MAX=150*MB;
-  async function read(name,blob){
+  async function read(name,blob,quick){
     const f=READ[extLow(name)];if(!f)throw Error('formato');if(blob.size>MAX&&extLow(name)!=='epub')throw Error('grande');
     // Molti programmi salvano come .doc un RTF o una pagina HTML.
-    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
-    return f(blob)
+    if(f===doc){const h=ansi.decode(await blob.slice(0,64).arrayBuffer()).trimStart();if(h.startsWith('{\\rtf'))return READ.rtf(blob);if(h.startsWith('PK'))return docx(blob,quick);if(h[0]==='<')return {html:(await textPreview(blob,Infinity)).text}}
+    return f===docx||f===odf?f(blob,quick):f(blob)
   }
   /* Testo per la ricerca. */
   async function index(name,blob,limit=60000,depth=0,alive){

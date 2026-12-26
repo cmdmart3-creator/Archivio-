@@ -75,7 +75,7 @@ async function importFiles(e){
       });
       if(!changed){bad.push(it.name||id);return}
       if(update){seen.set(id,at);if(cur)upd++;else n++}
-      if(repair&&cur)fixed++;
+      if(repair&&cur){fixed++;PAPER.forget(id)}
       if(repair&&thumb){if(thumbs.has(id))URL.revokeObjectURL(thumbs.get(id));thumbs.set(id,URL.createObjectURL(thumb))}
       items.set(id,use);wrote=true;
     }
