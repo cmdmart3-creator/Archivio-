@@ -221,6 +221,74 @@ def check_swipe_back(page):
     print('check_swipe_back OK')
 
 
+def check_home_edit(page):
+    """Modifica Home apre Schermata Home senza le Impostazioni; chiudendo in ogni modo si resta nello stesso punto."""
+    from regression import URL, ready, click, load, archive
+    page.goto(URL)
+    ready(page)
+    assert page.locator('[data-homeedit]').count() == 0   # primo avvio
+    load(page, archive(1))
+    page.evaluate("""async()=>{const db=await new Promise(r=>{const q=indexedDB.open('archivio');q.onsuccess=()=>r(q.result)});
+        const t=db.transaction('items','readwrite');for(let i=0;i<12;i++)t.objectStore('items').put({id:'z'+i,kind:'note',body:'Nota '+i,addedAt:i+9});await new Promise(r=>t.oncomplete=r);db.close()}""")
+    page.reload()
+    ready(page)
+    page.wait_for_timeout(500)
+    edit = page.locator('#list [data-homeedit]')
+    page.evaluate("document.querySelector('[data-homeedit]').scrollIntoView({block:'center'})")
+    page.wait_for_timeout(500)
+    assert edit.inner_text() == 'Modifica Home' and edit.bounding_box()['height'] >= 44
+    # Ogni fotogramma: le Impostazioni non compaiono mai e, una volta uscito, il foglio non torna.
+    watch = """()=>{window.seen={settings:false,back:false,gone:false};window.look=true;const s=document.querySelector('#settings'),c=document.querySelector('#custom');
+      const f=()=>{if(s.classList.contains('on'))seen.settings=true;const r=c.getBoundingClientRect(),v=c.classList.contains('on')&&+getComputedStyle(c).opacity>.05&&r.left<innerWidth-5&&r.top<innerHeight-5;
+        if(!v&&seen.shown)seen.gone=true;if(v&&seen.gone)seen.back=true;if(v)seen.shown=true;if(look)requestAnimationFrame(f)};f()}"""
+    drag = """async([dx,dy])=>{const el=document.querySelector('#cTitle'),x=dx?10:200,y=dx?300:el.getBoundingClientRect().top+5;
+      const t=(type,k)=>el.dispatchEvent(new TouchEvent(type,{touches:k==null?[]:[new Touch({identifier:1,target:el,clientX:x+dx*k,clientY:y+dy*k})],bubbles:true,cancelable:true}));
+      t('touchstart',0);for(let i=1;i<=10;i++){t('touchmove',i/10);await new Promise(requestAnimationFrame)}t('touchend')}"""
+    ways = {'indietro': lambda: click(page, '#cBack'), 'Esc': lambda: page.keyboard.press('Escape'), 'fuori': lambda: click(page, '#scrim'),
+            'di lato': lambda: page.evaluate(drag, [240, 0]), 'in basso': lambda: page.evaluate(drag, [0, 240])}
+    for name, close in ways.items():
+        at = page.evaluate('scrollY')
+        page.evaluate(watch)
+        edit.click()
+        page.wait_for_selector('#custom.on')
+        page.wait_for_timeout(450)
+        assert page.locator('#cTitle').inner_text() == 'Schermata Home' and page.locator('[data-custom-page="home"]').is_visible(), name
+        close()
+        page.wait_for_selector('#custom:not(.on)', state='attached')
+        page.wait_for_timeout(700)
+        seen = page.evaluate('()=>{look=false;return seen}')
+        assert not seen['settings'] and not seen['back'] and seen['gone'], (name, seen)
+        assert abs(page.evaluate('scrollY') - at) <= 1 and page.locator('#scrim.on').count() == 0, name
+        assert page.evaluate("[document.body.classList.contains('shopen'),document.documentElement.style.overflow]") == [False, ''], name
+    # La scelta vale subito e il pulsante resta.
+    edit.click()
+    page.wait_for_selector('#custom.on')
+    click(page, '#home-recent')
+    click(page, '#cBack')
+    page.wait_for_timeout(300)
+    assert page.locator('#list [data-shut="recent"]').count() == 0 and edit.count() == 1
+    edit.click()
+    click(page, '#home-recent')
+    click(page, '#cBack')
+    page.wait_for_timeout(300)
+    # Né in selezione né fuori dalla Home; dalle Impostazioni si torna ancora alle Impostazioni.
+    page.locator('#list [data-note]').first.press('Space')
+    assert not edit.is_visible()
+    click(page, '#sCancel')
+    page.evaluate("goView('folders')")
+    page.wait_for_timeout(300)
+    assert edit.count() == 0
+    click(page, '#bHome')
+    page.wait_for_timeout(300)
+    click(page, '#bSet')
+    click(page, '#bHomeSet')
+    page.wait_for_selector('#custom.on')
+    click(page, '#cBack')
+    page.wait_for_timeout(300)
+    assert page.locator('#settings.on').count() == 1 and page.evaluate("document.activeElement.id") == 'bHomeSet'
+    print('check_home_edit OK')
+
+
 def check_archive_space(page):
     from regression import URL, ready, click, items
     # La stima del browser è controllata; i contenuti hanno byte reali.
@@ -421,5 +489,10 @@ if __name__ == '__main__':
         page.route('**/*', serve)
         page.set_default_timeout(8000)
         check_swipe_back(page)
+        page.close()
+        page = browser.new_page(locale='it-IT', viewport=dict(width=390,height=844), is_mobile=True, has_touch=True)
+        page.route('**/*', serve)
+        page.set_default_timeout(8000)
+        check_home_edit(page)
         browser.close()
         print('check_settings OK')

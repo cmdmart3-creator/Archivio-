@@ -113,15 +113,18 @@ let customOpener=null;
 // Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;if(tab==='colors')mixKeep();cRender(true);
-  const el=$('#custom');el.inert=false;sbReady(el);el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
+  const el=$('#custom');
+  // Dalla Home si apre da sola, senza le Impostazioni dietro.
+  if($('#settings').classList.contains('on')){el.inert=false;sbReady(el);el.classList.add('on')}else openSheet(el);
+  coverSet();$('#cBack').focus({preventScroll:true})
 }
 function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
   if(cEdit){mixCancel();if(!all)return}
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
-  if($('#settings').classList.contains('on'))$('#settings').inert=false;
-  el.classList.remove('on');el.inert=true;coverSet();
-  if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}
+  if(!$('#settings').classList.contains('on')){closeSheet(el);document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
+  $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
+  setSummary();customOpener?.focus({preventScroll:true})
 }
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 // Colori in uso che non sono tra le combinazioni: con la v208 si potevano scegliere senza salvarli. Entrano tra le proprie.
@@ -143,6 +146,7 @@ function mixDo(act){
   cEdit=null;cApply('bg');cRender(true)
 }
 $('#cBack').addEventListener('click',()=>closeCustom());
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-homeedit]');if(b&&!SEL.on)openCustom('home',b)});
 $('#cBody').addEventListener('click',e=>{
   const zone=e.target.closest('[data-zone]');
   if(zone){cZone=zone.dataset.zone;cZoneSync();return}

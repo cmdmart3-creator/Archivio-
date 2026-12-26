@@ -1140,6 +1140,9 @@ body.t2.insec .top{justify-content:flex-start}
 .bkgo{flex:none;height:40px;padding:0 17px;border-radius:20px;background:#ffd84a;color:#141000;font-weight:600}
 .bkx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgb(var(--w)/.7)}
 .bkbar button:active{transform:scale(.95)}
+/* in fondo alla Home: apre la pagina Schermata Home. In selezione lascia il suo spazio, così l'elenco non si muove. */
+.homeEdit{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--mute);font-size:14px}
+body.selecting .homeEdit{visibility:hidden}
 
 /* ===== angoli a superellisse (come Apple): il contorno lo disegna lo script, il raggio resta quello del CSS ===== */
 .sqc{border-radius:0!important;box-shadow:none!important}
@@ -2485,7 +2488,7 @@ const VERSION=213;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
-  !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
+  !$('#note').hidden||!vw.hidden||!$('#search').hidden||!!document.querySelector('#settings.on,#custom.on')||SEL.on;
 // Un selettore di file aperto o un «Annulla» ancora valido andrebbero persi con la ricarica.
 let picking=false;
 document.addEventListener('click',e=>{if(e.target.type==='file')picking=true},true);
@@ -2697,8 +2700,9 @@ function homeView(all,warn=''){
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
+  const edit=(EN?'<button type="button" class="homeEdit" data-homeedit>Edit Home</button>':'<button type="button" class="homeEdit" data-homeedit>Modifica Home</button>');
   // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
-  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+'</div>':after);
+  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+edit+'</div>':after+edit);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);
@@ -9727,15 +9731,18 @@ let customOpener=null;
 // Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;if(tab==='colors')mixKeep();cRender(true);
-  const el=$('#custom');el.inert=false;sbReady(el);el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
+  const el=$('#custom');
+  // Dalla Home si apre da sola, senza le Impostazioni dietro.
+  if($('#settings').classList.contains('on')){el.inert=false;sbReady(el);el.classList.add('on')}else openSheet(el);
+  coverSet();$('#cBack').focus({preventScroll:true})
 }
 function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
   if(cEdit){mixCancel();if(!all)return}
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
-  if($('#settings').classList.contains('on'))$('#settings').inert=false;
-  el.classList.remove('on');el.inert=true;coverSet();
-  if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}
+  if(!$('#settings').classList.contains('on')){closeSheet(el);document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
+  $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
+  setSummary();customOpener?.focus({preventScroll:true})
 }
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 // Colori in uso che non sono tra le combinazioni: con la v208 si potevano scegliere senza salvarli. Entrano tra le proprie.
@@ -9757,6 +9764,7 @@ function mixDo(act){
   cEdit=null;cApply('bg');cRender(true)
 }
 $('#cBack').addEventListener('click',()=>closeCustom());
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-homeedit]');if(b&&!SEL.on)openCustom('home',b)});
 $('#cBody').addEventListener('click',e=>{
   const zone=e.target.closest('[data-zone]');
   if(zone){cZone=zone.dataset.zone;cZoneSync();return}

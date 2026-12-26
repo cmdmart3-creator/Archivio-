@@ -48,3 +48,6 @@ body.t2.insec .top{justify-content:flex-start}
 .bkgo{flex:none;height:40px;padding:0 17px;border-radius:20px;background:#ffd84a;color:#141000;font-weight:600}
 .bkx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgb(var(--w)/.7)}
 .bkbar button:active{transform:scale(.95)}
+/* in fondo alla Home: apre la pagina Schermata Home. In selezione lascia il suo spazio, così l'elenco non si muove. */
+.homeEdit{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--mute);font-size:14px}
+body.selecting .homeEdit{visibility:hidden}

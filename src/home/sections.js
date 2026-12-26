@@ -54,8 +54,9 @@ function homeView(all,warn=''){
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
+  const edit='<button type="button" class="homeEdit" data-homeedit>Modifica Home</button>';
   // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
-  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+'</div>':after);
+  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+edit+'</div>':after+edit);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);

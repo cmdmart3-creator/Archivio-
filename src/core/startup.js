@@ -45,7 +45,7 @@ const VERSION=213;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
-  !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
+  !$('#note').hidden||!vw.hidden||!$('#search').hidden||!!document.querySelector('#settings.on,#custom.on')||SEL.on;
 // Un selettore di file aperto o un «Annulla» ancora valido andrebbero persi con la ricarica.
 let picking=false;
 document.addEventListener('click',e=>{if(e.target.type==='file')picking=true},true);
