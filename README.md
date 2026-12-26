@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Numeri Punctum dalla v225
+
+In **Impostazioni → Aspetto** gli stili dei numeri sono sette: si aggiunge **Punctum**, cifre fini a punti tondi con lo zero squadrato e barrato. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
+
 ## Pallini al posto delle luci dalla v223
 
 - **Modelli 3D**: durante l’apertura gira una sfera di pallini, che poi volano a formare il modello. Un tocco salta l’animazione. L’attesa usa solo trasformazioni CSS, che possono continuare anche mentre la lettura del modello occupa il processore.

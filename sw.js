@@ -1,9 +1,9 @@
 // Archivio: funziona anche offline. La pagina si apre subito dalla copia locale e si aggiorna in background;
 // una versione nuova si installa mentre l'app è aperta, che poi si ricarica da sola (core/startup.js).
-const C = 'archivio-v223';
+const C = 'archivio-v225';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
-const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
+const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2', './fonts/Punctum-Medium.woff2'];
 // Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.
 const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js', './vendor/three-0.170.0-archivio-3.min.js'];
 // Lettori dei formati meno comuni: ognuno si scarica e si conserva solo al primo uso. Il convertitore STEP è di circa 8 MB.

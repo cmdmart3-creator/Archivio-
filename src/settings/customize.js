@@ -4,7 +4,7 @@ const ZONES=[['top','In alto'],['mid','Al centro'],['low','In basso']];
 const BASEWORD=['ruby','orange','mint','sky','violet','grigio'];
 // Quelli da cui nasce uno sfondo intero con un tocco: il grigio c'è già, è Grafite.
 const ONEWORD=['ruby','orange','yellow','mint','sky','violet'];
-const NUM_STYLES=[['outfit','Outfit'],['sys','Classici'],['dot','A puntini'],['jer','Pixel'],['round','Round Pegs'],['tiny','Tiny5 Mono']];
+const NUM_STYLES=[['outfit','Outfit'],['sys','Classici'],['dot','A puntini'],['jer','Pixel'],['round','Round Pegs'],['tiny','Tiny5 Mono'],['punctum','Punctum']];
 let cZone='top';
 let cEdit=null;   // combinazione in lavorazione: {i: posizione; n: nome; was: tinte da rimettere annullando; add: nuova}
 let cOrdering=false;
