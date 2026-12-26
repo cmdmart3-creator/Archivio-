@@ -5,6 +5,17 @@ html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .nu
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
 @font-face{font-family:Punctum;font-weight:500;font-style:normal;font-display:swap;src:url("./fonts/Punctum-Medium.woff2") format("woff2")}
+/* Lo stile dei numeri vale anche per il tempo grande del lettore audio e per le sigle degli allegati.
+   Punctum è troppo fine per le sigle, che restano a puntini. */
+html.num-jer .mp-big{font-family:Jersey,Doto,ui-monospace,monospace;font-weight:400;font-size:92px;line-height:76px}
+html.num-jer .mp-big b{display:inline-block;width:.55em;text-align:center}
+@media (orientation:landscape) and (max-height:560px){html.num-jer .mp-big{font-size:63px;line-height:52px}}
+html.num-round :is(.mp-big,.ach .ae){font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
+html.num-tiny :is(.mp-big,.ach .ae){font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
+html.num-outfit :is(.mp-big,.ach .ae){font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:0}
+html.num-sys :is(.mp-big,.ach .ae){font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+html.num-punctum .mp-big{font-family:Punctum,Doto,ui-monospace,monospace;font-weight:500}
+html.num-punctum .mp-big i{background:radial-gradient(circle closest-side,var(--ink) 94%,transparent) 0 0/.12em .12em no-repeat,radial-gradient(circle closest-side,var(--ink) 94%,transparent) 0 100%/.12em .12em no-repeat}
 html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
 html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
 html.num-punctum .num{font-family:Punctum,Doto,ui-monospace,monospace;font-weight:500}

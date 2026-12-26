@@ -826,6 +826,7 @@ html:root body.t2 :is(.mp-bar,.mp-mid button){background:var(--s-float);-webkit-
 .mp-audio{position:relative;z-index:4;width:min(100% - 52px,440px);text-align:center}
 .mp-audio .mp-t{font-family:Doto,ui-monospace,monospace;font-weight:900;font-size:76px;line-height:1;white-space:nowrap}
 .mp-audio .mp-t i{font-style:normal;display:inline-block;width:.12em;height:.46em;margin:0 .12em .09em;color:transparent;overflow:hidden;background:linear-gradient(var(--ink) .12em,transparent 0 .34em,#fff 0)}
+.mp-big b{font-weight:inherit}
 .mp-of{margin:8px 0 34px;font-size:14px;color:rgb(var(--w)/.66)}
 .mp-audio .mp-s{height:84px}
 .mp-ctl{display:flex;align-items:center;justify-content:space-between;margin-top:34px}
@@ -870,6 +871,17 @@ html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .nu
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
 @font-face{font-family:Punctum;font-weight:500;font-style:normal;font-display:swap;src:url("./fonts/Punctum-Medium.woff2") format("woff2")}
+/* Lo stile dei numeri vale anche per il tempo grande del lettore audio e per le sigle degli allegati.
+   Punctum è troppo fine per le sigle, che restano a puntini. */
+html.num-jer .mp-big{font-family:Jersey,Doto,ui-monospace,monospace;font-weight:400;font-size:92px;line-height:76px}
+html.num-jer .mp-big b{display:inline-block;width:.55em;text-align:center}
+@media (orientation:landscape) and (max-height:560px){html.num-jer .mp-big{font-size:63px;line-height:52px}}
+html.num-round :is(.mp-big,.ach .ae){font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
+html.num-tiny :is(.mp-big,.ach .ae){font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
+html.num-outfit :is(.mp-big,.ach .ae){font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:0}
+html.num-sys :is(.mp-big,.ach .ae){font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em}
+html.num-punctum .mp-big{font-family:Punctum,Doto,ui-monospace,monospace;font-weight:500}
+html.num-punctum .mp-big i{background:radial-gradient(circle closest-side,var(--ink) 94%,transparent) 0 0/.12em .12em no-repeat,radial-gradient(circle closest-side,var(--ink) 94%,transparent) 0 100%/.12em .12em no-repeat}
 html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
 html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
 html.num-punctum .num{font-family:Punctum,Doto,ui-monospace,monospace;font-weight:500}
@@ -6515,8 +6527,8 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     const all=total(),now=at(),text=mpTime(now);
     slider.style.setProperty('--mp',(all?Math.min(100,now/all*100):0)+'%');
     if(shown===text+all)return;shown=text+all;
-    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male.
-    if(t.classList.contains('mp-big'))t.innerHTML=text.replaceAll(':','<i>:</i>');else t.textContent=text;
+    // Nel tempo grande i due punti sono disegnati: nel carattere a puntini si leggono male. Ogni cifra ha la sua cella: in Pixel hanno larghezze diverse.
+    if(t.classList.contains('mp-big'))t.innerHTML=text.replace(/\d/g,'<b>$&</b>').replaceAll(':','<i>:</i>');else t.textContent=text;
     if(d)d.textContent=mpTime(all);
     slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+(EN?' of ':' di ')+mpTime(all))
   }
