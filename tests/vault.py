@@ -10,8 +10,6 @@ def open_vault(p):
     p.goto(URL)
     ready(p)
     click(p, '#bSet')
-    if not p.evaluate("window.enabled('vault')"):
-        click(p, '#feature-vault')
     click(p, '#openVault')
     p.wait_for_selector('#vaultPass')
 
@@ -30,7 +28,19 @@ def run(browser):
     context.on('page', lambda p: p.on('pageerror', lambda e: errors.append(str(e))))
     p = context.new_page()
     password = 'frase sintetica prova'
+    # Una riga sola, senza interruttore; Backup nomina la Cassaforte solo dopo che è stata creata.
+    def warned():
+        click(p, '#wBackup')
+        p.wait_for_timeout(300)
+        shown = p.locator('#bkVault').is_visible()
+        click(p, '#pBackup .subBack')
+        return shown
+
     open_vault(p)
+    p.click('#vaultClose')
+    assert p.locator('#feature-vault').count() == 0 and not warned()
+    click(p, '#openVault')
+    p.wait_for_selector('#vaultPass')
     unlock(p, password, True)
     p.click('#vaultNote')
     p.fill('#vaultText', 'Promemoria privato\nSegreto di prova')
@@ -47,7 +57,16 @@ def run(browser):
         assert value not in backup
     p.click('#vaultClose')
     assert not p.locator('#vaultBody').inner_html()
+    assert warned()
+    # Chi l'aveva spenta con il vecchio interruttore la ritrova, con dentro tutto.
+    p.evaluate("localStorage.setItem('archivio.features','{\"vault\":false}')")
+    p.reload()
+    ready(p)
+    click(p, '#bSet')
+    assert p.locator('#openVault').is_visible() and warned()
     click(p, '#openVault')
+    p.wait_for_selector('#vaultPass')
+    assert p.locator('#vaultConfirm').count() == 0
     unlock(p, 'password sbagliata')
     p.wait_for_selector('#vaultStatus:has-text("Password errata")')
     unlock(p, password)

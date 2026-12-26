@@ -25,7 +25,7 @@ def check_empty(page):
     click(page, '#bHome')
     # Senza note autonome le voci che le riguardano non compaiono.
     click(page, '#bSet')
-    assert page.locator('#feature-notes').is_hidden() and page.locator('#feature-vault').is_visible()
+    assert page.locator('#feature-notes').is_hidden() and page.locator('#openVault').is_visible()
 
 
 def check_old_archive(page):

@@ -31,7 +31,6 @@ dlg.oncancel=e=>{if(e.target!==dlg)return;e.preventDefault();lock()};
 dlg.addEventListener('keydown',e=>{e.stopPropagation();resetTimer()});
 for(const event of ['pointerdown','input','scroll'])dlg.addEventListener(event,resetTimer,true);
 window.addEventListener('pagehide',lock);
-window.addEventListener('featureschange',()=>{if(!window.enabled('vault'))lock()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 window.addEventListener('drop',e=>{if(dlg.open){e.preventDefault();e.stopImmediatePropagation()}},true);
 
@@ -274,7 +273,7 @@ function render(){
   el('vaultExport').onclick=()=>download(blob,'Cassaforte-'+new Date().toLocaleDateString('sv')+'.avlt')
 }
 el('openVault')?.addEventListener('click',()=>{
-  if(!window.enabled('vault')||dlg.open)return;
+  if(dlg.open)return;
   dlg.showModal();resetTimer();body.inert=false;
   if(!window.crypto?.subtle||!window.indexedDB){message('Servono HTTPS e memoria locale disponibile.');return}
   run(async token=>{

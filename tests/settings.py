@@ -25,7 +25,7 @@ def check_markup():
     ids = parser.ids
     pages = {
         "settings": ["wBackup", "wCreate", "bCustom", "motionT", "bHomeSet", "feature-notes",
-                     "bTrash", "vTrash", "bArcSet", "openHealth", "vSpace", "feature-vault", "openVault", "cReset", "vVer"],
+                     "bTrash", "vTrash", "bArcSet", "openHealth", "vSpace", "openVault", "cReset", "vVer"],
         "pBackup": ["bExport", "bkFileDownload", "bkStatus", "bImport", "vLast", "bTg", "tgP"],
     }
     for page, names in pages.items():
@@ -33,8 +33,8 @@ def check_markup():
             assert ids[name][1] == page, (name, page)
     assert "inert" in ids["pBackup"][2] and "subp" in ids["pBackup"][2]["class"]
     assert not {"pArchive", "pTools", "pInfo"} & set(ids)   # v204: una pagina sola, senza categorie
-    # Spazio e controlli è sempre visibile; la Cassaforte dipende dall'interruttore.
-    assert "hidden" in ids["openVault"][2]
+    # Spazio e controlli è sempre visibile, come la Cassaforte: non ha più un interruttore.
+    assert "hidden" not in ids["openVault"][2] and "feature-vault" not in ids
     assert "hidden" not in ids["openHealth"][2]
     assert not {"ocrT", "openRecognition"} & set(ids)   # v210: il testo nelle foto si legge sempre, le categorie restano nei filtri
     assert ids["bkStatus"][2]["role"] == "status"
@@ -85,10 +85,8 @@ def check_settings(page):
         assert page.evaluate("'#'+document.activeElement.id") == opener
     assert page.evaluate("JSON.parse(localStorage['archivio.ui']).num") == 'jer' and page.locator('#vHome').inner_text() == '4 sezioni'
 
-    assert page.locator('[data-feature]').count() == 2
+    assert page.locator('[data-feature]').count() == 1
     assert page.locator('#feature-notes').is_hidden()   # nessuna nota autonoma
-    assert page.locator('#openVault').is_hidden()
-    page.locator('#feature-vault').check()
     for selector in ['#openHealth', '#openVault']:
         assert page.locator(selector).is_visible()
 

@@ -10,14 +10,13 @@ def check_features(page):
     page.goto(URL)
     ready(page)
     click(page, '#bSet')
-    # Solo due scelte personali: il resto è sempre attivo e non ha interruttore.
-    assert sorted(c.get_attribute('data-feature') for c in page.locator('[data-feature]').all()) == ['notes', 'vault']
+    # Una sola scelta personale: il resto è sempre attivo e non ha interruttore.
+    assert sorted(c.get_attribute('data-feature') for c in page.locator('[data-feature]').all()) == ['notes']
     assert page.locator('#feature-inbox, #feature-sharing, #feature-location, #feature-pdf').count() == 0
     page.set_viewport_size({'width':320,'height':650})
 
     # Gli strumenti di scrittura si vedono solo se c'è ancora una nota autonoma: qui l'archivio è vuoto.
     assert page.locator('#feature-notes').is_hidden()
-    page.locator('#feature-vault').check()
     for button in ['#openHealth', '#openVault']:
         assert page.locator(button).is_visible()
     # Condividi con Archivio è stato tolto: la guida non c'è e l'indirizzo #raccolta non apre nulla.

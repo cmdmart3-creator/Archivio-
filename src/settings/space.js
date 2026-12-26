@@ -56,6 +56,12 @@ function spaceVault(){
     }
   })
 }
+// Nella pagina Backup l'avviso compare solo a chi ha creato la cassaforte; se il browser non elenca i database, sempre.
+async function vaultNote(){
+  let has=true;
+  try{if(indexedDB.databases)has=(await indexedDB.databases()).some(d=>d.name==='archivio-cassaforte')&&!!await spaceVault()}catch(e){}
+  $('#bkVault').hidden=!has
+}
 function spaceSize(v,depth=0){
   if(v==null||depth>8)return 0;
   if(typeof v==='string')return v.length*2;
