@@ -167,7 +167,7 @@ const PAPER=(()=>{
         const pic=await toJpeg(c,S);let saved=false;
         await tx(['items','thumbs'],'readwrite',t=>onRead(t.objectStore('items').get(it.id),now=>{
           if(now&&!now.trashedAt&&now.name===it.name&&now.size===it.size){t.objectStore('thumbs').put(pic,it.id);saved=true}
-        }));
+        }),true);
         left=0;
         if(saved&&items.has(it.id)&&!thumbs.has(it.id)){thumbs.set(it.id,URL.createObjectURL(pic));show(items.get(it.id))}
       }

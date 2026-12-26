@@ -47,8 +47,20 @@ async function zLo(){if(!vPdf)return;const seq=vSeq,tok=++hrTok;
   for(const c of [...vb.querySelectorAll('.vdoc canvas')]){if(!c._hi)continue;if(vSeq!==seq||hrTok!==tok)return;try{if(await pdfRender(c,c._bw,seq,tok))c._hi=0}catch(e){return}}}
 /* Safari iOS: gesti nativi di pinch sulla pagina */
 ['gesturestart','gesturechange','gestureend'].forEach(t=>vw.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-let SLIDING=false;
-async function slideTo(n,dir){if(SLIDING)return;SLIDING=true;try{await slideTo1(n,dir)}finally{SLIDING=false}}
+// slideMore: passi chiesti mentre il file accanto sta ancora arrivando. Contano tutti: alla fine si va dove portano.
+let SLIDING=false,slideMore=0;
+async function slideTo(n,dir){
+  if(SLIDING)return;
+  SLIDING=true;slideMore=0;vw.style.touchAction='none';let done;
+  try{done=await slideTo1(n,dir)}finally{SLIDING=false;vw.style.touchAction=''}
+  const i=vList.indexOf(vId),to=Math.max(0,Math.min(vList.length-1,i+slideMore));
+  if(done&&to!==i)return slideTo(to,Math.sign(to-i))
+}
+function vStep(dir){
+  if(SLIDING){slideMore+=dir;return true}
+  const n=vList.indexOf(vId)+dir;if(n<0||n>=vList.length)return false;
+  slideTo(n,dir);return true
+}
 async function slideTo1(n,dir){
   const w=vb.clientWidth||innerWidth,seq=vSeq,id=vList[n];
   // La lettura del file parte insieme all'animazione d'uscita, non dopo.
@@ -58,7 +70,8 @@ async function slideTo1(n,dir){
   // Il file si è ricaricato durante l'uscita (rinominato con un'altra estensione): deve tornare al suo posto.
   if(seq!==vSeq||vw.hidden||vw._ct){if(!vw.hidden&&!vw._ct)setT(vb,'',0);return}
   if(!await loadViewer(id)){if(seq===vSeq&&!vw._ct)setT(vb,'',300);return}
-  vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260)
+  vw.style.backgroundColor='';setT(vb,'translate3d('+(dir*w*.3)+'px,0,0)',0);void vb.offsetWidth;setT(vb,'translate3d(0,0,0)',260);
+  return true
 }
 function dismiss(){
   if(viewerHome()){closeViewer();return}
@@ -67,9 +80,10 @@ function dismiss(){
   setTimeout(()=>{if(seq===vSeq)closeViewer()},250)
 }
 const PT=new Map();let G=null,DG=null,lastTap=0,ltx=0,lty=0;
-function vReset(){setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
-vb.addEventListener('pointerdown',e=>{
-  if(e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs,.vbody a'))return;
+function vReset(){if(!SLIDING)setT(vb,'translate3d(0,0,0)',350);vw.style.backgroundColor='';vw.classList.remove('bare')}
+// Durante il cambio vb è fuori schermo e il dito tocca il visore dietro: lo swipe vale lo stesso.
+vw.addEventListener('pointerdown',e=>{
+  if(!vb.contains(e.target)&&!(SLIDING&&e.target===vw)||e.target.closest('audio,.mpc button,.mp-bar,.mp-s,.v3d canvas,.vunzip,.vtabs,.vbody a'))return;
   if(e.isPrimary)PT.clear();
   if(PT.size===2)return;   // un terzo dito non entra nel gesto
   PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
@@ -83,7 +97,7 @@ vb.addEventListener('pointerdown',e=>{
   const wide=e.target.closest('.rtab');
   if(PT.size===1)G={t:'wait',wide:!!wide&&wide.scrollWidth>wide.clientWidth+2,x0:e.clientX,y0:e.clientY,t0:performance.now(),zx:Z.x,zy:Z.y};
 });
-vb.addEventListener('pointermove',e=>{
+vw.addEventListener('pointermove',e=>{
   if(!PT.has(e.pointerId))return;PT.set(e.pointerId,{x:e.clientX,y:e.clientY});if(!G)return;
   const pic=vb.classList.contains('pic');
   if(G.t==='pinch'){if(PT.size<2)return;const [a,c]=[...PT.values()],m={x:(a.x+c.x)/2,y:(a.y+c.y)/2},g=G.g,s=zRub(G.s0*Math.hypot(a.x-c.x,a.y-c.y)/G.d0),k=s/G.s0;G.lm=m;
@@ -92,10 +106,13 @@ vb.addEventListener('pointermove',e=>{
   if(G.t==='wait'){if(Math.hypot(dx,dy)<8)return;
     if(Z.s>1.01){if(pic){G.t='pan';G.g=zGeo();zBegin()}else{G.t='none';return}}   // zoomato: niente swipe né chiusura
     else if(Math.abs(dx)>Math.abs(dy)&&vList.length>1&&!G.wide)G.t='swipe';
-    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc')){G.t='down';resumeFresh()}
+    else if(dy>0&&Math.abs(dy)>Math.abs(dx)&&!vb.classList.contains('doc')&&!SLIDING){G.t='down';resumeFresh()}
     else{G.t='none';return}}
   if(G.t==='pan'){zFit(G.g,Z.s,G.zx+dx,G.zy+dy,true);applyZ(0)}
-  else if(G.t==='swipe'){const n=vList.indexOf(vId);const edge=(dx>0&&n<=0)||(dx<0&&n>=vList.length-1);setT(vb,'translate3d('+(edge?dx*.3:dx)+'px,0,0)',0)}
+  else if(G.t==='swipe'){
+    if(SLIDING){G.skip=dx;return}   // il file nuovo segue il dito da dove si trova quando arriva
+    const n=vList.indexOf(vId),d=dx-(G.skip||0),edge=(d>0&&n<=0)||(d<0&&n>=vList.length-1);setT(vb,'translate3d('+(edge?d*.3:d)+'px,0,0)',0)
+  }
   else if(G.t==='down'){const y=Math.max(0,dy);setT(vb,'translate3d('+(dx*.4)+'px,'+y+'px,0) scale('+Math.max(.75,1-y/1200)+')',0);vw.style.backgroundColor='rgba(0,0,0,'+Math.max(.25,1-y/500)+')';vw.classList.add('bare')}
 });
 function vUp(e){
@@ -105,17 +122,17 @@ function vUp(e){
     return}
   if(PT.size)return;G=null;
   const dx=e.clientX-g.x0,dy=e.clientY-g.y0,dt=Math.max(1,performance.now()-g.t0);
-  if(g.t==='swipe'){const n=vList.indexOf(vId),dir=dx<0?1:-1,tgt=n+dir;if((Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45)&&tgt>=0&&tgt<vList.length)slideTo(tgt,dir);else setT(vb,'translate3d(0,0,0)',350)}
+  if(g.t==='swipe'){const far=Math.abs(dx)>vb.clientWidth*.22||Math.abs(dx)/dt>.45;if(!(far&&vStep(dx<0?1:-1))&&!SLIDING)setT(vb,'translate3d(0,0,0)',350)}
   else if(g.t==='down'){if(dy>110||(dy>40&&dy/dt>.5))dismiss();else vReset()}
   else if(g.t==='pan')zSettle(e.clientX,e.clientY);
-  else if(g.t==='wait'){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400&&!vb.classList.contains('mp-a'))vw.classList.toggle('bare')}}
+  else if(g.t==='wait'&&!SLIDING){const now=performance.now();if(zEl()&&now-lastTap<320&&Math.hypot(e.clientX-ltx,e.clientY-lty)<40){lastTap=0;vw.classList.remove('bare');toggleZoom(e.clientX,e.clientY)}else{lastTap=now;ltx=e.clientX;lty=e.clientY;if(Date.now()-vMenuCtl.at>400&&!vb.classList.contains('mp-a'))vw.classList.toggle('bare')}}
 }
 function vCancel(e){PT.delete(e.pointerId);if(!G)return;const g=G;
   if(g.t==='swipe'||g.t==='down')vReset();
   else if(g.t==='pinch'){if(PT.size<2){zEnd(g.lm.x,g.lm.y);G=null}return}
   else if(g.t==='pan')zSettle(vb.clientWidth/2,vb.clientHeight/2);
   G=null}
-vb.addEventListener('pointerup',vUp);vb.addEventListener('pointercancel',vCancel);
+vw.addEventListener('pointerup',vUp);vw.addEventListener('pointercancel',vCancel);
 /* documenti/video: scroll nativo; qui gestiamo con eventi touch il trascinamento in basso per chiudere (Safari altrimenti usa il gesto per scorrere)
    e, sui documenti, il pinch / pan / zoom (DG) */
 let TD=null;
@@ -150,5 +167,5 @@ function tdEnd(e){
     return}
   if(!TD)return;const d=TD;TD=null;if(!d.on)return;const dy=d.dy||0,dt=Math.max(1,performance.now()-d.t0);if(e.type!=='touchcancel'&&(dy>110||(dy>40&&dy/dt>.5)))dismiss();else vReset()}
 vb.addEventListener('touchend',tdEnd);vb.addEventListener('touchcancel',tdEnd);
-document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open],.dlg:not([hidden])')||vw.hidden||e.target.closest?.('audio,video')||vList.length<2)return;const n=vList.indexOf(vId);if(e.key==='ArrowRight'&&n<vList.length-1)slideTo(n+1,1);if(e.key==='ArrowLeft'&&n>0)slideTo(n-1,-1)});
+document.addEventListener('keydown',e=>{if(document.querySelector('dialog[open],.dlg:not([hidden])')||vw.hidden||e.target.closest?.('audio,video')||e.repeat&&SLIDING)return;const dir={ArrowRight:1,ArrowLeft:-1}[e.key];if(dir)vStep(dir)});
 $('#vClose').addEventListener('click',closeViewer);

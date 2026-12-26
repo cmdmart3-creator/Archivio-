@@ -43,7 +43,6 @@ try{
 function paintQuickHealth(){
   const target=$('#quickHealth'),badge=$('#quickHealthBadge'),r=quickHealthLast;
   target.hidden=badge.hidden=false;
-  if(target.hidden)return;
   if(!r){
     target.textContent=badge.textContent='Controllo automatico in attesa';
     return

@@ -176,7 +176,7 @@ async function loadViewer(id,order=vList){
   if(pre?.url){vURL=pre.url}
   // Nel lettore nativo il tipo deve essere PDF anche se il file ha un MIME errato.
   else vURL=URL.createObjectURL(it.kind==='pdf'?blob.slice(0,blob.size,'application/pdf'):blob);
-  vGest();zReset();pdfFree();vPage('',0);
+  vGest(SLIDING);zReset();pdfFree();vPage('',0);
   const n=vList.indexOf(id);$('#vTitle').textContent=it.name;$('#vTitle').setAttribute?.('aria-label','Rinomina '+it.name);$('#vInfo').textContent=(vList.length>1?(n+1)+' di '+vList.length+' · ':'')+(m3dExt(it)?'Modello 3D':RAW_EXT.has(extLow(it.name))?'Foto RAW':KN[it.kind]||'File')+' · '+fmtSize(it.size);$('#vExif').innerHTML=exifLine(it);vw.classList.toggle('trashed',!!it.trashedAt);if(it.trashedAt){$('#vInfo').textContent+=' · '+leftText(it).toLowerCase();$('#vTitle').setAttribute?.('aria-label',it.name)}syncItemBtns();
   vb.className='vbody';vbClear();vb.scrollTop=0;
   setOut('',null);
@@ -412,7 +412,8 @@ function closeViewer(){if(vw.hidden||vw._ct)return;vMenuClose();endRename(true);
 function leaveViewer(ms){if(vw.hidden||vw._ct)return;vb.querySelectorAll('video,audio').forEach(v=>v.pause());vw.style.pointerEvents='none';vw._ct=setTimeout(teardownViewer,ms)}
 function teardownViewer(){viewerRequest++;const onClose=viewerReturn;viewerReturn=null;vMenuClose();endRename(true);vPosStore();rpSave();vGest();lastTap=0;clearTimeout(vw._ct);vw._ct=null;vw.classList.remove('closing');vw.hidden=true;vw.style.pointerEvents='';viewerBackEnd();viewerFlowEnd();vbClear();updOv();setT(vb,'',0);vw.style.backgroundColor='';vw.classList.remove('bare');if(vURL)URL.revokeObjectURL(vURL);vURL=null;vId=null;vBlob=vText=null;setOut('',null);if(BGWAIT){BGWAIT=false;setTimeout(bgPump,1500)}vSeq++;vList=[];PT.clear();G=null;DG=null;pdfFree();prePrune(new Set());vPage('',0);zReset();updOv();resumeFresh();onClose?.()}
 function setT(el,tr,ms){el.style.transition=ms?('transform '+ms+'ms cubic-bezier(.2,.9,.25,1)'):'none';el.style.transform=tr}
-const vGest=()=>{PT.clear();G=DG=TD=null};
+// slide: nel passaggio al file accanto resta lo swipe già iniziato per quello dopo.
+const vGest=(slide=false)=>{DG=TD=null;if(slide&&G&&/^(wait|swipe)$/.test(G.t))return;PT.clear();G=null};
 // Il file segue il dito: se il gesto si interrompe va rimesso a posto.
 const vDrag=()=>TD?.on||G?.t==='swipe'||G?.t==='down';
 window.addEventListener('resize',()=>{if(vw.hidden)return;const drag=vDrag();vGest();if(drag)vReset();if(Z.s!==1||vb.classList.contains('zm')){zReset();vTurn();zLo()}else vTurn()});

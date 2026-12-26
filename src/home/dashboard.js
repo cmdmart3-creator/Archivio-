@@ -25,7 +25,7 @@ function dash(preview=false){
 
 // Il numero grande di una sezione, con lo stesso dettaglio della Home.
 function sectionNumber(v,n){
-  const {all,bytes,info}=homeInfo(),key=v==='folders'?'folder':v;
+  const {bytes,info}=homeInfo(),key=v==='folders'?'folder':v;
   const sub=v.startsWith('f:')?(n===1?'elemento':'elementi'):v==='every'?(n===1?'elemento':'elementi')+' · '+fmtSize(bytes):info[key]?.[1]??(n===1?'elemento':'elementi');
   return '<div class="secn" data-n="'+pad2(n)+'" role="img" aria-label="'+n+' '+(v==='folders'?n===1?'cartella':'cartelle':n===1?'elemento':'elementi')+'"><span>'+sub+'</span></div>'
 }

@@ -386,11 +386,11 @@ async function m3dThumb(blob,ext,near=[]){
 async function keepThumb(id,canvas,again=false){
   try{
     const thumb=await toJpeg(canvas,360);let saved=false;
-    // Rifatta uguale non si riscrive: la copia di sicurezza risulterebbe da aggiornare.
+    // Rifatta uguale non si riscrive, e l'elenco non si ridisegna.
     if(again&&(await get('thumbs',id))?.size===thumb.size)return;
     await tx(['items','thumbs'],'readwrite',t=>onRead(t.objectStore('items').get(id),it=>{
       if(it&&!it.trashedAt){t.objectStore('thumbs').put(thumb,id);saved=true}
-    }));
+    }),true);
     if(saved&&items.has(id)&&(again||!thumbs.has(id))){if(thumbs.has(id))URL.revokeObjectURL(thumbs.get(id));thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
   }catch(e){}finally{dropVis(canvas)}
 }
@@ -529,7 +529,7 @@ async function zipFile(blob,e){
 const canUnzip=it=>!!it&&it.kind!=='note'&&(extOf(it.name)==='ZIP'||richOf(it.name)==='arc')&&!it.note&&!it.trashedAt;
 /* I file da estrarre e, se non si può, il motivo. */
 function unzipPlan(list){
-  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^\/]*)$|(^|\/)__MACOSX\//i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
+  const wanted=list.filter(e=>!/(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$|(^|\/)__MACOSX\//i.test(e.name)),total=list.reduce((a,e)=>a+e.size,0);
   return {wanted,total,why:list.some(e=>e.locked)?'Gli archivi protetti da password non si possono estrarre qui.':
     wanted.length>UNZIP_FILES||total>UNZIP_MAX?'Si possono estrarre al massimo '+UNZIP_FILES+' file e '+UNZIP_MAX/1048576+' MB per archivio.':
     typeof DecompressionStream!=='function'?'Per estrarre serve una versione più recente del browser (iOS 16.4 o successiva).':''}

@@ -24,17 +24,17 @@ const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<
 const typeTag=i=>{const x=isFile(i)&&extOf(i.name);return x?'<span class="ty '+(EXTC[x]||'')+'" aria-hidden="true">'+esc(x)+'</span>':''};
 const rowPic=(i,now)=>{const t=thumbPic(i.id,now),g=t&&typeTag(i);return !t?fileGlyph(i):(g?'<span class="icw">':'')+'<span class="ic'+(g?' page':'')+'">'+t+'</span>'+(g?g+'</span>':'')};
 // Creare insieme gli indirizzi di migliaia di anteprime blocca l'app per secondi: i primi subito, gli altri poco alla volta.
-let URLNOW=100,thumbTodo=[];
+let URLNOW=100,thumbTodo=[],thumbT=0;
 const thumbPic=(id,now)=>!thumbs.has(id)?'':'<img '+(now||thumbs.made(id)||URLNOW-->0?'src="'+thumbs.get(id):'data-th="'+esc(id))+'" alt="" loading="lazy" decoding="async">';
-function thumbFill(){
-  const run=thumbTodo.length>0;thumbTodo=[...document.querySelectorAll('#list img[data-th]')].reverse();
-  if(!run&&thumbTodo.length)setTimeout(thumbStep,16)
+function thumbFill(after){
+  thumbTodo=[...document.querySelectorAll('#list img[data-th]')].reverse();
+  clearTimeout(thumbT);if(thumbTodo.length)thumbT=setTimeout(thumbStep,after)
 }
 function thumbStep(){
   for(const end=performance.now()+8;thumbTodo.length&&performance.now()<end;){
     const im=thumbTodo.pop(),u=im.isConnected&&thumbs.get(im.dataset.th);if(u){im.src=u;im.removeAttribute('data-th')}
   }
-  if(thumbTodo.length)setTimeout(thumbStep,16)
+  if(thumbTodo.length)thumbT=setTimeout(thumbStep,16)
 }
 function tile(i){if(i.pending)return '<div class="tile ph-load" data-pid="'+esc(i.id)+'" aria-label="Caricamento '+esc(i.name)+'"><span class="ring" style="--p:'+(+i.p||0)+'"></span><span class="pname">'+esc(i.name)+'</span></div>';const t=thumbPic(i.id);return '<button class="tile'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'" aria-label="'+esc(i.name)+(memoOf(i)?', con nota':'')+(TRASH&&i.trashedAt?'. '+leftText(i):'')+'">'+mk(i)+(t||'<span class="ph">'+ico(i.kind==='video'?'play':'img',26)+'</span>')+tmark(i)+(TRASH&&i.trashedAt?'<span class="tleft'+(left(i)<=3?' soon':'')+'">'+left(i)+' g</span>':'')+(i.kind==='video'?'<span class="dur">'+(i.dur?fmtDur(i.dur):ico('play',14))+'</span>':'')+'</button>'}
 // Un taglio non deve lasciare mezza emoji.

@@ -54,7 +54,7 @@ function backupBar(){
   const {a,due,ready,stuck}=backupState();
   if(BKRUN||!due&&!ready||Date.now()-(+LS.get('archivio.bkHide')||0)<NAG_DAYS*864e5)return '';
   // Chi ha appena cominciato non va rincorso: senza nessuna copia si aspetta una settimana dal primo elemento.
-  if(!ready&&!stuck&&a===null&&Date.now()-Math.min(...liveItems().map(i=>i.addedAt||0))<7*864e5)return '';
+  if(!ready&&!stuck&&a===null&&Date.now()-liveItems().reduce((a,i)=>Math.min(a,i.addedAt||0),Infinity)<7*864e5)return '';
   const [text,act]=ready?['Backup pronto da salvare','Salva']
     :stuck?[a===null?'Telegram non riceve le copie':'Telegram non riceve copie da '+a+' giorni','Riprova']
     :[a===null?'Nessun backup':'Ultimo backup '+a+' giorni fa','Crea'];

@@ -16,8 +16,7 @@
 html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::before,html[data-bg-move="on"] body:is(.ovopen,.shopen:not(:has(#custom.on)),.dlopen) .bg::after{animation-play-state:paused}
 /* ricerca: la capsula sale fino al campo, poi compare il pannello */
 .pillfly{position:fixed;z-index:46;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:28px;background:var(--l-top,#212125);color:rgb(var(--w)/.75);font-size:16px;font-weight:500;pointer-events:none;box-shadow:inset 0 0 0 1px rgb(var(--w)/.13)}
-@keyframes flyin{from{opacity:0}}
-.ov.fly:not([hidden]) .ss{animation:flyin .2s .12s ease-out backwards}
+.ov.fly:not([hidden]) .ss{animation:fadein .2s .12s ease-out backwards}
 .ov.fly.closing .ss{animation:fadeout .12s ease-in forwards}
 /* elementi usciti dall'elenco: sfumano dov'erano, sopra quelli che prendono il loro posto (flow.js) */
 #list{position:relative}
