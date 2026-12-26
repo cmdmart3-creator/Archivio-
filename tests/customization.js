@@ -33,13 +33,14 @@ for(const key of ['all','top','mid','low'])assert(body.innerHTML.includes('data-
 assert(!body.innerHTML.includes('data-k="num"'));   // modificando una combinazione restano solo i colori
 for(const list of ['ONEWORD','BASEWORD'])assert.equal((vm.runInContext('cSwatches('+list+')',context).match(/<button type="button" data-v=/g)||[]).length,6);
 context.mixCancel();assert(!body.innerHTML.includes('id="cName"'));
-// Da un colore solo: resta al centro com'è, sopra e sotto due tinte vicine e diverse; un grigio resta grigio.
-for(const id of ['ruby','orange','yellow','mint','sky','violet','#2244aa','#ff0000','#00ff00','#ffffff','#000000']){
-  const z=[...vm.runInContext("shades('"+id+"')",context)];assert.equal(z[1],id);
-  assert(z.every(x=>x===id||/^#[0-9a-f]{6}$/.test(x)),id+' '+z);assert.equal(z[0]===z[2],['#ffffff','#000000'].includes(id),id)
+// Tutto: lo stesso colore nelle tre zone, e solo così la combinazione conta come un colore solo.
+for(const id of ['ruby','yellow','#2244aa']){
+  vm.runInContext("cZone='all';cPaint('"+id+"')",context);
+  assert.equal(vm.runInContext('bgNow().join()',context),[id,id,id].join());assert(vm.runInContext('oneColor()',context))
 }
+vm.runInContext("cZone='low';cPaint('mint')",context);assert.equal(vm.runInContext('bgNow().join()',context),'#2244aa,#2244aa,mint');assert(!vm.runInContext('oneColor()',context));
 // Colori in uso ma non salvati (v208): entrano tra le proprie una volta sola, senza toccare le altre.
-vm.runInContext("bgSet(shades('mint'));mixKeep();mixKeep()",context);
+vm.runInContext("bgSet(sameAll('mint'));mixKeep();mixKeep()",context);
 assert.equal(vm.runInContext('UI.mix.length',context),2);assert(page('colors').includes('data-own="1"')&&body.innerHTML.includes('data-mix="edit"'));
 // L'anteprima accompagna Personalizzazione; la Home si vede già dietro.
 for(const [tab,hidden] of [['colors',false],['home',true]]){page(tab);assert.equal(dock.hidden,hidden,tab)}

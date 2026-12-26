@@ -26,6 +26,13 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Colore unico e sfondo più mosso dalla v215
+
+- In **Personalizzazione**, creando o modificando una combinazione, **Tutto** mette davvero lo stesso colore in alto, al centro e in basso. Prima sopra e sotto metteva due tinte vicine e lo sfondo risultava di più colori. Le combinazioni già salvate restano com’erano: per averle di un colore solo si scelgono **Modifica**, **Tutto** e il colore.
+- Lo **Sfondo animato** si muove un po’ di più e un po’ più in fretta.
+
+Le prove sono in `tests/appearance.py` e `tests/customization.js`.
+
 ## Modifica Home e Cassaforte dalla v214
 
 - In fondo alla Home c'è **Modifica Home**: apre la pagina Schermata Home senza passare dalle Impostazioni e, chiudendola, si torna allo stesso punto. Non compare al primo avvio, in selezione e nelle altre pagine. La voce nelle Impostazioni resta.
