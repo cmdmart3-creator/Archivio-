@@ -20,14 +20,9 @@ function mixLabel(){
   const set=BGSETS.find(([,...z])=>bgIs(z)),i=UI.mix.findIndex(m=>bgIs(m.z));
   return set?set[0]:i>=0?mixName(i):'Personale'
 }
-// Da un solo colore: al centro quello scelto, sopra e sotto la stessa tinta ruotata di poco, con la stessa forza.
-function shades(id){
-  const [r,g,b]=[1,3,5].map(i=>parseInt(tintHex(id).slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2,a=d/2;
-  const h=!d?0:60*(hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d);
-  const turn=t=>'#'+[0,8,4].map(n=>{const k=(n+(h+t+360)/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
-  return [turn(-22),id,turn(22)]
-}
-const oneColor=()=>{const id=UI.bg.mid;return !!tintHex(id)&&bgIs(shades(id))};
+// «Tutto»: lo stesso colore nelle tre zone.
+const sameAll=id=>[id,id,id];
+const oneColor=()=>{const id=UI.bg.mid;return !!tintHex(id)&&bgIs(sameAll(id))};
 // Un colore scelto a mano sta sull'ultimo cerchio, che altrimenti mostra tutti i colori.
 function cSwatches(list,any='cAny'){
   return list.map(id=>'<button type="button" data-v="'+id+'" aria-label="'+esc(PAL[id][0])+'" aria-pressed="false" style="--tint:'+PAL[id][4]+'"></button>').join('')
@@ -43,7 +38,7 @@ function cZoneSync(){   // zona scelta e tinte, senza ridisegnare: il selettore 
   b.querySelectorAll('.sws button').forEach(x=>press(x,x.dataset.v===id));
   if(any){any.classList.toggle('on',own);any.style.background=own?tintHex(id):'';$('#cAny').value=tintHex(id)||'#8c8c94'}
 }
-function cPaint(v){if(cZone==='all')bgSet(shades(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
+function cPaint(v){if(cZone==='all')bgSet(sameAll(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
 const gripLabel=(label,index,order)=>'Sposta '+label+', posizione '+(index+1)+' di '+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End">'+ico('grip')+'</button>'
@@ -137,7 +132,7 @@ function mixDo(act){
     if(UI.mix.length>=24){toast('Puoi salvare fino a 24 combinazioni');return}
     cEdit={i:UI.mix.length,n:'',was:bgNow(),add:true};cZone='all';
     // Parte da un colore non ancora usato: si vede subito e si può già salvare.
-    bgSet(shades(ONEWORD.find(id=>!mixTaken(shades(id)))||ONEWORD[0]));cApply('bg',false);cRender(true);return
+    bgSet(sameAll(ONEWORD.find(id=>!mixTaken(sameAll(id)))||ONEWORD[0]));cApply('bg',false);cRender(true);return
   }
   if(act==='cancel'){mixCancel();return}
   if(act==='save'&&(cEdit.add||!bgIs(cEdit.was))&&mixTaken(bgNow())){toast('C’è già una combinazione con questi colori');return}

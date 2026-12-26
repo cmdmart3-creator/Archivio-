@@ -61,18 +61,18 @@ html[data-bg="black"]{--bg:#000}
 html[data-bg="black"] body.t2{--bg:#000;--veil:rgba(0,0,0,.6);--page:none}
 body.t2 .bg{background:var(--page),var(--bg)}
 /* Sfondo animato (Aspetto → Sfondo): le stesse tinte, più raccolte, su due strati più larghi dello schermo che scivolano
-   in direzioni diverse. Solo transform, così se ne occupa la scheda grafica. */
+   in direzioni diverse. Solo transform, così se ne occupa la scheda grafica. Oltre il 22% di lato il bordo dello strato entrerebbe nello schermo. */
 html[data-bg-move="on"] body.t2 .bg{background:var(--satin);overflow:hidden}
 /* Le macchie si muovono, le zone Nero no: una maschera ferma le tiene fuori dai bordi neri, dietro c'è la pagina nera. */
 html:is([data-bg-black~="top"],[data-bg-black~="low"]){--bg:#000}
 html[data-bg-move="on"]:is([data-bg-black~="top"],[data-bg-black~="low"]) .bg{--m1:#000;--m2:#000;-webkit-mask-image:linear-gradient(var(--m1) 12%,#000 42%,#000 60%,var(--m2) 90%);mask-image:linear-gradient(var(--m1) 12%,#000 42%,#000 60%,var(--m2) 90%)}
 html[data-bg-move="on"][data-bg-black~="top"] .bg{--m1:transparent}
 html[data-bg-move="on"][data-bg-black~="low"] .bg{--m2:transparent}
-html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-40%;animation:bgDrift 13s ease-in-out infinite alternate}
+html[data-bg-move="on"] .bg::before,html[data-bg-move="on"] .bg::after{content:"";position:absolute;inset:-40%;animation:bgDrift 11s ease-in-out infinite alternate}
 html[data-bg-move="on"] .bg::before{background:radial-gradient(53% 23% at 29% 23%,var(--bg-top,transparent),transparent),radial-gradient(55% 23% at 60% 77%,var(--bg-low,transparent),transparent)}
-html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,var(--shine),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:17s;animation-direction:alternate-reverse}
+html[data-bg-move="on"] .bg::after{background:radial-gradient(42% 14% at 69% 29%,var(--shine),transparent),radial-gradient(51% 22% at 75% 51%,var(--bg-mid,transparent),transparent);animation-duration:14s;animation-direction:alternate-reverse}
 html[data-bg-move="on"] .bg.hold::before,html[data-bg-move="on"] .bg.hold::after{animation-play-state:paused}
-@keyframes bgDrift{from{transform:translate3d(-15%,-7%,0)}35%{transform:translate3d(4%,8%,0) scale(1.15)}70%{transform:translate3d(17%,1%,0) scale(1.05)}to{transform:translate3d(6%,-9%,0) scale(1.2)}}
+@keyframes bgDrift{from{transform:translate3d(-20%,-10%,0)}35%{transform:translate3d(5%,12%,0) scale(1.2)}70%{transform:translate3d(22%,1%,0) scale(1.05)}to{transform:translate3d(7%,-13%,0) scale(1.25)}}
 body.t2 .top{justify-content:space-between;background:none;isolation:isolate}
 /* sfocatura progressiva dietro intestazione e barra in basso, senza ravvivare i colori: sulle tinte farebbe una fascia più accesa. Quella in alto finisce con la testata: non deve velare ciò che sta appena sotto. */
 body.t2 .top::before{content:"";position:absolute;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;background:linear-gradient(var(--veil) 0%,var(--veil) 50%,transparent 100%);-webkit-backdrop-filter:blur(var(--eb));backdrop-filter:blur(var(--eb));-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
@@ -2484,7 +2484,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=214;
+const VERSION=215;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -9638,14 +9638,9 @@ function mixLabel(){
   const set=BGSETS.find(([,...z])=>bgIs(z)),i=UI.mix.findIndex(m=>bgIs(m.z));
   return set?set[0]:i>=0?mixName(i):(EN?'Custom':'Personale')
 }
-// Da un solo colore: al centro quello scelto, sopra e sotto la stessa tinta ruotata di poco, con la stessa forza.
-function shades(id){
-  const [r,g,b]=[1,3,5].map(i=>parseInt(tintHex(id).slice(i,i+2),16)/255),hi=Math.max(r,g,b),lo=Math.min(r,g,b),d=hi-lo,l=(hi+lo)/2,a=d/2;
-  const h=!d?0:60*(hi===r?(g-b)/d:hi===g?2+(b-r)/d:4+(r-g)/d);
-  const turn=t=>'#'+[0,8,4].map(n=>{const k=(n+(h+t+360)/30)%12;return Math.round(255*(l-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')}).join('');
-  return [turn(-22),id,turn(22)]
-}
-const oneColor=()=>{const id=UI.bg.mid;return !!tintHex(id)&&bgIs(shades(id))};
+// «Tutto»: lo stesso colore nelle tre zone.
+const sameAll=id=>[id,id,id];
+const oneColor=()=>{const id=UI.bg.mid;return !!tintHex(id)&&bgIs(sameAll(id))};
 // Un colore scelto a mano sta sull'ultimo cerchio, che altrimenti mostra tutti i colori.
 function cSwatches(list,any='cAny'){
   return list.map(id=>'<button type="button" data-v="'+id+'" aria-label="'+esc(PAL[id][0])+'" aria-pressed="false" style="--tint:'+PAL[id][4]+'"></button>').join('')
@@ -9661,7 +9656,7 @@ function cZoneSync(){   // zona scelta e tinte, senza ridisegnare: il selettore 
   b.querySelectorAll('.sws button').forEach(x=>press(x,x.dataset.v===id));
   if(any){any.classList.toggle('on',own);any.style.background=own?tintHex(id):'';$('#cAny').value=tintHex(id)||'#8c8c94'}
 }
-function cPaint(v){if(cZone==='all')bgSet(shades(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
+function cPaint(v){if(cZone==='all')bgSet(sameAll(v));else UI.bg[cZone]=v;cZoneSync();cApply('bg',false)}   // finché non si salva cambia solo l'anteprima
 const gripLabel=(label,index,order)=>(EN?'Move ':'Sposta ')+label+(EN?', position ':', posizione ')+(index+1)+(EN?' of ':' di ')+order.length;
 function grip(group,key,label,index,order){
   return '<button type="button" class="grip" data-order="'+group+'" data-key="'+key+'" aria-label="'+gripLabel(label,index,order)+'" aria-keyshortcuts="ArrowUp ArrowDown Home End">'+ico('grip')+'</button>'
@@ -9755,7 +9750,7 @@ function mixDo(act){
     if(UI.mix.length>=24){toast((EN?'You can save up to 24 combinations':'Puoi salvare fino a 24 combinazioni'));return}
     cEdit={i:UI.mix.length,n:'',was:bgNow(),add:true};cZone='all';
     // Parte da un colore non ancora usato: si vede subito e si può già salvare.
-    bgSet(shades(ONEWORD.find(id=>!mixTaken(shades(id)))||ONEWORD[0]));cApply('bg',false);cRender(true);return
+    bgSet(sameAll(ONEWORD.find(id=>!mixTaken(sameAll(id)))||ONEWORD[0]));cApply('bg',false);cRender(true);return
   }
   if(act==='cancel'){mixCancel();return}
   if(act==='save'&&(cEdit.add||!bgIs(cEdit.was))&&mixTaken(bgNow())){toast((EN?'You already have a combination with these colors':'C’è già una combinazione con questi colori'));return}

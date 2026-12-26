@@ -203,7 +203,7 @@ def check_browser():
         page.fill('#cAny', '#aa7722')
         assert page.locator('#cBody .sws .any.on').count() == 1 and page.locator(on).count() == 0
         page.click('[data-mix="save"]')
-        assert page.evaluate(saved).split(',')[1] == '#aa7722' and page.evaluate(saved).endswith('|1')
+        assert page.evaluate(saved) == '#aa7722,#aa7722,#aa7722|1'      # Tutto: lo stesso colore ovunque
         assert page.locator('.cSets button[aria-pressed="true"]').inner_text() == 'La mia 1'
         # Anche con una propria scelta se ne può aggiungere un'altra; gli stessi colori due volte no.
         assert page.locator('[data-mix="new"]').is_visible() and page.locator('[data-mix="edit"]').is_visible()
@@ -304,7 +304,7 @@ def check_browser():
         assert not motion.is_checked() and page.locator('#vMotion').is_visible() and page.evaluate(drift) == ['none', 'none']
         motion.check()
         assert page.evaluate(rm) == 'off' and page.evaluate(drift) == ['bgDrift', 'bgDrift'] and page.locator('#vMotion').is_hidden()
-        assert page.locator('body>.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '13s'
+        assert page.locator('body>.bg').evaluate("e=>getComputedStyle(e,'::before').animationDuration") == '11s'
         page.emulate_media(reduced_motion='no-preference')
         page.evaluate("()=>{UI1=JSON.parse(localStorage['archivio.ui']);UI1.rm='auto';localStorage['archivio.ui']=JSON.stringify(UI1);dispatchEvent(new StorageEvent('storage',{key:'archivio.ui'}))}")
         # Un solo stile, senza schede: niente scelta, bagliore o contorno animato.
