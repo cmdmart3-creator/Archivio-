@@ -8,7 +8,7 @@ import zipfile
 from urllib.parse import urlparse
 from PIL import Image
 from formats import add, close, fixture, local, show
-from regression import DB, URL, items, ready, sync_playwright
+from regression import DB, URL, click, items, load, ready, sync_playwright
 
 W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
 PNG = io.BytesIO()
@@ -170,6 +170,35 @@ def check_calm(page, asked):
     assert 'primo.txt' in settled(page, ['primo.txt'])
 
 
+def check_backup(page, asked):
+    """La miniatura viaggia con la copia; da una copia che non ce l'ha rinasce da sola."""
+    add(page, {'nota.txt': b'Testo della nota'})
+    before = settled(page, ['nota.txt'])['nota.txt'].tobytes()
+    click(page, '#bSet')
+    click(page, '#bExport')
+    page.wait_for_selector('#bExport.ready', state='attached')
+    with page.expect_download() as got:
+        click(page, '#bExport')
+    copy = got.value.path().read_bytes()
+    bare = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(copy)) as old, zipfile.ZipFile(bare, 'w') as new:
+        assert 'archivio.paper' not in old.read('_archivio/archivio.json').decode()
+        assert [n for n in old.namelist() if n.startswith('_archivio/anteprime/')]
+        for n in old.namelist():
+            if not n.startswith('_archivio/anteprime/'):
+                new.writestr(n, old.read(n))
+    for data, there in ((copy, True), (bare.getvalue(), False)):
+        context = page.context.browser.new_context(locale='it-IT')
+        context.route('**/*', local)
+        fresh = context.new_page()
+        fresh.goto(URL)
+        ready(fresh)
+        load(fresh, dict(name='copia.zip', mimeType='application/zip', buffer=data))
+        assert bool(pictures(fresh)) == there
+        assert settled(fresh, ['nota.txt'])['nota.txt'].tobytes() == before
+        context.close()
+
+
 def check_many(page, asked):
     """Molti documenti già in archivio: tempo per file, blocchi della pagina e memoria."""
     count = int(os.environ.get('MANY', '60'))
@@ -197,7 +226,7 @@ def main():
     only = os.environ.get('ONLY')
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
-        for check in [check_kinds, check_failures, check_calm, check_many]:
+        for check in [check_kinds, check_failures, check_calm, check_backup, check_many]:
             if only and 'check_' + only != check.__name__:
                 continue
             context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)
