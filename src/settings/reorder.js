@@ -48,10 +48,12 @@ function scrollOrder(){
 function finishOrder(commit){
   const d=dragOrder;if(!d)return;
   dragOrder=null;cancelAnimationFrame(d.frame);
-  d.group.classList.remove('reordering');d.rows[d.from].classList.remove('lifted');
-  d.rows.forEach(row=>row.style.removeProperty('transform'));
-  if(d.handle.hasPointerCapture(d.id))d.handle.releasePointerCapture(d.id);
-  if(commit)saveOrder(d.handle,d.to)
+  glideRows(d.rows,()=>{
+    d.group.classList.remove('reordering');d.rows[d.from].classList.remove('lifted');
+    d.rows.forEach(row=>row.style.removeProperty('transform'));
+    if(d.handle.hasPointerCapture(d.id))d.handle.releasePointerCapture(d.id);
+    if(commit)saveOrder(d.handle,d.to)
+  },d.scale)
 }
 orderBody.addEventListener('pointerdown',e=>{
   const handle=e.target.closest('.grip');
@@ -78,6 +80,6 @@ orderBody.addEventListener('keydown',e=>{
   const handle=e.target.closest('.grip');if(!handle||dragOrder)return;
   const order=UI[handle.dataset.order].order,i=order.indexOf(handle.dataset.key);
   const to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:order.length-1}[e.key];
-  if(Number.isInteger(to)){e.preventDefault();saveOrder(handle,to,true)}
+  if(Number.isInteger(to)){e.preventDefault();glideRows([...handle.closest('.cgrp').querySelectorAll('.dord')],()=>saveOrder(handle,to,true))}
 });
 $('#cBody').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k||e.target.type!=='checkbox')return;uiSet(k,e.target.checked);cApply(k)});

@@ -26,6 +26,17 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Gesti e movimenti più fluidi dalla v221
+
+- **Swipe veloci tra le foto**: ogni swipe conta, anche se parte mentre la foto prima sta ancora arrivando. Prima sfogliando in fretta se ne perdeva circa la metà.
+- **Pannelli ripresi al volo**: un pannello lasciato e ripreso mentre torna a posto segue subito il dito. Due ritorni molto ravvicinati non chiudono più anche la schermata dietro.
+- **Archivia ed Elimina dalla riga**: il posto della riga si chiude insieme alle altre che salgono, senza ricalcolare la pagina a ogni fotogramma, e l’elenco è di nuovo pronto prima.
+- **Riordino**: la riga lasciata scivola al suo posto invece di scattare.
+- **Sezioni con molte foto**: le miniature lontane si preparano dopo l’animazione d’ingresso.
+- **Backup pronto**: la miniatura di un documento, di un PDF o di un modello 3D creata in background non fa più risultare da rifare una copia già preparata, e per questo motivo un invio su Telegram non finisce più con modifiche ancora da inviare.
+
+Il codice è in `src/ui/navigation.js`, `src/ui/flow.js`, `src/media/gestures.js` e `src/library/swipe.js`, le prove in `tests/gestures.py` e in `check_backup_stays_fresh` di `tests/overlaps.py`.
+
 ## Anteprima dei file Blender dalla v220
 
 - I file **.blend** mostrano la piccola immagine che Blender salva nel file, nel visore e come miniatura. Valgono i file di ogni versione, anche compressi. Per quelli compressi con Blender 3.0 o successivo un lettore di pochi KB si scarica al primo uso.

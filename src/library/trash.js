@@ -33,7 +33,7 @@ async function purge(ids,expected=items){
 }
 function showBack(list){ // animazione di ricomparsa
   list.forEach(i=>NEW.add(i.id));render();
-  const el=list.length&&document.querySelector('[data-id="'+list[0].id+'"],[data-note="'+list[0].id+'"]');
+  const el=list.length&&document.querySelector('[data-id="'+CSS.escape(list[0].id)+'"],[data-note="'+CSS.escape(list[0].id)+'"]');
   if(el){const r=el.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:flowStill()?'auto':'smooth'})}
   setTimeout(()=>list.forEach(i=>NEW.delete(i.id)),900);
 }

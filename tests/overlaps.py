@@ -42,10 +42,16 @@ def load(page, backup):
 
 
 def check_backup_stays_fresh(page):
-    """Leggere il testo delle foto non fa scadere la copia pronta; una modifica vera sì."""
+    """Leggere il testo delle foto o disegnare una miniatura non fa scadere la copia pronta; una modifica vera sì."""
     load(page, copy('a'))
     assert run(page, "(async()=>{const r=bkRev;await updateIndex(items.get('a'),{text:'x'});return bkRev===r&&items.get('a').text})()") == 'x'
     assert run(page, "(async()=>{const r=bkRev;await setFav(['a']);return bkRev>r})()")
+    # Nemmeno la miniatura di un documento, disegnata dopo l'importazione, la fa scadere.
+    run(page, "addFiles([new File(['Testo che diventa una miniatura'],'uno.txt',{type:'text/plain'})])")
+    rev = run(page, "[bkRev,LS.get('archivio.revision')]")
+    page.wait_for_function("run(\"[...items.values()].some(i=>i.name==='uno.txt'&&thumbs.has(i.id))\")", timeout=30000)
+    page.wait_for_timeout(300)
+    assert run(page, "[bkRev,LS.get('archivio.revision')]") == rev
 
 
 def check_double_tap(page):

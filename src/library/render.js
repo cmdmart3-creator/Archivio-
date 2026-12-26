@@ -32,7 +32,10 @@ function render(){
   const l=$('#list'),old=spots(l),view=viewPart(VIEWKEY),name=$('.ttl2'),title=name.textContent;
   // Le file orizzontali restano dove si erano fatte scorrere; Riprendi torna all'inizio solo quando ha un file nuovo in testa.
   const strips=['.pstrip','.favs'].map(q=>[q,q==='.favs'&&RESNEW?0:l.querySelector(q)?.scrollLeft]).filter(([,x])=>x);
-  URLNOW=100;render0();thumbFill();afterRender();const same=viewPart(VIEWKEY)===view;
+  URLNOW=100;render0();afterRender();
+  // Le miniature lontane aspettano la fine della cascata d'ingresso, per non rallentarla.
+  thumbFill(l.classList.contains('enter')?450:16);
+  const same=viewPart(VIEWKEY)===view;
   if(same)for(const [q,x] of strips){const s=l.querySelector(q);if(s)s.scrollLeft=x}
   glideFrom(l,old,same&&!QUIET);if(same)selFade();else SELOUT=null;
   if(name.textContent!==title&&!flowStill())name.animate([{opacity:0,transform:'translateY(6px)'},{}],{duration:240,easing:FLOW_EASE});

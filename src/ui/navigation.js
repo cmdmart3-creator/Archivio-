@@ -1,6 +1,6 @@
 /* ---------- indietro con lo swipe verso destra ---------- */
 // dal bordo sinistro vale sempre; altrove solo dove lo swipe a destra non serve già ad altro (archivia, scorri le foto)
-const EDGE=32;let SB=null;
+const EDGE=32;let SB=null,SBGO=false;   // SBGO: la schermata lasciata sta uscendo, un altro gesto chiuderebbe anche quella dietro
 function backTarget(){
   const dlgs=document.querySelectorAll('dialog[open]');
   if(dlgs.length)return dlgs.length===1&&dlgs[0].matches('.dpage')?{el:dlgs[0],go:()=>dlgs[0].close(),wait:420}:null;
@@ -39,7 +39,7 @@ const sbPanel=el=>el.classList.contains('nest')?[el,$('#settings')]:[el];
 const sbDrop=()=>{if(SB?.el===vw)viewerBackEnd();else if(SB?.on)sbPanel(SB.el).forEach(sbClear);SB=null};   // gesto interrotto da un secondo dito
 document.addEventListener('touchstart',e=>{
   sbDrop();
-  if(e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
+  if(SBGO||e.touches.length!==1||e.target.closest('.grip'))return;const c=backTarget();if(!c)return;
   const t=e.touches[0],edge=t.clientX<=EDGE;
   if(!edge&&(c.edge||e.target.closest('.swr,.favs,.natt,.sws,#quickFilters,.seg,.rquick,input,textarea,select,.bar,.nbar,.toast')))return;
   // Solo le impostazioni: dalla testata o dall'inizio della lista, senza partire da un controllo.
@@ -57,7 +57,7 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of down?sbPanel(SB.el):[SB.el])el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of down?sbPanel(SB.el):[SB.el]){clearTimeout(el._sb);el.style.transition='none'}}   // ripreso mentre tornava a posto: segue subito il dito
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);for(const el of sbPanel(SB.el))el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){
@@ -83,11 +83,11 @@ function sbEnd(e){
   if(el===vw){vwRelease(s,e.type==='touchend');return}
   const ok=e.type==='touchend'&&(s.dx>innerWidth*.3||(s.dx>40&&s.dx/Math.max(1,performance.now()-s.t0)>.5));
   el.style.transition='transform .2s ease-out,opacity .2s';
-  if(!ok){el.style.transform=el.style.opacity='';setTimeout(()=>el.style.transition='',220);return}
+  if(!ok){el.style.transform=el.style.opacity='';el._sb=setTimeout(()=>el.style.transition='',220);return}
   if(!s.wait){const o=el.style.opacity;sbClear(el);swipeOut(el,s.go,s.dx,o);return}   // le sezioni: chi esce e chi entra si muovono insieme
   const nest=el.classList.contains('nest');
   if(nest)$('#settings').classList.remove('covered');   // il contenuto delle Impostazioni rientra mentre l'altro esce
   el.style.transform='translate3d('+(nest?s.dx+el.offsetWidth*.3:innerWidth)+'px,0,0)';el.style.opacity=0;
-  setTimeout(async()=>{await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
+  SBGO=true;setTimeout(async()=>{SBGO=false;await s.go();sbLater(el,()=>sbClear(el),s.wait)},200);
 }
 document.addEventListener('touchend',sbEnd,true);document.addEventListener('touchcancel',sbEnd,true);

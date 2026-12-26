@@ -118,16 +118,27 @@ function glideFrom(box,old,move=true){
   if(strips.size)setTimeout(()=>{for(const s of strips)s.style.scrollSnapType=''},320);
   for(const [el,dx,dy] of slide)el.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],{duration:280,easing:FLOW_EASE});
   for(const el of show)el.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});
-  if(gone.length){
+  // Una riga uscita con lo swipe si richiude dal basso, al passo delle righe che salgono; il resto sfuma insieme.
+  for(const away of [false,true]){
+    const list=gone.filter(([,o])=>o.el.matches('.away')===away);if(!list.length)continue;
     const layer=document.createElement('div');layer.className='leaving';layer.inert=true;layer.setAttribute('aria-hidden','true');
-    for(const [,{el,r,in:cls}] of gone){
+    for(const [,{el,r,in:cls}] of list){
       const w=document.createElement('div');w.className=cls;w.append(el);layer.append(w);
       for(const e of [el,...el.querySelectorAll('[data-id],[data-note],[data-sw]')])for(const d of ['id','note','sw'])delete e.dataset[d];
       Object.assign(el.style,{position:'absolute',margin:0,left:r.left-home.left+'px',top:r.top-home.top+'px',width:r.width+'px',height:r.height+'px'})
     }
     box.append(layer);
-    layer.animate([{},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'}).finished.catch(()=>{}).then(()=>layer.remove())
+    const ends=away?list.map(([,{el}])=>el.animate([{clipPath:'inset(0 0 0 0 round 18px)'},{clipPath:'inset(0 0 100% 0 round 18px)'}],{duration:280,easing:FLOW_EASE,fill:'forwards'}))
+      :[layer.animate([{},{opacity:0}],{duration:160,easing:'ease-in',fill:'forwards'})];
+    Promise.allSettled(ends.map(a=>a.finished)).then(()=>layer.remove())
   }
+}
+
+/* Righe che cambiano posto senza essere ricreate: scivolano da dove si vedono, anche a metà di un altro movimento.
+   scale: ingrandimento della Dimensione testo, che vale per gli spostamenti ma non per le misure. */
+function glideRows(rows,move,scale=1){
+  const top=e=>e.getBoundingClientRect().top,from=rows.map(top);move();if(flowStill())return;
+  rows.map((e,n)=>(from[n]-top(e))/scale).forEach((dy,n)=>{if(Math.abs(dy)>=1)rows[n].animate([{translate:'0px '+dy+'px'},{translate:'0px 0px'}],{duration:220,easing:FLOW_EASE})})
 }
 
 /* Indietro con lo swipe: la schermata lasciata finisce di uscire sopra quella che entra, senza un vuoto in mezzo.

@@ -135,7 +135,7 @@ async function editFolder(id){
 // Le schede Smart mostrano elementi che stanno altrove: si elimina sempre soltanto la scheda.
 async function deleteFolders(ids){
   const list=ids.map(id=>FOLDERS.get(id)).filter(f=>f&&!f.del);if(!list.length)return false;
-  const many=list.length>1,smart=list.filter(f=>f.smart).length,only=smart===list.length;
+  const many=list.length>1,smart=list.filter(f=>f.smart).length;
   const own=new Set(list.filter(f=>!f.smart).map(f=>f.id)),inside=[...items.values()].filter(i=>own.has(i.folderId)&&live(i)&&!i.archived&&!i.note).map(i=>i.id),n=inside.length;
   const kept=[...items.values()].some(i=>own.has(i.folderId)&&live(i)&&i.archived&&!i.note);
   const title='Elimina '+(many?list.length+' cartelle':'cartella');

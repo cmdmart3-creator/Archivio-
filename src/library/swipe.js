@@ -41,8 +41,9 @@ let SW=null,SWO=null;const REV=92;
 function swReset(s){s.row.style.transition='transform .35s cubic-bezier(.3,1.3,.5,1),background-color 0s .35s';s.row.style.transform='';s.r.classList.remove('armed','open','open-l','open-r','full');s.r.querySelectorAll('.act').forEach(a=>{a.style.transition='opacity .25s';a.style.opacity=0})}
 function swClose(){if(SWO){swReset(SWO);SWO=null}}
 function swOpen(s,dir){s.row.style.transition='transform .3s cubic-bezier(.3,1.2,.5,1)';s.row.style.transform='translate3d('+(dir*REV)+'px,0,0)';s.r.classList.add('open',dir>0?'open-l':'open-r');s.r.classList.remove(dir>0?'open-r':'open-l','armed','full');const a=s.r.querySelector(dir>0?'.act.l':'.act.r'),o=s.r.querySelector(dir>0?'.act.r':'.act.l');if(a)a.style.opacity=1;if(o)o.style.opacity=0;s.t=Date.now();SWO=s}
-function swDo(s,dir){const restoring=TRASH,archive=!ARCH;s.row.style.transition='transform .2s ease-out';s.row.style.transform='translate3d('+(dir*s.r.clientWidth)+'px,0,0)';(dir>0?s.r.querySelector('.act.l'):s.r.querySelector('.act.r')).style.opacity=1;SWO=null;
-  setTimeout(()=>{s.r.style.height=s.r.offsetHeight+'px';void s.r.offsetHeight;s.r.style.transition='height .2s ease';s.r.style.height='0px';setTimeout(()=>{dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},200)},190)}
+function swDo(s,dir){const restoring=TRASH,archive=!ARCH;s.row.style.transition='transform .2s ease-out';s.row.style.transform='translate3d('+(dir*s.r.clientWidth)+'px,0,0)';(dir>0?s.r.querySelector('.act.l'):s.r.querySelector('.act.r')).style.opacity=1;SWO=null;s.r.classList.add('away');
+  // Uscita la riga, il nuovo disegno chiude il suo posto (flow.js): restringerne l'altezza ricalcolava l'elenco a ogni fotogramma.
+  setTimeout(()=>{dir>0?(restoring?restoreItems([s.id]):toggleArchive([s.id],archive)):removeItems([s.id])},190)}
 document.getElementById('list').addEventListener('pointerdown',e=>{
   if(SW?.on){SW.r.classList.remove('drag');swReset(SW);SW=null}   // un secondo dito interrompe lo swipe in corso
   if(e.target.closest('.act'))return;
