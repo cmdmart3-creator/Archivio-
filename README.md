@@ -26,6 +26,15 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Tipo di file nel testo dalla v222
+
+- Il tipo non copre più la miniatura. In **Riprendi** è scritto sotto il nome, negli elenchi apre la riga dei dettagli: «Blender · 94 KB» al posto di «File · 94 KB».
+- I programmi più comuni hanno il loro nome (Word, Excel, PowerPoint, Pages, Numbers, Keynote, Blender, SolidWorks, Fusion); per gli altri si legge l’estensione.
+- Solo gli allegati delle note, dove il nome non si vede, tengono l’estensione in una piccola capsula scura.
+- Le estensioni non sono più tagliate a quattro lettere (BLEN, SLDP).
+
+Il codice è in `src/library/rows.js`, le prove in `tests/paper.py`.
+
 ## Gesti e movimenti più fluidi dalla v221
 
 - **Swipe veloci tra le foto**: ogni swipe conta, anche se parte mentre la foto prima sta ancora arrivando. Prima sfogliando in fretta se ne perdeva circa la metà.
@@ -70,7 +79,7 @@ La prova è `check_still_panel` in `tests/settings.py`.
 ## Miniature dei documenti dalla v216
 
 - **Word, OpenDocument, RTF, Excel, CSV e testi** hanno una miniatura con l’inizio del file: titoli, testo, tabelle e immagini, oppure le prime righe e colonne. È un’anteprima semplificata, non la pagina esatta.
-- Un piccolo **segno del tipo** nell’angolo distingue i file con miniatura, PDF compresi. Foto e video non ce l’hanno. ZIP, audio e file vuoti, danneggiati, con password o troppo grandi restano con l’etichetta.
+- ZIP, audio e file vuoti, danneggiati, con password o troppo grandi restano con l’etichetta.
 - Le miniature nascono sul dispositivo, una alla volta e solo quando non stai usando l’app: anche quelle dei file già in archivio compaiono poco alla volta. Un file che non riesce non si riprova a ogni apertura.
 
 Il codice è in `src/media/paper.js`, le prove in `tests/paper.py`.

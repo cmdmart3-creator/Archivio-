@@ -10,7 +10,7 @@ let count;
 const ctx={
   window:null,localStorage:{getItem:k=>store[k]},$:()=>({addEventListener(){}}),
   document:{documentElement:{style:{setProperty(){}},dataset:{},classList:{toggle(){}}}},
-  items,liveItems:()=>[...items.values()],live:()=>true,isMedia:i=>i.kind==='image',
+  items,liveItems:()=>[...items.values()],live:()=>true,isMedia:i=>i.kind==='image',isFile:()=>false,
   dueBar:()=>'',dash:()=>'',chev:()=>'',ARCH:false,TRASH:false,NEW:new Set(),tile:i=>i.id,row:i=>i.id,esc:s=>s,ico:()=>'',
   thumbs:new Map(),itemTitle:i=>i.id,extOf:()=>'',selc:()=>'',pop:()=>'',mk:()=>'',
   ORDER:{},SEL:{on:true,ids:new Set(items.keys())},selCount:()=>{count=ctx.SEL.ids.size}

@@ -2,7 +2,8 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[‘’ʼ]/g,"'");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
+// Intera, o niente: «BLEN» non dice cos'è, e ciò che segue l'ultimo punto non è sempre un'estensione.
+const extOf=n=>{const p=String(n||'').split('.'),x=p.length>1?p.pop().toUpperCase():'';return /^[A-Z0-9]{1,7}$/.test(x)?x:''};
 // La virgola dei decimali in inglese è un punto.
 const dec=n=>EN?String(n):String(n).replace('.',',');
 const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?dec((b/1048576).toFixed(1))+' MB':dec((b/1073741824).toFixed(2))+' GB';

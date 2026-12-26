@@ -361,12 +361,8 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .row+.row::before{content:"";position:absolute;top:0;left:64px;right:0;height:1px}
 .row:active{background:rgb(var(--w)/.06)}
 .ic{width:36px;height:36px;flex:none;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:700;letter-spacing:.02em}
-/* Il tipo sopra la miniatura di un file (rows.js). Fuori da .ic, che è ritagliata. */
-.icw{position:relative;flex:none;width:36px;height:36px}
-.ty{position:absolute;right:-5px;bottom:-3px;z-index:1;padding:0 2.5px;border-radius:3.5px;background:#5c5f6b;box-shadow:0 0 0 1.5px var(--ty-rim,#1b1b20);color:#fff;font:800 7px/10px -apple-system,system-ui,sans-serif;letter-spacing:.01em;pointer-events:none}
-.ty.red{background:#c9342b}.ty.green{background:#1a7f45}.ty.blue{background:#2b67c9}.ty.gold{background:#8f6400}.ty.pink{background:#b03a72}
-:is(.fth,.ach,.sth) .ty{right:9px;bottom:9px;padding:0 5px;border-radius:5px;font-size:10px;line-height:15px;box-shadow:0 0 0 1px rgb(255 255 255/.7)}
-.tip .sth .ty{right:3px;bottom:3px;padding:0 2.5px;border-radius:3.5px;font-size:7px;line-height:10px}
+/* L'estensione sopra un allegato (rows.js), l'unico posto dove il nome non si legge. */
+.ty{position:absolute;right:8px;bottom:8px;z-index:1;padding:0 8px;border-radius:10px;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:600 11px/20px -apple-system,system-ui,sans-serif;letter-spacing:.02em;pointer-events:none}
 .gl{width:36px;height:36px;flex:none}
 .gl svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round}
 .gl .pg{fill:rgb(var(--w)/.11);stroke:rgb(var(--w)/.2)}
@@ -374,7 +370,7 @@ main{max-width:720px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)
 .gl .ln{stroke:rgb(var(--w)/.5);stroke-width:2}
 .gl .ti{stroke:var(--note-c);stroke-width:2.6}
 .gl text{fill:var(--l-mute,#dcdce2);font:700 8.5px -apple-system,system-ui,sans-serif;letter-spacing:.02em}
-.gl text.xs{font-size:7px}
+.gl text.xs{font-size:7px}.gl text.xxs{font-size:5px;letter-spacing:0}
 .gl.red text{fill:#ff8279}.gl.green text{fill:#7ed79a}.gl.blue text{fill:#86b9ff}.gl.gold text{fill:#f0c878}.gl.pink text{fill:#f39ac0}
 .ic img{width:100%;height:100%;object-fit:cover}
 .rt{flex:1}
@@ -551,6 +547,7 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 /* X concentrica con l'angolo dell'allegato: 12 + 14 = 26. In modifica l'estensione scende sopra il nome
    per lasciare libero l'angolo alla X. */
 .nss:not(.ro) .ach .ae{top:auto;bottom:26px}
+.nss:not(.ro) .ach .ae.xs{font-size:13px}
 .ach .ax{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ach.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25)}
 #nbody::placeholder{color:rgb(var(--w)/.45)}
@@ -1120,6 +1117,7 @@ body.t2.insec .top{justify-content:flex-start}
 .fcard:active{transform:scale(.96)}
 .fth{position:relative;display:grid;place-items:center;width:104px;height:104px;border-radius:24px;overflow:hidden;box-shadow:inset 0 0 0 1px rgb(var(--w)/.08);color:var(--file-c);font-size:14px;font-weight:700}
 .fth img{width:100%;height:100%;object-fit:cover;-webkit-user-drag:none}
+.fkind{display:block;margin:1px 4px 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 .fth.note{color:var(--ink)}
 .fname{display:block;margin:6px 4px 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;zoom:var(--tz)}
 /* abbastanza dentro da restare nell’angolo tondo anche quando la scheda scelta è più piccola */
@@ -1498,7 +1496,6 @@ html[data-theme="light"] body.t2 .dcard .sub.sub{color:rgb(var(--w)/.74)}
 /* pannelli aperti sopra il visore nero: fondo pieno, o diventano grigi */
 html:root[data-theme="light"] body.t2 :is(.toolpanel,#pdfTools){background:var(--l-top)}
 /* una pagina bianca su fondo chiaro ha bisogno di un bordo */
-html[data-theme="light"] .icw{--ty-rim:#fff}
 html[data-theme="light"] .ic.page{--rim:rgb(var(--w)/.26)}
 </style>
 <script>
@@ -2107,7 +2104,8 @@ document.addEventListener('touchstart',()=>{},{passive:true});
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[‘’ʼ]/g,"'");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-const extOf=n=>{const p=String(n||'').split('.');return p.length>1?p.pop().toUpperCase().slice(0,4):''};
+// Intera, o niente: «BLEN» non dice cos'è, e ciò che segue l'ultimo punto non è sempre un'estensione.
+const extOf=n=>{const p=String(n||'').split('.'),x=p.length>1?p.pop().toUpperCase():'';return /^[A-Z0-9]{1,7}$/.test(x)?x:''};
 // La virgola dei decimali in inglese è un punto.
 const dec=n=>EN?String(n):String(n).replace('.',',');
 const fmtSize=b=>!b?'0 KB':b<1048576?Math.max(1,Math.round(b/1024))+' KB':b<1073741824?dec((b/1048576).toFixed(1))+' MB':dec((b/1073741824).toFixed(2))+' GB';
@@ -2503,7 +2501,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=221;
+const VERSION=222;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -2577,13 +2575,16 @@ const tsub=(i,base)=>TRASH&&i.trashedAt?leftText(i):base;
 const favIn=i=>i.fav&&!(TRASH&&i.trashedAt)?ico('star',14).replace('aria-hidden="true"',(EN?'class="rfav" role="img" aria-label="Favorite"':'class="rfav" role="img" aria-label="Preferito"')):'';
 const tmark=i=>(i.fav&&!TRASH?ico('star',14).replace('<svg','<svg class="fv"'):'')+(memoOf(i)?ico('pen',14).replace('<svg','<svg class="tmemo"'):'')+(SIZEB?'<span class="sz">'+fmtSize(i.size)+'</span>':'');
 // Senza anteprima: un file è una pagina con l'angolo piegato e l'estensione, una nota un foglietto con le righe.
-const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMB:'green',CSV:'green',TSV:'green',XLTX:'green',XLSB:'green',DOC:'blue',DOCX:'blue',DOCM:'blue',DOTX:'blue',ODT:'blue',RTF:'blue',PAGE:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
+const EXTC={PDF:'red',XLS:'green',XLSX:'green',XLSM:'green',ODS:'green',NUMBERS:'green',CSV:'green',TSV:'green',XLTX:'green',XLSB:'green',DOC:'blue',DOCX:'blue',DOCM:'blue',DOTX:'blue',ODT:'blue',RTF:'blue',PAGES:'blue',PPT:'gold',PPTX:'gold',ODP:'gold',ZIP:'gold',RAR:'gold','7Z':'gold',TAR:'gold',GZ:'gold',TGZ:'gold',MP3:'pink',M4A:'pink',WAV:'pink'};
+// Il tipo di un file come lo si chiama a voce; per gli altri basta l'estensione.
+const APPN=Object.fromEntries(Object.entries({Word:'doc docx docm dot dotx',Excel:'xls xlsx xlsm xlsb xltx',PowerPoint:'ppt pptx pptm pps ppsx',Pages:'pages',Numbers:'numbers',Keynote:'key',Blender:'blend',SolidWorks:'sldprt sldasm slddrw',Fusion:'f3d f3z'}).flatMap(([n,l])=>l.split(' ').map(x=>[x.toUpperCase(),n])));
+const typeName=i=>{const x=isFile(i)&&extOf(i.name);return x&&x!=='TXT'&&(APPN[x]||x)||KN[i.kind]||'File'};
 const glyph=(cls,h)=>'<span class="gl '+cls+'"><svg viewBox="0 0 36 36" aria-hidden="true">'+h+'</svg></span>';
 const noteGlyph=()=>glyph('gnote','<rect class="pg" x="4.5" y="4.5" width="27" height="27" rx="7.5"/><path class="ti" d="M11 12.5h9"/><path class="ln" d="M11 18.5h14M11 24h10"/>');
-const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
-// Il tipo sopra la miniatura di un file: in piccolo un Word e un PDF si somigliano. Foto e video non ne hanno bisogno.
-const typeTag=i=>{const x=isFile(i)&&extOf(i.name);return x?'<span class="ty '+(EXTC[x]||'')+'" aria-hidden="true">'+esc(x)+'</span>':''};
-const rowPic=(i,now)=>{const t=thumbPic(i.id,now),g=t&&typeTag(i);return !t?fileGlyph(i):(g?'<span class="icw">':'')+'<span class="ic'+(g?' page':'')+'">'+t+'</span>'+(g?g+'</span>':'')};
+const fileGlyph=i=>{const x=extOf(i.name);return glyph('gfile '+(EXTC[x]||''),'<path class="pg" d="M10.5 2.5h10.6l8.4 8.4v18.6a4 4 0 0 1-4 4h-15a4 4 0 0 1-4-4v-23a4 4 0 0 1 4-4z"/><path class="fo" d="M21.1 2.5l8.4 8.4h-5.4a3 3 0 0 1-3-3z"/>'+(x?'<text x="18" y="25.5" text-anchor="middle"'+(x.length>5?' class="xxs"':x.length>3?' class="xs"':'')+'>'+esc(x)+'</text>':'<path class="ln" d="M12 18.5h12M12 24h8"/>'))};
+// L'estensione sopra la miniatura, solo dove il nome del file non si legge (allegati). Altrove il tipo è scritto nel testo.
+const typeTag=i=>{const x=isFile(i)&&extOf(i.name);return x?'<span class="ty" aria-hidden="true">'+esc(x)+'</span>':''};
+const rowPic=(i,now)=>{const t=thumbPic(i.id,now);return t?'<span class="ic'+(isFile(i)?' page':'')+'">'+t+'</span>':fileGlyph(i)};
 // Creare insieme gli indirizzi di migliaia di anteprime blocca l'app per secondi: i primi subito, gli altri poco alla volta.
 let URLNOW=100,thumbTodo=[],thumbT=0;
 const thumbPic=(id,now)=>!thumbs.has(id)?'':'<img '+(now||thumbs.made(id)||URLNOW-->0?'src="'+thumbs.get(id):'data-th="'+esc(id))+'" alt="" loading="lazy" decoding="async">';
@@ -2610,7 +2611,7 @@ const folderRow=(f,tokens)=>'<button class="row" data-fopen="'+esc(f.id)+'"><spa
 function row(i,tokens){
   if(i.pending)return '<div class="row ph-load" data-pid="'+esc(i.id)+'"><span class="ic"><span class="ring" style="--p:'+(+i.p||0)+'"></span></span><span class="rt"><b>'+esc(i.name)+(EN?'</b><small class="pst">Loading…</small></span></div>':'</b><small class="pst">Caricamento…</small></span></div>');
   if(i.kind==='note'){const L=firstLines(i.body,2),found=foundLine(i,tokens);return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-note="'+esc(i.id)+'">'+noteGlyph()+'<span class="rt"><b>'+esc(L[0]||(EN?'Empty note':'Nota vuota'))+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.archived?(EN?'Archived · ':'Archiviata · '):'')+(ATTC.get(i.id)?ATTC.get(i.id)+(ATTC.get(i.id)===1?(EN?' attachment · ':' allegato · '):(EN?' attachments · ':' allegati · ')):'')+(!found&&L[1]||dayLabel(i.updatedAt||i.addedAt))))+'</small>'+found+'</span>'+(SEL.on?mk(i):chev())+'</button>'}
-  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+rowPic(i,!!tokens)+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+(KN[i.kind]||'File')+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
+  return '<button class="row'+selc(i)+pop(i)+'"'+press(i)+' data-id="'+esc(i.id)+'">'+rowPic(i,!!tokens)+'<span class="rt"><b>'+esc(i.name)+'</b><small>'+favIn(i)+esc(tsub(i,fTag(i,tokens)+(i.note?(EN?'Attached to “':'Allegato a «')+noteTitle(i.note).slice(0,30)+'» · ':'')+(i.archived?(EN?'Archived · ':'Archiviato · '):'')+typeName(i)+' · '+fmtSize(i.size)+' · '+dayLabel(when(i))))+'</small>'+memoLine(i,tokens)+foundLine(i,tokens)+'</span>'+(SEL.on?mk(i):chev())+'</button>';
 }
 // La Home e la Personalizzazione condividono la stessa struttura dei riquadri.
 function homeInfo(){
@@ -2661,7 +2662,7 @@ const grid=m=>m.length?'<div class="media" style="--t:'+m.length+'">'+m.map(tile
 const hhead=(k,t,go,l)=>'<div class="hh"><h2><button type="button" class="hfold" data-shut="'+k+'" aria-expanded="'+!UI.shut.includes(k)+'">'+t+chev()+'</button></h2>'+(go?'<button class="more" data-f2="'+go+'">'+l+chev()+'</button>':'')+'</div>';
 function favCard(i){
   const t=thumbs.get(i.id),n=i.kind==='note',name=itemTitle(i);
-  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?(EN?' notes':' note'):'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">'+typeTag(i):n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span></button>';
+  return '<button class="fcard'+selc(i)+pop(i)+'" '+(n?'data-note':'data-id')+'="'+esc(i.id)+'" aria-label="'+esc(name)+'">'+mk(i)+'<span class="fth'+(n?(EN?' notes':' note'):'')+'">'+(t?'<img src="'+t+'" alt="" loading="lazy">':n?ico('pen',30):esc(extOf(i.name)||'FILE'))+(i.kind==='video'?'<span class="dur">'+ico('play',14)+'</span>':'')+'</span><span class="fname">'+esc(name)+'</span>'+(isFile(i)?'<span class="fkind">'+esc(typeName(i))+'</span>':'')+'</button>';
 }
 const uniqIds=list=>[...new Set(list.filter(i=>!i.pending).map(i=>i.id))];
 const isLoose=i=>!folderOf(i);
@@ -5160,7 +5161,7 @@ const PAPER=(()=>{
   function show(it){
     for(const el of document.querySelectorAll('[data-id="'+CSS.escape(it.id)+'"]')){
       const old=el.querySelector('.gl');if(old){old.outerHTML=rowPic(it,true);continue}
-      const box=el.querySelector('.fth');if(box&&!box.querySelector('img'))box.innerHTML='<img src="'+thumbs.get(it.id)+'" alt="">'+typeTag(it)
+      const box=el.querySelector('.fth');if(box&&!box.querySelector('img'))box.innerHTML='<img src="'+thumbs.get(it.id)+'" alt="">'
     }
   }
   async function one(it){
@@ -7774,7 +7775,7 @@ function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
   const old=spots(box);
-  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+(EN?'" aria-label="Open ':'" aria-label="Apri ')+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">'+typeTag(a):'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+(EN?'" aria-label="Remove ':'" aria-label="Rimuovi ')+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
+  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+(EN?'" aria-label="Open ':'" aria-label="Apri ')+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">'+typeTag(a):'<span class="ae'+(extOf(a.name).length>5?' xs':'')+'">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+(EN?'" aria-label="Remove ':'" aria-label="Rimuovi ')+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
     +pend.map(x=>'<div class="ach ph-load" data-pid="'+esc(x.id)+'"><span class="ring" style="--p:'+(+x.p||0)+'"></span></div>').join('');
   $('.nss').classList.toggle('has-att',!!(list.length||pend.length));
   glideFrom(box,old);
@@ -9998,7 +9999,7 @@ const sortFiles=(()=>{
   const blank=i=>i.kind==='image'&&!i.ocr?(EN?'Text not read yet':'Testo non ancora letto'):(EN?'No suggestion':'Nessun suggerimento');
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
-    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">'+typeTag(i):fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?(EN?'Stays outside folders':'Resta fuori dalle cartelle'):blank(i))+'</small></span>'
+    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?(EN?'Stays outside folders':'Resta fuori dalle cartelle'):blank(i))+'</small></span>'
       +'<button type="button" data-tip="'+esc(id)+'"'+(t?'':' class="no"')+' aria-label="'+esc((t?(EN?'Folder ':'Cartella ')+(t.make?(EN?'new ':'nuova ')+t.make:f.name)+(EN?', change':', cambia'):(EN?'Choose the folder':'Scegli la cartella'))+': '+i.name)+'">'
       +(t?t.make?ico('plus',14)+'<span>'+esc(t.make)+'</span>':'<i style="--sw:'+folTint(f.c)+'"></i><span>'+esc(f.name)+'</span>':(EN?'<span>Choose</span>':'<span>Scegli</span>'))+'</button></div>'
   }
@@ -10018,7 +10019,7 @@ const sortFiles=(()=>{
     strip.hidden=all<2||!!choosing;
     const x=strip.scrollLeft;
     strip.innerHTML=left.map(id=>{const i=item(id),t=thumbs.get(id),on=picked.has(id);
-      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">'+typeTag(i):fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
+      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">':fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
     strip.scrollLeft=x;
     const counts=folderCounts();
     const cur=choosing&&plan.get(choosing)?.fid;
