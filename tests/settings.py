@@ -118,6 +118,10 @@ def check_settings(page):
                 }""", sheet)
                 # Se riempie lo schermo arriva ai bordi, senza strisce ai lati; se è basso resta staccato.
                 tall = page.evaluate("s=>{const b=document.querySelector(s+' .setBody');return b.scrollHeight>b.clientHeight+1}", sheet)
+                if sheet != '#settings':   # v218: una pagina è grande come il pannello delle Impostazioni, che non si muove
+                    box = "s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.width,r.height]}"
+                    assert page.evaluate(box, sheet) == page.evaluate(box, '#settings') and top >= 11, (sheet, width, height, zoom)
+                    continue
                 assert top >= 11 and abs(gap - (-1 if tall else 8)) <= 1 and blank <= 32, (sheet, width, height, zoom, top, gap, blank)
                 side = page.evaluate("s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,innerWidth-r.right]}", sheet)
                 assert side == ([-1, -1] if tall else [8, 8]), (sheet, width, height, zoom, side)
@@ -162,7 +166,7 @@ def check_settings(page):
             return widths.size
         }''')
         assert flips == 1, height
-    assert not page.locator('#custom.edge').count()   # tornato lo spazio, si stacca di nuovo
+    assert page.locator('#custom.edge').count() == page.locator('#settings.edge').count()   # segue il pannello
     click(page, '#cBack')
     page.set_viewport_size(dict(width=390, height=844))
     page.evaluate("document.documentElement.style.setProperty('--tz',1);document.querySelector('#settings .setBody').scrollTop=0")
@@ -230,27 +234,30 @@ def check_still_panel(page):
              ('#openHealth', '#healthDialog', '#healthClose')]
     watch = """()=>{window.panel=new Set();window.look=true;const s=document.querySelector('#settings');
       const f=()=>{const r=s.getBoundingClientRect();panel.add([r.left,r.top,r.width,r.height,getComputedStyle(s).opacity].join());if(look)requestAnimationFrame(f)};f()}"""
-    stop = '()=>{look=false;return panel.size}'
+    stop = '()=>{look=false;return [...panel]}'
     box = "s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.left,r.top,r.width,r.height].join()}"
     drag = """async([sel,dx,dy])=>{const el=document.querySelector(sel+' h2'),x=dx?10:200,y=dx?300:el.getBoundingClientRect().top+5;
       const t=(type,k)=>el.dispatchEvent(new TouchEvent(type,{touches:k==null?[]:[new Touch({identifier:1,target:el,clientX:x+dx*k,clientY:y+dy*k})],bubbles:true,cancelable:true}));
       t('touchstart',0);for(let i=1;i<=10;i++){t('touchmove',i/10);await new Promise(requestAnimationFrame)}t('touchend')}"""
     text = "getComputedStyle(document.querySelector('#settings .sh-b')).opacity"
+    still = "s=>!document.querySelector(s).getAnimations().length"   # movimento finito, anche su una macchina lenta
     clean = "s=>['#settings',s].every(q=>{const e=document.querySelector(q);return !e.style.transform&&!e.style.opacity&&!e.style.transition&&!e.classList.contains('downout')})"
     size = page.viewport_size
     for view in [size, dict(width=820, height=1180)]:
         page.set_viewport_size(view)
         click(page, '#bSet')
-        page.wait_for_timeout(600)
+        page.wait_for_function(still, arg='#settings')
         for row, sheet, back in pages:
-            for leave in [lambda: click(page, back), lambda: page.evaluate(drag, [sheet, 240, 0])]:
+            for leave in [lambda: click(page, back), lambda: page.evaluate(drag, [sheet, view['width'] * .6, 0])]:
                 page.evaluate(watch)
                 click(page, row)
-                page.wait_for_timeout(450)
+                page.wait_for_timeout(300)
+                page.wait_for_function(still, arg=sheet)
                 assert page.evaluate(box, sheet) == page.evaluate(box, '#settings') and page.evaluate(text) == '0', (view, sheet)
                 leave()
                 page.wait_for_timeout(750)
-                assert page.evaluate(stop) == 1 and page.evaluate(text) == '1', (view, sheet)
+                frames = page.evaluate(stop)
+                assert len(frames) == 1 and page.evaluate(text) == '1', (view, sheet, frames)
                 assert page.evaluate(clean, sheet) and page.evaluate("settings.classList.contains('on')&&!settings.inert"), (view, sheet)
         # Trascinando in basso, o toccando fuori, si chiude il pannello intero; riaprendolo c'è l'elenco.
         for row, sheet, _ in pages:

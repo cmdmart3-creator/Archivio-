@@ -26,6 +26,13 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Impostazioni in un pannello solo dalla v218
+
+- **Personalizzazione**, **Schermata Home**, **Backup** e **Spazio e controlli** si aprono nello stesso pannello delle Impostazioni, che resta fermo e della stessa altezza: cambia solo il contenuto. Prima ogni pagina era un pannello a sé, più alto o più basso.
+- La freccia ‹ e lo swipe di lato tornano alle Impostazioni. Trascinando il pannello verso il basso si chiude tutto, come toccando fuori.
+
+La prova è `check_still_panel` in `tests/settings.py`.
+
 ## Impostazioni dopo Modifica Home dalla v217
 
 - Dopo aver chiuso **Modifica Home** dalla Home, le **Impostazioni** si aprivano ma restavano invisibili fino al riavvio dell’app (dalla v214). Ora si vedono sempre. La prova è in `tests/settings.py`.

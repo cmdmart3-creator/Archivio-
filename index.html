@@ -1343,9 +1343,14 @@ html:root:root body.t2 .picking>button{background:none!important;transition:colo
 #bHome:not([hidden]){animation:fadein .2s ease-out}
 /* Le pagine delle Impostazioni si aprono nello stesso pannello: il pannello è quello di #settings e resta fermo,
    la pagina sopra è trasparente e grande uguale (--set-h, sheets.js). Si muove solo il contenuto, nel verso della freccia Indietro. */
-body.t2 #settings>*{transition:opacity .2s ease-out .06s,transform .3s var(--ease)}
-body.t2 #settings.covered>*{opacity:0;transform:translateX(-28px);transition:opacity .12s ease-in,transform .16s ease-in}
+body.t2 #settings>*{transition:opacity .18s ease-out .08s,transform .3s var(--ease)}
+body.t2 #settings.covered>*{opacity:0;transform:translateX(-28px);transition:opacity .08s,transform .16s ease-in}
 html:root body.t2 :is(.sheet,.dpage).nest{height:var(--set-h);background:none;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* prima esce un contenuto, poi entra l'altro: sul vetro i due testi si leggerebbero insieme */
+body.t2 .sheet.nest.on{transition:transform .3s var(--ease),opacity .18s ease-out .08s}
+body.t2 .sheet.nest:not(.on,.downout){transition:transform .16s ease-in,opacity .08s}
+dialog.dpage.nest[open]{animation:pageIn .24s var(--ease) .08s backwards}
+dialog.dpage.nest:not([open],.downout){transition:opacity .08s,transform .14s ease-in,display .14s allow-discrete,overlay .14s allow-discrete}
 /* testo secondario leggibile sul grigio dei pannelli */
 body.t2 :is(.sheet,dialog){--mute:rgb(var(--w)/.7)}
 body.t2 .dockmenu small{color:rgb(var(--w)/.76)}
@@ -2496,7 +2501,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=217;
+const VERSION=218;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -10518,7 +10523,7 @@ document.addEventListener('touchmove',e=>{
   if(!SB.on){if(Math.hypot(dx,dy)<10){if(((flat&&dx>4)||(down&&dy>4))&&e.cancelable)e.preventDefault();return}
     if(!flat&&(!down||!e.cancelable)){sbDrop();return}
     if(SB.el===vw){SB.x=t.clientX;SB.path=[];resumeFresh()}   // parte da qui: senza lo scatto dei primi 10 px
-    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of sbPanel(SB.el))el.style.transition='none'}
+    SB.axis=down?'y':'x';SB.on=true;SW=null;if(lp){clearTimeout(lp.t);lp=null}for(const el of down?sbPanel(SB.el):[SB.el])el.style.transition='none'}
   if(e.cancelable)e.preventDefault();e.stopPropagation();
   if(SB.axis==='y'){SB.dy=Math.max(0,dy);for(const el of sbPanel(SB.el))el.style.transform='translate3d(0,'+SB.dy+'px,0)';return}
   if(SB.el===vw){
@@ -10636,7 +10641,7 @@ sqInit(sqFind(document.body));
 {
   const set=$('#settings'),pages=document.querySelectorAll('.subp,#custom,.dpage');
   // Le pagine aperte dalle Impostazioni hanno la stessa misura del loro pannello.
-  const size=()=>{const h=set.offsetHeight+'px',edge=set.classList.contains('edge');for(const el of pages){el.style.setProperty('--set-h',h);if(el.classList.contains('nest'))el.classList.toggle('edge',edge)}};
+  const size=()=>{const h=getComputedStyle(set).height,edge=set.classList.contains('edge');for(const el of pages){el.style.setProperty('--set-h',h);if(el.classList.contains('nest'))el.classList.toggle('edge',edge)}};
   const fit=el=>{
     if(el.classList.contains('nest')){size();return}
     const body=el.querySelector('.sh-b'),y=body.scrollTop;

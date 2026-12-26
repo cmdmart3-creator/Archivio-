@@ -4,7 +4,7 @@
 {
   const set=$('#settings'),pages=document.querySelectorAll('.subp,#custom,.dpage');
   // Le pagine aperte dalle Impostazioni hanno la stessa misura del loro pannello.
-  const size=()=>{const h=set.offsetHeight+'px',edge=set.classList.contains('edge');for(const el of pages){el.style.setProperty('--set-h',h);if(el.classList.contains('nest'))el.classList.toggle('edge',edge)}};
+  const size=()=>{const h=getComputedStyle(set).height,edge=set.classList.contains('edge');for(const el of pages){el.style.setProperty('--set-h',h);if(el.classList.contains('nest'))el.classList.toggle('edge',edge)}};
   const fit=el=>{
     if(el.classList.contains('nest')){size();return}
     const body=el.querySelector('.sh-b'),y=body.scrollTop;
