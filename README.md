@@ -26,6 +26,14 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Miniature dei documenti dalla v216
+
+- **Word, OpenDocument, RTF, Excel, CSV e testi** hanno una miniatura con l’inizio del file: titoli, testo, tabelle e immagini, oppure le prime righe e colonne. È un’anteprima semplificata, non la pagina esatta.
+- Un piccolo **segno del tipo** nell’angolo distingue i file con miniatura, PDF compresi. Foto e video non ce l’hanno. ZIP, audio e file vuoti, danneggiati, con password o troppo grandi restano con l’etichetta.
+- Le miniature nascono sul dispositivo, una alla volta e solo quando non stai usando l’app: anche quelle dei file già in archivio compaiono poco alla volta. Un file che non riesce non si riprova a ogni apertura.
+
+Il codice è in `src/media/paper.js`, le prove in `tests/paper.py`.
+
 ## Colore unico e sfondo più mosso dalla v215
 
 - In **Personalizzazione**, creando o modificando una combinazione, **Tutto** mette davvero lo stesso colore in alto, al centro e in basso. Prima sopra e sotto metteva due tinte vicine e lo sfondo risultava di più colori. Le combinazioni già salvate restano com’erano: per averle di un colore solo si scelgono **Modifica**, **Tutto** e il colore.
