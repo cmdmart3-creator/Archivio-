@@ -174,7 +174,7 @@ const RICH=Object.fromEntries(Object.entries({
   doc:'docx docm dotx odt ott rtf doc dot pptx pptm ppsx odp ppt pps epub eml msg',
   sheet:'xlsx xlsm xltx xlsb xls ods numbers',
   arc:'tar tgz gz tbz2 bz2 txz xz rar 7z',
-  draw:'dxf dwg',look:'pages key sldprt sldasm slddrw f3d f3z',sign:'p7m'
+  draw:'dxf dwg',look:'pages key sldprt sldasm slddrw f3d f3z blend',sign:'p7m'
 }).flatMap(([how,list])=>list.split(' ').map(e=>[e,how])));
 const richOf=name=>{const e=extLow(name);return Object.hasOwn(RICH,e)?RICH[e]:''};
 const AUDIO_EXT=new Set('mp3 m4a aac wav ogg oga opus flac aif aiff wma amr ac3'.split(' '));

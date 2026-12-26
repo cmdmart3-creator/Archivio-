@@ -541,8 +541,55 @@ const DOCS=(()=>{
     return new File([out],to||'Documento',{type:UNZIP_TYPE[extLow(to)]||''})
   }
 
-  /* --- anteprima già contenuta nel file: iWork, Fusion, SolidWorks --- */
-  async function look(blob){
+  /* --- Blender: la piccola immagine salvata all'inizio del file --- */
+  /* Il modello non si legge: il file è la memoria del programma, e forme e materiali finiti li calcola solo Blender.
+     Dalla 3.0 un file compresso usa Zstandard, prima GZIP: basta decomprimerne l'inizio. */
+  const ZSTD_LIB='./vendor/fzstd-0.1.1.js',BLEND_HEAD=2*MB;
+  let zstdP=null;
+  const zstdLib=()=>zstdP??=loadScript(ZSTD_LIB).then(()=>window.ArchivioZstd).catch(()=>{zstdP=null;throw Error('rete')});
+  async function blendHead(blob){
+    const m=new DataView(await blob.slice(0,4).arrayBuffer()),magic=m.byteLength<4?0:m.getUint32(0),parts=[];let size=0;
+    const join=()=>{const out=new Uint8Array(size);let at=0;for(const p of parts){out.set(p,at);at+=p.length}return out};
+    if(magic===0x28b52ffd){
+      const z=new (await zstdLib()).Decompress(p=>{parts.push(p);size+=p.length});
+      // Se la fine è danneggiata l'inizio può bastare.
+      try{for(let at=0;at<blob.size&&at<2*BLEND_HEAD&&size<BLEND_HEAD;at+=65536)z.push(new Uint8Array(await blob.slice(at,at+65536).arrayBuffer()),at+65536>=blob.size)}catch(e){}
+      return join()
+    }
+    if(magic>>>16===0x1f8b&&typeof DecompressionStream==='function'){
+      const r=blob.stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+      try{while(size<BLEND_HEAD){const {done,value}=await r.read();if(done)break;parts.push(value);size+=value.length}}catch(e){}
+      r.cancel().catch(()=>{});return join()
+    }
+    return new Uint8Array(await blob.slice(0,BLEND_HEAD).arrayBuffer())
+  }
+  async function blend(blob){
+    const u=await blendHead(blob),d=new DataView(u.buffer),head=ansi.decode(u.subarray(0,17));
+    // «BLENDER-v405», oppure dalla 5.0 «BLENDER17-01v0500» con blocchi più grandi.
+    const old=/^BLENDER([_-])([vV])\d{3}/.exec(head),wide=/^BLENDER17-01v\d{4}/.test(head);if(!old&&!wide)throw Error('anteprima');
+    const le=wide||old[2]==='v',step=wide?32:old[1]==='-'?24:20;
+    for(let at=wide?17:12;at+step+8<=u.length;){
+      const code=ansi.decode(u.subarray(at,at+4)),len=wide?Number(d.getBigInt64(at+16,true)):d.getInt32(at+4,le);at+=step;
+      if(code==='TEST'){
+        const w=d.getInt32(at,le),h=d.getInt32(at+4,le),n=w*h*4;
+        if(!(w>0&&h>0&&w<=1024&&h<=1024)||n+8>len||at+8+n>u.length)break;
+        const px=new ImageData(w,h),k=Math.max(1,Math.floor(512/Math.max(w,h)));
+        for(let y=0;y<h;y++)px.data.set(u.subarray(at+8+(h-1-y)*w*4,at+8+(h-y)*w*4),y*w*4);
+        const c=document.createElement('canvas'),big=document.createElement('canvas'),x=big.getContext('2d');
+        c.width=w;c.height=h;c.getContext('2d').putImageData(px,0,0);
+        // È di 128 o 256 punti: si ingrandisce, sullo stesso fondo delle miniature 3D.
+        big.width=w*k;big.height=h*k;x.fillStyle='#2c2c30';x.fillRect(0,0,w*k,h*k);x.imageSmoothingQuality='high';x.drawImage(c,0,0,w*k,h*k);
+        const out=await new Promise(ok=>big.toBlob(ok,'image/png'));dropVis(c);dropVis(big);if(!out)break;
+        return new File([out],'Anteprima.png',{type:'image/png'})
+      }
+      // L'immagine sta subito dopo le informazioni di resa (REND): altrove non c'è.
+      if(code!=='REND'||len<0)break;at+=len
+    }
+    throw Error('blender')
+  }
+  /* --- anteprima già contenuta nel file: iWork, Fusion, SolidWorks, Blender --- */
+  async function look(blob,name=''){
+    if(extLow(name)==='blend')return blend(blob);
     const head=new DataView(await blob.slice(0,4).arrayBuffer()).getUint32(0);
     if(head===0x504b0304){
       const z=await unzip(blob),pdf=z.list.find(e=>/(^|\/)Preview\.pdf$/i.test(e.name)&&e.size>1000);
@@ -621,7 +668,7 @@ const DOCS=(()=>{
   async function thumb(name,blob){
     const e=extLow(name);
     if(e==='epub'){const d=await epub(blob,true);return d.cover?await d.cover():null}
-    if(RICH[e]==='look'){const f=await look(blob);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
+    if(RICH[e]==='look'){const f=await look(blob,name);return f.type==='application/pdf'?(await pdfInfo(f)).canvas:f}
     if(/^(od[tps]|pp[ts][xm])$/.test(e)){const z=await unzip(blob),n=['Thumbnails/thumbnail.png','docProps/thumbnail.jpeg'].find(z.has);return n?z.res(n):null}
     return null
   }

@@ -602,6 +602,8 @@
   "La prima volta serve la connessione per scaricare il lettore: riprova quando sei online.": "The first time needs a connection to download the reader: try again when you’re online.",
   "Il file è troppo complesso da aprire qui.": "The file is too complex to open here.",
   "Questa firma non contiene il documento, che è in un file separato.": "This signature doesn’t contain the document, which is in a separate file.",
+  "Questo file Blender è stato salvato senza anteprima. Per vedere il modello, da Blender esportalo in GLB.": "This Blender file was saved without a preview. To see the model, export it as GLB from Blender.",
+  "· Solo anteprima (3D: usa GLB)": "· Preview only (3D: use GLB)",
   "Questo file non contiene un'anteprima.": "This file has no preview.",
   "Mostra altre righe (": "Show more rows (",
   "Le colonne sono": "There are",
