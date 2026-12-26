@@ -1,15 +1,15 @@
 // Archivio: funziona anche offline. La pagina si apre subito dalla copia locale e si aggiorna in background;
 // una versione nuova si installa mentre l'app è aperta, che poi si ricarica da sola (core/startup.js).
-const C = 'archivio-v218';
+const C = 'archivio-v219';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];
 // Librerie con la versione nel nome: non cambiano mai, quindi si servono subito dalla copia locale e passano da una versione all'altra.
-const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js', './vendor/three-0.170.0-archivio-2.min.js'];
+const FIXED = ['./vendor/pdf-lib-1.17.1.min.js', './vendor/pdfjs-3.11.174.min.js', './vendor/pdfjs-worker-3.11.174.min.js', './vendor/three-0.170.0-archivio-3.min.js'];
 // Lettori dei formati meno comuni: ognuno si scarica e si conserva solo al primo uso. Il convertitore STEP è di circa 8 MB.
 const ON_DEMAND = ['./vendor/acad-3.10.0.js', './vendor/libarchive-1.2.0.js', './vendor/libarchive-1.2.0.wasm', './vendor/libraw-1.6.0.js', './vendor/libraw-1.6.0.wasm',
   './vendor/marked-18.4.4.js', './vendor/mediabunny-1.66.8.js', './vendor/utif-4.1.0.js', './vendor/xlsx-0.20.3.js',
-  './vendor/occt-import-js-0.0.23.js', './vendor/occt-import-js-0.0.23.wasm'];
+  './vendor/occt-import-js-0.0.23.js', './vendor/occt-import-js-0.0.23.wasm', './vendor/draco-three-0.170.0.js', './vendor/draco-three-0.170.0.wasm'];
 const demandUrls=new Set(ON_DEMAND.map(path=>new URL(path,self.registration.scope).href));
 const fixedUrls=new Set(FIXED.map(path=>new URL(path,self.registration.scope).href));
 // I parametri di versione non devono creare copie illimitate della stessa risorsa.

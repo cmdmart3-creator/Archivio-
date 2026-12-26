@@ -206,7 +206,7 @@ async function addFiles(list,nid,into){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
       else if(kind==='text'){const p=await textPreview(f,60000);it.text=p.text;it.textPartial=p.partial}
-      else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it));
+      else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it),arr);
       else if(richOf(it.name)){
         // Il testo dei documenti più pesanti si legge dopo, in background.
         if(DOCS.indexed(it.name)&&f.size<=RICH_NOW)Object.assign(it,await richIndex(it,f));

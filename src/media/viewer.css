@@ -61,6 +61,9 @@
 .docph .vunzip{margin:22px auto 0;max-width:300px}
 .vunzip{display:block;width:100%;min-height:50px;margin:6px 0 10px;border-radius:25px;background:rgb(var(--w)/.12);color:var(--ink);font-size:16px;font-weight:600}
 .vunzip:disabled{opacity:.7}
+/* Da un modello dentro uno ZIP si torna all'elenco. */
+.vbody>.vback{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:calc(var(--sab) + 96px);width:auto;min-height:44px;margin:0;padding:0 20px;font-size:15px;transition:opacity .2s}
+.viewer.bare .vback{opacity:0;pointer-events:none}
 .vzip div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgb(var(--w)/.10)}
 .vzip span{min-width:0;overflow-wrap:anywhere}
 .vzip small{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}

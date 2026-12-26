@@ -1,8 +1,8 @@
 {
   "private": true,
-  "description": "Rigenera vendor/three-0.170.0-archivio-2.min.js: npm install && npm run build",
+  "description": "Rigenera vendor/three-0.170.0-archivio-3.min.js e il decodificatore Draco: npm install && npm run build",
   "scripts": {
-    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=Archivio3D --legal-comments=none --target=safari15 --outfile=../../vendor/three-0.170.0-archivio-2.min.js"
+    "build": "esbuild entry.js --bundle --minify --format=iife --global-name=Archivio3D --legal-comments=none --target=safari15 --outfile=../../vendor/three-0.170.0-archivio-3.min.js && cp node_modules/three/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js ../../vendor/draco-three-0.170.0.js && cp node_modules/three/examples/jsm/libs/draco/gltf/draco_decoder.wasm ../../vendor/draco-three-0.170.0.wasm"
   },
   "devDependencies": { "esbuild": "0.28.2", "three": "0.170.0" }
 }
