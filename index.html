@@ -1140,6 +1140,9 @@ body.t2.insec .top{justify-content:flex-start}
 .bkgo{flex:none;height:40px;padding:0 17px;border-radius:20px;background:#ffd84a;color:#141000;font-weight:600}
 .bkx{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;color:rgb(var(--w)/.7)}
 .bkbar button:active{transform:scale(.95)}
+/* in fondo alla Home: apre la pagina Schermata Home. In selezione lascia il suo spazio, così l'elenco non si muove. */
+.homeEdit{display:block;margin:14px auto 0;min-height:44px;padding:0 18px;color:var(--mute);font-size:14px}
+body.selecting .homeEdit{visibility:hidden}
 
 /* ===== angoli a superellisse (come Apple): il contorno lo disegna lo script, il raggio resta quello del CSS ===== */
 .sqc{border-radius:0!important;box-shadow:none!important}
@@ -1737,8 +1740,7 @@ try{uiApply(uiLoad())}catch(e){}
     </div>
     <h3 class="cgt">Privacy</h3>
     <div class="grp">
-      <label class="row" for="feature-vault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Cifrata con una password</small></span><input type="checkbox" class="sw" switch data-feature="vault" id="feature-vault"></label>
-      <button class="row" id="openVault" hidden><i data-i="unlock"></i><span class="rt"><b>Apri la Cassaforte</b></span><i data-i="chev" class="chev"></i></button>
+      <button class="row" id="openVault"><i data-i="lock"></i><span class="rt"><b>Cassaforte</b><small>Cifrata con una password</small></span><i data-i="chev" class="chev"></i></button>
     </div>
     <p class="fn" id="featureError" hidden>Impostazioni valide solo per questa sessione.</p>
     <div class="grp setReset"><button class="cdanger" id="cReset">Ripristina le impostazioni iniziali</button></div>
@@ -1989,7 +1991,7 @@ try{uiApply(uiLoad())}catch(e){}
    I testi nel codice hanno già le due lingue: le affianca tools/build.py dal dizionario en.json. */
 window.pageLang=root=>{
   if(!EN)return;
-  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della cartella":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Testo nelle foto":"Text in photos","Lettura per la ricerca":"Reading for search","Si legge sul telefono. La prima volta scarica circa 6 MB.":"Read on your phone. The first time it downloads about 6 MB.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Sposta in cartella":"Move to folder","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Apri la Cassaforte":"Open the Vault","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Almeno 8 caratteri":"At least 8 characters","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","La Cassaforte non è inclusa: esporta la sua copia da lì.":"The Vault is not included: export its copy from there.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
+  const words={"Backup cifrato":"Encrypted backup","Scrivi la password dei backup.":"Enter the backup password.","Annulla":"Cancel","Apri":"Open","Posizione attuale":"Current location","Chiudi":"Close","Nome del luogo":"Place name","Aggiunge alla nota il nome e un link a Mappe.":"Adds the name and a Maps link to the note.","Inserisci nella nota":"Insert in the note","Elementi della cartella":"Smart folder items","Cerca in Archivio":"Search Archivio","Salva":"Save","Cartella":"Folder","Nome della cartella":"Folder name","Colore della cartella":"Folder color","Tipo di cartella":"Folder type","Classica":"Classic","Parole chiave facoltative":"Optional keywords","Parole chiave":"Keywords","Tipo":"Type","Tipo di contenuto":"Content type","Tutti i tipi":"All types","Foto e video":"Photos and videos","File":"Files","Solo preferiti":"Favorites only","Date e dimensioni":"Dates and sizes","Elimina cartella":"Delete folder","Metti in cartella":"Put in a folder","File appena aggiunti":"Files just added","Indietro":"Back","Spazio e controlli":"Storage and checks","Libera spazio":"Free up space","Analizza lo spazio":"Analyze storage","Cerca file identici":"Find identical files","Anche con nomi diversi":"Even with different names","Testo nelle foto":"Text in photos","Lettura per la ricerca":"Reading for search","Si legge sul telefono. La prima volta scarica circa 6 MB.":"Read on your phone. The first time it downloads about 6 MB.","Controlli":"Checks","Controlla archivio":"Check the archive","File mancanti o illeggibili":"Missing or unreadable files","Verifica un backup ZIP":"Check a ZIP backup","Solo copie complete, senza importarle":"Full backups only, without importing them","File già presente":"File already here","Salta":"Skip","Aggiungi copia":"Add copy","Torna alla home":"Back to Home","Nuova cartella":"New folder","Impostazioni":"Settings","Cerca":"Search","Svuota il cestino":"Empty the trash","Svuota":"Empty","Aggiungi":"Add","Selezione":"Selection","Annulla selezione":"Cancel selection","1 scelto":"1 selected","Seleziona tutto":"Select all","Tutti":"All","Ripristina selezionati":"Restore selected","Sposta in cartella":"Move to folder","Condividi selezionati":"Share selected","Elimina selezionati":"Delete selected","Altre azioni":"More actions","Altre azioni sulla selezione":"More actions for the selection","Aggiungi ai preferiti":"Add to favorites","Estrai":"Extract","Archivia":"Archive","Collegamenti":"Links","Mostra elementi":"Show items","Collegati":"Linked","Cerca per nome o testo":"Search by name or text","Strumenti PDF":"PDF tools","Pagine in ordine, ad esempio 3, 1-2. Vuoto: tutte.":"Pages in order, for example 3, 1-2. Empty: all.","Unisci un altro PDF":"Merge another PDF","Nome della copia":"Copy name","Un file per pagina":"One file per page","Firma grafica":"Drawn signature","È un’immagine, non una firma digitale.":"It is an image, not a digital signature.","Disegna qui la firma":"Draw your signature here","Cancella firma":"Clear signature","Pagina finale":"Page in the copy","Posizione":"Position","In basso a destra":"Bottom right","In basso a sinistra":"Bottom left","In alto a destra":"Top right","In alto a sinistra":"Top left","L’originale non cambia. Moduli, segnalibri e firme digitali possono perdersi nella copia.":"The original does not change. Forms, bookmarks and digital signatures may be lost in the copy.","Salva copia":"Save copy","Visore":"Viewer","Nuovo nome del file":"New file name","Condividi":"Share","Rinomina":"Rename","Crea copia PDF":"Create PDF copy","Pagine, unione e firma":"Pages, merge and signature","Elimina":"Delete","Ripristina":"Restore","Aggiungi una nota":"Add a note","Elimina per sempre":"Delete forever","Allega":"Attach","Foto e file":"Photos and files","Nota":"Note","Chiudi nota":"Close note","Elimina nota":"Delete note","Allega foto, file o posizione":"Attach photos, files or location","Fatto":"Done","Modifica nota":"Edit note","Strumenti della nota":"Note tools","Lista":"List","Cronologia":"History","Grassetto":"Bold","Evidenzia":"Highlight","Modelli":"Templates","Tabella":"Table","Registra voce":"Record voice","Scrivi… usa #parola per ritrovarla":"Write… use #word to find it later","Testo della nota":"Note text","Allegati":"Attachments","Azioni nota":"Note actions","Modifica":"Edit","Che cosa devi ricordare?":"What do you need to remember?","Chiudi senza salvare":"Close without saving","Elenco":"List","Inserisci il testo del file":"Insert the file’s text","Testo del file":"File text","Elimina la nota":"Delete the note","Cerca file e note":"Search files and notes","Filtri":"Filters","Filtri rapidi":"Quick filters","Tutto":"All","Attivi":"Active","Archiviati":"Archived","Categoria":"Category","Azzera":"Reset","Mostra risultati":"Show results","Personalizzazione":"Personalization","Crea":"Create","Aspetto":"Appearance","Tema":"Theme","Chiaro":"Light","Scuro":"Dark","Testo":"Text","Normale":"Normal","Grande":"Large","Molto grande":"Extra large","Movimenti":"Motion","Generali":"General","Lingua":"Language","Schermata Home":"Home screen","Strumenti di scrittura":"Writing tools","Liste, tabelle, modelli e voce":"Lists, tables, templates and voice","Cestino":"Trash","Cassaforte":"Vault","Cifrata con una password":"Encrypted with a password","Impostazioni valide solo per questa sessione.":"Settings apply to this session only.","Ripristina le impostazioni iniziali":"Reset settings","Per usarla come app: in Safari tocca Condividi → Aggiungi alla schermata Home.":"To use it as an app: in Safari tap Share → Add to Home Screen.","Sul dispositivo":"On this device","Crea backup":"Create backup","Importa backup":"Import backup","Ultimo backup":"Last backup","Lo ZIP non è cifrato.":"The ZIP is not encrypted.","Backup su Telegram":"Backup to Telegram","Non collegato":"Not connected","Crea il bot.":"Create the bot.","Su Telegram scrivi a":"On Telegram, write to",", invia":", send","e scegli un nome: ti dà un codice.":"and choose a name: it gives you a code.","Codice e password.":"Code and password.","Incolla il codice qui sotto e scegli una password per cifrare i backup.":"Paste the code below and choose a password to encrypt the backups.","Avvia il bot.":"Start the bot.","Tocca":"Tap","Collega":"Connect",", poi":", then","Apri il bot":"Open the bot","e":"and","Avvia":"Start",". Torna qui e tocca di nuovo":". Come back here and tap","Codice del bot (123456789:AA…)":"Bot code (123456789:AA…)","Codice del bot":"Bot code","Almeno 8 caratteri":"At least 8 characters","Password dei backup":"Backup password","Ripeti la password":"Repeat the password","Se dimentichi la password i backup non si possono aprire: salvala nel portachiavi dell'iPhone.":"If you forget the password the backups can’t be opened: save it in your iPhone’s passwords.","Scollega":"Disconnect","Invia ora":"Send now","Nuovo backup completo":"New full backup","Rimanda tutto. Conserva i precedenti finché non hai provato il ripristino.":"Sends everything again. Keep the earlier ones until you have tested restoring.","Cifrate con la tua password, partono da sole.":"Encrypted with your password, sent automatically.","La Cassaforte non è inclusa: esporta la sua copia da lì.":"The Vault is not included: export its copy from there.","Non è nei backup di Archivio: esportane una copia. Senza password i contenuti sono persi.":"Not included in Archivio backups: export a copy. Without the password the contents are lost."},put=(text,set)=>{const key=text.trim().replace(/\s+/g,' '),to=words[key];if(to)set(text.replace(text.trim(),()=>to))};
   const walk=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walk.nextNode())if(!/^(SCRIPT|STYLE)$/.test(walk.currentNode.parentNode.tagName))put(walk.currentNode.data,t=>walk.currentNode.data=t);
   for(const el of root.querySelectorAll('[aria-label],[placeholder],[title],[alt]'))for(const k of ['aria-label','placeholder','title','alt'])if(el.hasAttribute(k))put(el.getAttribute(k),t=>el.setAttribute(k,t))
@@ -2053,7 +2055,6 @@ const P={
   table:'<path d="M3.89 20.11C2.5 18.72 2.5 16.48 2.5 12C2.5 7.52 2.5 5.28 3.89 3.89C5.28 2.5 7.52 2.5 12 2.5C16.48 2.5 18.72 2.5 20.11 3.89C21.5 5.28 21.5 7.52 21.5 12C21.5 16.48 21.5 18.72 20.11 20.11C18.72 21.5 16.48 21.5 12 21.5C7.52 21.5 5.28 21.5 3.89 20.11Z"/><path d="M2.5 9L21.5 9"/><path d="M2.5 13L21.5 13"/><path d="M2.5 17L21.5 17"/><path d="M12 21.5L12 9"/>',   // table
   mic:'<path d="M7 6.5C7 4.01 9.01 2 11.5 2C13.99 2 16 4.01 16 6.5V11.5C16 13.99 13.99 16 11.5 16C9.01 16 7 13.99 7 11.5V6.5Z"/><path d="M11.5 19H11.08C7.57 19 4.58 16.46 4 13M11.5 19H11.92C15.43 19 18.42 16.46 19 13M11.5 19V22"/>',   // mic-01
   date:'<path d="M16 2V6M8 2V6"/><path d="M13 4H11C7.23 4 5.34 4 4.17 5.17C3 6.34 3 8.23 3 12V14C3 17.77 3 19.66 4.17 20.83C5.34 22 7.23 22 11 22H13C16.77 22 18.66 22 19.83 20.83C21 19.66 21 17.77 21 14V12C21 8.23 21 6.34 19.83 5.17C18.66 4 16.77 4 13 4Z"/><path d="M3 10H21"/><path d="M12.13 14H12M12.13 18H12M7.62 14H7.5M7.62 18H7.5M16.62 14H16.5M12.25 14C12.25 14.14 12.14 14.25 12 14.25C11.86 14.25 11.75 14.14 11.75 14C11.75 13.86 11.86 13.75 12 13.75C12.14 13.75 12.25 13.86 12.25 14ZM12.25 18C12.25 18.14 12.14 18.25 12 18.25C11.86 18.25 11.75 18.14 11.75 18C11.75 17.86 11.86 17.75 12 17.75C12.14 17.75 12.25 17.86 12.25 18ZM7.75 14C7.75 14.14 7.64 14.25 7.5 14.25C7.36 14.25 7.25 14.14 7.25 14C7.25 13.86 7.36 13.75 7.5 13.75C7.64 13.75 7.75 13.86 7.75 14ZM7.75 18C7.75 18.14 7.64 18.25 7.5 18.25C7.36 18.25 7.25 18.14 7.25 18C7.25 17.86 7.36 17.75 7.5 17.75C7.64 17.75 7.75 17.86 7.75 18ZM16.75 14C16.75 14.14 16.64 14.25 16.5 14.25C16.36 14.25 16.25 14.14 16.25 14C16.25 13.86 16.36 13.75 16.5 13.75C16.64 13.75 16.75 13.86 16.75 14Z"/>',   // calendar-03
-  unlock:'<path d="M12 14.5V17.5M13 14.5C13 15.05 12.55 15.5 12 15.5C11.45 15.5 11 15.05 11 14.5C11 13.95 11.45 13.5 12 13.5C12.55 13.5 13 13.95 13 14.5Z"/><path d="M7.5 9V6.5C7.5 4.01 9.51 2 12 2C13.96 2 15.87 3.25 16.5 5"/><path d="M4.27 18.84C4.49 20.52 5.88 21.82 7.56 21.9C8.98 21.97 10.42 22 12 22C13.58 22 15.02 21.97 16.44 21.9C18.12 21.82 19.51 20.52 19.73 18.84C19.88 17.75 20 16.64 20 15.5C20 14.36 19.88 13.25 19.73 12.16C19.51 10.48 18.12 9.18 16.44 9.1C15.02 9.03 13.58 9 12 9C10.42 9 8.98 9.03 7.56 9.1C5.88 9.18 4.49 10.48 4.27 12.16C4.12 13.25 4 14.36 4 15.5C4 16.64 4.12 17.75 4.27 18.84Z"/>',   // square-unlock-02
   unzip:'<path d="M12 22C11.18 22 10.4 21.66 8.84 20.99C4.95 19.32 3 18.49 3 17.09L3 7.75M12 22C12.82 22 13.6 21.66 15.16 20.99C19.05 19.32 21 18.49 21 17.09V7.75M12 22L12 12.17M21 7.75C21 8.35 20.2 8.73 18.6 9.49L15.67 10.88C13.87 11.74 12.97 12.17 12 12.17M21 7.75C21 7.14 20.2 6.76 18.6 6M3 7.75C3 8.35 3.8 8.73 5.4 9.49L5.4 9.49L8.33 10.88L8.33 10.88C10.13 11.74 11.03 12.17 12 12.17M3 7.75C3 7.14 3.8 6.76 5.4 6M6.33 13.31L8.33 14.26"/><path d="M12 2V4M16 3L14.5 5M8 3L9.5 5"/>',   // package-open
 };
 // Sotto i 17 px il tratto è più spesso, altrimenti sparisce.
@@ -2070,7 +2071,6 @@ function readFeatures(){
 let features=readFeatures();
 window.enabled=key=>features[key]===true;
 function featureButtons(){
-  $('#openVault').hidden=$('#bkVault').hidden=!enabled('vault');
   $('#settings').querySelectorAll('[data-feature]').forEach(el=>{el.checked=enabled(el.dataset.feature)})
 }
 $('#settings').addEventListener('change',e=>{
@@ -2484,11 +2484,11 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=213;
+const VERSION=214;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
-  !$('#note').hidden||!vw.hidden||!$('#search').hidden||$('#settings').classList.contains('on')||SEL.on;
+  !$('#note').hidden||!vw.hidden||!$('#search').hidden||!!document.querySelector('#settings.on,#custom.on')||SEL.on;
 // Un selettore di file aperto o un «Annulla» ancora valido andrebbero persi con la ricarica.
 let picking=false;
 document.addEventListener('click',e=>{if(e.target.type==='file')picking=true},true);
@@ -2700,8 +2700,9 @@ function homeView(all,warn=''){
   };
   const parts=H.order.map(k=>[k,H[k]?blocks[k]():'']),at=parts.findIndex(([k])=>k==='cards');
   const join=list=>list.map(([,x])=>x).join(''),shown=!!parts[at][1],after=(shown?warn:'')+join(parts.slice(at+1));
+  const edit=(EN?'<button type="button" class="homeEdit" data-homeedit>Edit Home</button>':'<button type="button" class="homeEdit" data-homeedit>Modifica Home</button>');
   // Schedario: ciò che sta sotto i riquadri vive in un cassetto che scorre dietro di loro.
-  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+'</div>':after);
+  const html=(shown?'':warn)+join(parts.slice(0,at+1))+(shown&&after?'<div class="drawer">'+after+edit+'</div>':after+edit);
   // Un cambio di sezione o limite può nascondere elementi già selezionati.
   if(SEL.on){
     const visible=new Set([...ORDER.fav,...ORDER.list]);
@@ -9730,15 +9731,18 @@ let customOpener=null;
 // Personalizzazione e Schermata Home usano lo stesso foglio, una pagina alla volta.
 function openCustom(tab,opener){
   cTab=tab;cEdit=null;cZone='top';customOpener=opener;cOrdering=false;$('#settings').inert=true;if(tab==='colors')mixKeep();cRender(true);
-  const el=$('#custom');el.inert=false;sbReady(el);el.classList.add('on');coverSet();$('#cBack').focus({preventScroll:true})
+  const el=$('#custom');
+  // Dalla Home si apre da sola, senza le Impostazioni dietro.
+  if($('#settings').classList.contains('on')){el.inert=false;sbReady(el);el.classList.add('on')}else openSheet(el);
+  coverSet();$('#cBack').focus({preventScroll:true})
 }
 function closeCustom(all=false){
   // Con una combinazione in lavorazione Indietro torna all'elenco e rimette le tinte di prima.
   if(cEdit){mixCancel();if(!all)return}
   finishOrder(false);const el=$('#custom');if(!el.classList.contains('on'))return;
-  if($('#settings').classList.contains('on'))$('#settings').inert=false;
-  el.classList.remove('on');el.inert=true;coverSet();
-  if(!$('#settings').inert){setSummary();customOpener?.focus({preventScroll:true})}
+  if(!$('#settings').classList.contains('on')){closeSheet(el);document.querySelector('#list [data-homeedit]')?.focus({preventScroll:true});return}   // aperta dalla Home: il pulsante può essere stato ridisegnato
+  $('#settings').inert=false;el.classList.remove('on');el.inert=true;coverSet();
+  setSummary();customOpener?.focus({preventScroll:true})
 }
 function mixCancel(){bgSet(cEdit.was);cEdit=null;cApply('bg');cRender(true)}
 // Colori in uso che non sono tra le combinazioni: con la v208 si potevano scegliere senza salvarli. Entrano tra le proprie.
@@ -9760,6 +9764,7 @@ function mixDo(act){
   cEdit=null;cApply('bg');cRender(true)
 }
 $('#cBack').addEventListener('click',()=>closeCustom());
+$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-homeedit]');if(b&&!SEL.on)openCustom('home',b)});
 $('#cBody').addEventListener('click',e=>{
   const zone=e.target.closest('[data-zone]');
   if(zone){cZone=zone.dataset.zone;cZoneSync();return}
@@ -9872,7 +9877,7 @@ let subOpener=null;
 const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
 {const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
-  closeSubs(false);
+  closeSubs(false);if(id==='pBackup')vaultNote();
   const el=$('#'+id);subOpener=opener||null;
   $('#settings').inert=true;el.inert=false;sbReady(el);el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
@@ -10035,6 +10040,12 @@ function spaceVault(){
       }catch(e){db.close();res(null)}
     }
   })
+}
+// Nella pagina Backup l'avviso compare solo a chi ha creato la cassaforte; se il browser non elenca i database, sempre.
+async function vaultNote(){
+  let has=true;
+  try{if(indexedDB.databases)has=(await indexedDB.databases()).some(d=>d.name==='archivio-cassaforte')&&!!await spaceVault()}catch(e){}
+  $('#bkVault').hidden=!has
 }
 function spaceSize(v,depth=0){
   if(v==null||depth>8)return 0;
@@ -10759,7 +10770,6 @@ dlg.oncancel=e=>{if(e.target!==dlg)return;e.preventDefault();lock()};
 dlg.addEventListener('keydown',e=>{e.stopPropagation();resetTimer()});
 for(const event of ['pointerdown','input','scroll'])dlg.addEventListener(event,resetTimer,true);
 window.addEventListener('pagehide',lock);
-window.addEventListener('featureschange',()=>{if(!window.enabled('vault'))lock()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)lock()});
 window.addEventListener('drop',e=>{if(dlg.open){e.preventDefault();e.stopImmediatePropagation()}},true);
 
@@ -11002,7 +11012,7 @@ function render(){
   el('vaultExport').onclick=()=>download(blob,'Cassaforte-'+new Date().toLocaleDateString('sv')+'.avlt')
 }
 el('openVault')?.addEventListener('click',()=>{
-  if(!window.enabled('vault')||dlg.open)return;
+  if(dlg.open)return;
   dlg.showModal();resetTimer();body.inert=false;
   if(!window.crypto?.subtle||!window.indexedDB){message((EN?'HTTPS and available local storage are required.':'Servono HTTPS e memoria locale disponibile.'));return}
   run(async token=>{

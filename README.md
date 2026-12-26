@@ -26,6 +26,14 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Modifica Home e Cassaforte dalla v214
+
+- In fondo alla Home c'è **Modifica Home**: apre la pagina Schermata Home senza passare dalle Impostazioni e, chiudendola, si torna allo stesso punto. Non compare al primo avvio, in selezione e nelle altre pagine. La voce nelle Impostazioni resta.
+- La **Cassaforte** è una riga sola nelle Impostazioni e si apre con un tocco, senza interruttore. Chi l'aveva creata e poi spenta la ritrova intatta.
+- In Backup l'avviso che la Cassaforte non è inclusa compare solo se ne esiste una.
+
+Le prove sono in `tests/settings.py` e `tests/vault.py`.
+
 ## Gesti e ricerca più precisi dalla v213
 
 - **Home**: un secondo dito mentre si trascinano i numeri non li lascia più a metà.
@@ -477,7 +485,7 @@ Una lettura di tutto il codice, con le correzioni verificate in Chromium. Le pro
 
 ## Funzionalità facoltative dalla v78
 
-Nelle **Impostazioni** restano due scelte personali: **Strumenti di scrittura** e **Cassaforte** (dalla v210 il testo nelle foto si legge sempre). Le preferenze si applicano a questo browser.
+Nelle **Impostazioni** resta una scelta personale: **Strumenti di scrittura** (dalla v210 il testo nelle foto si legge sempre, dalla v214 la Cassaforte non ha più un interruttore). Le preferenze si applicano a questo browser.
 
 Dalla v114 sono sempre attivi, senza interruttore: posizione, riconoscimento dei documenti (Documenti riconosciuti), ricerca avanzata, regole Smart, collegamenti, cronologia delle note, strumenti PDF, controllo dei duplicati, Spazio e controlli e verifica dei backup. I vecchi valori salvati per queste voci vengono ignorati. **Spazio e controlli** e **Documenti riconosciuti** sono sempre in **Impostazioni → Archivio**. Dalla v118 la posizione non dipende più da Raccolta, che è stata tolta. All’importazione Archivio chiede sempre prima di saltare un file identico a uno già presente. Le versioni delle note vengono sempre registrate; il pulsante **Cronologia** compare con gli Strumenti di scrittura attivi o quando la nota ha già versioni salvate.
 

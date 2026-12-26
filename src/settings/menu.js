@@ -5,7 +5,7 @@ let subOpener=null;
 const coverSet=()=>$('#settings').classList.toggle('covered',!!document.querySelector('.subp.on,#custom.on,.dpage[open]'));
 {const seen=new MutationObserver(coverSet);for(const el of document.querySelectorAll('.dpage'))seen.observe(el,{attributes:true,attributeFilter:['open']})}
 function openSub(id,opener){
-  closeSubs(false);
+  closeSubs(false);if(id==='pBackup')vaultNote();
   const el=$('#'+id);subOpener=opener||null;
   $('#settings').inert=true;el.inert=false;sbReady(el);el.classList.add('on');coverSet();el.querySelector('.sh-b').scrollTop=0;
   el.querySelector('.subBack').focus({preventScroll:true})
