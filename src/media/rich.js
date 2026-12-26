@@ -12,7 +12,8 @@ $('#vSaveIn').addEventListener('click',async()=>{const o=vOut;vMenuClose();if(!o
 const WHY={
   password:'Il file è protetto da password.',drm:'Il libro è protetto da DRM: si apre solo con l\'app del negozio.',grande:'Il file è troppo grande per essere aperto qui.',
   rete:'La prima volta serve la connessione per scaricare il lettore: riprova quando sei online.',tempo:'Il file è troppo complesso da aprire qui.',
-  staccata:'Questa firma non contiene il documento, che è in un file separato.',anteprima:'Questo file non contiene un\'anteprima.'
+  staccata:'Questa firma non contiene il documento, che è in un file separato.',anteprima:'Questo file non contiene un\'anteprima.',
+  blender:'Questo file Blender è stato salvato senza anteprima. Per vedere il modello, da Blender esportalo in GLB.'
 };
 function richFail(box,name,e){
   vb.className='vbody vid';
@@ -342,7 +343,7 @@ async function showRich(it,blob,seq,name=it.name,depth=0){
     }
     if(how==='look'){
       const f=await DOCS.look(blob,name);if(!alive())return;
-      $('#vInfo').textContent+=' · Solo anteprima';box.remove();await showFile(it,f,seq,depth+1);return
+      $('#vInfo').textContent+=(extLow(name)==='blend'?' · Solo anteprima (3D: usa GLB)':' · Solo anteprima');box.remove();await showFile(it,f,seq,depth+1);return
     }
     if(how==='draw'){
       const out=await cadBlob(blob,name,alive);if(!out||!alive())return;

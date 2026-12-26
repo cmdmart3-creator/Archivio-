@@ -525,6 +525,41 @@ def check_drawings(page):
         close(page)
 
 
+def check_blender(page):
+    """L'anteprima salvata da Blender: un file vero della 5.3 compresso e i formati delle versioni precedenti."""
+    real = fixture('cubo.blend')['cubo.blend']
+    # Metà alta rossa e metà bassa blu; nel file le righe partono dal basso.
+    pixels = b'\x00\x00\xff\xff' * (128 * 64) + b'\xff\x00\x00\xff' * (128 * 64)
+
+    def old(size, end, shot=True):
+        mark = '<' if end == 'v' else '>'
+        block = lambda code, data: struct.pack(mark + '4si' + ('Q' if size == '-' else 'I') + 'ii', code, len(data), 1, 0, 1) + data
+        return (b'BLENDER' + (size + end).encode() + b'279' + block(b'REND', bytes(72)) * 3 +
+                (block(b'TEST', struct.pack(mark + 'ii', 128, 128) + pixels) if shot else b'') + block(b'GLOB', bytes(500)) + b'ENDB' + bytes(20))
+    files = {'nuovo.blend': real, 'v64.blend': old('-', 'v'), 'v32.blend': old('_', 'V'), 'gz.blend': gzip.compress(old('-', 'v')),
+             'senza.blend': old('-', 'v', False), 'tagliato.blend': old('-', 'v')[:5000], 'finto.blend': bytes(300)}
+    got = add(page, files)
+    thumbs = page.evaluate("""()=>new Promise(ok=>{const o=indexedDB.open('archivio');o.onsuccess=()=>{const q=o.result.transaction('thumbs').objectStore('thumbs').getAllKeys();
+      q.onsuccess=()=>{o.result.close();ok(q.result)}}})""")
+    for name in files:
+        good = name in ('nuovo.blend', 'v64.blend', 'v32.blend', 'gz.blend')
+        assert got[name]['kind'] == 'doc' and (got[name]['id'] in thumbs) == good, name
+        show(page, got[name])
+        if good:
+            p = picture(page)
+            assert p['w'] == p['h'] == 512 and '3D: usa GLB' in page.inner_text('#vInfo'), (name, p)
+            if name == 'nuovo.blend':
+                # Il fondo trasparente diventa grigio scuro e al centro c'è il cubo.
+                tone = page.evaluate("""()=>{const i=document.querySelector('#vBody img'),c=document.createElement('canvas'),x=c.getContext('2d');c.width=c.height=512;x.drawImage(i,0,0);
+                  return [[20,20],[210,250],[300,270]].map(([a,b])=>x.getImageData(a,b,1,1).data[0])}""")
+                assert tone[0] == 44 and tone[1] > tone[2] + 20 and tone[2] > 60, tone
+            else:
+                assert near(p['a'], (255, 0, 0)) and near(p['c'], (0, 0, 255)), (name, p)
+        else:
+            text(page, 'senza anteprima' if name != 'finto.blend' else 'non contiene un')
+        close(page)
+
+
 def check_signed(page):
     got = add(page, fixture('contratto.pdf.p7m', 'staccata.pdf.p7m'))
     assert 'perché così è' in got['contratto.pdf.p7m']['text']
@@ -571,7 +606,7 @@ def main():
     only = os.environ.get('ONLY')
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
-        for check in [check_raw, check_pictures, check_documents, check_old, check_mail, check_structure, check_sheets, check_archives, check_damaged, check_drawings, check_signed, check_video]:
+        for check in [check_raw, check_pictures, check_documents, check_old, check_mail, check_structure, check_sheets, check_archives, check_damaged, check_drawings, check_blender, check_signed, check_video]:
             if only and 'check_' + only != check.__name__:
                 continue
             context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 844}, has_touch=True)

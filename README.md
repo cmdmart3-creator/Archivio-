@@ -26,6 +26,14 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Anteprima dei file Blender dalla v220
+
+- I file **.blend** mostrano la piccola immagine che Blender salva nel file, nel visore e come miniatura. Valgono i file di ogni versione, anche compressi. Per quelli compressi con Blender 3.0 o successivo un lettore di pochi KB si scarica al primo uso.
+- Il modello non si apre in 3D: forme e materiali finiti li calcola solo Blender. Per vederli esporta in **GLB** (File → Esporta → glTF 2.0).
+- Se il file è stato salvato senza anteprima, l’app lo dice.
+
+Il codice è in `src/media/documents.js`, le prove in `check_blender` di `tests/formats.py`.
+
 ## Materiali dei modelli 3D dalla v219
 
 - Gli **OBJ** si vedono con colori, immagini, trasparenze e rilievi del loro file **MTL**. Anche **GLTF**, **FBX** e **DAE** usano le immagini tenute in file a parte.
