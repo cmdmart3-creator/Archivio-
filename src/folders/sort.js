@@ -21,7 +21,7 @@ const sortFiles=(()=>{
   const blank=i=>i.kind==='image'&&!i.ocr?'Testo non ancora letto':'Nessun suggerimento';
   function tipRow(id){
     const i=item(id),p=plan.get(id),t=target(p),pic=thumbs.get(id),f=t&&FOLDERS.get(t.fid);
-    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">':fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?'Resta fuori dalle cartelle':blank(i))+'</small></span>'
+    return '<div class="tip"><span class="sth">'+(pic?'<img src="'+pic+'" alt="">'+typeTag(i):fileGlyph(i))+'</span><span class="tx"><b>'+esc(i.name)+'</b><small>'+esc(t?t.why:p?.none?'Resta fuori dalle cartelle':blank(i))+'</small></span>'
       +'<button type="button" data-tip="'+esc(id)+'"'+(t?'':' class="no"')+' aria-label="'+esc((t?'Cartella '+(t.make?'nuova '+t.make:f.name)+', cambia':'Scegli la cartella')+': '+i.name)+'">'
       +(t?t.make?ico('plus',14)+'<span>'+esc(t.make)+'</span>':'<i style="--sw:'+folTint(f.c)+'"></i><span>'+esc(f.name)+'</span>':'<span>Scegli</span>')+'</button></div>'
   }
@@ -41,7 +41,7 @@ const sortFiles=(()=>{
     strip.hidden=all<2||!!choosing;
     const x=strip.scrollLeft;
     strip.innerHTML=left.map(id=>{const i=item(id),t=thumbs.get(id),on=picked.has(id);
-      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">':fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
+      return '<button type="button" data-pick="'+esc(id)+'" aria-pressed="'+on+'" aria-label="'+esc(i.name)+'"><span class="sth">'+(t?'<img src="'+t+'" alt="">'+typeTag(i):fileGlyph(i))+(on?'<span class="mk on">'+ico('check',14)+'</span>':'')+'</span><span class="fname">'+esc(i.name)+'</span></button>'}).join('');
     strip.scrollLeft=x;
     const counts=folderCounts();
     const cur=choosing&&plan.get(choosing)?.fid;

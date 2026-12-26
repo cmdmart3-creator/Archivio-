@@ -1,6 +1,6 @@
 // Archivio: funziona anche offline. La pagina si apre subito dalla copia locale e si aggiorna in background;
 // una versione nuova si installa mentre l'app è aperta, che poi si ricarica da sola (core/startup.js).
-const C = 'archivio-v215';
+const C = 'archivio-v216';
 const LIB = 'archivio-lib';   // librerie e font: non cambiano con le versioni dell'app
 // './' è lo stesso documento di index.html: si riconosce ma non si scarica due volte.
 const CORE = ['./vendor/jszip.min.js', './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './fonts/RoundPegs-Regular.woff2', './fonts/Tiny5Mono-CRTBold.woff2', './fonts/Outfit-Regular.woff2'];

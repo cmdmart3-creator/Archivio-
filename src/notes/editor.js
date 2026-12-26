@@ -18,7 +18,7 @@ function renderAtt(){
   const box=$('#natt');if(!box||$('#note').classList.contains('closing'))return;
   const list=nId&&!$('#note').hidden?attOf(nId):[],pend=NP.filter(x=>x.note===nId);
   const old=spots(box);
-  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+'" aria-label="Apri '+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">':'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+'" aria-label="Rimuovi '+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
+  box.innerHTML=list.map(a=>{const t=thumbs.get(a.id);return '<div class="ach'+(NEW.has(a.id)?' pop':'')+'"><button type="button" style="display:block;width:100%;height:100%;outline-offset:-3px" data-aid="'+esc(a.id)+'" aria-label="Apri '+esc(a.name)+'">'+(t?'<img src="'+t+'" alt="">'+typeTag(a):'<span class="ae">'+esc(extOf(a.name)||'FILE')+'</span><span class="an">'+esc(a.name)+'</span>')+'</button><button class="ax" data-adel="'+esc(a.id)+'" aria-label="Rimuovi '+esc(a.name)+'">'+ico('x',12)+'</button></div>'}).join('')
     +pend.map(x=>'<div class="ach ph-load" data-pid="'+esc(x.id)+'"><span class="ring" style="--p:'+(+x.p||0)+'"></span></div>').join('');
   $('.nss').classList.toggle('has-att',!!(list.length||pend.length));
   glideFrom(box,old);
