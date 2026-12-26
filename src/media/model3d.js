@@ -358,8 +358,33 @@ async function m3dScene(blob,ext,canvas,alive,say=()=>{},find=null){
     const resize=(w,h,ratio)=>{renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
     return Object.assign(view,{missing:root.userData.missing||[],extra:root.userData.extra||0,renderer,camera,fit,resize,light,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
       render:()=>renderer.render(scene,camera),
+      dots:(n,w,h)=>m3dDots(L,root,n).map(p=>{p.project(camera);return [(p.x+1)/2*w,(1-p.y)/2*h]}),
       free(){view.draw=()=>{};m3dDispose(root);env.dispose();renderer.dispose();renderer.forceContextLoss()}})
   }catch(e){m3dDispose(root);env?.dispose();if(renderer){renderer.dispose();renderer.forceContextLoss()}throw e}
+}
+/* Punti sparsi sulla superficie: i triangoli si scelgono a caso e pesano quanto la loro area. */
+function m3dDots(L,root,n){
+  const parts=[],clouds=[];let total=0;root.updateWorldMatrix(true,true);
+  root.traverse(o=>{
+    const p=o.visible&&o.geometry?.attributes.position;if(!p)return;
+    if(o.isPoints)clouds.push(o);
+    else if(o.isMesh){const k=Math.floor((o.geometry.index||p).count/3);if(k){total+=k;parts.push({o,p,ix:o.geometry.index,end:total,from:total-k})}}
+  });
+  const at=(o,p,i)=>(o.isMesh&&o.getVertexPosition?o.getVertexPosition(i,new L.Vector3()):new L.Vector3().fromBufferAttribute(p,i)).applyMatrix4(o.matrixWorld);
+  const good=v=>Number.isFinite(v.x+v.y+v.z);
+  if(!parts.length)return clouds.length?Array.from({length:n},(_,i)=>{const o=clouds[i%clouds.length],p=o.geometry.attributes.position;return at(o,p,Math.floor(Math.random()*p.count))}).filter(good):[];
+  const picks=[];let sum=0;
+  for(let i=0;i<n*3;i++){
+    const t=Math.floor(Math.random()*total),{o,p,ix,from}=parts.find(x=>t<x.end),v=[0,1,2].map(k=>{const j=(t-from)*3+k;return at(o,p,ix?ix.getX(j):j)});
+    const area=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length();
+    if(area>0&&Number.isFinite(area)){sum+=area;picks.push({v,sum})}
+  }
+  if(!picks.length)return [];
+  return Array.from({length:n},()=>{
+    const r=Math.random()*sum;let a=0,b=picks.length-1;while(a<b){const m=a+b>>1;if(picks[m].sum<r)a=m+1;else b=m}
+    let x=Math.random(),y=Math.random();if(x+y>1){x=1-x;y=1-y}
+    const [p,q,s]=picks[a].v;return p.clone().multiplyScalar(1-x-y).addScaledVector(q,x).addScaledVector(s,y)
+  })
 }
 function m3dShot(view){
   // Il contenuto WebGL va copiato subito dopo il disegno. Il fondo evita il nero del JPEG.
@@ -400,10 +425,8 @@ const m3dOver=ext=>'Il modello supera '+M3D_MAX[ext]+' MB e richiede più memori
 async function showModel(it,blob,seq,anyway=false,find=null){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
-  // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
-  const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
-  const say=(text,busy=true)=>{airOn(box,busy);note.querySelector('span').textContent=text};
+  const say=(text,busy=true)=>{box.classList.toggle('busy',busy);note.querySelector('span').textContent=text};
   if(blob.size>M3D_MAX[ext]*1048576){say(m3dOver(ext),false);vb.append(note);return}
   const risk=anyway?'':m3dRisk(ext,blob.size);
   if(risk){
@@ -413,7 +436,9 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     go.addEventListener('click',()=>{if(seq===vSeq&&note.isConnected){note.remove();showModel(it,blob,seq,true,find)}});
     note.append(go);vb.append(note);return
   }
-  say('Apro il modello…');box.append(note);vb.append(box);
+  say('Apro il modello…');
+  // Durante l'apertura gira una sfera di pallini (dots.js), che alla fine diventa il modello.
+  const ball=dotBall();box.append(ball,note);vb.append(box);
   let view=null;const run=uid();
   try{
     // Lascia comparire il messaggio: la lettura del modello occupa il processore.
@@ -428,7 +453,8 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     // Materiali e immagini possono essere arrivati dopo il modello: la miniatura si aggiorna.
     const again=thumbs.has(it.id),shot=!find&&!it.trashedAt&&(!again||view.extra>0);
     if(shot){view.resize(360,360,1);view.fit(1,1);keepThumb(it.id,m3dShot(view),again)}
-    note.remove();box.append(canvas);box.classList.remove('ai-on');setTimeout(()=>glow.remove(),500);
+    const from=flowStill()?[]:ballNow(ball,box);let endDots=()=>{};
+    ball.remove();note.remove();box.append(canvas);box.classList.remove('busy');
     const controls=new view.L.OrbitControls(view.camera,canvas);
     controls.enableDamping=!flowStill();controls.dampingFactor=.12;controls.minDistance=.15;controls.maxDistance=14;
     let raf=0;
@@ -437,7 +463,10 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     controls.addEventListener('change',draw);
     const home=()=>{controls.target.set(0,0,0);view.fit(box.clientWidth||1,box.clientHeight||1);draw()};
     const size=()=>{const w=box.clientWidth,h=box.clientHeight;if(w&&h){view.resize(w,h,Math.min(2,window.devicePixelRatio||1));draw()}};
-    let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){first=false;home()}});watch.observe(box);
+    let first=true;const watch=new ResizeObserver(()=>{size();if(first&&box.clientWidth){
+      first=false;home();
+      if(from.length){controls.update();view.render();endDots=dotMorph(box,canvas,from,view.dots(1400,box.clientWidth,box.clientHeight))}
+    }});watch.observe(box);
     canvas.addEventListener('webglcontextrestored',()=>setTimeout(()=>{if(!canvas.isConnected)return;view.light();draw()}));
     // Come nei PDF: muovendo il modello le barre si nascondono, un tocco le mostra o le nasconde.
     // Doppio tocco: torna alla vista iniziale.
@@ -455,7 +484,7 @@ async function showModel(it,blob,seq,anyway=false,find=null){
     canvas.addEventListener('pointercancel',()=>{down=null});
     // La memoria può mancare anche appena dopo il primo disegno.
     const steady=setTimeout(()=>m3dLearn(m3dKind(ext),blob.size,true),2500);
-    m3dNow={stop(){clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
+    m3dNow={stop(){endDots();clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
     const n=v=>(+v.toPrecision(4)).toLocaleString(LC);
     $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString(LC)+' triangoli':'')+
       (view.missing.length?' · '+(view.missing.length===1?'manca '+view.missing[0]:'mancano '+view.missing.length+' file di materiali'):'');
@@ -576,7 +605,7 @@ async function unzipMany(ids){
   if(UNZIPPING)return;
   UNZIPPING=true;
   const made=[],failed=[],cut=[];let added=0,skipped=0,bad=0,stop='';
-  const tell=text=>{airOn($('#toast'),true,'prog');toast(text,null,0)};
+  const tell=text=>{$('#toast').classList.add('prog');toast(text,null,0)};
   try{
     for(const [n,id] of ids.entries()){
       const it=items.get(id),label=ids.length>1?'Archivio '+(n+1)+' di '+ids.length+' · ':'';
@@ -612,7 +641,7 @@ async function unzipMany(ids){
   if(failed.length===1)text.push('«'+failed[0].name+'» non estratto: '+failed[0].why);
   else if(failed.length)text.push(failed.length+' archivi non estratti: '+failed.slice(0,3).map(x=>x.name).join(', ')+(failed.length>3?andMore(failed.length-3):'')+'.');
   if(stop)text.push(stop);
-  toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,'Mostra',true)
+  (failed.length||bad||cut.length||stop?toast:toastDone)(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,'Mostra',true)
 }
 /* Apre un modello dallo ZIP senza estrarlo in archivio; materiali e immagini si leggono dallo stesso ZIP. */
 async function zipModel(it,blob,list,e,seq,button){

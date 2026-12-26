@@ -32,7 +32,7 @@ let OCR={on:false,w:null,now:null};
 function ocrStatus(msg){
   const im=liveItems().filter(i=>i.kind==='image'),lost=im.filter(ocrLost).length;
   const done=im.filter(i=>i.ocr===1||i.ocr===true).length,found=im.filter(i=>i.text).length;
-  airOn($('#ocrGrp'),OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
+  const g=$('#ocrGrp');if(g.classList.contains('work')&&!OCR.on&&done===im.length)dotOk(g);dotRun(g,OCR.on);$('#healthOcr').hidden=!im.length;$('#ocrRetry').disabled=!lost||OCR.on;
   $('#vOcr').textContent=msg||(done===im.length?'Tutte lette · testo in '+found:(OCR.on?'Sto leggendo… ':'')+done+' di '+im.length+' lette'+(lost?' · '+lost+' non riuscite. Tocca per riprovare.':''))
 }
 async function ocrRetry(){

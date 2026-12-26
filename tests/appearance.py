@@ -336,39 +336,38 @@ def check_browser():
         ready(page)
         assert page.locator('[data-home-layout]').count() == 0
         assert page.locator('#list [data-f2="folders"]').count() == 0
-        # Il bagliore si accende solo mentre l'app lavora: invio al bot, backup, testo nelle foto, ricerca.
-        air = "s=>{const e=document.querySelector(s+'>.air'),c=getComputedStyle(e);return [c.visibility,getComputedStyle(e,'::before').animationPlayState]}"
+        # I pallini si muovono solo mentre l'app lavora: invio al bot, backup, testo nelle foto, ricerca.
+        look = "s=>{const e=document.querySelector(s+' .dico>canvas');return [getComputedStyle(e).opacity,getComputedStyle(document.querySelector(s+' .dico>svg')).opacity,e.width>0&&e.toDataURL()]}"
         click(page, '#bSet')
-        for group in ['#tgGrp', '#bkGrp']:
-            assert page.evaluate(air, group)[0] == 'hidden', group
-            page.evaluate("s=>{const g=document.querySelector(s);g.closest('.sheet').classList.add('on');g.classList.add('ai-on')}", group)
-            assert page.evaluate(air, group) == ['visible', 'running'], group
-            page.evaluate("s=>{const g=document.querySelector(s),p=g.closest('.sheet');if(p.id!=='settings')p.classList.remove('on');g.classList.remove('ai-on')}", group)
-        # La lettura delle foto sta in Spazio e controlli, che si mostra solo se ci sono foto.
-        click(page, '#openHealth')
-        page.evaluate("document.querySelector('#healthOcr').hidden=false")
-        assert page.evaluate(air, '#ocrGrp')[0] == 'hidden'
-        page.evaluate("document.querySelector('#ocrGrp').classList.add('ai-on')")
-        assert page.evaluate(air, '#ocrGrp') == ['visible', 'running']
-        page.evaluate("document.querySelector('#ocrGrp').classList.remove('ai-on')")
+        page.evaluate("document.querySelector('#pBackup').classList.add('on')")
+        for group in ['#tgGrp', '#bkGrp', '#ocrGrp']:
+            if group == '#ocrGrp':
+                # La lettura delle foto sta in Spazio e controlli, che si mostra solo se ci sono foto.
+                page.evaluate("document.querySelector('#pBackup').classList.remove('on')")
+                click(page, '#openHealth')
+                page.evaluate("document.querySelector('#healthOcr').hidden=false")
+            assert page.evaluate(look, group)[:2] == ['0', '1'], group
+            page.evaluate("s=>dotRun(document.querySelector(s),true)", group)
+            page.wait_for_timeout(500)
+            a = page.evaluate(look, group)
+            page.wait_for_timeout(150)
+            b = page.evaluate(look, group)
+            assert a[:2] == b[:2] == ['1', '0'] and a[2] != b[2], group
+            page.evaluate("s=>{const g=document.querySelector(s);dotRun(g,false);dotOk(g)}", group)
+            page.wait_for_timeout(600)
+            assert page.evaluate("s=>getComputedStyle(document.querySelector(s+' .dok')).opacity", group) == '1', group
+            page.wait_for_function("s=>getComputedStyle(document.querySelector(s+' .dico>svg')).opacity==='1'", arg=group)
         click(page, '#healthClose')
         click(page, '#setDone')
         page.wait_for_timeout(300)
         click(page, '#bSearch')
+        # La lente si scompone scrivendo e torna uguale da sola.
+        lens = "document.querySelector('#sqDots').toDataURL()"
+        rest = page.evaluate(lens)
         page.fill('#sq', 'nota')
-        assert page.evaluate(air, '#search .ss') == ['visible', 'running']
-        # Ogni accensione ha colori e posizione nuovi; riaccendendosi mentre sfuma resta com'è.
-        look = "s=>{const e=document.querySelector(s+'>.air');return ['--h1','--x1','--y1','--h2','--x2','--y2'].map(k=>e.style.getPropertyValue(k))}"
-        first = page.evaluate(look, '#search .ss')
-        page.fill('#sq', 'not')
-        assert page.evaluate(look, '#search .ss') == first and all(first), first
-        page.wait_for_function("(b=>!b.classList.contains('ai-on')&&getComputedStyle(b.querySelector('.air')).opacity==='0')(document.querySelector('#search .ss'))")
-        page.fill('#sq', 'nota')
-        second = page.evaluate(look, '#search .ss')
-        assert abs(int(first[0]) - int(second[0])) >= 59 and first[1:3] != second[1:3], (first, second)
-        for group, cls in [('#bkGrp', 'ai-on'), ('#tgGrp', 'ai-on'), ('#ocrGrp', 'ai-on'), ('#toast', 'prog')]:
-            looks = page.evaluate("([s,c,look])=>{look=eval(look);const b=document.querySelector(s);b.querySelector(':scope>.air').style.transition='none';return [0,1,2].map(()=>{airOn(b,false,c);airOn(b,true,c);const l=look(s);airOn(b,false,c);return l})}", [group, cls, look])
-            assert all(abs(int(a[0]) - int(b[0])) >= 59 for a, b in zip(looks, looks[1:])), (group, looks)
+        page.wait_for_timeout(300)
+        assert page.evaluate(lens) != rest
+        page.wait_for_function("r=>document.querySelector('#sqDots').toDataURL()===r", arg=rest)
         page.keyboard.press('Escape')
         page.wait_for_selector('#search', state='hidden')
         for width in [320, 390, 768]:

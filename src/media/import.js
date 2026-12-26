@@ -169,7 +169,6 @@ async function publishFile(it,f,thumb){
   });
 }
 function setPend(pe,p){pe.p=p;document.querySelectorAll('[data-pid="'+pe.id+'"]').forEach(el=>{const r=el.querySelector('.ring');if(r)r.style.setProperty('--p',p);const st=el.querySelector('.pst');if(st)st.textContent='Caricamento… '+Math.round(p*100)+'%'})}
-function tprog(x){$('#toast').style.setProperty('--tp',x)}
 const RICH_NOW=10*1048576;
 const NP=[];   // allegati in caricamento
 const panelOpen=()=>!!document.querySelector('.viewer:not([hidden]),.ov:not([hidden]),.sheet.on,dialog[open]');
@@ -180,7 +179,7 @@ async function addFiles(list,nid,into){
   const base=Date.now(),from=filter,added=[];
   const pend=arr.map((f,k)=>({id:'p'+uid(),pending:true,kind:kindOf(f),name:f.name||'file',addedAt:nid?base+k:base+arr.length-k,p:.06,...(nid?{}:into?{folderId:into.id}:fNew())}));
   if(nid){pend.forEach(p=>p.note=nid);NP.push(...pend);renderAtt()}else{PEND.push(...pend);render();if(!into)window.scrollTo({top:0,behavior:flowStill()?'auto':'smooth'})}
-  airOn($('#toast'),true,'prog');let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
+  tprog(0);let n=0,ok=0,err=null,skipped=0,unchecked=0,drawn=0;const lost=[];
   try{for(const f of arr){
     const pe=pend[n];n++;
     if(!(tKeep&&$('#toast').classList.contains('on')))toast((into?.label||'')+(arr.length>1?'Aggiungo '+n+' di '+arr.length+'…':'Aggiungo…'),null,0);tprog((n-1)/arr.length);
@@ -246,8 +245,8 @@ async function addFiles(list,nid,into){
   // Fuori da una cartella il pulsante smista i file appena entrati; toccare il testo li mostra evidenziati.
   const sort=open&&!from.startsWith('f:'),act=sort?()=>sortFiles(added):open,label=sort?'Metti in cartella':'Mostra',ms=sort?6500:4000,whole=sort?open:true;
   if(err){$('#toast').classList.remove('prog');toast(err,open,5000,'Mostra',true)}
-  else if(skipped||unchecked)toast('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),act,ms,label,whole);
-  else toast(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,open?ms:undefined,label,whole);
+  else if(skipped||unchecked)toastDone('Aggiunti '+ok+(skipped?' · Duplicati saltati '+skipped:'')+(unchecked?' · Non verificati '+unchecked:''),act,ms,label,whole);
+  else toastDone(nid?(ok>1?ok+' allegati aggiunti':'Allegato aggiunto'):(ok>1?ok+' file aggiunti':'Aggiunto'),act,open?ms:undefined,label,whole);
   setTimeout(bgPump,1500);setTimeout(tgAuto,4000);
   return {ok,skipped,err}
 }

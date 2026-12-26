@@ -30,6 +30,16 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 
 In **Impostazioni → Aspetto** gli stili dei numeri sono sette: si aggiunge **Punctum**, cifre fini a punti tondi con lo zero squadrato e barrato. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
 
+## Pallini al posto delle luci dalla v223
+
+- **Modelli 3D**: durante l’apertura gira una sfera di pallini, che poi volano a formare il modello. Un tocco salta l’animazione. L’attesa usa solo trasformazioni CSS, che possono continuare anche mentre la lettura del modello occupa il processore.
+- **Importazione, estrazione degli ZIP e ripristino**: la pillola mostra la percentuale che scorre. Se tutto va bene si chiude in un cerchio con la spunta e si riapre con il risultato.
+- **Backup, Telegram e lettura del testo nelle foto**: l’icona diventa di pallini mentre l’app lavora e alla fine mostra la spunta. Telegram mostra anche la percentuale, al posto della linea lungo il bordo.
+- **Ricerca**: nel campo c’è una lente di pallini, che si scompone mentre scrivi e si ricompone quando ti fermi.
+- Il bagliore colorato resta soltanto nel lettore audio. Con i **Movimenti** ridotti i pallini restano fermi.
+
+Il codice è in `src/ui/dots.js`, `src/ui/dots.css` e `src/ui/feedback.js`, le prove in `tests/model3d.py`, `tests/appearance.py` e `tests/motion.py`.
+
 ## Tipo di file nel testo dalla v222
 
 - Il tipo non copre più la miniatura. In **Riprendi** è scritto sotto il nome, negli elenchi apre la riga dei dettagli: «Blender · 94 KB» al posto di «File · 94 KB».

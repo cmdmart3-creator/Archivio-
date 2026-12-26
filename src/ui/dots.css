@@ -1,0 +1,42 @@
+/* pallini «al lavoro» (dots.js) */
+/* percentuale: una colonna di cifre per posizione */
+.pct{display:none;flex:none;height:24px;line-height:24px;overflow:hidden;font-style:normal;font-weight:600;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.pct>i{display:block;width:.64em;text-align:center;font-style:normal;overflow:hidden;transition:width .3s}
+.pct>i.z{width:0}
+.pct b{display:block;font-weight:inherit;transition:transform .45s var(--ease)}
+.pct b::before{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre}
+.pct u{text-decoration:none}.pct u::before{content:"%"}
+.toast.prog.sticky{min-height:56px;border-radius:28px;gap:16px}
+.toast.prog.sticky .pct,.work .pct.on{display:flex}
+.work .pct.on+.chev{display:none}
+/* fine dell'importazione: la pillola si chiude nella spunta e si riapre con il risultato (feedback.js) */
+.tok{position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:var(--btn);color:var(--btnk);opacity:0;pointer-events:none}
+.toast.morph{overflow:hidden}
+.tok svg,.dok svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tok path,.dok path{stroke-dasharray:24;stroke-dashoffset:24}
+/* icone delle righe */
+.dico{position:relative;display:grid;place-items:center;flex:none}
+.dico>svg{transition:opacity .25s}
+.dico>canvas,.dok{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;opacity:0;transition:opacity .3s,scale .4s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.dico>canvas{color:var(--ink);scale:.7}
+.dok{display:grid;place-items:center;border-radius:50%;background:var(--btn);color:var(--btnk);scale:.4}
+.work .dico>svg,.okd .dico>svg{opacity:0}
+.work .dico>canvas,.okd .dok{opacity:1;scale:1}
+.okd .dok path{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s}
+/* lente della ricerca */
+#search .sf{position:relative}
+#sqDots{position:absolute;left:18px;top:14px;width:24px;height:24px;z-index:1;pointer-events:none;color:rgb(var(--w)/.8)}
+#search .sf input{padding-left:52px}
+/* sfera dei modelli 3D: solo trasformazioni, che continuano anche con il processore occupato */
+.v3d.busy{align-content:center;gap:30px}
+.v3d.busy>.docph{color:rgb(var(--w)/.7)}
+.v3d.busy>.docph b{font-size:22px;margin-bottom:2px}
+.ball{width:220px;height:220px;perspective:700px}
+.ball>i,.ball s{position:absolute;inset:0;transform-style:preserve-3d;text-decoration:none}
+.ball>i{animation:ballwave 5.2s ease-in-out infinite alternate}
+.ball s{animation:ballspin 13s linear infinite}
+.ball b{position:absolute;left:70px;top:70px;width:80px;height:80px;background:center/100% 100% no-repeat}
+html.rm .ball>i,html.rm .ball s{animation:none!important}
+@keyframes ballspin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes ballwave{0%{transform:rotateX(-16deg) scale3d(1,1,1)}35%{transform:rotateX(-10deg) rotateZ(7deg) scale3d(1.1,.9,1.02)}70%{transform:rotateX(-20deg) rotateZ(-5deg) scale3d(.92,1.09,1)}100%{transform:rotateX(-13deg) rotateZ(4deg) scale3d(1.05,.95,1.05)}}
+.vbody .v3d canvas.mdots{color:var(--ink);pointer-events:none;z-index:2}

@@ -53,11 +53,10 @@ async function check(){
   // Una copia saltata deve sparire dagli allegati già a fine importazione.
   let pending;
   Object.assign(ctx,{
-    PEND:[],NEW:new Set(),uid:()=>1,kindOf:()=>'doc',toast(){},skipDuplicate:async()=>true,
+    tprog(){},toastDone(){},PEND:[],NEW:new Set(),uid:()=>1,kindOf:()=>'doc',toast(){},skipDuplicate:async()=>true,
     renderAtt:()=>{pending=run('NP.length')},render:()=>ctx.renderAtt(),
     setTimeout(){},bgPump(){},tgAuto(){}
   });
-  $('#toast').style.setProperty=()=>{};
   // Soglia abbassata per provare la lettura a blocchi con file piccoli.
   run(fs.readFileSync('src/media/import.js','utf8').replace('PDF_WHOLE=48*','PDF_WHOLE=16*'));
   await ctx.addFiles([new File(['test'],'test.txt')],'note');

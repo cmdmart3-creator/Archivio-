@@ -102,15 +102,25 @@ def check_sort(page):
 
 
 def check_progress(page):
-    # Le barre passano per i valori intermedi.
-    for prop, pseudo, make in [('--tp', '::after', "document.querySelector('#toast')"),
-                               ('--p', None, "document.body.appendChild(Object.assign(document.createElement('i'),{className:'ring'}))")]:
-        mid, end = page.evaluate("""async([prop,pseudo,make])=>{
-          const e=eval(make),read=()=>+getComputedStyle(e,pseudo).getPropertyValue(prop),wait=ms=>new Promise(r=>setTimeout(r,ms));
-          e.classList.add('prog','on');e.style.setProperty(prop,.1);await wait(400);
-          e.style.setProperty(prop,.9);await wait(60);const mid=read();await wait(400);const end=read();
-          e.classList.remove('prog','on');e.style.removeProperty(prop);if(prop==='--p')e.remove();return [mid,end]}""", [prop, pseudo, make])
-        assert .1 < mid < .9 and abs(end - .9) < .001, (prop, mid, end)
+    # L'anello passa per i valori intermedi.
+    mid, end = page.evaluate("""async()=>{
+      const e=document.body.appendChild(Object.assign(document.createElement('i'),{className:'ring'})),read=()=>+getComputedStyle(e).getPropertyValue('--p'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+      e.style.setProperty('--p',.1);await wait(400);e.style.setProperty('--p',.9);await wait(60);const mid=read();await wait(400);const end=read();e.remove();return [mid,end]}""")
+    assert .1 < mid < .9 and abs(end - .9) < .001, (mid, end)
+    # Percentuale nella pillola: solo durante il lavoro, senza entrare nel testo dell'avviso; alla fine un cerchio con la spunta e poi il risultato.
+    page.evaluate("()=>{toast('Aggiungo 3 di 4…',null,0);tprog(.42)}")
+    page.wait_for_timeout(600)
+    seen = page.evaluate("""()=>[document.querySelector('#toast').textContent,getComputedStyle(document.querySelector('.toast .pct')).display,
+      ...[...document.querySelectorAll('.toast .pct>i')].map(i=>i.offsetWidth?Math.round(-new DOMMatrix(getComputedStyle(i.firstChild).transform).f/24):null)]""")
+    assert seen == ['Aggiungo 3 di 4…Annulla', 'flex', None, 4, 2], seen
+    page.evaluate("()=>toastDone('4 file aggiunti',()=>{},4000,'Mostra')")
+    page.wait_for_timeout(650)
+    box = page.locator('#toast').bounding_box()
+    assert abs(box['width'] - 56) < 3 and abs(box['height'] - 56) < 3 and page.inner_text('#tm') == '4 file aggiunti', box
+    # Un avviso nuovo interrompe la spunta.
+    page.evaluate("toast('Altro avviso')")
+    assert page.locator('#toast').evaluate("e=>!e.classList.contains('morph')&&!e.getAnimations().some(a=>!(a instanceof CSSTransition))") and page.locator('#toast').bounding_box()['width'] > 100
+    page.evaluate("()=>{hideToast();document.querySelector('#toast').classList.remove('prog')}")
 
 
 SWIPE = """async xs=>{const el=document.querySelector('#vBody'),vw=document.querySelector('#viewer'),out=[];

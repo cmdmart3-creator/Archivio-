@@ -82,7 +82,7 @@ async function importFiles(e){
     if(keys.length)await tx('blobs','readwrite',s=>{for(const k of keys)s.delete('__c:'+k)});
   }
   try{
-    toast('Importo…',null,0);airOn(T,true,'prog');tprog(0);const Z=await jszip();
+    toast('Importo…',null,0);tprog(0);const Z=await jszip();
     for(let fi=0;fi<fs.length;fi++){
       const f=fs[fi];$('#tm').textContent=fs.length>1?'Importo '+(fi+1)+' di '+fs.length+'…':'Importo…';tprog(fi/fs.length);
       let buf;try{buf=await f.slice(0,34).arrayBuffer();if(isEnc(buf))buf=await f.arrayBuffer();else buf=null}catch(err){bad.push(f.name);continue}
@@ -215,7 +215,8 @@ async function importFiles(e){
     const revived=await reviveFolders(lost);if(revived>0){wrote=true;render()}else if(revived<0)bad.push('Cartelle');
     const pr=prefs?await prefsRestore(prefs.raw,prefs.at):'';if(pr==='errore')bad.push('Impostazioni');
     const s=[pr==='ok'?'Impostazioni ripristinate':'',revived>0?(revived===1?'Cartella ripristinata':revived+' cartelle ripristinate'):foldersChanged?'Cartelle aggiornate':'',fixed?fixed+(fixed===1?' file riparato':' file riparati'):'',n?(n===1?'Importato 1 elemento':'Importati '+n+' elementi'):'',upd?upd+(upd===1?' aggiornato':' aggiornati'):'',gone?gone+' nel cestino':'',miss?miss+(miss===1?' file mancante':' file mancanti')+' · seleziona tutte le parti e i backup precedenti (frammenti conservati per 24 ore)':'',half&&!(man&&man.at>=half)?'Manca l’ultima parte della copia':'',bad.length?bad.length+(bad.length===1?' file danneggiato o non valido':' file danneggiati o non validi')+' · '+lostNames(bad):''].filter(Boolean);
-    toast(s.length?s.join(' · '):'Niente di nuovo da importare',null,(miss||bad.length||half&&!(man&&man.at>=half))?6000:undefined);
+    const part=miss||bad.length||half&&!(man&&man.at>=half);
+    (s.length&&!part?toastDone:toast)(s.length?s.join(' · '):'Niente di nuovo da importare',null,part?6000:undefined);
   }catch(err){clearChunks().catch(()=>{});T.classList.remove('prog');if(wrote)render();
     const m=err&&err.message;toast(m==='annullato'?'Importazione annullata'+(n?' · importati '+n+' elementi':''):m==='password'?'Password sbagliata: importazione interrotta':m==='zip'?'Libreria ZIP non disponibile. Riapri Archivio online.':'Importazione interrotta'+(n?': importati '+n+' elementi':'')+'. Spazio o memoria insufficienti?',null,5000)}
 }

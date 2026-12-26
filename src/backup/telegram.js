@@ -17,19 +17,12 @@ async function decBuf(buf,pass){ // errore 'danneggiato' se la stessa password h
   catch(e){throw new Error(known?'danneggiato':'password')}
 }
 let TGRUN=null,TGERR='',tgPair=null,tgTimer=0;
-function tgBar(p){
-  const g=$('#tgGrp'),sv=g&&g.querySelector('.tgbar');if(!sv)return;
-  if(p==null){sv.classList.remove('on');return}
-  const W=g.offsetWidth,r=parseFloat(getComputedStyle(g).borderTopLeftRadius)||26,i=1.25,q=r-i;
-  if(sv._w!==W||sv._r!==r){const d='M'+i+','+r+' A'+q+','+q+' 0 0 1 '+r+','+i+' H'+(W-r)+' A'+q+','+q+' 0 0 1 '+(W-i)+','+r;sv.querySelectorAll('path').forEach(x=>x.setAttribute('d',d));sv._w=W;sv._r=r}
-  sv.classList.add('on');sv.querySelector('.pg').style.strokeDashoffset=String(100-Math.max(0,Math.min(1,p))*100);
-}
 let TGRAF=0;const tgUIq=()=>{if(!TGRAF)TGRAF=requestAnimationFrame(()=>{TGRAF=0;tgUI()})};
 function tgUI(){
-  const c=tgCfg(),sm=$('#tgS');if(!sm)return;airOn($('#tgGrp'),!!TGRUN);
+  const c=tgCfg(),sm=$('#tgS');if(!sm)return;dotRun($('#tgGrp'),!!TGRUN);
   const last=+LS.get('archivio.tgLast')||0,ago=last?calDays(last):null,when=ago===null?'mai':ago===0?'oggi, '+new Date(last).toLocaleTimeString(LC,{hour:'2-digit',minute:'2-digit'}):ago===1?'ieri':ago+' giorni fa';
-  sm.textContent=TGRUN?TGRUN.msg+(TGRUN.p!=null&&TGRUN.p<1?' '+Math.floor(TGRUN.p*100)+'%':''):!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
-  tgBar(TGRUN&&TGRUN.p!=null?TGRUN.p:null);
+  sm.textContent=TGRUN?TGRUN.msg:!c?'Non collegato':TGERR?TGERR:'Cifrato · ultimo invio '+when;
+  const pc=$('#bTg .pct');pc.classList.toggle('on',TGRUN?.p!=null);if(TGRUN?.p!=null)setPct(pc,TGRUN.p);
   $('#tgOff').hidden=!!c;$('#tgOn').hidden=!c;
   if(c)$('#tgInfo').innerHTML='Collegato a <b>@'+esc(c.bot)+'</b>. Parte da solo quando c’è qualcosa di nuovo. Per ripristinare, seleziona insieme tutte le parti dell’ultima copia completa e gli invii successivi.';
   $('#tgNow').disabled=$('#tgFull').disabled=$('#tgOff2').disabled=!!TGRUN;
@@ -185,7 +178,7 @@ async function tgRun(manual,full){
       TGERR=(k?'Copia parziale':'Invio saltato')+' · esclusi '+lostNames(lost);LS.set('archivio.tgFail',Date.now());tgUI();render();
       toast(TGERR,()=>tgRun(true,full),9000,'Riprova');return
     }
-    TGRUN=null;TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.tgLast',Date.now());
+    TGRUN=null;TGERR='';LS.set('archivio.tgFail','');LS.set('archivio.tgLast',Date.now());dotOk($('#tgGrp'));
     if(rev!==bkRev){
       tgUI();toast('Invio terminato · restano modifiche da inviare');tgTimer=setTimeout(tgAuto,4000);return
     }
