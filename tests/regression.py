@@ -268,7 +268,7 @@ def check_settings(page):
             assert image.startswith('radial-gradient(62% 30%') and '100%' not in image, (glow, part, image)
     click(page, '#bCustom')
     assert 'Schede Smart' not in page.locator('#cBody').text_content()
-    for key in ['round', 'tiny', 'outfit']:
+    for key in ['round', 'tiny', 'outfit', 'punctum']:
         assert page.locator(f'[data-k="num"] [data-v="{key}"]').count()
     touch = page.context.new_cdp_session(page)
     for sheet in ['#custom', '#settings']:

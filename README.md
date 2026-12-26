@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Numeri Punctum dalla v225
+
+In **Impostazioni → Aspetto** gli stili dei numeri sono sette: si aggiunge **Punctum**, cifre fini a punti tondi con lo zero squadrato e barrato. Il font (licenza OFL, in `fonts/`) è ridotto ai caratteri essenziali e salvato per l’uso offline. Lo stile già scelto non cambia.
+
 ## Tipo di file nel testo dalla v222
 
 - Il tipo non copre più la miniatura. In **Riprendi** è scritto sotto il nome, negli elenchi apre la riga dei dettagli: «Blender · 94 KB» al posto di «File · 94 KB».

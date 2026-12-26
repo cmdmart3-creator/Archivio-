@@ -315,12 +315,12 @@ def check_browser():
         open_custom_panel(page, 'colors')
         number = preview.locator('.num')
         families = []
-        for font in ['dot','jer','sys','round','tiny','outfit']:
+        for font in ['dot','jer','sys','round','tiny','outfit','punctum']:
             choose('num', font)
             css = number.evaluate("el=>{const c=getComputedStyle(el);return [c.fontFamily,c.animationName,c.backgroundImage,c.webkitTextFillColor]}")
             families.append(css[0])
             assert css[1:] == ['none', 'none', 'rgb(255, 255, 255)'], css
-        assert len(set(families)) == 6
+        assert len(set(families)) == 7
         open_custom_panel(page, 'cards')
         assert page.locator('#cPrev').is_hidden()
         assert page.locator('[data-k="home.cards"]').count() == 1

@@ -260,7 +260,7 @@ def check_swipe_out(page):
 
 def check_variants(page):
     # Ogni combinazione di numeri e riquadri: niente uscite laterali, numeri dentro i fogli.
-    combos = [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit')]
+    combos = [dict(num=n) for n in ('jer', 'tiny', 'dot', 'round', 'outfit', 'punctum')]
     combos += [dict(dash=d) for d in (dict(all=False), dict(folder=False), dict(media=False, file=False, fav=False),
                                       dict(media=False, file=False, fav=False, folder=False))]
     for combo in combos:

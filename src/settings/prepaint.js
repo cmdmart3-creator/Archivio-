@@ -50,7 +50,7 @@ window.uiLoad=function(){let u={};try{u=JSON.parse(localStorage.getItem('archivi
  const d=JSON.parse(JSON.stringify(UI0)),o={...d,...u,c:{...d.c},dash:{...d.dash,...(u.dash||{})}},one=(v,l,f)=>l.includes(v)?v:f;
  const own=id=>typeof id==='string'&&Object.prototype.hasOwnProperty.call(PAL,id);for(const k of Object.keys(d.c))if(own(u.c?.[k]))o.c[k]=u.c[k];
  const numeric=v=>typeof v==='string'?Number(v):v;
- o.cols=one(numeric(o.cols),[2,3,4,5,6],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);delete o.glass;o.lang=one(o.lang,['auto','it','en'],'auto');o.num=one(o.num,['dot','jer','sys','round','tiny','outfit'],d.num);// Fino alla v153 era un interruttore copiato una volta sola dal dispositivo: acceso resta Ridotti solo se non viene da lì.
+ o.cols=one(numeric(o.cols),[2,3,4,5,6],3);o.text=one(numeric(o.text),[1,1.1,1.2],1);delete o.glass;o.lang=one(o.lang,['auto','it','en'],'auto');o.num=one(o.num,['dot','jer','sys','round','tiny','outfit','punctum'],d.num);// Fino alla v153 era un interruttore copiato una volta sola dal dispositivo: acceso resta Ridotti solo se non viene da lì.
  o.rm=o.rm===true&&!sysStill()?'on':one(o.rm,['auto','off','on'],'auto');
  // Dalla v204 angoli delle foto, sfocatura ai bordi, intensità delle tinte e numero di elementi in Home non si scelgono più.
  for(const k of ['sq','blur','limits'])delete o[k];
@@ -122,5 +122,5 @@ window.uiApply=function(u){const r=document.documentElement,st=r.style,light=u.b
  document.querySelector?.('meta[name="theme-color"]')?.setAttribute('content',light?hex(top):kind==='black'||zone.top.type==='nero'?'#000000':T?hex(top):'#1f2024');
  // Come app installata iOS scrive l'ora in bianco sopra la pagina: con il tema chiaro la barra di stato torna quella normale.
  document.querySelector?.('meta[name="apple-mobile-web-app-status-bar-style"]')?.setAttribute('content',light?'default':'black-translucent');
- const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit')};
+ const c=r.classList;c.toggle('rm',uiStill(u));c.toggle('num-sys',u.num==='sys');c.toggle('num-jer',u.num==='jer');c.toggle('num-round',u.num==='round');c.toggle('num-tiny',u.num==='tiny');c.toggle('num-outfit',u.num==='outfit');c.toggle('num-punctum',u.num==='punctum')};
 try{uiApply(uiLoad())}catch(e){}

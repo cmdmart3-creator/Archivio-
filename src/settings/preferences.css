@@ -4,8 +4,10 @@ html.num-jer .dash .dcard.wide .num{font-size:56px}html.num-jer .dash .d-cat .nu
 @font-face{font-family:"Round Pegs";font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/RoundPegs-Regular.woff2") format("woff2")}
 @font-face{font-family:"Tiny5 Mono";font-weight:700;font-style:normal;font-display:swap;src:url("./fonts/Tiny5Mono-CRTBold.woff2") format("woff2")}
 @font-face{font-family:Outfit;font-weight:400;font-style:normal;font-display:swap;src:url("./fonts/Outfit-Regular.woff2") format("woff2")}
+@font-face{font-family:Punctum;font-weight:500;font-style:normal;font-display:swap;src:url("./fonts/Punctum-Medium.woff2") format("woff2")}
 html.num-round .num{font-family:"Round Pegs",Doto,ui-monospace,monospace;font-weight:400}
 html.num-tiny .num{font-family:"Tiny5 Mono",Doto,ui-monospace,monospace;font-weight:700}
+html.num-punctum .num{font-family:Punctum,Doto,ui-monospace,monospace;font-weight:500}
 html.num-outfit .num{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
 html.num-outfit .dash .dcard.wide .num{font-size:50px}
 html.num-outfit .dash .d-cat .num{font-size:41px}
@@ -111,6 +113,7 @@ html.rm .ring{animation-duration:1.1s!important;animation-iteration-count:infini
 .seg[data-k="num"] [data-v="sys"] .nsam{font-family:-apple-system,system-ui,sans-serif;font-weight:700;letter-spacing:-.04em}
 .seg[data-k="num"] [data-v="round"] .nsam{font-family:"Round Pegs",Doto,monospace}
 .seg[data-k="num"] [data-v="tiny"] .nsam{font-family:"Tiny5 Mono",Doto,monospace;font-weight:700}
+.seg[data-k="num"] [data-v="punctum"] .nsam{font-family:Punctum,Doto,monospace;font-weight:500}
 .seg[data-k="num"] [data-v="outfit"] .nsam{font-family:Outfit,-apple-system,system-ui,sans-serif;font-weight:400;letter-spacing:-.02em}
 .cOrderBar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 6px 10px;font-size:13px;color:var(--mute)}
 .cOrderBar button{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:20px;background:var(--l-in,#232327);color:var(--ink);font:600 14px -apple-system,system-ui,sans-serif}
