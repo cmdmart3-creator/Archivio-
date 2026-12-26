@@ -146,7 +146,7 @@ const PAPER=(()=>{
   function show(it){
     for(const el of document.querySelectorAll('[data-id="'+CSS.escape(it.id)+'"]')){
       const old=el.querySelector('.gl');if(old){old.outerHTML=rowPic(it,true);continue}
-      const box=el.querySelector('.fth');if(box&&!box.querySelector('img'))box.innerHTML='<img src="'+thumbs.get(it.id)+'" alt="">'+typeTag(it)
+      const box=el.querySelector('.fth');if(box&&!box.querySelector('img'))box.innerHTML='<img src="'+thumbs.get(it.id)+'" alt="">'
     }
   }
   async function one(it){

@@ -107,10 +107,10 @@ def check_kinds(page, asked):
     assert page.evaluate(MARKS) == {}
     assert page.evaluate('window.__leak') == 0
     assert not [u for u in asked if urlparse(u).hostname != 'localhost'], asked
-    # Le icone cambiano da sole, con il tipo sopra.
+    # Le icone cambiano da sole; il tipo è scritto nella riga, non sopra la miniatura.
     page.evaluate("goView('every')") if page.evaluate("typeof goView==='function'") else None
-    tags = page.evaluate("[...document.querySelectorAll('.row[data-id] .icw')].map(e=>[e.querySelector('.ty').textContent,!!e.querySelector('.ic.page img')])")
-    assert ['DOCX', True] in tags and ['CSV', True] in tags, tags
+    kinds = page.evaluate("[...document.querySelectorAll('.row[data-id]')].filter(e=>e.querySelector('.ic.page img')).map(e=>e.querySelector('small').textContent.split(' · ')[0])")
+    assert {'Word', 'Excel', 'CSV', 'Testo'} <= set(kinds) and page.locator('#list .ty').count() == 0, kinds
     # Nessun campo nuovo nei dati.
     known = {'id', 'kind', 'name', 'type', 'size', 'addedAt', 'text', 'modAt', 'textPartial', 'docIndex'}
     assert all(set(i) <= known for i in items(page)), [set(i) - known for i in items(page)]
@@ -135,7 +135,7 @@ def check_failures(page, asked):
     page.evaluate("()=>{const f=Blob.prototype.arrayBuffer;window.__n=0;Blob.prototype.arrayBuffer=function(){window.__n++;return f.call(this)}}")
     page.wait_for_timeout(6500)
     assert page.evaluate('window.__n') == 0, page.evaluate('window.__n')
-    assert page.locator('.icw').count() == 0
+    assert page.locator('.ic.page').count() == 0
     # Un tentativo interrotto si ripete una volta sola.
     good = add(page, {'dopo.txt': b'Riga uno'})['dopo.txt']['id']
     page.evaluate(f"id=>localStorage.setItem('archivio.paper',JSON.stringify({{...{MARKS},[id]:1}}))", good)

@@ -77,6 +77,7 @@
 /* X concentrica con l'angolo dell'allegato: 12 + 14 = 26. In modifica l'estensione scende sopra il nome
    per lasciare libero l'angolo alla X. */
 .nss:not(.ro) .ach .ae{top:auto;bottom:26px}
+.nss:not(.ro) .ach .ae.xs{font-size:13px}
 .ach .ax{position:absolute;top:14px;right:14px;width:24px;height:24px;border-radius:12px;border:0;padding:0;display:grid;place-items:center;background:rgba(0,0,0,.62);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ach.pop{animation:pop .45s cubic-bezier(.2,.9,.3,1.25)}
 #nbody::placeholder{color:rgb(var(--w)/.45)}

@@ -97,7 +97,7 @@ def check_screens(page):
     click(page, '#healthClose')
     # Numeri e date con le abitudini della lingua.
     page.locator('#fin').set_input_files([dict(name='big.bin', mimeType='application/octet-stream', buffer=bytes(1572864))])
-    page.locator('#list', has_text='File · 1.5 MB · Today').wait_for()
+    page.locator('#list', has_text='BIN · 1.5 MB · Today').wait_for()
 
 
 def check_item(page):
