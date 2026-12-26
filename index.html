@@ -684,6 +684,9 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .docph .vunzip{margin:22px auto 0;max-width:300px}
 .vunzip{display:block;width:100%;min-height:50px;margin:6px 0 10px;border-radius:25px;background:rgb(var(--w)/.12);color:var(--ink);font-size:16px;font-weight:600}
 .vunzip:disabled{opacity:.7}
+/* Da un modello dentro uno ZIP si torna all'elenco. */
+.vbody>.vback{position:absolute;z-index:5;left:50%;translate:-50% 0;bottom:calc(var(--sab) + 96px);width:auto;min-height:44px;margin:0;padding:0 20px;font-size:15px;transition:opacity .2s}
+.viewer.bare .vback{opacity:0;pointer-events:none}
 .vzip div{display:flex;gap:12px;justify-content:space-between;align-items:baseline;padding:10px 0;border-bottom:1px solid rgb(var(--w)/.10)}
 .vzip span{min-width:0;overflow-wrap:anywhere}
 .vzip small{flex:none;color:var(--mute);font-variant-numeric:tabular-nums}
@@ -2501,7 +2504,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=218;
+const VERSION=219;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3576,7 +3579,7 @@ async function addFiles(list,nid,into){
         const p=await pdfInfo(f);vis=p.canvas;it.text=p.text;it.pdfIndex=p.partial?'partial':'done';
       }
       else if(kind==='text'){const p=await textPreview(f,60000);it.text=p.text;it.textPartial=p.partial}
-      else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it));
+      else if(m3dExt(it))vis=await m3dThumb(f,m3dExt(it),arr);
       else if(richOf(it.name)){
         // Il testo dei documenti più pesanti si legge dopo, in background.
         if(DOCS.indexed(it.name)&&f.size<=RICH_NOW)Object.assign(it,await richIndex(it,f));
@@ -5212,7 +5215,7 @@ const isStep=ext=>Object.hasOwn(CAD_READ,ext);
 const m3dExt=it=>{const e=String(it.name).split('.').pop().toLowerCase();return it.kind==='doc'&&Object.hasOwn(M3D_MAX,e)?e:''};
 let m3dP=null,m3dNow=null;
 function m3dLib(){
-  return m3dP??=loadScript('./vendor/three-0.170.0-archivio-2.min.js').then(()=>{
+  return m3dP??=loadScript('./vendor/three-0.170.0-archivio-3.min.js').then(()=>{
     if(!window.Archivio3D)throw Error('3d');return window.Archivio3D
   }).catch(e=>{m3dP=null;throw e})
 }
@@ -5271,9 +5274,161 @@ async function stepMeshes(blob,ext,alive,say){
     })
   }finally{clearInterval(timer);worker?.terminate();worker=null;lock?.release().catch(()=>{});URL.revokeObjectURL(url)}
 }
+/* ---------- materiali e immagini in file a parte ---------- */
+/* OBJ indica un file MTL, che a sua volta indica le immagini; anche GLTF, FBX e DAE spesso le tengono fuori. L'app le cerca
+   per nome accanto al modello: nella stessa cartella, nella stessa nota o nello stesso ZIP. Niente si scarica dalla rete. */
+const M3D_IMG='png|jpe?g|webp|bmp|gif|avif|tga';
+const M3D_SIDE=300*1048576; // quanto si legge al massimo, oltre al modello
+const refPath=u=>{let s=String(u).trim().replace(/^"(.*)"$/,'$1');try{s=decodeURIComponent(s)}catch(e){}return s.replace(/^file:/i,'').replace(/[\\/]+/g,'/').normalize('NFC').toLowerCase()};
+const refBase=u=>refPath(u).split('/').pop();
+/* Dai file disponibili ({name,size}) a quelli cercati. Con nomi uguali in cartelle diverse vince il percorso più simile, a parità il primo. */
+function m3dFinder(list,read,own){
+  const parts=new Map(),at=own.includes('/')?own.slice(0,own.lastIndexOf('/')+1):'';let left=M3D_SIDE;
+  for(const e of list){const p=refPath(e.name).split('/').reverse();if(!parts.has(p[0]))parts.set(p[0],[]);parts.get(p[0]).push([p,e])}
+  return async names=>{
+    const out=new Map();
+    for(const name of names){
+      const want=[];for(const s of refPath(at+name).split('/'))if(s==='..')want.pop();else if(s&&s!=='.')want.push(s);
+      want.reverse();let best=null,top=0;
+      for(const [p,e] of parts.get(want[0])||[]){let n=0;while(n<p.length&&p[n]===want[n])n++;if(n>top){top=n;best=e}}
+      if(!best||best.size>left)continue;
+      try{const b=await read(best);if(b){left-=best.size;out.set(name,b)}}catch(e){}
+    }
+    return out
+  }
+}
+function m3dNear(it){
+  const far=o=>Math.abs((o.addedAt||0)-(it.addedAt||0)),same=(a,b)=>(a||'')===(b||'');
+  return m3dFinder([...items.values()].filter(o=>o.id!==it.id&&o.kind!=='note'&&!o.trashedAt&&same(o.note,it.note)&&same(o.folderId,it.folderId)).sort((a,b)=>far(a)-far(b)),
+    async o=>{const b=await get('blobs',o.id);return fitsBlob(b,o)?b:null},'')
+}
+/* Tiene gli indirizzi dei file trovati e il nome di quelli che mancano. */
+function m3dExtra(find){
+  const urls=new Map(),blobs=new Map(),missing=new Set();
+  const hit=(map,u)=>map.get(refPath(u))||map.get(refBase(u));
+  return {
+    missing,
+    async load(names){
+      names=[...new Set(names)].filter(n=>!/^(data|blob|https?):/i.test(n));if(!find||!names.length)return;
+      for(const [name,b] of await find(names)){const u=URL.createObjectURL(b);for(const k of [refPath(name),refBase(name)])if(!urls.has(k)){urls.set(k,u);blobs.set(k,b)}}
+    },
+    blob:u=>hit(blobs,u),
+    url(u){const v=hit(urls,u);if(!v)missing.add(String(u).split(/[\\/]/).pop().slice(0,60));return v||'data:,'},
+    get size(){return urls.size},
+    free(){for(const u of new Set(urls.values()))URL.revokeObjectURL(u)}
+  }
+}
+/* I nomi delle immagini citate in un FBX, anche binario, letto a pezzi: si riconosce l'estensione e si torna indietro fino all'inizio del nome. */
+async function m3dNames(blob){
+  const names=new Set(),step=4*1048576,over=512;
+  for(let at=0;at<blob.size;at+=step){
+    const t=new TextDecoder().decode(await blob.slice(Math.max(0,at-over),at+step).arrayBuffer());
+    for(const m of t.matchAll(new RegExp('\\.(?:'+M3D_IMG+')','gi'))){
+      const end=m.index+m[0].length,name=/[^\x00-\x1f"<>|*?:\\/]*$/.exec(t.slice(Math.max(0,end-200),end))[0];
+      if(name.length>m[0].length)names.add(name)
+    }
+  }
+  return names
+}
+function mtlRead(text){
+  const all=new Map();let m=null;
+  for(const line of text.split(/\r\n?|\n/)){
+    const [,k,v]=/^\s*([^\s#]\S*)\s+(.*?)\s*$/.exec(line)||[];if(!k)continue;
+    if(k.toLowerCase()==='newmtl'){m={};all.set(v,m)}else if(m)m[k.toLowerCase()]=v
+  }
+  return all
+}
+/* «-s 2 2 1 -bm 0.3 file con spazi.png»: opzioni e nome del file. */
+function mtlMap(v){
+  const o={};let m;
+  while((m=/^-([a-z]+)\s+/i.exec(v))){
+    const k=m[1].toLowerCase(),max=/^[ost]$/.test(k)?3:k==='mm'?2:1,args=o[k]=[];v=v.slice(m[0].length);let a;
+    while(args.length<max&&(a=/^(\S+)\s+/.exec(v))&&(max===1||Number.isFinite(+a[1]))){args.push(a[1]);v=v.slice(a[0].length)}
+  }
+  o.file=v.replace(/^"(.*)"$/,'$1');return o
+}
+const MTL_MAPS=['map_kd','map_ke','map_d','map_bump','bump','norm','map_pr','map_pm'];
+/* Da MTL ai materiali del visore, comprese le voci recenti per metallo e ruvidità (Pr, Pm). */
+function mtlMake(L,defs,extra,manager){
+  const plain=new L.TextureLoader(manager),made=new Map(),pics=new Map();
+  const num=v=>{const n=parseFloat(String(v??'').split(/\s+/).pop());return Number.isFinite(n)?n:null},unit=n=>Math.min(1,Math.max(0,n));
+  const rgb=v=>{const c=String(v??'').split(/\s+/).map(parseFloat).map(unit);return c.length&&c.every(Number.isFinite)?c.length<3?[c[0],c[0],c[0]]:c.slice(0,3):null};
+  const picture=(v,color)=>{
+    if(!v)return null;
+    const o=mtlMap(v),key=color+' '+v;if(!o.file)return null;
+    if(!extra.blob(o.file)){extra.url(o.file);return null}
+    if(!pics.has(key)){
+      const t=(manager.getHandler(o.file)||plain).load(o.file),n=(a,i,d)=>Number.isFinite(+a?.[i])?+a[i]:d;
+      t.wrapS=t.wrapT=o.clamp?.[0]==='on'?L.ClampToEdgeWrapping:L.RepeatWrapping;
+      t.repeat.set(n(o.s,0,1),n(o.s,1,1));t.offset.set(n(o.o,0,0),n(o.o,1,0));if(color)t.colorSpace=L.SRGBColorSpace;
+      pics.set(key,t)
+    }
+    return pics.get(key)
+  };
+  function make(name,d){
+    const m=new L.MeshStandardMaterial({name}),dark=c=>!c||c.every(x=>!x),kd=rgb(d.kd),ke=rgb(d.ke),set=(to,c)=>to.setRGB(c[0],c[1],c[2],L.SRGBColorSpace);
+    m.map=picture(d.map_kd,true);
+    // Con un'immagine molti programmi scrivono nero come colore di base: moltiplicandoli sparirebbe.
+    set(m.color,m.map&&dark(kd)?[1,1,1]:kd||[.8,.8,.8]);
+    m.emissiveMap=picture(d.map_ke,true);if(ke||m.emissiveMap)set(m.emissive,m.emissiveMap&&dark(ke)?[1,1,1]:ke||[0,0,0]);
+    // Da lucentezza (Ns) a ruvidità. Senza riflessi (Ks a zero) la superficie è opaca, qualunque sia Ns.
+    const ns=num(d.ns),ks=rgb(d.ks);
+    m.roughnessMap=picture(d.map_pr,false);m.metalnessMap=picture(d.map_pm,false);
+    m.roughness=m.roughnessMap?1:unit(num(d.pr)??(ks&&dark(ks)?.9:ns===null?.6:Math.pow(2/(Math.max(0,ns)+2),.25)));
+    m.metalness=m.metalnessMap?1:unit(num(d.pm)??0);
+    // Diversi programmi mettono una mappa normale al posto di quella a rilievo.
+    const bump=d.map_bump||d.bump,normal=d.norm||(bump&&/norm|nrm|_n\.[a-z]+$/i.test(mtlMap(bump).file)?bump:'');
+    if(normal)m.normalMap=picture(normal,false);
+    else if(bump){m.bumpMap=picture(bump,false);m.bumpScale=num(mtlMap(bump).bm?.[0])??1}
+    // «d» è l'opacità e «Tr» il contrario, ma c'è chi li scrive uguali. Un materiale del tutto invisibile è quasi sempre un errore.
+    const tr=num(d.tr),opacity=unit(num(d.d)??(tr===null?1:1-tr))||1;
+    if(opacity<1){m.opacity=opacity;m.transparent=true}
+    if(d.map_d){
+      if(!m.map||mtlMap(d.map_d).file!==mtlMap(d.map_kd).file)m.alphaMap=picture(d.map_d,false);
+      if(m.map||m.alphaMap){m.transparent=true;m.alphaTest=.1}
+    }
+    return m
+  }
+  return {create(name){if(!made.has(name)&&defs.has(name))made.set(name,make(name,defs.get(name)));return made.get(name)}}
+}
+async function objParse(L,blob,manager,extra){
+  const text=await blob.text(),loader=new L.OBJLoader(manager),libs=[...new Set([...text.matchAll(/^[ \t]*mtllib[ \t]+(.+?)[ \t]*$/gm)].map(m=>m[1]))];
+  await extra.load(libs);
+  const defs=new Map(),read=async n=>{const b=extra.blob(n);if(!b||b.size>20*1048576)return false;for(const [k,v] of mtlRead(await textAll(b)))defs.set(k,v);return true};
+  for(const lib of libs){
+    if(await read(lib))continue;
+    // Una riga può elencare più file separati da spazi.
+    const many=lib.match(/\S+\.mtl\b/gi)||[];if(many.length>1){await extra.load(many);for(const n of many)if(!await read(n))extra.url(n)}else extra.url(lib)
+  }
+  // Rinominati insieme, il modello cerca ancora il vecchio nome.
+  if(!defs.size&&/^[ \t]*usemtl[ \t]/m.test(text)&&blob.name){
+    const own=blob.name.split(/[\\/]/).pop().replace(/\.obj$/i,'.mtl');await extra.load([own]);if(await read(own))extra.missing.clear()
+  }
+  if(defs.size){
+    await extra.load([...defs.values()].flatMap(d=>MTL_MAPS.map(k=>d[k]&&mtlMap(d[k]).file).filter(Boolean)));
+    loader.setMaterials(mtlMake(L,defs,extra,manager))
+  }
+  return loader.parse(text)
+}
+/* Un'immagine che manca lascerebbe la superficie nera: si toglie e resta il colore. */
+function m3dBare(root){
+  root.traverse(o=>{for(const m of [o.material].flat())if(m)for(const k of Object.keys(m)){
+    const t=m[k];if(!t?.isTexture||t.isRenderTargetTexture||(t.isDataTexture?t.image?.data:t.image))continue;
+    t.dispose();m[k]=null;m.needsUpdate=true;if(k==='metalnessMap')m.metalness=0;if(k==='emissiveMap')m.emissive.set(0)
+  }})
+}
+/* Geometria compressa con Draco: il decodificatore, circa 250 KB, si scarica al primo modello che lo usa. */
+const DRACO_LIB={'draco_wasm_wrapper.js':'./vendor/draco-three-0.170.0.js','draco_decoder.wasm':'./vendor/draco-three-0.170.0.wasm'};
+function m3dDraco(L){
+  const d=new L.DRACOLoader();d.setWorkerLimit(2);
+  d._loadLibrary=async(name,type)=>{try{const r=await fetch(DRACO_LIB[name]);if(!r.ok)throw 0;return await (type==='text'?r.text():r.arrayBuffer())}catch(e){throw Error('rete')}};
+  // three avvia lo scaricamento prima di aspettarlo: l'errore arriva comunque a chi apre il modello.
+  const init=d._initDecoder;d._initDecoder=()=>{const p=init.call(d);p.catch(()=>{});return p};
+  return d
+}
 // I file Collada possono essere in UTF-16.
 async function textAll(blob){return (await textPreview(blob,Infinity)).text.replace(/^\uFEFF/,'')}
-async function m3dParse(L,blob,ext,onTexture,alive,say){
+async function m3dParse(L,blob,ext,onTexture,alive,say,find){
   if(isStep(ext)){
     const list=await stepMeshes(blob,ext,alive,say);if(!list)return null;
     // Finita la memoria il motore può rispondere con un modello vuoto.
@@ -5288,20 +5443,38 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
     root.rotation.x=-Math.PI/2;return root
   }
   // Un modello può indicare risorse in rete: qui si leggono solo quelle contenute nel file.
-  const manager=new L.LoadingManager(onTexture);
-  manager.setURLModifier(u=>/^(blob:|data:)/.test(u)?u:'data:,');
+  const manager=new L.LoadingManager(onTexture),extra=m3dExtra(find),start=manager.itemStart,end=manager.itemEnd;
+  manager.setURLModifier(u=>/^(blob:|data:)/.test(u)?u:extra.url(u));manager.addHandler(/\.tga$/i,new L.TGALoader(manager));
+  let busy=0,idle=null;
+  manager.itemStart=u=>{busy++;start(u)};manager.itemEnd=u=>{end(u);if(!--busy)idle?.()};
+  try{
+    const root=await m3dBuild(L,blob,ext,manager,extra);
+    // Le immagini arrivano dopo la geometria: senza aspettarle la miniatura nascerebbe senza.
+    if(!busy||await withTimeout(new Promise(ok=>{idle=()=>ok(true)}),20000).catch(()=>false))m3dBare(root);
+    root.userData.missing=[...extra.missing];root.userData.extra=extra.size;return root
+  }finally{extra.free()}
+}
+async function m3dBuild(L,blob,ext,manager,extra){
   if(ext==='glb'||ext==='gltf'){
     if(ext==='gltf'){
-      // Spesso geometria e immagini stanno in file separati, che qui non ci sono.
-      const j=JSON.parse(await blob.text());if((j.buffers||[]).some(b=>b.uri&&!/^data:/.test(b.uri)))throw Error('separato')
+      // Spesso geometria e immagini stanno in file separati: senza immagini si vede la forma, senza geometria niente.
+      const j=JSON.parse(await blob.text()),out=k=>(j[k]||[]).map(b=>b.uri).filter(u=>u&&!/^data:/.test(u));
+      await extra.load([...out('buffers'),...out('images')]);if(out('buffers').some(u=>!extra.blob(u)))throw Error('separato')
     }
-    const loader=new L.GLTFLoader(manager);loader.setMeshoptDecoder(L.MeshoptDecoder);
-    const {scene}=await loader.parseAsync(await blob.arrayBuffer(),'');if(!scene)throw Error('vuoto');return scene
+    const loader=new L.GLTFLoader(manager),draco=m3dDraco(L);loader.setMeshoptDecoder(L.MeshoptDecoder);loader.setDRACOLoader(draco);
+    try{const {scene}=await loader.parseAsync(await blob.arrayBuffer(),'');if(!scene)throw Error('vuoto');return scene}finally{draco.dispose()}
   }
   if(ext==='fbx'||ext==='dae'){
-    const root=ext==='fbx'?new L.FBXLoader(manager).parse(await blob.arrayBuffer(),''):new L.ColladaLoader(manager).parse(await textAll(blob),'')?.scene;
+    let root;
+    if(ext==='fbx'){await extra.load(await m3dNames(blob));root=new L.FBXLoader(manager).parse(await blob.arrayBuffer(),'')}
+    else{
+      const text=await textAll(blob);
+      await extra.load([...text.matchAll(new RegExp('>\\s*([^<>]+\\.(?:'+M3D_IMG+'))\\s*<','gi'))].map(m=>m[1].replace(/&amp;/g,'&')));
+      root=new L.ColladaLoader(manager).parse(text,'')?.scene
+    }
     if(!root)throw Error('vuoto');
-    root.traverse(o=>{for(const m of [o.material].flat())if(m)m.side=L.DoubleSide});return root
+    // Senza normali la luce non saprebbe dove cade e il modello resterebbe nero.
+    root.traverse(o=>{for(const m of [o.material].flat())if(m)m.side=L.DoubleSide;if(o.isMesh&&!o.geometry.attributes.normal)o.geometry.computeVertexNormals()});return root
   }
   let root;
   if(ext==='stl'){
@@ -5314,7 +5487,7 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
     // Senza facce è una nuvola di punti, come quelle degli scanner.
     if(!g.index){g.computeBoundingSphere();root=new L.Points(g,new L.PointsMaterial({size:(g.boundingSphere?.radius||1)*.006,color:color?0xffffff:0xb9c2cc,vertexColors:color}))}
     else{if(!g.attributes.normal)g.computeVertexNormals();root=new L.Mesh(g,new L.MeshStandardMaterial({color:color?0xffffff:0xb9c2cc,vertexColors:color,roughness:.6,metalness:.05}))}
-  }else if(ext==='obj')root=new L.OBJLoader(manager).parse(await blob.text());
+  }else if(ext==='obj')root=await objParse(L,blob,manager,extra);
   else root=new L.ThreeMFLoader(manager).parse(await blob.arrayBuffer());
   root.traverse(o=>{for(const m of [o.material].flat())if(m)m.side=L.DoubleSide});
   // Nella stampa 3D l'altezza è Z.
@@ -5322,9 +5495,9 @@ async function m3dParse(L,blob,ext,onTexture,alive,say){
   return root
 }
 /* Prepara la scena con il modello centrato e di raggio 1, così luci e distanze valgono per ogni misura. */
-async function m3dScene(blob,ext,canvas,alive,say=()=>{}){
+async function m3dScene(blob,ext,canvas,alive,say=()=>{},find=null){
   const L=await withTimeout(m3dLib(),20000);if(!alive())return null;
-  const view={L,draw(){}},root=await m3dParse(L,blob,ext,()=>view.draw(),alive,say);
+  const view={L,draw(){}},root=await m3dParse(L,blob,ext,()=>view.draw(),alive,say,find);
   if(!root)return null;
   let renderer=null,env=null;
   try{
@@ -5352,7 +5525,7 @@ async function m3dScene(blob,ext,canvas,alive,say=()=>{}){
       camera.position.set(.62,.5,.85).normalize().multiplyScalar(1.05/Math.sin(half));camera.lookAt(0,0,0)
     };
     const resize=(w,h,ratio)=>{renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};
-    return Object.assign(view,{renderer,camera,fit,resize,light,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
+    return Object.assign(view,{missing:root.userData.missing||[],extra:root.userData.extra||0,renderer,camera,fit,resize,light,triangles:Math.round(triangles),size:[size.x,size.z,size.y],
       render:()=>renderer.render(scene,camera),
       free(){view.draw=()=>{};m3dDispose(root);env.dispose();renderer.dispose();renderer.forceContextLoss()}})
   }catch(e){m3dDispose(root);env?.dispose();if(renderer){renderer.dispose();renderer.forceContextLoss()}throw e}
@@ -5364,7 +5537,7 @@ function m3dShot(view){
   view.render();x.drawImage(src,(360-src.width*k)/2,(360-src.height*k)/2,src.width*k,src.height*k);return c
 }
 /* Miniatura all'importazione. */
-async function m3dThumb(blob,ext){
+async function m3dThumb(blob,ext,near=[]){
   // Quelli pesanti la ricevono alla prima apertura, senza rallentare l'aggiunta.
   if(blob.size>(isStep(ext)?M3D_HEAVY:M3D_EASY[ext]*1048576)||m3dRisk(ext,blob.size))return null;
   // Aggiungere un file non deve avviare lo scaricamento del convertitore.
@@ -5372,37 +5545,41 @@ async function m3dThumb(blob,ext){
   let live=true;
   // Se la memoria finisce qui il file non è ancora salvato: al nuovo tentativo si salta la miniatura.
   const run=uid();if(blob.size>M3D_HEAVY)m3dRun(ext,blob.size,blob.name,run);
-  const work=m3dScene(blob,ext,document.createElement('canvas'),()=>live).then(view=>{
+  const work=m3dScene(blob,ext,document.createElement('canvas'),()=>live,undefined,m3dFinder(near.filter(f=>f!==blob),f=>f,'')).then(view=>{
     if(!view)return null;
     try{view.resize(360,360,1);view.fit(1,1);return m3dShot(view)}finally{view.free()}
   });
   try{return await withTimeout(work,25000)}finally{live=false;m3dRunEnd(run)}
 }
 /* Miniatura recuperata dopo l'importazione: modelli 3D alla prima apertura, PDF durante l'indicizzazione. */
-async function keepThumb(id,canvas){
+async function keepThumb(id,canvas,again=false){
   try{
     const thumb=await toJpeg(canvas,360);let saved=false;
+    // Rifatta uguale non si riscrive: la copia di sicurezza risulterebbe da aggiornare.
+    if(again&&(await get('thumbs',id))?.size===thumb.size)return;
     await tx(['items','thumbs'],'readwrite',t=>onRead(t.objectStore('items').get(id),it=>{
       if(it&&!it.trashedAt){t.objectStore('thumbs').put(thumb,id);saved=true}
     }));
-    if(saved&&items.has(id)&&!thumbs.has(id)){thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
+    if(saved&&items.has(id)&&(again||!thumbs.has(id))){if(thumbs.has(id))URL.revokeObjectURL(thumbs.get(id));thumbs.set(id,URL.createObjectURL(thumb));if(!SEL.on)render()}
   }catch(e){}finally{dropVis(canvas)}
 }
 function m3dFree(){const v=m3dNow;m3dNow=null;v?.stop()}
-async function showModel(it,blob,seq,anyway=false){
+const m3dOver=ext=>(EN?'The model is over ':'Il modello supera ')+M3D_MAX[ext]+(EN?' MB and needs more memory than a browser can use. Tap Share to open it in another app.':' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.');
+/* Con «find» il modello sta in uno ZIP: niente miniatura, e i file accanto si cercano lì dentro. */
+async function showModel(it,blob,seq,anyway=false,find=null){
   const ext=m3dExt(it),box=document.createElement('div'),note=document.createElement('div');
   vb.classList.add('vid');box.className='v3d';note.className='docph';note.setAttribute('role','status');
   // Durante l'apertura tutto lo schermo ha il bagliore della ricerca (progress.css).
   const glow=document.createElement('i');glow.className='air';glow.setAttribute('aria-hidden','true');box.append(glow);
   note.innerHTML='<b>'+esc(ext.toUpperCase())+'</b><span></span>';
   const say=(text,busy=true)=>{airOn(box,busy);note.querySelector('span').textContent=text};
-  if(blob.size>M3D_MAX[ext]*1048576){say((EN?'The model is over ':'Il modello supera ')+M3D_MAX[ext]+(EN?' MB and needs more memory than a browser can use. Tap Share to open it in another app.':' MB e richiede più memoria di quella che un browser può usare. Tocca Condividi per aprirlo con un\'altra app.'),false);vb.append(note);return}
+  if(blob.size>M3D_MAX[ext]*1048576){say(m3dOver(ext),false);vb.append(note);return}
   const risk=anyway?'':m3dRisk(ext,blob.size);
   if(risk){
     say(risk==='bad'?(EN?'The app has already stopped on this device with a model of this size. Close other apps before trying again. Your saved files are not at risk.':'Con un modello di questa dimensione l\'app si è già fermata su questo dispositivo. Chiudi le altre app prima di riprovare. I file salvati non corrono rischi.'):
       (EN?'This is a heavy model (':'È un modello pesante (')+fmtSize(blob.size)+(EN?'), larger than any opened on this device so far. It may take a few minutes or make the app reload. Your saved files are not at risk.':'), più di quelli già aperti su questo dispositivo. Può richiedere qualche minuto o far ricaricare l\'app. I file salvati non corrono rischi.'),false);
     const go=document.createElement('button');go.type='button';go.className='vunzip';go.textContent=risk==='bad'?(EN?'Try again anyway':'Riprova comunque'):(EN?'Open anyway':'Apri comunque');
-    go.addEventListener('click',()=>{if(seq===vSeq&&note.isConnected){note.remove();showModel(it,blob,seq,true)}});
+    go.addEventListener('click',()=>{if(seq===vSeq&&note.isConnected){note.remove();showModel(it,blob,seq,true,find)}});
     note.append(go);vb.append(note);return
   }
   say((EN?'Opening the model…':'Apro il modello…'));box.append(note);vb.append(box);
@@ -5414,11 +5591,12 @@ async function showModel(it,blob,seq,anyway=false){
     if(!alive())return;
     if(blob.size>M3D_HEAVY)m3dRun(ext,blob.size,it.name,run);
     canvas.setAttribute('role','img');canvas.setAttribute('aria-label',(EN?'3D model ':'Modello 3D ')+it.name);
-    view=await m3dScene(blob,ext,canvas,alive,say);
+    view=await m3dScene(blob,ext,canvas,alive,say,find||m3dNear(it));
     if(!view){m3dRunEnd(run);return}
     if(!alive()){m3dRunEnd(run);view.free();return}
-    const shot=!thumbs.has(it.id)&&!it.trashedAt;
-    if(shot){view.resize(360,360,1);view.fit(1,1);keepThumb(it.id,m3dShot(view))}
+    // Materiali e immagini possono essere arrivati dopo il modello: la miniatura si aggiorna.
+    const again=thumbs.has(it.id),shot=!find&&!it.trashedAt&&(!again||view.extra>0);
+    if(shot){view.resize(360,360,1);view.fit(1,1);keepThumb(it.id,m3dShot(view),again)}
     note.remove();box.append(canvas);box.classList.remove('ai-on');setTimeout(()=>glow.remove(),500);
     const controls=new view.L.OrbitControls(view.camera,canvas);
     controls.enableDamping=!flowStill();controls.dampingFactor=.12;controls.minDistance=.15;controls.maxDistance=14;
@@ -5448,7 +5626,8 @@ async function showModel(it,blob,seq,anyway=false){
     const steady=setTimeout(()=>m3dLearn(m3dKind(ext),blob.size,true),2500);
     m3dNow={stop(){clearTimeout(steady);m3dRunEnd(run);cancelAnimationFrame(raf);watch.disconnect();controls.dispose();view.free()}};
     const n=v=>(+v.toPrecision(4)).toLocaleString(LC);
-    $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString(LC)+(EN?' triangles':' triangoli'):'');
+    $('#vInfo').textContent+=(ext==='stl'||ext==='3mf'||isStep(ext)?' · '+view.size.map(n).join(' × ')+(isStep(ext)?' mm':''):'')+(view.triangles?' · '+view.triangles.toLocaleString(LC)+(EN?' triangles':' triangoli'):'')+
+      (view.missing.length?' · '+(view.missing.length===1?(EN?'missing ':'manca ')+view.missing[0]:(EN?'missing ':'mancano ')+view.missing.length+(EN?' material files':' file di materiali')):'');
   }catch(e){
     const why=String(e?.message||''),full=blob.size>M3D_HEAVY&&(e instanceof RangeError&&!/bounds|offset|multiple/i.test(why)||/memory|alloc|abort/i.test(why));
     if(full||why==='tempo')m3dLearn(m3dKind(ext),blob.size,false);else m3dRunEnd(run);
@@ -5460,8 +5639,9 @@ async function showModel(it,blob,seq,anyway=false){
       isStep(ext)&&(why==='rete'||why==='load')?(EN?'The first CAD file needs a connection: try again when you’re online.':'Per il primo file CAD serve la connessione: riprova quando sei online.'):
       isStep(ext)&&why==='vuoto'?(EN?'The file contains no geometry: it may be an assembly that refers to other files.':'Il file non contiene geometria: potrebbe essere un assieme che rimanda ad altri file.'):
       isStep(ext)&&why==='tempo'?(EN?'The model is too complex to convert here. Tap Share to open it in another app.':'Il modello è troppo complesso da convertire qui. Tocca Condividi per aprirlo con un\'altra app.'):
-      why==='separato'?(EN?'This GLTF uses other files that aren’t included. Export it as GLB, which holds everything together.':'Questo GLTF usa altri file che non contiene. Esportalo come GLB, che riunisce tutto.'):
-      /DRACO|KTX2/i.test(why)?(EN?'The model uses an unsupported compression. Tap Share to open it in another app.':'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.'):
+      why==='rete'?(EN?'The first model with Draco compression needs a connection: try again when you’re online.':'Per il primo modello con compressione Draco serve la connessione: riprova quando sei online.'):
+      why==='separato'?(EN?'This GLTF uses other files I can’t find. Add them to the same folder or keep everything in one ZIP, or export it as GLB.':'Questo GLTF usa altri file che non trovo. Aggiungili nella stessa cartella o tieni tutto in uno ZIP, oppure esportalo come GLB.'):
+      /KTX2/i.test(why)?(EN?'The model uses an unsupported compression. Tap Share to open it in another app.':'Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un\'altra app.'):
       (EN?'Couldn’t open this model. Tap Share to open it in another app.':'Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un\'altra app.'),false)
   }
 }
@@ -5603,6 +5783,22 @@ async function unzipMany(ids){
   if(stop)text.push(stop);
   toast(text.join(' '),show,failed.length||bad||cut.length||stop?8000:5000,(EN?'Show':'Mostra'),true)
 }
+/* Apre un modello dallo ZIP senza estrarlo in archivio; materiali e immagini si leggono dallo stesso ZIP. */
+async function zipModel(it,blob,list,e,seq,button){
+  const ext=extLow(e.name),label=button.textContent;
+  if(e.size>M3D_MAX[ext]*1048576){toast(m3dOver(ext),null,7000);return}
+  button.disabled=true;button.textContent=(EN?'Opening…':'Apro…');
+  const file=await zipFile(blob,e).catch(()=>null);
+  if(seq!==vSeq||!button.isConnected)return;
+  if(!file){button.disabled=false;button.textContent=label;toast((EN?'Unreadable content.':'Contenuto non leggibile.'));return}
+  const info=$('#vInfo').textContent,back=document.createElement('button');
+  const clear=()=>{vbClear();vb.className='vbody';vb.scrollTop=0;vw.classList.remove('bare')};
+  clear();$('#vInfo').textContent=file.name+' · '+fmtSize(file.size);
+  back.type='button';back.className='vunzip vback';back.textContent=(EN?'ZIP contents':'Contenuto dello ZIP');
+  back.addEventListener('click',()=>{if(seq!==vSeq)return;clear();$('#vInfo').textContent=info;showZip(it,blob,seq)});
+  showModel({id:it.id,name:file.name,kind:'doc'},file,seq,false,m3dFinder(list.filter(o=>o!==e&&!o.locked),o=>zipFile(blob,o),e.name.replace(/\\/g,'/')));
+  vb.append(back)
+}
 async function showZip(it,blob,seq){
   const box=document.createElement('div');box.className='vdoc';vb.classList.add('doc');vb.append(box);
   if(!isZip(it))box.innerHTML='<div class="docph"><b>'+esc(extOf(it.name))+(EN?'</b>Opening…</div>':'</b>Apro…</div>');
@@ -5613,10 +5809,15 @@ async function showZip(it,blob,seq){
   box.innerHTML='<div class="vzip"><p>'+list.length.toLocaleString(LC)+(EN?' files · ':' file · ')+storageSize(total)+(EN?' once extracted':' una volta estratti')+(list.some(e=>e.locked)?(EN?' · Password protected':' · Protetto da password'):'')+'</p>'+(list.partial?'<p role="status">'+PARTIAL+'</p>':'')+
     list.slice(0,ZIP_ROWS).map(e=>'<div><span>'+esc(e.name)+'</span><small>'+storageSize(e.size)+'</small></div>').join('')+
     (list.length>ZIP_ROWS?'<p>'+(EN?'and '+(list.length-ZIP_ROWS).toLocaleString(LC)+' more files':(EN?'and ':'e altri ')+(list.length-ZIP_ROWS).toLocaleString(LC)+' file')+'</p>':'')+'</div>';
+  const open=isZip(it)&&typeof DecompressionStream==='function'?list.filter(e=>!e.locked&&m3dExt({name:e.name,kind:'doc'})).slice(0,20):[],top=box.querySelector('.vzip p'),base=e=>e.name.split(/[\\/]/).pop();
+  for(const e of open.slice().reverse()){
+    const b=document.createElement('button');b.type='button';b.className='vunzip';b.textContent=open.length===1?(EN?'Open the 3D model':'Apri il modello 3D'):(EN?'Open ':(EN?'Open ':'Apri '))+(open.some(o=>o!==e&&base(o)===base(e))?e.name:base(e));
+    b.addEventListener('click',()=>zipModel(it,blob,list,e,seq,b));top.after(b)
+  }
   if(!wanted.length||!canUnzip(it))return;
   const el=document.createElement(why?'p':'button');
   if(why)el.textContent=why;else{el.type='button';el.className='vunzip';el.textContent=(EN?'Extract to a folder':'Estrai in una cartella');el.addEventListener('click',()=>unzipAll(it,blob,wanted,seq,el))}
-  box.querySelector('.vzip p').after(el)
+  (open.length?box.querySelectorAll('.vzip .vunzip')[open.length-1]:top).after(el)
 }
 /* ---------- visore ---------- */
 let vId=null,vURL=null,vList=[],Z={s:1,x:0,y:0},vSeq=0,vPdf=null,hrTok=0,zT=0,vBlob=null,vText=null;

@@ -26,6 +26,17 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Materiali dei modelli 3D dalla v219
+
+- Gli **OBJ** si vedono con colori, immagini, trasparenze e rilievi del loro file **MTL**. Anche **GLTF**, **FBX** e **DAE** usano le immagini tenute in file a parte.
+- I file si cercano per nome accanto al modello: nella stessa cartella dell’archivio o nella stessa nota. Aggiungili insieme, oppure anche dopo: alla prima apertura la miniatura si aggiorna.
+- Uno **ZIP** che contiene modelli mostra **Apri il modello 3D**: si apre con i suoi materiali senza estrarre nulla. **Contenuto dello ZIP** torna all’elenco. RAR e 7z vanno prima estratti.
+- Se manca qualcosa il modello si apre lo stesso e in alto si legge quale file manca. Un’immagine assente non lascia più la superficie nera.
+- I **GLB con compressione Draco** si aprono. Il decodificatore, circa 250 KB, si scarica al primo uso e poi funziona senza rete.
+- I DAE senza normali non appaiono più neri.
+
+Restano fuori le texture KTX2 e DDS e i colori dipinti negli slicer dentro i 3MF. Il codice è in `src/media/model3d.js`, le prove in `check_materials` di `tests/model3d.py`.
+
 ## Impostazioni in un pannello solo dalla v218
 
 - **Personalizzazione**, **Schermata Home**, **Backup** e **Spazio e controlli** si aprono nello stesso pannello delle Impostazioni, che resta fermo e della stessa altezza: cambia solo il contenuto. Prima ogni pagina era un pannello a sé, più alto o più basso.
@@ -295,7 +306,7 @@ Le prove sono in `tests/sort.py` e `tests/schedario.py`.
 - **Documenti**: DOCX, ODT, RTF, EPUB, PPTX, ODP, EML, MSG e, solo per il testo, i vecchi DOC e PPT. L’impaginazione è semplificata: servono per leggere, non per stampare. Il testo entra nella ricerca, anche per i file già salvati. Gli allegati delle email si salvano in una cartella. Le immagini remote delle email non si caricano.
 - **Fogli**: XLSX, XLS, XLSB, XLSM, ODS come tabelle, un foglio alla volta, fino a 20.000 righe. Anche **CSV** e **TSV** diventano tabelle e il **Markdown** è formattato.
 - **Archivi**: TAR, GZ, TGZ, BZ2, XZ, RAR e 7Z fino a 300 MB si estraggono in una cartella, come gli ZIP. Quelli con password no.
-- **Disegni e modelli**: DXF e DWG come disegno (solo spazio modello); PLY, FBX, DAE, GLTF, IGES e BREP nel visore 3D. Un GLTF che rimanda ad altri file va esportato come GLB.
+- **Disegni e modelli**: DXF e DWG come disegno (solo spazio modello); PLY, FBX, DAE, GLTF, IGES e BREP nel visore 3D. Un GLTF che rimanda ad altri file va esportato come GLB (dalla v219 basta avere gli altri file accanto).
 - **Firme P7M**: si vede il documento contenuto e dal menu **…** lo si può salvare. L’app **non verifica la firma**.
 - **Solo anteprima**: Pages, Numbers, Keynote, SolidWorks e Fusion mostrano l’immagine che il programma ha salvato nel file, se c’è.
 - **Video e audio**: se il browser non riproduce un MKV o un TS, l’app prova a cambiare solo il contenitore, senza perdita (fino a 600 MB). Per AVI, WMV, MPG e simili c’è **Converti** (fino a 300 MB): scarica circa 32 MB al primo uso, può richiedere diversi minuti e l’app deve restare aperta. Dal menu **…** si salva la copia MP4. L’originale non cambia.
@@ -544,7 +555,7 @@ Per eseguire anche i test dedicati installa PyMuPDF, Pillow e Node.js e avvia og
 - I file **STL, OBJ, 3MF, GLB e STEP** (`.step`, `.stp`) si aprono nel visore: un dito ruota, due dita ingrandiscono e spostano, il doppio tocco torna alla vista iniziale. Per passare a un altro file chiudi il modello con la X. In alto si leggono i triangoli e, per STL, 3MF e STEP, le misure X × Y × Z (nell’unità del file; in millimetri per STEP). La miniatura si crea all’importazione o, per i file già salvati, alla prima apertura.
 - Dalla v159 i modelli possono arrivare a 300 MB per STL e GLB, 120 MB per OBJ, 80 MB per 3MF e 50 MB per STEP. Oltre 100, 40, 30 e 20 MB l’app chiede conferma, perché Safari non comunica la memoria del dispositivo. Impara da ciò che succede: dopo un’apertura riuscita non avvisa più fino a quella misura; se la pagina si ricarica, o la memoria non basta, avvisa prima di riprovare con modelli simili. Queste misure restano sul dispositivo e non entrano nei backup. Il modello occupa tutto lo schermo: muovendolo le barre si nascondono, un tocco le mostra o le nasconde. Durante l’apertura tutto lo schermo ha il bagliore della ricerca, e per gli STEP lunghi il tempo trascorso.
 - Dalla v196 il bagliore è diverso ogni volta che si accende: colori, lato da cui arriva, verso, velocità e grandezza sono scelti a caso, e cambiano sempre in modo evidente rispetto all’accensione precedente. Vale per i modelli 3D, la ricerca, il backup, Telegram, il testo nelle foto, gli avvisi di avanzamento e il lettore audio.
-- Gli OBJ appaiono senza i materiali, che stanno in un file separato. I GLB con compressione Draco o texture KTX2 non sono supportati. Le risorse in rete indicate da un modello non vengono scaricate.
+- Dalla v219 gli OBJ usano i materiali del file MTL e si aprono i GLB con compressione Draco. Le texture KTX2 non sono supportate. Le risorse in rete indicate da un modello non vengono scaricate.
 - Per gli **STEP** l’app scarica un convertitore di circa 8 MB alla prima apertura, poi lo conserva e funziona anche offline; aggiungere un file non lo scarica. **Libera i residui di Archivio** lo elimina: si riscarica quando serve. Il convertitore è occt-import-js 0.0.23 con Open CASCADE, licenza LGPL 2.1, in file separati e non modificati dentro `vendor/`.
 - Gli **ZIP** mostrano l’elenco dei file contenuti, letto dall’indice. Dalla v157 **Estrai in una cartella** aggiunge i file all’archivio in una nuova cartella con il nome dello ZIP, che resta dov’è: fino a 500 file e 300 MB per ZIP. Le sottocartelle non vengono ricreate. Sono esclusi gli ZIP protetti da password, quelli allegati a una nota e quelli nel cestino. Serve iOS 16.4 o successivo.
 - Dalla v164 si estraggono **più ZIP insieme**: selezionali, tocca i tre puntini e poi **Estrai**. Ogni ZIP ha la sua cartella e i limiti valgono per ciascuno. La voce compare solo se la selezione contiene soltanto ZIP. Se uno non si può estrarre, gli altri proseguono e l’avviso finale dice quale è rimasto fuori.

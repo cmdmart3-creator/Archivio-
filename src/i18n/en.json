@@ -509,7 +509,11 @@
   "Per il primo file CAD serve la connessione: riprova quando sei online.": "The first CAD file needs a connection: try again when you’re online.",
   "Il file non contiene geometria: potrebbe essere un assieme che rimanda ad altri file.": "The file contains no geometry: it may be an assembly that refers to other files.",
   "Il modello è troppo complesso da convertire qui. Tocca Condividi per aprirlo con un'altra app.": "The model is too complex to convert here. Tap Share to open it in another app.",
-  "Questo GLTF usa altri file che non contiene. Esportalo come GLB, che riunisce tutto.": "This GLTF uses other files that aren’t included. Export it as GLB, which holds everything together.",
+  "Questo GLTF usa altri file che non trovo. Aggiungili nella stessa cartella o tieni tutto in uno ZIP, oppure esportalo come GLB.": "This GLTF uses other files I can’t find. Add them to the same folder or keep everything in one ZIP, or export it as GLB.",
+  "Per il primo modello con compressione Draco serve la connessione: riprova quando sei online.": "The first model with Draco compression needs a connection: try again when you’re online.",
+  "Contenuto dello ZIP": "ZIP contents",
+  "Apri il modello 3D": "Open the 3D model",
+  "file di materiali": "material files",
   "Il modello usa una compressione non supportata. Tocca Condividi per aprirlo con un'altra app.": "The model uses an unsupported compression. Tap Share to open it in another app.",
   "Non riesco ad aprire questo modello. Tocca Condividi per aprirlo con un'altra app.": "Couldn’t open this model. Tap Share to open it in another app.",
   "Gli archivi protetti da password non si possono estrarre qui.": "Password-protected archives can’t be extracted here.",
@@ -1006,6 +1010,8 @@
   "Attendi la fine dell’operazione in corso": "Wait for the current operation to finish"
  },
  "exact": {
+  "manca ": "missing ",
+  "mancano ": "missing ",
   " lette": " read",
   " di ": " of ",
   " e ": " and ",

@@ -56,7 +56,8 @@ def check_offline(browser, url):
     STALLED.clear()
     assert waited < 3.5, f'apertura in {waited:.1f} s con la rete ferma'
     # Il convertitore STEP non si scarica con l'app, ma al primo uso resta disponibile senza rete.
-    engine = ['vendor/occt-import-js-0.0.23.js', 'vendor/occt-import-js-0.0.23.wasm']
+    engine = ['vendor/occt-import-js-0.0.23.js', 'vendor/occt-import-js-0.0.23.wasm',
+              'vendor/draco-three-0.170.0.js', 'vendor/draco-three-0.170.0.wasm']
     assert page.evaluate("async list=>(await Promise.all(list.map(p=>caches.match(new URL(p,location.href).href)))).every(r=>!r)", engine)
     for path in engine:
         page.evaluate('async path=>{await (await fetch(path)).blob()}', path)
@@ -69,7 +70,7 @@ def check_offline(browser, url):
     }''')
     for path in ['fonts/RoundPegs-Regular.woff2', 'fonts/Tiny5Mono-CRTBold.woff2', 'fonts/Outfit-Regular.woff2',
                  'vendor/pdf-lib-1.17.1.min.js', 'vendor/pdfjs-3.11.174.min.js', 'vendor/pdfjs-worker-3.11.174.min.js',
-                 'vendor/three-0.170.0-archivio-2.min.js', *engine]:
+                 'vendor/three-0.170.0-archivio-3.min.js', *engine]:
         assert page.evaluate('async path=>(await (await fetch(path)).blob()).size', path) == (HTML.parent / path).stat().st_size
     new_note(page)
     page.fill('#nbody', 'Nota senza rete')

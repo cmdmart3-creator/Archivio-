@@ -1,4 +1,4 @@
-three-0.170.0-archivio-2.min.js contiene parti di three.js, fflate e meshoptimizer, tutte con licenza MIT.
+three-0.170.0-archivio-3.min.js contiene parti di three.js, fflate e meshoptimizer, tutte con licenza MIT.
 
 == three.js ==
 The MIT License
@@ -29,3 +29,9 @@ Copyright (c) 2023 Arjun Barrett
 Copyright (C) 2016-2024 Arseny Kapoulkine
 
 Il testo della licenza MIT riportato sopra vale anche per fflate e meshoptimizer, con i rispettivi titolari.
+
+== Draco ==
+Copyright 2016-2024 The Draco Authors
+
+draco-three-0.170.0.js e draco-three-0.170.0.wasm sono il decodificatore Draco distribuito con three.js 0.170.0, senza modifiche,
+con licenza Apache 2.0. Il testo della licenza è in formati.LICENSE.txt.

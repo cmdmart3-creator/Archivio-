@@ -8,7 +8,7 @@ import zipfile
 from PIL import Image, ImageChops
 from regression import DB, HTML, URL, items, ready, serve, sync_playwright
 
-LIB = 'vendor/three-0.170.0-archivio-2.min.js'
+LIB = 'vendor/three-0.170.0-archivio-3.min.js'
 STEP_LIB = 'vendor/occt-import-js-0.0.23'
 P = [(0, 0, 0), (40, 0, 0), (40, 20, 0), (0, 20, 0), (0, 0, 10), (40, 0, 10), (40, 20, 10), (0, 20, 10)]
 F = [(0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7), (0, 1, 5), (0, 5, 4), (1, 2, 6), (1, 6, 5),
@@ -386,6 +386,204 @@ def check_step(page, context, requests):
     assert app(page, 'm3dNow') is None
 
 
+def picture(colour, kind='PNG'):
+    out = io.BytesIO()
+    Image.new('RGB', (8, 8), colour).save(out, kind)
+    return out.getvalue()
+
+
+def dressed(mtl='mtllib pezzo rosso.mtl\n'):
+    uv = 'vt 0 0\nvt 1 0\nvt 1 1\n'
+    return (mtl + '\n'.join('v %g %g %g' % p for p in P) + '\n' + uv + 'usemtl vernice\n' +
+            '\n'.join('f %d/1 %d/2 %d/3' % tuple(n + 1 for n in f) for f in F) + '\n').encode()
+
+
+# Kd nero con un'immagine, opzioni prima del nome, percorso di Windows e spazi: casi comuni nei file esportati.
+MTL = b'# prova\r\nnewmtl vernice\r\nKd 0 0 0\r\nKs 0.5 0.5 0.5\r\nNs 250\r\nd 1\r\nTr 1\r\nmap_Kd -s 1 1 1 C:\\lavoro\\Texture\\colore uno.png\r\n'
+
+
+def zipped(files):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+    return out.getvalue()
+
+
+def gltf(image='textures/a%20b.png'):
+    data = glb()
+    size = struct.unpack('<I', data[12:16])[0]
+    doc = json.loads(data[20:20 + size])
+    body = data[28 + size:] + struct.pack('<16f', *[.5] * 16)
+    doc['images'] = [dict(uri=image)]
+    doc['buffers'] = [dict(uri='scene.bin', byteLength=len(body))]
+    doc['bufferViews'].append(dict(buffer=0, byteOffset=len(body) - 64, byteLength=64))
+    doc['accessors'].append(dict(bufferView=2, componentType=5126, count=8, type='VEC2'))
+    doc['meshes'][0]['primitives'][0]['attributes']['TEXCOORD_0'] = 2
+    doc['materials'][0]['pbrMetallicRoughness']['metallicFactor'] = 0
+    return json.dumps(doc).encode(), body
+
+
+def dae():
+    points = ' '.join('%g %g %g' % p for p in P)
+    index = ' '.join('%d 0' % n for f in F for n in f)
+    source = lambda name, data, count, axes: (
+        f'<source id="{name}"><float_array id="{name}a" count="{count * len(axes)}">{data}</float_array><technique_common>'
+        f'<accessor source="#{name}a" count="{count}" stride="{len(axes)}">' + ''.join(f'<param name="{a}" type="float"/>' for a in axes) +
+        '</accessor></technique_common></source>')
+    return ('<?xml version="1.0"?><COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1"><asset><up_axis>Y_UP</up_axis></asset>'
+            '<library_images><image id="i"><init_from>img/foto &amp; co.tga</init_from></image></library_images>'
+            '<library_effects><effect id="e"><profile_COMMON><newparam sid="s"><surface type="2D"><init_from>i</init_from></surface></newparam>'
+            '<newparam sid="t"><sampler2D><source>s</source></sampler2D></newparam><technique sid="c"><lambert><diffuse><texture texture="t" texcoord="UV"/></diffuse></lambert></technique>'
+            '</profile_COMMON></effect></library_effects><library_materials><material id="m"><instance_effect url="#e"/></material></library_materials>'
+            '<library_geometries><geometry id="g"><mesh>' + source('p', points, 8, 'XYZ') + source('u', '0.5 0.5', 1, 'ST') +
+            f'<vertices id="v"><input semantic="POSITION" source="#p"/></vertices><triangles count="{len(F)}" material="x"><input semantic="VERTEX" source="#v" offset="0"/>'
+            f'<input semantic="TEXCOORD" source="#u" offset="1"/><p>{index}</p></triangles></mesh></geometry></library_geometries>'
+            '<library_visual_scenes><visual_scene id="w"><node><instance_geometry url="#g"><bind_material><technique_common><instance_material symbol="x" target="#m"/>'
+            '</technique_common></bind_material></instance_geometry></node></visual_scene></library_visual_scenes><scene><instance_visual_scene url="#w"/></scene></COLLADA>').encode()
+
+
+def fbx():
+    points = ','.join('%g,%g,%g' % p for p in P)
+    index = ','.join('%d,%d,%d' % (a, b, -c - 1) for a, b, c in F)
+    return f"""; FBX 7.4.0 project file
+FBXHeaderExtension:  {{
+	FBXVersion: 7400
+}}
+GlobalSettings:  {{
+	Version: 1000
+}}
+Objects:  {{
+	Geometry: 10, "Geometry::", "Mesh" {{
+		Vertices: *24 {{
+			a: {points}
+		}}
+		PolygonVertexIndex: *36 {{
+			a: {index}
+		}}
+		LayerElementUV: 0 {{
+			Version: 101
+			Name: "UVMap"
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "IndexToDirect"
+			UV: *2 {{
+				a: 0.5,0.5
+			}}
+			UVIndex: *36 {{
+				a: {','.join('0' * 36)}
+			}}
+		}}
+	}}
+	Model: 20, "Model::pezzo", "Mesh" {{
+		Version: 232
+	}}
+	Material: 30, "Material::vernice", "" {{
+		Version: 102
+		ShadingModel: "phong"
+	}}
+	Video: 40, "Video::foto", "Clip" {{
+		Type: "Clip"
+		Filename: "D:\\lavoro\\foto.png"
+		RelativeFilename: "..\\lavoro\\foto.png"
+	}}
+	Texture: 50, "Texture::foto", "" {{
+		Type: "TextureVideoClip"
+		FileName: "D:\\lavoro\\foto.png"
+		RelativeFilename: "..\\lavoro\\foto.png"
+	}}
+}}
+Connections:  {{
+	C: "OO",20,0
+	C: "OO",10,20
+	C: "OO",30,20
+	C: "OP",50,30, "DiffuseColor"
+	C: "OO",40,50
+}}
+""".encode()
+
+
+# Colore al centro della miniatura.
+TINT = """async id=>{const b=await createImageBitmap(await get('thumbs',id)),c=document.createElement('canvas');
+  c.width=c.height=360;const x=c.getContext('2d');x.drawImage(b,0,0);return [...x.getImageData(180,180,1,1).data].slice(0,3)}"""
+
+
+def is_red(rgb):
+    return rgb[0] > 90 and rgb[0] > 2 * max(rgb[1:])
+
+
+def centre(page):
+    page.wait_for_timeout(350)
+    return Image.open(io.BytesIO(page.screenshot())).convert('RGB').getpixel((195, 422))
+
+
+def check_materials(page, context):
+    red = picture((230, 10, 10))
+    doc, body = gltf()
+    # Aggiunti insieme: la miniatura nasce già con i materiali.
+    db = add(page, [('vestito.obj', '', dressed()), ('pezzo rosso.mtl', '', MTL), ('colore uno.png', 'image/png', red)])
+    assert is_red(app(page, TINT, db['vestito.obj']['id'])), app(page, TINT, db['vestito.obj']['id'])
+    show(page, db['vestito.obj'])
+    app_wait(page, '()=>!!m3dNow')
+    assert 'manca' not in page.inner_text('#vInfo') and is_red(centre(page))
+    close(page)
+    # Senza MTL si vede la forma e si dice che cosa manca; quando arriva, l'apertura successiva aggiorna la miniatura.
+    db = add(page, [('solo.obj', '', dressed('mtllib tinta.mtl\n') + b'# solo\n')])
+    assert not is_red(app(page, TINT, db['solo.obj']['id']))
+    show(page, db['solo.obj'])
+    app_wait(page, '()=>!!m3dNow')
+    assert 'manca tinta.mtl' in page.inner_text('#vInfo')
+    close(page)
+    add(page, [('tinta.mtl', '', b'newmtl vernice\nKd 1 0 0\nmap_Kd assente.png\n')])
+    show(page, db['solo.obj'])
+    app_wait(page, '()=>!!m3dNow')
+    # L'immagine manca: resta il colore, non una superficie nera.
+    assert 'manca assente.png' in page.inner_text('#vInfo') and is_red(centre(page))
+    page.wait_for_function("""async([code,id])=>{const c=await window.app('('+code+')')(id);return c[0]>90&&c[0]>2*c[1]}""", arg=[TINT, db['solo.obj']['id']])
+    close(page)
+    # Dentro uno ZIP: file con lo stesso nome in cartelle diverse, senza salvare nulla nell'archivio.
+    kits = {
+        'obj.zip': {'blu/a.obj': dressed('mtllib a.mtl\n'), 'blu/a.mtl': b'newmtl vernice\nmap_Kd t.png\n', 'blu/t.png': picture((10, 10, 230)),
+                    'rosso/a.obj': dressed('mtllib a.mtl\n'), 'rosso/a.mtl': b'newmtl vernice\nmap_Kd t.png\n', 'rosso/t.png': red},
+        'gltf.zip': {'scene.gltf': doc, 'scene.bin': body, 'textures/a b.png': red},
+        'dae.zip': {'pezzo.dae': dae(), 'img/foto & co.tga': picture((230, 10, 10), 'TGA')},
+        'fbx.zip': {'source/pezzo.fbx': fbx(), 'textures/foto.png': red}}
+    db = add(page, [(n, 'application/zip', zipped(f)) for n, f in kits.items()])
+    count = len(items(page))
+    for name in kits:
+        show(page, db[name])
+        page.wait_for_selector('.vzip .vunzip')
+        buttons = page.locator('.vzip .vunzip').all_inner_texts()
+        assert buttons == (['Apri blu/a.obj', 'Apri rosso/a.obj'] if name == 'obj.zip' else ['Apri il modello 3D']) + ['Estrai in una cartella'], buttons
+        for n in range(len(buttons) - 1):
+            page.locator('.vzip .vunzip').nth(n).click()
+            app_wait(page, '()=>!!m3dNow')
+            info, tone = page.inner_text('#vInfo'), centre(page)
+            assert '12 triangoli' in info and 'manca' not in info, (name, info)
+            assert is_red(tone) if name != 'obj.zip' or n else tone[2] > 2 * tone[0], (name, n, tone)
+            page.click('.vback')
+            page.wait_for_selector('.vzip .vunzip')
+            assert app(page, 'm3dNow') is None and page.inner_text('#vInfo').startswith('File'), page.inner_text('#vInfo')
+        close(page)
+    assert len(items(page)) == count and db['obj.zip']['id'] not in app(page, '[...thumbs.keys()]')
+    # GLTF senza la geometria: si spiega che cosa fare.
+    db = add(page, [('orfano.gltf', '', gltf('altro.png')[0])])
+    show(page, db['orfano.gltf'])
+    page.wait_for_selector('#vBody:has-text("altri file che non trovo")')
+    close(page)
+    # Draco: serve la rete solo la prima volta.
+    cube = (HTML.parent / 'tests/fixtures/cubo-draco.glb').read_bytes()
+    context.route('**/vendor/draco-*', lambda r: r.abort())
+    db = add(page, [('compresso.glb', '', cube)])
+    show(page, db['compresso.glb'])
+    page.wait_for_selector('#vBody:has-text("compressione Draco serve la connessione")')
+    close(page)
+    context.route('**/vendor/draco-*', lambda r: r.fulfill(path=HTML.parent / r.request.url[len(URL):]))
+    show(page, db['compresso.glb'])
+    app_wait(page, '()=>!!m3dNow')
+    assert '12 triangoli' in page.inner_text('#vInfo') and is_red(centre(page))
+    close(page)
+
+
 def check_zip_text(page):
     db = add(page, [('dati.zip', 'application/zip', packed()), ('finto.zip', 'application/zip', b'niente'),
                     ('config.yaml', '', b'chiave: valore'), ('vecchio.py', '', b'print(1)')])
@@ -421,7 +619,7 @@ def check_unzip(page):
     before = set(i['id'] for i in db.values())
     for folder in ['kit', 'kit 2']:
         show(page, db['kit.zip'])
-        page.click('.vunzip')
+        page.click('.vunzip:has-text("Estrai in")')
         page.wait_for_selector('#viewer', state='hidden')
         if folder == 'kit 2':  # gli stessi file: l'avviso sui duplicati vale anche qui
             for _ in range(4):
@@ -498,7 +696,8 @@ if __name__ == '__main__':
         page.goto(URL)
         ready(page)
         for check in (lambda p: check_models(p, requests), check_gestures, check_missing_thumb, check_heavy, check_glow,
-                      lambda p: check_step(p, context, requests), check_zip_text, check_unzip, check_unzip_many):
+                      lambda p: check_step(p, context, requests), check_zip_text, check_unzip, check_unzip_many,
+                      lambda p: check_materials(p, context)):
             check(page)
         assert not errors, errors
         browser.close()
