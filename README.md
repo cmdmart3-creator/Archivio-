@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Pannello delle cartelle satinato dalla v227
+
+**Nuova cartella**, **Modifica** e **Sposta in cartella** hanno lo stesso fondo satinato dei fogli e dei menu: lasciano intravedere, sfocato, ciò che sta dietro. Prima il fondo era pieno.
+
 ## Stile dei numeri nel lettore audio e negli allegati dalla v226
 
 Lo stile scelto in **Impostazioni → Aspetto → Numeri** vale anche per il tempo grande del lettore audio e per le sigle degli allegati nelle note (PDF, ZIP…). Prima restavano a puntini, tranne le sigle con Pixel. Con **Punctum** i due punti del tempo sono tondi e le sigle restano a puntini, più leggibili in piccolo.
