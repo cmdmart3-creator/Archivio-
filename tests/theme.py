@@ -138,6 +138,10 @@ def check_switch(browser):
     glass = page.evaluate(look)
     assert glass == ['dark', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)', 'rgba(42, 42, 47, 0.72)'], glass
     assert page.evaluate(meta)[0] == 'black-translucent'
+    # Il pannello delle cartelle è satinato come i fogli e i menu.
+    same = "['#fCard','.dockmenu'].map(s=>{const c=getComputedStyle(document.querySelector(s));return [c.backgroundColor,c.backdropFilter].join()})"
+    card, menu = page.evaluate(same)
+    assert card == menu and 'blur(28px)' in card, (card, menu)
     click(page, '#bSet')
     click(page, '.seg[data-k="bg.kind"] [data-v="light"]')
     # Con la macchina carica il colore del + arriva qualche fotogramma dopo.

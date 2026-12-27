@@ -17,6 +17,8 @@ html:root body.t2 :is(.dockmenu,.sheet,.ss,.toast,dialog){box-shadow:var(--s-hig
 html:root body.t2 dialog{border:0;border-radius:28px}
 /* finestre con un fondo proprio legato all'id: regola a parte, per non alzare la precedenza delle altre */
 html:root body.t2 :is(#notePanel,#linksDlg,#pdfTools,#vaultDlg,#duplicatePrompt){background:var(--s-float);border:0;border-radius:28px;-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
+/* Nuova cartella, Modifica e Sposta: satinato come i fogli */
+html:root body.t2 #fCard{background:var(--s-float);-webkit-backdrop-filter:var(--s-blur);backdrop-filter:var(--s-blur);box-shadow:var(--s-high)}
 html:root body.t2 dialog::backdrop{background:var(--l-scrim,rgba(0,0,0,.5));-webkit-backdrop-filter:none;backdrop-filter:none}
 html:root body.t2 #bSearch{color:rgb(var(--w)/.75);background:var(--s-float);box-shadow:var(--s-low)}
 html:root body.t2 #bAdd{background:var(--btn);color:var(--btnk)}
@@ -28,7 +30,6 @@ html:root body.t2 :is(.ss,.sheet,.dpage,.toolpanel,#notePanel,#vaultDlg,#fCard) 
 /* ---- sulla pagina ---- */
 /* La conferma sta sopra a tutto: fondo pieno, o il testo si mescola con l'elenco. */
 html:root:root body.t2 .dlg :is(.dcard,.dlg-no){background:var(--l-top,#2b2b30)}
-html:root body.t2 #fCard{background:var(--l-top,#222226);box-shadow:var(--s-high)}
 html:root body.t2 :is(.dcard,.trashbar,.sortbar,.fth,.ach,.allbtn,.tile,.hero,.dlg-no){background:var(--s-base)}
 html:root body.t2 .dcard:not(.on){box-shadow:var(--s-edge)}
 html:root body.t2 .hero{box-shadow:var(--s-edge)}
