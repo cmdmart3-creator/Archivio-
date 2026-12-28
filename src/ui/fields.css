@@ -11,5 +11,10 @@
 .rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgb(var(--w)/.09);color:var(--ink);font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
 .rmsg::placeholder{color:rgb(var(--w)/.45)}
 .rquick::-webkit-scrollbar{display:none}
+/* password sbagliata: il campo trema (askPass) e resta segnato finché non si riscrive */
+#pIn{transition:box-shadow .2s}
+#pIn[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--l-red,#ff6961)}
+#pM.bad{color:var(--l-red,#ff6961)}
+#pdlg.busy #pOk{opacity:.55}
 .rok{background:var(--btn)!important;color:var(--btnk)!important;box-shadow:none!important}
 .rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:var(--l-red,#ff6961);font:600 15px -apple-system,system-ui,sans-serif}

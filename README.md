@@ -26,6 +26,15 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## Password, lettore e selezione più chiari dalla v228
+
+- **Password di un backup sbagliata**: la finestra resta aperta, il campo trema e il messaggio diventa rosso. Prima si chiudeva e si riapriva. Dopo tre errori il file viene saltato, come prima.
+- **Riproduci e Pausa**: le due icone si scambiano sfumando, invece che di scatto.
+- **Elementi scelti**: nel numero della selezione girano solo le cifre cambiate, come nella Home.
+- Con i movimenti ridotti cambia solo lo stato.
+
+Le prove sono in `tests/interrupted.py`, `tests/player.py` e `tests/motion.py`.
+
 ## Pannello delle cartelle satinato dalla v227
 
 **Nuova cartella**, **Modifica** e **Sposta in cartella** hanno lo stesso fondo satinato dei fogli e dei menu: lasciano intravedere, sfocato, ciò che sta dietro. Prima il fondo era pieno.

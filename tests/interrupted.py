@@ -92,6 +92,64 @@ def check_lost_answer(page, net):
     assert run(page, 'liveItems().map(i=>i.name).sort()') == ['resta.txt', 'tieni.txt']
 
 
+def check_wrong_password(page, net):
+    # Password sbagliata: la finestra resta aperta, il campo trema e si può riprovare subito.
+    note = dict(id='n', kind='note', body='x', addedAt=1, modAt=1)
+    page.evaluate('b=>{window.plain=new Uint8Array(b)}', list(packed(dict(v=2, at=5, items=[note], all=['n'], folders=[]))['buffer']))
+    locked = run(page, """(async()=>{const s=new Uint8Array(16).fill(7),key=await aesKey(await deriveRaw('giusta',s));
+      return [...new Uint8Array(await (await encBuf(plain.buffer,key,s)).arrayBuffer())]})()""")
+    copy = dict(name='copia.arc', mimeType='application/octet-stream', buffer=bytes(locked))
+    page.evaluate("""()=>{window.shakes=0;window.closed=0;const go=Element.prototype.animate;
+      Element.prototype.animate=function(k,o){if(this.id==='pIn')shakes++;return go.call(this,k,o)};
+      new MutationObserver(()=>{if(!document.querySelector('#pdlg').classList.contains('in'))closed++}).observe(document.querySelector('#pdlg'),{attributes:true})}""")
+    look = """()=>{const i=document.querySelector('#pIn');return [document.querySelector('#pM').textContent,i.getAttribute('aria-invalid'),i.value,shakes,closed,document.activeElement===i]}"""
+
+    def ask():
+        page.set_input_files('#zin', [copy])
+        page.wait_for_selector('#pdlg.in')
+        page.wait_for_timeout(100)
+        page.evaluate('()=>{shakes=closed=0}')
+
+    def wrong(n, enter=False):
+        page.fill('#pIn', 'errata')
+        page.press('#pIn', 'Enter') if enter else page.click('#pOk')
+        page.wait_for_function('n=>shakes===n', arg=n)
+        assert page.evaluate(look) == ['Password sbagliata: riprova.', 'true', '', n, 0, True], page.evaluate(look)
+
+    def ended():
+        page.evaluate("""async()=>{while(await run('IMPORTING')||!document.querySelector('#pdlg').hidden)await new Promise(r=>setTimeout(r,30))}""")
+
+    ask()
+    assert page.evaluate(look)[:2] == ['I backup sono cifrati: scrivi la password.', 'false']
+    wrong(1)
+    wrong(2, True)
+    # Riscrivendo il segno rosso sparisce; quella giusta apre la copia.
+    page.fill('#pIn', 'giusta')
+    assert page.evaluate(look)[1] == 'false'
+    page.click('#pOk')
+    ended()
+    assert run(page, 'liveItems().map(i=>i.id)') == ['n']
+    # Al terzo errore la finestra si chiude e il file viene saltato.
+    ask()
+    wrong(1)
+    wrong(2)
+    page.fill('#pIn', 'errata')
+    page.click('#pOk')
+    ended()
+    assert page.evaluate('shakes') == 2
+    # Annulla durante la verifica chiude subito e interrompe; con i movimenti ridotti niente tremito.
+    page.evaluate("document.documentElement.classList.add('rm')")
+    ask()
+    page.fill('#pIn', 'errata')
+    page.click('#pOk')
+    page.wait_for_function("document.querySelector('#pIn').getAttribute('aria-invalid')==='true'")
+    assert page.evaluate('shakes') == 0
+    page.fill('#pIn', 'giusta')
+    page.evaluate("()=>{document.querySelector('#pOk').click();document.querySelector('#pNo').click()}")
+    ended()
+    assert page.inner_text('#tm') == 'Importazione annullata', page.inner_text('#tm')
+
+
 class Telegram:
     """Riceve le copie; con lose la copia arriva ma la risposta si perde."""
     def __init__(self):
@@ -114,7 +172,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         failed = []
-        for check in (check_folders_when_full, check_dropped_video, check_lost_answer):
+        for check in (check_folders_when_full, check_dropped_video, check_lost_answer, check_wrong_password):
             context = browser.new_context(locale='it-IT', viewport={'width': 390, 'height': 800})
             net = Telegram()
             context.route('**/*', net)

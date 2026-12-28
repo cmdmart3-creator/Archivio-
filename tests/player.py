@@ -64,12 +64,32 @@ def check_number_style(page):
                      'tiny': ['Tiny5 Mono'] * 2, 'punctum': ['Punctum', 'Doto'], 'outfit': ['Outfit'] * 2}, fonts
 
 
+def check_play_icon(page):
+    """Le icone di Riproduci e Pausa si scambiano nello stesso punto e ne resta una sola."""
+    look = """async n=>{const b=document.querySelector('[data-mp=play]'),m=document.querySelector('#vBody audio');
+      for(let i=0;i<n;i++){const e=new Promise(r=>m.addEventListener(m.paused?'play':'pause',r,{once:true}));b.click();await e}
+      const s=[...b.children].map(e=>e.getBoundingClientRect()),c=r=>[r.x+r.width/2,r.y+r.height/2].map(Math.round).join();
+      return [b.dataset.icon,s.length,new Set(s.map(c)).size,b.children.length&&b.getAnimations({subtree:true}).filter(a=>!(a instanceof CSSTransition)).length]}"""
+    one = "document.querySelectorAll('[data-mp=play]>svg').length===1"
+    assert page.evaluate(one)
+    assert page.evaluate(look, 1) == ['pause', 2, 1, 2]
+    page.wait_for_function(one)
+    assert page.evaluate(look, 1) == ['play', 2, 1, 2]
+    assert page.evaluate(look, 2) == ['play', 2, 1, 2]   # tocchi ravvicinati
+    page.wait_for_function(one)
+    page.evaluate("document.documentElement.classList.add('rm')")
+    assert page.evaluate(look, 1) == ['pause', 1, 1, 0]
+    assert page.evaluate(look, 1) == ['play', 1, 1, 0]
+    page.evaluate("()=>{document.documentElement.classList.remove('rm');document.querySelector('#vBody audio').currentTime=0}")
+
+
 def check_audio(page, db):
     page.locator(f'#list [data-id="{db["tono.wav"]}"]').first.click()
     page.wait_for_selector('#vBody .mp-s.wave')
     page.wait_for_timeout(500)
     assert page.inner_text('.mp-d') == '0:30'
     check_number_style(page)
+    check_play_icon(page)
     check_top_menu(page)
     shot(page, 'audio-menu')
     page.click('#vFavM')

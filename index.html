@@ -593,6 +593,11 @@ html:root body.t2 #list .row.row.sel{background:rgba(10,132,255,.14)}
 .rmsg{width:100%;height:48px;border:0;border-radius:16px;background:rgb(var(--w)/.09);color:var(--ink);font:400 17px -apple-system,system-ui,sans-serif;padding:0 14px;outline:0}
 .rmsg::placeholder{color:rgb(var(--w)/.45)}
 .rquick::-webkit-scrollbar{display:none}
+/* password sbagliata: il campo trema (askPass) e resta segnato finché non si riscrive */
+#pIn{transition:box-shadow .2s}
+#pIn[aria-invalid=true]{box-shadow:inset 0 0 0 1.5px var(--l-red,#ff6961)}
+#pM.bad{color:var(--l-red,#ff6961)}
+#pdlg.busy #pOk{opacity:.55}
 .rok{background:var(--btn)!important;color:var(--btnk)!important;box-shadow:none!important}
 .rdel{height:46px;border:0;border-radius:23px;background:rgba(255,69,58,.12);color:var(--l-red,#ff6961);font:600 15px -apple-system,system-ui,sans-serif}
 
@@ -796,6 +801,7 @@ body.selecting #mainbar{display:none;opacity:0;pointer-events:none}
 .mpc button{display:grid;place-items:center;flex:none;color:inherit;transition:scale .16s var(--ease)}
 .mpc button:active{scale:.93}
 .mp-play{width:76px;height:76px;border-radius:50%}
+.mp-play>svg{grid-area:1/1}
 .mp-skip{width:52px;height:52px;border-radius:50%}
 .mp-sm{min-width:44px;height:44px;font-size:14px;font-weight:600}
 .mp-s{--mp:0%;position:relative;display:flex;align-items:center;height:36px;touch-action:none;cursor:pointer;border-radius:8px}
@@ -1422,7 +1428,7 @@ body.t2 :is(.sheet,dialog) .cgt{color:rgb(var(--w)/.62)}
 #vFav.favgo>svg path,#nbFav.favgo>svg path{fill:none}
 .favfx .halo{width:34px;height:34px;border:2px solid;border-radius:50%;opacity:0}
 .favfx .spark{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0}
-.num.rolling{position:relative;-webkit-text-fill-color:transparent}
+:is(.num,.cn).rolling{position:relative;-webkit-text-fill-color:transparent}
 .roll{position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor;clip-path:inset(-.08em -3em)}   /* di lato libero: il numero di prima poteva essere più lungo */
 .roll>i{position:absolute;top:0;font-style:normal;white-space:pre}
 .roll>i::before{content:attr(data-c)}
@@ -1914,7 +1920,7 @@ try{uiApply(uiLoad())}catch(e){}
 <div class="dlg attop" id="pdlg" hidden role="dialog" aria-modal="true" aria-labelledby="pT">
   <div class="dlg-bg" id="pBg"></div>
   <div class="dlg-c">
-    <div class="dcard wide d-all rcard"><span class="lbl" id="pT">Backup cifrato</span><span class="tgx" id="pM">Scrivi la password dei backup.</span><input class="rmsg" id="pIn" type="password" autocomplete="current-password" enterkeyhint="go"></div>
+    <div class="dcard wide d-all rcard"><span class="lbl" id="pT">Backup cifrato</span><span class="tgx" id="pM" role="status">Scrivi la password dei backup.</span><input class="rmsg" id="pIn" type="password" aria-labelledby="pT" aria-describedby="pM" autocomplete="current-password" enterkeyhint="go"></div>
     <div class="dlg-b"><button class="dlg-no" id="pNo">Annulla</button><button class="dlg-ok rok" id="pOk">Apri</button></div>
   </div>
 </div>
@@ -2542,7 +2548,7 @@ let filter='all',PREVF='all';
   setTimeout(()=>{if([...items.values()].some(i=>i.kind==='pdf'&&live(i)))pdfWarm()},1200);
   setTimeout(bgPump,4000);setTimeout(tgAuto,7000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){setTimeout(bgPump,2000);setTimeout(tgAuto,3500)}});
 })();
-const VERSION=227;
+const VERSION=228;
 let pendingReload=false;
 const busy=()=>!!document.querySelector('dialog[open],.dlg:not([hidden]),#toast.on.sticky')||
   IMPORTING||!!BKRUN||!!BK||!!TGRUN||PEND.length>0||NP.length>0||UNZIPPING||VOID.size>0||
@@ -3307,8 +3313,10 @@ listEl.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.cli
 listEl.addEventListener('contextmenu',e=>e.preventDefault());
 // Elementi della schermata: nella Home anche i Preferiti.
 const selIds=()=>filter==='all'&&!ARCH&&!TRASH?[...new Set([...ORDER.fav,...ORDER.list])]:selFold()?fList().map(f=>f.id):ORDER.list;
-function selCount(){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?(EN?'None':'Nessuna'):(EN?'None':'Nessuno')):fem?(EN?'All':'Tutte'):(EN?'All':'Tutti');$('#sAll').setAttribute('aria-label',full?(EN?'Deselect all':'Deseleziona tutto'):(EN?'Select all':'Seleziona tutto'));$('#sCount').innerHTML=n===0?(EN?'Select':'Seleziona'):n+'<span class="cw"> '+(fem?(n===1?(EN?'selected':'scelta'):(EN?'selected':'scelte')):n===1?(EN?'selected':'scelto'):(EN?'selected':'scelti'))+'</span>'}
-function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sMove').hidden=TRASH||selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?(EN?'Restore':'Ripristina'):(EN?'Archive':'Archivia'))+'</span>';$('#sDel').setAttribute('aria-label',TRASH?(EN?'Delete selected forever':'Elimina per sempre i selezionati'):selFold()?(EN?'Delete selected folders':'Elimina le cartelle selezionate'):(EN?'Delete selected':'Elimina selezionati'));SEL.on=true;SEL.ids=new Set(id?[id]:[]);SELOUT=null;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount();selPaint();if(id)selIn(id)}
+// Il numero gira solo per le cifre cambiate, come nella Home (ui/accents.js); all'inizio di una selezione compare intero.
+function selCount(first){const n=SEL.ids.size,ids=selIds(),full=ids.length>0&&ids.every(id=>SEL.ids.has(id)),fem=selFold();$('#sAll').textContent=full?(fem?(EN?'None':'Nessuna'):(EN?'None':'Nessuno')):fem?(EN?'All':'Tutte'):(EN?'All':'Tutti');$('#sAll').setAttribute('aria-label',full?(EN?'Deselect all':'Deseleziona tutto'):(EN?'Select all':'Seleziona tutto'));const c=$('#sCount'),was=first?undefined:c.querySelector('.cn')?.textContent;if(first||!n)ROLLS.get('sel')?.end();
+  c.innerHTML=n===0?(EN?'Select':'Seleziona'):'<span class="cn">'+n+'</span><span class="cw"> '+(fem?(n===1?(EN?'selected':'scelta'):(EN?'selected':'scelte')):n===1?(EN?'selected':'scelto'):(EN?'selected':'scelti'))+'</span>';if(n)rollDigits(c.firstChild,'sel',was)}
+function startSel(id){SW=null;swClose();$('#sBack').hidden=!TRASH;$('#sMore').hidden=TRASH||selFold();$('#sShare').hidden=selFold();$('#sMove').hidden=TRASH||selFold();$('#sArc').innerHTML=ico(ARCH?'restore':'archive',22)+'<span>'+(ARCH?(EN?'Restore':'Ripristina'):(EN?'Archive':'Archivia'))+'</span>';$('#sDel').setAttribute('aria-label',TRASH?(EN?'Delete selected forever':'Elimina per sempre i selezionati'):selFold()?(EN?'Delete selected folders':'Elimina le cartelle selezionate'):(EN?'Delete selected':'Elimina selezionati'));SEL.on=true;SEL.ids=new Set(id?[id]:[]);SELOUT=null;document.body.classList.add('selecting');$('#selbar').hidden=false;selCount(true);selPaint();if(id)selIn(id)}
 const selMenu=dockMenu($('#sMore'),$('#sMenu'),()=>{
   if(!SEL.on||!SEL.ids.size)return false;
   $('#sZip').hidden=![...SEL.ids].every(id=>canUnzip(items.get(id)));
@@ -6509,6 +6517,17 @@ const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Mat
 // Su iPhone i video si guardano nel lettore di sistema: nel visore resta solo il pulsante che lo apre.
 const mpSystem=m=>m.tagName==='VIDEO'&&/iPhone|iPod/.test(navigator.userAgent)&&!!m.webkitEnterFullscreen;
 let mpNow=null;   // lettore aperto nel visore
+/* L'icona nuova entra mentre la vecchia sfuma nello stesso punto. Un tocco a metà scambio riparte da dove si trova l'icona. */
+function swapIcon(b,name,size){
+  if(b.dataset.icon===name)return;
+  const old=b.dataset.icon&&b.lastElementChild,now=old&&getComputedStyle(old),from=old&&{opacity:now.opacity,scale:now.scale==='none'?1:now.scale};
+  if(old)old.getAnimations().forEach(a=>a.cancel());   // prima di staccarla: dopo non le elenca più
+  b.dataset.icon=name;b.innerHTML=ico(name,size);
+  if(!old||flowStill()||!b.offsetWidth)return;
+  const go=(e,frames,fill)=>e.animate(frames,{duration:220,easing:FLOW_EASE,fill}),seen={opacity:1,scale:1},away={opacity:0,scale:.5};
+  go(b.firstChild,[away,seen],'none');b.prepend(old);
+  go(old,[from,away],'forwards').finished.catch(()=>{}).then(()=>old.remove())
+}
 function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   const video=m.tagName==='VIDEO',system=mpSystem(m);
   const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
@@ -6534,7 +6553,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+(EN?' of ':' di ')+mpTime(all))
   }
   function state(){
-    pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?(EN?'Play':'Riproduci'):(EN?'Pause':'Pausa'));
+    swapIcon(pb,m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?(EN?'Play':'Riproduci'):(EN?'Pause':'Pausa'));
     if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?(EN?'Unmute':'Riattiva audio'):(EN?'Mute':'Disattiva audio'))}
     if(el.parentElement)airOn(el.parentElement,!video&&!compact&&!m.paused);
     draw()
@@ -6912,7 +6931,7 @@ function digitSpots(n,text){
   // Le misure servono anche per il numero di prima: si rimette per un istante, senza che venga disegnato.
   const now=n.textContent,range=document.createRange(),out=[];
   if(text!==now)n.textContent=text;
-  const box=n.getBoundingClientRect(),z=box.width/n.offsetWidth||1,k=Math.abs(z-1)<.03?1:z,node=n.firstChild;   // offsetWidth è arrotondato
+  const box=n.getBoundingClientRect(),z=box.width/n.offsetWidth||1,k=Math.abs(z-1)<.03||Math.abs(box.width-n.offsetWidth)<1?1:z,node=n.firstChild;   // offsetWidth è arrotondato
   for(let i=0;i<text.length;i++){range.setStart(node,i);range.setEnd(node,i+1);out.push((range.getBoundingClientRect().left-box.left)/k)}
   if(text!==now)n.textContent=now;
   return out
@@ -9562,11 +9581,25 @@ const zpart=s=>s.replace(/[\p{Cs}\uFFFD]+/gu,'\uFFFD');
 const zsame=(a,b)=>a===b||zpart(a)===zpart(b);
 const zfile=(zip,path)=>zip.file(path)||zip.file(path.replace(/\p{Cs}/gu,'\uFFFD'));
 // password per i backup cifrati
-function askPass(msg){return new Promise(res=>{
-  const d=$('#pdlg'),i=$('#pIn');clearTimeout(d._t);$('#pM').textContent=msg||(EN?'Enter the backup password.':'Scrivi la password dei backup.');i.value='';
+/* Resta aperta finché la password non va bene: check la prova e risponde true quando si può proseguire.
+   Se è sbagliata il campo trema e il messaggio lo dice, senza chiudere e riaprire la finestra. Annulla vale null. */
+function askPass(wrong,check){return new Promise(res=>{
+  const d=$('#pdlg'),i=$('#pIn'),m=$('#pM');let run=null;clearTimeout(d._t);
+  const say=bad=>{m.textContent=bad?(EN?'Wrong password: try again.':'Password sbagliata: riprova.'):(EN?'The backups are encrypted: enter the password.':'I backup sono cifrati: scrivi la password.');m.classList.toggle('bad',bad);i.setAttribute('aria-invalid',bad)};
+  say(wrong);i.value='';
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');setTimeout(()=>i.focus(),60);
-  const done=v=>{$('#pOk').onclick=$('#pNo').onclick=$('#pBg').onclick=i.onkeydown=null;i.blur();d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
-  $('#pOk').onclick=()=>done(i.value);$('#pNo').onclick=$('#pBg').onclick=()=>done(null);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(i.value)}};
+  const done=v=>{$('#pOk').onclick=$('#pNo').onclick=$('#pBg').onclick=i.onkeydown=i.oninput=null;i.blur();d.classList.remove('in','busy');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);
+    Promise.resolve(run).then(()=>res(v))};   // annullando a metà prova si aspetta che finisca
+  const go=async()=>{
+    if(run)return;
+    const v=i.value;d.classList.add('busy');run=check(v);
+    const ok=await run;run=null;if(!i.onkeydown)return;   // annullata nel frattempo
+    d.classList.remove('busy');if(ok){done(v);return}
+    say(true);i.value='';i.focus();
+    if(!flowStill())i.animate([0,-7,6,-4,2,0].map(x=>({translate:x+'px'})),{duration:340,easing:'ease-out'})
+  };
+  $('#pOk').onclick=go;$('#pNo').onclick=$('#pBg').onclick=()=>done(null);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  i.oninput=()=>{if(i.getAttribute('aria-invalid')==='true')say(false)}
 })}
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?(EN?'Never':'Mai'):a===0?(EN?'Today':'Oggi'):a===1?(EN?'Yesterday':'Ieri'):a+(EN?' days ago':' giorni fa')}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
@@ -9634,12 +9667,20 @@ async function importFiles(e){
       if(buf){
         let out=null;const tc=tgCfg(),own=tc&&LS.get('archivio.tgKey')&&b64e(new Uint8Array(buf,5,16))===tc.salt;
         if(own){try{out=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,21,12)},await aesKey(b64d(LS.get('archivio.tgKey'))),new Uint8Array(buf,33))}catch(err){bad.push(f.name);continue}}
-        while(!out){
-          if(pass===null){pass=await askPass(tries?(EN?'Wrong password: try again.':'Password sbagliata: riprova.'):(EN?'The backups are encrypted: enter the password.':'I backup sono cifrati: scrivi la password.'));if(pass===null)throw new Error('annullato');T.classList.add('on')}
-          try{out=await decBuf(buf,pass)}
-          catch(err){if(err.message==='danneggiato'){bad.push(f.name);break}pass=null;if(++tries>=3){bad.push(f.name);tries=0;break}}
+        // Vero quando non serve più chiedere: file aperto, danneggiato o terzo errore.
+        let over=false;
+        const attempt=async v=>{
+          try{out=await decBuf(buf,v);pass=v}
+          catch(err){if(err.message==='danneggiato'){pass=v;over=true}else{pass=null;over=++tries>=3}}
+          return !!out||over
+        };
+        if(!out&&(pass===null||!await attempt(pass))){
+          if(await askPass(tries>0,attempt)===null)throw new Error('annullato');
+          T.classList.add('on')
         }
-        if(!out)continue;buf=out;tries=0;
+        if(!out)bad.push(f.name);
+        tries=0;
+        if(!out)continue;buf=out;
       }
       let zip,j;
       try{

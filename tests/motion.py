@@ -400,7 +400,37 @@ def check_section_digits(page):
     click(page, '#bHome')
 
 
-CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select, check_star, check_digits, check_section_digits]
+def check_count_digits(page):
+    """Nella barra della selezione girano solo le cifre cambiate; una selezione nuova parte dal numero intero."""
+    go(page, '#list [data-f2="media"]')
+    ids = ids_of(page)
+    look = """()=>{const c=document.querySelector('#sCount'),n=c.querySelector('.cn'),l=c.querySelectorAll('.roll'),b=n&&n.getBoundingClientRect();
+      return [c.textContent,l.length,l.length?[...l[0].children].filter(e=>e.getAnimations().length).length:0,
+        l.length?Math.abs(l[0].lastChild.getBoundingClientRect().left-b.left)<1:true]}"""
+    done = "!document.querySelector('.roll,.rolling')"
+    page.evaluate('id=>startSel(id)', ids[0])
+    assert page.evaluate(look) == ['1 scelto', 0, 0, True]
+    page.evaluate('id=>toggleSel(id)', ids[1])
+    assert page.evaluate(look) == ['2 scelti', 1, 2, True], page.evaluate(look)
+    page.evaluate('id=>toggleSel(id)', ids[2])   # un altro tocco mentre gira
+    assert page.evaluate(look)[:2] == ['3 scelti', 1]
+    page.wait_for_function(done)
+    assert page.evaluate(look) == ['3 scelti', 0, 0, True]
+    page.evaluate('id=>toggleSel(id)', ids[2])
+    page.evaluate('ids=>ids.forEach(toggleSel)', ids[:2])
+    assert page.evaluate(look) == ['Seleziona', 0, 0, True]
+    page.evaluate('ids=>ids.forEach(toggleSel)', ids[:2])
+    # Uscendo mentre gira, la selezione dopo non ne porta traccia.
+    page.evaluate('id=>{endSel();startSel(id)}', ids[0])
+    assert page.evaluate(look) == ['1 scelto', 0, 0, True]
+    page.evaluate("document.documentElement.classList.add('rm')")
+    page.evaluate('id=>toggleSel(id)', ids[1])
+    assert page.evaluate(look) == ['2 scelti', 0, 0, True]
+    page.evaluate("()=>{document.documentElement.classList.remove('rm');endSel()}")
+    page.wait_for_timeout(700)
+
+
+CHECKS = [check_import, check_glide, check_sort, check_progress, check_swipe_out, check_still, check_added, check_select, check_star, check_digits, check_section_digits, check_count_digits]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:
