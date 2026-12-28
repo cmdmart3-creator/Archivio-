@@ -17,11 +17,25 @@ const zpart=s=>s.replace(/[\p{Cs}\uFFFD]+/gu,'\uFFFD');
 const zsame=(a,b)=>a===b||zpart(a)===zpart(b);
 const zfile=(zip,path)=>zip.file(path)||zip.file(path.replace(/\p{Cs}/gu,'\uFFFD'));
 // password per i backup cifrati
-function askPass(msg){return new Promise(res=>{
-  const d=$('#pdlg'),i=$('#pIn');clearTimeout(d._t);$('#pM').textContent=msg||'Scrivi la password dei backup.';i.value='';
+/* Resta aperta finché la password non va bene: check la prova e risponde true quando si può proseguire.
+   Se è sbagliata il campo trema e il messaggio lo dice, senza chiudere e riaprire la finestra. Annulla vale null. */
+function askPass(wrong,check){return new Promise(res=>{
+  const d=$('#pdlg'),i=$('#pIn'),m=$('#pM');let run=null;clearTimeout(d._t);
+  const say=bad=>{m.textContent=bad?'Password sbagliata: riprova.':'I backup sono cifrati: scrivi la password.';m.classList.toggle('bad',bad);i.setAttribute('aria-invalid',bad)};
+  say(wrong);i.value='';
   d.hidden=false;d.classList.remove('out');void d.offsetWidth;d.classList.add('in');setTimeout(()=>i.focus(),60);
-  const done=v=>{$('#pOk').onclick=$('#pNo').onclick=$('#pBg').onclick=i.onkeydown=null;i.blur();d.classList.remove('in');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);res(v)};
-  $('#pOk').onclick=()=>done(i.value);$('#pNo').onclick=$('#pBg').onclick=()=>done(null);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(i.value)}};
+  const done=v=>{$('#pOk').onclick=$('#pNo').onclick=$('#pBg').onclick=i.onkeydown=i.oninput=null;i.blur();d.classList.remove('in','busy');d.classList.add('out');clearTimeout(d._t);d._t=setTimeout(()=>{d.hidden=true;d.classList.remove('out')},220);
+    Promise.resolve(run).then(()=>res(v))};   // annullando a metà prova si aspetta che finisca
+  const go=async()=>{
+    if(run)return;
+    const v=i.value;d.classList.add('busy');run=check(v);
+    const ok=await run;run=null;if(!i.onkeydown)return;   // annullata nel frattempo
+    d.classList.remove('busy');if(ok){done(v);return}
+    say(true);i.value='';i.focus();
+    if(!flowStill())i.animate([0,-7,6,-4,2,0].map(x=>({translate:x+'px'})),{duration:340,easing:'ease-out'})
+  };
+  $('#pOk').onclick=go;$('#pNo').onclick=$('#pBg').onclick=()=>done(null);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};
+  i.oninput=()=>{if(i.getAttribute('aria-invalid')==='true')say(false)}
 })}
 function lastLabel(){const a=backupAge();$('#vLast').textContent=a===null?'Mai':a===0?'Oggi':a===1?'Ieri':a+' giorni fa'}
 $('#bImport').addEventListener('click',()=>$('#zin').click());
@@ -89,12 +103,20 @@ async function importFiles(e){
       if(buf){
         let out=null;const tc=tgCfg(),own=tc&&LS.get('archivio.tgKey')&&b64e(new Uint8Array(buf,5,16))===tc.salt;
         if(own){try{out=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,21,12)},await aesKey(b64d(LS.get('archivio.tgKey'))),new Uint8Array(buf,33))}catch(err){bad.push(f.name);continue}}
-        while(!out){
-          if(pass===null){pass=await askPass(tries?'Password sbagliata: riprova.':'I backup sono cifrati: scrivi la password.');if(pass===null)throw new Error('annullato');T.classList.add('on')}
-          try{out=await decBuf(buf,pass)}
-          catch(err){if(err.message==='danneggiato'){bad.push(f.name);break}pass=null;if(++tries>=3){bad.push(f.name);tries=0;break}}
+        // Vero quando non serve più chiedere: file aperto, danneggiato o terzo errore.
+        let over=false;
+        const attempt=async v=>{
+          try{out=await decBuf(buf,v);pass=v}
+          catch(err){if(err.message==='danneggiato'){pass=v;over=true}else{pass=null;over=++tries>=3}}
+          return !!out||over
+        };
+        if(!out&&(pass===null||!await attempt(pass))){
+          if(await askPass(tries>0,attempt)===null)throw new Error('annullato');
+          T.classList.add('on')
         }
-        if(!out)continue;buf=out;tries=0;
+        if(!out)bad.push(f.name);
+        tries=0;
+        if(!out)continue;buf=out;
       }
       let zip,j;
       try{

@@ -2,6 +2,7 @@
 .mpc button{display:grid;place-items:center;flex:none;color:inherit;transition:scale .16s var(--ease)}
 .mpc button:active{scale:.93}
 .mp-play{width:76px;height:76px;border-radius:50%}
+.mp-play>svg{grid-area:1/1}
 .mp-skip{width:52px;height:52px;border-radius:50%}
 .mp-sm{min-width:44px;height:44px;font-size:14px;font-weight:600}
 .mp-s{--mp:0%;position:relative;display:flex;align-items:center;height:36px;touch-action:none;cursor:pointer;border-radius:8px}

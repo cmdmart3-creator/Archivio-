@@ -6,7 +6,7 @@
 #vFav.favgo>svg path,#nbFav.favgo>svg path{fill:none}
 .favfx .halo{width:34px;height:34px;border:2px solid;border-radius:50%;opacity:0}
 .favfx .spark{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:0}
-.num.rolling{position:relative;-webkit-text-fill-color:transparent}
+:is(.num,.cn).rolling{position:relative;-webkit-text-fill-color:transparent}
 .roll{position:absolute;inset:0;pointer-events:none;-webkit-text-fill-color:currentColor;clip-path:inset(-.08em -3em)}   /* di lato libero: il numero di prima poteva essere più lungo */
 .roll>i{position:absolute;top:0;font-style:normal;white-space:pre}
 .roll>i::before{content:attr(data-c)}

@@ -8,6 +8,17 @@ const mpTime=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Mat
 // Su iPhone i video si guardano nel lettore di sistema: nel visore resta solo il pulsante che lo apre.
 const mpSystem=m=>m.tagName==='VIDEO'&&/iPhone|iPod/.test(navigator.userAgent)&&!!m.webkitEnterFullscreen;
 let mpNow=null;   // lettore aperto nel visore
+/* L'icona nuova entra mentre la vecchia sfuma nello stesso punto. Un tocco a metà scambio riparte da dove si trova l'icona. */
+function swapIcon(b,name,size){
+  if(b.dataset.icon===name)return;
+  const old=b.dataset.icon&&b.lastElementChild,now=old&&getComputedStyle(old),from=old&&{opacity:now.opacity,scale:now.scale==='none'?1:now.scale};
+  if(old)old.getAnimations().forEach(a=>a.cancel());   // prima di staccarla: dopo non le elenca più
+  b.dataset.icon=name;b.innerHTML=ico(name,size);
+  if(!old||flowStill()||!b.offsetWidth)return;
+  const go=(e,frames,fill)=>e.animate(frames,{duration:220,easing:FLOW_EASE,fill}),seen={opacity:1,scale:1},away={opacity:0,scale:.5};
+  go(b.firstChild,[away,seen],'none');b.prepend(old);
+  go(old,[from,away],'forwards').finished.catch(()=>{}).then(()=>old.remove())
+}
 function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
   const video=m.tagName==='VIDEO',system=mpSystem(m);
   const btn=(k,cls,label,icon)=>'<button type="button" class="'+cls+'" data-mp="'+k+'" aria-label="'+label+'">'+(icon||'')+'</button>';
@@ -33,7 +44,7 @@ function mediaPlayer(m,{blob=null,compact=false,rescue=null}={}){
     slider.setAttribute('aria-valuemax',Math.floor(all));slider.setAttribute('aria-valuenow',Math.floor(now));slider.setAttribute('aria-valuetext',text+' di '+mpTime(all))
   }
   function state(){
-    pb.innerHTML=ico(m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
+    swapIcon(pb,m.paused?'play':'pause',compact?22:34);pb.setAttribute('aria-label',m.paused?'Riproduci':'Pausa');
     if(mb){mb.innerHTML=ico(m.muted?'muted':'sound');mb.setAttribute('aria-label',m.muted?'Riattiva audio':'Disattiva audio')}
     if(el.parentElement)airOn(el.parentElement,!video&&!compact&&!m.paused);
     draw()

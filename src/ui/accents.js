@@ -34,7 +34,7 @@ function digitSpots(n,text){
   // Le misure servono anche per il numero di prima: si rimette per un istante, senza che venga disegnato.
   const now=n.textContent,range=document.createRange(),out=[];
   if(text!==now)n.textContent=text;
-  const box=n.getBoundingClientRect(),z=box.width/n.offsetWidth||1,k=Math.abs(z-1)<.03?1:z,node=n.firstChild;   // offsetWidth è arrotondato
+  const box=n.getBoundingClientRect(),z=box.width/n.offsetWidth||1,k=Math.abs(z-1)<.03||Math.abs(box.width-n.offsetWidth)<1?1:z,node=n.firstChild;   // offsetWidth è arrotondato
   for(let i=0;i<text.length;i++){range.setStart(node,i);range.setEnd(node,i+1);out.push((range.getBoundingClientRect().left-box.left)/k)}
   if(text!==now)n.textContent=now;
   return out

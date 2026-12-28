@@ -52,10 +52,10 @@ def check(page):
     # Tenere premuto seleziona senza aprire; il tocco successivo aggiunge o toglie.
     hold(page, 'fa')
     assert page.locator('.ttl2').inner_text() == 'Cartelle'
-    assert page.locator('#sCount').inner_text() == '1 scelta'
+    assert page.locator('#sCount').text_content() == '1 scelta'
     assert page.locator('#sShare').is_hidden() and page.locator('#sMore').is_hidden()
     page.locator('.folcard[data-fopen=fb]').click()
-    assert page.locator('#sCount').inner_text() == '2 scelte'
+    assert page.locator('#sCount').text_content() == '2 scelte'
     if os.getenv('SHOTS'):
         page.wait_for_timeout(800)
         page.screenshot(path=os.environ['SHOTS'] + '/sel.png')
@@ -68,7 +68,7 @@ def check(page):
         page.screenshot(path=os.environ['SHOTS'] + '/dlg.png')
     page.locator('#dlgNo').click()
     closed(page)
-    assert state(page) == start and page.locator('#sCount').inner_text() == '1 scelta'
+    assert state(page) == start and page.locator('#sCount').text_content() == '1 scelta'
     # Solo la cartella: gli elementi restano nell'archivio.
     page.locator('#sDel').click()
     page.locator('#dlgAlt').click()
@@ -98,7 +98,7 @@ def check(page):
     closed(page)
     # Salvataggio delle cartelle impossibile: anche i contenuti tornano al loro posto.
     page.locator('#sAll').click()
-    assert page.locator('#sCount').inner_text() == '4 scelte'
+    assert page.locator('#sCount').text_content() == '4 scelte'
     page.evaluate("()=>{const p=Storage.prototype,o=p.setItem;window.fix=()=>p.setItem=o;p.setItem=function(k,v){if(k==='archivio.folders')throw Error('pieno');return o.call(this,k,v)}}")
     page.locator('#sDel').click()
     page.locator('#dlgOk').click()
