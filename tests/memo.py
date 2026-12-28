@@ -367,7 +367,51 @@ def check_writing(page):
     assert span[0] == 'uno\ndue\ntre\nquattro\ncinque' and abs(span[1] - 4) < .1, span
 
 
-CHECKS = [check_writing, check_file_memo, check_folder_memo, check_media_memo, check_backup_memo]
+def check_covered(page):
+    """iPhone: la capsula resta sopra la tastiera anche quando iOS la segnala tardi, male o per niente."""
+    phone = page.context.browser.new_context(locale='it-IT', viewport={'width': 402, 'height': 874}, has_touch=True, is_mobile=True)
+    tab = phone.new_page()
+    tab.route('**/*', serve)
+    tab.goto(URL)
+    ready(tab)
+    add(tab, dict(name='conti.txt', mimeType='text/plain', buffer=b'abc'))
+    openfile(tab, 'conti.txt')
+
+    def says(high, top):
+        tab.evaluate("""([h,t])=>{for(const [k,v] of [['height',h],['offsetTop',t]])Object.defineProperty(visualViewport,k,{get:()=>v,configurable:true});
+          visualViewport.dispatchEvent(new Event('resize'))}""", [high, top])
+        tab.wait_for_timeout(300)
+
+    def bottom():
+        b = box(tab, '#memoDlg')
+        assert b['y'] >= 60, b
+        return b['y'] + b['height']
+
+    kb = 386  # tastiera e barra con la spunta su un iPhone da 402 x 874
+    tab.click('#vNote')
+    tab.wait_for_timeout(1000)
+    assert bottom() <= 874 - kb, 'nessuna misura'
+    says(874 - kb, 0)
+    assert abs(bottom() - (874 - kb - 8)) < 1.5
+    says(874 - kb, kb)
+    assert abs(bottom() - (874 - kb - 8)) < 1.5, 'spostamento rimasto'
+    says(874, 0)
+    assert bottom() <= 874 - kb, 'tastiera negata'
+    # Chiusa la tastiera la capsula scende; toccando una nota aperta in lettura risale.
+    tab.evaluate("document.querySelector('#memoText').blur()")
+    tab.wait_for_timeout(300)
+    assert bottom() > 850
+    write(tab, 'Piano da 45 mm')
+    tab.click('#vMemo')
+    tab.wait_for_timeout(300)
+    assert bottom() > 850
+    tab.click('#memoText')
+    tab.wait_for_timeout(1000)
+    assert bottom() <= 874 - kb
+    phone.close()
+
+
+CHECKS = [check_writing, check_covered, check_file_memo, check_folder_memo, check_media_memo, check_backup_memo]
 
 if __name__ == '__main__':
     with sync_playwright() as pw:

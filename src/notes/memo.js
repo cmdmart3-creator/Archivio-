@@ -21,21 +21,27 @@ async function writeMemo(m,text,base){
   render();syncItemBtns();if(!$('#search').hidden)runSearch();
   fAuto()
 }
-// La tastiera di iOS copre la pagina senza rimpicciolirla: la capsula sale di quanto manca.
-let memoKb=0,memoGuess=0;
+/* La tastiera di iOS copre la pagina senza rimpicciolirla: la capsula sale di quanto manca.
+   Le misure di iOS possono arrivare tardi, restare spostate o dire che la tastiera non c'è. Finché si scrive con il tocco
+   la capsula quindi non scende mai: starebbe sotto i tasti, invisibile. */
+const memoKb={};let memoTimer=0;
+const memoTouch=()=>!!window.visualViewport&&matchMedia('(pointer:coarse) and (hover:none)').matches;
+const memoHigh=()=>Math.max(innerHeight,document.documentElement.clientHeight);
+const memoSide=()=>matchMedia('(orientation:portrait)').matches?'high':'wide';
+const memoLift=kb=>$('#memoDlg').style.setProperty('--kb',Math.round(kb)+'px');
 const placeMemo=()=>{
   const v=window.visualViewport;if(!v||!$('#memoDlg').open||v.scale>1.01)return;
-  const kb=Math.max(0,Math.round(innerHeight-v.height-v.offsetTop));
-  if(kb>120)memoKb=kb;else if(memoGuess)return;
-  clearTimeout(memoGuess);memoGuess=0;$('#memoDlg').style.setProperty('--kb',kb+'px')
+  const typing=memoTouch()&&document.activeElement===$('#memoText'),kb=Math.max(0,memoHigh()-v.height-(typing?0:v.offsetTop));
+  if(kb>120)memoKb[memoSide()]=kb;else if(typing)return;
+  // La pagina spostata da iOS per mostrare il campo torna al suo posto: la capsula è già sopra la tastiera.
+  if(typing&&v.offsetTop>1)window.scrollTo(window.scrollX,window.scrollY);
+  memoLift(kb)
 };
-/* Si parte già dove arriverà la tastiera: un campo coperto farebbe scorrere tutta la pagina.
-   Se poi non compare (tastiera fisica) la capsula scende. */
+// Si parte già dove arriverà la tastiera, compresa la barra con la spunta: un campo coperto farebbe scorrere tutta la pagina.
 function guessMemo(){
-  if(!window.visualViewport||!matchMedia('(pointer:coarse) and (hover:none)').matches)return;
-  const high=innerHeight>innerWidth;
-  $('#memoDlg').style.setProperty('--kb',Math.round(memoKb&&memoKb<innerHeight*.6?memoKb:innerHeight*(high?.4:.5))+'px');
-  clearTimeout(memoGuess);memoGuess=setTimeout(()=>{memoGuess=0;placeMemo()},700)
+  if(!memoTouch())return;
+  const side=memoSide();memoLift(memoKb[side]||memoHigh()*(side==='high'?.46:.58));
+  clearTimeout(memoTimer);memoTimer=setTimeout(placeMemo,700)
 }
 for(const type of ['resize','scroll'])window.visualViewport?.addEventListener(type,placeMemo);
 // L'altezza segue il testo; dove field-sizing non c'è la calcola questa.
@@ -53,11 +59,11 @@ function openMemo(m,read){
   ta.maxLength=m.folder?FMEMO_MAX:10000;ta.value=text;ta.readOnly=false;
   $('#memoFor').textContent=m.folder?'Cartella '+o.name:o.name;
   $('#memoStatus').textContent='';$('#memoDrop').hidden=true;$('#memoDel').hidden=!text;
-  dlg.classList.remove('writing','tabbed');dlg.classList.toggle('onview',!m.folder&&!vw.hidden);dlg.style.removeProperty('--kb');clearTimeout(memoGuess);memoGuess=0;
+  dlg.classList.remove('writing','tabbed');dlg.classList.toggle('onview',!m.folder&&!vw.hidden);dlg.style.removeProperty('--kb');clearTimeout(memoTimer);
   $('#memoExtract').hidden=m.folder||!String(o.text||'').trim();
-  document.body.classList.add('memoing');dlg.showModal();fitMemo();ta.scrollTop=0;
+  document.body.classList.add('memoing');if(!read||!text)guessMemo();dlg.showModal();fitMemo();ta.scrollTop=0;
   if(read&&text)return;
-  guessMemo();ta.focus({preventScroll:true});ta.setSelectionRange(text.length,text.length)
+  ta.focus({preventScroll:true});ta.setSelectionRange(text.length,text.length)
 }
 function saveMemo(){
   const m=MEMO;if(!m)return Promise.resolve(false);
@@ -120,7 +126,8 @@ $('#memoText').addEventListener('beforeinput',e=>{
   if(row.trim()==='•'?putMemo('',start,at):putMemo('\n• ',at,at))e.preventDefault()
 });
 $('#memoText').addEventListener('input',fitMemo);
-$('#memoText').addEventListener('focus',()=>$('#memoDlg').classList.add('writing'));
+$('#memoText').addEventListener('focus',()=>{$('#memoDlg').classList.add('writing');guessMemo()});
+$('#memoText').addEventListener('blur',()=>{clearTimeout(memoTimer);placeMemo()});
 // Toccando uno strumento la tastiera resta aperta.
 $('.mbar').addEventListener('mousedown',e=>{if(e.target.closest('.mtools'))e.preventDefault()});
 $('#memoDlg').addEventListener('pointerdown',()=>$('#memoDlg').classList.remove('tabbed'));
