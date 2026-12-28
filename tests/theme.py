@@ -176,6 +176,29 @@ def check_switch(browser):
     page.context.close()
 
 
+def check_loading(browser):
+    """Un file in arrivo ha la forma dei suoi vicini: riga senza riquadro, foto con lo stesso velo."""
+    page = start(browser, {})
+    page.set_input_files('#fin', [dict(name=f'f{n}.txt', mimeType='text/plain', buffer=b'testo %d' % n) for n in range(2)])
+    page.wait_for_function("document.querySelectorAll('#list .swr').length>1&&!document.querySelector('#toast').classList.contains('prog')")
+    got = page.evaluate("""()=>{
+      const wait=(kind,k)=>({id:'pt'+k,pending:true,kind,name:'arrivo '+k+'.'+kind,p:.55});
+      document.querySelector('#list .swr').parentElement.insertAdjacentHTML('afterbegin',row(wait('pdf',0))+row(wait('pdf',1)));
+      document.querySelector('#list .group').insertAdjacentHTML('beforebegin','<div class="media">'+tile(wait('image',2))+'</div>');
+      const c=(e,p)=>getComputedStyle(e,p),rows=[...document.querySelectorAll('#list .row.ph-load')],next=document.querySelectorAll('#list .swr .row');
+      const box=document.querySelector('#list .tile.ph-load'),probe=document.createElement('button');probe.className='tile';box.after(probe);
+      const out={rows:rows.map(e=>[c(e).backgroundColor,c(e).borderTopLeftRadius,c(e,'::after').content]),
+        lines:[rows[1],next[0],next[1]].map(e=>[c(e,'::before').left,c(e,'::before').height]),
+        lefts:[rows[1],next[0]].map(e=>e.querySelector('.rt').getBoundingClientRect().left),tile:c(box).backgroundColor,near:c(probe).backgroundColor};
+      probe.remove();return out}""")
+    assert got['rows'] == [['rgba(0, 0, 0, 0)', '18px', 'none']] * 2, got
+    assert got['lines'][0] == got['lines'][1] == got['lines'][2], got
+    assert got['lefts'][0] == got['lefts'][1] and got['tile'] == got['near'], got
+    if os.environ.get('SHOT'):
+        page.screenshot(path=os.environ['SHOT'])
+    page.context.close()
+
+
 if __name__ == '__main__':
     import sys
     # Le combinazioni pronte e un caso difficile: tinte molto chiare e molto scure insieme.
@@ -184,6 +207,7 @@ if __name__ == '__main__':
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
         check_switch(browser)
+        check_loading(browser)
         check_contrast(browser, SETS)
         browser.close()
     print('check_theme OK')

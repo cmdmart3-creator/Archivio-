@@ -26,7 +26,7 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
-## Password, lettore e selezione più chiari dalla v228
+## Password, lettore e selezione più chiari dalla v229
 
 - **Password di un backup sbagliata**: la finestra resta aperta, il campo trema e il messaggio diventa rosso. Prima si chiudeva e si riapriva. Dopo tre errori il file viene saltato, come prima.
 - **Riproduci e Pausa**: le due icone si scambiano sfumando, invece che di scatto.
@@ -34,6 +34,10 @@ Esegui `python tests/regression.py` con Playwright per Python e Chromium install
 - Con i movimenti ridotti cambia solo lo stato.
 
 Le prove sono in `tests/interrupted.py`, `tests/player.py` e `tests/motion.py`.
+
+## File in caricamento senza riquadro nero dalla v228
+
+Mentre un file si carica, la sua riga ha lo stesso aspetto delle altre: sta sullo sfondo della pagina, con l’anello di avanzamento al posto della miniatura. Foto e allegati delle note usano il velo chiaro dei riquadri vicini. Prima erano blocchi neri squadrati.
 
 ## Pannello delle cartelle satinato dalla v227
 
