@@ -26,6 +26,10 @@ I sorgenti sono divisi in [15 aree funzionali](src/README.md). Modifica i file i
 
 Esegui `python tests/regression.py` con Playwright per Python e Chromium installati; per tutte le prove servono anche Node.js, PyMuPDF e Pillow. Per un Chromium di sistema imposta `CHROMIUM_PATH`. Le prove usano solo dati temporanei e intercettano tutte le richieste di rete.
 
+## File in caricamento senza riquadro nero dalla v228
+
+Mentre un file si carica, la sua riga ha lo stesso aspetto delle altre: sta sullo sfondo della pagina, con l’anello di avanzamento al posto della miniatura. Foto e allegati delle note usano il velo chiaro dei riquadri vicini. Prima erano blocchi neri squadrati.
+
 ## Pannello delle cartelle satinato dalla v227
 
 **Nuova cartella**, **Modifica** e **Sposta in cartella** hanno lo stesso fondo satinato dei fogli e dei menu: lasciano intravedere, sfocato, ciò che sta dietro. Prima il fondo era pieno.
